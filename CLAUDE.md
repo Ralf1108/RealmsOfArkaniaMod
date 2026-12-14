@@ -38,4 +38,4 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 ## Stand 14.12.2026
 
-Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Schritt 1 (Schnittstelle), 2 (Skriptsprache) und 3 (eigenes Abenteuer) fertig.
+Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Schritt 1 (Schnittstelle), 2 (Skriptsprache), 3 (eigenes Abenteuer) und 4 (Schicksalsklinge als Skript) fertig.

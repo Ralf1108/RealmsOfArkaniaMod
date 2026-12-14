@@ -1,0 +1,336 @@
+# Reiseereignisse 130 bis 144. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
+
+variable g_tevent135_climb_damage_lo[5] = 1, 4, 7, 10, 15
+variable g_tevent135_climb_damage_hi[5] = 5, 13, 21, 32, 40
+
+bei reiseereignis 130
+  wenn TRV_enter_hut_question()
+    gs_camp_incident = 0
+    ortsart = ortsart.wildcamp
+    ort_besuchen
+    ortsart = ortsart.none
+    TRV_load_textfile -1
+    gs_camp_incident = -1
+    gesicht 10
+    wiederhole
+      antwort = dialog(1, 0, text2(19), text2(20), text2(21))
+    bis antwort != -1
+    wenn antwort = 1
+      wiederhole
+        antwort = dialog(1, 0, text2(22), text2(23), text2(24), text2(25))
+      bis antwort != -1
+      wenn antwort = 1 oder antwort = 2
+        dialog_kurz 0, wahl(antwort = 1, text2(26), text2(27))
+      sonst
+        dialog_kurz 0, wahl(eigenschaftsprobe(erster_held(), eigenschaft.ch, 0) > 0, text2(27), text2(26))
+    ortsart = ortsart.wildcamp
+    ort_besuchen
+    ortsart = ortsart.none
+
+bei reiseereignis 131
+  wenn talentprobe(erster_held(), talent.sinnesschaerfe, 8) > 0 und nicht gs_tevent131_flag
+    gs_tevent131_flag = 1
+    ausgabe text2(28)
+    wiederhole
+      antwort = frage(text2(29), text2(30), text2(31))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_travel_detour = dungeon.piratenhoehle
+  sonst wenn gs_tevent131_flag
+    wiederhole
+      antwort = frage(text2(32), text2(33), text2(34))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_travel_detour = dungeon.piratenhoehle
+
+bei reiseereignis 132
+  wenn talentprobe(erster_held(), talent.wildnisleben, 1) > 0 und nicht gs_tevent132_flag oder gs_tevent132_flag
+    gs_tevent132_flag = 1
+    wenn talentprobe(erster_held(), talent.pflanzenkunde, 1) > 0 und nicht gs_tevent132_herb_flag oder gs_tevent132_herb_flag
+      gs_tevent132_herb_flag = 1
+      kräuter_besonders = gegenstand.wirselkraut
+      TRV_found_camp_place 2
+      kräuter_besonders = -1
+    sonst
+      TRV_found_camp_place 0
+
+bei reiseereignis 133
+  wiederhole
+    antwort = frage(text2(35), text2(36), text2(37))
+  bis antwort != -1
+  wenn antwort = 1
+    gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
+  sonst
+    ausgabe text2(38)
+    für held von 0 bis 6
+      wenn lebt_in_gruppe(held)
+        zeit stunden(1)
+        wenn eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+          zeit stunden(1)
+          ausgabe format(text2(39), name(held), fürwort(held.geschlecht[held], fall.3rd), fürwort(held.geschlecht[held], fall.4th))
+          schaden held, zufall(8)
+          verlieren held, 50, spieltext(506)
+          verlieren held, 50, spieltext(506)
+          verlieren held, 50, spieltext(506)
+    ausgabe text2(40)
+
+bei reiseereignis 134
+  wenn talentprobe(erster_held(), talent.pflanzenkunde, 6) > 0 und nicht gs_tevent134_flag oder gs_tevent134_flag
+    kräuter_besonders = gegenstand.kairanhalm
+    TRV_found_herb_place 0
+    kräuter_besonders = -1
+    gs_tevent134_flag = 1
+
+bei reiseereignis 135
+  bild_laden 1
+  hauptbild
+  bild_zeigen 0
+  ausgabe text2(41)
+  wiederhole
+    antwort = frage(text2(42), text2(43), text2(44))
+  bis antwort != -1
+  wenn antwort = 1
+    wiederhole
+      fertig = 0
+      held = wähle_held_fest(text2(45))
+      wert = 1
+      wenn talentprobe(held, talent.klettern, -1) > 0
+        wert = 2
+        ausgabe text2(46)
+        wenn talentprobe(held, talent.klettern, 1) > 0
+          wert = 3
+          ausgabe text2(47)
+          wenn talentprobe(held, talent.klettern, 0) > 0
+            wert = 4
+            ausgabe text2(48)
+            wenn talentprobe(held, talent.klettern, 2) > 0
+              wert = 5
+              ausgabe text2(49)
+              wenn talentprobe(held, talent.klettern, 1) > 0
+                ausgabe text2(50)
+                ausgabe format(text2(54), name(held), fürwort(held.geschlecht[held], fall.3rd))
+                gesicht 45
+                ansage = format(text2(55), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.1st))
+                dialog_kurz 0, ansage
+                für wert2 von (anzahl := 0) bis 8
+                  wenn gs_treasure_maps[wert2] != 0
+                    anzahl = anzahl + 1
+                wenn anzahl < 5
+                  ansage = format(text2(56), name(held), text2(57))
+                sonst
+                  ansage = format(text2(56), name(held), text(zufall_von(54, 67)))
+                dialog_kurz 0, ansage
+                wenn nicht und_bits(held.belohnung[held], 2)
+                  held.belohnung[held] = oder_bits(held.belohnung[held], 2)
+                  held.eigenschaft_grund[held, eigenschaft.in] = held.eigenschaft_grund[held, eigenschaft.in] + 1
+                  held.eigenschaft[held, eigenschaft.in] = held.eigenschaft[held, eigenschaft.in] + 1
+                ansage = format(text2(58), name(held), fürwort(held.geschlecht[held], fall.4th))
+                dialog_kurz 0, ansage
+                wert = 0
+                fertig = 1
+      wenn wert
+        ausgabe format(text2(51), name(held))
+        wert2 = zufall_von(g_tevent135_climb_damage_lo[wert - 1], g_tevent135_climb_damage_hi[wert - 1])
+        wert = held.le[held]
+        wert = wert - wert2
+        schaden held, wert2
+        wenn wert <= 0
+          ausgabe format(wahl(nicht wert, text2(53), text2(52)), name(held))
+        gruppe_umsehen = 1
+        wenn helden_handlungsfähig() > in_gruppe(6)
+          wenn nicht janein(text2(59))
+            fertig = 1
+        sonst
+          fertig = 1
+    bis fertig != 0
+  bild_aus
+  neu_zeichnen = 1
+
+bei reiseereignis 137
+  wenn talentprobe(erster_held(), talent.wildnisleben, 5) > 0 und nicht gs_tevent137_flag oder gs_tevent137_flag
+    gs_tevent137_flag = 1
+    wiederhole
+      antwort = frage(text2(60), text2(61), text2(62))
+    bis antwort != -1
+    wenn antwort = 1
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held)
+          gib_held held, gegenstand.proviantpaket, 5
+          wenn (fach := platz_von(held, gegenstand.wasserschlauch)) != -1
+            held.gepäck_leer[held, fach] = 0
+            held.gepäck_halbleer[held, fach] = 0
+          held.durst[held] = 0
+          held.hunger[held] = 0
+          heilung held, 2
+
+bei reiseereignis 138
+  wenn talentprobe(erster_held(), talent.wildnisleben, 2) > 0 und nicht gs_tevent138_flag oder gs_tevent138_flag
+    gs_tevent138_flag = 1
+    TRV_found_camp_place 1
+
+bei reiseereignis 139
+  wiederhole
+    antwort = frage(text2(63), text2(64), text2(65))
+  bis antwort != -1
+  wenn antwort = 1
+    für held von 0 bis 6
+      wenn lebt_in_gruppe(held)
+        schaden held, zufall(2)
+    zeit stunden(6)
+    ausgabe wahl((i := talentprobe(erster_held(), talent.orientierung, 3)) > 0, text2(66), text2(68))
+  sonst
+    zeit stunden(2)
+    ausgabe wahl((i := talentprobe(erster_held(), talent.orientierung, 5)) > 0, text2(67), text2(69))
+  wenn i <= 0
+    wenn talentprobe(erster_held(), talent.orientierung, 3) > 0
+      zeit stunden(2)
+      ausgabe text2(70)
+    sonst
+      zeit stunden(3)
+      ausgabe text2(71)
+      ortsart = ortsart.wildcamp
+      ort_besuchen
+      ortsart = ortsart.none
+
+bei reiseereignis 140
+  wenn talentprobe(erster_held(), talent.wildnisleben, 2) > 0 und nicht gs_tevent140_flag oder gs_tevent140_flag
+    gs_tevent140_flag = 1
+    wenn talentprobe(erster_held(), talent.pflanzenkunde, 4) > 0 und nicht gs_tevent140_herb_flag oder gs_tevent140_herb_flag
+      gs_tevent140_herb_flag = 1
+      kräuter_besonders = gegenstand.jorugawurzel
+      TRV_found_camp_place 2
+      kräuter_besonders = -1
+    sonst
+      TRV_found_camp_place 0
+
+bei reiseereignis 141
+  wenn talentprobe(erster_held(), talent.faehrtensuchen, 0) > 0 und nicht gs_tevent141_flag oder gs_tevent141_flag
+    gs_tevent141_flag = 1
+    wenn nicht TRV_follow_trail_question()
+      TRV_hunt_generic 21, 73, -1, 5, 10, 15, 5, 5, 10, 50, 0
+
+bei reiseereignis 142
+  wenn talentprobe(erster_held(), talent.wildnisleben, 2) > 0 und nicht gs_tevent142_flag oder gs_tevent142_flag
+    gs_tevent142_flag = 1
+    TRV_found_camp_place 1
+
+bei reiseereignis 143
+  wiederhole
+    antwort = frage(text2(0), text2(1), text2(2))
+  bis antwort != -1
+  wenn antwort = 1
+    für held von 0 bis 6
+      wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+        schaden held, zufall(2) + 1
+    zeit stunden(4)
+    ausgabe wahl((i := talentprobe(erster_held(), talent.orientierung, 2)) > 0, text2(3), text2(5))
+  sonst
+    zeit stunden(1)
+    ausgabe wahl((i := talentprobe(erster_held(), talent.orientierung, 4)) > 0, text2(4), text2(6))
+  wenn i <= 0
+    wenn talentprobe(erster_held(), talent.orientierung, 3) > 0
+      zeit stunden(1)
+      ausgabe text2(7)
+    sonst
+      zeit stunden(3)
+      ausgabe text2(8)
+      ortsart = ortsart.wildcamp
+      ort_besuchen
+      ortsart = ortsart.none
+
+bei reiseereignis 144
+  right_time_flag = 0
+  wenn (grimring_hero_pos := besitzer(gegenstand.das_schwert_grimring)) != -1
+    wenn gs_year = 17 und gs_month = 10 und gs_day_of_month >= 10
+      right_time_flag = 1
+    sonst wenn gs_orcdocument_read_flag und janein(text2(46))
+      ausgabe text2(47)
+      gs_year = 17
+      gs_month = 10
+      gs_day_of_month = 10
+      zähler_spiel tage(30)
+      zähler_wirkung tage(30)
+      zähler_stab tage(30) / minuten(5)
+      zähler_licht 100
+      right_time_flag = 1
+    wenn right_time_flag
+      gesicht 44
+      # entfällt
+      held = grimring_hero_pos
+      ausgabe format(text2(10), name(held))
+      zeile = format(text2(11), name(held))
+      dialog 1, 0, zeile
+      dialog 1, 0, text2(12)
+      dialog 1, 0, text2(13)
+      zeile = format(text2(14), name(held))
+      dialog 1, 0, zeile
+      dialog 1, 0, text2(15)
+      wiederhole
+        statusfenster grimring_hero_pos
+        grimring_hero_pos = besitzer(gegenstand.das_schwert_grimring)
+        wenn grimring_hero_pos = -1
+          grimring_hero_pos = erster_held()
+        wenn grimring_hero_pos = 6
+          zeile = format(text2(38), name(6))
+          dialog 1, name(6), zeile
+      bis grimring_hero_pos != 6
+      haupt_held = grimring_hero_pos
+      abspann_einleitung
+      wenn nicht TRV_fight_event(kampf.f144, 144)
+        ausgabe text2(17)
+        spielzustand = zustand.victory
+        ap_jeder 500
+        ortsart = ortsart.none
+        gs_npc_months = 200
+      sonst
+        ausgabe text2(18)
+        spielzustand = zustand.dead
+      haupt_held = -1
+
+funktion tevent_144_unused()
+  ausgabe text2(16)
+
+# Sonderbehandlung der Zustaende von F092.TLK (die Alte, tevent_092)
+funktion TLK_old_woman(zustand)
+  wenn zustand = 3
+    held = 0
+    für held_nr von (zähler := 0) bis 6
+      wenn lebt_in_gruppe(held) und talentprobe(held, talent.verstecken, -5) > 0
+        zähler = zähler + 1
+      held = held + 1
+    gesprächsschritt = wahl(helden_zahl() = zähler, 4, 5)
+  sonst wenn zustand = 4 oder zustand = 14 oder zustand = 21
+    zeit minuten(15)
+  sonst wenn zustand = 6 oder zustand = 30
+    zeit minuten(30)
+  sonst wenn zustand = 23
+    held = 0
+    für held_nr von (zähler := 0) bis 6
+      wenn lebt_in_gruppe(held) und talentprobe(held, talent.verstecken, -5) > 0
+        zähler = zähler + 1
+      held = held + 1
+    gesprächs_held = zufallsheld()
+    gesprächsschritt = wahl(helden_zahl() = zähler, 24, 25)
+  sonst wenn zustand = 33
+    gespräch_fertig = 1
+  sonst wenn zustand = 34
+    gesprächsschritt = wahl(ort = ort.felsteyn, 35, 39)
+  sonst wenn zustand = 37
+    gs_tevent088_flag = 1
+    gs_tevent093_flag = 1
+  sonst wenn zustand = 38
+    zeit stunden(1)
+  sonst wenn zustand = 41
+    gs_isleif_jandas_regards = 1
+    gs_tevent091_flag = 1
+    gs_tevent093_flag = 1
+    wenn nicht gs_informer_flags[person.isleif]
+      gs_informer_flags[person.isleif] = 1
+
+bei reiseereignis 136
+  wenn gs_met_unicorn_flag und gs_got_main_quest und gs_unicorn_get_map und nicht gs_unicorn_timer_hours
+    einhorn_held = gs_unicorn_hero_pos
+    gespräch 12, 1
+    gs_met_unicorn_flag = 1
+    gs_unicorn_get_map = 0
+

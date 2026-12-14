@@ -1,0 +1,373 @@
+# Verteiler: Orte, Gespräche, Daspota. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
+
+variable daspota_kaempfe_gespraech[16] = 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5
+variable daspota_kaempfe_person[16] = 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2
+variable daspota_kaempfe_zustand[48] = 1, -1, -1, 4, 6, -1, 4, -1, -1, 1, 4, 7, 4, 5, -1, 1, 4, 7, 4, -1, -1, 1, -1, -1, 1, -1, -1, 4, -1, -1, 1, -1, -1, 5, -1, -1, 1, -1, -1, 4, 6, -1, 4, 5, 6, 6, 7, -1
+variable daspota_kaempfe_haus[16] = 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18
+variable daspota_kaempfe_kampf[16] = 195, 196, 197, 198, 199, 201, 202, 203, 204, 205, 206, 208, 209, 210, 211, 212
+
+funktion enter_location_daspota()
+  wenn spielzustand = zustand.figquit
+    zurück 1
+  stelle = 256 * x + y
+  locations_tab_ptr = 0
+  markt = 0
+  wiederhole
+    wenn ortsliste.feld[locations_tab_ptr] = stelle
+      ortsnummer = ortsliste.nummer[locations_tab_ptr]
+      wenn ortsliste.art[locations_tab_ptr] != ortsart.signpost
+        ortszeile text(ortsliste.text[locations_tab_ptr])
+        wenn nicht gs_daspota_fightflags[ortsliste.text[locations_tab_ptr]]
+          gespräch ortsliste.art[locations_tab_ptr], ortsliste.nummer[locations_tab_ptr] - 1
+          wenn nicht gs_daspota_fightflags[ortsliste.text[locations_tab_ptr]]
+            ort_verlassen
+            zurück 1
+        hauptbild
+        bild_aus
+        bild_laden 10
+        ortszeile text(ortsliste.text[locations_tab_ptr])
+        bild_zeigen 0
+        wenn nicht daspota_beute(ortsliste.text[locations_tab_ptr])
+          wiederhole
+            bedienung
+          bis aktion != 0 oder mausklick != 0
+          mausklick = 0
+        bild_aus
+        wenn ortsliste.text[locations_tab_ptr] = 6
+          kampf kampf.dasp6b
+        sonst wenn ortsliste.text[locations_tab_ptr] = 12
+          kampf kampf.dasp12b
+        ort_verlassen
+      sonst
+        gs_town_loc_type_bak = ortsart.none
+        ortsart = ortsliste.art[locations_tab_ptr]
+        ortstext = ortsliste.text[locations_tab_ptr]
+      zurück 1
+    locations_tab_ptr = locations_tab_ptr + 1
+  bis ortsliste.feld[locations_tab_ptr] = -1
+  nahfelder
+  wenn (feldart_wert := stadtfeld(sicht[1])) >= 2 und feldart_wert <= 5
+    gs_town_loc_type_bak = ortsart.none
+    ortsart = ortsart.citizen
+    ortstext = 19
+    zurück 1
+
+bei ort_betreten (stadt)
+  zurück wahl(stadt = ort.daspota, enter_location_daspota(), -1)
+
+bei sondergebäude
+  haus = ortsnummer
+  wenn ort = ort.thorwal
+    lade_text2 wahl(haus < 41, datei.thorwal1_ltx, datei.thorwal2_ltx)
+    textbreite = 9
+    wenn haus = 28
+      THO_hetmann
+    sonst wenn haus = 29
+      THO_windriders
+    sonst wenn haus = 30
+      THO_stormchildren
+    sonst wenn haus = 31
+      THO_garaldsson
+    sonst wenn haus = 32
+      THO_eisenhof
+    sonst wenn haus = 33
+      THO_imman
+    sonst wenn haus = 34
+      THO_botschaft
+    sonst wenn haus = 35
+      ausgabe text2(70)
+    sonst wenn haus = 36
+      ausgabe text2(71)
+    sonst wenn haus = 37
+      THO_bank
+    sonst wenn haus = 38
+      ausgabe text2(82)
+    sonst wenn haus = 39
+      ausgabe text2(83)
+    sonst wenn haus = 40
+      ausgabe text2(84)
+    sonst wenn haus = 41
+      THO_arsenal
+    sonst wenn haus = 42
+      THO_magistracy
+    sonst wenn haus = 43
+      THO_mueller
+    sonst wenn haus = 44
+      THO_black_finger
+    sonst wenn haus = 45
+      THO_ugdalf
+    sonst wenn haus = 46
+      THO_academy
+    sonst wenn haus = 11 oder haus = 14 oder haus = 17 oder haus = 21
+      THO_tav_inn_combi
+  sonst wenn ort = ort.phexcaer
+    lade_text2 wahl(haus <= 3, datei.phex2_ltx, datei.phex1_ltx)
+    textbreite = 9
+    wenn haus = 1
+      PHX_phextempel
+    sonst wenn haus = 3
+      PHX_drogentempel
+    sonst wenn haus = 18
+      PHX_apotheke
+    sonst wenn haus = 20
+      PHX_healer
+    sonst wenn haus = 23
+      PHX_bordell
+    sonst wenn haus = 24
+      PHX_villa_gremob
+    sonst wenn haus = 25
+      PHX_spielhaus
+    sonst wenn haus = 26
+      PHX_fuhrhaus
+    sonst wenn haus = 27
+      PHX_stadthaus
+  sonst wenn ort = ort.einsiedlersee
+    wenn haus = 1
+      bild_laden 8
+      bild_zeigen 1
+      gespräch 18, 0
+      bild_aus
+
+variable sk_auskunft_gespraech[30] = 6, 0, 6, 1, 7, 0, 7, 1, 7, 2, 8, 0, 8, 1, 10, 1, 9, 0, 10, 0, 12, 0, 11, 0, 11, 2, 8, 2, 9, 1
+
+bei auskunft (person)
+  wenn person >= 0 und person < person.end
+    gespräch sk_auskunft_gespraech[person * 2 + 0], sk_auskunft_gespraech[person * 2 + 1]
+
+funktion get_random_known_informer_name(informer_id_plus_1)
+  für i von (zähler := 0) bis 14
+    wenn gs_informer_flags[i] != 0 und informer_id_plus_1 - 1 != i und i != person.olvir und i != person.treborn und i != person.unicorn
+      zähler = zähler + 1
+  wenn zähler = 0
+    zurück get_random_unknown_informer_name(informer_id_plus_1)
+  sonst
+    wiederhole
+      i = zufall(person.end)
+    bis i != person.olvir + 1 und i != person.treborn + 1 und i != person.unicorn + 1 und gs_informer_flags[i - 1] und i != informer_id_plus_1
+    zurück spieltext(656 + 1 + i)
+
+funktion get_random_unknown_informer_name(informer_id_plus_1)
+  für i von (zähler := 0) bis 14
+    wenn nicht gs_informer_flags[i] und informer_id_plus_1 - 1 != i und i != person.olvir und i != person.treborn und i != person.unicorn
+      zähler = zähler + 1
+  wenn zähler = 0
+    zurück get_random_known_informer_name(informer_id_plus_1)
+  sonst
+    wiederhole
+      i = zufall(person.end)
+    bis i != person.olvir + 1 und i != person.treborn + 1 und i != person.unicorn + 1 und nicht gs_informer_flags[i - 1] und i != informer_id_plus_1
+    gs_informer_flags[i - 1] = 1
+    zurück spieltext(656 + 1 + i)
+
+bei gespräch_text (gespräch2, person2, nummer, vorlage)
+  wenn gesprächsdatei = 11
+    wenn gesprächsperson = 2
+      wenn nummer = 12 oder nummer = 16 oder nummer = 17 oder nummer = 18 oder nummer = 20 oder nummer = 21 oder nummer = 22 oder nummer = 25 oder nummer = 26 oder nummer = 27 oder nummer = 28
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.1st), fürwort(held.geschlecht[einhorn_held], fall.2nd))
+      sonst wenn nummer = 19
+        ergebnis = format(vorlage, name(einhorn_held), name(einhorn_held))
+      sonst wenn nummer = 23
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.1st), fürwort(held.geschlecht[einhorn_held], fall.4th))
+      sonst wenn nummer = 29
+        ergebnis = format(vorlage, name(einhorn_held), artikel(held.geschlecht[einhorn_held], fall.1st), fürwort(held.geschlecht[einhorn_held], fall.2nd), fürwort(held.geschlecht[einhorn_held], fall.4th))
+      sonst wenn nummer = 30
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.2nd), fürwort(held.geschlecht[einhorn_held], fall.4th))
+      sonst wenn nummer = 31
+        ergebnis = format(vorlage, fürwort(held.geschlecht[einhorn_held], fall.3rd))
+      sonst wenn nummer = 32
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.1st), name(einhorn_held))
+      sonst
+        ergebnis = vorlage
+    sonst
+      ergebnis = vorlage
+  sonst wenn gesprächsdatei = 9 und gesprächsperson = 1
+    wenn nummer = 21
+      ergebnis = format(vorlage, spieltext(658))
+    sonst wenn nummer = 22
+      ergebnis = format(vorlage, spieltext(662))
+    sonst wenn nummer = 23
+      ergebnis = format(vorlage, spieltext(661))
+    sonst wenn nummer = 29
+      held = gs_tiomar_drinkmate
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fall.1st))
+    sonst
+      ergebnis = vorlage
+  sonst wenn gesprächsdatei = 7 und gesprächsperson = 2
+    wenn nummer = 19
+      ergebnis = format(vorlage, get_random_known_informer_name(person.isleif + 1))
+    sonst wenn nummer = 20
+      ergebnis = format(vorlage, get_random_unknown_informer_name(person.isleif + 1))
+    sonst
+      ergebnis = vorlage
+  sonst wenn gesprächsdatei = 6 und gesprächsperson = 0
+    wenn nummer = 35 oder nummer = 36
+      ergebnis = format(vorlage, get_random_unknown_informer_name(person.jurge + 1))
+    sonst wenn nummer = 34
+      ergebnis = format(vorlage, get_random_known_informer_name(person.jurge + 1))
+    sonst
+      ergebnis = vorlage
+  sonst wenn gesprächsdatei = 12
+    wenn gesprächsperson = 0
+      held = erster_held()
+      wenn nicht nummer oder nummer = 18
+        ergebnis = format(vorlage, name(held))
+      sonst wenn nummer = 28
+        ergebnis = format(vorlage, spieltext(663))
+      sonst wenn nummer = 29
+        ergebnis = format(vorlage, spieltext(664))
+      sonst wenn nummer = 30
+        ergebnis = format(vorlage, spieltext(672))
+      sonst wenn nummer = 38
+        ergebnis = format(vorlage, spieltext(235 + gs_swafnild_tp4))
+      sonst wenn nummer = 49
+        ergebnis = format(vorlage, spieltext(235 + gs_swafnild_tp4))
+        ort = gs_swafnild_tp4
+        gs_x_bak = wahl(gs_swafnild_tp4 = 35, 10, wahl(gs_swafnild_tp4 = 32, 2, 7))
+        gs_y_bak = wahl(gs_swafnild_tp4 = 35, 2, wahl(gs_swafnild_tp4 = 32, 14, 3))
+      sonst wenn nummer = 52
+        ergebnis = format(vorlage, spieltext(235 + gs_swafnild_tp1), spieltext(235 + gs_swafnild_tp2), spieltext(235 + gs_swafnild_tp3))
+      sonst wenn nummer = 59
+        ergebnis = format(vorlage, spieltext(235 + wahl(gs_swafnild_destination = 1, gs_swafnild_tp1, wahl(gs_swafnild_destination = 2, gs_swafnild_tp2, gs_swafnild_tp3))))
+      sonst
+        ergebnis = vorlage
+    sonst wenn gesprächsperson = 1
+      wenn nicht nummer oder nummer = 3 oder nummer = 4
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.1st))
+      sonst wenn nummer = 5
+        ergebnis = format(vorlage, fürwort(held.geschlecht[einhorn_held], fall.1st), name(einhorn_held))
+      sonst wenn nummer = 6
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.2nd), name(einhorn_held))
+      sonst wenn nummer = 8
+        ergebnis = format(vorlage, name(einhorn_held), name(einhorn_held))
+      sonst
+        ergebnis = vorlage
+  sonst wenn gesprächsdatei = 10 und gesprächsperson = 0
+    wenn nummer = 18
+      ergebnis = format(vorlage, get_random_unknown_informer_name(person.olvir + 1))
+    sonst wenn nummer = 29
+      ergebnis = format(vorlage, get_random_known_informer_name(person.olvir + 1))
+    sonst
+      ergebnis = vorlage
+  sonst wenn gesprächsdatei = 17
+    held = erster_held()
+    wenn nicht nummer oder nummer = 2 oder nummer = 25 oder nummer = 31 oder nummer = 32 oder nummer = 60 oder nummer = 78 oder nummer = 87
+      ergebnis = format(vorlage, name(held))
+    sonst wenn nummer = 13 oder nummer = 19 oder nummer = 88 oder nummer = 24
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.1st))
+    sonst wenn nummer = 14 oder nummer = 15 oder nummer = 76
+      ergebnis = format(vorlage, name(ruinen_held), fürwort(held.geschlecht[ruinen_held], fall.1st))
+    sonst wenn nummer = 26 oder nummer = 65
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.4th), fürwort(held.geschlecht[held], fall.2nd))
+    sonst
+      ergebnis = vorlage
+  sonst wenn gesprächsdatei = 0
+    wenn nummer = 40 oder nummer = 41 oder nummer = 43
+      gesprächs_held = zufallsheld()
+      ergebnis = format(vorlage, name(gesprächs_held), fürwort(held.geschlecht[gesprächs_held], fall.1st), fürwort(held.geschlecht[gesprächs_held], fall.4th))
+    sonst
+      ergebnis = vorlage
+  sonst
+    ergebnis = vorlage
+  zurück ergebnis
+
+funktion TLK_eremit(zustand)
+  wenn nicht zustand
+    gesprächsschritt = wahl(gs_hermit_visited, 1, 2)
+  sonst wenn zustand = 6
+    für held von 0 bis 6
+      held.durst[held] = 0
+      held.hunger[held] = 0
+      heilung held, held.le_max[held]
+  sonst wenn zustand = 10
+    gs_tevent134_flag = 1
+    gs_tevent137_flag = 1
+  sonst wenn zustand = 13
+    gs_hermit_visited = 1
+  sonst wenn zustand = 14
+    zeit minuten(30)
+
+funktion daspota_gespraech(gespraech, person, zustand)
+  wenn gespraech = 3 und person = 0
+    wenn zustand >= 1 und zustand <= 3 und nicht gs_daspota_fightflags[1]
+      kampf_ohne_beute = 1
+      wenn nicht kampf(kampf.dasp1a) und janein(text(22))
+        kampf_ohne_beute = 0
+        wenn nicht kampf(kampf.dasp1b)
+          gs_daspota_fightflags[1] = 1
+      kampf_ohne_beute = 0
+    zurück
+  i = 0
+  solange i < 16
+    wenn daspota_kaempfe_gespraech[i] != gespraech oder daspota_kaempfe_person[i] != person
+      i = i + 1
+      weiter
+    für k von 0 bis 2
+      wenn daspota_kaempfe_zustand[(i) * 3 + k] = zustand und nicht gs_daspota_fightflags[daspota_kaempfe_haus[i]]
+        wenn nicht kampf(daspota_kaempfe_kampf[i])
+          gs_daspota_fightflags[daspota_kaempfe_haus[i]] = 1
+        zurück
+    i = i + 1
+
+bei gespräch_schritt (gespraech, person, zustand)
+  wenn gespraech = 0
+    TLK_old_woman zustand
+  sonst wenn gespraech = 3 oder gespraech = 4 oder gespraech = 5
+    daspota_gespraech gespraech, person, zustand
+  sonst wenn gespraech = 6
+    INF_jurge_hjore person, zustand
+  sonst wenn gespraech = 7
+    INF_yasma_umbrik_isleif person, zustand
+  sonst wenn gespraech = 8
+    INF_ragna_beorn_algrid person, zustand
+  sonst wenn gespraech = 9
+    INF_eliane_tiomar person, zustand
+  sonst wenn gespraech = 10
+    INF_olvir_asgrimm person, zustand
+  sonst wenn gespraech = 11
+    INF_treborn_unicorn person, zustand
+  sonst wenn gespraech = 12
+    INF_swafnild_unicorn person, zustand
+  sonst wenn gespraech = 17
+    TLK_way_to_ruin zustand
+  sonst wenn gespraech = 18
+    TLK_eremit zustand
+
+bei seeereignis (art)
+  wenn art = see.krake
+    octopus_attack
+  sonst wenn art = see.piraten
+    pirates_attack
+
+# Beute im Haus, 0 = hier gibt es keine
+funktion daspota_beute(haus)
+  wenn haus = 1
+    beute_menge gs_daspota_location01_loot, text(21)
+  sonst wenn haus = 2
+    beute_menge gs_daspota_location02_loot, text(21)
+  sonst wenn haus = 3
+    beute_menge gs_daspota_location03_loot, text(21)
+  sonst wenn haus = 4
+    beute_menge gs_daspota_location04_loot, text(21)
+  sonst wenn haus = 5
+    beute_menge gs_daspota_location05_loot, text(21)
+  sonst wenn haus = 6
+    beute_menge gs_daspota_location06_loot, text(21)
+  sonst wenn haus = 7
+    beute_menge gs_daspota_location07_loot, text(21)
+  sonst wenn haus = 8
+    beute_menge gs_daspota_location08_loot, text(21)
+  sonst wenn haus = 10
+    beute_menge gs_daspota_location10_loot, text(21)
+  sonst wenn haus = 12
+    beute_menge gs_daspota_location12_loot, text(21)
+  sonst wenn haus = 13
+    beute_menge gs_daspota_location13_loot, text(21)
+  sonst wenn haus = 14
+    beute_menge gs_daspota_location14_loot, text(21)
+  sonst wenn haus = 16
+    beute_menge gs_daspota_location16_loot, text(21)
+  sonst wenn haus = 18
+    beute_menge gs_daspota_location18_loot, text(21)
+  sonst
+    zurück 0
+  zurück 1

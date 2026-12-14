@@ -114,7 +114,18 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 | 1 | **fertig** (14.12.2026): Schnittstelle in `Nativ/abenteuer/`, `kopplung.py` überall 0, leeres Abenteuer linkt ohne die 31 Module |
 | 2 | **fertig** (14.12.2026): [Skriptsprache](skriptsprache.md), Wolfshöhle als Skript. Gleich der C-Fassung in 115 Feldern und 3 Truhen mit je 200 Zufallsfolgen, dabei lief jede Skriptzeile |
 | 3 | **fertig** (14.12.2026): [Wüstengrab](../abenteuer/sonnenkoenig/) nur aus Daten und Skript, siehe [abenteuer-bauen.md](abenteuer-bauen.md). Automatisch vom Start bis zum Ende gespielt, mit zweimal Speichern und Laden. Im Browser geprüft: Start, Einleitung, Laufen. Seine drei Kämpfe liefen je 60-mal mit Computerkampf, aber nicht als Teil des Lösungswegs |
-| 4 | als Nächstes |
+| 4 | **fertig** (14.12.2026): Dungeons, Orte, Gespräche, Kneipen, Reise und Sonderfälle stehen in `abenteuer/schicksalsklinge/*.abt`, rund 7.800 Skriptzeilen. Siehe unten |
+| 5 | als Nächstes |
+
+#### Geprüft in Schritt 4
+
+- Skript gegen C mit zusammen über einer Million Zufallslagen: keine Abweichung, die am Skript liegt.
+- Übrig bleiben 11 Abweichungen in unsinnigen Lagen (`--wild`): `reise 64` mit mehr als 20 Beutestücken stürzt in beiden Fassungen ab. Zehn Kämpfe lesen im Basissystem hinter eine Tabelle oder werden als Endlosschleife abgebrochen. Nachgestellt: vier davon, drei geben auch ohne jeden Kampfpunkt im Skript ein anderes Ergebnis, der vierte ist eine Endlosschleife.
+- Nie gelaufen: 119 Zeilen außerhalb der Dungeons und 142 in den Dungeons. Einige sind schon im Original unerreichbar (`tevent_unused_…`).
+- Schatzkarte im Browser angesehen: Teile, Hinweise, Rückkehr ins Bild. Im Test ist sie nur eine Attrappe.
+- Die Skripte bilden Stufe 2 ab (alle Fehlerkorrekturen).
+
+Zwei Fehler des Originals behoben, weil sie fremden Speicher lasen: Zauberprobe ohne Ziel (`test_spell` in `seg098.c`) und ein fehlendes Fürwort im Einhorn-Gespräch.
 
 ### Schnittstelle (Schritt 1)
 

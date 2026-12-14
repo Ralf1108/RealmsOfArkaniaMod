@@ -731,6 +731,10 @@ signed int test_spell(struct struct_hero *hero, const signed int spell_id, signe
 				return 0;
 			}
 		} else {
+#if !defined(__BORLANDC__)
+			/* ohne Ziel (0, z.B. auf Reisen) las das Original den Speicher vor dem ersten Helden */
+			if (hero->target_object_id > 0)
+#endif
 			handicap += get_hero(hero->target_object_id - 1)->mr;
 		}
 	}

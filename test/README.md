@@ -11,7 +11,7 @@ Zwei Arten, beide brauchen die eigenen Spieldateien (`DSA_GAME_DIR`, sonst der G
 
 ```
 python test/abenteuer/bauen.py          # baut Nativ/src mit Attrappen statt SDL
-node test/abenteuer/pruefe.mjs          # 14.449 Fälle gegen referenz.tsv
+node test/abenteuer/pruefe.mjs          # alle Fälle gegen referenz.tsv
 ```
 
 | Aufruf | Zweck |
@@ -33,5 +33,7 @@ Skripte aus `abenteuer/schicksalsklinge/` lädt der Test mit. Bei `--gegen NAME`
 
 **Grenzen:**
 - Nicht geprüft: Grafik, Ton, Bedienung, Borland-Bau.
-- 339 von 350 Abenteuerfunktionen werden erreicht (`--laut` nennt die übrigen).
+- Die Schatzkarte ist eine Attrappe, sie braucht den Blick in den Browser.
+- 6.380 von 7.789 Skriptzeilen laufen im Normalfall, mit `--wild` fast alle (`--zeilen` nennt die übrigen).
+- `--wild` meldet auch Fehler des Basissystems in unmöglichen Lagen. Dann prüfen, ob das Ergebnis nur an der Speicherbelegung hängt: ein Skript ohne den betroffenen Punkt mit `--abenteuer` laden.
 - Stufe 0 (`--stufe 0`) hängt bei `gespraech` und `kneipe`: Endlosschleifen des Originals. Dort nur einzelne Arten vergleichen.

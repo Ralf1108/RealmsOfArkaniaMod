@@ -2,6 +2,7 @@
  * skript_befehle.c - Befehle der Skriptsprache, die mehr tun als eine Funktion des Spiels aufzurufen. Liste: befehle.txt
  * n = Zahl der Angaben, w = ihre Werte. Zahl und Art sind schon geprueft.
  */
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,6 +68,7 @@ static int antworten(int n, const int32_t *w) { int i; for (i = 0; i < 20; i++) 
 B(frage) { const int k = antworten(n - 1, w + 1); return GUI_radio(TXT0(0), k, ANTWORTEN); }
 B(frage_n) { antworten(n - 2, w + 2); return GUI_radio(TXT0(0), w[1], ANTWORTEN); }
 B(dialog) { const int k = antworten(n - 3, w + 3); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), k, ANTWORTEN); }
+B(dialog_n) { antworten(n - 4, w + 4); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), w[3], ANTWORTEN); }
 
 /* ---------- Zufall, Rechnen ---------- */
 B(wuerfle) { return dice_roll(w[0], w[1], 0); }
@@ -115,6 +117,26 @@ B(truhe_falle) { struct struct_chest *t = laufende(); if (t && t->trap) t->trap(
 B(truhe_hat_falle) { struct struct_chest *t = laufende(); return t && t->trap; }
 B(truhe_schloss) { struct struct_chest *t = laufende(); if (t) use_lockpicks_on_chest(t); return 0; }
 B(truhe_schluessel) { struct struct_chest *t = laufende(); if (t) use_key_on_chest(t); return 0; }
+B(platz_von) { return w[0] == -1 ? -1 : inv_slot_of_item(get_hero(w[0]), w[1]); }
+/* Schuss- und Wurfwaffen (Waffenart 7 und 8) haben keine eigenen Werte: wie im Original zaehlt, was im Helden dahinter steht */
+static int32_t kampfwert(int32_t held, size_t liste)
+{
+	const struct struct_hero *const h = get_hero(held);
+	return ((const signed char *)h)[(int)liste + h->weapon_type];
+}
+B(at_waffe) { return kampfwert(w[0], offsetof(struct struct_hero, at_talent_bonus)); }
+B(pa_waffe) { return kampfwert(w[0], offsetof(struct struct_hero, pa_talent_bonus)); }
+/* Das Spiel will eine Liste aus Bytes, Variablen des Skripts sind groesser: dann ueber eine Kopie */
+B(beute_menge)
+{
+	const struct skript_merker *const k = skript_merker(w[0] & 4095); uint8_t kopie[64]; int i;
+	if (k->groesse == 1) { uint8_t *p = skript_merker_zeiger(w[0]); if (p) loot_multi_chest(p, TXT(1)); return 0; }
+	for (i = 0; i < k->anzahl && i < 64; i++) kopie[i] = (uint8_t)skript_merker_wert(w[0], i);
+	if (i < 3 || i == 64) { skript_abbruch("diese Liste passt nicht als Beute"); return 0; }
+	loot_multi_chest(kopie, TXT(1));
+	while (i--) skript_merker_setze(w[0], i, kopie[i]);
+	return 0;
+}
 B(leiche)
 {
 	struct struct_chest *t = laufende(); uint8_t *p = skript_merker_zeiger(w[1]);

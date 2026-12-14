@@ -1,0 +1,258 @@
+# Reiseereignisse 37 bis 145. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
+
+bei reiseereignis 37
+  fertig = 0
+  wenn nicht gs_tevent037_flag
+    ereignisbild = 1
+    bild_laden 28
+    hauptbild
+    bild_zeigen 0
+    wiederhole
+      antwort = frage(text2(26), text2(27), text2(28))
+    bis antwort != -1
+    wenn antwort = 1
+      zeit minuten(15)
+      wiederhole
+        antwort = frage(text2(29), text2(30), text2(28))
+      bis antwort != -1
+      wenn antwort = 1
+        zeit minuten(15)
+        wiederhole
+          antwort = frage(text2(31), text2(30), text2(28))
+        bis antwort != -1 und antwort != 1
+    wenn antwort = 2
+      wiederhole
+        antwort = frage(text2(32), text2(33), text2(34))
+      bis antwort != -1
+    wiederhole
+      wenn antwort = 1
+        hours = eingabe(text2(35), 2)
+        wenn hours >= 4
+          ausgabe format(text2(36), hours)
+          fertig = 1
+        sonst
+          wiederhole
+            antwort = frage(text2(37), text2(33), text2(34))
+          bis antwort != -1
+          wenn antwort = 1
+            zeit stunden(4)
+            ausgabe text2(38)
+            fertig = 1
+      sonst
+        wiederhole
+          antwort = frage(text2(39), text2(40), text2(41), text2(42))
+        bis antwort != -1
+        wenn antwort = 1
+          gs_tevent037_flag = 1
+          held = (antwort := zufallsheld())
+          ausgabe format(text2(45), name(held), fürwort(held.geschlecht[held], fall.4th))
+          ap held, 20
+          ap_jeder 20
+          ausgabe text2(46)
+          eingabe text2(47), 10
+          wenn nicht gleich(eingabe_text(), "RAD")
+            eingabe text2(48), 10
+            wenn nicht gleich(eingabe_text(), "RAD")
+              eingabe text2(49), 10
+              wenn nicht gleich(eingabe_text(), "RAD")
+                ausgabe format(text2(50), name(held), artikel(held.geschlecht[held], fall.1st), name(held), fürwort(held.geschlecht[held], fall.4th))
+                verschwinden held, antwort, -1
+                fertig = 1
+              sonst
+                ausgabe text2(51)
+                ap_jeder 10
+                fertig = 1
+            sonst
+              ausgabe text2(51)
+              ap_jeder 10
+              fertig = 1
+          sonst
+            ausgabe text2(51)
+            ap_jeder 10
+            fertig = 1
+        sonst
+          wiederhole
+            antwort = frage(text2(43), text2(33), text2(34))
+          bis antwort != -1
+          wenn antwort = 2
+            held = zufallsheld()
+            zeit stunden(1)
+            ausgabe format(text2(44), name(held))
+    bis fertig
+    bild_aus
+    ereignisbild = 0
+    neu_zeichnen = 1
+
+bei reiseereignis 38
+  wenn nicht gs_met_unicorn_flag und gs_got_main_quest
+    gespräch 11, 2
+    gs_met_unicorn_flag = 1
+
+bei reiseereignis 78
+  wenn nicht jahreszeit()
+    wiederhole
+      antwort = frage(text2(78), text2(79), text2(80))
+    bis antwort != -1
+    gesicht 57
+    wenn antwort = 1
+      wenn besitzer(gegenstand.schaufel) != -1
+        wert = 5
+      sonst
+        wert = 8
+      zeit stunden(wert)
+      dialog_kurz 0, text2(81)
+      schaden_gruppe wert / 2
+      schlafgüte = -6
+      ortsart = ortsart.wildcamp
+      ort_besuchen
+      ortsart = ortsart.none
+      TRV_load_textfile -1
+      gesicht 57
+      dialog_kurz 0, text2(84)
+    sonst
+      days = 0
+      found_path = 0
+      wiederhole
+        wenn talentprobe(erster_held(), talent.orientierung, 8) > 0
+          zeit stunden(5)
+          schaden_gruppe 2
+          dialog_kurz 0, wahl(antwort = 2, text2(82), text2(85))
+          found_path = 1
+        sonst
+          zeit stunden(8)
+          dialog_kurz 0, text2(83)
+          schaden_gruppe 4
+          schlafgüte = -6
+          ortsart = ortsart.wildcamp
+          ort_besuchen
+          ortsart = ortsart.none
+          TRV_load_textfile -1
+          antwort = 1
+        gesicht 57
+      bis found_path != 0 oder (days := days + 1) >= 6
+      wenn found_path = 0
+        dialog_kurz 0, text2(86)
+        zeit stunden(8)
+        held = 0
+        für wert von 0 bis 6
+          held = wert
+          wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+            verschwinden held, wert, -1
+    schlafgüte = 0
+
+bei reiseereignis 79
+  wenn talentprobe(erster_held(), talent.wildnisleben, 4) > 0 und nicht gs_tevent079_flag oder gs_tevent079_flag != 0
+    TRV_found_camp_place 0
+    gs_tevent079_flag = 1
+
+bei reiseereignis 51
+  wenn talentprobe(erster_held(), talent.faehrtensuchen, 4) > 0 und nicht gs_tevent051_flag
+    gs_tevent051_flag = 1
+    wenn nicht TRV_follow_trail_question()
+      ausgabe text2(65)
+      ausgabe text2(66)
+      gesicht 53
+      wiederhole
+        antwort = dialog(1, 0, text2(67), text2(68), text2(69))
+      bis antwort != -1
+      wenn antwort = 1
+        gs_travel_detour = dungeon.spinnenhoehle
+  sonst wenn gs_tevent051_flag != 0
+    gesicht 53
+    wiederhole
+      antwort = dialog(1, 0, text2(70), text2(71), text2(72))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_travel_detour = dungeon.spinnenhoehle
+
+bei reiseereignis 52
+  fertig = 0
+  gesicht 52
+  wiederhole
+    wiederhole
+      antwort = dialog(1, 0, text2(73), text2(74), text2(75))
+    bis antwort != -1
+    wenn antwort = 1
+      zeit stunden(1)
+      dialog_kurz 0, text2(76)
+      fertig = 1
+    sonst
+      i = 0
+      wiederhole
+        wenn besitzer(g_travel_event_axes[i]) != -1
+          fertig = 1
+      bis fertig oder g_travel_event_axes[(i := i + 1)] = 255
+      wenn fertig
+        zeit stunden(3)
+        dialog_kurz 0, text2(77)
+      sonst
+        dialog_kurz 0, text2(78)
+  bis fertig
+
+bei reiseereignis 120
+  wenn talentprobe(erster_held(), talent.wildnisleben, 3) > 0 und nicht gs_tevent120_flag oder gs_tevent120_flag
+    gs_tevent120_flag = 1
+    TRV_found_camp_place 1
+
+bei reiseereignis 121
+  TRV_cross_a_ford text(53), 30, 0
+
+bei reiseereignis 124
+  have_climb_tools = 0
+  ausgabe text2(49)
+  wenn kletterzeug() != -1
+    have_climb_tools = 1
+    ausgabe text2(50)
+  wiederhole
+    antwort = frage(text2(51), text2(52), text2(53))
+  bis antwort != -1
+  wenn antwort = 2
+    gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
+  sonst
+    held = 0
+    für i von (zähler := 0) bis 6
+      wenn lebt_in_gruppe(held) und (talent_ret := talentprobe(held, talent.klettern, -2)) <= 0
+        zähler = zähler + 1
+        wenn talent_ret = -99 und have_climb_tools = 0
+          ausgabe format(text2(56), name(held), fürwort(held.geschlecht[held], fall.1st))
+          verschwinden held, i, -1
+        sonst
+          ausgabe format(text2(55), name(held))
+          schaden held, zufall(5)
+      held = held + 1
+    wenn nicht zähler
+      ausgabe text2(54)
+
+bei reiseereignis 125
+  gesicht 17
+  wiederhole
+    antwort = dialog(1, 0, text2(57), text2(58), text2(59), text2(60))
+  bis antwort != -1
+  wenn antwort = 1 oder antwort = 2
+    dialog_kurz 0, wahl(antwort = 1, text2(61), text2(62))
+    zeit minuten(30)
+
+bei reiseereignis 145
+  gebiet_laden 0
+  wenn nicht und_bits(reise_abzweig, 1)
+    wiederhole
+      antwort = frage(text2(42), text2(43), text2(44))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_journey_destination_town_id = ort.kravik
+      ort = ort.skelellen
+    sonst
+      gs_journey_destination_town_id = ort.skelellen
+      ort = ort.kravik
+  sonst
+    wiederhole
+      antwort = frage(text2(39), text2(40), text2(41))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_journey_destination_town_id = ort.peilinen
+      ort = ort.rovamund
+    sonst
+      gs_journey_destination_town_id = ort.rovamund
+      ort = ort.peilinen
+  ausgabe format(text2(45), spieltext(gs_journey_destination_town_id + 235))
+

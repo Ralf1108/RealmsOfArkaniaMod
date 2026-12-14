@@ -23,6 +23,7 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `frage_n(frage, anzahl, antworten ...)` | Zahl | wie frage, zeigt nur die ersten antworten |
 | `gesicht(nummer)` |  | lädt ein Porträt für den nächsten Dialog |
 | `dialog(bild, name, text, antworten ...)` | Zahl | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. bild 1 = geladenes Gesicht, 0 = ohne |
+| `dialog_n(bild, name, text, anzahl, antworten ...)` | Zahl | wie dialog, zeigt nur die ersten antworten |
 | `dialog_kurz(gesicht, text)` |  | ein Satz mit Porträt ohne Antworten |
 | `gespräch(datei, person)` |  | startet ein Gespräch |
 | `fürwort(geschlecht, fall)` | Text | ER, SIE, IHN ... |
@@ -48,7 +49,9 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `bild_aus()` |  | beendet die Bewegung im Bild |
 | `hauptbild()` |  | zeichnet den Hauptbildschirm neu |
 | `statuszeile()` |  | zeichnet die Heldenleiste neu |
-| `schatzkarte()` |  | zeigt die Schatzkarte des Abenteuers |
+| `schatzkarte()` |  | zeigt die Schatzkarte, startet den Block bei schatzkarte |
+| `teilebild(datei, sichtbar, x, y, anzahl)` |  | schwarzer Bildschirm, darauf alle Teile aus einer NVF-Datei, deren Platz in sichtbar nicht 0 ist |
+| `teilebild_ende()` |  | wartet kurz und stellt den Bildschirm wieder her |
 | `klang(datei)` |  | spielt ein Geräusch |
 | `warte(bilder)` |  | wartet oder bis eine Taste kommt |
 | `warte_bild()` |  | wartet ein Bild |
@@ -120,7 +123,7 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `gib(gegenstand, anzahl)` | Zahl | Gruppe erhält einen Gegenstand, 1 = angenommen |
 | `gib_held(held, gegenstand, anzahl)` | Zahl | Held erhält einen Gegenstand |
 | `nimm(held, platz, anzahl)` | Zahl | entfernt einen Gegenstand aus dem Gepäck |
-| `platz_von(held, gegenstand)` | Zahl | Platz im Gepäck, -1 = nicht dabei |
+| `platz_von(held, gegenstand)` | Zahl | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist |
 | `besitzer(gegenstand)` | Zahl | erster Held mit dem Gegenstand, -1 = keiner |
 | `anzahl_held(held, gegenstand)` | Zahl | wie viele der Held hat |
 | `anzahl_gruppe(gegenstand)` | Zahl | wie viele die Gruppe hat |
@@ -135,6 +138,8 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `kräuter(held, stunden, erschwernis)` | Zahl | Kräutersuche |
 | `beute(inhalt)` |  | Truhe mit diesem Inhalt zeigen |
 | `beute_text(inhalt, text, text_leer)` |  | wie beute mit eigenem Text |
+| `at_waffe(held)` | Zahl | Attacke mit der Waffe in der Hand |
+| `pa_waffe(held)` | Zahl | Parade mit der Waffe in der Hand |
 | `beute_menge(inhalt, text)` |  | Inhalt mit Stückzahlen |
 | `leiche(text, merker)` |  | Leiche durchsuchen: Frage, Boron zürnt vielleicht, danach truhe_beute |
 | `truhe_wähle(dungeon, feld)` |  | macht eine Truhe zur laufenden, auch außerhalb von Dungeons |
@@ -168,6 +173,7 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `dungeon_betreten(dungeon)` |  |  |
 | `grube(schaden)` |  | Fallgrube, bleibt auf der Karte |
 | `grubensturz(schaden)` | Zahl | Fallgrube |
+| `weg_zeichnen(weg, punkte, rückwärts, löschen)` |  | zeichnet die ersten Punkte eines Landwegs auf die Reisekarte |
 | `grubensturz_seil()` |  | Fallgrube, in die die Gruppe bei Dunkelheit mit dem Seil hinabsteigt |
 | `wasserfass(merker)` |  | Wasserfass |
 | `nahfelder()` |  | berechnet die sichtbaren Felder neu |
@@ -273,7 +279,6 @@ Lesen und setzen wie eine Variable. Dazu kommen alle gespeicherten Merker des Sp
 | `gespräch_fertig` | (g_dialog_done) |
 | `dialog_sperre` | (g_dialogbox_lock) |
 | `textdatei` | (g_tx_file_index) |
-| `karte_doppelt` | 1 = die Schatzkarte meldet, dass es das neue Teil schon gab |
 | `reise_ereignis` | (g_travel_event_active) |
 | `reise_abzweig` | (g_journey_crosslink_status) |
 | `reise_x` | (g_pp20_index) |

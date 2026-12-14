@@ -1,0 +1,398 @@
+# Reiseereignisse: gemeinsame Bausteine. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
+
+variable g_travel_event_id = -1
+variable g_travel_event_axes[6] = 8, 11, 33, 16, 135, 255
+
+# laedt FEATURE.LTX und die zum Ereignis gehoerende FEATUREn.LTX
+funktion TRV_load_textfile(nummer)
+  lade_text datei.feature_ltx
+  wenn nummer = -1
+    nummer = g_travel_event_id
+  lade_text2 wahl(nummer = 37 oder nummer = 47 oder nummer = 100, datei.feature9_ltx, wahl(nummer = 16, datei.feature8_ltx, wahl(nummer < 30, datei.feature1_ltx, wahl(nummer < 54, datei.feature2_ltx, wahl(nummer < 70, datei.feature3_ltx, wahl(nummer < 90, datei.feature4_ltx, wahl(nummer < 111, datei.feature5_ltx, wahl(nummer < 126, datei.feature6_ltx, wahl(nummer < 143, datei.feature7_ltx, datei.feature8_ltx)))))))))
+  g_travel_event_id = nummer
+
+# executes a fight and load a textfile
+funktion TRV_fight_event(nummer, nummer2)
+  ergebnis = kampf(nummer)
+  TRV_load_textfile nummer2
+  zurück ergebnis
+
+funktion TRV_found_herb_place(hunt_hint)
+  held = erster_held()
+  wurf = zufall(5) + 2
+  zeile = format(text(0), text(wurf), name(held), wahl(hunt_hint != 0, text(42), ""))
+  wiederhole
+    antwort = frage(zeile, text(1), text(2))
+  bis antwort != -1
+  wenn antwort = 1
+    TRV_inside_herb_place
+
+funktion TRV_inside_herb_place()
+  bild_laden 1
+  hauptbild
+  bild_zeigen 0
+  held_nr = wähle_held(spieltext(326))
+  wenn held_nr != -1
+    hours = eingabe(spieltext(327), 1)
+    wenn hours > 0
+      screen_bak = sonderbild
+      sonderbild = 1
+      kräuter held_nr, hours - 1, -3
+      sonderbild = screen_bak
+  bild_aus
+  neu_zeichnen = 1
+
+# Rastplatz am Weg: Ortsbeschreibung zufaellig (FEATURE.LTX 11..15), Frage nach Rast, dann Wildnislager (g_good_camp_place = 1)
+funktion TRV_found_camp_place(bonus_type)
+  wurf = zufall(5) + 10
+  zeile = format(text(8), text(wurf), wahl(bonus_type = 1, text(42), wahl(bonus_type = 2, text(45), "")))
+  wiederhole
+    antwort = frage(zeile, text(9), text(10))
+  bis antwort != -1
+  wenn antwort = 1
+    kräuter_zuschlag = 0
+    vorräte_zuschlag = 0
+    schlafgüte = 0
+    wenn bonus_type = 1
+      vorräte_zuschlag = -3
+    sonst wenn bonus_type = 2
+      kräuter_zuschlag = -3
+    guter_lagerplatz = 1
+    ortsart = ortsart.wildcamp
+    ort_besuchen
+    guter_lagerplatz = ortsart.none
+    ortsart = ortsart.none
+    TRV_load_textfile -1
+    kräuter_zuschlag = 0
+    vorräte_zuschlag = 0
+    schlafgüte = 0
+    neu_zeichnen = 2
+    zurück 1
+
+# Jagd-/Nahrungsplatz am Weg: Frage, ob der Tagesmarsch beendet und nach Nahrung gesucht wird
+funktion TRV_found_replenish_place(herb_hint)
+  zeile = format(text(16), text(zufall(5) + 11), wahl(herb_hint != 0, text(45), ""))
+  wiederhole
+    antwort = frage(zeile, text(21), text(22))
+  bis antwort != -1
+  wenn antwort = 1
+    bild_laden 1
+    hauptbild
+    bild_zeigen 0
+    für held_nr von 0 bis 6
+      lager_wache[held_nr] = 0
+      lager_magie[held_nr] = 0
+      lager_kräuter[held_nr] = 0
+      lager_vorräte[held_nr] = 0
+    vorräte -3, 0
+    zeit stunden(1)
+    bild_aus
+    neu_zeichnen = 1
+
+# Herberge am Weg: Frage nach Einkehr, dann do_location() mit LOCTYPE_INN
+funktion TRV_found_inn(inn_name_tx, inn_typeindex)
+  bild_laden 12
+  hauptbild
+  bild_zeigen 0
+  wenn janein(text(23))
+    ortstext = inn_name_tx
+    ortsnummer = inn_typeindex
+    ortsart = ortsart.inn
+    ort_besuchen
+    ortsart = ortsart.none
+    TRV_load_textfile -1
+  bild_aus
+  neu_zeichnen = 1
+
+# question if you want to rest in a hut
+funktion TRV_enter_hut_question()
+  bild_laden 8
+  hauptbild
+  bild_zeigen 0
+  antwort = janein(text(24))
+  bild_aus
+  neu_zeichnen = 1
+  zurück antwort
+
+funktion TRV_follow_trail_question()
+  held = erster_held()
+  zeile = format(text(25), name(held))
+  wiederhole
+    antwort = frage(zeile, text(26), text(27))
+  bis antwort != -1
+  zurück antwort - 1
+
+# Furt: durchqueren (TRV_ford_test()) oder umkehren
+funktion TRV_cross_a_ford(msg, time, handicap)
+  fertig = 0
+  ereignisbild = 1
+  bild_laden 7
+  hauptbild
+  bild_zeigen 0
+  wiederhole
+    zeile = format(text(34), msg)
+    wiederhole
+      antwort = frage(zeile, text(35), text(36))
+    bis antwort != -1
+    wenn antwort = 1
+      fertig = 1
+      TRV_ford_test handicap, time
+    sonst
+      antwort = janein(text(39))
+      wenn antwort = 1
+        gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
+        fertig = 1
+  bis fertig
+  bild_aus
+  ereignisbild = 0
+  neu_zeichnen = 1
+  zurück 1
+
+funktion TRV_ford_test(handicap, time)
+  für held von 0 bis 6
+    wenn lebt_in_gruppe(held)
+      wenn eigenschaftsprobe(held, eigenschaft.ge, handicap) <= 0
+        zeit minuten(time)
+        zeile = format(text(37), name(held))
+        krankheit held, krankheit.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaft.kk] + held.eigenschaft_zuschlag[held, eigenschaft.kk])
+        verlieren held, 1, spieltext(506)
+      sonst
+        zeit minuten(10)
+        zeile = format(text(38), name(held))
+      ausgabe zeile
+
+# Faehre: sofort uebersetzen (5-facher Preis), warten bis die Faehre voll ist, oder umkehren
+funktion TRV_ferry(msg, preis)
+  fertig = 0
+  heroes_num = helden_zahl()
+  fix_base_price = preis
+  wiederhole
+    preis = fix_base_price
+    zeile = format(text(28), msg, preis, 5 * preis)
+    wiederhole
+      antwort = frage(zeile, text(29), text(30), text(31))
+    bis antwort != -1
+    wenn antwort = 1
+      preis = preis * (5 * heroes_num)
+      geld_gruppe = geld()
+      wenn preis > geld_gruppe
+        ausgabe spieltext(401)
+      sonst
+        fertig = 1
+        geld_gruppe = geld_gruppe - preis
+        setze_geld geld_gruppe
+        zeit minuten(30)
+    sonst wenn antwort = 2
+      preis = preis * heroes_num
+      geld_gruppe = geld()
+      wenn preis > geld_gruppe
+        ausgabe spieltext(401)
+      sonst
+        geld_gruppe = geld_gruppe - preis
+        setze_geld geld_gruppe
+        ausgabe format(text(32), (fertig := zufall(6)))
+        zeit stunden(fertig)
+        fertig = 1
+    sonst wenn janein(text(33))
+      gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
+      fertig = 1
+  bis fertig
+  zurück 1
+
+bei reiseereignis 1
+  TRV_found_inn ort.daspota, 65
+
+bei reiseereignis 2
+  gesicht 10
+  wiederhole
+    antwort = dialog(1, 0, text2(0), text2(1), text2(2), text2(3))
+  bis antwort != -1
+  wenn antwort = 1 oder antwort = 2
+    dialog_kurz 0, wahl(antwort = 1, text2(4), text2(5))
+    zeit minuten(15)
+
+bei reiseereignis 3
+  TRV_ferry text(69), 5
+
+bei reiseereignis 4
+  wenn talentprobe(erster_held(), talent.faehrtensuchen, 2) > 0 und nicht gs_tevent004_flag oder gs_tevent004_flag
+    gs_tevent004_flag = 1
+    wenn nicht TRV_follow_trail_question()
+      TRV_hunt_generic 29, 6, -2, 4, 10, 8, 7, 5, 7, 80, 0
+
+# Jagd mit Schusswaffe nach einer Faehrte (Texte ab text_start in FEATUREn.LTX)
+funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2, handicap_ranged_weapon, ap_all1, ap_hero, ap_all2, ap_all3, foods1, foods2)
+  ereignisbild = 1
+  bild_laden ani_id
+  hauptbild
+  bild_zeigen 0
+  ausgabe text2(text_start)
+  held = 0
+  für i von (failed_sneaks_num := 0) bis 6
+    wenn lebt_in_gruppe(held) und talentprobe(held, talent.schleichen, handicap_sneak_1) <= 0
+      failed_sneaks_num = failed_sneaks_num + 1
+    held = held + 1
+  wenn failed_sneaks_num
+    wiederhole
+      antwort = frage(text2(text_start + 1), text2(text_start + 7), text2(text_start + 8))
+    bis antwort != -1
+  sonst
+    i = wähle_held_fest(text2(text_start + 2))
+    held = i
+    wenn talentprobe(held, talent.schleichen, handicap_sneak_2) <= 0
+      wiederhole
+        antwort = frage(text2(text_start + 1), text2(text_start + 7), text2(text_start + 8))
+      bis antwort != -1
+    sonst
+      zeile = format(text2(text_start + 3), name(held))
+      eingabe zeile, (failed_sneaks_num := 0)
+      wenn (i := talentprobe(held, talent.schusswaffen, handicap_ranged_weapon)) > 0
+        failed_sneaks_num = failed_sneaks_num + 1
+      wenn (shot2 := talentprobe(held, talent.schusswaffen, handicap_ranged_weapon)) > 0
+        failed_sneaks_num = failed_sneaks_num + 1
+      wenn failed_sneaks_num = 2 oder i = 99 oder shot2 = 99
+        ausgabe format(text2(text_start + 4), name(held))
+        ap_jeder ap_all1
+        ap held, ap_hero
+        zeit stunden(1)
+        gib gegenstand.proviantpaket, foods1
+        antwort = 0
+      sonst
+        zeile = format(text2(wahl(failed_sneaks_num = 1, text_start + 5, text_start + 6)), name(held))
+        wiederhole
+          antwort = frage(zeile, text2(text_start + 7), text2(text_start + 8))
+        bis antwort != -1
+  wenn antwort = 2
+    ap_jeder ap_all2
+    wenn foods2 != 0
+      gib gegenstand.proviantpaket, foods2
+  sonst wenn antwort = 1
+    ausgabe text2(text_start + 9)
+    zeit stunden(2)
+    ap_jeder ap_all3
+  bild_aus
+  ereignisbild = 0
+  neu_zeichnen = 1
+
+bei reiseereignis 5
+  wenn talentprobe(erster_held(), talent.wildnisleben, 0) > 0 und nicht gs_tevent005_flag oder gs_tevent005_flag
+    TRV_found_camp_place 1
+    gs_tevent005_flag = 1
+
+bei reiseereignis 6
+  TRV_ferry text(69), 4
+
+bei reiseereignis 7
+  season = jahreszeit()
+  wenn season = jahreszeit.autumn oder season = jahreszeit.spring
+    TRV_barrier 16
+
+# Bach ohne Bruecke: Umweg suchen (2 h) oder mit zwei Seilen/Strickleitern, Axt und Hammer eine Bruecke bauen
+funktion TRV_barrier(text_start)
+  fertig = 0
+  gesicht 54
+  wiederhole
+    wiederhole
+      antwort = dialog(1, 0, text2(text_start + 0), text2(text_start + 1), text2(text_start + 2))
+    bis antwort != -1
+    wenn antwort = 1
+      zeit stunden(2)
+      dialog_kurz 0, text2(text_start + 3)
+      fertig = 1
+    sonst
+      held = 0
+      für i von (tools_num := 0) bis 6
+        wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+          tools_num = tools_num + anzahl_held(held, gegenstand.seil)
+          tools_num = tools_num + anzahl_held(held, gegenstand.strickleiter)
+        held = held + 1
+      wenn tools_num >= 2
+        i = 0
+        tools_num = 1
+        wiederhole
+          wenn besitzer(g_travel_event_axes[i]) != -1
+            tools_num = 0
+          i = i + 1
+        bis nicht tools_num oder g_travel_event_axes[i] = 255
+        wenn tools_num oder besitzer(gegenstand.hammer) = -1
+          dialog_kurz 0, text2(text_start + 4)
+        sonst
+          held = 0
+          für i von (tools_num := 0) bis 6
+            wenn held.typ[held] und held.gruppe[held] = gruppe und nicht held.tot[held] und talentprobe(held, talent.wildnisleben, 0) > 0
+              tools_num = tools_num + 1
+            held = held + 1
+          ap_jeder 10
+          i = platz_von((held := besitzer(gegenstand.seil)), gegenstand.seil)
+          wenn i = -1
+            i = platz_von((held := besitzer(gegenstand.strickleiter)), gegenstand.strickleiter)
+          nimm held, i, 1
+          i = platz_von((held := besitzer(gegenstand.seil)), gegenstand.seil)
+          wenn i = -1
+            i = platz_von((held := besitzer(gegenstand.strickleiter)), gegenstand.strickleiter)
+          nimm held, i, 1
+          wenn tools_num >= 3
+            dialog_kurz 0, text2(text_start + 6)
+          sonst
+            held = wähle_held_fest(text2(text_start + 5))
+            ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht[held], fall.3rd), fürwort(held.geschlecht[held], fall.4th))
+            dialog_kurz 0, ansage
+            krankheit held, krankheit.dumpfschaedel, 30
+            verlieren held, 30, spieltext(506)
+          fertig = 1
+      sonst
+        dialog_kurz 0, text2(text_start + 4)
+  bis fertig != 0
+
+bei reiseereignis 8
+  wenn talentprobe(erster_held(), talent.wildnisleben, 2) > 0 und nicht gs_tevent008_flag oder gs_tevent008_flag
+    TRV_found_replenish_place 0
+    gs_tevent008_flag = 1
+
+bei reiseereignis 9
+  wenn talentprobe(erster_held(), talent.pflanzenkunde, 4) > 0 und nicht gs_tevent009_flag oder gs_tevent009_flag
+    kräuter_besonders = gegenstand.einbeere
+    TRV_found_herb_place 0
+    kräuter_besonders = -1
+    gs_tevent009_flag = 1
+
+bei reiseereignis 10
+  TRV_found_inn ort.varnheim, 66
+
+bei reiseereignis 12
+  TRV_cross_a_ford text(53), 30, 0
+
+bei reiseereignis 18
+  TRV_cross_a_ford text(53), 20, 0
+
+bei reiseereignis 19
+  TRV_cross_a_ford text(70), 20, 0
+
+bei reiseereignis 23
+  TRV_ferry text(69), 3
+
+bei reiseereignis 92
+  gespräch 0, 0
+
+# Läuft um jedes Reiseereignis herum
+bei reiseereignis (nummer)
+  TRV_load_textfile nummer
+  breite_davor = textbreite
+  x_davor = bild_x
+  y_davor = bild_y
+  karte_davor = gs_show_travel_map
+  bild_x = 0
+  bild_y = 0
+  gs_show_travel_map = 0
+  textbreite = 9
+  dialog_sperre = 1
+  reise_ereignis = 1
+  reiseereignis nummer
+  reise_ereignis = 0
+  gs_show_travel_map = karte_davor
+  bild_x = x_davor
+  bild_y = y_davor
+  textbreite = breite_davor
+  dialog_sperre = 0
+  lade_text datei.maptext_ltx
+  uhr_läuft = 1

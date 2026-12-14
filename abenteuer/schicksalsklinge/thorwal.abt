@@ -1,0 +1,511 @@
+# Thorwal: Sondergebäude. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
+
+# the Eisenhof: visit a smith (typeindex 41) or ask a worker for 1 S (CH test, rumor)
+funktion THO_eisenhof()
+  wiederhole
+    antwort = frage(text2(47), text2(48), text2(49), text2(50))
+  bis antwort != -1
+  wenn antwort = 1
+    ortsnummer = 41
+    schmied
+  sonst wenn antwort = 2
+    eingabe text2(51), 0
+    münzen = geld()
+    münzen = münzen - 10
+    setze_geld münzen
+    wenn eigenschaftsprobe(erster_held(), eigenschaft.ch, 0) > 0
+      eingabe text2(52), 0
+      zeile = text(zufall(26) + 55)
+      eingabe zeile, 0
+    sonst
+      eingabe text2(53), 0
+
+# the Imman stadium: games only in spring and autumn on day 5 of the week
+funktion THO_imman()
+  wert = jahreszeit()
+  wenn (wert = jahreszeit.spring oder wert = jahreszeit.autumn) und gs_day_of_week = 5
+    wenn janein(text2(55)) != 0
+      wert = zufall(4) + 56
+      zeile = format(text2(56), text2(wert), text2(zufall(7) + 60), text2(wert), zufall_von(15, 30), zufall(14))
+      eingabe zeile, 0
+  sonst
+    eingabe text2(54), 0
+
+# the embassy of the old empire
+funktion THO_botschaft()
+  closed = 0
+  wenn gs_year > 17 oder gs_year = 17 und gs_month > 5
+    closed = 1
+  eingabe wahl(nicht closed, text2(68), text2(69)), 0
+
+# Stoerrebrandt's office: deposit and withdraw money, credit of at most 20 D per month
+funktion THO_bank()
+  fertig = 0
+  wenn gs_bank_deposit <= -1000
+    eingabe text2(77), 0
+    wenn nicht gs_debt_days
+      gs_debt_days = 7
+  gesicht 16
+  wiederhole
+    zeile2 = format(text2(72), gs_bank_deposit)
+    wiederhole
+      antwort = dialog(1, text2(81), zeile2, text2(73), text2(74), text2(80))
+    bis antwort != -1
+    wenn antwort = 2
+      antwort = eingabe(text2(75), 3)
+      wenn antwort <= 0
+        dialog 1, text2(81), text2(79)
+      sonst wenn gs_days_to_cens oder gs_bank_deposit > 0 und gs_bank_deposit + 200 < antwort oder gs_bank_deposit <= 0 und antwort > 200
+        dialog 1, text2(81), text2(76)
+      sonst
+        wenn gs_bank_deposit < antwort
+          wenn gs_bank_deposit > 0
+            antwort = antwort - gs_bank_deposit
+            geld_gruppe = geld()
+            geld_gruppe = geld_gruppe + 10 * gs_bank_deposit
+            setze_geld geld_gruppe
+            gs_bank_deposit = 0
+          gs_monthly_credit = gs_monthly_credit + antwort
+          wenn gs_monthly_credit > 200
+            dialog 1, text2(81), text2(76)
+            excess = gs_monthly_credit - 200
+            antwort = antwort - excess
+            gs_monthly_credit = 200
+            wenn antwort < 0
+              antwort = 0
+          wenn gs_monthly_credit >= 200
+            gs_days_to_cens = 30
+        gs_bank_deposit = gs_bank_deposit - antwort
+        geld_gruppe = geld()
+        geld_gruppe = geld_gruppe + 10 * antwort
+        setze_geld geld_gruppe
+    sonst wenn antwort = 1
+      wenn gs_bank_deposit >= 30000
+        ausgabe "TUT MIR LEID, ICH AKZEPTIERE MAXIMAL 30000 SILBERMÜNZEN!"
+      sonst
+        antwort = eingabe(text2(75), 3)
+        geld_gruppe = geld()
+        wenn antwort * 10 > geld_gruppe
+          ausgabe spieltext(401)
+        sonst wenn antwort <= 0
+          dialog 1, text2(81), text2(79)
+        sonst
+          geld_gruppe = geld_gruppe - 10 * antwort
+          setze_geld geld_gruppe
+          gs_days_to_cens = 0
+          gs_bank_deposit = gs_bank_deposit + antwort
+          wenn gs_monthly_credit
+            gs_monthly_credit = gs_monthly_credit - antwort
+            wenn gs_monthly_credit < 0
+              gs_monthly_credit = 0
+          wenn gs_bank_deposit > -1000
+            gs_debt_days = 0
+    sonst
+      fertig = 1
+  bis fertig
+
+# the arsenal: with the letter of Jadra (or of the hetman) the party may choose weapons for a budget of 15 D per gs_subvention (at least 10 D), as merchant 92
+funktion THO_arsenal()
+  wenn uhr < stunden(8) oder uhr > stunden(19)
+    ausgabe spieltext(482)
+  sonst wenn gs_merchant_kicked_flags[ortsnummer]
+    händler_gespräch
+  sonst wenn gs_arsenal_money
+    gesicht 13
+    options = wahl(besitzer(gegenstand.schreiben_von_jadra) != -1 oder besitzer(gegenstand.empfehlungsschreiben_hetman) != -1, 2, 1)
+    wiederhole
+      antwort = dialog_n(1, 0, text2(0), options, text2(2), text2(1))
+    bis antwort != -1
+    wenn antwort = 2
+      wenn gs_arsenal_money = -1
+        wenn (gs_arsenal_money := 15 * gs_subvention) < 10
+          gs_arsenal_money = 10
+      ansage = format(text2(3), gs_arsenal_money)
+      gs_arsenal_money = gs_arsenal_money * 100
+      dialog_kurz 0, ansage
+      geld_gruppe = geld()
+      setze_geld gs_arsenal_money
+      ortsnummer = händler.thorwal_zeughaus
+      breite_davor = textbreite
+      textbreite = 3
+      händler
+      gs_arsenal_money = geld()
+      gs_arsenal_money = gs_arsenal_money / 100
+      textbreite = breite_davor
+      setze_geld geld_gruppe
+    sonst
+      dialog_kurz 0, text2(4)
+      gs_need_letter = 1
+  sonst
+    ausgabe "OFFENSICHTLICH GESCHLOSSEN!"
+
+# the magistracy: Jadra gives the party her letter (after the main quest was given)
+funktion THO_magistracy()
+  wenn nicht gs_got_main_quest
+    ausgabe text2(5)
+    ausgabe text2(6)
+    ausgabe text2(7)
+  sonst
+    wiederhole
+      antwort = frage(text2(5), text2(8), text2(9), text2(10))
+    bis antwort != -1
+    wenn antwort = 1
+      wenn nicht gs_got_letter_jad
+        gs_got_letter_jad = 1
+        ausgabe text2(14)
+        gib gegenstand.schreiben_von_jadra
+      sonst
+        ausgabe text2(15)
+    sonst wenn antwort = 2
+      ausgabe text2(12)
+    sonst
+      ausgabe text2(13)
+
+# the windmill
+funktion THO_mueller()
+  wenn janein(text2(16))
+    ausgabe wahl(nicht gs_visited_miller, text2(17), text2(18))
+    gs_visited_miller = 1
+
+# the black finger (tower of the historian Doran von Honingen, who wants no visitors)
+funktion THO_black_finger()
+  wenn frage(text2(19), text2(20), text2(21)) = 1
+    ausgabe text2(22)
+
+funktion dramosch_says(msg)
+  dialog 1, text2(48), msg
+
+# the Zwingfeste: master Dramosch and the Ugdalf quest
+funktion THO_ugdalf()
+  gesicht wahl(gs_quest_ugdalf = 0, 0, 14)
+  wenn gs_quest_ugdalf = 0
+    wurf = zufall(10) - 1
+    antwort = dialog(1, 0, text2(23), text2(wurf + 38), text2(24), text2(25))
+    wenn antwort = 1
+      dialog 1, 0, text2(27)
+    sonst wenn antwort = 2
+      dialog 1, 0, text2(28)
+      gesicht 14
+      dramosch_says text2(29)
+      wiederhole
+        antwort = dialog(1, text2(48), text2(30), text2(31), text2(32))
+      bis antwort != -1
+      wenn antwort = 1
+        dramosch_says text2(33)
+        gs_quest_ugdalf = 1
+      sonst
+        dramosch_says text2(34)
+  sonst wenn gs_quest_ugdalf = 1 oder nicht gs_dng14_ugdalf_done
+    dramosch_says text2(35)
+    dungeon_betreten dungeon.zwingfeste
+    gs_x_bak = x
+    gs_y_bak = y
+    wenn gs_quest_ugdalf = 1
+      gib_geld 2000
+      gs_quest_ugdalf = 2
+  sonst wenn gs_quest_ugdalf = 3
+    dramosch_says text2(36)
+    zeit stunden(8)
+    gs_quest_ugdalf = 4
+    ap_jeder 25
+    gib_geld 5000
+  sonst
+    dramosch_says text2(37)
+    ansage = text(zufall(26) + 55)
+    dramosch_says ansage
+    dungeon_betreten dungeon.zwingfeste
+    gs_x_bak = x
+    gs_y_bak = y
+
+funktion academy_analues()
+  eingabe text2(62), 0
+  gs_in_academy = 99
+  held_nr = wähle_held(spieltext(794))
+  wenn held_nr != -1
+    zauberer = held_nr
+    tx_file_index_bak = textdatei
+    lade_text datei.spelltxt_ltx
+    zeile = format(text2(64), zauber_analüs())
+    wenn tx_file_index_bak != -1 und tx_file_index_bak != 222
+      lade_text tx_file_index_bak
+    eingabe zeile, 0
+    gs_academy_daily_ident = 1
+  gs_in_academy = 0
+
+funktion fix_academy_uncurse(held)
+  wenn held.verwandelt[held]
+    held.verwandelt[held] = 0
+    für i von 0 bis 6
+      held.eigenschaft[held, i] = held.eigenschaft[held, i] + 1
+
+# the academy (Schule der Hellsicht): remove a curse, analyse an artifact, no potions
+funktion THO_academy()
+  held = 0
+  verfluchter = -1
+  für i von 0 bis 6
+    held = i
+    wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe und (held.abtrünnig[held] oder held.verwandelt[held])
+      verfluchter = i
+      abbruch
+  wiederhole
+    antwort = frage(text2(49), text2(50), text2(51), text2(52))
+  bis antwort != -1
+  wenn antwort = 1
+    wenn verfluchter = -1
+      eingabe text2(67), 0
+    sonst wenn gs_academy_daily_curse != 0
+      eingabe text2(65), 0
+    sonst
+      zeile = format(text2(53), name(held))
+      wiederhole
+        antwort = frage(zeile, text2(68), text2(69))
+      bis antwort != -1
+      wenn antwort = 1
+        ding = academy_get_equal_item(2000)
+        wenn ding >= 0
+          zeile = format(text2(56), beugung(oder_bits(oder_bits(beugung.definite_article, beugung.singular), beugung.4th_case), ding, beugung.name_type_item))
+          wiederhole
+            antwort = frage(zeile, text2(57), text2(58), text2(59), text2(60))
+          bis antwort != -1
+          wenn antwort = 1 oder antwort = 3
+            eingabe text2(61), 0
+          sonst
+            i = bezahlstück(ding)
+            held = i / 100
+            i = i % 100
+            wenn nimm(held, i, 1)
+              eingabe text2(62), 0
+              zeile = format(text2(63), name(verfluchter))
+              eingabe zeile, 0
+              gs_academy_daily_curse = 1
+              held.abtrünnig[verfluchter] = 0
+              fix_academy_uncurse verfluchter
+            sonst
+              eingabe text2(70), 0
+        sonst wenn ding = -2
+          geld_gruppe = geld()
+          geld_gruppe = geld_gruppe - 2000
+          setze_geld geld_gruppe
+          zeile = format(text2(63), name(verfluchter))
+          eingabe zeile, 0
+          gs_academy_daily_curse = 1
+          held.abtrünnig[verfluchter] = 0
+          fix_academy_uncurse verfluchter
+        sonst
+          eingabe spieltext(401), 0
+      sonst
+        eingabe text2(70), 0
+  sonst wenn antwort = 2
+    wenn gs_academy_daily_ident != 0
+      eingabe text2(66), 0
+    sonst
+      wiederhole
+        antwort = frage(text2(54), text2(68), text2(69))
+      bis antwort != -1
+      wenn antwort = 1
+        ding = academy_get_equal_item(1000)
+        wenn ding >= 0
+          zeile = format(text2(56), beugung(oder_bits(oder_bits(beugung.definite_article, beugung.singular), beugung.4th_case), ding, beugung.name_type_item))
+          wiederhole
+            antwort = frage(zeile, text2(57), text2(58), text2(59), text2(60))
+          bis antwort != -1
+          wenn antwort = 1 oder antwort = 3
+            eingabe text2(61), 0
+          sonst
+            i = bezahlstück(ding)
+            held = i / 100
+            i = i % 100
+            wenn nimm(held, i, 1)
+              academy_analues
+            sonst
+              eingabe text2(70), 0
+        sonst wenn ding = -2
+          geld_gruppe = geld()
+          geld_gruppe = geld_gruppe - 1000
+          setze_geld geld_gruppe
+          academy_analues
+        sonst
+          eingabe spieltext(401), 0
+      sonst
+        eingabe text2(70), 0
+  sonst
+    eingabe text2(55), 0
+
+funktion academy_get_equal_item(preis)
+  ergebnis = -2
+  geld_gruppe = geld()
+  wenn preis > geld_gruppe
+    ergebnis = -1
+    für held von 0 bis 5
+      wenn lebt_in_gruppe(held)
+        für fach von 0 bis 22
+          wenn held.gepäck[held, fach] != gegenstand.none und nicht held.gepäck_zerbrochen[held, fach]
+            wenn ware.preis[held.gepäck[held, fach]] * ware.einheit[held.gepäck[held, fach]] >= preis
+              ergebnis = held.gepäck[held, fach]
+              abbruch
+      wenn ergebnis != -1
+        abbruch
+  zurück ergebnis
+
+# the Ottaskin of the hetleute: audience with hetman Tronde (main quest, letter of recommendation)
+funktion THO_hetmann()
+  gesicht 66
+  wenn nicht gs_got_letter_het und gs_got_main_quest und (gs_jurge_awaits_letter oder gs_need_letter)
+    für i von (map_parts := 0) bis 8
+      wenn gs_treasure_maps[i] != 0
+        map_parts = map_parts + 1
+    gesicht 61
+    dialog 1, text2(85), text(82)
+    dialog 1, text2(85), text(83)
+    dialog 1, text2(85), wahl(gs_min_map_parts <= map_parts, text(84), text(85))
+    antwort = wahl(gs_min_map_parts <= map_parts, 10, 50)
+    für i von 1 bis 14
+      plog_alt = gs_gods_estimation[i]
+      gs_gods_estimation[i] = gs_gods_estimation[i] + antwort
+      gunstlog i, plog_alt, 4
+    dialog 1, text2(85), text(86)
+    gs_got_letter_het = 1
+    gib gegenstand.empfehlungsschreiben_hetman
+  sonst wenn nicht gs_heard_announce oder gs_got_main_quest != 0
+    ausgabe text2(0)
+  sonst
+    gs_subvention = 0
+    wiederhole
+      antwort = dialog(1, 0, text2(1), text2(2), text2(3), text2(4))
+    bis antwort != -1
+    wenn antwort = 1
+      dialog 1, 0, text2(5)
+    sonst wenn antwort = 2
+      dialog 1, 0, text2(6)
+      gs_subvention = gs_subvention + 2
+    sonst
+      dialog 1, 0, text2(7)
+      gs_subvention = gs_subvention + 1
+    gesicht 61
+    dialog 1, text2(85), text2(8)
+    gs_heard_announce = 3
+    dialog 1, text2(85), text2(9)
+    wiederhole
+      antwort = dialog(1, text2(85), text2(10), text2(11), text2(12), text2(13))
+    bis antwort != -1
+    wenn antwort = 1
+      dialog 1, text2(85), text2(14)
+      wenn nicht gs_informer_flags[person.isleif]
+        gs_informer_flags[person.isleif] = 1
+      gs_subvention = gs_subvention + 1
+      gs_got_main_quest = 1
+      gs_quested_months = 0
+    sonst wenn antwort = 2
+      dialog 1, text2(85), text2(15)
+      wenn nicht gs_informer_flags[person.isleif]
+        gs_informer_flags[person.isleif] = 1
+      gs_got_main_quest = 1
+      gs_quested_months = 0
+      gs_got_letter_het = 1
+      gib gegenstand.empfehlungsschreiben_hetman
+    sonst wenn antwort = 3
+      gs_subvention = gs_subvention + 2
+      wiederhole
+        antwort = dialog(1, text2(85), text2(16), text2(17), text2(18))
+      bis antwort != -1
+      wenn antwort = 1
+        dialog 1, text2(85), text2(19)
+        gs_got_main_quest = 1
+        gs_quested_months = 0
+
+# the Ottaskin of the Windzwinger: no entry, a fight at the third attempt to get in
+funktion THO_windriders()
+  antwort = frage(text2(20), text2(21), text2(22), text2(23))
+  wenn antwort != -1
+    wenn antwort = 1
+      ausgabe text2(24)
+    sonst wenn antwort = 2 oder antwort = 3
+      wenn nicht gs_otta_windriders
+        ausgabe wahl(antwort = 2, text2(25), text2(26))
+      sonst wenn gs_otta_windriders = 1
+        ausgabe text2(27)
+      sonst
+        ausgabe text2(28)
+        kampf_ohne_beute = 1
+        kampf kampf.thor8
+      gs_otta_windriders = gs_otta_windriders + 1
+
+# a house with tavern and inn: typeindex 11, 14, 17, 21 -> tavern 0, 1, 2, 6 / inn 70, 71, 72, 73
+funktion THO_tav_inn_combi()
+  bild_aus
+  bild_laden 4
+  bild_zeigen 0
+  antwort = frage(spieltext(673), spieltext(674), spieltext(675), spieltext(347))
+  typeindex_bak = ortsnummer
+  wiederhole
+    ortsnummer = typeindex_bak
+    wenn antwort = 1
+      combo = 1
+      antwort = ortsnummer
+      ortsnummer = wahl(antwort = 11, 0, wahl(antwort = 14, 1, wahl(antwort = 17, 2, 6)))
+      textbreite = 3
+      ortsart = ortsart.tavern
+      taverne
+      antwort = 0
+      wenn combo = 2
+        antwort = 2
+    sonst wenn antwort = 2
+      combo = 1
+      antwort = ortsnummer
+      ortsnummer = wahl(antwort = 11, 70, wahl(antwort = 14, 71, wahl(antwort = 17, 72, 73)))
+      textbreite = 3
+      ortsart = ortsart.inn
+      herberge
+      antwort = 0
+      wenn combo = 2
+        antwort = 1
+    sonst
+      bild_aus
+      zurück
+  bis antwort = 0
+  bild_aus
+  ort_verlassen
+
+# the Ottaskin of the Sturmkinder: no entry, a fight at the third attempt to get in
+funktion THO_stormchildren()
+  antwort = frage(text2(29), text2(30), text2(31), text2(32))
+  wenn antwort != -1
+    wenn antwort = 1
+      ausgabe text2(33)
+    sonst wenn antwort = 2 oder antwort = 3
+      wenn gs_otta_stormchildren = 0
+        ausgabe wahl(antwort = 2, text2(34), text2(35))
+      sonst wenn gs_otta_stormchildren = 1
+        ausgabe text2(36)
+      sonst
+        ausgabe text2(37)
+        kampf_ohne_beute = 1
+        kampf kampf.thor8
+      gs_otta_stormchildren = gs_otta_stormchildren + 1
+
+# the Ottaskin of Garald Garaldsson: no entry, a fight at the third attempt to get in
+funktion THO_garaldsson()
+  antwort = frage(text2(38), text2(39), text2(40), text2(41))
+  wenn antwort != -1
+    wenn antwort = 1
+      ausgabe text2(42)
+    sonst wenn antwort = 2 oder antwort = 3
+      wenn gs_otta_garaldsson = 0
+        ausgabe wahl(antwort = 2, text2(43), text2(44))
+      sonst wenn gs_otta_garaldsson = 1
+        ausgabe text2(45)
+      sonst
+        ausgabe text2(46)
+        kampf_ohne_beute = 1
+        kampf kampf.thor8
+      gs_otta_garaldsson = gs_otta_garaldsson + 1
+
+# Akademie: das erste heile Stück dieser Art, Ergebnis Held * 100 + Platz
+funktion bezahlstück(ding)
+  für held von 0 bis 5
+    wenn lebt_in_gruppe(held)
+      für fach von 0 bis 22
+        wenn held.gepäck[held, fach] = ding und nicht held.gepäck_zerbrochen[held, fach]
+          zurück held * 100 + fach
+  held = besitzer(ding)
+  zurück held * 100 + platz_von(held, ding)

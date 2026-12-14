@@ -14,7 +14,7 @@
 /* ==================== Gemeinsames ==================== */
 enum { OP_ZAHL, OP_LOKAL, OP_SETZE_LOKAL, OP_MERKER, OP_SETZE_MERKER, OP_WEG, OP_NICHT, OP_MINUS,
 	OP_PLUS, OP_ABZUG, OP_MAL, OP_DURCH, OP_REST, OP_GLEICH, OP_UNGLEICH, OP_KLEINER, OP_GROESSER, OP_KLEINERGLEICH, OP_GROESSERGLEICH,
-	OP_SPRUNG, OP_SPRUNG_FALSCH, OP_UND, OP_ODER, OP_WAHR, OP_DOPPELT, OP_PLATZ, OP_BEFEHL, OP_FUNKTION, OP_ZURUECK, OP_ZEILE };
+	OP_SPRUNG, OP_SPRUNG_FALSCH, OP_UND, OP_ODER, OP_WAHR, OP_DOPPELT, OP_PLATZ, OP_BEFEHL, OP_FUNKTION, OP_ZURUECK, OP_ZEILE, OP_SETZE_LIES };
 
 #define MAX_LOKAL 64
 #define STAPEL 8192
@@ -250,16 +250,13 @@ static void grundwert(void)
 	if (nimm("(")) { aufruf(name, 1); brauche(")"); return; }
 	if (nimm(":=")) {	/* Zuweisung mitten im Ausdruck */
 		const int m = suche_lokal(name) < 0 ? suche_alias(name) : -1;
-		if (m >= 0) {	/* Merker: setzen und wieder lesen, damit seine Groesse gilt */
-			if (skript_merker(m)->anzahl > 1) fehler("%s: mit := geht nur ein Merker ohne [ ]", name);
-			schreib(OP_ZAHL); schreib(0); ausdruck(); schreib(OP_SETZE_MERKER); schreib(m); schreib(OP_ZAHL); schreib(0); schreib(OP_MERKER); schreib(m); return;
-		}
+		if (m >= 0) { schreib(OP_ZAHL); schreib(0); ausdruck(); schreib(OP_SETZE_LIES); schreib(m); return; }
 		ausdruck(); if ((i = suche_lokal(name)) < 0) i = neu_lokal(name);
 		schreib(OP_DOPPELT); schreib(OP_SETZE_LOKAL); schreib(i); return;
 	}
 	if ((i = suche_lokal(name)) >= 0) { schreib(OP_LOKAL); schreib(i); return; }
 	if ((i = suche_alias(name)) >= 0) {
-		platz(i); schreib(OP_MERKER); schreib(i); return;
+		platz(i); if (nimm(":=")) { ausdruck(); schreib(OP_SETZE_LIES); } else schreib(OP_MERKER); schreib(i); return;
 	}
 	if (suche_name(name, &w)) { schreib(OP_ZAHL); schreib(w); return; }
 	fehler(suche_befehl(name) >= 0 || suche_funktion(name) >= 0 ? "%s braucht Klammern: %s(...)" : "unbekannt: %s", name, name);
@@ -623,6 +620,7 @@ static int32_t merker_lies(int m, int32_t i)
 	if (k->groesse == 2) { uint16_t w; memcpy(&w, p, 2); return k->vorzeichen ? (int16_t)w : w; }
 	{ int32_t w; memcpy(&w, p, 4); return w; }
 }
+int32_t skript_merker_wert(int32_t w, int i) { return merker_lies(w & 4095, (w >> 12) + i); }
 static void merker_setze(int m, int32_t i, int32_t w)
 {
 	const struct skript_merker *k = skript_merker(m); uint8_t *p = (uint8_t *)k->p + i * k->groesse;
@@ -630,6 +628,7 @@ static void merker_setze(int m, int32_t i, int32_t w)
 	if (k->setze) { k->setze(i / k->zweite, i % k->zweite, w); return; }
 	if (k->groesse == 1) *p = (uint8_t)w; else if (k->groesse == 2) { const uint16_t v = (uint16_t)w; memcpy(p, &v, 2); } else memcpy(p, &w, 4);
 }
+void skript_merker_setze(int32_t w, int i, int32_t neu) { merker_setze(w & 4095, (w >> 12) + i, neu); }
 
 /* Parameter liegen schon auf dem Stapel */
 static int32_t lauf(int e, int anzahl)
@@ -652,6 +651,7 @@ static int32_t lauf(int e, int anzahl)
 			case OP_PLATZ: a = RUNTER(); HOCH(a * 4096 + code[pc]); pc++; break;
 			case OP_MERKER: a = RUNTER(); HOCH(merker_lies(code[pc], a)); pc++; break;
 			case OP_SETZE_MERKER: b = RUNTER(); a = RUNTER(); merker_setze(code[pc++], a, b); break;
+			case OP_SETZE_LIES: b = RUNTER(); a = RUNTER(); merker_setze(code[pc], a, b); HOCH(merker_lies(code[pc], a)); pc++; break;	/* Ergebnis in der Groesse des Merkers */
 			case OP_WEG: sp--; break;
 			case OP_NICHT: a = RUNTER(); HOCH(!a); break;
 			case OP_WAHR: a = RUNTER(); HOCH(a != 0); break;
@@ -700,10 +700,10 @@ int skript_hat_genau(int art, int schluessel) { int i; for (i = 0; i < eintrag_n
 int skript_hat(int art, int schluessel) { return suche_ereignis(art, schluessel) >= 0; }
 int skript_ereignis(int art, int schluessel, int anzahl, const int32_t *w)
 {
-	const int e = suche_ereignis(art, schluessel), arena_alt = arena_n, zeile_alt = laufzeile; int i;
+	const int e = suche_ereignis(art, schluessel), arena_alt = arena_n, zeile_alt = laufzeile; int i, v;
 	if (e < 0) return 0;
-	ereignis_tiefe++;
-	for (i = 0; i < eintraege[e].parameter; i++) stapel[sp + i] = i < anzahl ? w[i] : 0;
+	ereignis_tiefe++; v = schluessel != SKRIPT_ALLE && eintraege[e].schluessel == SKRIPT_ALLE;	/* Block ohne Nummer: sie ist die erste Angabe */
+	for (i = 0; i < eintraege[e].parameter; i++) stapel[sp + i] = v && !i ? schluessel : i - v < anzahl ? w[i - v] : 0;
 	sp += eintraege[e].parameter; ergebnis = lauf(e, eintraege[e].parameter); ereignis_tiefe--;
 	ergebnis_text[0] = 0; if (ergebnis >= SKRIPT_TEXT) snprintf(ergebnis_text, sizeof(ergebnis_text), "%s", skript_text(ergebnis));
 	arena_n = ereignis_tiefe ? arena_alt : 0; laufzeile = zeile_alt; if (!ereignis_tiefe) abgebrochen = 0;

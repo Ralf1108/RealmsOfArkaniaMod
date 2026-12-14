@@ -20,6 +20,7 @@ frage = *frage Tt* > z | Auswahl, Ergebnis ab 1, -1 = abgebrochen (frage, antwor
 frage_n = *frage_n Tzt* > z | wie frage, zeigt nur die ersten antworten (frage, anzahl, antworten ...)
 gesicht = load_in_head z > - | lädt ein Porträt für den nächsten Dialog (nummer)
 dialog = *dialog zTT?t* > z | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. bild 1 = geladenes Gesicht, 0 = ohne (bild, name, text, antworten ...)
+dialog_n = *dialog_n zTTzt* > z | wie dialog, zeigt nur die ersten antworten (bild, name, text, anzahl, antworten ...)
 dialog_kurz = GUI_dialog_na zt > - | ein Satz mit Porträt ohne Antworten (gesicht, text)
 gespräch = do_talk zz > - | startet ein Gespräch (datei, person)
 fürwort = GUI_get_personal_pronoun zz > t | ER, SIE, IHN ... (geschlecht, fall)
@@ -42,7 +43,9 @@ bild_zeigen = init_ani z > - | zeigt das geladene Bild (art)
 bild_aus = disable_ani > - | beendet die Bewegung im Bild
 hauptbild = draw_main_screen > - | zeichnet den Hauptbildschirm neu
 statuszeile = draw_status_line > - | zeichnet die Heldenleiste neu
-schatzkarte = *schatzkarte > - | zeigt die Schatzkarte des Abenteuers
+schatzkarte = *schatzkarte > - | zeigt die Schatzkarte, startet den Block bei schatzkarte
+teilebild = *teilebild zmmmz > - | schwarzer Bildschirm, darauf alle Teile aus einer NVF-Datei, deren Platz in sichtbar nicht 0 ist (datei, sichtbar, x, y, anzahl)
+teilebild_ende = *teilebild_ende > - | wartet kurz und stellt den Bildschirm wieder her
 klang = play_voc z > - | spielt ein Geräusch (datei)
 warte = vsync_or_key z > - | wartet oder bis eine Taste kommt (bilder)
 warte_bild = wait_for_vsync > - | wartet ein Bild
@@ -107,7 +110,7 @@ gruppe_prüfen = check_group > - | prüft, ob noch jemand lebt
 gib = *gib z?z > z | Gruppe erhält einen Gegenstand, 1 = angenommen (gegenstand, anzahl)
 gib_held = *gib_held hz?z > z | Held erhält einen Gegenstand (held, gegenstand, anzahl)
 nimm = drop_item hzz > z | entfernt einen Gegenstand aus dem Gepäck (held, platz, anzahl)
-platz_von = inv_slot_of_item hz > z | Platz im Gepäck, -1 = nicht dabei (held, gegenstand)
+platz_von = *platz_von zz > z | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist (held, gegenstand)
 besitzer = get_first_hero_with_item z > z | erster Held mit dem Gegenstand, -1 = keiner (gegenstand)
 anzahl_held = hero_count_item hz > z | wie viele der Held hat (held, gegenstand)
 anzahl_gruppe = group_count_item z > z | wie viele die Gruppe hat (gegenstand)
@@ -122,7 +125,9 @@ vorräte = replenish_stocks zz > z | Jagd und Wasser (erschwernis, versuche)
 kräuter = gather_herbs hzz > z | Kräutersuche (held, stunden, erschwernis)
 beute = *beute m > - | Truhe mit diesem Inhalt zeigen (inhalt)
 beute_text = *beute_text mtt > - | wie beute mit eigenem Text (inhalt, text, text_leer)
-beute_menge = loot_multi_chest mt > - | Inhalt mit Stückzahlen (inhalt, text)
+at_waffe = *at_waffe z > z | Attacke mit der Waffe in der Hand (held)
+pa_waffe = *pa_waffe z > z | Parade mit der Waffe in der Hand (held)
+beute_menge = *beute_menge mt > - | Inhalt mit Stückzahlen (inhalt, text)
 leiche = *leiche tm > - | Leiche durchsuchen: Frage, Boron zürnt vielleicht, danach truhe_beute (text, merker)
 truhe_wähle = *truhe_waehle zz > - | macht eine Truhe zur laufenden, auch außerhalb von Dungeons (dungeon, feld)
 truhe_hat_falle = *truhe_hat_falle > z | 1 = die laufende Truhe hat eine Falle
@@ -149,6 +154,7 @@ dungeon_verlassen = leave_dungeon > - | die Gruppe verlässt den Dungeon
 dungeon_betreten = DNG_enter_dungeon z > - | (dungeon)
 grube = DNG_pitfall_add_pit z > - | Fallgrube, bleibt auf der Karte (schaden)
 grubensturz = DNG_pitfall z > z | Fallgrube (schaden)
+weg_zeichnen = TM_draw_track zzzz > - | zeichnet die ersten Punkte eines Landwegs auf die Reisekarte (weg, punkte, rückwärts, löschen)
 grubensturz_seil = DNG01_pitfall > - | Fallgrube, in die die Gruppe bei Dunkelheit mit dem Seil hinabsteigt
 wasserfass = DNG_waterbarrel m > - | Wasserfass (merker)
 nahfelder = update_visual_squares > - | berechnet die sichtbaren Felder neu
@@ -242,7 +248,6 @@ gesprächsperson = g_dialog_informer |
 gespräch_fertig = g_dialog_done |
 dialog_sperre = g_dialogbox_lock |
 textdatei = g_tx_file_index |
-karte_doppelt = g_tmap_double2 | 1 = die Schatzkarte meldet, dass es das neue Teil schon gab
 reise_ereignis = g_travel_event_active |
 reise_abzweig = g_journey_crosslink_status |
 reise_x = g_pp20_index |

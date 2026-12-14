@@ -36,7 +36,7 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 | `dungeon 4` | Block mit `eingang ebene,x,y, blick`, `bilder holz/marmor/stein`, `abblenden`, `schritt`, `kampftext (kampf)` und `truhe ebene,x,y` |
 | `bei ereignis [nummer] [(angaben)]` | jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
-Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` heißen wie die Punkte in `Nativ/abenteuer/abenteuer.h`, dort steht auch, was sie bedeuten. Umlaute sind erlaubt (`bei gespräch_schritt 6 (person, zustand)`). Steht eine Nummer dabei, gilt der Block nur dafür.
+Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` heißen wie die Punkte in `Nativ/abenteuer/abenteuer.h`, dort steht auch, was sie bedeuten. Umlaute sind erlaubt (`bei gespräch_schritt 6 (person, zustand)`). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.
 
 ## In Blöcken
 

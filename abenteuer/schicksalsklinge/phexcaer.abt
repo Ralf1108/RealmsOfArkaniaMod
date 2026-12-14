@@ -1,0 +1,440 @@
+# Phexcaer: Sondergebäude. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
+
+# carriage station: no ride to the Einsiedlersee; asking for Alrik Derondan sets gs_alrik_derondan
+funktion PHX_fuhrhaus()
+  gesicht 42
+  wiederhole
+    antwort = dialog(1, 0, text2(0), text2(1), text2(2), text2(3))
+  bis antwort != -1
+  wenn antwort = 1
+    dialog_kurz 0, text2(4)
+  sonst wenn antwort = 2
+    wiederhole
+      antwort = dialog(1, 0, text2(5), text2(6), text2(7), text2(8))
+    bis antwort != -1
+    dialog_kurz 0, wahl(antwort = 1, text2(10), wahl(antwort = 2, text2(11), text2(12)))
+    wenn antwort = 3
+      gs_alrik_derondan = 1
+    dialog_kurz 0, text2(13)
+  sonst
+    dialog_kurz 0, text2(9)
+
+# stadthaus of Phexcaer: the town archive costs 10 D (without any further effect)
+funktion PHX_stadthaus()
+  wiederhole
+    antwort = frage(text2(14), text2(15), text2(16), text2(17))
+  bis antwort != -1
+  wenn antwort = 1
+    ausgabe text2(18)
+  sonst
+    münzen = geld()
+    antwort = wahl(münzen >= 1000, 3, 1)
+    wiederhole
+      answer2 = frage_n(text2(19), antwort, text2(21), text2(20), text2(22))
+    bis answer2 != -1
+    antwort = answer2
+    wenn antwort = 1
+      ausgabe text2(23)
+    sonst
+      münzen = münzen - 1000
+      setze_geld münzen
+      ausgabe text2(24)
+
+# spielhaus of Phexcaer: gambling (win or lose 1..20 D), information for 5 D
+funktion PHX_spielhaus()
+  wiederhole
+    antwort = frage(text2(25), text2(26), text2(27), text2(28))
+  bis antwort != -1
+  wenn antwort = 1
+    ausgabe text2(29)
+    held = 0
+    für stelle von (num_passed := (antwort := 0)) bis 6
+      wenn lebt_in_gruppe(held) und talentprobe(held, talent.falschspiel, 3) > 0
+        num_passed = num_passed + 1
+      held = held + 1
+    stelle = zufall(20)
+    münzen = geld()
+    wenn helden_zahl() / 2 >= num_passed
+      zeile = format(text2(30), stelle)
+      münzen = münzen - stelle * 100
+      wenn münzen < 0
+        münzen = 0
+    sonst
+      zeile = format(text2(31), stelle)
+      münzen = münzen + stelle * 100
+    setze_geld münzen
+    ausgabe zeile
+  sonst wenn antwort = 2
+    ausgabe text2(32)
+    gs_alrik_derondan = 1
+  sonst
+    münzen = geld()
+    stelle = wahl(münzen >= 500, 3, 2)
+    wiederhole
+      antwort = frage_n(text2(33), stelle, text2(34), text2(36), text2(35))
+    bis antwort != -1
+    ausgabe wahl(antwort = 3, text2(38), text2(37))
+    wenn antwort = 3
+      münzen = münzen - 500
+      wenn münzen < 0
+        münzen = 0
+    setze_geld münzen
+
+# the villa of Ektor Gremob
+funktion PHX_villa_gremob()
+  ausgabe wahl(nicht gs_gremob_invited, text2(40), text2(39))
+  wenn gs_gremob_invited
+    kampf kampf.phex24
+
+# the brothel: a date (gs_harlot_date) or a night for free (+30 estimation of Rahja)
+funktion PHX_bordell()
+  bild_laden 24
+  bild_zeigen 0
+  wiederhole
+    antwort = frage(text2(41), text2(42), text2(43), text2(44))
+  bis antwort != -1
+  wenn antwort = 1
+    wiederhole
+      antwort = frage(text2(45), text2(46), text2(47), text2(48))
+    bis antwort != -1
+    eingabe wahl(antwort = 3, text2(51), text2(52)), 0
+    wenn antwort = 1 oder antwort = 2
+      gs_harlot_date = 1
+  sonst wenn antwort = 2
+    plog_alt = gs_gods_estimation[gott.rahja]
+    gs_gods_estimation[gott.rahja] = gs_gods_estimation[gott.rahja] + 30
+    gunstlog gott.rahja, plog_alt, 5
+    zeit_bis stunden(7)
+    eingabe text2(49), 0
+  sonst wenn antwort = 3
+    eingabe text2(50), 0
+  bild_aus
+
+# the pharmacy: Wirselkraut for 10 D, information about Hyggelik for 5 D
+funktion PHX_apotheke()
+  bild_laden 23
+  bild_zeigen 0
+  wiederhole
+    antwort = frage(text2(53), text2(54), text2(55), text2(56))
+  bis antwort != -1
+  wenn antwort = 1
+    münzen = geld()
+    options = wahl(münzen >= 1000, 3, 2)
+    wiederhole
+      antwort = frage_n(text2(57), options, text2(62), text2(61), text2(60))
+    bis antwort != -1
+    wenn antwort = 3
+      münzen = münzen - 1000
+      setze_geld münzen
+      gib gegenstand.wirselkraut
+    sonst
+      eingabe text2(69), 0
+  sonst wenn antwort = 2
+    münzen = geld()
+    antwort = wahl(münzen >= 500, 3, 2)
+    wiederhole
+      antwort = frage_n(text2(58), antwort, text2(63), text2(65), text2(64))
+    bis antwort != -1
+    wenn antwort = 3
+      münzen = münzen - 500
+      setze_geld münzen
+      eingabe text2(71), 0
+    sonst
+      eingabe wahl(antwort = 1, text2(70), text2(69)), 0
+  sonst
+    wiederhole
+      antwort = frage(text2(59), text2(66), text2(67), text2(68))
+    bis antwort != -1
+    wenn antwort = 1
+      eingabe text2(69), 0
+    sonst wenn antwort = 2
+      wiederhole
+        antwort = frage(text2(72), text2(55), text2(73), text2(74))
+      bis antwort != -1
+      wenn antwort = 1
+        münzen = geld()
+        antwort = wahl(münzen >= 500, 3, 2)
+        wiederhole
+          antwort = frage_n(text2(58), antwort, text2(63), text2(65), text2(64))
+        bis antwort != -1
+        wenn antwort = 3
+          münzen = münzen - 500
+          setze_geld münzen
+          eingabe text2(71), 0
+        sonst
+          eingabe wahl(antwort = 1, text2(70), text2(69)), 0
+      sonst
+        eingabe text2(75), 0
+    sonst
+      münzen = geld()
+      antwort = wahl(münzen >= 1000, 3, 2)
+      wiederhole
+        antwort = frage_n(text2(57), antwort, text2(62), text2(61), text2(60))
+      bis antwort != -1
+      wenn antwort = 3
+        münzen = münzen - 1000
+        setze_geld münzen
+        gib gegenstand.wirselkraut
+      sonst
+        eingabe text2(69), 0
+  bild_aus
+
+# the healer: 70% closed, 15% nobody opens, 15% open (do_healer() as healer 13, an examination for 2 S, information about Hyggelik for 1 S or 5 D)
+funktion PHX_healer()
+  antwort = zufall(100)
+  wenn antwort <= 70
+    ausgabe text2(76)
+  sonst wenn antwort <= 85
+    ausgabe text2(77)
+  sonst
+    bild_laden 23
+    bild_zeigen 0
+    wiederhole
+      antwort = frage(text2(78), text2(79), text2(80), text2(81))
+    bis antwort != -1
+    wenn antwort = 1
+      ausgabe text2(82)
+      ortsnummer = 13
+      ortstext = 15
+      heiler
+    sonst wenn antwort = 3
+      ausgabe text2(84)
+    sonst
+      wiederhole
+        antwort = frage(text2(83), text2(85), text2(86), text2(87))
+      bis antwort != -1
+      wenn antwort = 1
+        wiederhole
+          antwort = frage(text2(88), text2(89), text2(90), text2(91))
+        bis antwort != -1
+      sonst wenn antwort = 2
+        münzen = geld()
+        wenn münzen >= 200
+          ausgabe text2(92)
+          münzen = münzen - 200
+          setze_geld münzen
+        sonst
+          ausgabe text2(99)
+      sonst
+        münzen = geld()
+        antwort = wahl(münzen >= 500, 3, wahl(münzen >= 10, 2, 1))
+        wiederhole
+          antwort = frage_n(text2(93), antwort, text2(96), text2(94), text2(95))
+        bis antwort != -1
+        wenn antwort = 2
+          münzen = münzen - 10
+          setze_geld münzen
+          ausgabe text2(97)
+        sonst wenn antwort = 3
+          münzen = münzen - 500
+          setze_geld münzen
+          ausgabe text2(98)
+  bild_aus
+
+# the temple of the "new god": 15-19 o'clock a temple servant hands out the drug, otherwise the high priest Ektor Gremob is there
+funktion PHX_drogentempel()
+  bild_laden 3
+  bild_zeigen 0
+  münzen = geld()
+  wenn uhr >= stunden(15) und uhr <= stunden(19)
+    gesicht 6
+    nr_heroes = helden_zahl()
+    wenn gs_drug_timer und nr_heroes * 2000 <= münzen
+      dialog 1, text2(15), text2(14)
+      münzen = münzen - nr_heroes * 2000
+      setze_geld münzen
+    sonst
+      wiederhole
+        antwort = dialog(1, text2(15), text2(0), text2(1), text2(2), text2(3))
+      bis antwort != -1
+      wenn antwort = 1
+        wiederhole
+          antwort = dialog(1, text2(15), text2(4), text2(5), text2(6), text2(7))
+        bis antwort != -1
+        wenn antwort = 3
+          dialog 1, text2(15), text2(8)
+          gs_drug_timer = 10
+      sonst wenn antwort = 2
+        dialog 1, text2(15), text2(8)
+        gs_drug_timer = 10
+      sonst
+        wiederhole
+          antwort = dialog(1, text2(15), text2(9), text2(10), text2(11), text2(12))
+        bis antwort != -1
+        wenn antwort = 3
+          dialog 1, text2(15), text2(13)
+        sonst
+          dialog 1, text2(15), text2(8)
+          gs_drug_timer = 10
+  sonst
+    gesicht 8
+    nr_heroes = helden_zahl()
+    wenn gs_gremob_invited
+      dialog 1, text2(16), text2(29)
+      kampf kampf.phex3
+    sonst wenn gs_drug_timer und nr_heroes * 2500 <= münzen
+      dialog 1, text2(16), text2(28)
+      münzen = münzen - nr_heroes * 2500
+      setze_geld münzen
+    sonst
+      wiederhole
+        antwort = dialog(1, text2(16), text2(17), text2(19), text2(30))
+      bis antwort != -1
+      wenn antwort = 1
+        wiederhole
+          antwort = dialog(1, text2(16), text2(18), text2(19), text2(20), text2(21))
+        bis antwort != -1
+        dialog 1, text2(16), text2(26)
+        wenn nr_heroes * 2000 <= münzen
+          wenn janein(text2(31))
+            münzen = münzen - nr_heroes * 2000
+            setze_geld münzen
+      sonst
+        wiederhole
+          antwort = dialog(1, text2(16), text2(22), text2(23), text2(24), text2(25))
+        bis antwort != -1
+        wenn antwort = 1
+          dialog 1, text2(16), text2(27)
+          gs_gremob_invited = 1
+        sonst
+          dialog 1, text2(16), text2(8)
+          gs_drug_timer = 10
+  bild_aus
+
+# the Phextemple of Phexcaer
+funktion PHX_phextempel()
+  breite_davor = textbreite
+  wenn gs_ptemple_closed
+    ausgabe text2(60)
+  sonst
+    gesicht 12
+    ausgabe text2(33)
+    wiederhole
+      antwort = dialog(1, text2(32), text2(34), text2(35), text2(36), text2(37))
+    bis antwort != -1
+    wenn antwort = 1
+      wiederhole
+        antwort = dialog(1, text2(32), text2(38), text2(39), text2(40), text2(41))
+      bis antwort != -1
+      wenn antwort = 1
+        dialog 1, text2(32), text2(50)
+      sonst
+        dialog 1, text2(32), text2(51)
+        ortsnummer = 59
+        textbreite = 3
+        loc_bak = ortsart
+        ortsart = ortsart.temple
+        tempel
+        ortsart = loc_bak
+        textbreite = breite_davor
+    sonst wenn antwort = 2
+      wiederhole
+        antwort = dialog(1, text2(32), text2(42), text2(43), text2(44), text2(45))
+      bis antwort != -1
+      wenn antwort = 1
+        dialog 1, text2(32), text2(50)
+      sonst wenn antwort = 2
+        wiederhole
+          antwort = dialog(1, text2(32), text2(52), text2(53), text2(54), text2(55))
+        bis antwort != -1
+        wenn antwort = 2
+          dialog 1, text2(32), text2(56)
+      sonst
+        dialog 1, text2(32), text2(51)
+        ortsnummer = 59
+        textbreite = 3
+        loc_bak = ortsart
+        ortsart = ortsart.temple
+        tempel
+        ortsart = loc_bak
+        textbreite = breite_davor
+    sonst
+      wiederhole
+        antwort = dialog(1, text2(32), text2(46), text2(47), text2(48), text2(49))
+      bis antwort != -1
+      wenn antwort = 1
+        dialog 1, text2(32), text2(57)
+      sonst wenn antwort = 2
+        dialog 1, text2(32), text2(58)
+      sonst wenn antwort = 3
+        dialog 1, text2(32), text2(59)
+      ortsnummer = 59
+      textbreite = 3
+      loc_bak = ortsart
+      ortsart = ortsart.temple
+      tempel
+      ortsart = loc_bak
+      textbreite = breite_davor
+
+funktion PHX_alrik_derondan()
+  topic = 0
+  lade_text2 datei.phex2_ltx
+  gesicht 3
+  wiederhole
+    antwort = dialog(1, text2(61), text2(62), text2(63), text2(64), text2(65))
+  bis antwort != -1
+  wenn antwort = 1
+    wiederhole
+      antwort = dialog(1, text2(61), text2(66), text2(67), text2(68), text2(69))
+    bis antwort != -1
+    wenn antwort = 3
+      wiederhole
+        antwort = dialog(1, text2(61), text2(74), text2(75), text2(76), text2(77))
+      bis antwort != -1
+      wenn antwort = 1
+        dialog 1, text2(61), text2(81)
+        gs_alrik_derondan_insulted = 1
+      sonst wenn antwort = 2
+        topic = 1
+      sonst
+        topic = 3
+    sonst
+      dialog 1, text2(61), text2(78)
+  sonst wenn antwort = 2
+    wiederhole
+      antwort = dialog(1, text2(61), text2(70), text2(71), text2(72), text2(73))
+    bis antwort != -1
+    wenn antwort = 1
+      dialog 1, text2(61), text2(78)
+    sonst wenn antwort = 2
+      topic = 2
+    sonst
+      topic = 1
+  sonst
+    wiederhole
+      antwort = dialog(1, text2(61), text2(74), text2(75), text2(76), text2(77))
+    bis antwort != -1
+    wenn antwort = 1
+      dialog 1, text2(61), text2(81)
+      gs_alrik_derondan_insulted = 1
+    sonst wenn antwort = 2
+      topic = 1
+    sonst
+      topic = 3
+  wenn topic = 2 oder topic = 3
+    wiederhole
+      antwort = dialog(1, text2(61), wahl(topic = 3, text2(82), text2(79)), text2(84), text2(85), text2(86))
+    bis antwort != -1
+    wenn antwort = 1
+      dialog 1, text2(61), text2(87)
+    sonst wenn antwort = 2
+      dialog 1, text2(61), text2(88)
+    sonst
+      topic = 1
+  wenn topic = 1
+    münzen = geld()
+    antwort = wahl(münzen >= 500, 3, 2)
+    wiederhole
+      antwort = dialog_n(1, text2(61), text2(80), antwort, text2(89), text2(91), text2(90))
+    bis antwort != -1
+    wenn antwort = 3
+      münzen = münzen - 500
+      setze_geld münzen
+      dialog 1, text2(61), text2(92)
+    sonst wenn antwort = 2
+      dialog 1, text2(61), text2(78)
+    sonst
+      dialog 1, text2(61), wahl(eigenschaftsprobe(erster_held(), eigenschaft.ch, 0) > 0, text2(92), text2(78))
+  gs_alrik_derondan = 0
+  lade_gespräch datei.tavern_tlk
+

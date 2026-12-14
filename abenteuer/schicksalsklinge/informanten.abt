@@ -1,0 +1,547 @@
+# Gespräche mit den Informanten. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
+
+variable g_swafnild_traveled = 0
+
+# dialog logic for the informers hjore and jurge (INFO1.TLK)
+funktion INF_jurge_hjore(person, zustand)
+  wenn nicht person
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.jurge] = 1 oder gs_tlk_tav_followinformer, 44, 43)
+    sonst wenn zustand = 11
+      gesprächsschritt = wahl(has_hetman_letter(), 36, 37)
+    sonst wenn zustand = 14
+      gesprächsschritt = wahl(has_hetman_letter(), 39, 40)
+    sonst wenn zustand = 19
+      gesprächsschritt = wahl(gs_tlk_tav_followinformer, 1, wahl(nicht gs_tlk_tav_followinformer und gs_informer_flags[person.jurge] != 0, 2, 3))
+    sonst wenn zustand = 20
+      gesprächsschritt = wahl(has_hetman_letter(), 21, 22)
+    sonst wenn zustand = 27
+      gesprächsschritt = wahl(count_map_parts(), 29, 30)
+      wenn gs_treasure_maps[0] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[0] = 1
+      ap_jeder 10
+    sonst wenn zustand = 29 oder zustand = 30
+      schatzkarte
+    sonst wenn zustand = 35
+      wenn nicht gs_informer_flags[person.yasma]
+        gs_informer_flags[person.yasma] = 1
+      wenn nicht gs_informer_flags[person.ragna]
+        gs_informer_flags[person.ragna] = 1
+      wenn nicht gs_informer_flags[person.swafnild]
+        gs_informer_flags[person.swafnild] = 1
+      wenn nicht gs_informer_flags[person.algrid]
+        gs_informer_flags[person.algrid] = 1
+    sonst wenn zustand = 40 oder zustand = 41
+      gs_jurge_awaits_letter = 1
+    sonst wenn zustand = 42
+      gs_informer_flags[person.jurge] = 2
+    sonst wenn zustand = 44
+      gesprächsschritt = wahl(gs_jurge_awaits_letter, 20, 19)
+    sonst wenn zustand = 45
+      gesprächsschritt = wahl(nicht gs_informer_flags[person.jurge], 6, 5)
+  sonst wenn person = 1
+    wenn nicht zustand
+      gesprächsschritt = wahl(nicht gs_informer_flags[person.hjore], 16, wahl(gs_informer_flags[person.hjore] = 2, 1, 5))
+    sonst wenn zustand = 5
+      gesprächsschritt = wahl(besitzer(gegenstand.schuldbuch) != -1, 6, 7)
+    sonst wenn zustand = 8 oder zustand = 9 oder zustand = 12
+      gs_informer_flags[person.hjore] = 2
+    sonst wenn zustand = 10
+      wenn nicht gs_informer_flags[person.beorn]
+        gs_informer_flags[person.beorn] = 1
+    sonst wenn zustand = 13
+      wenn gs_treasure_maps[9] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[9] = 1
+      ap_jeder 10
+      schatzkarte
+    sonst wenn zustand = 14
+      gs_informer_flags[person.hjore] = 2
+      wenn nicht gs_informer_flags[person.yasma]
+        gs_informer_flags[person.yasma] = 1
+
+# dialog logic for the informers yasma, umbrik and isleif (INFO2.TLK)
+funktion INF_yasma_umbrik_isleif(person, zustand)
+  wenn nicht person
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.yasma] = 2, 1, 2)
+    sonst wenn zustand = 15
+      gs_tevent100_flag = 1
+    sonst wenn zustand = 22
+      wenn nicht gs_informer_flags[person.hjore]
+        gs_informer_flags[person.hjore] = 1
+      wenn nicht gs_informer_flags[person.umbrik]
+        gs_informer_flags[person.umbrik] = 1
+      gs_informer_flags[person.yasma] = 2
+  sonst wenn person = 1
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.umbrik] = 2, 1, 2)
+    sonst wenn zustand = 2
+      gesprächsschritt = wahl(gs_umbrik_quest_gorah, 15, wahl(nicht gs_informer_flags[person.umbrik], 24, 3))
+    sonst wenn zustand = 11 oder zustand = 13
+      gs_informer_flags[person.umbrik] = 2
+    sonst wenn zustand = 14
+      gs_umbrik_quest_gorah = 1
+    sonst wenn zustand = 15
+      gesprächsschritt = wahl(besitzer(gegenstand.knochen_mit_rune) != -1, 16, 17)
+    sonst wenn zustand = 19
+      wenn (held := besitzer(gegenstand.knochen_mit_rune)) != -1
+        nimm held, platz_von(held, gegenstand.knochen_mit_rune), 1
+    sonst wenn zustand = 23
+      gs_informer_flags[person.umbrik] = 2
+      gib gegenstand.empfehlungsschreiben_siebenstein
+      wenn nicht gs_informer_flags[person.beorn]
+        gs_informer_flags[person.beorn] = 1
+      wenn nicht gs_informer_flags[person.tiomar]
+        gs_informer_flags[person.tiomar] = 1
+  sonst wenn person = 2
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.isleif] = 2, 1, 2)
+    sonst wenn zustand = 2
+      gesprächsschritt = wahl(gs_isleif_jandas_regards, 3, 4)
+    sonst wenn zustand = 8 oder zustand = 23 oder zustand = 25 oder zustand = 27
+      gs_informer_flags[person.isleif] = 2
+    sonst wenn zustand = 9
+      gesprächsschritt = wahl(gs_isleif_jandas_regards, 10, 11)
+    sonst wenn zustand = 15 oder zustand = 19
+      nichts
+    sonst wenn zustand = 16 oder zustand = 20
+      nichts
+    sonst wenn zustand = 17 oder zustand = 26
+      wenn gs_treasure_maps[2] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[2] = 1
+      ap_jeder 10
+      schatzkarte
+      wenn zustand = 17
+        gs_isleif_map_given = 1
+    sonst wenn zustand = 24
+      gesprächsschritt = wahl(gs_isleif_map_given, 25, 26)
+
+# dialog logic for the informers ragna, beorn and algrid (INFO3.TLK)
+funktion INF_ragna_beorn_algrid(person, zustand)
+  wenn person = 0
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.ragna] = 2, 1, 3)
+    sonst wenn zustand = 4
+      gesprächsschritt = wahl(count_map_parts(), 9, 10)
+    sonst wenn zustand = 8 oder zustand = 25
+      gs_informer_flags[person.ragna] = 2
+    sonst wenn zustand = 12
+      gs_ragna_asked_map = 1
+    sonst wenn zustand = 14
+      wenn nicht gs_informer_flags[person.isleif]
+        gs_informer_flags[person.isleif] = 1
+      wenn nicht gs_informer_flags[person.swafnild]
+        gs_informer_flags[person.swafnild] = 1
+    sonst wenn zustand = 16
+      wenn nicht gs_informer_flags[person.jurge]
+        gs_informer_flags[person.jurge] = 1
+    sonst wenn zustand = 17
+      gesprächsschritt = wahl(gs_ragna_asked_map, 18, 19)
+    sonst wenn zustand = 21
+      wenn gs_treasure_maps[3] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[3] = 1
+      ap_jeder 10
+    sonst wenn zustand = 22
+      wenn eigenschaftsprobe(0, eigenschaft.kl, 5) > 0
+        wenn gs_treasure_maps[3] = 2
+          karte_doppelt = 1
+        gs_treasure_maps[3] = 1
+        ap_jeder 10
+    sonst wenn zustand = 23
+      wert = gs_treasure_maps[3]
+      wenn gs_treasure_maps[3] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[3] = 1
+      schatzkarte
+      gs_treasure_maps[3] = wert
+  sonst wenn person = 1
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.beorn] = 2, 1, 2)
+    sonst wenn zustand = 2
+      gesprächsschritt = wahl(held.nsc[6] = begleiter.erwo und in_gruppe(6), 3, 15)
+    sonst wenn zustand = 6
+      titel = name(6)
+      gesprächstitel_setze titel
+      gesicht_von 6
+      begleiter_weg 24, 31, 231, spieltext(758), 0
+      neu_zeichnen = 1
+    sonst wenn zustand = 7 oder zustand = 8 oder zustand = 9 oder zustand = 10
+      zeit minuten(30)
+    sonst wenn zustand = 11 oder zustand = 26
+      wenn gs_treasure_maps[4] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[4] = 1
+      ap_jeder 10
+      schatzkarte
+    sonst wenn zustand = 12 oder zustand = 29
+      gs_informer_flags[person.beorn] = 2
+    sonst wenn zustand = 13 oder zustand = 22
+      wenn nicht gs_informer_flags[person.hjore]
+        gs_informer_flags[person.hjore] = 1
+      wenn nicht gs_informer_flags[person.ragna]
+        gs_informer_flags[person.ragna] = 1
+      wenn nicht gs_informer_flags[person.swafnild]
+        gs_informer_flags[person.swafnild] = 1
+    sonst wenn zustand = 18
+      gs_beorn_litt_bold = 1
+    sonst wenn zustand = 23
+      gs_beorn_very_bold = 1
+    sonst wenn zustand = 24
+      gesprächsschritt = wahl(gs_beorn_litt_bold != 0 und gs_beorn_medi_bold != 0 und gs_beorn_very_bold != 0, 26, 27)
+    sonst wenn zustand = 25
+      gs_beorn_medi_bold = 1
+    sonst wenn zustand = 27
+      beorn_ch_malus = 10
+      wenn gs_beorn_very_bold und nicht gs_beorn_medi_bold und nicht gs_beorn_litt_bold
+        beorn_ch_malus = 4
+      sonst wenn gs_beorn_very_bold und gs_beorn_medi_bold und nicht gs_beorn_litt_bold
+        beorn_ch_malus = -2
+      sonst wenn gs_beorn_very_bold und nicht gs_beorn_medi_bold und gs_beorn_litt_bold
+        beorn_ch_malus = -2
+      sonst wenn nicht gs_beorn_very_bold und gs_beorn_medi_bold und nicht gs_beorn_litt_bold
+        beorn_ch_malus = 6
+      sonst wenn nicht gs_beorn_very_bold und nicht gs_beorn_medi_bold und gs_beorn_litt_bold
+        beorn_ch_malus = 6
+      sonst wenn gs_beorn_litt_bold und gs_beorn_medi_bold
+        beorn_ch_malus = 0
+      gesprächsschritt = wahl(eigenschaftsprobe(0, eigenschaft.ch, beorn_ch_malus) > 0, 26, 28)
+  sonst wenn person = 2
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_tlk_tav_followinformer, 23, wahl(gs_informer_flags[person.algrid] = 2, 1, 22))
+    sonst wenn zustand = 2
+      gs_informer_flags[person.algrid] = 2
+      gesprächsschritt = wahl(gs_informer_flags[person.jurge] = 2, 3, 4)
+    sonst wenn zustand = 3
+      gesprächsschritt = wahl(gs_algrid_treborns_hint, 5, 6)
+    sonst wenn zustand = 4
+      gesprächsschritt = wahl(gs_algrid_treborns_hint, 7, 8)
+    sonst wenn zustand = 14
+      wenn nicht gs_informer_flags[person.tiomar]
+        gs_informer_flags[person.tiomar] = 1
+      wenn nicht gs_informer_flags[person.treborn]
+        gs_informer_flags[person.treborn] = 1
+
+# dialog logic for the informers eliane and tiomar (INFO4.TLK)
+funktion INF_eliane_tiomar(person, zustand)
+  wenn nicht person
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_eliane_quest_nameless oder gs_got_main_quest = 0, 1, 6)
+    sonst wenn zustand = 1
+      gesprächsschritt = wahl(gs_quest_nameless_done und gs_informer_flags[person.eliane] != 2, 2, 3)
+    sonst wenn zustand = 5 oder zustand = 27
+      wenn gs_treasure_maps[5] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[5] = 1
+      ap_jeder 10
+      schatzkarte
+      gs_informer_flags[person.eliane] = 2
+    sonst wenn zustand = 19
+      gesprächsschritt = wahl(gs_quest_nameless_done, 20, 30)
+      gs_eliane_quest_nameless = 1
+    sonst wenn zustand = 16
+      wenn nicht gs_informer_flags[person.yasma]
+        gs_informer_flags[person.yasma] = 1
+      wenn nicht gs_informer_flags[person.swafnild]
+        gs_informer_flags[person.swafnild] = 1
+      wenn nicht gs_informer_flags[person.asgrimm]
+        gs_informer_flags[person.asgrimm] = 1
+    sonst wenn zustand = 24
+      gesprächsschritt = wahl(besitzer(gegenstand.schwarze_statuette) != -1, 27, 28)
+  sonst wenn person = 1
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_tlk_tav_followinformer, 44, wahl(nicht gs_informer_flags[person.tiomar] oder gs_informer_flags[person.tiomar] = 2, 2, 1))
+    sonst wenn zustand = 1
+      gesprächsschritt = wahl(gs_tiomar_awaits_letter, 36, 3)
+    sonst wenn zustand = 4
+      gesprächsschritt = wahl(besitzer(gegenstand.empfehlungsschreiben_siebenstein) != -1, 6, 7)
+    sonst wenn zustand = 12 oder zustand = 42
+      wenn gs_treasure_maps[8] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[8] = 1
+      ap_jeder 10
+      schatzkarte
+      gs_informer_flags[person.tiomar] = 2
+    sonst wenn zustand = 17
+      wenn nicht gs_informer_flags[person.jurge]
+        gs_informer_flags[person.jurge] = 1
+      wenn nicht gs_informer_flags[person.isleif]
+        gs_informer_flags[person.isleif] = 1
+    sonst wenn zustand = 20
+      zeit stunden(1)
+      gesprächsschritt = wahl(talentprobe((gs_tiomar_drinkmate := und_bits(zufallsheld(), 255)), talent.zechen, 0) > 0, 21, 22)
+    sonst wenn zustand = 22
+      betrinken gs_tiomar_drinkmate
+    sonst wenn zustand = 31
+      wenn nicht gs_informer_flags[person.jurge]
+        gs_informer_flags[person.jurge] = 1
+      wenn nicht gs_informer_flags[person.isleif]
+        gs_informer_flags[person.isleif] = 1
+      wenn nicht gs_informer_flags[person.umbrik]
+        gs_informer_flags[person.umbrik] = 1
+    sonst wenn zustand = 34
+      gs_tiomar_awaits_letter = 1
+    sonst wenn zustand = 36
+      gesprächsschritt = wahl(besitzer(gegenstand.empfehlungsschreiben_siebenstein) != -1, 37, 2)
+    sonst wenn zustand = 45
+      gesprächsschritt = wahl(gs_informer_flags[person.umbrik] = 2, 46, 47)
+
+# dialog logic for the informers olvir and asgrimm (INFO5.TLK)
+funktion INF_olvir_asgrimm(person, zustand)
+  wenn nicht person
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.olvir] = 2, 1, 2)
+    sonst wenn zustand = 2
+      gs_informer_flags[person.olvir] = 2
+    sonst wenn zustand = 8
+      gs_olvir_singing_hetmann = 1
+      gs_olvir_start_hetmann = 1
+    sonst wenn zustand = 9
+      gs_olvir_singing_hyggelik = 1
+      gs_olvir_start_hyggelik = 1
+    sonst wenn zustand = 10
+      gs_olvir_singing_hasgar = 1
+      gs_olvir_start_hasgar = 1
+    sonst wenn zustand = 12 oder zustand = 13 oder zustand = 23 oder zustand = 24 oder zustand = 29 oder zustand = 30
+      zeit minuten(30)
+    sonst wenn zustand = 14 oder zustand = 15 oder zustand = 21 oder zustand = 22 oder zustand = 28
+      zeit stunden(1)
+    sonst wenn zustand = 16
+      gesprächsschritt = wahl(gs_olvir_interrupted, 19, 13)
+      gs_olvir_interrupted = 1
+    sonst wenn zustand = 17
+      gesprächsschritt = wahl(gs_olvir_interrupted, 19, 14)
+      gs_olvir_interrupted = 1
+    sonst wenn zustand = 18
+      gesprächsschritt = wahl(gs_olvir_interrupted, 19, 15)
+      gs_olvir_interrupted = 1
+    sonst wenn zustand = 26
+      gesprächsschritt = wahl(gs_olvir_interrupted, 19, 22)
+      gs_olvir_interrupted = 1
+    sonst wenn zustand = 27
+      gesprächsschritt = wahl(gs_olvir_interrupted, 19, 23)
+      gs_olvir_interrupted = 1
+    sonst wenn zustand = 31
+      gesprächsschritt = wahl(gs_olvir_interrupted, 19, 29)
+      gs_olvir_interrupted = 1
+    sonst wenn zustand = 32
+      gesprächsschritt = wahl(gs_olvir_interrupted, 19, 30)
+      gs_olvir_interrupted = 1
+    sonst wenn zustand = 33
+      gesprächsschritt = wahl(gs_olvir_singing_hetmann, 11, wahl(gs_olvir_singing_hyggelik, 35, 36))
+    sonst wenn zustand = 34
+      gs_olvir_singing_hetmann = 0
+      gs_olvir_singing_hyggelik = 1
+    sonst wenn zustand = 35
+      gs_olvir_singing_hyggelik = 0
+      gs_olvir_singing_hasgar = 1
+    sonst wenn zustand = 37
+      gesprächsschritt = wahl(gs_olvir_start_hyggelik, 39, 40)
+    sonst wenn zustand = 39
+      gesprächsschritt = wahl(gs_olvir_start_hetmann, 42, 41)
+  sonst wenn person = 1
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_tlk_tav_followinformer, 22, wahl(gs_got_main_quest = 0 oder gs_informer_flags[person.asgrimm] = 2, 1, 2))
+    sonst wenn zustand = 2
+      gs_informer_flags[person.asgrimm] = 2
+    sonst wenn zustand = 7
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held)
+          held.durst[held] = 0
+          held.hunger[held] = 0
+    sonst wenn zustand = 16
+      wenn nicht gs_informer_flags[person.hjore]
+        gs_informer_flags[person.hjore] = 1
+      wenn nicht gs_informer_flags[person.ragna]
+        gs_informer_flags[person.ragna] = 1
+
+# dialog logic for the informers Treborn Kolberg and unicorn (1st meeting) (INFO6.TLK)
+funktion INF_treborn_unicorn(person, zustand)
+  münzen = geld()
+  wenn nicht person
+    enough_money = wahl(münzen >= 6000, 1, 0)
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.treborn] >= 2 oder gs_informer_flags[person.treborn] = 1 und (gs_treasure_maps[7] oder gs_treborn_date), -1, 1)
+    sonst wenn zustand = 1
+      gs_informer_flags[person.treborn] = 2
+    sonst wenn zustand = 5
+      gesprächsschritt = wahl(enough_money, 7, 8)
+    sonst wenn zustand = 9
+      münzen = münzen - 6000
+      setze_geld münzen
+      wenn gs_treasure_maps[7] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[7] = 1
+      ap_jeder 10
+      gs_algrid_treborns_hint = 1
+      gs_informer_flags[person.algrid] = 1
+      schatzkarte
+    sonst wenn zustand = 11
+      wenn nicht gs_informer_flags[person.jurge]
+        gs_informer_flags[person.jurge] = 1
+    sonst wenn zustand = 13
+      gesprächsschritt = wahl(enough_money, 14, 15)
+    sonst wenn zustand = 17
+      gesprächsschritt = wahl(enough_money, 19, 20)
+    sonst wenn zustand = 18
+      ortsnummer = händler.treborn_kolberg
+      händler
+      lade_auskunft datei.dialogs_tlk + 11
+      gesicht gesprächspartner.gesicht[0]
+    sonst wenn zustand = 21
+      gs_treborn_date = 1
+    sonst wenn zustand = 23
+      gesprächsschritt = wahl(enough_money, 25, 24)
+  sonst wenn person = 1
+    enough_money = wahl(münzen >= 7500, 1, 0)
+    wenn nicht zustand
+      gesprächsschritt = wahl(nicht gs_treborn_date, -1, 1)
+    sonst wenn zustand = 2
+      gesprächsschritt = wahl(enough_money, 3, 4)
+    sonst wenn zustand = 5
+      gesprächsschritt = wahl(enough_money, 6, 7)
+    sonst wenn zustand = 12
+      münzen = münzen - 7500
+      setze_geld münzen
+      wenn gs_treasure_maps[7] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[7] = 1
+      ap_jeder 10
+      gs_algrid_treborns_hint = 1
+      gs_informer_flags[person.algrid] = 1
+      schatzkarte
+    sonst wenn zustand = 14
+      wenn nicht gs_informer_flags[person.jurge]
+        gs_informer_flags[person.jurge] = 1
+  sonst wenn person = 2
+    wenn nicht zustand
+      gesprächsschritt = wahl(gs_informer_flags[person.unicorn] = 2, 1, 2)
+    sonst wenn zustand = 2
+      einhorn_held = (gs_unicorn_hero_pos := beste_charisma())
+    sonst wenn zustand = 7
+      zeit stunden(1)
+    sonst wenn zustand = 8
+      zeit stunden(1)
+      gs_informer_flags[person.unicorn] = 2
+    sonst wenn zustand = 9
+      gs_informer_flags[person.unicorn] = 2
+    sonst wenn zustand = 10
+      gesprächsschritt = wahl(eigenschaftsprobe(einhorn_held, eigenschaft.ge, 2) > 0, 11, 14)
+    sonst wenn zustand = 11
+      gesprächsschritt = wahl(eigenschaftsprobe(einhorn_held, eigenschaft.ge, 5) > 0, 12, 13)
+    sonst wenn zustand = 15
+      gesprächsschritt = wahl(zufall(100) <= 50, 16, 17)
+    sonst wenn zustand = 16
+      verschwinden einhorn_held, gs_unicorn_hero_pos, -1
+    sonst wenn zustand = 17
+      schaden einhorn_held, held.le[einhorn_held] - 1
+      ortsart = ortsart.wildcamp
+      ort_besuchen
+    sonst wenn zustand = 18
+      zeit stunden(2)
+    sonst wenn zustand = 25
+      gs_unicorn_get_map = 1
+      ap einhorn_held, 100
+      gs_unicorn_timer_hours = zufall(24) + 36
+
+# dialog logic for the informers swafnild and unicorn (second meeting) (INFO7.TLK)
+funktion INF_swafnild_unicorn(person, zustand)
+  wenn nicht person
+    wenn zustand = 1
+      gesprächsschritt = wahl(gs_informer_flags[person.swafnild] = 2, 3, 7)
+    sonst wenn zustand = 4
+      gesprächsschritt = wahl(gs_swafnild_nomap, 38, 39)
+    sonst wenn zustand = 7
+      wenn ort >= ort.thorwal und ort <= ort.efferdun oder ort >= ort.daspota und ort <= ort.vaermhag
+        gs_swafnild_tp1 = ort.prem
+        gs_swafnild_tp2 = ort.skjal
+        gs_swafnild_tp3 = ort.ottarje
+        gs_swafnild_tp4 = ort.aryn
+      sonst wenn ort >= ort.rovik und ort <= ort.treban
+        gs_swafnild_tp1 = ort.ottarje
+        gs_swafnild_tp2 = ort.skjal
+        gs_swafnild_tp3 = ort.prem
+        gs_swafnild_tp4 = ort.ljasdahl
+      sonst
+        gs_swafnild_tp1 = ort.kord
+        gs_swafnild_tp2 = ort.treban
+        gs_swafnild_tp3 = ort.runinshaven
+        gs_swafnild_tp4 = ort.guddasunden
+    sonst wenn zustand = 17
+      wenn nicht gs_informer_flags[person.ragna]
+        gs_informer_flags[person.ragna] = 1
+      wenn nicht gs_informer_flags[person.beorn]
+        gs_informer_flags[person.beorn] = 1
+      wenn nicht gs_informer_flags[person.tiomar]
+        gs_informer_flags[person.tiomar] = 1
+    sonst wenn zustand = 18
+      gesprächsschritt = wahl(eigenschaftsprobe(0, eigenschaft.ch, 5) > 0, 19, 20)
+    sonst wenn zustand = 21
+      gs_informer_flags[person.swafnild] = 2
+      gs_swafnild_nomap = 1
+    sonst wenn zustand = 22
+      gesprächsschritt = wahl(eigenschaftsprobe(0, eigenschaft.ch, 3) > 0, 24, 23)
+    sonst wenn zustand = 24 oder zustand = 41
+      gs_informer_flags[person.swafnild] = 2
+    sonst wenn zustand = 32
+      wenn gs_treasure_maps[6] = 2
+        karte_doppelt = 1
+      gs_treasure_maps[6] = 1
+      ap_jeder 10
+      schatzkarte
+    sonst wenn zustand = 37
+      ort = wahl(gs_swafnild_destination = 1, gs_swafnild_tp1, wahl(gs_swafnild_destination = 2, gs_swafnild_tp2, gs_swafnild_tp3))
+      wenn ort = ort.prem
+        gs_x_bak = 22
+        gs_y_bak = 8
+      sonst wenn ort = ort.kord
+        gs_x_bak = 4
+        gs_y_bak = 3
+      sonst wenn ort = ort.ottarje
+        gs_x_bak = 9
+        gs_y_bak = 10
+      sonst wenn ort = ort.skjal
+        gs_x_bak = 11
+        gs_y_bak = 11
+      sonst wenn ort = ort.treban
+        gs_x_bak = 4
+        gs_y_bak = 12
+      sonst wenn ort = ort.runinshaven
+        gs_x_bak = 6
+        gs_y_bak = 6
+      gs_town_loc_type_bak = ortsart.none
+      g_swafnild_traveled = 1
+      zeit_bis_mitternacht
+    sonst wenn zustand = 42
+      gs_swafnild_destination = 1
+    sonst wenn zustand = 43
+      gs_swafnild_destination = 2
+    sonst wenn zustand = 44
+      gs_swafnild_destination = 3
+  sonst wenn person = 1
+    wenn zustand = 3
+      i = 0
+      solange i < 9
+        wenn nicht gs_treasure_maps[i]
+          gs_treasure_maps[i] = 2
+          i = 99
+          abbruch
+        i = i + 1
+      wenn i != 99
+        karte_einhorn_doppelt = 1
+      schatzkarte
+
+# counts the collected parts of the treasure map (0..8, without Hjore's part 9)
+funktion count_map_parts()
+  für i von (parts := 0) bis 8
+    wenn gs_treasure_maps[i] != 0
+      parts = parts + 1
+  zurück parts
+
+# check if a hero in the group has the letter of introduction of the hetman
+funktion has_hetman_letter()
+  zurück wahl(besitzer(gegenstand.empfehlungsschreiben_hetman) != -1, 1, 0)
+

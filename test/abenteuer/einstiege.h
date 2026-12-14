@@ -1,7 +1,7 @@
 /* Einstiege ins Abenteuer. Jede Art wird erst eingerichtet (vorbereiten=1, ohne Protokoll), dann ausgefuehrt.
  * Rueckgabe 0 beim Vorbereiten: diesen Fall gibt es nicht. Neue Einstiege hinten anfuegen, Nummern stehen in pruefe.mjs. */
 enum { E_FELD, E_TRUHE, E_REISE, E_GEBAEUDE, E_AUSKUNFT, E_GESPRAECH, E_DASPOTA, E_KAMPFTEXT, E_GEGENSTAND, E_STUNDEN, E_KNEIPE, E_NSC, E_BETRETEN, E_BEGEGNUNG, E_SONDER,
-	E_KAMPF, E_TUER, E_SCHRITT, E_SCHMIED, E_ABSCHIED, E_KARTE, E_ABLEGEN, E_HAFEN, E_REISEWEG, E_TODESFALLE };
+	E_KAMPF, E_TUER, E_SCHRITT, E_SCHMIED, E_ABSCHIED, E_KARTE, E_ABLEGEN, E_HAFEN, E_REISEWEG, E_TODESFALLE, E_DIALOG, E_FRAGE };
 
 extern signed int __real_do_fight(const signed int);
 
@@ -27,10 +27,37 @@ static int truhe_auf(int dungeon, int pos)
 	if (c) for (; c->pos != -1; c++) if (c->pos == pos) return 1;
 	return 0;
 }
-typedef void (*sonder_func)(void);
-#ifndef LEER
-static const sonder_func sonder[] = { octopus_attack, pirates_attack, do_wild8_fight, hunt_karen, hunt_wildboar, hunt_cavebear, hunt_viper, hunt_bison, hunt_rhino, search_ruin1, DNG15_riddle };
-#endif
+/* Fragen und kleine Punkte ohne eigenen Einstieg: a = Punkt, b = Angabe */
+static void frage(int a, int b)
+{
+	struct abenteuer *const g = &g_abenteuer; int w = 0, i, k;
+	switch (a) {
+	case 0: w = g->kampf_merkmale(b); break;
+	case 1: w = g->lagerkampf(b & 1); break;
+	case 2: w = g->gegner_harmlos(b); break;
+	case 3: w = g->stadt_merkmale(b); break;
+	case 4: for (i = 0; i < 32; i++) for (k = 0; k < 16; k++) if ((w = g->feldart(b, i, k)) != -1) logge("feldart %d,%d = %d", i, k, w); break;
+	case 5: w = g->wunder_bonus(b); break;
+	case 6: w = g->schmied_zu(b); break;
+	case 7: w = g->schmied_anfang(b); break;
+	case 8: w = g->feilschen_bonus(); break;
+	case 9: w = g->weg_gesperrt(b); break;
+	case 10: w = g->weg_umkehr(b); break;
+	case 11: g_journey_crosslink_status = wuerfel(2); gs_town_id = wuerfel(2) ? (g_journey_crosslink_status ? TOWN_ID_KRAVIK : TOWN_ID_PEILINEN) : 1; strecke_stumm = 1; g->weg_vorstrecke(b, 0); strecke_stumm = 0; break;
+	case 12: for (i = 1; i <= 52; i++) if ((w = g->hafen_nummer(b, i))) logge("hafen %d", i); break;
+	case 13: gs_travel_distance_per_18_hours = 1 + wuerfel(300); g->reise_tag(); g->seereise_beginn(b); break;
+	case 14: gs_travel_distance_per_18_hours = 300; gs_journey_olvir_treborn_flag = wuerfel(2); gs_journey_olvir_treborn_position = 5; w = g->reise_treffen(); break;
+	case 15: gs_travel_distance_per_18_hours = 300; gs_passage_deadship_flag = wuerfel(2); gs_passage_deadship_position = 5; w = g->seereise_treffen(); break;
+	case 16: w = g->hafen_betreten(); break;
+	case 17: g->zeit_monat(); break;
+	case 18: gs_current_informer = b; g->kneipe_folgen(); break;
+	case 19: if (b) { gs_town_id = b / 100; gs_town_typeindex = b % 100; } load_tlk(ARCHIVE_FILE_TAVERN_TLK); w = g->kneipe_auftrag(); break;
+	case 20: g->seeereignis(b); break;
+	case 21: g->reise_kampf(); break;
+	case 22: g_current_fight_id = b; g_fight_round = wuerfel(12); w = g->kampf_waffenbonus(get_hero(0)); break;
+	}
+	logge("Antwort %d, weiter %d, Zustand %d", w, g_in_fight, g_dialog_next_state);
+}
 static void mit_nsc(int nsc)	/* 0 = ohne; Daten eines Helden genuegen */
 {
 	struct struct_hero *h = get_hero(6);
@@ -72,12 +99,15 @@ static int einstieg(int art, int a, int b, int vorbereiten)
 	case E_NSC: if (vorbereiten) in_ort(a); else npc_meetings(b); break;
 	case E_BETRETEN: if (vorbereiten) in_ort(1); else DNG_enter_dungeon(a); break;
 	case E_BEGEGNUNG: if (vorbereiten) { in_ort(1); gs_town_id = 0; } else g_abenteuer.reise_begegnung(a); break;
-#ifndef LEER
-	case E_SONDER:
-		if (vorbereiten) { if (sonder[a] == DNG15_riddle) im_dungeon(15, 256 + 16 * (b ? 5 : 1) + 8); else { in_ort(1); gs_town_id = 0; TRV_load_textfile(1); } }
-		else sonder[a]();
+	case E_SONDER: /* a 0/1 = Seeereignis, 10 = Hebel in Dungeon 15 */
+		if (vorbereiten) { if (a == 10) im_dungeon(15, 256 + 16 * (b ? 5 : 1) + 8); else { in_ort(1); gs_town_id = 0; } }
+		else if (a == 10) g_abenteuer.hebel(); else g_abenteuer.seeereignis(a);
 		break;
-#endif
+	case E_DIALOG: /* ein einzelner Gespraechsschritt: a = Gespraech * 8 + Person, b = Zustand */
+		if (vorbereiten) { in_ort(a >> 3 >= 3 && a >> 3 <= 5 ? TOWN_ID_DASPOTA : 1 + wuerfel(52)); load_informer_tlk((a >> 3) + ARCHIVE_FILE_DIALOGS_TLK); g_tlk_id = a >> 3; g_dialog_informer = a & 7; g_dialog_state = b; g_dialog_next_state = g_dialog_done = 0; }
+		else { g_abenteuer.gespraech_schritt(a >> 3, a & 7, b); logge("weiter %d fertig %d", g_dialog_next_state, g_dialog_done); }
+		break;
+	case E_FRAGE: if (vorbereiten) { in_ort(1 + wuerfel(52)); gs_town_typeindex = wuerfel(90); } else frage(a, b); break;
 	/* ab hier Stellen im Basissystem mit Sonderfaellen des Abenteuers */
 	case E_KAMPF: /* echter Kampf, vom Rechner gespielt; b = Gruppe im Dungeon 15 */
 		if (vorbereiten) { if (b) im_dungeon(b, 0); else { in_ort(1); gs_town_id = 0; } gs_main_acting_hero = get_hero(0); gs_tevent071_orcstatue = wuerfel(2); mit_nsc(wuerfel(7)); g_autofight = wuerfel(3) > 0; }

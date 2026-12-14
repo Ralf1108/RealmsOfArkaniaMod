@@ -419,8 +419,10 @@ static int sk_gespraech_text(char *dst, char *fmt, int gespraech, int person, in
 
 			} else if (txt_id == 23) {
 
+				/* Fehler im Original: der Text hat drei Platzhalter, das mittlere Fuerwort im ersten Fall fehlte */
 				sprintf(dst, fmt,
 					((struct struct_hero*)gs_unicorn_hero_ptr)->alias,
+					GUI_get_personal_pronoun(((struct struct_hero*)gs_unicorn_hero_ptr)->sex, GRAMMAR_CASE_1ST),
 					GUI_get_personal_pronoun(((struct struct_hero*)gs_unicorn_hero_ptr)->sex, GRAMMAR_CASE_4TH));
 			} else if (txt_id == 29) {
 

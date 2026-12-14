@@ -55,6 +55,8 @@ struct skript_merker {
 };
 extern const struct skript_merker skript_merker_liste[];		/* Ende: name == NULL */
 const struct skript_merker *skript_merker(int nr);
+int32_t skript_merker_wert(int32_t wert, int i);			/* Angabe der Art m: Wert i Plaetze weiter */
+void skript_merker_setze(int32_t wert, int i, int32_t neu);
 uint8_t *skript_merker_zeiger(int32_t wert);				/* Angabe der Art m */
 
 struct skript_befehl { const char *name, *muster; int32_t (*f)(int anzahl, const int32_t *w); };	/* Muster: siehe befehle.txt */

@@ -1,0 +1,313 @@
+# Reiseereignisse 16, 47, 90 bis 100, 126 bis 129. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
+
+bei reiseereignis 16
+  wenn nicht gs_tevent016_flag
+    gesicht 46
+    wiederhole
+      antwort = dialog(1, 0, text2(19), text2(20), text2(21))
+    bis antwort != -1
+    wenn antwort = 1
+      dialog_kurz 0, text2(22)
+    sonst
+      wiederhole
+        antwort = dialog(1, 0, text2(23), text2(24), text2(25))
+      bis antwort != -1
+      wenn antwort = 1
+        dialog_kurz 0, text2(26)
+      sonst
+        wiederhole
+          antwort = dialog(1, 0, text2(27), text2(28), text2(29))
+        bis antwort != -1
+        wenn antwort = 2
+          dialog_kurz 0, text2(30)
+        sonst
+          dialog_kurz 0, text2(31)
+          held = beste_körperkraft()
+          wenn eigenschaftsprobe(held, eigenschaft.kk, 3) > 0
+            dialog_kurz 0, text2(32)
+            dialog_kurz 0, text2(36)
+            ap_jeder 5
+          sonst
+            dialog_kurz 0, text2(33)
+            held = zufallsheld()
+            wenn eigenschaftsprobe(held, eigenschaft.ge, 0) > 0
+              zeit minuten(15)
+              ansage = format(text2(35), name(held), fürwort(held.geschlecht[held], fall.1st))
+              dialog_kurz 0, ansage
+              dialog_kurz 0, text2(36)
+            sonst
+              ansage = format(text2(34), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.4th), fürwort(held.geschlecht[held], fall.3rd), fürwort(held.geschlecht[held], fall.4th))
+              dialog_kurz 0, ansage
+              zeit stunden(1)
+              ansage = format(text2(37), name(held), fürwort(held.geschlecht[held], fall.2nd))
+              dialog_kurz 0, ansage
+              ap held, 5
+              verlieren held, 10, spieltext(506)
+              krankheit held, krankheit.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaft.kk] + held.eigenschaft_zuschlag[held, eigenschaft.kk])
+    gs_tevent016_flag = 1
+
+bei reiseereignis 90
+  ausgabe text2(0)
+  ausgabe text2(1)
+  für held von 0 bis 6
+    wenn held.typ[held] und held.gruppe[held] = gruppe und nicht held.tot[held] und talentprobe(held, talent.gefahrensinn, 0) <= 0
+      schaden held, zufall(10)
+      verlieren held, 10, spieltext(506)
+      verlieren held, 10, spieltext(506)
+  ausgabe text2(2)
+
+bei reiseereignis 91
+  wenn talentprobe(erster_held(), talent.pflanzenkunde, 5) > 0 und nicht gs_tevent091_flag oder gs_tevent091_flag
+    kräuter_besonders = gegenstand.shurinknolle
+    TRV_found_herb_place 0
+    kräuter_besonders = -1
+    gs_tevent091_flag = 1
+
+bei reiseereignis 93
+  wenn talentprobe(erster_held(), talent.wildnisleben, 4) > 0 und nicht gs_tevent093_flag oder gs_tevent093_flag
+    TRV_found_camp_place 0
+    gs_tevent093_flag = 1
+
+bei reiseereignis 94
+  wenn gs_daspota_treasure_hint != 0
+    ausgabe text2(3)
+    gesicht 53
+    wiederhole
+      antwort = dialog(1, 0, text2(4), text2(5), text2(6))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_travel_detour = dungeon.daspotaschatz
+
+bei reiseereignis 95
+  fertig = 0
+  wiederhole
+    ausgabe text2(7)
+    held = 0
+    für i von (counter_failed := (counter_heroes := 0)) bis 6
+      wenn lebt_in_gruppe(held)
+        counter_heroes = counter_heroes + 1
+        wenn eigenschaftsprobe(held, eigenschaft.ha, -1) > 0
+          zeit minuten(30)
+          ausgabe format(text2(8), name(held))
+          counter_failed = counter_failed + 1
+      held = held + 1
+    wenn nicht counter_failed
+      ausgabe text2(16)
+      fertig = 1
+    sonst wenn counter_failed = counter_heroes
+      wiederhole
+        counter_failed = frage(text2(9), text2(10), text2(11))
+      bis counter_failed != -1
+      wenn counter_failed = 2
+        ortsart = ortsart.wildcamp
+        ort_besuchen
+        ortsart = ortsart.none
+        TRV_load_textfile -1
+      sonst
+        gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
+        fertig = 1
+    sonst
+      counter_heroes = 0
+      wiederhole
+        wiederhole
+          counter_failed = frage(wahl(counter_heroes = 0, text2(12), text2(87)), text2(13), text2(14), text2(15))
+        bis counter_failed != -1
+        wenn counter_failed = 1
+          zeit stunden(2)
+          ausgabe text2(16)
+          fertig = 1
+        sonst wenn counter_failed = 2
+          held = wähle_held_fest(spieltext(317))
+          wenn held.typ[held] < typ.hexe
+            ausgabe spieltext(330)
+          sonst
+            ret_spell_test = zauberprobe(held, zauber.bannbaladin, 0)
+            wenn ret_spell_test > 0
+              astral_verlust held, zauberkosten(zauber.bannbaladin, 0)
+              ausgabe text2(16)
+              fertig = 1
+            sonst wenn ret_spell_test != -99
+              astral_verlust held, zauberkosten(zauber.bannbaladin, 1)
+              counter_heroes = 1
+            sonst
+              ausgabe format(spieltext(607), name(held))
+            zeit minuten(30)
+        sonst
+          zeit stunden(4)
+          ausgabe text2(16)
+          fertig = 1
+      bis fertig
+  bis fertig
+
+bei reiseereignis 96
+  wiederhole
+    antwort = frage(text2(17), text2(18), text2(19))
+  bis antwort != -1
+  wenn antwort = 1
+    wenn talentprobe(erster_held(), talent.orientierung, 2) > 0
+      zeit stunden(3)
+      ausgabe text2(20)
+    sonst
+      zeit stunden(4)
+      ausgabe text2(22)
+      antwort = -1
+  sonst wenn talentprobe(erster_held(), talent.orientierung, 4) > 0
+    zeit stunden(4)
+    ausgabe text2(21)
+  sonst
+    zeit stunden(5)
+    ausgabe text2(23)
+    antwort = -1
+  wenn antwort = -1
+    wenn talentprobe(erster_held(), talent.orientierung, 3) > 0
+      zeit stunden(3)
+      ausgabe text2(24)
+    sonst
+      zeit stunden(4)
+      ausgabe text2(25)
+      ortsart = ortsart.wildcamp
+      ort_besuchen
+      ortsart = ortsart.none
+      TRV_load_textfile -1
+      ausgabe text2(26)
+
+bei reiseereignis 126
+  wiederhole
+    antwort = frage(text2(0), text2(1), text2(2))
+  bis antwort != -1
+  wenn antwort = 1
+    wiederhole
+      antwort = frage(text2(3), text2(4), text2(5))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_travel_detour = dungeon.kultstaette_des_namenlosen
+
+bei reiseereignis 127
+  gesicht 14
+  wiederhole
+    antwort = dialog(1, 0, text2(6), text2(7), text2(8), text2(9))
+  bis antwort != -1
+  wenn antwort = 1 oder antwort = 2
+    dialog_kurz 0, wahl(antwort = 1, text2(10), text2(11))
+    zeit minuten(30)
+
+bei reiseereignis 128
+  wenn talentprobe(erster_held(), talent.wildnisleben, 2) > 0 und nicht gs_tevent128_flag oder gs_tevent128_flag
+    gs_tevent128_flag = 1
+    wenn talentprobe(erster_held(), talent.pflanzenkunde, 4) > 0 und nicht gs_tevent128_herb_flag oder gs_tevent128_herb_flag
+      gs_tevent128_herb_flag = 1
+      TRV_found_replenish_place 1
+    sonst
+      TRV_found_replenish_place 0
+
+bei reiseereignis 129
+  wenn talentprobe(erster_held(), talent.sinnesschaerfe, 4) > 0 und nicht gs_tevent129_flag
+    gs_tevent129_flag = 1
+    ausgabe text2(12)
+    gesicht 53
+    wiederhole
+      antwort = dialog(1, 0, text2(13), text2(14), text2(15))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_travel_detour = dungeon.drachenhort
+  sonst wenn gs_tevent129_flag
+    gesicht 53
+    wiederhole
+      antwort = dialog(1, 0, text2(16), text2(17), text2(18))
+    bis antwort != -1
+    wenn antwort = 1
+      gs_travel_detour = dungeon.drachenhort
+
+bei reiseereignis 47
+  ran_off_or_dest = 0
+  wiederhole
+    antwort = frage(text2(0), text2(1), text2(2))
+  bis antwort != -1
+  wenn antwort = 1
+    ausgabe text2(3)
+  sonst
+    wiederhole
+      antwort = frage(text2(4), text2(5), text2(6))
+    bis antwort != -1
+    wenn antwort = 1
+      wiederhole
+        antwort = frage(text2(7), text2(9), text2(8))
+      bis antwort != -1
+      wenn antwort = 1
+        ausgabe text2(10)
+      sonst
+        ran_off_or_dest = 1
+    wenn antwort = 2
+      gesicht 42
+      wiederhole
+        antwort = dialog(1, 0, wahl(nicht ran_off_or_dest, text2(15), text2(11)), text2(12), text2(13))
+      bis antwort != -1
+      wenn antwort = 1
+        dialog_kurz 0, text2(14)
+      sonst
+        ran_off_or_dest = zufall(2) - 1
+        wenn nicht ran_off_or_dest
+          wiederhole
+            antwort = dialog(1, 0, text2(16), text2(17), text2(18), text2(19))
+          bis antwort != -1
+          wenn antwort = 3
+            dialog_kurz 0, text2(20)
+          sonst
+            dialog_kurz 0, wahl(antwort = 1, text2(23), text2(24))
+            dialog_kurz 0, text2(25)
+            wenn antwort = 1
+              ort = ort.ljasdahl
+              x = 7
+              y = 3
+            sonst
+              ort = ort.ottarje
+              x = 9
+              y = 10
+            gs_travel_detour = 99
+        sonst
+          wiederhole
+            antwort = dialog(1, 0, text2(21), text2(22), text2(19))
+          bis antwort != -1
+          wenn antwort = 2
+            dialog_kurz 0, text2(20)
+          sonst
+            dialog_kurz 0, text2(23)
+            dialog_kurz 0, text2(25)
+            ort = ort.varnheim
+            x = 4
+            y = 10
+            gs_travel_detour = 99
+
+bei reiseereignis 100
+  wenn gs_tevent100_flag
+    wiederhole
+      wert = frage(text2(52), text2(53), text2(54), text2(55))
+    bis wert != -1
+    wenn wert = 1
+      ausgabe text2(56)
+      ereignisbild = 1
+      bild_laden 11
+      hauptbild
+      bild_zeigen 0
+      ausgabe text2(57)
+      wiederhole
+        wert = frage(text2(58), text2(59), text2(60))
+      bis wert != -1
+      wenn wert = 1
+        gs_travel_detour = dungeon.ruine_des_schwarzmagiers
+      sonst
+        ausgabe text2(67)
+        wenn eigenschaftsprobe(erster_held(), eigenschaft.ge, 4) > 0
+          ausgabe text2(68)
+        sonst
+          held = erster_held()
+          eigenschaft_ändern held, eigenschaft.ge, -2, tage(1)
+          zeit minuten(15)
+          ausgabe format(text2(69), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.1st))
+        ausgabe text2(70)
+      neu_zeichnen = 1
+    sonst wenn wert = 3
+      gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
+  bild_aus
+  ereignisbild = 0
+

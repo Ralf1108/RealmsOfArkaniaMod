@@ -183,7 +183,8 @@ void __wrap_handle_gui_input(void) { if (spielt) { g_action_id = eingabe; eingab
 #define STUMMU(n) void __wrap_##n(uint16_t a) { logge(#n "(%d)", a); }
 #define STILL0(n) void __wrap_##n(void) {}
 STUMM0(do_merchant) STUMM0(do_smith) STUMM0(do_temple) STUMM0(do_tavern) STUMM0(do_inn) STUMM0(do_healer) STUMM0(talk_merchant)
-STUMM0(show_treasure_map) STUMM0(show_hyggelik_ani) STUMM0(final_intro) STUMM0(show_outro) STUMM0(show_automap)
+STUMM0(show_treasure_map) int32_t __wrap_bf_schatzkarte(int n, const int32_t *w) { logge("show_treasure_map()"); return 0; }
+ STUMM0(show_hyggelik_ani) STUMM0(final_intro) STUMM0(show_outro) STUMM0(show_automap)
 STUMM0(disable_ani) STUMM0(draw_main_screen) STUMM0(draw_status_line) STUMM0(GRP_merge) STUMM0(GRP_split)
 STUMM1(load_ani) STUMM1(load_in_head) STUMM1(play_voc) STUMM1(vsync_or_key) STUMM1(status_menu)
 STUMMU(init_ani)
@@ -297,6 +298,26 @@ static void lage(uint32_t saat)
 	set_party_money(wuerfel(3) ? wuerfel(30000) : wuerfel(50));
 	if (!wuerfel(3) && get_hero(1)->typus) { get_hero(1)->group_id = 1; gs_group_member_counts[1]++; gs_group_member_counts[0]--; }
 	if (get_hero(5)->typus && !wuerfel(6)) get_hero(5)->flags.dead = 1;
+	/* was sonst nie vorkommt: Gegenstaende der Handlung, verfluchte Helden, spaete Monate, laufende Uhren */
+	{
+		static const unsigned char selten[] = { ITEM_ID_DAS_SCHWERT_GRIMRING, ITEM_ID_SEIL, ITEM_ID_STRICKLEITER, ITEM_ID_HAMMER, ITEM_ID_KRIEGSBEIL, ITEM_ID_ORKDOKUMENT, ITEM_ID_SCHULDBUCH, ITEM_ID_EMPFEHLUNGSSCHREIBEN__HETMAN, ITEM_ID_BEUTEL, ITEM_ID_LANGBOGEN, ITEM_ID_PFEIL };
+		for (i = 0; i < 3; i++) if (get_hero(i)->typus && wuerfel(2)) get_hero(i)->inventory[HERO_INVENTORY_SLOT_KNAPSACK_1 + i].item_id = selten[wuerfel((int)sizeof(selten))];
+	}
+	k = wuerfel(6); if (get_hero(k)->typus && wuerfel(2)) { if (wuerfel(2)) get_hero(k)->flags.renegade = 1; else get_hero(k)->flags.transformed = 1; }
+	if (wuerfel(2)) { gs_year = 15 + wuerfel(3); gs_day_of_week = wuerfel(7); gs_got_main_quest = 1; gs_quested_months = wuerfel(12); gs_npc_months = wuerfel(8); }
+	if (!wuerfel(3)) { gs_dng07_poison_timer = 1 + wuerfel(900); gs_drug_timer = wuerfel(3); gs_unicorn_get_map = 1; gs_unicorn_timer_hours = wuerfel(40); gs_dng02_sphaerenriss_timer_hours = wuerfel(8); }
+	if (!wuerfel(4)) { gs_year = 17; gs_month = 10; gs_day_of_month = 8 + wuerfel(8); }
+	gs_orcdocument_read_flag = wuerfel(2); if (wuerfel(2)) { gs_got_main_quest = 0; gs_heard_announce = wuerfel(2); }
+	gs_journey_destination_town_id = 1 + wuerfel(52); gs_journey_direction = wuerfel(2) ? JOURNEY_DIRECTION_FORWARD : JOURNEY_DIRECTION_BACKWARD;
+	if (!wuerfel(4)) set_party_money(wuerfel(2));
+	if (!wuerfel(3)) {	/* alles gelingt oder alles misslingt */
+		const int gut = wuerfel(2); int j;
+		for (i = 0; i < 6; i++) if (get_hero(i)->typus) {
+			for (j = 0; j < 14; j++) get_hero(i)->attrib[j].current = gut == (j < 7) ? 20 : 1;
+			memset(get_hero(i)->talents, gut ? 18 : -10, sizeof(get_hero(i)->talents));
+		}
+	}
+	if (!wuerfel(3)) { gs_treborn_date = wuerfel(2); gs_alrik_derondan = wuerfel(2); gs_bank_deposit = wuerfel(4000) - 2000; gs_academy_daily_curse = gs_academy_daily_ident = 0; gs_current_informer = wuerfel(16); }
 }
 EM_JS(int, js_held, (int nr, uint8_t *ziel, int n), { return Module.held(nr, ziel, n); });
 /* Vor der Momentaufnahme: Gruppe aus den mitgelieferten Helden auffuellen */
@@ -315,6 +336,14 @@ EMSCRIPTEN_KEEPALIVE int gruppe(void)
 
 #include <unistd.h>
 EMSCRIPTEN_KEEPALIVE uint32_t speicherende(void) { return (uint32_t)(uintptr_t)sbrk(0); }
+
+/* Reisekarte: nur fuer die Frage nach der Vorstrecke stumm, sonst echt */
+static int strecke_stumm;
+void __real_TM_draw_track(signed int, signed int, signed int, signed int);
+void __wrap_TM_draw_track(signed int weg, signed int punkte, signed int richtung, signed int loeschen)
+{
+	if (strecke_stumm) logge("strecke(%d,%d,%d,%d)", weg, punkte, richtung, loeschen); else __real_TM_draw_track(weg, punkte, richtung, loeschen);
+}
 
 /* ---------- Einstiege ins Abenteuer ---------- */
 #include "einstiege.h"
