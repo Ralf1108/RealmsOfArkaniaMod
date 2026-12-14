@@ -1,0 +1,33 @@
+# Browser-Fassung (Machbarkeitstest)
+
+Übersetzt `Nativ/` mit Emscripten nach WebAssembly. Statische Dateien, keine Spieldaten im Ergebnis.
+
+## Bauen und starten
+
+```
+python web/bauen_web.py              # Ergebnis: web/dist/ (Emscripten aus ../emsdk oder EMSDK=...)
+python -m http.server 8080 --bind 127.0.0.1 -d web/dist
+```
+
+`--stufe 0|1|2` wählt die Fehlerkorrekturen (Original, wichtig, alle; Standard 2), `--debug` schaltet Prüfungen ein. Nach geänderten Schaltern `web/build/` löschen.
+
+## Aufbau
+
+- `bauen_web.py`: Übersetzen und Linken. `-fpack-struct=1` nur für die Spielmodule, nicht für die Plattformdateien.
+- `seite/`: Startseite. Sucht im gewählten Ordner die nötigen Dateien und legt sie im Browser ab (IDBFS, `/spiel`).
+- `Nativ/platform/dsa_platform_sdl2.cpp`, Abschnitte `__EMSCRIPTEN__`: Kontrolle an den Browser abgeben (Asyncify), keine Signalbehandlung, Touch-Knöpfe, Sichern nach dem Speichern.
+
+Pflichtdateien: `SCHICK.DAT`, `SCHICKM.EXE` (Tabellen), `GAMES.NAM`. Optional: `DSAGEN.DAT`, Intro-Dateien, `MUSIC/`.
+
+## Regeln
+
+- Keine Spieldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
+- `Nativ/src/` wird von `Nativ/tools/prepare_sources.py` erzeugt, dort nichts von Hand ändern.
+- Funktionen ohne Deklaration müssen `int` liefern: WebAssembly bricht bei falscher Signatur ab.
+- Oberfläche immer auch in Handygröße prüfen (hoch und quer).
+
+## Stand 14.12.2026
+
+Geprüft in Edge (ohne Fenster): Start, Laden, Speichern über Neuladen hinweg, Stadt, Generator (Anfang), Tonausgabe, Touch in simulierter Handygröße, 30 Bilder/s. Ungeprüft: Intro, Kampf, Dungeon, Reise, lange Partien, Safari, Firefox, echte Handys.
+
+Es gibt bereits Browser-Fassungen: MobileEyes (Kerygma83/mobile-eyes, GPL v3, mobile Oberfläche) und die des Upstream-Projekts (Branch `gh-pages`).

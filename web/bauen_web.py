@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Baut die Browser-Fassung (WebAssembly) aus Nativ/ mit Emscripten.
+
+    python web/bauen_web.py [--stufe 0|1|2] [--debug]
+
+Emscripten: EMSDK=<Ordner> oder ../emsdk neben diesem Repo. Ergebnis: web/dist/ (statische Dateien, ohne Spieldaten)."""
+import argparse, os, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+WEB = Path(__file__).resolve().parent; ROOT = WEB.parent; N = ROOT / 'Nativ'
+EMSDK = Path(os.environ.get('EMSDK', ROOT.parent / 'emsdk')); EM = EMSDK / 'upstream' / 'emscripten'
+A = argparse.ArgumentParser(); A.add_argument('--stufe', type=int, default=2); A.add_argument('--debug', action='store_true'); a = A.parse_args()
+BAU = WEB / 'build' / f'stufe{a.stufe}{"d" if a.debug else ""}'; DIST = WEB / 'dist'
+BAU.mkdir(parents=True, exist_ok=True); DIST.mkdir(exist_ok=True)
+ENV = {**os.environ, 'EM_CONFIG': str(EMSDK / '.emscripten')}
+OPT = ['-O1', '-g2'] if a.debug else ['-O2']
+
+def emcc(*args, cxx=False):
+    r = subprocess.run([sys.executable, str(EM / ('em++.py' if cxx else 'emcc.py')), *map(str, args)], capture_output=True, text=True, encoding='utf-8', errors='replace', env=ENV)
+    return r.returncode, r.stdout + r.stderr
+
+SPIEL = ['-std=gnu99', *OPT, '-fno-strict-overflow', '-fno-strict-aliasing', '-fpack-struct=1', '-fsigned-char', '-w', '-Werror=incompatible-function-pointer-types',
+         '-Wno-implicit-function-declaration', '-Wno-int-conversion', '-Wno-incompatible-pointer-types', '-Wno-return-type', f'-DFIX_BUGS={a.stufe}', '-DSKIP_COPY_PROTECTION=1', f'-I{N}/src', f'-I{N}/src/AIL', f'-I{N}/platform', '-sUSE_SDL=2']
+PLAT = [*OPT, f'-I{N}/src', f'-I{N}/platform', f'-I{N}/third_party/dbopl', '-sUSE_SDL=2']
+J = [(p, SPIEL, False) for p in sorted((N / 'src').glob('*.c'))]
+J += [(N / 'platform/vgalib.c', ['-std=gnu99', *PLAT], False), (N / 'third_party/stb_vorbis/stb_vorbis.c', [*OPT, '-w'], False)]
+J += [(N / x, PLAT, True) for x in ('third_party/dbopl/dbopl.cpp', 'platform/dsa_platform_sdl2.cpp', 'platform/dsa_intro.cpp')]
+KOPF = max(p.stat().st_mtime for d in ('src', 'platform', 'third_party/dbopl') for p in (N / d).glob('*.h'))
+
+def uebersetze(j):
+    p, flags, cxx = j; o = BAU / (p.stem + '.o')
+    if o.exists() and o.stat().st_mtime > max(KOPF, p.stat().st_mtime): return o, 0, ''
+    rc, aus = emcc(*flags, '-c', p, '-o', o, cxx=cxx); return o, rc, aus
+
+first = uebersetze(J[0])   # laedt beim ersten Mal SDL2 in den Cache
+with ThreadPoolExecutor(os.cpu_count()) as ex: R = list(ex.map(uebersetze, J))
+F = [(o, aus) for o, rc, aus in R if rc]
+for o, aus in F: print(f'--- {o.stem}\n{aus[:3000]}')
+if F: sys.exit(f'{len(F)} von {len(R)} Dateien fehlerhaft')
+LINK = [*OPT, '-sUSE_SDL=2', '-sASYNCIFY', '-sASYNCIFY_STACK_SIZE=131072', '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=134217728', '-sALLOW_MEMORY_GROWTH', '-sFORCE_FILESYSTEM', '-sINVOKE_RUN=0',
+        '-sEXIT_RUNTIME=0', '-sMODULARIZE', '-sEXPORT_NAME=Schick', '-sENVIRONMENT=web', '-lidbfs.js', '-sEXPORTED_RUNTIME_METHODS=FS,IDBFS,callMain,ENV', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs']
+if a.debug: LINK += ['-sASSERTIONS=1']
+rsp = BAU / 'objekte.rsp'; rsp.write_text('\n'.join(f'"{o.as_posix()}"' for o, _, _ in R))
+rc, aus = emcc(*LINK, f'@{rsp.as_posix()}', '-o', DIST / 'schick.js', cxx=True)
+print(aus[:6000])
+if rc: sys.exit('Linken fehlgeschlagen')
+for p in (WEB / 'seite').iterdir(): shutil.copy(p, DIST / p.name)
+for p in sorted(DIST.iterdir()): print(f'{p.name:16} {p.stat().st_size:>10,}')

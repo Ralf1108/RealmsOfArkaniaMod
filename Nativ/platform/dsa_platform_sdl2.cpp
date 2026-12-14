@@ -33,6 +33,9 @@
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #define MKDIR(p) mkdir(p, 0755)
 #define ACCESS(p, m) access(p, m)
 #define STRNICMP strncasecmp
@@ -501,6 +504,9 @@ static void dsa_posix_crash_signal_handler(int sig, siginfo_t *si, void *ucontex
 
 static void dsa_install_crash_handlers_once(void) {
     static int s_installed = 0;
+#ifdef __EMSCRIPTEN__
+    s_installed = 1; /* Browser: keine Signale, Abstuerze meldet die Webseite */
+#endif
     if (!s_installed) {
         init_exe_dir_once();
         struct sigaction sa;
@@ -2407,6 +2413,10 @@ void dsa_platform_present(void) {
         SDL_RenderPresent(g_renderer);
     }
     g_last_present_ms = SDL_GetTicks();
+#ifdef __EMSCRIPTEN__
+    /* Browser: Kontrolle abgeben, damit Bild, Ton und Eingaben ankommen (Asyncify) */
+    emscripten_sleep(0);
+#endif
 
     if (autotest_enabled) {
         uint32_t now = g_last_present_ms;
@@ -4007,3 +4017,14 @@ void dsa_platform_get_audio_stats(uint32_t *out_mixed_frames, uint32_t *out_musi
     if (out_voc_plays)    *out_voc_plays    = g_stat_voc_plays;
     if (out_peak_sample)  *out_peak_sample  = g_stat_peak_sample;
 }
+
+#ifdef __EMSCRIPTEN__
+/* Bedienfelder der Webseite (Touch): Rechtsklick an der Mausposition und Tasten als BIOS-Code */
+extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_rechtsklick(void) { g_mouse_right_ev = 1; }
+extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_taste(int bios_key) { keyq_push((unsigned short)bios_key); }
+/* Spielstand geschrieben: Seite soll ihn in den Browserspeicher uebernehmen */
+/* int, weil das Spiel sie ohne Deklaration aufruft und WASM die Signatur prueft */
+extern "C" int dsa_platform_sync_savegames(void) { EM_ASM({ if (Module.sichern) Module.sichern(); }); return 0; }
+/* Fuer Tests: Zeitpunkt des letzten Bildes */
+extern "C" EMSCRIPTEN_KEEPALIVE unsigned dsa_web_letztes_bild_ms(void) { return g_last_present_ms; }
+#endif
