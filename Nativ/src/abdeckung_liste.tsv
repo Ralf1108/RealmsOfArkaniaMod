@@ -511,9 +511,7 @@
 509	seg065	show_times_up
 510	seg065	show_outro
 511	seg066	enter_location
-512	seg066	enter_location_daspota
 513	seg066	do_special_buildings
-514	seg066	TLK_eremit
 515	seg066	himmel_schalter
 516	seg066	do_town
 517	seg066	himmel_hash
@@ -1111,7 +1109,6 @@
 1109	seg113	tevent_089
 1110	seg113	tevent_097
 1111	seg113	tevent_098
-1112	seg113	hero_disappear
 1113	seg113	tevent_099
 1114	seg113	tevent_101
 1115	seg113	tevent_102

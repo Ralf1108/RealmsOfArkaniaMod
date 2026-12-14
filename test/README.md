@@ -25,5 +25,5 @@ node test/abenteuer/pruefe.mjs          # 8.177 Fälle gegen referenz.tsv
 
 **Grenzen:**
 - Nicht geprüft: Grafik, Ton, Kampfablauf, Bedienung, Borland-Bau.
-- 340 von 351 Abenteuerfunktionen werden erreicht (`--laut` nennt die übrigen).
+- 339 von 350 Abenteuerfunktionen werden erreicht (`--laut` nennt die übrigen).
 - „endlos“ bei `kneipe` (45 Läufe): der Abbruchzähler beendet die Gespräche. Die Ursache ist nicht untersucht, das Ergebnis ist wiederholbar.

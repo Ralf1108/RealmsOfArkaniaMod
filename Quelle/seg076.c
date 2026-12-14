@@ -65,7 +65,11 @@
 #include "seg097.h"
 #include "seg098.h"
 #include "seg103.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
+#if defined(__BORLANDC__)
 static signed int (*g_dng_handlers[15])(void) = {
 	DNG01_handler,
 	DNG02_handler,
@@ -83,6 +87,7 @@ static signed int (*g_dng_handlers[15])(void) = {
 	DNG14_handler,
 	DNG15_handler
 }; // ds:0x92d6
+#endif
 signed int g_dng_level_changed = 0; // ds:0x9312
 
 signed int g_dng_refresh_direction;	// ds:0xe482
@@ -764,7 +769,11 @@ signed int DNG_step(void)
 			}
 		} else if (g_action_id == ACTION_ID_ICON_7 && (!gs_dng15_lever_south || !gs_dng15_lever_north))
 		{
+#if !defined(__BORLANDC__)
+			g_abenteuer.hebel();
+#else
 			DNG15_riddle();
+#endif
 		}
 	}
 
@@ -775,9 +784,13 @@ signed int DNG_step(void)
 		DNG_see_chest();
 		DNG_see_lever();
 
+#if !defined(__BORLANDC__)
+		g_abenteuer.dungeon_schritt();
+#else
 		dungeon_handler = g_dng_handlers[gs_dungeon_id - 1];
 
 		retval = dungeon_handler();
+#endif
 	}
 
 	return 0;

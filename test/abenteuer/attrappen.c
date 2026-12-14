@@ -8,6 +8,7 @@
 
 #include "v302de.h"
 #include "common.h"
+#include "abenteuer.h"
 #include "seg001.h"
 #include "seg002.h"
 #include "seg007.h"

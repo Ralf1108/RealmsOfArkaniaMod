@@ -23,7 +23,27 @@ def ohne_kommentare(t):
     return re.sub(r"//.*", "", t)
 
 
-T = {p.stem[3:]: ohne_kommentare(p.read_text(encoding="latin-1")) for p in sorted(SRC.glob("seg*.c"))}
+def nur_nativ(t):
+    """Borland-Zweige und die Testfassung (FIX_TESTCHANCEN) leeren, Zeilennummern bleiben."""
+    aus, stapel = [], []            # je #if: True = Zeilen gelten, False = nicht, None = unbekannt (gilt)
+    for z in t.split("\n"):
+        m = re.match(r"\s*#\s*(if|ifdef|ifndef|else|elif|endif)\b(.*)", z)
+        if m:
+            b = m[2].replace(" ", "")
+            if m[1] in ("if", "ifdef", "ifndef"):
+                stapel.append(False if b in ("defined(__BORLANDC__)", "FIX_TESTCHANCEN") or m[1] == "ifdef" and b == "__BORLANDC__"
+                              else True if b in ("!defined(__BORLANDC__)", "!FIX_TESTCHANCEN") or m[1] == "ifndef" and b == "__BORLANDC__" else None)
+            elif m[1] in ("else", "elif") and stapel[-1] is not None:
+                stapel[-1] = not stapel[-1]
+            elif m[1] == "endif":
+                stapel.pop()
+            aus.append("")
+        else:
+            aus.append("" if False in stapel else z)
+    return "\n".join(aus)
+
+
+T = {p.stem[3:]: nur_nativ(ohne_kommentare(p.read_text(encoding="latin-1"))) for p in sorted(SRC.glob("seg*.c"))}
 # erzeugter Tabellenlader: kein von Hand geschriebener Zugriff
 T["002"] = re.sub(r"static void schick_load_tables_from_exe.*?\n}\n", lambda m: "\n" * m[0].count("\n"), T["002"], flags=re.S)
 DEF = {}

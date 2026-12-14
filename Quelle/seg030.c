@@ -34,6 +34,9 @@
 #include "seg097.h"
 #include "seg116.h"
 #include "seg117.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 char *g_dialog_title;		// ds:0xe308
 signed int g_dialog_informer;	// ds:0xe30c
@@ -54,6 +57,7 @@ struct struct_hero *gs_random_tlk_hero;	/* REMARK: scope has changed drastically
  * \return pointer to the name of an unknown informer
  *         (falsch kopiert: es ist ein bereits bekannter Informant; gibt es keinen, ein unbekannter)
  * */
+#if defined(__BORLANDC__)
 char* get_random_known_informer_name(const int informer_id_plus_1)
 {
 	signed int i;
@@ -82,10 +86,12 @@ char* get_random_known_informer_name(const int informer_id_plus_1)
 		return get_ttx(656 + 1 + i);
 	}
 }
+#endif
 
 /* get random unknown informer */
 /* (ausser dem genannten und Olvir/Treborn/Einhorn; der gewaehlte gilt danach als bekannt.
  *  Gibt es keinen unbekannten mehr, wird ein bekannter genommen.) */
+#if defined(__BORLANDC__)
 char* get_random_unknown_informer_name(const int informer_id_plus_1)
 {
 	signed int i;
@@ -116,6 +122,7 @@ char* get_random_unknown_informer_name(const int informer_id_plus_1)
 		return get_ttx(656 + 1 + i);
 	}
 }
+#endif
 
 /* unused in the game */
 void print_date(void)
@@ -217,6 +224,11 @@ void do_talk(const signed int talk_id, const signed int tlk_informer)
 
 			fmt = get_tx2(txt_id + txt_offset);
 
+#if !defined(__BORLANDC__)
+			if (!g_abenteuer.gespraech_text(dst, fmt, g_tlk_id, g_dialog_informer, txt_id)) {
+				strcpy(dst, fmt);
+			}
+#else
 			if (g_tlk_id == 11) {
 				if (g_dialog_informer == 2) {
 
@@ -483,6 +495,7 @@ void do_talk(const signed int talk_id, const signed int tlk_informer)
 					strcpy(dst, fmt);
 				}
 			}
+#endif
 
 			options[0].txt = state_ptr->txt_id1 + txt_offset;
 			options[0].goto_state = state_ptr->state1;
@@ -558,6 +571,17 @@ void do_talk(const signed int talk_id, const signed int tlk_informer)
 /* Borlandified and identical */
 void talk_switch(void)
 {
+#if !defined(__BORLANDC__)
+	switch (g_tlk_id) {
+		/* Gespraeche mit Haendlern, Schmieden und Wirten gibt es in jedem Abenteuer */
+		case 1:  TLK_inn(g_dialog_state); break;
+		case 13: TLK_schmied(g_dialog_state); break;
+		case 14: TLK_ghandel(g_dialog_state); break;
+		case 15: TLK_khandel(g_dialog_state); break;
+		case 16: TLK_whandel(g_dialog_state); break;
+		default: g_abenteuer.gespraech_schritt(g_tlk_id, g_dialog_informer, g_dialog_state);
+	}
+#else
 	signed int state = g_dialog_state;
 
 	if (g_tlk_id == 3) {
@@ -809,4 +833,5 @@ void talk_switch(void)
 		/* EREMIT.TLK */
 		TLK_eremit(state);
 	}
+#endif
 }

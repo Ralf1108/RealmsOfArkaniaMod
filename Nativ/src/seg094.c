@@ -40,6 +40,9 @@
 #include "seg109.h"
 #include "seg117.h"
 #include "seg119.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 signed char g_traveling = 0; // ds:0xa842
 
@@ -567,12 +570,20 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 
 		if (gs_journey_random_encounter_flag && gs_travel_distance_per_18_hours >= gs_journey_random_encounter_position && g_game_state == GAME_STATE_MAIN)
 		{
+#if !defined(__BORLANDC__)
+			g_abenteuer.reise_begegnung(land_route_id);
+#else
 			journey_random_encounter(land_route_id);
+#endif
 			gs_journey_random_encounter_flag = 0;
 
 		} else if (gs_journey_fight_flag && gs_travel_distance_per_18_hours >= gs_journey_fight_position && g_game_state == GAME_STATE_MAIN)
 		{
+#if !defined(__BORLANDC__)
+			g_abenteuer.reise_kampf();
+#else
 			do_wild8_fight();
+#endif
 
 		} else if (gs_journey_olvir_treborn_flag && gs_travel_distance_per_18_hours >= gs_journey_olvir_treborn_position && g_game_state == GAME_STATE_MAIN)
 		{
@@ -605,12 +616,20 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 					if (gs_journey_tevents[gs_trv_i].tevent_id)
 					{
 #if !FIX_0142
+#if !defined(__BORLANDC__)
+						g_abenteuer.reiseereignis(gs_journey_tevents[(last_tevent_id = gs_trv_i)].tevent_id);
+#else
 						TRV_event(gs_journey_tevents[(last_tevent_id = gs_trv_i)].tevent_id);
+#endif
 #else
 
 						/* Fix 142: Lage direkt nach dem Ereignis setzen, bei Richtungswechsel durch das Ereignis
 						 * stehen lassen (Bright-Eyes-Fix zu Original-Bug 50, 51, 52) */
+#if !defined(__BORLANDC__)
+						g_abenteuer.reiseereignis(gs_journey_tevents[gs_trv_i].tevent_id);
+#else
 						TRV_event(gs_journey_tevents[gs_trv_i].tevent_id);
+#endif
 
 						if (gs_journey_direction != JOURNEY_DIRECTION_CHANGE_TO_FORWARD && gs_journey_direction != JOURNEY_DIRECTION_CHANGE_TO_BACKWARD) {
 							/* travel event handler did not change the traveling direction.
@@ -1198,5 +1217,9 @@ void TM_do_journey_crosslink(void)
 	 * g_journey_crosslink_status 1 (from Kravik) or 3 (from Skelellen) --> 1 (reverse direction)
 	 */
 
+#if !defined(__BORLANDC__)
+	g_abenteuer.reiseereignis(145);
+#else
 	TRV_event(145);
+#endif
 }

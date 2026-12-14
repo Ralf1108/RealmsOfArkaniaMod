@@ -21,12 +21,12 @@ def emcc(*args, cxx=False):
     return r.returncode, r.stdout + r.stderr
 
 SPIEL = ['-std=gnu99', *OPT, '-fno-strict-overflow', '-fno-strict-aliasing', '-fpack-struct=1', '-fsigned-char', '-w', '-Werror=incompatible-function-pointer-types',
-         '-Wno-implicit-function-declaration', '-Wno-int-conversion', '-Wno-incompatible-pointer-types', '-Wno-return-type', f'-DFIX_BUGS={a.stufe}', '-DSKIP_COPY_PROTECTION=1', f'-I{N}/src', f'-I{N}/src/AIL', f'-I{N}/platform', '-sUSE_SDL=2']
+         '-Wno-implicit-function-declaration', '-Wno-int-conversion', '-Wno-incompatible-pointer-types', '-Wno-return-type', f'-DFIX_BUGS={a.stufe}', '-DSKIP_COPY_PROTECTION=1', f'-I{N}/src', f'-I{N}/src/AIL', f'-I{N}/platform', f'-I{N}/abenteuer', '-sUSE_SDL=2']
 PLAT = [*OPT, f'-I{N}/src', f'-I{N}/platform', f'-I{N}/third_party/dbopl', '-sUSE_SDL=2']
-J = [(p, SPIEL, False) for p in sorted((N / 'src').glob('*.c'))]
+J = [(p, SPIEL, False) for d in ('src', 'abenteuer') for p in sorted((N / d).glob('*.c'))]
 J += [(N / 'platform/vgalib.c', ['-std=gnu99', *PLAT], False), (N / 'third_party/stb_vorbis/stb_vorbis.c', [*OPT, '-w'], False)]
 J += [(N / x, PLAT, True) for x in ('third_party/dbopl/dbopl.cpp', 'platform/dsa_platform_sdl2.cpp', 'platform/dsa_intro.cpp')]
-KOPF = max(p.stat().st_mtime for d in ('src', 'platform', 'third_party/dbopl') for p in (N / d).glob('*.h'))
+KOPF = max(p.stat().st_mtime for d in ('src', 'abenteuer', 'platform', 'third_party/dbopl') for p in (N / d).glob('*.h'))
 
 def uebersetze(j):
     p, flags, cxx = j; o = BAU / (p.stem + '.o')

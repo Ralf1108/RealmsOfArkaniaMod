@@ -60,6 +60,9 @@
 #include "seg096.h"
 #include "seg097.h"
 #include "seg098.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 struct market g_market_descr_table[34] = {
 	{  4,  40, -1, 0 },
@@ -168,6 +171,7 @@ static const uint8_t g_town_num_locations_table[TOWN_ID__END - 1] = {
 	 3  // TOWN_ID_LEUCHTTURM_RUNIN
 }; // ds:0x71ca
 
+#if defined(__BORLANDC__)
 static uint8_t* g_daspota_locloot_index[18] = {
 	gs_daspota_location01_loot,
 	gs_daspota_location02_loot,
@@ -188,6 +192,7 @@ static uint8_t* g_daspota_locloot_index[18] = {
 	NULL,
 	gs_daspota_location18_loot
 }; // ds:0x71fe; uint8_t*
+#endif
 
 /* upper bounds of the map values for each TOWN_TILE_* type, see get_town_tile_type() */
 static const unsigned char g_mapval_to_town_tile[12] = { 0x00, 0x0f, 0x1f, 0x3f, 0x5f, 0x7f, 0x9f, 0xaf, 0xbf, 0xcf, 0xdf, 0xef }; // ds:0x7246
@@ -460,9 +465,15 @@ signed int enter_location(const signed int town_id)
 	signed int tile_type;
 	struct location *locations_tab_ptr;
 
+#if !defined(__BORLANDC__)
+	if ((tile_type = g_abenteuer.ort_betreten(town_id)) != -1) {
+		return tile_type;
+	}
+#else
 	if (town_id == TOWN_ID_DASPOTA) {
 		return enter_location_daspota();
 	}
+#endif
 
 	map_pos = 256 * gs_x + gs_y;
 	locations_tab_ptr = &g_locations_tab[0];
@@ -522,6 +533,7 @@ signed int enter_location(const signed int town_id)
  *
  * \return              1 = location handled, 0 = nothing
  */
+#if defined(__BORLANDC__)
 signed int enter_location_daspota(void)
 {
 	signed int map_pos;
@@ -614,12 +626,20 @@ signed int enter_location_daspota(void)
 
 	return 0;
 }
+#endif
 
 /**
  * \brief   location handler of special buildings in Thorwal, Phexcaer and at the Einsiedlersee
  */
 void do_special_buildings(void)
 {
+#if !defined(__BORLANDC__)
+	const signed int tw_bak = g_textbox_width;
+
+	g_abenteuer.sondergebaeude();
+	g_textbox_width = tw_bak;
+	leave_location();
+#else
 	signed int typeindex;
 	const signed int tw_bak = g_textbox_width;
 
@@ -711,6 +731,7 @@ void do_special_buildings(void)
 
 	g_textbox_width = tw_bak;
 	leave_location();
+#endif
 }
 
 /**
@@ -718,6 +739,7 @@ void do_special_buildings(void)
  *
  * \param   state       the current dialog state
  */
+#if defined(__BORLANDC__)
 void TLK_eremit(const signed int state)
 {
 	if (!state) {
@@ -753,6 +775,7 @@ void TLK_eremit(const signed int state)
 		timewarp(MINUTES(30));
 	}
 }
+#endif
 
 #if FIX_HIMMEL
 /* Einschalter (ab 1.4a Opt-in): nur wenn HIMMEL.AN im Spielordner liegt, gibt es den lebendigen Himmel, sonst den

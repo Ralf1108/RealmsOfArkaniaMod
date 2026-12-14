@@ -101,6 +101,9 @@ static int g_skip_copy_protection =
     1;
 #endif
 #endif
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 /* BSS Variables */
 unsigned char dummy;	// ds:0xbc59
@@ -8372,6 +8375,9 @@ int main(int argc, char** argv)
 
 	g_playmask_us = 1;
 
+#if !defined(__BORLANDC__)
+	abenteuer_start();
+#endif
 	init_AIL(16000);
 
 #if defined(__BORLANDC__)

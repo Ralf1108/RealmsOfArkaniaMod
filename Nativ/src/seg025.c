@@ -53,6 +53,9 @@
 #include "seg065.h"
 #include "seg066.h"
 #include "seg122.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 static struct mouse_action g_action_table_options[10] = {
 	{ 0x05, 0x1e, 0x001c, 0x35, 0x81 },
@@ -282,6 +285,10 @@ void do_house(void)
 void do_informer(void)
 {
 	dsa_trace_enter(253, "seg025:do_informer");
+#if !defined(__BORLANDC__)
+	g_abenteuer.auskunft(gs_town_typeindex - 1);
+	leave_location();
+#else
 	const signed int informer_id = gs_town_typeindex - 1;
 
 	if (informer_id == INFORMER_ID_JURGE)		do_talk(6, 0); else
@@ -301,6 +308,7 @@ void do_informer(void)
 	if (informer_id == INFORMER_ID_TIOMAR)		do_talk(9, 1);
 
 	leave_location();
+#endif
 }
 
 /* Wegweiser am Stadtrand: Stadt verlassen, Reisekarte einschalten */

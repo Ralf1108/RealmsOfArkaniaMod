@@ -36,6 +36,7 @@ file(GLOB SCHICK_GAME_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/datseg.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/ngen_embed.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/seg*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/abenteuer/*.c"
 )
 
 find_package(SDL2 QUIET)
@@ -53,6 +54,7 @@ add_executable(SCHICK_PORT
 target_include_directories(SCHICK_PORT PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/AIL"
+    "${CMAKE_CURRENT_SOURCE_DIR}/abenteuer"
     "${CMAKE_CURRENT_SOURCE_DIR}/platform"
     "${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL2/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/third_party/dbopl"

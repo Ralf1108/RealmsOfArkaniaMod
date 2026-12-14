@@ -36,6 +36,9 @@
 #include "seg096.h"
 #include "seg097.h"
 #include "seg103.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 struct inn_descr g_tavern_descr_table[89]; // ds:0x6c84
 
@@ -174,7 +177,11 @@ void talk_tavern(void)
 
 			} else if (txt_id == 128) {
 
+#if !defined(__BORLANDC__)
+				sprintf(text_buffer, format, (!gs_current_informer ? g_abenteuer.kneipe_zechkumpan() : get_informer_name()));
+#else
 				sprintf(text_buffer, format, (!gs_current_informer ? get_drinkmate() : get_informer_name()));
+#endif
 
 			} else if (txt_id == 131) {
 
@@ -212,7 +219,11 @@ void talk_tavern(void)
 			} else if (txt_id == 39) {
 
 				sprintf(answer2_buffer, format,
+#if !defined(__BORLANDC__)
+					!gs_informer_flags[informer_id_from_current_town()] ? g_abenteuer.kneipe_zechkumpan() :	get_town_informer_name());
+#else
 					!gs_informer_flags[informer_id_from_current_town()] ? get_drinkmate() :	get_town_informer_name());
+#endif
 
 			} else {
 				strcpy(answer2_buffer, format);
@@ -706,7 +717,11 @@ void TLK_tavern(const signed int answer)
 
 	if (old_state == 132) {
 
+#if !defined(__BORLANDC__)
+		g_dialog_next_state = (npc_meetings(gs_town_typeindex) ? 144 : (!g_abenteuer.kneipe_auftrag() ? 133 : 144));
+#else
 		g_dialog_next_state = (npc_meetings(gs_town_typeindex) ? 144 : (!tavern_quest_infos() ? 133 : 144));
+#endif
 
 	} else if (old_state == 133) {
 
@@ -731,7 +746,11 @@ void TLK_tavern(const signed int answer)
 	} else if (old_state == 146) {
 
 		if (!gs_current_informer) {
+#if !defined(__BORLANDC__)
+			g_abenteuer.kneipe_zechkumpan();
+#else
 			get_drinkmate();
+#endif
 		} else {
 			get_informer_name();
 		}

@@ -19,15 +19,17 @@ def emcc(*args):
 
 FLAGS = ['-std=gnu99', '-O1', '-fno-strict-overflow', '-fno-strict-aliasing', '-fpack-struct=1', '-fsigned-char', '-w', '-Werror=incompatible-function-pointer-types',
          '-Wno-implicit-function-declaration', '-Wno-int-conversion', '-Wno-incompatible-pointer-types', '-Wno-return-type',
-         f'-DFIX_BUGS={a.stufe}', '-DSKIP_COPY_PROTECTION=1', *[f'-D{d}' for d in a.defs], f'-I{N}/src', f'-I{N}/src/AIL', f'-I{N}/platform']
+         f'-DFIX_BUGS={a.stufe}', '-DSKIP_COPY_PROTECTION=1', *[f'-D{d}' for d in a.defs], f'-I{N}/src', f'-I{N}/src/AIL', f'-I{N}/platform', f'-I{N}/abenteuer']
 SPIEL = [p for p in sorted((N / 'src').glob('*.c')) if p.name != 'ngen_embed.c']   # Heldenerschaffung wird nicht gebraucht
+SPIEL += sorted((N / 'abenteuer').glob('*.c'))
 EIGENE = sorted(HIER.glob('*.c'))
-KOPF = max(p.stat().st_mtime for d in (N / 'src', N / 'platform', HIER) for p in (*d.glob('*.h'), *d.glob('*.inc')))
+KOPF = max(p.stat().st_mtime for d in (N / 'src', N / 'platform', N / 'abenteuer', HIER) for p in (*d.glob('*.h'), *d.glob('*.inc')))
 
 def uebersetze(p):
     o = BAU / (p.stem + '.o')
     if o.exists() and o.stat().st_mtime > max(KOPF, p.stat().st_mtime): return o, 0, ''
     f = [x for x in FLAGS if x != '-fpack-struct=1'] if p.stem in ('vgalib', 'plattform') else FLAGS
+    if p.parent.name == 'abenteuer': f = [x for x in f if x != '-Wno-implicit-function-declaration'] + ['-Werror=implicit-function-declaration']   # eigener Code: strenger
     return o, *emcc(*f, '-c', p, '-o', o)
 
 with ThreadPoolExecutor(os.cpu_count()) as ex: R = list(ex.map(uebersetze, [*SPIEL, N / 'platform/vgalib.c', *EIGENE]))
@@ -37,7 +39,7 @@ if F: sys.exit(f'{len(F)} von {len(R)} Dateien fehlerhaft')
 T = (HIER / 'attrappen.c').read_text(encoding='utf-8')
 WRAP = sorted(set(re.findall(r'__wrap_(\w+)\(', T)) | set(re.findall(r'\bST(?:UMM|ILL)\w\((\w+)\)', T)) - {'n'})
 (BAU / 'link.rsp').write_text('\n'.join([f'"{o.as_posix()}"' for o, _, _ in R] + [f'-Wl,--wrap={w}' for w in WRAP]))
-rc, aus = emcc('-O1', '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=33554432', '-sFORCE_FILESYSTEM', '-sINVOKE_RUN=0', '-sEXIT_RUNTIME=0', '-sMODULARIZE', '-sEXPORT_ES6', '-sENVIRONMENT=node',
+rc, aus = emcc('-O1', '-Wl,--fatal-warnings', '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=33554432', '-sFORCE_FILESYSTEM', '-sINVOKE_RUN=0', '-sEXIT_RUNTIME=0', '-sMODULARIZE', '-sEXPORT_ES6', '-sENVIRONMENT=node',
                '-sEXPORTED_RUNTIME_METHODS=FS,callMain,stackSave,stackRestore,UTF8ToString,HEAPU8', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs', f'@{(BAU / "link.rsp").as_posix()}', '-o', BAU / 'spiel.mjs')
 print(aus[:6000])
 if rc: sys.exit('Linken fehlgeschlagen')
