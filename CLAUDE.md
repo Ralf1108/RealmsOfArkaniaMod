@@ -12,7 +12,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
 | Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
 | Eigenes Abenteuer bauen, Paketordner | [docs/abenteuer-bauen.md](docs/abenteuer-bauen.md) |
-| Skriptsprache für Abenteuer | [docs/skriptsprache.md](docs/skriptsprache.md), [Befehle](docs/skript-befehle.md) |
+| Skriptsprache für Abenteuer | [docs/skriptsprache.md](docs/skriptsprache.md), [Befehle](docs/skript-befehle.md), [Ereignisse](docs/skript-ereignisse.md) |
 | Automatische Tests | [test/README.md](test/README.md) |
 | Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
 

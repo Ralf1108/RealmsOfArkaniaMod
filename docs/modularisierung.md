@@ -140,6 +140,11 @@ Zwei Fehler des Originals behoben, weil sie fremden Speicher lasen: Zauberprobe 
 - Ein Abenteuer ohne Titel, das die Schicksalsklinge nur abändert, braucht jetzt die Zeile `ergänzt "schicksalsklinge"`.
 - Gefunden: Der Wolfshöhle fehlte im Skript der Eingang. Bisher sprang unbemerkt der C-Code ein.
 
+Zwei Kämpfe enden im Zufallstest nie, gleich im Skript und im C-Code (Saat 100027, auch nach 2.000 Runden):
+
+- **Kampf 121** (Piratenhöhle, ein Pirat): Ein Held und der Pirat sind übrig, beide gesund, keiner greift den anderen mehr an. Warum, ist ungeklärt.
+- **Kampf 146** (`DOBE22`, ein Lindwurm): Die Spieldaten geben ihm -106 LE, nach der Kürzung -85. Er flieht sofort, wird aber ohne Treffer nie als tot gezählt. Für den Kampf fand sich keine Stelle im Spiel, die ihn startet. Dasselbe Monster steht im ebenfalls unbenutzten Kampf 187 (`F080`).
+
 Nicht geprüft: Windows-, Linux- und Borland-Bau (kein Compiler auf dem Rechner). `CMakeLists.txt` und `bauen_port.py` sind angepasst, aber nur Dateiliste und Kopieren der Skripte ausprobiert. Stufe 0 und 1 sind seit Schritt 2 nicht neu geprüft.
 
 ### Schnittstelle (Schritt 1)
