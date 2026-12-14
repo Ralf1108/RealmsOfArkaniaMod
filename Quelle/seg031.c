@@ -374,7 +374,11 @@ char* load_current_town_gossip(void)
 #endif
 
 	/* return the pointer to the gossip (pointers are stored in the first 1000 bytes) */
+#if !defined(__BORLANDC__)
+	return ptr[gossip_id] ? ptr[gossip_id] : ""; /* Serske und vier weitere Orte haben keine Geruechte */
+#else
 	return ptr[gossip_id];
+#endif
 }
 
 char* get_random_tavern_message(void)

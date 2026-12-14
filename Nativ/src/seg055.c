@@ -39,6 +39,9 @@
 #include "seg096.h"
 #include "seg097.h"
 #include "seg103.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 enum {
 	ITEM_ID_ARMOR_POS_HEAD = 70,
@@ -251,10 +254,14 @@ void do_merchant(void)
 
 		handle_gui_input();
 
+#if !defined(__BORLANDC__)
+		if (g_abenteuer.stadt_merkmale(gs_town_id) & STADT_WACHE)
+#else
 		if (gs_town_id == TOWN_ID_THORWAL ||
 			gs_town_id == TOWN_ID_PREM ||
 			gs_town_id == TOWN_ID_PHEXCAER ||
 			gs_town_id == TOWN_ID_OBERORKEN)
+#endif
 		{
 
 			/* debt logic for merchants.

@@ -42,6 +42,9 @@
 #if FIX_0449
 #include "seg026.h"
 #endif
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 signed char g_finalfight_tumult = 0; // ds:0x5f30
 signed char g_autofight_magic = 0; // ds:0x5f31
@@ -165,7 +168,11 @@ void FIG_menu(struct struct_hero *hero, const signed int hero_pos, signed int x,
 
 			hero->action_id = FIG_ACTION_WAIT;
 
+#if !defined(__BORLANDC__)
+			if ((!(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) || (g_finalfight_tumult)) &&
+#else
 			if (((g_current_fight_id != FIGHT_ID_F144) || (g_finalfight_tumult)) &&
+#endif
 				(hero->fight_bp_left >= 3))
 			{
 				AFIG_hero_turn(hero, hero_pos, x, y);
@@ -755,11 +762,16 @@ void FIG_menu(struct struct_hero *hero, const signed int hero_pos, signed int x,
 
 					calc_damage_range(weapon->damage_d6, 6, weapon->damage_const, &damage_lo, &damage_hi);
 
+#if !defined(__BORLANDC__)
+					damage_lo += g_abenteuer.kampf_waffenbonus(hero);
+					damage_hi += g_abenteuer.kampf_waffenbonus(hero);
+#else
 					/* "THE SWORD GRIMRING" gets a damage bonus + 5 in the final fight */
 					if ((hero->inventory[HERO_INVENTORY_SLOT_RIGHT_HAND].item_id == ITEM_ID_DAS_SCHWERT_GRIMRING) && (g_current_fight_id == FIGHT_ID_F144)) {
 						damage_lo += 5;
 						damage_hi += 5;
 					}
+#endif
 
 					/* weapon_id is reused here: KK above the KK threshold of the weapon = damage bonus */
 					weapon_id = hero->attrib[ATTRIB_KK].current + hero->attrib[ATTRIB_KK].mod - weapon->damage_kk_bonus;
@@ -815,7 +827,11 @@ void FIG_menu(struct struct_hero *hero, const signed int hero_pos, signed int x,
 			} else if (selected == FIG_ACTION_COMPUTER_FIGHT) {
 				/* COMPUTER FIGHT / COMPUTERKAMPF */
 
+#if !defined(__BORLANDC__)
+				if (!(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF)) {
+#else
 				if (g_current_fight_id != FIGHT_ID_F144) {
+#endif
 
 					call_mouse();
 
@@ -981,7 +997,11 @@ void FIG_menu(struct struct_hero *hero, const signed int hero_pos, signed int x,
 	}
 
 	/* final fight vs. Orkchampion */
+#if !defined(__BORLANDC__)
+	if ((g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) &&
+#else
 	if ((g_current_fight_id == FIGHT_ID_F144) &&
+#endif
 		(get_hero_pos(gs_main_acting_hero) != hero_pos) &&
 		((hero->action_id == FIG_ACTION_MELEE_ATTACK) ||
 			(hero->action_id == FIG_ACTION_RANGE_ATTACK) ||

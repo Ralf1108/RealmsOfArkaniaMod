@@ -4956,7 +4956,9 @@ def strip_original_data_tables() -> None:
                         sz = next_ds[dsh] - dsh
                         if arr == "[]":
                             arr = f"[{sz}]"
-                        new_lines.append(f"{indent}{ctype} {var}{arr}; {comment}")
+                        # diese Tabelle eines Abenteuermoduls liegt in Nativ/abenteuer/abenteuer.c, damit das Basissystem allein linkt
+                        ext = "extern " if var == "g_trv_journey_random_encounter_stats" else ""
+                        new_lines.append(f"{indent}{ext}{ctype} {var}{arr}; {comment}")
                         stripped_items.append((var, ctype, arr, dsh, sz, p.name))
                         changed = True
                         break

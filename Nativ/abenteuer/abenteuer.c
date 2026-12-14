@@ -24,9 +24,74 @@ static int minus_eins_i(int a) { return -1; }
 static struct struct_chest *keine_truhen(int dungeon) { return NULL; }
 static int vorlage_nehmen(char *z, char *v, int g, int p, int t) { return 0; }
 static char *niemand(void) { return ""; }
+static void nichts_l(int32_t a) {}
+static void nichts_ii(int a, int b) {}
+static void nichts_g(struct enemy_sheet *g) {}
+static void nichts_h(struct struct_hero *h, int a) {}
+static int null_i(int a) { return 0; }
+static int null_ii(int a, int b) { return 0; }
+static int null_h(const struct struct_hero *h) { return 0; }
+static int null_hg(const struct struct_hero *h, const struct enemy_sheet *g) { return 0; }
+static int eins_i(int a) { return 1; }
+static int minus_eins_iii(int a, int b, int c) { return -1; }
+static const struct dungeon_daten *dungeon_ueblich(int dungeon)
+{
+	static const struct dungeon_daten d = { 1, 1, SOUTH, 0, DUNGEON_STEIN };
+	return &d;
+}
+static const struct spielbeginn beginn_ueblich = { 1, LOCTYPE_NONE, 0, 9, 8, 9, 9, NORTH, 8, 4, 1, 1, 15 };
+static struct trv_start_point keine_wege[2] = { { -1, 0, NULL }, { -1, 0, NULL } };	/* die Suchschleifen pruefen das Ende erst nach dem ersten Eintrag */
 
 const struct abenteuer abenteuer_leer = {
 	.name = "leer",
+	.beginn = &beginn_ueblich,
+	.zeit_tick = nichts,
+	.zeit_5min = nichts_l,
+	.zeit_stunde = nichts,
+	.zeit_tag = nichts,
+	.zeit_monat = nichts,
+	.hebel_da = null,
+	.dungeon = dungeon_ueblich,
+	.dungeon_betreten = nichts_i,
+	.dungeon_verlassen = nichts,
+	.dungeon_untergang = null,
+	.tuer = null_ii,
+	.gruppen_vereinen = null,
+	.gegenstand_abgelegt = nichts_i,
+	.gegenstand_benutzt = nichts_i,
+	.kampf_merkmale = null_i,
+	.kampf_ausfall = minus_eins_i,
+	.lagerkampf = null_i,
+	.kampf_runde = nichts,
+	.kampf_gegner_neu = nichts_g,
+	.kampf_gegnerzug = nichts_g,
+	.kampf_gegner_tot = nichts_g,
+	.kampf_vorteil = null_hg,
+	.kampf_waffenbonus = null_h,
+	.gegner_harmlos = null_i,
+	.nsc_kampfzug = nichts_h,
+	.nsc_treffen = null_i,
+	.nsc_abschied = nichts_i,
+	.stadt_merkmale = null_i,
+	.feldart = minus_eins_iii,
+	.wunder_bonus = null_i,
+	.schmied_zu = null_i,
+	.schmied_anfang = minus_eins_i,
+	.schmied_schritt = nichts_i,
+	.feilschen_bonus = null,
+	.schatzkarte = nichts,
+	.wegweiser = keine_wege,
+	.haefen = keine_wege,
+	.weg_gesperrt = null_i,
+	.weg_vorstrecke = nichts_ii,
+	.weg_umkehr = eins_i,
+	.weg_abzweig = nichts,
+	.reise_tag = nichts,
+	.reise_treffen = null,
+	.hafen_nummer = null_ii,
+	.hafen_betreten = null,
+	.seereise_beginn = nichts_i,
+	.seereise_treffen = null,
 	.dungeon_schritt = nichts,
 	.truhen = keine_truhen,
 	.hebel = nichts,
@@ -71,6 +136,7 @@ void abenteuer_start(void)
 }
 
 /* ---------- Schalter, die Basissystem und Abenteuer teilen ---------- */
+uint8_t g_trv_journey_random_encounter_stats[14][7];	/* liest das Basissystem aus der Spieldatei, benutzt seg117 */
 signed int g_combo_mode;			/* 0 = einfach, 1 = Taverne/Herberge in einem Haus, 2 = in den anderen Teil wechseln */
 signed char g_travel_event_active = 0;		/* 1 = ein Reiseereignis laeuft */
 unsigned char g_event_ani_busy;			/* 1 = das Ereignis zeigt ein eigenes Bild */

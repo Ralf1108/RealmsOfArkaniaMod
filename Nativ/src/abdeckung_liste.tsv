@@ -65,7 +65,6 @@
 63	seg002	dawning
 64	seg002	nightfall
 65	seg002	get_current_season
-66	seg002	fix_dng12_tunnels
 67	seg002	fix_hourly_timers
 68	seg002	do_bank_interest
 69	seg002	do_timers
@@ -254,7 +253,6 @@
 252	seg025	do_house
 253	seg025	do_informer
 254	seg025	enter_map
-255	seg025	show_treasure_map
 256	seg025	game_options
 257	seg025	draw_icon
 258	seg025	show_storytext
@@ -481,7 +479,6 @@
 479	seg059	do_tavern
 480	seg059	octopus_attack_wrapper
 481	seg059	pirates_attack_wrapper
-482	seg059	prolog_ghostship
 483	seg060	talk_tavern
 484	seg060	TLK_tavern
 485	seg061	do_temple
@@ -794,16 +791,8 @@
 794	seg094	trv_find_dest_town_signpost
 795	seg094	trv_journey_dest_town_viewdir
 796	seg094	TM_draw_track
-797	seg094	TM_draw_track_before_crosslink
-798	seg094	TM_do_journey_crosslink
 799	seg095	npc_meetings
 800	seg095	npc_farewell
-801	seg095	npc_nariell
-802	seg095	npc_harika
-803	seg095	npc_curian
-804	seg095	npc_ardora
-805	seg095	npc_garsvik
-806	seg095	npc_erwo
 807	seg095	remove_npc
 808	seg095	add_npc
 809	seg096	GUI_write_char_to_screen

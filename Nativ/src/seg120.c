@@ -71,6 +71,9 @@
 #include "seg098.h"
 #include "seg104.h"
 #include "seg120.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 static uint8_t g_color_white[3] = { 0x3f, 0x3f, 0x3f }; // ds:0xb22a
 
@@ -584,6 +587,18 @@ void init_game_state(void)
 	}
 
 	gs_town_loc_type_bak = LOCTYPE_NONE;
+#if !defined(__BORLANDC__)
+	gs_town_loc_type = g_abenteuer.beginn->ortsart;
+	gs_town_typeindex = g_abenteuer.beginn->ortsnummer;
+	gs_x_bak = g_abenteuer.beginn->x_davor;
+	gs_y_bak = g_abenteuer.beginn->y_davor;
+	gs_x = g_abenteuer.beginn->x;
+	gs_y = g_abenteuer.beginn->y;
+	gs_viewdir_bak = gs_viewdir = g_abenteuer.beginn->blick;
+	gs_dungeon_id = DUNGEON_ID_NONE;
+
+	gs_town_id_bak = gs_town_id = g_abenteuer.beginn->stadt;
+#else
 	/* Travia Temple in Thorwal */
 	gs_town_loc_type = LOCTYPE_TEMPLE;
 	gs_town_typeindex = 1;
@@ -596,17 +611,26 @@ void init_game_state(void)
 	gs_dungeon_id = DUNGEON_ID_NONE;
 
 	gs_town_id_bak = gs_town_id = TOWN_ID_THORWAL;
+#endif
 
 	g_textbox_width = 3;
 
 	/* timer */
 	gs_day_timer = HOURS(24) - 1;
 	timewarp_until_time_of_day(1);
+#if !defined(__BORLANDC__)
+	gs_day_timer = HOURS(g_abenteuer.beginn->stunde);
+	gs_day_of_week = g_abenteuer.beginn->wochentag;
+	gs_day_of_month = g_abenteuer.beginn->tag;
+	gs_month = g_abenteuer.beginn->monat;
+	gs_year = g_abenteuer.beginn->jahr;
+#else
 	gs_day_timer = HOURS(8);
 	gs_day_of_week = 4;
 	gs_day_of_month = 17;
 	gs_month = 1;
 	gs_year = 15;
+#endif
 
 	g_pic_copy.dst = g_vga_memstart;
 

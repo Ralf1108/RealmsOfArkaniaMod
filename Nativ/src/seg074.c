@@ -35,6 +35,9 @@
 #include "seg074.h"
 #include "seg097.h"
 #include "seg103.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 #if defined(__BORLANDC__)
 const uint8_t g_palette_fight2[20][3] = {
@@ -757,6 +760,13 @@ signed int get_maploc(const signed int x, const signed int y)
 	struct location *locations_tab_ptr;
 	const signed int pos_xy = TOWN_POS(x,y);
 
+#if !defined(__BORLANDC__)
+	const signed int art = g_abenteuer.feldart(gs_town_id, x, y);
+	if (art != -1) {
+		return art;
+	}
+
+#else
 	// Wow. Original game has these hard-coded manipulation of the data.
 	if (gs_town_id == TOWN_ID_THORWAL) {
 
@@ -785,6 +795,7 @@ signed int get_maploc(const signed int x, const signed int y)
 		}
 	}
 
+#endif
 	locations_tab_ptr = &g_locations_tab[0];
 
 	do {

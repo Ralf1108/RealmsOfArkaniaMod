@@ -1825,8 +1825,16 @@ extern struct dng_gfxtab g_dng_gfxtab_marble[88];			//ds:0x8a4a; seg067
 extern signed int g_dng_level_changed;			//ds:0x9312; seg075, seg076
 
 extern struct struct_land_route g_land_routes[59];	//ds:0x9dc6; seg093, seg094
+#if !defined(__BORLANDC__)
+#define g_signposts (g_abenteuer.wegweiser)
+#else
 extern struct trv_start_point g_signposts[106];			//ds:0xa0b4; seg093, seg094
+#endif
+#if !defined(__BORLANDC__)
+#define g_harbors (g_abenteuer.haefen)
+#else
 extern struct trv_start_point g_harbors[26];			//ds:0xa3a3; seg064
+#endif
 extern struct struct_point g_town_positions[52];		//ds:0xa43f; seg002, seg063, seg094, seg094
 
 extern struct struct_land_route_tevent g_tevents_tab[156];		//ds:0xa66d; seg094

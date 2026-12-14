@@ -8,7 +8,7 @@
 #include <string.h>
 
 #include "v302de.h"
-#include "abenteuer.h"
+#include "sk.h"
 #include "seg002.h"
 #include "seg003.h"
 #include "seg004.h"
@@ -786,11 +786,13 @@ static void sk_seeereignis(int art)
 	}
 }
 
+/* Traviatempel in Thorwal, 17. Praios 15 Hal, 8 Uhr */
+static const struct spielbeginn beginn = { TOWN_ID_THORWAL, LOCTYPE_TEMPLE, 1, 9, 8, 9, 9, NORTH, 8, 4, 17, 1, 15 };
+
 const struct abenteuer abenteuer_schicksalsklinge = {
 	.name = "Die Schicksalsklinge",
 	.dungeon_schritt = sk_dungeon_schritt,
 	.truhen = sk_truhen,
-	.hebel = DNG15_riddle,
 	.kampf_einleitung = sk_kampf_einleitung,
 	.ort_betreten = sk_ort_betreten,
 	.sondergebaeude = sk_sondergebaeude,
@@ -805,4 +807,53 @@ const struct abenteuer abenteuer_schicksalsklinge = {
 	.reise_begegnung = sk_reise_begegnung,
 	.reise_kampf = do_wild8_fight,
 	.seeereignis = sk_seeereignis,
+	.beginn = &beginn,
+	.wegweiser = sk_wegweiser,
+	.haefen = sk_haefen,
+	.schatzkarte = show_treasure_map,
+	.zeit_tick = sk_zeit_tick,
+	.zeit_5min = sk_zeit_5min,
+	.zeit_stunde = sk_zeit_stunde,
+	.zeit_tag = sk_zeit_tag,
+	.zeit_monat = sk_zeit_monat,
+	.kampf_merkmale = sk_kampf_merkmale,
+	.lagerkampf = sk_lagerkampf,
+	.kampf_ausfall = sk_kampf_ausfall,
+	.kampf_runde = sk_kampf_runde,
+	.kampf_gegner_neu = sk_kampf_gegner_neu,
+	.kampf_gegnerzug = sk_kampf_gegnerzug,
+	.kampf_gegner_tot = sk_kampf_gegner_tot,
+	.kampf_vorteil = sk_kampf_vorteil,
+	.kampf_waffenbonus = sk_kampf_waffenbonus,
+	.gegner_harmlos = sk_gegner_harmlos,
+	.nsc_kampfzug = sk_nsc_kampfzug,
+	.stadt_merkmale = sk_stadt_merkmale,
+	.feldart = sk_feldart,
+	.wunder_bonus = sk_wunder_bonus,
+	.schmied_anfang = sk_schmied_anfang,
+	.schmied_schritt = sk_schmied_schritt,
+	.schmied_zu = sk_schmied_zu,
+	.feilschen_bonus = sk_feilschen_bonus,
+	.nsc_treffen = sk_nsc_treffen,
+	.nsc_abschied = sk_nsc_abschied,
+	.dungeon = sk_dungeon,
+	.dungeon_betreten = sk_dungeon_betreten,
+	.dungeon_verlassen = sk_dungeon_verlassen,
+	.dungeon_untergang = sk_dungeon_untergang,
+	.tuer = sk_tuer,
+	.gruppen_vereinen = sk_gruppen_vereinen,
+	.hebel_da = sk_hebel_da,
+	.hebel = sk_hebel,
+	.gegenstand_abgelegt = sk_gegenstand_abgelegt,
+	.gegenstand_benutzt = sk_gegenstand_benutzt,
+	.weg_gesperrt = sk_weg_gesperrt,
+	.weg_vorstrecke = sk_weg_vorstrecke,
+	.weg_umkehr = sk_weg_umkehr,
+	.weg_abzweig = sk_weg_abzweig,
+	.reise_tag = sk_reise_tag,
+	.reise_treffen = sk_reise_treffen,
+	.hafen_nummer = sk_hafen_nummer,
+	.hafen_betreten = sk_hafen_betreten,
+	.seereise_beginn = sk_seereise_beginn,
+	.seereise_treffen = sk_seereise_treffen,
 };

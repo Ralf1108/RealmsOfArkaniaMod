@@ -1731,8 +1731,12 @@ signed int town_step(void)
 		if (((gs_y != gs_y_bak) || (gs_x != gs_x_bak)) &&
 
 			/* only in big town */
+#if !defined(__BORLANDC__)
+			(g_abenteuer.stadt_merkmale(gs_town_id) & STADT_WACHE))
+#else
 			(gs_town_id == TOWN_ID_THORWAL || gs_town_id == TOWN_ID_PREM ||
 			gs_town_id == TOWN_ID_PHEXCAER || gs_town_id == TOWN_ID_OBERORKEN))
+#endif
 		{
 
 #if FIX_TESTCHANCEN

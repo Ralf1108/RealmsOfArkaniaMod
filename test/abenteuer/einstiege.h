@@ -23,14 +23,14 @@ static void in_ort(int ort)
 }
 static int truhe_auf(int dungeon, int pos)
 {
-	static struct struct_chest *const tab[15] = { g_dng01_specialchests, g_dng02_specialchests, g_dng03_specialchests, g_dng04_specialchests, NULL, g_dng06_specialchests,
-		g_dng07_specialchests, g_dng08_specialchests, g_dng09_specialchests, g_dng10_specialchests, g_dng11_specialchests, g_dng12_specialchests, g_dng13_specialchests, g_dng14_specialchests, g_dng15_specialchests };
-	struct struct_chest *c = tab[dungeon - 1];
+	struct struct_chest *c = g_abenteuer.truhen(dungeon);
 	if (c) for (; c->pos != -1; c++) if (c->pos == pos) return 1;
 	return 0;
 }
 typedef void (*sonder_func)(void);
+#ifndef LEER
 static const sonder_func sonder[] = { octopus_attack, pirates_attack, do_wild8_fight, hunt_karen, hunt_wildboar, hunt_cavebear, hunt_viper, hunt_bison, hunt_rhino, search_ruin1, DNG15_riddle };
+#endif
 static void mit_nsc(int nsc)	/* 0 = ohne; Daten eines Helden genuegen */
 {
 	struct struct_hero *h = get_hero(6);
@@ -60,7 +60,7 @@ static int einstieg(int art, int a, int b, int vorbereiten)
 	case E_GESPRAECH: if (vorbereiten) in_ort(1); else do_talk(a, b); break;
 	case E_DASPOTA:
 		if (vorbereiten) { in_ort(TOWN_ID_DASPOTA); if (a >= 150 || g_locations_tab[a].pos == -1) return 0; gs_x = (g_locations_tab[a].pos >> 8) & 255; gs_y = g_locations_tab[a].pos & 255; }
-		else enter_location_daspota();
+		else g_abenteuer.ort_betreten(TOWN_ID_DASPOTA);
 		break;
 	case E_KAMPFTEXT: if (vorbereiten) im_dungeon(a, 0); else GUI_print_fight_intro_msg(b); break;
 	case E_GEGENSTAND:
@@ -72,10 +72,12 @@ static int einstieg(int art, int a, int b, int vorbereiten)
 	case E_NSC: if (vorbereiten) in_ort(a); else npc_meetings(b); break;
 	case E_BETRETEN: if (vorbereiten) in_ort(1); else DNG_enter_dungeon(a); break;
 	case E_BEGEGNUNG: if (vorbereiten) { in_ort(1); gs_town_id = 0; } else g_abenteuer.reise_begegnung(a); break;
+#ifndef LEER
 	case E_SONDER:
 		if (vorbereiten) { if (sonder[a] == DNG15_riddle) im_dungeon(15, 256 + 16 * (b ? 5 : 1) + 8); else { in_ort(1); gs_town_id = 0; TRV_load_textfile(1); } }
 		else sonder[a]();
 		break;
+#endif
 	/* ab hier Stellen im Basissystem mit Sonderfaellen des Abenteuers */
 	case E_KAMPF: /* echter Kampf, vom Rechner gespielt; b = Gruppe im Dungeon 15 */
 		if (vorbereiten) { if (b) im_dungeon(b, 0); else { in_ort(1); gs_town_id = 0; } gs_main_acting_hero = get_hero(0); gs_tevent071_orcstatue = wuerfel(2); mit_nsc(wuerfel(7)); g_autofight = wuerfel(3) > 0; }

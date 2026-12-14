@@ -19,6 +19,7 @@ node test/abenteuer/pruefe.mjs          # 14.449 Fälle gegen referenz.tsv
 | `--art feld,reise --nur 4` | Auswahl: Art, erste Nummer |
 | `--zeige feld 4 136 1` | Protokoll eines Falls: Dungeon 4, Feld 136, Saat 1 |
 | `--gegen NAME` | zwei gebaute Fassungen vergleichen, zeigt je Fall den ersten Unterschied (`bauen.py --ziel NAME`) |
+| `--leer` | Basissystem ohne Schicksalsklinge, darf nirgends abstürzen. Vorher `bauen.py --leer --ziel leer` |
 | `--aufnehmen` | Referenz neu schreiben. Nur bei gewollter Verhaltensänderung, im Commit begründen |
 
 **So arbeitet er:** Das Spiel startet bis zum ersten Ort, dann wird der Speicher gesichert. Jeder Fall beginnt auf diesem Bild, bekommt aus einer Saat Zufallszahlen, Merker, Lebenspunkte und Gegenstände und springt direkt in ein Ereignis (`einstiege.h`). Bedienung und Orte sind Attrappen, Kämpfe nur innerhalb anderer Ereignisse (die Art `kampf` spielt alle 257 Kämpfe wirklich durch, meist mit Computerkampf) (`attrappen.c`), sie antworten wiederholbar und schreiben mit. Zum Schluss kommen alle Änderungen an Spielstand, Helden und Karte ins Protokoll. Verglichen wird dessen Prüfsumme, die Referenz enthält deshalb keine Originaltexte.
@@ -26,4 +27,4 @@ node test/abenteuer/pruefe.mjs          # 14.449 Fälle gegen referenz.tsv
 **Grenzen:**
 - Nicht geprüft: Grafik, Ton, Bedienung, Borland-Bau.
 - 339 von 350 Abenteuerfunktionen werden erreicht (`--laut` nennt die übrigen).
-- „endlos“ bei `kneipe` (45 Läufe): der Abbruchzähler beendet die Gespräche. Die Ursache ist nicht untersucht, das Ergebnis ist wiederholbar.
+- Stufe 0 (`--stufe 0`) hängt bei `gespraech` und `kneipe`: Endlosschleifen des Originals. Dort nur einzelne Arten vergleichen.

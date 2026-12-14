@@ -111,7 +111,24 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 
 | Schritt | Stand |
 |---|---|
-| 1 | Vergleichstests fertig: 8.177 Fälle, 340 von 351 Abenteuerfunktionen |
+| 1 | **fertig** (14.12.2026): Schnittstelle in `Nativ/abenteuer/`, `kopplung.py` überall 0, leeres Abenteuer linkt ohne die 31 Module |
+| 2 | als Nächstes |
+
+### Schnittstelle (Schritt 1)
+
+| Datei in `Nativ/abenteuer/` | Inhalt |
+|---|---|
+| `abenteuer.h` | alle Fragen des Basissystems an das Abenteuer, mit Bedeutung der Antworten |
+| `abenteuer.c` | Grundverhalten (`abenteuer_leer`), gemeinsame Schalter |
+| `schicksalsklinge.c` | Verteiler zu den Originalmodulen: Dungeon, Orte, Gespräche, Reise |
+| `sk_sonderfaelle.c` | Sonderfälle, die im Original mitten in den Regeln stehen: Zeit, Kampf, Stadt, Türen, Begleiter, Seereise |
+| `sk_wege.c` | Wegweiser und Häfen |
+
+Geprüft: 14.449 Testfälle auf Stufe 2 unverändert, bis auf die Korrektur unten. Stufe 0 gleich dem Stand davor in 23 von 25 Arten; `gespraech` und `kneipe` hängen dort in beiden Fassungen gleich und sind deshalb nicht vergleichbar. Browser: Rauchtest PC und Handy. Ungeprüft: Windows-, Linux- und Borland-Bau (kein Compiler auf dem Rechner).
+
+Gewollte Änderung: Fragt man in Serske den Wirt nach Neuigkeiten, sucht das Original endlos nach zwei verschiedenen Gerüchten, die Ortsdatei hat aber keine. Wir brechen nach 200 Versuchen ab. Die vier anderen Orte ohne Gerüchte (21, 40, 51, 52) verhalten sich im Test gleich.
+
+Noch im Basissystem, ohne feste Nummern und deshalb vom Zähler nicht erfasst: Endbilder (`seg065`), Tabellen aus der Spieldatei (Landwege, Ortslage, Informanten).
 
 ## 8. Rückgabe an den Upstream
 

@@ -216,10 +216,20 @@ void talk_tavern(void)
 
 				gossip_ptr1 = (uint8_t*)load_current_town_gossip();
 
+#if !defined(__BORLANDC__)
+				{
+					/* ein zweites Geruecht; ein Abenteuer darf auch nur eines haben */
+					signed int versuche = 0;
+					do {
+						gossip_ptr2 = (uint8_t*)load_current_town_gossip();
+					} while (gossip_ptr1 == gossip_ptr2 && ++versuche < 200);
+				}
+#else
 				do {
 					gossip_ptr2 = (uint8_t*)load_current_town_gossip();
 
 				} while (gossip_ptr1 == gossip_ptr2);
+#endif
 
 				sprintf(text_buffer, format, (char*)gossip_ptr1, (char*)gossip_ptr2);
 

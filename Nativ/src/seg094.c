@@ -359,6 +359,9 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 	gs_travel_distance_per_18_hours = (gs_travel_speed + gs_travel_route_ptr->speed_mod * gs_travel_speed / 10) * 18; /* distance after 18 hours of traveling. unit: [10m] */
 
 	/* random section starts */
+#if !defined(__BORLANDC__)
+	g_abenteuer.reise_tag();
+#else
 	if (gs_quested_months > 3)
 	{
 #if FIX_PROBENLOG
@@ -383,6 +386,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 	} else {
 		gs_journey_olvir_treborn_flag = 0;
 	}
+#endif
 
 #if FIX_PROBENLOG
 	/* Probenlog (Art 9, Typ 4 und 5): Zufallsbegegnung und Kampf auf der Reise fuer den ersten Tag. Werte: Typ, W100,
@@ -585,6 +589,10 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 			do_wild8_fight();
 #endif
 
+#if !defined(__BORLANDC__)
+		} else if (g_game_state == GAME_STATE_MAIN && g_abenteuer.reise_treffen())
+		{
+#else
 		} else if (gs_journey_olvir_treborn_flag && gs_travel_distance_per_18_hours >= gs_journey_olvir_treborn_position && g_game_state == GAME_STATE_MAIN)
 		{
 			gs_town_typeindex = (random_schick(100) <= FIX_TC_OLVIR ? INFORMER_ID_OLVIR + 1 : INFORMER_ID_TREBORN + 1);
@@ -599,6 +607,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 			gs_journey_olvir_treborn_flag = 0;
 #endif
 
+#endif
 		}
 
 		if (g_game_state == GAME_STATE_MAIN)
@@ -728,6 +737,9 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 				}
 #endif
 
+#if !defined(__BORLANDC__)
+				g_abenteuer.reise_tag();
+#else
 				if (gs_quested_months > 3)
 				{
 #if FIX_PROBENLOG
@@ -751,6 +763,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 				} else {
 					gs_journey_olvir_treborn_flag = 0;
 				}
+#endif
 
 				gs_travel_distance_per_18_hours = 0;
 			}
@@ -775,10 +788,14 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 			gs_trv_i = 0;
 			gs_travel_course_ptr2 = gs_travel_course_start;
 
+#if !defined(__BORLANDC__)
+			g_abenteuer.weg_vorstrecke(land_route_id, 0);
+#else
 			if (land_route_id == LROUTE_ID__CROSSLINK)
 			{
 				TM_draw_track_before_crosslink(0);
 			}
+#endif
 
 			/* Redraw the track on the map */
 			while (g_trv_track_pixel_bak[gs_trv_i++] != 0xaa)
@@ -789,7 +806,11 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 
 			call_mouse();
 
+#if !defined(__BORLANDC__)
+			if (g_request_refresh == 2 && g_abenteuer.weg_umkehr(land_route_id))
+#else
 			if (g_request_refresh == 2 && land_route_id != LROUTE_ID__CROSSLINK)
+#endif
 			{
 				/* Return or continue? */
 				if (GUI_radio(get_tx(71), 2, get_tx(72), get_tx(73)) == 2) /* "WOLLT IHR UMKEHREN ODER WEITE..." / "WEITERREISEN" / "LIEBER UMKEHREN" */
@@ -899,10 +920,14 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 		}
 #endif
 
+#if !defined(__BORLANDC__)
+		g_abenteuer.weg_vorstrecke(land_route_id, 1);
+#else
 		if (land_route_id == LROUTE_ID__CROSSLINK)
 		{
 			TM_draw_track_before_crosslink(1);
 		}
+#endif
 
 		call_mouse();
 	}
@@ -1183,9 +1208,9 @@ void TM_unused2(void)
  *
  * \param   restore     0 = zeichnen, 1 = wieder loeschen (siehe TM_draw_track())
  */
+#if defined(__BORLANDC__)
 void TM_draw_track_before_crosslink(const signed int restore)
 {
-	dsa_trace_enter(797, "seg094:TM_draw_track_before_crosslink");
 	if (!(g_journey_crosslink_status & 1))
 	{
 		if (gs_town_id == TOWN_ID_PEILINEN)
@@ -1207,10 +1232,11 @@ void TM_draw_track_before_crosslink(const signed int restore)
 		}
 	}
 }
+#endif
 
+#if defined(__BORLANDC__)
 void TM_do_journey_crosslink(void)
 {
-	dsa_trace_enter(798, "seg094:TM_do_journey_crosslink");
 	trv_do_journey(LROUTE_ID__CROSSLINK, g_journey_crosslink_status & 1);
 	/* result of (g_journey_crosslink_status & 1) :
 	 * g_journey_crosslink_status 2 (from Peilinen) or 4 (from Rovamund) --> 0 (normal direction)
@@ -1223,3 +1249,4 @@ void TM_do_journey_crosslink(void)
 	TRV_event(145);
 #endif
 }
+#endif

@@ -2342,10 +2342,12 @@ static void timers_daily(void)
 	/* enable disease check */
 	g_check_disease = 1;
 
+#if defined(__BORLANDC__)
 #if FIX_0039
 	/* Fix 39: Akademie identifiziert und bricht Flueche am naechsten Tag wieder */
 	gs_academy_daily_ident = 0;
 	gs_academy_daily_curse = 0;
+#endif
 #endif
 
 	/* Decrase monthly credit cens timer (bank) */
@@ -2546,6 +2548,7 @@ signed int get_current_season(void)
 /* Fix 120 (Zwergenfeste): die Stollen stuerzen genau einmal je 5 Spielminuten weiter ein. Vorher zaehlte
  * DNG12_handler() bei jedem Durchlauf der Dungeonschleife, solange die 5-Minuten-Marke galt (je nach
  * Rechnertempo alle Stollen auf einmal), und Schritte, Rasten oder Graben zaehlten gar nicht. */
+#if defined(__BORLANDC__)
 static void fix_dng12_tunnels(int32_t n)
 {
 	if (gs_dungeon_id != DUNGEON_ID_ZWERGENFESTE) return;
@@ -2558,12 +2561,16 @@ static void fix_dng12_tunnels(int32_t n)
 	}
 }
 #endif
+#endif
 
 #if FIX_0079
 /* Fix 79: die stuendlichen Sondertimer aus do_timers() (Einhorn, Sphaerenriss, Orkmist-Faesser),
  * auch fuer die Stundenschleife in timewarp() */
 static void fix_hourly_timers(void)
 {
+#if !defined(__BORLANDC__)
+	g_abenteuer.zeit_stunde();
+#else
 	/* decrement unicorn timer */
 	if (gs_unicorn_get_map && gs_unicorn_timer_hours)
 	{
@@ -2585,6 +2592,7 @@ static void fix_hourly_timers(void)
 	if (gs_dng08_timer2) {
 		gs_dng08_timer2--;
 	}
+#endif
 }
 #endif
 
@@ -2685,8 +2693,12 @@ void do_timers(void)
 		/* every 5 minutes ingame */
 		if (!(gs_day_timer % MINUTES(5))) {
 			sub_heal_staffspell_timers(1);
+#if !defined(__BORLANDC__)
+			g_abenteuer.zeit_5min(1);
+#else
 #if FIX_0120
 			fix_dng12_tunnels(1);
+#endif
 #endif
 		}
 
@@ -2704,6 +2716,9 @@ void do_timers(void)
 			/* (Nein: magical_chainmail_damage() setzt g_herokeeping_flag, herokeeping() selbst laeuft bei jeder
 			 * Eingabeabfrage (handle_input/handle_gui_input) und isst/trinkt dann einmal pro Stunde.) */
 
+#if !defined(__BORLANDC__)
+			g_abenteuer.zeit_stunde();
+#else
 #if FIX_0079
 			fix_hourly_timers();
 #else
@@ -2728,6 +2743,7 @@ void do_timers(void)
 			if (gs_dng08_timer2) {
 				gs_dng08_timer2--;
 			}
+#endif
 #endif
 		}
 
@@ -2774,6 +2790,9 @@ void do_timers(void)
 		}
 	}
 
+#if !defined(__BORLANDC__)
+	g_abenteuer.zeit_tick();
+#else
 	/* poison timer in the mage dungeon */
 	if (gs_dng07_poison_timer) {
 
@@ -2826,6 +2845,7 @@ void do_timers(void)
 	if (gs_dng12_watertrap_timer) {
 		gs_dng12_watertrap_timer -= 1L;
 	}
+#endif
 
 	/* at 24 o'clock, daily stuff */
 	if (gs_day_timer >= HOURS(24)) {
@@ -2854,10 +2874,12 @@ void do_timers(void)
 			}
 		}
 
+#if defined(__BORLANDC__)
 		/* drug timer (phexcaer) */
 		if (gs_drug_timer) {
 			gs_drug_timer--;
 		}
+#endif
 
 		/* unknown timer */
 		/* = Gewaltmarsch-Timer (gs_forcedmarch_timer), zaehlt taeglich herunter */
@@ -2873,9 +2895,13 @@ void do_timers(void)
 			gs_month++;
 
 			/* increment quested months counter */
+#if !defined(__BORLANDC__)
+			g_abenteuer.zeit_monat();
+#else
 			if (gs_got_main_quest) {
 				gs_quested_months++;
 			}
+#endif
 
 			/* increment the months the NPC is in the group */
 			if (get_hero(6)->typus != HERO_TYPE_NONE) {
@@ -2921,9 +2947,13 @@ void do_timers(void)
 #endif
 
 		/* check if times up */
+#if !defined(__BORLANDC__)
+		g_abenteuer.zeit_tag();
+#else
 		if ((gs_year == 17) && (gs_month >= 10) && (gs_day_of_month >= 17)) {
 			g_game_state = (GAME_STATE_TIMEUP);
 		}
+#endif
 	}
 
 	/* at 9 o'clock */
@@ -3929,9 +3959,13 @@ void timewarp(const int32_t time)
 	sub_heal_staffspell_timers((time + (timer_bak % MINUTES(5))) / MINUTES(5));
 	sub_light_timers((time + (timer_bak % MINUTES(15)))/ MINUTES(15));
 #endif
+#if !defined(__BORLANDC__)
+	g_abenteuer.zeit_5min((time + (timer_bak % MINUTES(5))) / MINUTES(5));
+#else
 #if FIX_0120
 	/* Fix 120: die Stollen der Zwergenfeste zaehlen auch bei Schritten, Rasten und Graben */
 	fix_dng12_tunnels((time + (timer_bak % MINUTES(5))) / MINUTES(5));
+#endif
 #endif
 
 #if !FIX_0234
@@ -4973,7 +5007,11 @@ void sub_hero_le(struct struct_hero *hero, const signed int le)
 			}
 
 			/* FINAL FIGHT */
+#if !defined(__BORLANDC__)
+			if (g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) {
+#else
 			if (g_current_fight_id == FIGHT_ID_F144) {
+#endif
 				if (hero == gs_main_acting_hero) {
 					g_game_state = GAME_STATE_DEAD;
 					g_in_fight = 0;
@@ -5027,7 +5065,11 @@ void sub_hero_le(struct struct_hero *hero, const signed int le)
 					FIG_add_msg(7, 0);
 
 					/* FINAL FIGHT */
+#if !defined(__BORLANDC__)
+					if (g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) {
+#else
 					if (g_current_fight_id == FIGHT_ID_F144) {
+#endif
 
 						if (hero == gs_main_acting_hero) {
 

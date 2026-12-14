@@ -126,7 +126,7 @@ static unsigned char g_trv_route_landscape_type_table[59] = {
 /* Achtung: so ist die Tabelle gemeint, journey_random_encounter() prueft aber "Wert <= W100".
  * Tatsaechlich tritt nur die erste Begegnung einer Spalte ein (bei Spalte 0: ID 0 fuer W100 >= 40),
  * alle anderen nie. */
-uint8_t g_trv_journey_random_encounter_stats[14][7]; // ds:0xb1b9
+extern uint8_t g_trv_journey_random_encounter_stats[14][7]; // ds:0xb1b9
 
 static signed int g_tlk_ruin_hero_counter = 0; // ds:0xb21b
 static unsigned char g_unkn_068[1] = { 0x00 }; // ds:0xb21d (nirgends benutzt)

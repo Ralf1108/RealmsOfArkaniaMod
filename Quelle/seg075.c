@@ -53,6 +53,9 @@
 #if FIX_0084
 #include "seg113.h"
 #endif
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 struct dng_gfxtab g_dng_gfxtab_wood[88] = {
 	 { { {      0,      0 }, {      8,      0 }, {      0,     -1 }, {      0,      0 } },     -1 },
@@ -1145,6 +1148,10 @@ void DNG_timestep(const signed int forward)
 
 	timewarp(MINUTES(1));
 
+#if !defined(__BORLANDC__)
+	if (g_abenteuer.dungeon_untergang()) {
+
+#else
 	if (gs_deathtrap && !(--gs_deathtrap_steps)) {
 		/* oh oh: death trap is activated and there are no remaining steps in the dungeon... */
 
@@ -1157,12 +1164,15 @@ void DNG_timestep(const signed int forward)
 			GUI_output(get_tx(23)); /* SHIP.DTX: "URPLÖTZLICH BEGINNT DAS GESAMTE SCHIFF ZU BEBEN..." */
 		}
 
+#endif
 		gs_dungeon_id = DUNGEON_ID_NONE;
 
 #if FIX_0084
 		/* Fix 84: nur die Helden der Gruppe im Dungeon kommen um (wie beim verlorenen Kampf auf Reisen:
 		 * hero_disappear(), dann GRP_switch_to_next(2)); sind keine Helden mehr da, ist das Spiel aus */
+#if defined(__BORLANDC__)
 		gs_deathtrap = 0;
+#endif
 
 		hero = get_hero(0);
 		for (i = 0; i <= 6; i++, hero++) {
@@ -1629,6 +1639,16 @@ void DNG_enter_dungeon(const signed int dungeon_id)
 	signed int i;
 	uint8_t *ptr;
 
+#if !defined(__BORLANDC__)
+	const struct dungeon_daten *const daten = g_abenteuer.dungeon(dungeon_id);
+
+	x_pos = daten->x;
+	y_pos = daten->y;
+	viewdir = daten->blick;
+	level = daten->ebene;
+	g_abenteuer.dungeon_betreten(dungeon_id);
+
+#else
 	switch (dungeon_id) {
 
 		case DUNGEON_ID_TOTENSCHIFF:  x_pos = 9;  y_pos = 11;  viewdir = NORTH;  level = 2;  break;
@@ -1682,6 +1702,7 @@ mark2:			   goto mark1;
 		case DUNGEON_ID_HYGGELIKS_RUINE:  x_pos = 1;  y_pos = 11;   viewdir = EAST;  level = 0;  break;
 	}
 
+#endif
 	gs_x = x_pos;
 	gs_y = y_pos;
 	gs_viewdir = viewdir;
@@ -1692,7 +1713,11 @@ mark2:			   goto mark1;
 	gs_town_loc_type = gs_town_id = TOWN_ID_NONE;
 	g_dng_loaded_dungeon_id = g_town_loaded_town_id = -1;
 
+#if !defined(__BORLANDC__)
+	if (daten->abblenden) {
+#else
 	if (dungeon_id == DUNGEON_ID_ZWINGFESTE) {
+#endif
 
 		ptr = g_renderbuf_ptr + 500;
 

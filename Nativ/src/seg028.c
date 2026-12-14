@@ -34,6 +34,9 @@
 #include "seg026.h"
 #include "seg028.h"
 #include "seg066.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 static signed int g_locations_tab_size = 0;	// ds:0x5eb8
 static signed int g_areadescr_dng_level = 0;	// ds:0x5eba
@@ -73,6 +76,11 @@ void prepare_dungeon_area(void)
 		disable_ani();
 		g_current_ani = -1;
 
+#if !defined(__BORLANDC__)
+		/* 0 = Holz, 1 = Marmor, 2 = Stein */
+		gs_dungeon_gfx_style = g_abenteuer.dungeon(gs_dungeon_id)->bilder;
+		nvf_index = gs_dungeon_gfx_style == DUNGEON_HOLZ ? ARCHIVE_FILE_SHIPSL_NVF : (gs_dungeon_gfx_style == DUNGEON_MARMOR ? ARCHIVE_FILE_MARBLESL_NVF : ARCHIVE_FILE_STONESL_NVF);
+#else
 		nvf_index = (gs_dungeon_id == DUNGEON_ID_TOTENSCHIFF) ? ARCHIVE_FILE_SHIPSL_NVF :
 			(((gs_dungeon_id == DUNGEON_ID_VERFALLENE_HERBERGE) ||
 				(gs_dungeon_id == DUNGEON_ID_RUINE_DES_SCHWARZMAGIERS) ||
@@ -85,6 +93,7 @@ void prepare_dungeon_area(void)
 
 		/* 0 = Holz (Totenschiff), 1 = Marmor, 2 = Stein */
 		gs_dungeon_gfx_style = (nvf_index == ARCHIVE_FILE_SHIPSL_NVF) ? 0 : ((nvf_index == ARCHIVE_FILE_MARBLESL_NVF) ? 1 : 2);
+#endif
 
 		handle = load_archive_file(nvf_index);
 		file_len = offset = 0;
@@ -358,7 +367,11 @@ void load_area_description(const signed int type)
 		/* load DAT or DNG file */
 		handle = load_archive_file(f_index + 0x8000);
 
+#if !defined(__BORLANDC__)
+		if (!gs_dungeon_id && (g_abenteuer.stadt_merkmale(gs_town_id) & STADT_BREIT))
+#else
 		if (!gs_dungeon_id && (gs_town_id == TOWN_ID_THORWAL || gs_town_id == TOWN_ID_PREM || gs_town_id == TOWN_ID_PHEXCAER))
+#endif
 		{
 			/* A large city, i.e. x coordinates up to 32 */
 			/* path taken in THORWAL PREM and PHEXCAER */

@@ -290,6 +290,7 @@ void pirates_attack_wrapper(void)
  * If the party decides to enter the unknown ship, gs_travel_detour is set to the
  * Totenschiff dungeon, which sea_travel() (seg063) then enters.
  */
+#if defined(__BORLANDC__)
 void prolog_ghostship(void)
 {
 	signed int answer;
@@ -329,3 +330,4 @@ void prolog_ghostship(void)
 	g_basepos_x = basepos_x_bak;
 	g_basepos_y = basepos_y_bak;
 }
+#endif

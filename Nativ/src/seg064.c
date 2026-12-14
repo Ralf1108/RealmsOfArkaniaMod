@@ -26,6 +26,9 @@
 #include "seg007.h"
 #include "seg028.h"
 #include "seg064.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 static const char g_sea_travel_str_heller[10] = "%d^HELLER"; // ds:0x7096
 static const char g_sea_travel_str_nothing[7] = "NICHTS"; // ds:0x70a0
@@ -371,8 +374,13 @@ signed int passage_arrival(void)
 	/* Fix 139: in der Routenliste des Hafens Hjalsingor (Datensegment) fehlt die Route nach Overthorn, dafuer steht
 	 * dort Varnheim-Ljasdahl. Von Overthorn aus wurde der Hafen nicht gefunden und die Gruppe kam auf das Feld der
 	 * letzten Ankunft. Hafen von Hjalsingor (Eintrag 10 in g_harbors) hat die Typnummer 1. */
+#if !defined(__BORLANDC__)
+	if (!harbor_typeindex) {
+		harbor_typeindex = g_abenteuer.hafen_nummer(gs_town_id, gs_travel_destination_town_id);
+#else
 	if (!harbor_typeindex && (gs_travel_destination_town_id == TOWN_ID_HJALSINGOR) && (gs_town_id == TOWN_ID_OVERTHORN)) {
 		harbor_typeindex = 1;
+#endif
 	}
 #endif
 

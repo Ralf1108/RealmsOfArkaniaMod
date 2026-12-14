@@ -47,6 +47,9 @@
 #include "seg075.h"
 #include "seg097.h"
 #include "seg119.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 static const signed int g_trv_passage_type_to_hafen_ltx[7] = {
 	/* maps PASSAGE_TYPE -> index of its name (Begleitschutzfahrt, Deckpassage etc.) in HAFEN.LTX */
@@ -254,6 +257,12 @@ void do_harbor(void)
 
 				first_refresh = 0;
 
+#if !defined(__BORLANDC__)
+				if (g_abenteuer.hafen_betreten()) {
+					leave_location();
+					return;
+				}
+#else
 				if ((gs_quested_months > 2) && !gs_treasure_maps[6] &&
 					gs_informer_flags[INFORMER_ID_SWAFNILD] && (random_schick(100) <= gs_quested_months + 4))
 				{
@@ -269,6 +278,7 @@ void do_harbor(void)
 						return;
 					}
 				}
+#endif
 			}
 		}
 
@@ -543,12 +553,24 @@ void do_harbor(void)
 #if FIX_0372
 				/* Fix 372: nur der Umweg ins Totenschiff fuehrt dorthin; bei 99 (Gruppe tot, Kampf verlassen)
 				 * ist schon eine andere Gruppe aktiv, sie bleibt, wo sie ist (wie bei der Landreise, seg093) */
+#if !defined(__BORLANDC__)
+				} else if (gs_travel_detour == 99) {
+#else
 				} else if (gs_travel_detour != DUNGEON_ID_TOTENSCHIFF) {
+#endif
 					done = 1;
 #endif
 				} else {
 					done = 1;
+#if !defined(__BORLANDC__)
+#if FIX_0372
+					DNG_enter_dungeon(gs_travel_detour);
+#else
+					DNG_enter_dungeon(gs_travel_detour == 99 ? 1 : gs_travel_detour); /* Fehler im Original, siehe Fix 372 */
+#endif
+#else
 					DNG_enter_dungeon(DUNGEON_ID_TOTENSCHIFF);
+#endif
 				}
 			}
 
@@ -677,6 +699,10 @@ void sea_travel(const signed int route_id, const signed int reverse)
 	{
 		signed int w[4];
 
+#if !defined(__BORLANDC__)
+		g_abenteuer.seereise_beginn(route_id);
+
+#else
 		if (route_id <= 6 && gs_quest_deadship && !gs_quest_deadship_done) {
 			w[0] = 6;
 			w[1] = random_schick(100);
@@ -690,6 +716,7 @@ void sea_travel(const signed int route_id, const signed int reverse)
 			gs_passage_deadship_flag = 0;
 		}
 
+#endif
 		w[0] = 7;
 		w[1] = random_schick(100);
 		w[2] = 5;
@@ -709,6 +736,10 @@ void sea_travel(const signed int route_id, const signed int reverse)
 		fix_probenlog(9, NULL, 4, w);
 	}
 #else
+#if !defined(__BORLANDC__)
+	g_abenteuer.seereise_beginn(route_id);
+
+#else
 	if (route_id <= 6 && gs_quest_deadship && !gs_quest_deadship_done) {
 		/* only on high seas routes */
 
@@ -722,6 +753,7 @@ void sea_travel(const signed int route_id, const signed int reverse)
 		gs_passage_deadship_flag = 0;
 	}
 
+#endif
 	if ((gs_passage_octopus_flag = random_schick(100) <= 5 ? 1 : 0)) {
 
 		gs_passage_octopus_position = random_schick(gs_travel_distance_per_18_hours);
@@ -782,6 +814,9 @@ void sea_travel(const signed int route_id, const signed int reverse)
 		D1_LOG("%d0 Schritt zurueckgelegt.\n",gs_travel_distance_per_18_hours);
 #endif
 
+#if !defined(__BORLANDC__)
+		if (g_abenteuer.seereise_treffen()) {
+#else
 		if (gs_passage_deadship_flag != 0 && gs_travel_distance_per_18_hours >= gs_passage_deadship_position && !gs_quest_deadship_done) {
 
 			/* within the call prolog_ghostship(), the party can decide if they enter the Totenschiff.
@@ -789,6 +824,7 @@ void sea_travel(const signed int route_id, const signed int reverse)
 			prolog_ghostship();
 			gs_passage_deadship_flag = 0;
 
+#endif
 		} else if (gs_passage_octopus_flag != 0 && gs_travel_distance_per_18_hours >= gs_passage_octopus_position && !gs_ingame_timers[INGAME_TIMER_EFFERD_SAFE_PASSAGE]) {
 
 			octopus_attack_wrapper();

@@ -157,6 +157,14 @@ void DNG_door(const signed int action)
 					/* the door with the nailed skeleton in Hyggelik's ruin cannot be opened or closed.
 					 * gs_dng15_door_nailed is 1 from the start and never cleared; only DNG15_riddle() (seg088)
 					 * opens this door by changing the map directly. */
+#if !defined(__BORLANDC__)
+					const signed int tuer = g_abenteuer.tuer(x, y);
+
+					if (tuer == TUER_ERLEDIGT) {
+						/* das Abenteuer hat geantwortet */
+					} else if (tuer == TUER_FREI)
+					{
+#else
 					if (gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE && pos == DNG_POS(1,9,3) && gs_dng15_door_nailed)
 					{
 						GUI_output(get_tx(18)); /* FINAL.DTX: "IHR STEHT VOR EINER TÜR, AN DIE MIT SCHWEREN KRAMPEN..." */
@@ -197,6 +205,7 @@ void DNG_door(const signed int action)
 							/* effect: ......1. i.e. door is unlocked */
 						}
 
+#endif
 						if (div16(*(g_dng_map_ptr + MAP_POS(x,y))) == DNG_TILE_CLOSED_DOOR) /* if 0001.... door is closed */
 						{
 							/* ASSERT */
@@ -633,6 +642,9 @@ signed int DNG_step(void)
 		/* Original-Bug: missing parentheses. The test for Hyggelik's ruin only covers the first
 		 * position, so on square (1,8,5) of every dungeon "merge groups" shows the mirror text
 		 * and sets gs_dng15_reached_hands instead of merging the groups. */
+#if !defined(__BORLANDC__)
+		if (g_abenteuer.gruppen_vereinen()) {
+#else
 #if FIX_0088
 		/* Fix 88: beide Felder nur in Hyggeliks Ruine */
 		if (gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE && (pos == DNG_POS(1,8,1) || pos == DNG_POS(1,8,5)))
@@ -643,6 +655,7 @@ signed int DNG_step(void)
 			GUI_output(get_tx(33)); /* FINAL.DTX: "IHR KÖNNT EUCH DURCH DIE BEIDEN SPIEGEL DIE HÄNDE REICHEN..." */
 
 			gs_dng15_reached_hands = 1;
+#endif
 		} else {
 			GRP_merge();
 #if FIX_0089
@@ -770,7 +783,11 @@ signed int DNG_step(void)
 				*(g_dng_map_ptr + MAP_POS(x,y)) |= (0x02);
 				/* set bit 1, for a chest: 'opened' (see DNG_TILE_CHEST) */
 			}
+#if !defined(__BORLANDC__)
+		} else if (g_action_id == ACTION_ID_ICON_7)
+#else
 		} else if (g_action_id == ACTION_ID_ICON_7 && (!gs_dng15_lever_south || !gs_dng15_lever_north))
+#endif
 		{
 #if !defined(__BORLANDC__)
 			g_abenteuer.hebel();
@@ -1191,9 +1208,13 @@ void DNG_see_lever(void)
 
 	target_pos = DNG_POS(gs_dungeon_level, gs_x, gs_y);
 
+#if !defined(__BORLANDC__)
+	if (g_abenteuer.hebel_da())
+#else
 	if (gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE &&
 		(target_pos == DNG_POS(1,8,1) || target_pos == DNG_POS(1,8,5)) &&
 		(!gs_dng15_lever_south || !gs_dng15_lever_north))
+#endif
 	{
 		if (g_new_menu_icons[6] == MENU_ICON_NONE)
 		{

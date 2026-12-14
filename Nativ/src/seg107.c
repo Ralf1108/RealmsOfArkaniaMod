@@ -33,6 +33,9 @@
 #include "seg105.h"
 #include "seg107.h"
 #include "seg108.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 static void (*g_use_item_handlers[14])(void) = {
 	NULL,                               // USABLE_ITEM_STATS_ID_NONE                  ==  0
@@ -285,6 +288,9 @@ void item_invoke_flim_flam(void)
 void item_read_schuldbuch(void)
 {
 	dsa_trace_enter(1005, "seg107:item_read_schuldbuch");
+#if !defined(__BORLANDC__)
+	g_abenteuer.gegenstand_benutzt(ITEM_ID_SCHULDBUCH);
+#else
 	/* ITEM_ID_SCHULDBUCH, ID 176 */
 
 	if (gs_debtbook_read_flag) {
@@ -300,12 +306,16 @@ void item_read_schuldbuch(void)
 	}
 
 	GUI_output(get_ttx(642)); /* "ES SCHEINT SICH UM EIN SCHULDBUCH ZU HANDELN, IN DEM DER VERSTORBEN..." */
+#endif
 }
 
 /* Borlandified and identical */
 void item_read_orkdokument(void)
 {
 	dsa_trace_enter(1006, "seg107:item_read_orkdokument");
+#if !defined(__BORLANDC__)
+	g_abenteuer.gegenstand_benutzt(ITEM_ID_ORKDOKUMENT);
+#else
 	/* ITEM_ID_ORKDOKUMENT, ID 179 */
 
 	/* Languages + 4, or already read successful */
@@ -321,6 +331,7 @@ void item_read_orkdokument(void)
 	} else {
 		GUI_output(get_ttx(643)); /* "DAS IST WOHL ORKISCHES GEKRAKEL." */
 	}
+#endif
 }
 
 /* Borlandified and identical */
@@ -633,6 +644,9 @@ void item_ignite(void)
 void item_use_beutel(void)
 {
 	dsa_trace_enter(1012, "seg107:item_use_beutel");
+#if !defined(__BORLANDC__)
+	g_abenteuer.gegenstand_benutzt(ITEM_ID_BEUTEL);
+#else
 	/* ITEM_ID_MAGISCHER_BROTBEUTEL, ITEM_ID_BEUTEL; ID 184, 221 */
 
 #ifndef M302de_FEATURE_MOD
@@ -674,5 +688,6 @@ void item_use_beutel(void)
 		sprintf(g_dtp2, "DER BEUTEL ENTH\x8e""LT ETWAS STAUB.\x40""%s WARTET EIN WENIG, DOCH NICHTS PASSIERT.",g_itemuser->alias);
 		GUI_output(g_dtp2);
 	}
+#endif
 #endif
 }

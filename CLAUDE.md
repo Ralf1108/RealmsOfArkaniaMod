@@ -18,13 +18,14 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 - `Quelle/`: der Spielcode, einzige Stelle für Änderungen.
 - `Nativ/src/`: daraus erzeugt, **nie von Hand ändern**. `Nativ/platform/`: SDL2-Schicht, von Hand gepflegt.
+- `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und die Schicksalsklinge dahinter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
 - `web/`: Browser-Fassung mit Emscripten.
 
 ## Regeln
 
 - Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits.
 - Spielcode in `Quelle/` hinter `#if !defined(__BORLANDC__)` ändern, danach `python Nativ/tools/quellen_neu.py`. Der Borland-Build muss bytegleich bleiben.
-- Nach jeder Änderung am Spielcode: `python test/abenteuer/bauen.py` und `node test/abenteuer/pruefe.mjs`, muss BESTANDEN melden.
+- Nach jeder Änderung am Spielcode: `python test/abenteuer/bauen.py` und `node test/abenteuer/pruefe.mjs`, muss BESTANDEN melden. Ebenso das leere Abenteuer: `bauen.py --leer --ziel leer`, dann `pruefe.mjs --leer`.
 - Nach jedem größeren Schritt: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.
 - Fortschritt der Trennung messen: `python Nativ/tools/kopplung.py`, Ziel ist überall 0.
 - Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
@@ -32,4 +33,4 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 ## Stand 14.12.2026
 
-Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Vergleichstests stehen, als Nächstes die Schnittstelle (Schritt 1).
+Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Schritt 1 (Schnittstelle) fertig, als Nächstes die Skriptsprache (Schritt 2).

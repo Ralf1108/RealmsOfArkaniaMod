@@ -5,7 +5,8 @@
     python Nativ/tools/kopplung.py --liste    dazu jede Fundstelle (Datei:Zeile)
     python Nativ/tools/kopplung.py --api      Engine-Funktionen, die das Abenteuer benutzt
 
-Ziel des Umbaus: alle Zaehler der Zusammenfassung auf 0. Einordnung der Module: docs/modularisierung.md"""
+Ziel des Umbaus: alle Zaehler der Zusammenfassung auf 0. Einordnung der Module: docs/modularisierung.md
+gs_in_academy zaehlt nicht: der Wert 99 heisst fuer die Zauberregeln nur "Analues erkennt alles"."""
 import collections, re, sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ ABENTEUER = {f"{i:03d}" for i in (*range(68, 74), *range(77, 92), *range(109, 11
 KONSTANTEN = re.compile(r"\b((?:TOWN_ID|DUNGEON_ID|FIGHT_ID|INFORMER_ID|LROUTE_ID|SEA_ROUTE_ID)_(?!NONE\b|_END\b)\w+"
                         r"|NPC_(?:NARIELL|HARIKA|CURIAN|ARDORA|GARSVIK|ERWO)|MONSTER_ID_(?!NONE\b|_END\b)\w+)")
 MERKER = re.compile(r"\b(gs_(?:dng\d\d|tevent\d|teventu|daspota|quest_|unicorn|swafnild|olvir|tiomar|treasure_maps|find_hyggelik"
-                    r"|got_main_quest|orcdocument|debtbook|deathtrap|drug_timer|academy|in_academy)\w*)")
+                    r"|got_main_quest|orcdocument|debtbook|deathtrap|drug_timer|academy)\w*)")
 
 
 def ohne_kommentare(t):

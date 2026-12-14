@@ -15,17 +15,82 @@
 #include "datseg.h"
 
 enum { SEE_KRAKE, SEE_PIRATEN };
+enum { TUER_FREI, TUER_GESPERRT, TUER_ERLEDIGT };	/* ERLEDIGT = das Abenteuer hat selbst geantwortet */
+enum { DUNGEON_HOLZ, DUNGEON_MARMOR, DUNGEON_STEIN };	/* Bildersatz der Waende, gleich gs_dungeon_gfx_style */
+
+/* Merkmale eines Kampfs */
+#define KAMPF_ZWEIKAMPF		1	/* nur der Hauptheld kaempft, kein Zauber, kein Computerkampf; stirbt er, ist das Spiel aus */
+#define KAMPF_LAGER_WILDNIS	2	/* Ueberfall auf das Lager: die Wache ist wach */
+#define KAMPF_LAGER_DUNGEON	4
+
+/* Merkmale einer Stadt */
+#define STADT_WACHE		1	/* Stadtgarde, Verhaftung, Ereignisse auf der Strasse */
+#define STADT_BREIT		2	/* Karte 32 statt 16 Felder breit */
+
+struct dungeon_daten {
+	signed char x, y, blick, ebene;	/* Eingang */
+	signed char bilder;		/* DUNGEON_* */
+	signed char abblenden;		/* 1 = Stadtbild langsam ausblenden */
+};
+
+struct spielbeginn {
+	signed char stadt, ortsart, ortsnummer;
+	signed char x, y, x_davor, y_davor, blick;
+	signed char stunde, wochentag, tag, monat, jahr;
+};
 
 struct abenteuer {
 	const char *name;
+	const struct spielbeginn *beginn;
+
+	/* --- Zeit --- */
+	void (*zeit_tick)(void);				/* jeder Zeitschritt: kurz halten */
+	void (*zeit_5min)(int32_t anzahl);
+	void (*zeit_stunde)(void);
+	void (*zeit_tag)(void);					/* nach Mitternacht, Datum ist schon weitergestellt */
+	void (*zeit_monat)(void);
 
 	/* --- Dungeon --- */
 	void (*dungeon_schritt)(void);				/* nach jedem Schritt: gs_dungeon_id, gs_dungeon_level, gs_x, gs_y */
 	struct struct_chest *(*truhen)(int dungeon);		/* Truhentabelle, Ende pos == -1; NULL = keine */
+	int (*hebel_da)(void);					/* 1 = auf diesem Feld gibt es ein Hebelsymbol */
 	void (*hebel)(void);					/* Hebelsymbol angeklickt */
+	const struct dungeon_daten *(*dungeon)(int dungeon);
+	void (*dungeon_betreten)(int dungeon);
+	void (*dungeon_verlassen)(void);
+	int (*dungeon_untergang)(void);				/* je Schritt: 1 = der Dungeon begraebt die Gruppe */
+	int (*tuer)(int x, int y);				/* TUER_*, vor dem Oeffnen und Schliessen */
+	int (*gruppen_vereinen)(void);				/* 1 = statt der ueblichen Vereinigung geschah etwas anderes */
+	void (*gegenstand_abgelegt)(int gegenstand);
+	void (*gegenstand_benutzt)(int gegenstand);		/* Schriftstuecke und Sonderstuecke ohne allgemeine Regel */
 	void (*kampf_einleitung)(int kampf);			/* Text vor einem Kampf im Dungeon */
 
+	/* --- Kampf: g_current_fight_id, g_fight_round --- */
+	int (*kampf_merkmale)(int kampf);			/* KAMPF_* */
+	int (*kampf_ausfall)(int kampf);			/* -1 = findet statt, sonst Ergebnis von do_fight() */
+	int (*lagerkampf)(int dungeon);				/* Kampf beim Ueberfall auf das Lager, 0 = keiner; dungeon 0/1 */
+	void (*kampf_runde)(void);				/* nach jeder Runde */
+	void (*kampf_gegner_neu)(struct enemy_sheet *gegner);
+	void (*kampf_gegnerzug)(struct enemy_sheet *gegner);
+	void (*kampf_gegner_tot)(struct enemy_sheet *gegner);
+	int (*kampf_vorteil)(const struct struct_hero *held, const struct enemy_sheet *gegner);	/* Zuschlag auf AT, PA, TP */
+	int (*kampf_waffenbonus)(const struct struct_hero *held);	/* Anzeige der TP */
+	int (*gegner_harmlos)(int monster);			/* 1 = Treffer richten keinen Schaden an */
+	void (*nsc_kampfzug)(struct struct_hero *held, int platz);
+
+	/* --- Begleiter (Heldenplatz 6) --- */
+	int (*nsc_treffen)(int kneipe);				/* 1 = in dieser Kneipe sprach ein moeglicher Begleiter */
+	void (*nsc_abschied)(int nsc);				/* taeglich: will er gehen? NSC.LTX ist geladen */
+
 	/* --- Orte --- */
+	int (*stadt_merkmale)(int stadt);			/* STADT_* */
+	int (*feldart)(int stadt, int x, int y);		/* Farbe auf der Stadtkarte TOWN_TILE_*, -1 = nach Ortsliste */
+	int (*wunder_bonus)(int gott);				/* Tempel */
+	int (*schmied_zu)(int schmied);
+	int (*schmied_anfang)(int schmied);			/* erster Gespraechszustand, -1 = ueblich */
+	void (*schmied_schritt)(int zustand);
+	int (*feilschen_bonus)(void);
+	void (*schatzkarte)(void);				/* Optionen: Karte ansehen */
 	int (*ort_betreten)(int stadt);				/* eigene Behandlung des Ortsfelds: 0/1 = Ergebnis von enter_location(), -1 = wie ueblich */
 	void (*sondergebaeude)(void);				/* LOCTYPE_SPECIAL: gs_town_id, gs_town_typeindex */
 	void (*auskunft)(int person);				/* LOCTYPE_INFORMER, person ab 0 */
@@ -41,6 +106,17 @@ struct abenteuer {
 	void (*kneipe_folgen)(void);				/* die Gruppe folgt einem Informanten */
 
 	/* --- Reise --- */
+	struct trv_start_point *wegweiser, *haefen;		/* Listen, Ende town_id == -1 */
+	int (*weg_gesperrt)(int landweg);			/* im Winter */
+	void (*weg_vorstrecke)(int landweg, int loeschen);	/* zusaetzliche Strecke auf die Karte zeichnen */
+	int (*weg_umkehr)(int landweg);				/* 1 = Umkehren moeglich */
+	void (*weg_abzweig)(void);				/* nach der Landreise: weiter auf einem abzweigenden Weg */
+	void (*reise_tag)(void);				/* auswuerfeln, gs_travel_distance_per_18_hours = Strecke bis morgen */
+	int (*reise_treffen)(void);				/* 1 = Treffen fand statt */
+	int (*hafen_nummer)(int von, int nach);			/* Ankunftshafen, wenn er in der Liste fehlt; 0 = keiner */
+	int (*hafen_betreten)(void);				/* 1 = die Gruppe ist schon abgereist */
+	void (*seereise_beginn)(int seeweg);
+	int (*seereise_treffen)(void);				/* 1 = Treffen fand statt */
 	void (*reiseereignis)(int nummer);
 	void (*reise_begegnung)(int landweg);			/* zufaellige Begegnung */
 	void (*reise_kampf)(void);				/* zufaelliger Kampf mit Wild */

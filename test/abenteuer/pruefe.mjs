@@ -2,6 +2,7 @@
 //   node pruefe.mjs                     alle Faelle gegen referenz.tsv
 //   node pruefe.mjs --aufnehmen         referenz.tsv neu schreiben
 //   node pruefe.mjs --gegen NAME        zwei gebaute Fassungen direkt vergleichen, zeigt den ersten Unterschied je Fall
+//   node pruefe.mjs --leer              Basissystem mit leerem Abenteuer (bauen.py --leer --ziel leer): nichts darf abstuerzen
 //   node pruefe.mjs --zeige ART A B S   Protokoll eines Falls ausgeben
 //   Auswahl: --art feld,reise  --nur 4  --saaten 8  --ziel NAME
 import fs from 'node:fs'; import os from 'node:os'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -29,7 +30,7 @@ function* faelle() {
     reiseweg: () => bis(1, 52).flatMap(t => [1, 2, 3].map(w => [t, w])), todesfalle: () => [[1, 1], [3, 2], [3, 0]],
   };
   const art = arg('art'), nur = arg('nur');
-  for (const a of art ? art.split(',') : ARTEN) for (const [x, y] of L[a]()) if (!nur || nur.split(',').includes(String(x))) yield [a, x, y];
+  for (const a of art ? art.split(',') : hat('leer') ? ARTEN.filter(a => a !== 'sonder') : ARTEN) for (const [x, y] of L[a]()) if (!nur || nur.split(',').includes(String(x))) yield [a, x, y];
 }
 const GEB = { phex: 49, see: 0 };
 const SAAT = { feld: 3, truhe: 16, reise: 24, gebaeude: 24, auskunft: 48, gespraech: 48, daspota: 8, kampftext: 1, gegenstand: 2, stunden: 6, kneipe: 12, nsc: 8, betreten: 2, begegnung: 24, sonder: 24,
@@ -72,13 +73,13 @@ async function lade(ziel) {
 
 const t0 = Date.now(), datei = HIER + '/referenz.tsv';
 if (hat('zeige')) {
-  const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(arg('ziel', 'spiel'))).lauf(art, +a, +b, +s, true);
+  const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(arg('ziel', hat('leer') ? 'leer' : 'spiel'))).lauf(art, +a, +b, +s, true);
   console.log(r ? r.zeilen.join('\n') + '\n' + r.schluss + '\n' + r.h : 'gibt es nicht');
 } else if (hat('teil')) { await arbeite(...arg('teil').split('/').map(Number)); } else await leite();
 
 // Ein Kindprozess: jeder n-te Fall, Ergebnis als JSON-Zeilen
 async function arbeite(k, n) {
-  const S = await lade(arg('ziel', 'spiel')), T = hat('gegen') ? await lade(arg('gegen')) : null; let nr = 0;
+  const S = await lade(arg('ziel', hat('leer') ? 'leer' : 'spiel')), T = hat('gegen') ? await lade(arg('gegen')) : null; let nr = 0;
   for (const [art, a, b] of faelle()) {
     if (nr++ % n !== k) continue;
     const e = { k: `${art} ${a} ${b}`, laeufe: 0, endlos: 0, absturz: 0, anders: 0, text: [] }; let h = 5381n;
@@ -88,7 +89,7 @@ async function arbeite(k, n) {
       for (const c of r.h.slice(0, 16)) h = (h * 33n + BigInt(c.charCodeAt(0))) & 0xffffffffffffffffn;
       if (T && T.lauf(art, a, b, s)?.h !== r.h && e.anders++ < 1) {
         const x = S.lauf(art, a, b, s, true).zeilen, y = T.lauf(art, a, b, s, true)?.zeilen ?? []; let i = 0; while (i < x.length && x[i] === y[i]) i++;
-        e.text.push(`UNTERSCHIED --zeige ${art} ${a} ${b} ${s}, Zeile ${i}\n  vorher: ${x[i - 1]}\n  ${arg('ziel', 'spiel')}: ${x[i]}\n  ${arg('gegen')}: ${y[i]}`);
+        e.text.push(`UNTERSCHIED --zeige ${art} ${a} ${b} ${s}, Zeile ${i}\n  vorher: ${x[i - 1]}\n  ${arg('ziel', hat('leer') ? 'leer' : 'spiel')}: ${x[i]}\n  ${arg('gegen')}: ${y[i]}`);
       }
     }
     if (e.laeufe) { e.h = h.toString(16); process.stdout.write(JSON.stringify(e) + '\n'); }
@@ -103,14 +104,14 @@ async function leite() {
     c.stdout.setEncoding('utf8'); c.stdout.on('data', d => t += d);
     c.on('close', rc => { if (rc) kaputt++; for (const z of t.split('\n')) if (z) alles.push(JSON.parse(z)); fertig(); });
   })));
-  const ref = new Map(), vergleich = !hat('gegen') && !hat('aufnehmen') && !hat('saaten');
+  const ref = new Map(), vergleich = !hat('gegen') && !hat('aufnehmen') && !hat('saaten') && !hat('leer');
   if (vergleich || hat('aufnehmen') && fs.existsSync(datei)) for (const z of fs.readFileSync(datei, 'utf8').split('\n')) { const [k, h] = z.split('\t'); if (h) ref.set(k, h); }
   const erg = new Map(), stat = {}, text = []; let fehler = 0;
   for (const e of alles) { if (e.erreicht) { e.erreicht.forEach(f => erreicht.add(f)); continue; } erg.set(e.k, e); }
   for (const [art, a, b] of faelle()) {
     const k = `${art} ${a} ${b}`, e = erg.get(k); if (!e) { if (vergleich && ref.has(k)) { fehler++; text.push(`FEHLT ${k}`); } continue; }
     const st = stat[art] ??= { orte: 0, laeufe: 0, anders: 0, endlos: 0, absturz: 0 };
-    st.orte++; st.laeufe += e.laeufe; st.endlos += e.endlos; st.absturz += e.absturz; text.push(...e.text);
+    st.orte++; st.laeufe += e.laeufe; st.endlos += e.endlos; st.absturz += e.absturz; if (hat('leer') && e.absturz) fehler++; text.push(...e.text);
     if (e.anders || vergleich && ref.get(k) !== e.h) { st.anders++; fehler++; if (vergleich) text.push(`ABWEICHUNG ${k}: ${ref.get(k) ?? 'fehlt in der Referenz'} -> ${e.h}`); }
   }
   if (!hat('art') && !hat('nur')) {   // Abdeckung der Abenteuermodule
