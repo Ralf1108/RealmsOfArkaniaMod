@@ -1,0 +1,67 @@
+# Stadtplan. Übersetzen: python Nativ/tools/paket_bauen.py abenteuer/suedweg
+# . Straße  , Wiese  ~ Wasser   a b c d Wohnhäuser (vier Bilder)   Großbuchstaben: Gebäude, siehe unten
+name = "Flomersheim"
+datei = "flomersheim"
+
+plan = """
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,W,,,,,,,,,
+,,,,a,.,bb,,,,,,
+,,,,H..........,
+,,,,a.,K.S,.,,,,
+,,,,,..MMM..a,,,
+,,,~,b.MMM.Tb,,,
+,,~~,a.....,,,,,
+,~~~,,aG.Ec,,,,,
+~~~~,,,,.,,,,,,,
+~~~,,,,,.a,,,,,,
+~~,,,,,,V,,,,,,,
+~,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,"""
+
+# Was man an gewöhnlichen Haustüren hört: wenn jemand da ist, wenn niemand öffnet
+haustuer = ["Wir kaufen nichts!", "Auf euer Klopfen antwortet nur ein Hund."]
+geruechte = ["Früher ging die Straße von Thorwal nach Serske. Jetzt endet sie bei uns.", "Am Galgenberg soll es spuken."]
+
+[gebaeude.W]            # Nummer 1, der Weg nach Thorwal
+art = "wegweiser"
+nummer = 1
+
+[gebaeude.V]            # Nummer 2, der Weg zum Galgenberg
+art = "wegweiser"
+nummer = 2
+
+[gebaeude.H]
+art = "herberge"
+name = "Zum müden Wanderer"
+haus = 3
+
+[gebaeude.T]
+art = "kneipe"
+name = "Rehkeule"
+haus = 2
+
+[gebaeude.K]
+art = "kraemer"
+name = "Alrik Wagenknecht"
+tuer = "nord"           # sonst sucht das Werkzeug selbst eine Straße: süd, ost, west, nord
+
+[gebaeude.S]
+art = "schmied"
+name = "Grimmo, Sohn des Garox"
+haus = 4
+
+[gebaeude.G]
+art = "tempel"
+gott = "peraine"
+name = "Tempel der Peraine"
+
+[gebaeude.E]
+art = "heiler"
+name = "Mutter Yasmina"
+haus = 2
+
+[gebaeude.M]
+art = "markt"

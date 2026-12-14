@@ -28,10 +28,10 @@ const ENTER = 0x1C0D;
   await bild('startseite');
   await p.click('#los'); await p.waitForTimeout(6000); await bild('schwierigkeit');
   if (KAPUTT) { const m = await p.textContent('#meldung'), gut = /dng05.*Zeile 1/.test(m) && await p.isVisible('#start'); await b.close(); console.log(gut ? 'in Ordnung: ' + m : 'FEHLER: keine Meldung'); process.exit(gut ? 0 : 1); }
-  const TASTEN = EIGEN ? [['neu'], ['einleitung'], ['einleitung2'], ['dungeon'], ['schritt', 0x4800], ['schritt2', 0x4800], ['drehen', 0x4B00], ['vorwaerts', 0x4800]] : [['programm'], ['laden'], ['spielstand'], ['tempel']];
-  for (const [name, taste] of TASTEN) {
-    await p.evaluate(t => M._dsa_web_taste(t), taste || ENTER);
-    await p.waitForTimeout(2000); await bild(name);
+  const TASTEN = EIGEN === 'suedweg' ? [['neu'], ['einleitung'], ['stadt'], ['landkarte', 0x4800], ['wegweiser', 0x4900], ['reise'], ['karren', 0, 4000], ['seil'], ['weiter'], ['ankunft', 0, 9000], ['drehen', 0x4D00], ['umgedreht', 0x4D00], ['strasse', 0x4800], ['links', 0x4B00], ['schritt', 0x4800], ['kraemer', 0x4D00], ['links2', 0x4B00], ['brunnen', 0x4800], ['markt'], ['markt2', 0x4D00]] : EIGEN ? [['neu'], ['einleitung'], ['einleitung2'], ['dungeon'], ['schritt', 0x4800], ['schritt2', 0x4800], ['drehen', 0x4B00], ['vorwaerts', 0x4800]] : [['programm'], ['laden'], ['spielstand'], ['tempel']];
+  for (const [name, taste, warten] of TASTEN) {
+    if (taste !== 0) await p.evaluate(t => M._dsa_web_taste(t), taste || ENTER);   // 0 = nur zusehen
+    await p.waitForTimeout(warten || 2000); await bild(name);
   }
   const laeuft = await p.evaluate(() => !document.getElementById('spiel').hidden);
   await b.close();

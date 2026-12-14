@@ -1,0 +1,53 @@
+# Testabenteuer für die eigene Welt: Thorwal bleibt, aber der Südweg führt nicht mehr nach Serske, sondern nach Flomersheim.
+# Der Stadtplan von Flomersheim steht in quelle/stadt_flomersheim.toml.
+
+dsa_script 1.0
+nutzt intern                    # nur für den fertigen Stadtplan von Thorwal (plan ort.thorwal)
+abenteuer "Der Südweg"
+
+beginn thorwal, 24, 11, süd      # Ort, Feld, Blick: gleich vor dem Südtor
+
+merker wagen_geplündert
+merker brunnen
+
+ort thorwal "Thorwal", 189, 152
+  plan ort.thorwal              # Stadtplan des Originals
+
+ort flomersheim "Flomersheim", 226, 172
+  plan "flomersheim"
+  stelle 8,4                    # Straße vor dem Krämer
+    wenn nicht brunnen
+      brunnen = 1
+      ausgabe "Am Brunnen von Flomersheim schöpft ein Mädchen Wasser. \"Thorwaler? Ihr seid die Ersten, seit die neue Straße fertig ist.\""
+
+kreuzung galgenberg "Galgenberg", 238, 185
+  ankunft
+    ausgabe "Hier treffen sich zwei Wege. Auf dem Hügel steht ein leerer Galgen."
+
+weg südweg
+  von thorwal 2 nach flomersheim 1  # 2 = das südliche Tor von Thorwal
+  länge 12
+  über 190,158, 197,163, 212,166
+  stelle 6
+    wenn nicht wagen_geplündert
+      wenn frage_pflicht("Ein Karren liegt im Graben, weit und breit ist niemand zu sehen.", "Durchsuchen", "Weitergehen") = 1
+        wagen_geplündert = 1
+        gib gegenstand.seil
+        ausgabe "Unter der Plane findet ihr ein Seil."
+
+weg galgenweg
+  von flomersheim 2 nach galgenberg
+  länge 5
+
+weg küstenpfad
+  von galgenberg nach thorwal 1
+  länge 20
+  über 226,192, 200,176, 194,160
+
+bei neues_spiel
+  ausgabe "In Thorwal erzählt man sich, dass die Straße nach Süden jetzt an einen neuen Ort führt."
+
+bei weg_gesperrt küstenpfad
+  wenn jahreszeit() = jahreszeit.winter
+    ausgabe "Der Küstenpfad ist verschneit."
+    zurück 1
