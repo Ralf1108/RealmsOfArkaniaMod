@@ -112,7 +112,8 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 | Schritt | Stand |
 |---|---|
 | 1 | **fertig** (14.12.2026): Schnittstelle in `Nativ/abenteuer/`, `kopplung.py` überall 0, leeres Abenteuer linkt ohne die 31 Module |
-| 2 | als Nächstes |
+| 2 | **fertig** (14.12.2026): [Skriptsprache](skriptsprache.md), Wolfshöhle als Skript. Gleich der C-Fassung in 115 Feldern und 3 Truhen mit je 200 Zufallsfolgen, dabei lief jede Skriptzeile |
+| 3 | als Nächstes |
 
 ### Schnittstelle (Schritt 1)
 

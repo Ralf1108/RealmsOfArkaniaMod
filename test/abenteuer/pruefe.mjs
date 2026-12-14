@@ -37,21 +37,25 @@ const SAAT = { feld: 3, truhe: 16, reise: 24, gebaeude: 24, auskunft: 48, gespra
   kampf: 4, tuer: 8, schritt: 2, schmied: 24, abschied: 12, karte: 1, ablegen: 2, hafen: 12, reiseweg: 4, todesfalle: 8 };
 { const t = fs.readFileSync(HIER + '/../../Nativ/src/common.h', 'latin1'); GEB.phex = +t.match(/TOWN_ID_PHEXCAER\s*=\s*(\d+)/)[1]; GEB.see = +t.match(/TOWN_ID_EINSIEDLERSEE\s*=\s*(\d+)/)[1]; }
 
-const erreicht = new Set();
-async function lade(ziel) {
+const erreicht = new Set(), skriptzeilen = new Set(), laufzeitfehler = new Set();
+const SKRIPTE = arg('abenteuer', HIER + '/../../abenteuer/schicksalsklinge');
+async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
   const { default: Fabrik } = await import(pathToFileURL(`${HIER}/build/${ziel}/spiel.mjs`));
-  let zeilen = []; const latin = new TextDecoder('latin1');
-  const M = await Fabrik({ print: s => hat('laut') && console.log(s), printErr: s => hat('laut') && console.error(s),
+  let zeilen = [], bereit = false, kaputt; const gesehen = new Set(), latin = new TextDecoder('latin1');
+  const M = await Fabrik({ print: s => hat('laut') && console.log(s), printErr: s => { if (s.startsWith('Skript:') && !bereit) kaputt ??= s; else if (s.startsWith('Skript:')) laufzeitfehler.add(s); if (hat('laut')) console.error(s); },
     zeile: p => { let e = p; while (M.HEAPU8[e]) e++; zeilen.push(latin.decode(M.HEAPU8.subarray(p, e))); },
+    skriptzeile: (p, z) => { const k = p * 65536 + z; if (!gesehen.has(k)) { gesehen.add(k); skriptzeilen.add(M.UTF8ToString(p) + ':' + z); } },
     funktion: p => erreicht.add(M.UTF8ToString(p)),
     held: (i, z, n) => { const d = fs.readFileSync(`${SPIEL}/${HELDEN[i]}.CHR`); M.HEAPU8.set(d.subarray(0, n), z); return 1; } });
   const FS = M.FS; FS.mkdir('/spiel');
   for (const f of fs.readdirSync(SPIEL)) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) FS.writeFile('/spiel/' + f.toUpperCase(), fs.readFileSync(`${SPIEL}/${f}`));
   if (!FS.analyzePath('/spiel/TEMP').exists) FS.mkdir('/spiel/TEMP');
+  if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); for (const f of fs.readdirSync(SKRIPTE)) if (/\.abt$/i.test(f)) FS.writeFile('/spiel/ABENTEUER/' + f, fs.readFileSync(`${SKRIPTE}/${f}`)); }
   FS.chdir('/spiel');
   const stapel = M.stackSave();
   try { M.callMain([]); throw new Error('Spiel endete, bevor ein Ort betreten wurde'); } catch (e) { if (e?.abbruch !== 1) throw e; }
-  process.exitCode = 0;   // Emscripten hat beim gewollten Abbruch 1 gesetzt
+  if (kaputt) { console.error(kaputt); process.exit(3); }
+  bereit = true; process.exitCode = 0;   // Emscripten hat beim gewollten Abbruch 1 gesetzt
   M.stackRestore(stapel);
   if (M._gruppe() < 1) throw new Error('keine Helden');
   const ende = M._speicherende(), bild = M.HEAPU8.slice(0, ende), temp = new Map(FS.readdir('/spiel/TEMP').filter(f => f[0] !== '.').map(f => [f, FS.readFile('/spiel/TEMP/' + f)]));
@@ -62,7 +66,8 @@ async function lade(ziel) {
     for (let i = 3; i < FS.streams.length; i++) if (FS.streams[i]) FS.close(FS.streams[i]);
   };
   if (hat('laut')) console.error('Speicherbild', ende);
-  return { lauf(art, a, b, saat, mit) {
+  return { sprache(t) { ruecksetzen(); const p = M.stringToNewUTF8(t), r = Buffer.from(M.HEAPU8.slice(M._sprache(p)).subarray(0, 600)).toString('latin1').split('\0')[0]; M.stackRestore(stapel); return r; },
+  lauf(art, a, b, saat, mit) {
     ruecksetzen(); zeilen = []; let schluss = '';
     try { if (!M._fall(ARTEN.indexOf(art), a, b, saat, mit ? 1 : 0)) return null; }
     catch (e) { schluss = e?.abbruch === 2 ? 'ENDLOS' + (mit ? '\n' + M.UTF8ToString(M._zuletzt()) + '\n' + e.ort : '') : e instanceof WebAssembly.RuntimeError || e instanceof RangeError ? 'ABSTURZ ' + e.message + (mit ? '\n' + e.stack : '') : e?.name === 'ExitStatus' ? 'ENDE' : null; if (schluss === null) throw e; }
@@ -72,14 +77,15 @@ async function lade(ziel) {
 }
 
 const t0 = Date.now(), datei = HIER + '/referenz.tsv';
-if (hat('zeige')) {
+if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
+else if (hat('zeige')) {
   const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(arg('ziel', hat('leer') ? 'leer' : 'spiel'))).lauf(art, +a, +b, +s, true);
   console.log(r ? r.zeilen.join('\n') + '\n' + r.schluss + '\n' + r.h : 'gibt es nicht');
 } else if (hat('teil')) { await arbeite(...arg('teil').split('/').map(Number)); } else await leite();
 
 // Ein Kindprozess: jeder n-te Fall, Ergebnis als JSON-Zeilen
 async function arbeite(k, n) {
-  const S = await lade(arg('ziel', hat('leer') ? 'leer' : 'spiel')), T = hat('gegen') ? await lade(arg('gegen')) : null; let nr = 0;
+  const S = await lade(arg('ziel', hat('leer') ? 'leer' : 'spiel')), T = hat('gegen') ? await lade(arg('gegen'), false) : null; let nr = 0;
   for (const [art, a, b] of faelle()) {
     if (nr++ % n !== k) continue;
     const e = { k: `${art} ${a} ${b}`, laeufe: 0, endlos: 0, absturz: 0, anders: 0, text: [] }; let h = 5381n;
@@ -94,10 +100,11 @@ async function arbeite(k, n) {
     }
     if (e.laeufe) { e.h = h.toString(16); process.stdout.write(JSON.stringify(e) + '\n'); }
   }
-  process.stdout.write(JSON.stringify({ erreicht: [...erreicht] }) + '\n');
+  process.stdout.write(JSON.stringify({ erreicht: [...erreicht], skriptzeilen: [...skriptzeilen], laufzeitfehler: [...laufzeitfehler] }) + '\n');
 }
 
 async function leite() {
+  for (const z of [arg('ziel', hat('leer') ? 'leer' : 'spiel'), arg('gegen')]) if (z && !fs.existsSync(`${HIER}/build/${z}/spiel.mjs`)) { console.log(`${z} ist nicht gebaut: python test/abenteuer/bauen.py --ziel ${z}`); process.exit(2); }
   const n = +arg('prozesse', Math.max(1, Math.min(12, os.cpus().length - 2))), alles = []; let kaputt = 0;
   await Promise.all(bis(0, n - 1).map(k => new Promise(fertig => {
     const c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--teil', `${k}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] }); let t = '';
@@ -107,18 +114,26 @@ async function leite() {
   const ref = new Map(), vergleich = !hat('gegen') && !hat('aufnehmen') && !hat('saaten') && !hat('leer');
   if (vergleich || hat('aufnehmen') && fs.existsSync(datei)) for (const z of fs.readFileSync(datei, 'utf8').split('\n')) { const [k, h] = z.split('\t'); if (h) ref.set(k, h); }
   const erg = new Map(), stat = {}, text = []; let fehler = 0;
-  for (const e of alles) { if (e.erreicht) { e.erreicht.forEach(f => erreicht.add(f)); continue; } erg.set(e.k, e); }
+  for (const e of alles) { if (e.erreicht) { e.erreicht.forEach(f => erreicht.add(f)); e.skriptzeilen.forEach(f => skriptzeilen.add(f)); e.laufzeitfehler.forEach(f => laufzeitfehler.add(f)); continue; } erg.set(e.k, e); }
   for (const [art, a, b] of faelle()) {
     const k = `${art} ${a} ${b}`, e = erg.get(k); if (!e) { if (vergleich && ref.has(k)) { fehler++; text.push(`FEHLT ${k}`); } continue; }
     const st = stat[art] ??= { orte: 0, laeufe: 0, anders: 0, endlos: 0, absturz: 0 };
     st.orte++; st.laeufe += e.laeufe; st.endlos += e.endlos; st.absturz += e.absturz; if (hat('leer') && e.absturz) fehler++; text.push(...e.text);
     if (e.anders || vergleich && ref.get(k) !== e.h) { st.anders++; fehler++; if (vergleich) text.push(`ABWEICHUNG ${k}: ${ref.get(k) ?? 'fehlt in der Referenz'} -> ${e.h}`); }
   }
+  if (!hat('leer') && !hat('ohne-skript') && fs.existsSync(SKRIPTE)) {   // welche Skriptzeilen liefen
+    let alle = 0; const offen = [];
+    for (const f of fs.readdirSync(SKRIPTE).filter(f => /\.abt$/i.test(f))) fs.readFileSync(`${SKRIPTE}/${f}`, 'utf8').split(/\r?\n/).forEach((z, i) => {
+      if (/^\s+\S/.test(z) && !/^\s+(#|sonst\s*$|wiederhole\s*$|schritt\s*$|kampftext|truhe |öffnen|falle\b|beute\s*$|inhalt|schloss|ap \d|geld \d|proviant)/.test(z)) { alle++; if (!skriptzeilen.has(`${f}:${i + 1}`)) offen.push(`${f}:${i + 1}: ${z.trim()}`); }
+    });
+    console.log(`Skriptzeilen erreicht: ${alle - offen.length} von ${alle}`); if (hat('zeilen')) console.log(offen.join('\n'));
+  }
   if (!hat('art') && !hat('nur')) {   // Abdeckung der Abenteuermodule
     const M = [...bis(68, 73), ...bis(77, 91), ...bis(109, 118)].map(m => String(m).padStart(3, '0')), fehlt = []; let alle = 0;
     for (const m of M) for (const [, f] of fs.readFileSync(`${HIER}/../../Nativ/src/seg${m}.c`, 'latin1').matchAll(/dsa_trace_enter\(\d+, "([^"]+)"/g)) { alle++; if (!erreicht.has(f)) fehlt.push(f); }
     console.log(`Abenteuerfunktionen erreicht: ${alle - fehlt.length} von ${alle}${hat('laut') ? '; nicht erreicht: ' + fehlt.join(' ') : ''}`);
   }
+  if (laufzeitfehler.size) { fehler += laufzeitfehler.size; text.unshift(...laufzeitfehler); }
   console.table(stat); for (const t of text.slice(0, +arg('max', 10))) console.log(t);
   if (hat('aufnehmen')) { for (const [k, e] of erg) ref.set(k, e.h); fs.writeFileSync(datei, [...ref].map(z => z.join('\t')).join('\n') + '\n'); }
   console.log(`${kaputt ? 'FEHLER: ' + kaputt + ' Prozesse abgebrochen' : fehler ? 'NICHT BESTANDEN: ' + fehler + ' Abweichungen' : hat('aufnehmen') ? 'aufgenommen' : 'BESTANDEN'} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);

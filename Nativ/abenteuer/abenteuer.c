@@ -1,10 +1,12 @@
 /*
  * abenteuer.c - das geladene Abenteuer, Grundverhalten und was beide Seiten teilen
  */
+#include <stdlib.h>
 #include <string.h>
 
 #include "v302de.h"
 #include "abenteuer.h"
+#include "skript_abenteuer.h"
 #include "seg002.h"
 #include "seg004.h"
 #include "seg024.h"
@@ -132,7 +134,11 @@ void abenteuer_setzen(const struct abenteuer *a)
 
 void abenteuer_start(void)
 {
+	const char *ordner = getenv("DSA_ABENTEUER");
+
 	abenteuer_setzen(&ABENTEUER);
+	if (!ordner || !*ordner) ordner = "ABENTEUER";
+	abenteuer_skript_laden(ordner, &ABENTEUER);
 }
 
 /* ---------- Schalter, die Basissystem und Abenteuer teilen ---------- */

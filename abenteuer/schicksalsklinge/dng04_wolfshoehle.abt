@@ -1,0 +1,128 @@
+# Wolfshöhle zwischen Ottarje und Orvil. Die Zahlen in text() zeigen auf F061.DTX in den Spieldateien.
+
+merker leiche_eingang = gs_dng04_corpse0_flag
+merker leiche_frisch  = gs_dng04_corpse1_flag
+merker leiche_elf     = gs_dng04_corpse2_flag
+merker spalt_leer     = gs_dng04_gap_flag
+merker helm_weg       = gs_dng04_helmet_flag
+merker laterne_weg    = gs_dng04_lantern_flag
+merker spalt_bekannt  = gs_dng04_deepgap_flag
+
+funktion lebt_in_gruppe(held)
+  zurück held.typ[held] != typ.none und held.gruppe[held] = gruppe und nicht held.tot[held]
+
+# Einsturzgefährdete Decke: der erste ungeschickte Held löst Steine aus
+funktion lockere_decke(erschwernis, wuerfel, zuschlag)
+  ausgabe text(9)
+  für held von 0 bis 6
+    wenn lebt_in_gruppe(held) und talentprobe(held, talent.schleichen, erschwernis) <= 0
+      ausgabe format(text(10), name(held))
+      schaden_gruppe würfle_plus(wuerfel, 6, zuschlag)
+      abbruch
+
+funktion rattenbisse(prozent, nummer)
+  wenn tagesuhr(minuten(10))
+    für held von 0 bis 6
+      wenn zufall(100) <= prozent und lebt_in_gruppe(held)
+        schaden held, 2
+        ausgabe format(text(nummer), name(held))
+
+funktion tiefer_spalt()
+  held = erster_held()
+  weiter_gehen = 1
+  wenn nicht spalt_bekannt oder eigenschaftsprobe(held, eigenschaft.ge, 0) > 0
+    spalt_bekannt = 1
+    weiter_gehen = janein(text(17))
+  wenn weiter_gehen
+    er = fürwort(held.geschlecht[held], fall.1st)
+    wenn eigenschaftsprobe(held, eigenschaft.ge, 0) > 0
+      ausgabe format(text(18), name(held), fürwort(held.geschlecht[held], fall.3rd), er)
+    sonst
+      ausgabe format(text(19), name(held), er, name(held))
+      verschwinden held, held, -1
+
+funktion ausgang()
+  dungeon_verlassen
+  ort = gs_travel_destination_town_id
+  x = gs_travel_destination_x
+  y = gs_travel_destination_y
+  ortsart = ortsart.none
+  blick = (gs_travel_destination_viewdir + 2) % 4
+  ausgabe format(text(26), spieltext(gs_journey_destination_town_id + 235))
+  zeit stunden(2)
+  überblenden = 3
+
+dungeon 4
+  schritt
+    breite_davor = textbreite
+    textbreite = 7
+    hier = feld(ebene, x, y)
+    neu = hier != feld_davor
+
+    wenn neu und hier = feld(0,6,7) und nicht leiche_eingang
+      truhe_hier 0
+    sonst wenn neu und hier = feld(0,8,8) und nicht spalt_leer
+      wiederhole
+        antwort = frage(text(2), text(3), text(4))
+      bis antwort != -1
+      wenn antwort = 2
+        held = erster_held()
+        ausgabe format(text(5), name(held))
+        schaden held, 2
+        gib gegenstand.amulett_travia
+        spalt_leer = 1
+    sonst wenn neu und hier = feld(0,5,11) und nicht helm_weg
+      wenn janein(text(7)) und gib(gegenstand.silberhelm)
+        helm_weg = 1
+    sonst wenn neu und hier = feld(0,1,12)
+      truhe_hier 0
+    sonst wenn neu und hier = feld(0,8,3)
+      lockere_decke 2, 2, 0
+    sonst wenn neu und hier = feld(0,7,3)
+      ausgabe text(11)
+    sonst wenn neu und hier = feld(0,5,5)
+      ausgabe text(12)
+    sonst wenn neu und hier = feld(0,10,13)
+      wenn janein(text(13)) und janein(text(14))
+        ausgabe text(15)
+        eigenschaft_ändern erster_held(), eigenschaft.ch, -5, tage(1)
+    sonst wenn neu und hier = feld(0,14,14)
+      lockere_decke 4, 1, 2
+    sonst wenn neu und hier = feld(0,10,6) und nicht laterne_weg
+      wenn janein(text(16)) und gib(gegenstand.laterne_unlit)
+        laterne_weg = 1
+    sonst wenn neu und hier = feld(0,10,2)
+      tiefer_spalt
+
+    wenn neu und hier = feld(0,6,1) und nicht leiche_elf
+      truhe_hier 0
+    sonst wenn neu und (hier = feld(0,13,6) oder hier = feld(0,14,6) oder hier = feld(0,14,5))
+      rattenbisse 5, 21
+    sonst wenn sicht[1] = 2
+      rattenbisse 10, 25
+    sonst wenn neu und hier = feld(0,7,15)
+      ausgang
+
+    textbreite = breite_davor
+    feld_davor = hier
+
+  truhe 0,6,7
+    schloss 1
+    öffnen
+      leiche text(1), leiche_eingang
+    beute
+      beute_text gs_dng04_chest_corpse0, text(22), text(6)
+
+  truhe 0,1,12
+    schloss 1
+    öffnen
+      leiche text(8), leiche_frisch
+    beute
+      beute_text gs_dng04_chest_corpse1, text(23), text(6)
+
+  truhe 0,6,1
+    schloss 1
+    öffnen
+      leiche text(20), leiche_elf
+    beute
+      beute_text gs_dng04_chest_corpse2, text(24), text(6)

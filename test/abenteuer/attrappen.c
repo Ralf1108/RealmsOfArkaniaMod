@@ -9,6 +9,7 @@
 #include "v302de.h"
 #include "common.h"
 #include "abenteuer.h"
+#include "skript.h"
 #include "seg001.h"
 #include "seg002.h"
 #include "seg007.h"
@@ -74,6 +75,15 @@ void funktion_erreicht(int id, const char *name)
 {
 	if (!laeuft) return;
 	if (id >= 0 && id < 2048 && !gesehen[id]) { gesehen[id] = 1; js_funktion(name); }
+	if (++aufrufe > (bilder ? 40000000 : 3000000)) js_abbruch(2);
+}
+/* vom Skript je Zeile; die Nummer haelt die Zahl der Aufrufe klein */
+EM_JS(void, js_zeile_erreicht, (const char *d, int z), { Module.skriptzeile(d, z); });
+void skript_erreicht(const char *datei, int zeile)
+{
+	static const char *d; static int z;
+	if (!laeuft) return;
+	if (d != datei || z != zeile) js_zeile_erreicht(d = datei, z = zeile);
 	if (++aufrufe > (bilder ? 40000000 : 3000000)) js_abbruch(2);
 }
 static void logge(const char *fmt, ...)
@@ -277,4 +287,14 @@ EMSCRIPTEN_KEEPALIVE int fall(int art, int a, int b, uint32_t saat, int mit)
 	laeuft = 1;
 	einstieg(art, a, b, 0);
 	return 1;
+}
+
+/* Pruefung der Skriptsprache (sprache.mjs): Text laden, Ereignis zeit_tag ausfuehren */
+EMSCRIPTEN_KEEPALIVE const char *sprache(const char *text)
+{
+	static char z[600]; int ok = skript_lade_text(text, "probe.abt");
+	if (ok) ok = skript_ereignis(EV_zeit_tag, 0, 0, NULL);
+	if (skript_meldung()[0]) return skript_meldung();
+	if (skript_ergebnis() >= SKRIPT_TEXT) return skript_ergebnis_text();
+	snprintf(z, sizeof(z), ok ? "%d" : "kein Ereignis", (int)skript_ergebnis()); return z;
 }

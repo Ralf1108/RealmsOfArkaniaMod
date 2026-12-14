@@ -11,6 +11,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Analyse: Module, Extension Points, Stufenplan | [docs/modularisierung.md](docs/modularisierung.md) |
 | Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
 | Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
+| Skriptsprache für Abenteuer | [docs/skriptsprache.md](docs/skriptsprache.md), [Befehle](docs/skript-befehle.md) |
 | Automatische Tests | [test/README.md](test/README.md) |
 | Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
 
@@ -19,6 +20,8 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - `Quelle/`: der Spielcode, einzige Stelle für Änderungen.
 - `Nativ/src/`: daraus erzeugt, **nie von Hand ändern**. `Nativ/platform/`: SDL2-Schicht, von Hand gepflegt.
 - `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und die Schicksalsklinge dahinter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
+- `abenteuer/schicksalsklinge/*.abt`: die Schicksalsklinge als Skript, Vorrang vor dem C-Code.
+- `Nativ/abenteuer/skript_tabellen.c` und `docs/skript-befehle.md` entstehen aus `befehle.txt` mit `python Nativ/tools/skript_tabellen.py`.
 - `web/`: Browser-Fassung mit Emscripten.
 
 ## Regeln
@@ -33,4 +36,4 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 ## Stand 14.12.2026
 
-Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Schritt 1 (Schnittstelle) fertig, als Nächstes die Skriptsprache (Schritt 2).
+Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Schritt 1 (Schnittstelle) und 2 (Skriptsprache) fertig.

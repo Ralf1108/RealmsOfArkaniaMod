@@ -20,9 +20,14 @@ node test/abenteuer/pruefe.mjs          # 14.449 Fälle gegen referenz.tsv
 | `--zeige feld 4 136 1` | Protokoll eines Falls: Dungeon 4, Feld 136, Saat 1 |
 | `--gegen NAME` | zwei gebaute Fassungen vergleichen, zeigt je Fall den ersten Unterschied (`bauen.py --ziel NAME`) |
 | `--leer` | Basissystem ohne Schicksalsklinge, darf nirgends abstürzen. Vorher `bauen.py --leer --ziel leer` |
+| `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |
+| `--zeilen` | nennt die Skriptzeilen, die kein Fall erreicht hat |
+| `--ohne-skript` | ohne `abenteuer/schicksalsklinge/`, also die C-Fassung |
 | `--aufnehmen` | Referenz neu schreiben. Nur bei gewollter Verhaltensänderung, im Commit begründen |
 
 **So arbeitet er:** Das Spiel startet bis zum ersten Ort, dann wird der Speicher gesichert. Jeder Fall beginnt auf diesem Bild, bekommt aus einer Saat Zufallszahlen, Merker, Lebenspunkte und Gegenstände und springt direkt in ein Ereignis (`einstiege.h`). Bedienung und Orte sind Attrappen, Kämpfe nur innerhalb anderer Ereignisse (die Art `kampf` spielt alle 257 Kämpfe wirklich durch, meist mit Computerkampf) (`attrappen.c`), sie antworten wiederholbar und schreiben mit. Zum Schluss kommen alle Änderungen an Spielstand, Helden und Karte ins Protokoll. Verglichen wird dessen Prüfsumme, die Referenz enthält deshalb keine Originaltexte.
+
+Skripte aus `abenteuer/schicksalsklinge/` lädt der Test mit. Bei `--gegen NAME` läuft NAME ohne sie: So vergleicht `bauen.py --ziel c` und `pruefe.mjs --gegen c --saaten 200` Skript und C mit beliebig vielen Zufallsfolgen. Ein Skriptfehler lässt den Test scheitern.
 
 **Grenzen:**
 - Nicht geprüft: Grafik, Ton, Bedienung, Borland-Bau.

@@ -1,0 +1,34 @@
+// Tests der Skriptsprache: node test/abenteuer/pruefe.mjs --sprache
+// Rumpf: wird als "bei zeit_tag" ausgefuehrt. Erwartet wird der Wert von zurück oder die Fehlermeldung.
+const R = (rumpf, soll, davor = '') => [davor + '\nbei zeit_tag\n' + rumpf.split('\n').map(z => '  ' + z).join('\n') + '\n', soll];
+const UTF = s => Buffer.from(s, 'utf8').toString('latin1');   // Meldungen sind UTF-8
+const FAELLE = [
+  R('zurück 2 + 3 * 4 - 10 / 3 % 2', 13), R('zurück -(2 + 3) * -2', 10), R('zurück 0x10', 16), R('zurück -7 / 2', -3),
+  R('zurück 1 < 2 und 2 <= 2 und 3 != 4 und nicht 5 = 6', 1), R('zurück 0 oder 7', 1), R('zurück nicht 0 und 0', 0),
+  R('a = 0\nb = 0 und (a := 5)\nzurück a', 0), R('wenn (a := 4) > 3\n  zurück a * 2\nzurück 0', 8),
+  R('a = 3\nwenn a = 1\n  zurück 10\nsonst wenn a = 3\n  zurück 30\nsonst\n  zurück 99', 30), R('wenn falsch\n  zurück 1\nsonst\n  zurück 2', 2),
+  R('s = 0\nfür i von 1 bis 10\n  wenn i = 3\n    weiter\n  wenn i = 6\n    abbruch\n  s = s + i\nzurück s', 12),
+  R('s = 0\nfür i von 5 bis 1\n  s = 1\nzurück s', 0), R('i = 0\nsolange i < 7\n  i = i + 2\nzurück i', 8), R('i = 9\nwiederhole\n  i = i + 1\n  weiter\nbis i > 3\nzurück i', 10),
+  R('s = 0\nfür i von 1 bis 3\n  für j von 1 bis 3\n    wenn j = 2\n      abbruch\n    s = s + 10 * i + j\nzurück s', 63),
+  R('zurück fak(5)', 120, 'funktion fak(n)\n  wenn n <= 1\n    zurück 1\n  zurück n * fak(n - 1)'), R('zurück spaeter(2, 3)', 6, 'funktion spaeter(a, b)\n  zurück a * b'),
+  R('zurück endlos(1)', UTF('probe.abt, Zeile 2: zu viele verschachtelte Aufrufe'), 'funktion endlos(n)\n  zurück endlos(n)'),
+  R('t[2] = t[0] + 5\nzurück t[2]', 8, 'variable t[4] = 3, 4'), R('zurück t[4]', UTF('probe.abt, Zeile 4: t hat keinen Platz 4'), 'variable t[4]\n'),
+  R('zurück z + w', 12, 'zahl z = 5\nvariable w = 7'), R('x = 300\nzurück x', 300), R('held.eigenschaft[2, eigenschaft.ge] = 77\nzurück held.eigenschaft[2, 4]', 77),
+  R('held.tot[1] = 1\nzurück held.tot[1] + held.tot[0]', 1), R('m = 4\nzurück m', 4, 'merker m = gs_hermit_visited'),
+  R('zurück format("%s hat %d von %3d%%", "Arbosh", 5, 10)', 'Arbosh hat 5 von  10%'), R('zurück verbinde("a", "b", "c")', 'abc'), R('zurück gleich("ja", verbinde("j", "a"))', 1),
+  R('zurück "Größe"', 'Gr\x94\xe1e'), R('t = "x"\nfür i von 1 bis 40000\n  t = format("Runde %d", i)\nzurück t', 'Runde 40000'),
+  R('zurück feld(2, 3, 4)', 2 << 12 | 3 << 8 | 4), R('zurück stunden(2) / minuten(1)', 120), R('zurück nord + 10 * west', 30), R('zurück gegenstand.silberhelm > 0', 1),
+  R('# Kommentar\n\nzurück feld(0, # in Klammern darf\n  1, 2)', 258), R('a = 1 / 0\nzurück 5', 'probe.abt, Zeile 3: durch 0 geteilt'),
+  // Fehler beim Laden
+  R('zurück unsinn', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('unsinn 5', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('schaden 1', UTF('probe.abt, Zeile 3: schaden: es fehlen Angaben')),
+  R('schaden 1, 2, 3', UTF('probe.abt, Zeile 3: schaden: zu viele Angaben')), R('schaden 9, 2', 'probe.abt, Zeile 3: diesen Helden gibt es nicht'), R('ausgabe 5', 'probe.abt, Zeile 3: hier wird ein Text gebraucht, keine Zahl'),
+  R('zurück "offen', 'probe.abt, Zeile 3: Text endet nicht, es fehlt "'), R('wenn 1\nzurück 1', UTF('probe.abt, Zeile 4: hier fehlt ein eingerückter Block')), R('abbruch', 'probe.abt, Zeile 3: abbruch geht nur in einer Schleife'),
+  R('zurück f(1)', 'probe.abt, Zeile 4: f braucht 2 Angaben, nicht 1', 'funktion f(a, b)\n  zurück 1'), R('nord = 2', 'probe.abt, Zeile 3: nord ist ein fester Name'),
+  ['bei unfug\n  zurück 1\n', UTF('probe.abt, Zeile 1: dieses Ereignis gibt es nicht: unfug')], ['dungeon 1\n  schritt\n    x = 1\n   y = 1\n', UTF('probe.abt, Zeile 4: Einrückung passt zu keiner Zeile darüber')],
+  ['bei zeit_tag\n  zurück 1\nbei zeit_tag\n  zurück 2\n', 'probe.abt, Zeile 3: dieses Ereignis gibt es schon in probe.abt'], ['bei gespräch_schritt 3 (person, zustand)\n  zurück 1\nbei zeit_tag\n  zurück 9\n', 9],
+];
+export function sprachtest(S) {
+  let schlecht = 0;
+  for (const [text, soll] of FAELLE) { const ist = S.sprache(text); if (ist !== String(soll)) { schlecht++; console.log(`${text}\n  soll: ${soll}\n  ist:  ${ist}\n`); } }
+  console.log(`Sprache: ${FAELLE.length - schlecht} von ${FAELLE.length} ${schlecht ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
+}

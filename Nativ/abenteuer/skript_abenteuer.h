@@ -1,0 +1,14 @@
+/* skript_abenteuer.h - ein Abenteuer aus Skriptdateien, siehe skript_abenteuer.c */
+#ifndef SKRIPT_ABENTEUER_H
+#define SKRIPT_ABENTEUER_H
+
+#include "abenteuer.h"
+
+/* Liest alle *.ABT aus dem Ordner. Was darin steht, hat Vorrang; alles andere beantwortet weiter das Abenteuer basis.
+ * Ergebnis: geladene Dateien, 0 = keine (nichts geaendert), -1 = Fehler im Skript (nichts geaendert). */
+int abenteuer_skript_laden(const char *ordner, const struct abenteuer *basis);
+
+extern struct struct_chest *skript_truhe_jetzt;				/* die Truhe, die gerade offen ist */
+struct struct_chest *skript_truhe_suchen(int dungeon, int feld);	/* NULL = gibt es nicht */
+
+#endif

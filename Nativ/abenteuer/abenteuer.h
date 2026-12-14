@@ -123,6 +123,8 @@ struct abenteuer {
 	void (*seeereignis)(int art);				/* SEE_* */
 };
 
+extern uint8_t g_trv_journey_random_encounter_stats[14][7];	/* aus der Spieldatei */
+void hero_disappear(struct struct_hero *, const signed int, const signed int);	/* steht in abenteuer.c */
 extern struct abenteuer g_abenteuer;
 void abenteuer_start(void);			/* beim Programmstart: das eingebaute Abenteuer */
 void abenteuer_setzen(const struct abenteuer *a);

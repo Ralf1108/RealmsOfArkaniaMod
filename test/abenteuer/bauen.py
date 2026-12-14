@@ -20,7 +20,7 @@ def emcc(*args):
 
 FLAGS = ['-std=gnu99', '-O1', '-fno-strict-overflow', '-fno-strict-aliasing', '-fpack-struct=1', '-fsigned-char', '-w', '-Werror=incompatible-function-pointer-types',
          '-Wno-implicit-function-declaration', '-Wno-int-conversion', '-Wno-incompatible-pointer-types', '-Wno-return-type',
-         f'-DFIX_BUGS={a.stufe}', '-DSKIP_COPY_PROTECTION=1', *[f'-D{d}' for d in a.defs], f'-I{N}/src', f'-I{N}/src/AIL', f'-I{N}/platform', f'-I{N}/abenteuer']
+         f'-DFIX_BUGS={a.stufe}', '-DSKIP_COPY_PROTECTION=1', '-DSKRIPT_PRUEFUNG', *[f'-D{d}' for d in a.defs], f'-I{N}/src', f'-I{N}/src/AIL', f'-I{N}/platform', f'-I{N}/abenteuer']
 SPIEL = [p for p in sorted((N / 'src').glob('*.c')) if p.name != 'ngen_embed.c']   # Heldenerschaffung wird nicht gebraucht
 SPIEL += sorted((N / 'abenteuer').glob('*.c'))
 if a.leer:
@@ -28,6 +28,11 @@ if a.leer:
     SPIEL = [p for p in SPIEL if p.stem not in ABENTEUER and p.stem != 'schicksalsklinge' and not p.stem.startswith('sk_')]; FLAGS += ['-DABENTEUER=abenteuer_leer', '-DLEER']
 EIGENE = sorted(HIER.glob('*.c'))
 KOPF = max(p.stat().st_mtime for d in (N / 'src', N / 'platform', N / 'abenteuer', HIER) for p in (*d.glob('*.h'), *d.glob('*.inc')))
+
+_schalter = BAU / 'schalter.txt'   # andere Schalter: alles neu uebersetzen
+if not _schalter.exists() or _schalter.read_text(encoding='utf-8') != ' '.join(FLAGS):
+    for o in BAU.glob('*.o'): o.unlink()
+    _schalter.write_text(' '.join(FLAGS), encoding='utf-8')
 
 def uebersetze(p):
     o = BAU / (p.stem + '.o')
@@ -44,7 +49,7 @@ T = (HIER / 'attrappen.c').read_text(encoding='utf-8')
 WRAP = sorted(set(re.findall(r'__wrap_(\w+)\(', T)) | set(re.findall(r'\bST(?:UMM|ILL)\w\((\w+)\)', T)) - {'n'})
 (BAU / 'link.rsp').write_text('\n'.join([f'"{o.as_posix()}"' for o, _, _ in R] + [f'-Wl,--wrap={w}' for w in WRAP]))
 rc, aus = emcc('-O1', '-Wl,--fatal-warnings', '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=33554432', '-sFORCE_FILESYSTEM', '-sINVOKE_RUN=0', '-sEXIT_RUNTIME=0', '-sMODULARIZE', '-sEXPORT_ES6', '-sENVIRONMENT=node',
-               '-sEXPORTED_RUNTIME_METHODS=FS,callMain,stackSave,stackRestore,UTF8ToString,HEAPU8', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs', f'@{(BAU / "link.rsp").as_posix()}', '-o', BAU / 'spiel.mjs')
+               '-sEXPORTED_RUNTIME_METHODS=FS,callMain,stackSave,stackRestore,UTF8ToString,stringToNewUTF8,HEAPU8', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs', f'@{(BAU / "link.rsp").as_posix()}', '-o', BAU / 'spiel.mjs')
 print(aus[:6000])
 if rc: sys.exit('Linken fehlgeschlagen')
 print(f'{BAU / "spiel.mjs"}: {len(R)} Dateien, {len(WRAP)} Attrappen')

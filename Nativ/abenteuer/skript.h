@@ -1,0 +1,73 @@
+/*
+ * skript.h - die Skriptsprache der Abenteuer. Beschreibung fuer Autoren: docs/skriptsprache.md
+ *
+ * skript.c            uebersetzt den Text beim Laden in Anweisungen und fuehrt sie aus
+ * skript_befehle.c    Befehle, die mehr tun als eine Funktion des Spiels aufzurufen
+ * skript_tabellen.c   erzeugt aus befehle.txt: Merker, feste Namen, Befehle
+ * skript_abenteuer.c  verbindet die Schnittstelle abenteuer.h mit den Ereignissen eines Skripts
+ */
+#ifndef SKRIPT_H
+#define SKRIPT_H
+
+#include <stdint.h>
+
+/* Ereignisse: "bei <name> [schluessel] [(angaben)]". Namen gleich den Punkten in abenteuer.h. */
+#define SKRIPT_EREIGNISSE(E) \
+	E(dungeon_schritt) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
+	E(zeit_tick) E(zeit_5min) E(zeit_stunde) E(zeit_tag) E(zeit_monat) \
+	E(hebel_da) E(hebel) E(dungeon_betreten) E(dungeon_verlassen) E(dungeon_untergang) E(tuer) E(gruppen_vereinen) E(gegenstand_abgelegt) E(gegenstand_benutzt) \
+	E(kampf_merkmale) E(kampf_ausfall) E(lagerkampf) E(kampf_runde) E(kampf_gegner_neu) E(kampf_gegnerzug) E(kampf_gegner_tot) E(kampf_vorteil) E(kampf_waffenbonus) E(gegner_harmlos) E(nsc_kampfzug) \
+	E(nsc_treffen) E(nsc_abschied) \
+	E(stadt_merkmale) E(feldart) E(wunder_bonus) E(schmied_zu) E(schmied_anfang) E(schmied_schritt) E(feilschen_bonus) E(schatzkarte) E(ort_betreten) E(sondergebaeude) E(auskunft) \
+	E(gespraech_schritt) E(gespraech_text) E(kneipe_geruecht) E(kneipe_zechkumpan) E(kneipe_auftrag) E(kneipe_folgen) \
+	E(weg_gesperrt) E(weg_vorstrecke) E(weg_umkehr) E(weg_abzweig) E(reise_tag) E(reise_treffen) E(hafen_nummer) E(hafen_betreten) E(seereise_beginn) E(seereise_treffen) \
+	E(reiseereignis) E(reise_begegnung) E(reise_kampf) E(seeereignis)
+enum {
+#define E(n) EV_##n,
+	SKRIPT_EREIGNISSE(E)
+#undef E
+	EV_ZAHL, EV_FUNKTION
+};
+extern const char *const skript_ereignisnamen[EV_ZAHL];
+#define SKRIPT_ALLE (-32768)			/* Ereignis ohne Schluessel: gilt, wenn es kein genaueres gibt */
+
+int skript_lade_text(const char *quelltext, const char *dateiname);	/* 0 = Fehler, siehe skript_meldung() */
+int skript_lade_ordner(const char *ordner);				/* alle *.ABT: Zahl der Dateien, 0 = keine, -1 = Fehler (dann gilt keine) */
+const char *skript_meldung(void);					/* letzter Fehler "Datei, Zeile n: ..." oder "" */
+int skript_hat(int ereignis, int schluessel);
+int skript_ereignis(int ereignis, int schluessel, int anzahl, const int32_t *werte);	/* 1 = das Skript hat geantwortet */
+int skript_ereignis_da(int ereignis);					/* 1 = irgendein Schluessel */
+const char *skript_ergebnis_text(void);
+int32_t skript_ergebnis(void);						/* Wert von "zurueck" im letzten Ereignis */
+
+/* ---------- zwischen den Dateien der Skriptsprache ---------- */
+struct skript_merker {
+	const char *name; void *p; int anzahl; signed char groesse, vorzeichen; int zweite;	/* zweite = Laenge der zweiten Zaehlung oder 1 */
+	int32_t (*lies)(int i, int j); void (*setze)(int i, int j, int32_t w);			/* statt p */
+};
+extern const struct skript_merker skript_merker_liste[];		/* Ende: name == NULL */
+const struct skript_merker *skript_merker(int nr);
+uint8_t *skript_merker_zeiger(int32_t wert);				/* Angabe der Art m */
+
+struct skript_befehl { const char *name, *muster; int32_t (*f)(int anzahl, const int32_t *w); };	/* Muster: siehe befehle.txt */
+extern const struct skript_befehl skript_befehle[];			/* Ende: name == NULL */
+
+struct skript_name { const char *name; int32_t wert; };
+extern const struct skript_name skript_namen[];				/* sortiert */
+extern const int skript_namen_anzahl;
+
+struct skript_truhenteil { const char *name; void (*f)(void); };
+extern const struct skript_truhenteil skript_truhenteile[];		/* Ende: name == NULL */
+struct skript_truhe {
+	int dungeon, feld, schloss, ap, geld, proviant, inhalt;		/* inhalt = Merker oder -1 */
+	void (*oeffnen)(void), (*falle)(void);
+	char oeffnen_skript, falle_skript, beute_skript;
+};
+const struct skript_truhe *skript_truhe(int nr);			/* NULL = Ende */
+
+#define SKRIPT_TEXT 0x40000000						/* ab hier sind Werte Texte */
+int32_t skript_text_neu(const char *s);					/* gilt bis zum Ende des Ereignisses */
+char *skript_text(int32_t wert);
+void skript_abbruch(const char *grund);					/* beendet das laufende Ereignis mit Meldung */
+
+#endif

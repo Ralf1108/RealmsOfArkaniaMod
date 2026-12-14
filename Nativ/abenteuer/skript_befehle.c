@@ -1,0 +1,117 @@
+/*
+ * skript_befehle.c - Befehle der Skriptsprache, die mehr tun als eine Funktion des Spiels aufzurufen. Liste: befehle.txt
+ * n = Zahl der Angaben, w = ihre Werte. Zahl und Art sind schon geprueft.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "v302de.h"
+#include "common.h"
+#include "abenteuer.h"
+#include "skript.h"
+#include "skript_abenteuer.h"
+#include "seg002.h"
+#include "seg003.h"
+#include "seg004.h"
+#include "seg007.h"
+#include "seg026.h"
+#include "seg092.h"
+#include "seg096.h"
+#include "seg097.h"
+#include "seg105.h"
+
+#define B(name) int32_t bf_##name(int n, const int32_t *w)
+#define TXT(i) skript_text(w[i])
+#define TXT0(i) (w[i] ? skript_text(w[i]) : NULL)
+
+/* ---------- Text und Fragen ---------- */
+B(text) { return skript_text_neu(get_tx(w[0])); }
+B(text2) { return skript_text_neu(get_tx2(w[0])); }
+B(spieltext) { return skript_text_neu(get_ttx(w[0])); }
+B(name) { return skript_text_neu(get_hero(w[0])->alias); }
+B(gleich) { return !strcmp(TXT(0), TXT(1)); }
+B(eingabe_text) { return skript_text_neu(g_text_input_buf); }
+B(gespraechstitel) { return skript_text_neu(g_dialog_title ? g_dialog_title : ""); }
+B(partner_gesicht) { if (w[0] >= 0 && w[0] < 10) gs_dialog_partners[w[0]].head_id = w[1]; return 0; }
+B(gegenstandsname) { return skript_text_neu(w[0] >= 0 && w[0] < 254 ? GUI_name_inflect(INFLECT_GENDER_UNSPECIFIED | INFLECT_SINGULAR | INFLECT_1ST_CASE, g_itemsname[w[0]]) : ""); }
+
+static char puffer[4096];
+B(format)	/* nur %s, %d, %i, %u, %c, %% mit Breite; alles andere bleibt stehen */
+{
+	const char *v = TXT(0); int i = 1, k = 0;
+	while (*v && k < (int)sizeof(puffer) - 600) {
+		char f[16]; int l = 1;
+		if (*v != '%') { puffer[k++] = *v++; continue; }
+		if (v[1] == '%') { puffer[k++] = '%'; v += 2; continue; }
+		while (strchr("-0123456789.l", v[l]) && v[l] && l < 12) l++;
+		if (!v[l] || !strchr("sdiuc", v[l])) { puffer[k++] = *v++; continue; }
+		if (i >= n) { v += l + 1; continue; }	/* zu wenige Werte: nichts einsetzen */
+		memcpy(f, v, (size_t)l + 1); f[l + 1] = 0;
+		if (v[l] == 's') k += snprintf(puffer + k, 600, f, TXT(i)); else { char *e = strchr(f, 'l'); if (e) memmove(e, e + 1, strlen(e)); k += snprintf(puffer + k, 600, f, (int)w[i]); }
+		i++; v += l + 1;
+	}
+	puffer[k] = 0; return skript_text_neu(puffer);
+}
+B(verbinde) { int i; puffer[0] = 0; for (i = 0; i < n; i++) strncat(puffer, TXT(i), sizeof(puffer) - strlen(puffer) - 1); return skript_text_neu(puffer); }
+
+static char *antwort[20];
+static int antworten(int n, const int32_t *w) { int i; for (i = 0; i < 20; i++) antwort[i] = i < n ? TXT(i) : ""; return n > 20 ? 20 : n; }
+#define ANTWORTEN antwort[0], antwort[1], antwort[2], antwort[3], antwort[4], antwort[5], antwort[6], antwort[7], antwort[8], antwort[9], \
+	antwort[10], antwort[11], antwort[12], antwort[13], antwort[14], antwort[15], antwort[16], antwort[17], antwort[18], antwort[19]
+B(frage) { const int k = antworten(n - 1, w + 1); return GUI_radio(TXT0(0), k, ANTWORTEN); }
+B(frage_n) { antworten(n - 2, w + 2); return GUI_radio(TXT0(0), w[1], ANTWORTEN); }
+B(dialog) { const int k = antworten(n - 3, w + 3); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), k, ANTWORTEN); }
+
+/* ---------- Zufall, Rechnen ---------- */
+B(wuerfle) { return dice_roll(w[0], w[1], 0); }
+B(probenlog) {
+#if FIX_PROBENLOG
+	int p[8], i; for (i = 0; i < 8; i++) p[i] = i + 2 < n ? w[i + 2] : 0; fix_probenlog(w[0], w[1] < 0 ? NULL : get_hero(w[1])->alias, n - 2, p);
+#endif
+	return 0;
+}
+B(betrag) { return w[0] < 0 ? -w[0] : w[0]; }
+B(stunden) { return HOURS(w[0]); }
+B(minuten) { return MINUTES(w[0]); }
+B(tage) { return DAYS(w[0]); }
+B(feld) { return DNG_POS(w[0], w[1], w[2]) + (n > 3 ? w[3] << 4 : 0); }
+B(stadtort) { return TOWN_POS(w[0], w[1]); }
+B(und_bits) { return w[0] & w[1]; }
+B(oder_bits) { return w[0] | w[1]; }
+B(xor_bits) { return w[0] ^ w[1]; }
+
+/* ---------- Helden, Gegenstaende ---------- */
+B(eigenschaft_aendern)
+{
+	const int platz = get_free_mod_slot();
+	if (w[1] < 0 || w[1] > 13) { skript_abbruch("diese Eigenschaft gibt es nicht"); return 0; }
+	set_mod_slot(platz, w[3], (uint8_t *)&get_hero(w[0])->attrib[w[1]].current, (signed char)w[2], (signed char)w[0]); return 0;
+}
+B(gib) { return give_new_item_to_group(w[0], 1, n > 1 ? w[1] : 1); }
+B(gib_held) { return give_new_item_to_hero(get_hero(w[0]), w[1], 1, n > 2 ? w[2] : 1); }
+B(auskunft_bekannt) { update_informer_cond(w[0]); return 0; }
+
+/* ---------- Truhen ---------- */
+static struct struct_chest kiste;	/* nur fuer die Anzeige des Inhalts */
+B(beute) { uint8_t *p = skript_merker_zeiger(w[0]); if (p) { kiste.loot.content = p; loot_simple_chest(&kiste); } return 0; }
+B(beute_text) { uint8_t *p = skript_merker_zeiger(w[0]); if (p) { kiste.loot.content = p; loot_chest(&kiste, TXT(1), TXT(2)); } return 0; }
+
+static struct struct_chest *laufende(void) { if (!skript_truhe_jetzt) skript_abbruch("hier ist keine Truhe offen"); return skript_truhe_jetzt; }
+B(truhe_waehle) { skript_truhe_jetzt = skript_truhe_suchen(w[0], w[1]); if (!skript_truhe_jetzt) skript_abbruch("diese Truhe gibt es nicht"); return 0; }
+B(truhe_beute) { struct struct_chest *t = laufende(); if (t && t->loot.func) t->loot.func(t); return 0; }
+B(truhe_falle) { struct struct_chest *t = laufende(); if (t && t->trap) t->trap(); return 0; }
+B(truhe_hat_falle) { struct struct_chest *t = laufende(); return t && t->trap; }
+B(truhe_schloss) { struct struct_chest *t = laufende(); if (t) use_lockpicks_on_chest(t); return 0; }
+B(truhe_schluessel) { struct struct_chest *t = laufende(); if (t) use_key_on_chest(t); return 0; }
+B(leiche)
+{
+	struct struct_chest *t = laufende(); uint8_t *p = skript_merker_zeiger(w[1]);
+	if (!t || !p) return 0;
+#if FIX_PROBENLOG
+	fix_loot_corpse(t, TXT(0), (int8_t *)p);
+#else
+	loot_corpse(t, TXT(0), (int8_t *)p);
+#endif
+	return 0;
+}
