@@ -22,12 +22,14 @@ Pflichtdateien: `SCHICK.DAT`, `SCHICKM.EXE` (Tabellen), `GAMES.NAM`. Optional: `
 ## Regeln
 
 - Keine Spieldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
-- `Nativ/src/` wird von `Nativ/tools/prepare_sources.py` erzeugt, dort nichts von Hand ändern.
+- `Nativ/src/` wird von `Nativ/tools/prepare_sources.py` erzeugt, dort nichts von Hand ändern. Neu erzeugen mit `Nativ/tools/quellen_neu.py`.
 - Funktionen ohne Deklaration müssen `int` liefern: WebAssembly bricht bei falscher Signatur ab.
 - Oberfläche immer auch in Handygröße prüfen (hoch und quer).
 
+Rauchtest und Pfade auf diesem Rechner: [docs/bauen-und-testen.md](../docs/bauen-und-testen.md).
+
 ## Stand 14.12.2026
 
-Geprüft in Edge (ohne Fenster): Start, Laden, Speichern über Neuladen hinweg, Stadt, Generator (Anfang), Tonausgabe, Touch in simulierter Handygröße, 30 Bilder/s. Ungeprüft: Intro, Kampf, Dungeon, Reise, lange Partien, Safari, Firefox, echte Handys.
+Geprüft in Edge (ohne Fenster): Start, Laden, Speichern über Neuladen hinweg, Stadt, Generator (Anfang), Tonausgabe, Touch in simulierter Handygröße, 30 Bilder/s. Kampf: Absturz beim Tod großer Gegner (fremder Funktionstyp, `Quelle/seg032.c`) behoben. Nachgestellt mit erzwungenem Wolfskampf F122: vorher Absturz in Runde 0, danach vier volle Runden ohne Fehler, nicht bis zum Sieg gespielt. Ungeprüft: Intro, Dungeon, Reise, lange Partien, Safari, Firefox, echte Handys.
 
 Es gibt bereits Browser-Fassungen: MobileEyes (Kerygma83/mobile-eyes, GPL v3, mobile Oberfläche) und die des Upstream-Projekts (Branch `gh-pages`).
