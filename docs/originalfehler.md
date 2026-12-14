@@ -1,0 +1,62 @@
+# Fehler des Originals, hier gefunden
+
+Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md`. Nummern und Schalter folgen dessen Verfahren (`FIX_nnnn` in `Quelle/s_fix.h`); vergibt das Hauptprojekt 461 bis 463 selbst, hier umnummerieren.
+
+| Nr. | Stufe | Fehler | Stelle |
+|---|---|---|---|
+| 461 | wichtig | Zwei Helden mit demselben Startfeld: einer fehlt im Kampf, der Kampf kann endlos laufen | `FIG_init_heroes`, `seg039.c` |
+| 462 | alles | Lindwurm beginnt mit negativer Lebensenergie | `fill_enemy_sheet`, `seg039.c` |
+| 463 | wichtig | Kukrisdolch bei vollem Rucksack: Zugriff auf Inventarplatz -1 | `FIG_get_hero_weapon_attack_damage`, `seg041.c` |
+
+## 461: Ein Held fehlt auf dem Kampffeld
+
+**Ursache:** In `FIGHT.LST` haben in vier Kämpfen zwei Helden dasselbe Startfeld. `place_obj_on_cb` lehnt den zweiten ab, das Ergebnis prüft niemand. Er wird gezeichnet, steht aber nicht auf dem Feld.
+
+| Kampf | Wo | Doppeltes Feld | Helden |
+|---|---|---|---|
+| 71 `F046_27` | Verfallene Herberge (5,14), zwei Zombies | 15,7 | 3. und 6. |
+| 116 `F129_28` | Drachenhort (9,8), drei Zombies | 10,7 | 4. und 6. |
+| 121 `F131_04` | Piratenhöhle (4,13), ein Pirat | 10,6 | 4. und 6. |
+| 170 `DTHO56` | wird im Spiel nicht ausgelöst | 16,9 | 5. und 6. |
+
+**Wirkung:** Der 6. Held kommt in diesem Kampf nie zum Zug und kann nicht angegriffen werden. Sind alle anderen tot oder bewusstlos, endet der Kampf nie.
+
+**So prüfst du es:** Mit sechs Helden in der Piratenhöhle Feld (4,13) betreten. Ohne Korrektur ist der 6. Held nie an der Reihe.
+
+**Behebung:** Ist das Startfeld belegt, nimmt der Held das nächste freie. Die Spieldaten bleiben unverändert. Alternative: die vier Felder in `FIGHT.LST` ändern.
+
+## 462: Lindwurm mit -85 Lebensenergie
+
+**Ursache:** `dice_template` liest den festen Teil der Würfelformel als Byte mit Vorzeichen. Beim Lindwurm steht dort 150 (0x96), daraus wird -106, nach der Kürzung auf 5/6 -85.
+
+**Wirkung:** Er will sofort fliehen und fällt beim ersten Treffer. Erreicht ihn niemand, endet der Kampf nie. Betroffen sind die Kämpfe 146 (`DOBE22`) und 187 (`F080`). Für beide fand sich keine Stelle, die sie auslöst, der Fehler trifft also nur eigene Abenteuer.
+
+**Behebung:** Negative Werte um 256 erhöhen. Er hat dann 125 LE. Dass 150 gemeint war, ist eine Vermutung aus dem Bytewert.
+
+## 463: Kukrisdolch und voller Rucksack
+
+**Ursache:** Nach einem Treffer mit Kukrisdolch oder Kukrismengbilar legt das Spiel eine normale Waffe in den Rucksack und nimmt sie in die Hand. Ist der Rucksack voll oder der Held überladen, gibt es keine, `inv_slot_of_item` liefert -1 und `move_item` arbeitet mit Platz -1. Im Quelltext stand dort schon „what if no free knapsack slot?“.
+
+**Wirkung:** Das Spiel liest vor dem Inventar des Helden und kann dort auch schreiben. In der Browserfassung stürzt es ab, was unter DOS geschieht, ist nicht geprüft.
+
+**So prüfst du es:** Rucksack füllen, mit dem Kukrisdolch treffen.
+
+**Behebung:** Die Ersatzwaffe kommt dann direkt in die leere Hand.
+
+## Stand der Prüfung
+
+Automatisch, ohne Bild und Ton, nativer Port auf Stufe 2:
+
+- Alle 257 Kämpfe in je 40 extremen Zufallslagen: vorher 2 endlos und 8 Abstürze, jetzt keiner.
+- Alle 257 Kämpfe in je 12 Lagen: jeder Held und jeder Gegner der ersten Runde steht auf dem Feld. Versetzt wird nur in den vier genannten Kämpfen, immer um ein Feld.
+- In der Referenz ändern sich genau sechs Kämpfe: 71, 116, 121, 146, 170 und 187.
+
+Unter Borland sind die drei Schalter aus, der DOS-Bau bleibt unverändert. Vor der Weitergabe dort einschalten (Bedingung `__BORLANDC__` in `s_fix.h` entfernen), bauen und im Spiel prüfen. Noch niemand hat die drei Korrekturen von Hand im Spiel getestet.
+
+## Schon länger behoben, ohne eigene Nummer
+
+Nur im nativen Port, hinter `#if !defined(__BORLANDC__)`:
+
+- **Zauberprobe ohne Ziel:** `test_spell` in `seg098.c` las vor dem ersten Helden.
+- **Gerüchte in Serske:** Der Wirt sucht endlos nach zwei verschiedenen Gerüchten, die Ortsdatei hat keine. Abbruch nach 200 Versuchen.
+- **Tod großer Gegner:** Aufruf über einen fremden Funktionstyp in `seg032.c`, nur im Browser ein Absturz.

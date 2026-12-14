@@ -373,6 +373,7 @@
 373	seg039	place_obj_on_cb
 374	seg039	FIG_load_enemy_sprites
 375	seg039	FIG_init_enemies
+1205	seg039	fix_free_start_square
 376	seg039	FIG_init_heroes
 377	seg040	FIG_chessboard_init
 378	seg040	FIG_preload_gfx
@@ -383,6 +384,7 @@
 383	seg041	FIG_add_msg
 384	seg041	FIG_damage_enemy
 385	seg041	fix_plog_dice
+1206	seg041	fix_equip_replacement
 386	seg041	FIG_get_hero_weapon_attack_damage
 387	seg041	FIG_get_enemy_attack_damage
 388	seg041	FANI_clear_ani_tracks
