@@ -1,0 +1,499 @@
+/*
+ * daten.c - Staedte, Dungeons und Kaempfe eines Abenteuers aus JSON-Dateien
+ *
+ * Autoren schreiben JSON, das Spiel kennt nur seine Formate von 1992. Hier entstehen sie beim Laden im Speicher:
+ * Stadt .DAT (Plan, Gebaeude) und .LTX (Texte), Dungeon .DNG (Karte), .DDT (Kaempfe, Tueren, Treppen) und .DTX (Name).
+ * Jeder Fehler nennt Datei und Zeile und beendet das Spiel, damit nie halbe Daten gelten.
+ */
+#include <ctype.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#if defined(_WIN32)
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
+
+#include "v302de.h"
+#include "skript.h"
+#include "daten.h"
+
+/* Plaetze, die das Spiel fuer die Tabellen eines Dungeons und einer Stadt hat (seg120.c, seg028.c) */
+#define KAEMPFE_MAX 44
+#define TUEREN_MAX 44
+#define TREPPEN_MAX 19
+#define GEBAEUDE_MAX 149
+#define STADTTEXT_MAX 5400			/* der laengste des Originals hat 5413 Bytes */
+
+static char datei[64], meldung[700];
+static jmp_buf sprung;
+
+static void fehler(int zeile, const char *muster, ...)
+{
+	va_list a; const int n = snprintf(meldung, sizeof(meldung), "%s, Zeile %d: ", datei, zeile);
+	va_start(a, muster); vsnprintf(meldung + n, sizeof(meldung) - (size_t)n, muster, a); va_end(a);
+	longjmp(sprung, 1);
+}
+static void *platz(size_t n) { void *q = calloc(n ? n : 1, 1); if (!q) abort(); return q; }
+
+/* ==================== JSON ==================== */
+enum { OBJEKT, LISTE, TEXT, ZAHL, SONST };
+static const char *const artname[] = { "ein Objekt { }", "eine Liste [ ]", "ein Text \"...\"", "eine ganze Zahl", "true, false oder null" };
+struct wert { int art, zeile, zahl, anzahl; char *name, *text; struct wert *kind, *weiter; };	/* name = Schluessel im Objekt, ohne Umlaute */
+
+static const char *p;
+static int zeile, tiefe;
+static void luecke(void) { for (; *p == ' ' || *p == '\t' || *p == '\r' || *p == '\n'; p++) if (*p == '\n') zeile++; }
+
+static void kommentar(void) { if (!strncmp(p, "//", 2) || !strncmp(p, "/*", 2) || *p == '#') fehler(zeile, "JSON kennt keine Kommentare, dafür gibt es \"notiz\": \"...\""); }
+static char *zeichenkette(void)
+{
+	char *z, *s; const char *e;
+
+	kommentar(); if (*p != '"') fehler(zeile, "hier fehlt ein Text in Anführungszeichen");
+	for (e = ++p; *e && *e != '"' && *e != '\n'; e++) if (*e == '\\' && e[1]) e++;
+	if (*e != '"') fehler(zeile, "Text endet nicht, es fehlt \"");
+	z = s = platz((size_t)(e - p) + 1);
+	while (p < e) {
+		if (*p != '\\') { *s++ = *p++; continue; }
+		p++;
+		if (*p == 'u') {	/* ein Zeichen der Form ä */
+			unsigned int c = 0; int i;
+			for (i = 1; i < 5; i++) {
+				const char q = p[i];
+				if (!isxdigit((unsigned char)q)) fehler(zeile, "nach \\u stehen vier Ziffern 0-9, a-f");
+				c = c << 4 | (unsigned int)(q <= '9' ? q - '0' : (q | 32) - 'a' + 10);
+			}
+			if (!c) fehler(zeile, "\\u0000 geht nicht");
+			if (c < 0x80) *s++ = (char)c;
+			else if (c < 0x800) { *s++ = (char)(0xc0 | c >> 6); *s++ = (char)(0x80 | (c & 63)); }
+			else { *s++ = (char)(0xe0 | c >> 12); *s++ = (char)(0x80 | (c >> 6 & 63)); *s++ = (char)(0x80 | (c & 63)); }
+			p += 5;
+		} else if (*p == '"' || *p == '\\' || *p == '/') *s++ = *p++;
+		else if (*p == 'n') { *s++ = '\r'; p++; }	/* Zeilenwechsel im Textfenster */
+		else fehler(zeile, "\\%c gibt es hier nicht", *p);
+	}
+	p = e + 1; return z;
+}
+
+static struct wert *lies_wert(void)
+{
+	struct wert *w = platz(sizeof(*w)), **ende = &w->kind, *k; char auf;
+
+	luecke(); auf = *p; w->zeile = zeile;
+	if (++tiefe > 20) fehler(zeile, "zu tief verschachtelt");
+	if (auf == '{' || auf == '[') {
+		const char zu = auf == '{' ? '}' : ']';
+		w->art = auf == '{' ? OBJEKT : LISTE; p++; luecke();
+		if (*p == zu) p++;
+		else for (;;) {
+			char *n = NULL; int z;
+			luecke(); z = zeile;
+			if (auf == '{') {
+				n = zeichenkette(); skript_ohne_umlaute(n); luecke();
+				if (*p != ':') fehler(zeile, "nach \"%s\" fehlt :", n);
+				p++;
+				for (k = w->kind; k; k = k->weiter) if (!strcmp(k->name, n)) fehler(z, "\"%s\" gibt es schon in Zeile %d", n, k->zeile);
+			}
+			k = lies_wert(); k->name = n; *ende = k; ende = &k->weiter; w->anzahl++; luecke();
+			if (*p == zu) { p++; break; }
+			if (*p != ',') fehler(zeile, "hier fehlt , oder %c", zu);
+			p++; luecke(); if (*p == zu) fehler(zeile, "nach dem letzten Eintrag darf kein , stehen");
+		}
+	} else if (auf == '"') { w->art = TEXT; w->text = zeichenkette(); }
+	else if (auf == '-' || isdigit((unsigned char)auf)) {
+		char *e; const long z = strtol(p, &e, 10);
+		if (e == p || *e == '.' || *e == 'e' || *e == 'E' || z < -99999 || z > 99999) fehler(zeile, "hier geht nur eine ganze Zahl");
+		w->art = ZAHL; w->zahl = (int)z; p = e;
+	} else if (!strncmp(p, "true", 4) || !strncmp(p, "null", 4)) { w->art = SONST; p += 4; }
+	else if (!strncmp(p, "false", 5)) { w->art = SONST; p += 5; }
+	else if (!*p) fehler(zeile, "die Datei endet zu früh");
+	else { kommentar(); fehler(zeile, "das ist kein JSON: %.10s", p); }
+	tiefe--; return w;
+}
+static struct wert *lies_json(const char *text)
+{
+	struct wert *w;
+
+	p = text; zeile = 1; tiefe = 0; if (!strncmp(p, "\xef\xbb\xbf", 3)) p += 3;
+	w = lies_wert(); luecke();
+	if (*p) fehler(zeile, "nach dem Ende steht noch etwas: %.10s", p);
+	if (w->art != OBJEKT) fehler(1, "die Datei muss mit { beginnen");
+	return w;
+}
+static void weg(struct wert *w) { while (w) { struct wert *n = w->weiter; weg(w->kind); free(w->name); free(w->text); free(w); w = n; } }
+
+/* ---------- Zugriff ---------- */
+static void art(const struct wert *w, int a) { if (w->art != a) fehler(w->zeile, "%s%shier gehört %s hin", w->name ? w->name : "", w->name ? ": " : "", artname[a]); }
+/* Nur diese Schluessel gibt es, Tippfehler sollen auffallen. "notiz" geht immer */
+static void schluessel(const struct wert *o, const char *liste)
+{
+	const struct wert *k; char s[80], l[300];
+
+	art(o, OBJEKT); snprintf(l, sizeof(l), " %s ", liste);
+	for (k = o->kind; k; k = k->weiter) {
+		snprintf(s, sizeof(s), " %s ", k->name);
+		if (strcmp(s, " notiz ") && !strstr(l, s)) fehler(k->zeile, "\"%s\" gibt es hier nicht. Möglich: %s", k->name, liste);
+	}
+}
+static struct wert *feld(const struct wert *o, const char *n, int a)	/* NULL = fehlt */
+{
+	struct wert *k; for (k = o->kind; k; k = k->weiter) if (!strcmp(k->name, n)) { art(k, a); return k; }
+	return NULL;
+}
+static struct wert *muss(const struct wert *o, const char *n, int a) { struct wert *k = feld(o, n, a); if (!k) fehler(o->zeile, "hier fehlt \"%s\"", n); return k; }
+static int zahl(const struct wert *o, const char *n, int von, int bis, int sonst)	/* sonst < von: Pflicht */
+{
+	const struct wert *k = sonst < von ? muss(o, n, ZAHL) : feld(o, n, ZAHL);
+
+	if (!k) return sonst;
+	if (k->zahl < von || k->zahl > bis) fehler(k->zeile, "%s: %d bis %d", n, von, bis);
+	return k->zahl;
+}
+static int auswahl(const struct wert *k, const char *const *liste)	/* Platz in der Liste */
+{
+	char z[300] = "", t[80]; int i;
+
+	art(k, TEXT); snprintf(t, sizeof(t), "%s", k->text); skript_ohne_umlaute(t);
+	for (i = 0; liste[i]; i++) if (!strcmp(t, liste[i])) return i;
+	for (i = 0; liste[i]; i++) { strcat(z, i ? ", " : ""); strcat(z, liste[i]); }
+	fehler(k->zeile, "\"%.60s\" gibt es nicht. Möglich: %s", k->text, z); return 0;
+}
+static const char *const richtung[] = { "nord", "ost", "sued", "west", NULL };
+static int blick(const struct wert *o, const char *n) { return auswahl(muss(o, n, TEXT), richtung); }
+static int benannt(const struct wert *k, const char *vorsatz)	/* Monster und Gegenstaende heissen wie im Skript */
+{
+	char z[100]; int32_t w;
+
+	art(k, TEXT); snprintf(z, sizeof(z), "%s.%s", vorsatz, k->text); skript_ohne_umlaute(z);
+	if (!skript_fester_name(z, &w)) fehler(k->zeile, "%s \"%.60s\" gibt es nicht, alle Namen stehen in namen.md", vorsatz, k->text);
+	if (!w) fehler(k->zeile, "%s: hier fehlt ein Name", vorsatz);
+	return (int)w;
+}
+
+/* ---------- Ausgabe ---------- */
+struct puffer { uint8_t *b; int n, platz; };
+static void raus(struct puffer *z, int b)
+{
+	if (z->n == z->platz) { z->b = realloc(z->b, (size_t)(z->platz = 2 * z->platz + 256)); if (!z->b) abort(); }
+	z->b[z->n++] = (uint8_t)b;
+}
+static void wort(struct puffer *z, int w) { raus(z, w); raus(z, w >> 8); }
+static void viele(struct puffer *z, int b, int n) { while (n-- > 0) raus(z, b); }
+static void dazu(struct puffer *z, const struct puffer *q) { int i; for (i = 0; i < q->n; i++) raus(z, q->b[i]); free(q->b); }
+static void fest(struct puffer *z, const char *s) { do raus(z, *s); while (*s++); }	/* schon im Zeichensatz des Spiels */
+static void schrift(struct puffer *z, const struct wert *k)
+{
+	char s[900]; int n;
+
+	art(k, TEXT); n = skript_schrift(k->text, s, sizeof(s));
+	if (n == -1) fehler(k->zeile, "ein Zeichen in diesem Text kennt das Spiel nicht: %.40s", k->text);
+	if (n < 0 || n > 420) fehler(k->zeile, "der Text passt in kein Fenster, höchstens 420 Zeichen");
+	fest(z, s);
+}
+
+static struct { char name[56]; struct puffer z; } fertig[2 * 52 + 3 * 15 + 1];
+static int fertig_n;
+static void ablegen(const char *name, const char *endung, struct puffer z)
+{
+	char n[56]; int i;
+
+	snprintf(n, sizeof(n), "%s.%s", name, endung);
+	for (i = 0; i < fertig_n; i++) if (!strcmp(fertig[i].name, n)) return;	/* zwei Orte mit demselben Plan */
+	if (fertig_n == (int)(sizeof(fertig) / sizeof(fertig[0]))) abort();
+	strcpy(fertig[fertig_n].name, n); fertig[fertig_n++].z = z;
+}
+static struct { int nummer, zeile; char datei[64]; struct fight k; } kaempfe[257];
+static int kampf_n;
+
+/* Ein Plan aus 16 Texten mit 16 Zeichen */
+static void plan16(const struct wert *l, char z[16][17])
+{
+	const struct wert *k; int y = 0;
+
+	art(l, LISTE); if (l->anzahl != 16) fehler(l->zeile, "ein Plan hat 16 Zeilen, hier sind es %d", l->anzahl);
+	for (k = l->kind; k; k = k->weiter, y++) {
+		art(k, TEXT); if (strlen(k->text) != 16) fehler(k->zeile, "eine Zeile des Plans hat 16 Zeichen, hier sind es %d", (int)strlen(k->text));
+		strcpy(z[y], k->text);
+	}
+}
+static int planzeile(const struct wert *l, int y) { const struct wert *k = l->kind; while (y--) k = k->weiter; return k->zeile; }
+
+/* ==================== Kaempfe ==================== */
+static const char *const kampfblick[] = { "ost", "sued", "west", "nord", NULL };	/* im Kampf zaehlt das Spiel anders */
+static void brettfeld(const struct wert *k, int8_t *x, int8_t *y, int8_t *b)
+{
+	*x = (int8_t)zahl(k, "x", 0, 23, -1); *y = (int8_t)zahl(k, "y", 0, 23, -1); *b = (int8_t)auswahl(muss(k, "blick", TEXT), kampfblick);
+}
+static void ein_kampf(const struct wert *q)
+{
+	struct fight f; const struct wert *l, *k; const int nummer = zahl(q, "nummer", 1, 257, 0); int i, j;
+
+	memset(&f, 0, sizeof(f)); snprintf(f.name, sizeof(f.name), "KAMPF%d", nummer);
+	for (i = 0; i < kampf_n; i++) if (kaempfe[i].nummer == nummer) fehler(q->zeile, "Kampf %d gibt es schon in %s, Zeile %d", nummer, kaempfe[i].datei, kaempfe[i].zeile);
+	f.scenario_id = (int16_t)zahl(q, "kampfplatz", 1, 251, 0);
+	l = muss(q, "gegner", LISTE); if (!l->anzahl || l->anzahl > 20) fehler(l->zeile, "gegner: 1 bis 20");
+	for (i = 0, k = l->kind; k; k = k->weiter, i++) {
+		schluessel(k, "art x y blick runde"); f.enemies[i].monster_id = (int8_t)benannt(muss(k, "art", TEXT), "monster");
+		brettfeld(k, &f.enemies[i].x, &f.enemies[i].y, &f.enemies[i].viewdir); f.enemies[i].round_appear = (int8_t)zahl(k, "runde", 0, 100, 0);
+		for (j = 0; j < i; j++) if (f.enemies[j].x == f.enemies[i].x && f.enemies[j].y == f.enemies[i].y && f.enemies[j].round_appear == f.enemies[i].round_appear) fehler(k->zeile, "auf %d,%d steht schon ein Gegner", f.enemies[i].x, f.enemies[i].y);
+	}
+	l = muss(q, "helden", LISTE); if (l->anzahl != 7) fehler(l->zeile, "helden: genau 7 Plätze, hier sind es %d", l->anzahl);
+	for (i = 0, k = l->kind; k; k = k->weiter, i++) {
+		schluessel(k, "x y blick"); brettfeld(k, &f.heroes[i].x, &f.heroes[i].y, &f.heroes[i].viewdir);
+		for (j = 0; j < i; j++) if (f.heroes[j].x == f.heroes[i].x && f.heroes[j].y == f.heroes[i].y) fehler(k->zeile, "auf %d,%d steht schon ein Held", f.heroes[i].x, f.heroes[i].y);
+		for (j = 0; j < 20; j++) if (f.enemies[j].monster_id && !f.enemies[j].round_appear && f.enemies[j].x == f.heroes[i].x && f.enemies[j].y == f.heroes[i].y) fehler(k->zeile, "auf %d,%d steht schon ein Gegner", f.heroes[i].x, f.heroes[i].y);
+	}
+	if ((l = feld(q, "beute", LISTE))) {
+		if (l->anzahl > 30) fehler(l->zeile, "beute: höchstens 30 Gegenstände");
+		for (i = 0, k = l->kind; k; k = k->weiter) f.loot[i++] = (int16_t)benannt(k, "gegenstand");
+	}
+	if ((l = feld(q, "geld", OBJEKT))) {
+		schluessel(l, "dukaten silber heller"); f.ducats = (int16_t)zahl(l, "dukaten", 0, 3000, 0); f.silver = (int16_t)zahl(l, "silber", 0, 30000, 0); f.heller = (int16_t)zahl(l, "heller", 0, 30000, 0);
+	}
+	kaempfe[kampf_n].nummer = nummer; kaempfe[kampf_n].zeile = q->zeile; strcpy(kaempfe[kampf_n].datei, datei); kaempfe[kampf_n++].k = f;
+}
+#define KAMPF_SCHLUESSEL "nummer kampfplatz gegner helden beute geld"
+static void nur_kaempfe(const struct wert *d)
+{
+	const struct wert *k;
+	schluessel(d, "kaempfe"); for (k = muss(d, "kaempfe", LISTE)->kind; k; k = k->weiter) { schluessel(k, KAMPF_SCHLUESSEL); ein_kampf(k); }
+}
+
+/* ==================== Dungeon ==================== */
+static char karte[16][16][17];
+static int ebenen;
+struct ort3 { int e, x, y; };
+static struct ort3 feld3(const struct wert *o, const char *n)	/* [ebene, x, y] */
+{
+	const struct wert *l = muss(o, n, LISTE), *k; int i = 0, w[3]; struct ort3 f;
+
+	if (l->anzahl != 3) fehler(l->zeile, "%s: [Ebene, x, y]", n);
+	for (k = l->kind; k; k = k->weiter) { art(k, ZAHL); w[i++] = k->zahl; }
+	if (w[0] < 0 || w[0] >= ebenen || w[1] < 0 || w[1] > 15 || w[2] < 0 || w[2] > 15) fehler(l->zeile, "%s: das Feld %d,%d,%d gibt es nicht", n, w[0], w[1], w[2]);
+	f.e = w[0]; f.x = w[1]; f.y = w[2]; return f;
+}
+static char zeichen(struct ort3 f) { return karte[f.e][f.y][f.x]; }
+static int stelle(struct ort3 f, int b) { return f.e << 12 | f.x << 8 | b << 4 | f.y; }
+static const struct wert *eintrag(const struct wert *l, struct ort3 f)	/* der Eintrag zu diesem Feld */
+{
+	const struct wert *k; for (k = l ? l->kind : NULL; k; k = k->weiter) if (stelle(feld3(k, "feld"), 0) == stelle(f, 0)) return k;
+	return NULL;
+}
+static void nur_auf(const struct wert *l, const char *schluessel_, const char *erlaubt, const char *was)
+{
+	const struct wert *k;
+
+	for (k = l ? l->kind : NULL; k; k = k->weiter) schluessel(k, schluessel_);
+	for (k = l ? l->kind : NULL; k; k = k->weiter) {
+		const struct ort3 f = feld3(k, "feld");
+		if (!strchr(erlaubt, zeichen(f))) fehler(k->zeile, "auf Feld %d,%d,%d steht in der Karte %s", f.e, f.x, f.y, was);
+		if (eintrag(l, f) != k) fehler(k->zeile, "dieses Feld hat schon einen Eintrag");
+	}
+}
+static void dungeon(const struct wert *d, const char *name)
+{
+	static const char *const boden = "#.DBCG"; static const uint8_t bodenwert[] = { 0xf0, 0x01, 0x11, 0x70, 0x80, 0xa0 };	/* Bit 0: beleuchtet */
+	const struct wert *k, *l, *treppen, *tore, *tueren;
+	struct puffer dng = { 0 }, kl = { 0 }, tl = { 0 }, sl = { 0 }, ddt = { 0 }, dtx = { 0 }; struct ort3 f; int n = 0;
+
+	schluessel(d, "name ebenen treppen tore tueren kaempfe"); l = muss(d, "ebenen", LISTE); ebenen = l->anzahl;
+	if (ebenen < 1 || ebenen > 15) fehler(l->zeile, "ebenen: 1 bis 15");
+	for (k = l->kind; k; k = k->weiter) plan16(k, karte[n++]);
+	nur_auf(treppen = feld(d, "treppen", LISTE), "feld bild ziel zielblick", "v^", "keine Treppe (v oder ^)");
+	nur_auf(tore = feld(d, "tore", LISTE), "feld bild", "v^", "keine Treppe (v oder ^)");
+	nur_auf(tueren = feld(d, "tueren", LISTE), "feld einschlagen schloss foramen", "D", "keine Tür (D)");
+	for (f.e = 0, k = l->kind; k; k = k->weiter, f.e++) {
+		for (f.y = 0; f.y < 16; f.y++) for (f.x = 0; f.x < 16; f.x++) {
+			const char c = zeichen(f); const char *const b = strchr(boden, c);
+			if (c == 'v' || c == '^') {
+				const struct wert *const t = eintrag(treppen, f), *const u = eintrag(tore, f);
+				if (!t == !u) fehler(planzeile(k, f.y), "Ebene %d, Feld %d,%d: eine Treppe braucht genau einen Eintrag in treppen oder tore", f.e, f.x, f.y);
+				raus(&dng, (c == 'v' ? 0x30 : 0x40) | blick(t ? t : u, "bild"));
+			} else if (b) raus(&dng, bodenwert[b - boden]);
+			else fehler(planzeile(k, f.y), "Ebene %d, Feld %d,%d: das Zeichen %c gibt es nicht. Möglich: # . D v ^ B C G", f.e, f.x, f.y, c);
+			if (c == 'D') {	/* auch ohne Angaben noetig, sonst laesst sich die Tuer nicht oeffnen */
+				const struct wert *const t = eintrag(tueren, f);
+				wort(&tl, stelle(f, 0)); raus(&tl, t ? zahl(t, "einschlagen", 0, 255, 0) : 0); raus(&tl, t ? zahl(t, "schloss", 0, 255, 0) : 0); raus(&tl, t ? zahl(t, "foramen", 0, 255, 0) : 0);
+			}
+		}
+		viele(&dng, 0, 64);
+	}
+	if (tl.n > TUEREN_MAX * 5) fehler(l->zeile, "höchstens %d Türen in einem Dungeon", TUEREN_MAX);
+	if ((l = feld(d, "kaempfe", LISTE))) {
+		for (k = l->kind; k; k = k->weiter) {
+			schluessel(k, KAMPF_SCHLUESSEL " feld flucht fluchtblick ap"); ein_kampf(k);
+			if (!feld(k, "feld", LISTE)) { schluessel(k, KAMPF_SCHLUESSEL); continue; }	/* ohne Feld: nur aus dem Skript */
+			f = feld3(k, "feld"); if (zeichen(f) != '.') fehler(k->zeile, "feld: hier ist kein Gang");
+			wort(&kl, stelle(f, 0)); wort(&kl, kaempfe[kampf_n - 1].nummer);
+			f = feld3(k, "flucht"); if (zeichen(f) != '.') fehler(k->zeile, "flucht: hier ist kein Gang");
+			for (n = 0; n < 4; n++) wort(&kl, stelle(f, blick(k, "fluchtblick")));
+			wort(&kl, zahl(k, "ap", 0, 30000, 0));
+		}
+		if (kl.n > KAEMPFE_MAX * 14) fehler(l->zeile, "höchstens %d Kämpfe in einem Dungeon", KAEMPFE_MAX);
+	}
+	if (treppen && treppen->anzahl > TREPPEN_MAX) fehler(treppen->zeile, "höchstens %d Treppen in einem Dungeon", TREPPEN_MAX);
+	for (k = treppen ? treppen->kind : NULL; k; k = k->weiter) {
+		const struct ort3 z = feld3(k, "ziel");
+		f = feld3(k, "feld"); if (zeichen(z) == '#') fehler(k->zeile, "ziel: dort ist eine Wand");
+		if (abs(z.e - f.e) != 1) fehler(k->zeile, "ziel: eine Treppe führt genau eine Ebene höher oder tiefer");
+		wort(&sl, stelle(f, 0)); raus(&sl, z.x | (z.e > f.e ? 0x80 : 0)); raus(&sl, z.y | blick(k, "zielblick") << 4);
+	}
+	viele(&kl, 0xff, 2); viele(&tl, 0xff, 2); viele(&tl, 0, 3); viele(&sl, 0xff, 2); viele(&sl, 0, 2);
+	wort(&ddt, kl.n); wort(&ddt, kl.n + tl.n); dazu(&ddt, &kl); dazu(&ddt, &tl); dazu(&ddt, &sl); schrift(&dtx, muss(d, "name", TEXT));
+	ablegen(name, "DNG", dng); ablegen(name, "DDT", ddt); ablegen(name, "DTX", dtx);
+}
+
+/* ==================== Stadt ==================== */
+/* Vorhandene Laeden mit ihren Preisen und Waren, ohne die von Thorwal. Jedes Gebaeude bekommt einen eigenen. */
+static const uint8_t v_kneipe[] = { 13, 20, 22, 30, 38, 44, 59, 70, 75, 86, 0 }, v_heiler[] = { 7, 10, 11, 17, 20, 25, 27, 0 },
+	v_kraemer[] = { 19, 24, 29, 33, 41, 46, 50, 56, 60, 73, 82, 86, 0 }, v_waffen[] = { 17, 31, 47, 55, 61, 71, 76, 88, 0 }, v_kraeuter[] = { 13, 18, 27, 37, 51, 54, 72, 75, 0 },
+	v_herberge[] = { 12, 14, 18, 27, 31, 44, 49, 56, 66, 70, 0 }, v_schmied[] = { 9, 11, 12, 19, 26, 27, 30, 33, 37, 0 };
+static const char *const gebaeudeart[] = { "kneipe", "heiler", "kraemer", "waffenhaendler", "kraeuterhaendler", "herberge", "schmied", "tempel", "sonder", "markt", "wegweiser", NULL };
+enum { A_TEMPEL = 7, A_SONDER, A_MARKT, A_WEGWEISER };
+static const struct { int ortsart; const uint8_t *vorrat; } bau[] = { { 3, v_kneipe }, { 4, v_heiler }, { 5, v_kraemer }, { 5, v_waffen }, { 5, v_kraeuter }, { 7, v_herberge }, { 8, v_schmied },
+	{ 2, NULL }, { 17, NULL }, { 9, NULL }, { 12, NULL } };	/* LOCTYPE_... */
+static const char *const goetter[] = { "praios", "rondra", "efferd", "travia", "boron", "hesinde", "firun", "phex", "peraine", "ingerimm", "rahja", "swafnir", "ifirn", NULL };
+static const uint8_t tempel[] = { 61, 11, 13, 8, 62, 63, 18, 9, 12, 22, 64, 7, 23 };
+static const int schritt[4][2] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };
+
+static struct { const struct wert *g; int art, nr, text; } haeuser[26];
+static char plan[16][17];
+static int strasse(int x, int y)
+{
+	char c; if (x < 0 || x > 15 || y < 0 || y > 15) return 0;
+	c = plan[y][x]; return c == '.' || (c >= 'A' && c <= 'Z' && haeuser[c - 'A'].g && haeuser[c - 'A'].art == A_MARKT);
+}
+static int tuer(const struct wert *g, int x, int y)	/* Richtung zur Strasse, -1 = keine */
+{
+	static const int folge[4] = { 2, 1, 3, 0 }; int i, t;
+
+	if (g && feld(g, "tuer", TEXT)) {
+		t = auswahl(feld(g, "tuer", TEXT), richtung); if (strasse(x + schritt[t][0], y + schritt[t][1])) return t;
+		fehler(g->zeile, "%s auf Feld %d,%d: vor der Tür ist keine Straße", g->name, x, y);
+	}
+	for (i = 0; i < 4; i++) if (strasse(x + schritt[folge[i]][0], y + schritt[folge[i]][1])) return folge[i];
+	return -1;
+}
+static void stadt(const struct wert *d, const char *name, const char *titel)
+{
+	static const char *const boden = ".,~", *const haus = "abcd"; static const uint8_t bodenwert[] = { 0x00, 0xb0, 0xa0 };
+	int anzahl[16] = { 0 }, texte = 1, x, y, i, n, weiser = 0; const struct wert *k, *l, *pl; struct puffer dat = { 0 }, orte = { 0 }, ltx = { 0 };
+
+	schluessel(d, "plan gebaeude haustuer geruechte"); pl = muss(d, "plan", LISTE); plan16(pl, plan); memset(haeuser, 0, sizeof(haeuser)); fest(&ltx, titel);
+	if ((l = feld(d, "gebaeude", OBJEKT))) for (k = l->kind; k; k = k->weiter) {
+		if (!strcmp(k->name, "notiz")) continue;
+		if (strlen(k->name) != 1 || k->name[0] < 'A' || k->name[0] > 'Z') fehler(k->zeile, "gebaeude: ein Großbuchstabe von A bis Z, nicht \"%s\"", k->name);
+		schluessel(k, "art name haus tuer gott nummer"); i = k->name[0] - 'A'; haeuser[i].g = k; haeuser[i].art = auswahl(muss(k, "art", TEXT), gebaeudeart); haeuser[i].nr = -1;
+		for (y = 0; y < 16 && !strchr(plan[y], k->name[0]); y++) { }
+		if (y == 16) fehler(k->zeile, "das Gebäude %s steht nicht im Plan", k->name);
+	}
+	for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
+		const char c = plan[y][x]; const char *b; int a, t;
+		if ((b = strchr(boden, c))) { raus(&dat, bodenwert[b - boden]); continue; }
+		if ((b = strchr(haus, c))) { t = tuer(NULL, x, y); raus(&dat, (0x20 + 0x20 * (int)(b - haus)) | (t < 0 ? 0 : t)); continue; }
+		i = c - 'A'; if (c < 'A' || c > 'Z' || !haeuser[i].g) fehler(planzeile(pl, y), "Feld %d,%d: das Zeichen %c gibt es nicht. Boden: . , ~  Wohnhäuser: a b c d  Gebäude: A bis Z, erklärt unter \"gebaeude\"", x, y, c);
+		k = haeuser[i].g; a = haeuser[i].art; wort(&orte, x << 8 | y); raus(&orte, bau[a].ortsart);
+		if (a == A_MARKT) { raus(&dat, 0); raus(&orte, 1); wort(&orte, 0); continue; }
+		if ((t = tuer(k, x, y)) < 0) fehler(k->zeile, "%s auf Feld %d,%d: daneben ist keine Straße", k->name, x, y);
+		if (a == A_WEGWEISER) { raus(&dat, 0xc0); weiser++; raus(&orte, zahl(k, "nummer", 1, 99, weiser)); wort(&orte, (x + schritt[t][0]) << 8 | t << 4 | (y + schritt[t][1])); continue; }
+		raus(&dat, (a == A_TEMPEL ? 0x10 : 0x20 * zahl(k, "haus", 1, 4, 1)) | t);
+		if (haeuser[i].nr < 0) {	/* mehrere Felder mit demselben Buchstaben sind dasselbe Gebaeude */
+			if (a == A_TEMPEL) haeuser[i].nr = tempel[auswahl(muss(k, "gott", TEXT), goetter)];
+			else if (a == A_SONDER) haeuser[i].nr = zahl(k, "nummer", 1, 255, 0);
+			else {
+				for (n = 0; bau[a].vorrat[n]; n++) { }
+				if (anzahl[a] == n) fehler(k->zeile, "höchstens %d von der Art %s in einer Stadt", n, gebaeudeart[a]);
+				haeuser[i].nr = bau[a].vorrat[anzahl[a]++];
+			}
+			schrift(&ltx, muss(k, "name", TEXT)); haeuser[i].text = texte++;
+		}
+		raus(&orte, haeuser[i].nr); wort(&orte, haeuser[i].text);
+	}
+	if (orte.n > GEBAEUDE_MAX * 6) fehler(pl->zeile, "höchstens %d Felder mit Gebäuden", GEBAEUDE_MAX);
+	if (!weiser) fehler(pl->zeile, "die Stadt braucht einen Wegweiser, sonst kommt niemand hinein oder hinaus");
+	viele(&dat, 0, 64); dazu(&dat, &orte); viele(&dat, 0xff, 6);
+	if ((l = feld(d, "haustuer", LISTE))) {
+		if (l->anzahl != 2) fehler(l->zeile, "haustuer: genau zwei Texte, wenn jemand da ist und wenn nicht");
+		for (k = l->kind; k; k = k->weiter) schrift(&ltx, k);
+	} else { fest(&ltx, "NIEMAND \x99" "FFNET."); fest(&ltx, "NIEMAND \x99" "FFNET."); }
+	if ((l = feld(d, "geruechte", LISTE)) && (l->anzahl < 1 || l->anzahl > 10)) fehler(l->zeile, "geruechte: 1 bis 10");
+	for (i = 0, k = NULL; i < 10; i++) {	/* das Spiel wuerfelt immer aus zehn */
+		if (!l) { fest(&ltx, "HEUTE GIBT ES NICHTS NEUES."); continue; }
+		k = k && k->weiter ? k->weiter : l->kind; schrift(&ltx, k);
+	}
+	if (ltx.n > STADTTEXT_MAX) fehler(d->zeile, "zu viel Text in der Stadt: %d Zeichen, höchstens %d. Sind es weniger als zehn Gerüchte, zählen sie mehrfach", ltx.n, STADTTEXT_MAX);
+	ablegen(name, "DAT", dat); ablegen(name, "LTX", ltx);
+}
+
+/* ==================== Laden ==================== */
+static char *inhalt(const char *ordner, const char *name)	/* NULL = gibt es nicht */
+{
+	char pfad[4400], *t; FILE *f; long n;
+
+	snprintf(datei, sizeof(datei), "%s.json", name); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, datei);
+	if (!(f = fopen(pfad, "rb"))) return NULL;
+	fseek(f, 0, SEEK_END); n = ftell(f); rewind(f); t = platz((size_t)n + 1); n = (long)fread(t, 1, (size_t)n, f); t[n] = 0; fclose(f); return t;
+}
+static void stirb(void) { fprintf(stderr, "Skript: %s\n", meldung); exit(1); }
+
+void daten_laden(const char *ordner)
+{
+	int i; char *t; struct wert *w; const struct skript_ort *o; const char *n;
+
+	if (setjmp(sprung)) stirb();
+	for (i = 1; (o = skript_ort(i)); i++) if (o->datei) {
+		if (!(t = inhalt(ordner, o->datei))) { snprintf(meldung, sizeof(meldung), "%s fehlt, der Stadtplan von %s", datei, o->name); stirb(); }
+		w = lies_json(t); stadt(w, o->datei, o->titel); weg(w); free(t);
+	}
+	for (i = 1; (n = skript_dungeondatei(i)); i++) {
+		if (!(t = inhalt(ordner, n))) { snprintf(meldung, sizeof(meldung), "%s fehlt, die Karte eines Dungeons", datei); stirb(); }
+		w = lies_json(t); dungeon(w, n); weg(w); free(t);
+	}
+	if ((t = inhalt(ordner, "kaempfe"))) { w = lies_json(t); nur_kaempfe(w); weg(w); free(t); }
+}
+
+/* Das Spiel liest seine Dateien ueber eine Nummer der Laufzeitbibliothek, darum eine namenlose Datei, die sich selbst loescht */
+int daten_datei(const char *name, uint32_t *laenge)
+{
+	int i, h; FILE *f;
+
+	for (i = 0; i < fertig_n && strcmp(fertig[i].name, name); i++) { }
+	if (i == fertig_n) return -1;
+	if (!(f = tmpfile())) { fprintf(stderr, "Skript: kein Platz fuer eine Zwischendatei (%s)\n", name); exit(1); }
+	fwrite(fertig[i].z.b, 1, (size_t)fertig[i].z.n, f); fflush(f); h = dup(fileno(f)); fclose(f); lseek(h, 0, SEEK_SET);
+	*laenge = (uint32_t)fertig[i].z.n; return h;
+}
+
+const uint8_t *daten_kampf(int i, int *nummer) { if (i >= kampf_n) return NULL; *nummer = kaempfe[i].nummer; return (const uint8_t *)&kaempfe[i].k; }
+
+/* Brett: 24 Zeilen mit je 25 Werten, 0 = frei. Kein Kampf des Originals verstoesst dagegen */
+static void frei(int i, const int8_t *brett, const char *wer, int nr, int x, int y)
+{
+	if (brett[y * 25 + x]) fehler(kaempfe[i].zeile, "Kampf %d: %s %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", kaempfe[i].nummer, wer, nr, x, y, kaempfe[i].k.scenario_id);
+}
+void daten_kampf_pruefen(int i, const int8_t *brett)
+{
+	const struct fight *const f = &kaempfe[i].k; int k;
+
+	if (setjmp(sprung)) stirb();
+	strcpy(datei, kaempfe[i].datei);
+	for (k = 0; k < 20; k++) if (f->enemies[k].monster_id) frei(i, brett, "Gegner", k + 1, f->enemies[k].x, f->enemies[k].y);
+	for (k = 0; k < 7; k++) frei(i, brett, "Held", k + 1, f->heroes[k].x, f->heroes[k].y);
+}
+
+#ifdef SKRIPT_PRUEFUNG
+const char *daten_probe(const char *was, const char *json)
+{
+	struct wert *w;
+
+	meldung[0] = 0; fertig_n = kampf_n = 0; strcpy(datei, "probe.json");
+	if (setjmp(sprung)) return meldung;
+	w = lies_json(json);
+	if (!strcmp(was, "stadt")) stadt(w, "probe", "PROBE"); else if (!strcmp(was, "dungeon")) dungeon(w, "probe"); else nur_kaempfe(w);
+	weg(w); return meldung;
+}
+#endif

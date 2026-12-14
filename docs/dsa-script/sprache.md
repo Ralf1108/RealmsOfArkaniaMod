@@ -1,6 +1,6 @@
 # Skriptsprache
 
-Ein Abenteuer besteht aus Textdateien mit der Endung `.abt` (UTF-8). Das Spiel lädt beim Start alle aus einem Ordner und übersetzt sie. Fehler meldet es mit Datei und Zeile. Alle Befehle und Merker: [befehle.md](befehle.md). Alle Stellen, an denen das Spiel das Skript fragt: [ereignisse.md](ereignisse.md). Vollständiges Beispiel: [grab.abt](../../abenteuer/sonnenkoenig/grab.abt).
+Ein Abenteuer besteht aus Textdateien mit der Endung `.abt` (UTF-8). Es beginnt immer in `start.abt`. Weitere Dateien lädt `start.abt` mit `lade "name"`. Fehler meldet das Spiel mit Datei und Zeile. Alle Befehle und Merker: [befehle.md](befehle.md). Alle Stellen, an denen das Spiel das Skript fragt: [ereignisse.md](ereignisse.md). Vollständiges Beispiel: [start.abt](../../abenteuer/sonnenkoenig/start.abt) des Wüstengrabs.
 
 ```
 dsa_script 1.0
@@ -31,6 +31,7 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 | Zeile | Bedeutung |
 |---|---|
 | `dsa_script 1.0` | **Pflicht**, einmal je Abenteuer: mit welcher Fassung der Schnittstelle es arbeitet, siehe [versionen.md](versionen.md) |
+| `lade "thorwal"` | lädt `thorwal.abt` aus demselben Ordner |
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
 | `abenteuer "Titel"` | macht das Abenteuer eigenständig, siehe [abenteuer-bauen.md](abenteuer-bauen.md) |
 | `ort`, `kreuzung`, `weg` | eigene Welt, siehe [welt.md](welt.md) |
@@ -44,6 +45,8 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 | `funktion name(a, b)` | eigener Befehl, Ergebnis mit `zurück` |
 | `dungeon grab "grab"` | eigener Dungeon mit Namen und Dateiname. Block mit `eingang ebene,x,y, blick`, `bilder holz/marmor/stein`, `abblenden`, `schritt`, `kampftext (kampf)` `truhe ebene,x,y` und `stelle ebene,x,y` |
 | `bei ereignis [nummer] [(angaben)]` | jede andere Stelle, an der das Spiel das Abenteuer fragt |
+
+`nutzt`, `abenteuer`, `ergänzt` und `lade` stehen nur in `start.abt` und gelten für alle Dateien. `dsa_script` muss dort stehen. Weitere Dateien dürfen die Zeile wiederholen, dann muss die Fassung gleich sein.
 
 Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` stehen mit Angaben und Ergebnis in [ereignisse.md](ereignisse.md). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.
 

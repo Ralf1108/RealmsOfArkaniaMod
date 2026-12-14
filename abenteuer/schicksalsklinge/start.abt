@@ -1,0 +1,46 @@
+# Die Schicksalsklinge als Skript. Hier beginnt das Abenteuer, die Teile stehen in den Dateien unten.
+
+dsa_script 1.0
+nutzt intern        # Merker der Handlung (gs_...) und Sonderbefehle des Originals
+
+# Anfang, Wegweiser, Häfen
+lade "welt"
+
+# Dungeons
+lade "dng01_totenschiff"
+lade "dng02_verfallene_herberge"
+lade "dng03_spinnenhoehle"
+lade "dng04_wolfshoehle"
+lade "dng05_goblinhoehle"
+lade "dng06_daspota_schatz"
+lade "dng07_ruine_schwarzmagier"
+lade "dng08_orkbehausung"
+lade "dng09_kultstaette"
+lade "dng10_drachenhort"
+lade "dng11_piratenhoehle"
+lade "dng12_zwergenfeste"
+lade "dng13_verlassene_mine"
+lade "dng14_zwingfeste"
+lade "dng15_hyggeliks_ruine"
+
+# Orte und Leute
+lade "handlung"
+lade "thorwal"
+lade "phexcaer"
+lade "kneipen"
+lade "informanten"
+
+# Unterwegs
+lade "reise_011_050"
+lade "reise_037_145"
+lade "reise_053_066"
+lade "reise_067_077"
+lade "reise_080_109"
+lade "reise_090_129"
+lade "reise_110_123"
+lade "reise_130_144"
+lade "reise_allgemein"
+lade "reise_begegnungen"
+
+# Einzelne Regeln, die nur für diese Handlung gelten
+lade "sonderfaelle"

@@ -6,7 +6,7 @@ Jedes Abenteuer sagt, womit es arbeitet:
 dsa_script 1.0
 ```
 
-Die Zeile steht genau einmal in einer der `.abt`-Dateien. Fehlt sie oder kennt das Spiel die Fassung nicht, lädt es das Abenteuer nicht und sagt warum.
+Die Zeile muss in `start.abt` stehen und gilt für alle Dateien des Abenteuers. Andere Dateien dürfen sie wiederholen. Nennt eine davon eine andere Fassung, lädt das Spiel das Abenteuer nicht. Fehlt sie oder kennt das Spiel die Fassung nicht, lädt es das Abenteuer nicht und sagt warum.
 
 ## Was zugesagt ist
 

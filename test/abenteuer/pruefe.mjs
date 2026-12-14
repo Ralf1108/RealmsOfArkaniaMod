@@ -5,6 +5,8 @@
 //   node pruefe.mjs --gegen spiel --wild --saaten 60   Skript gegen C mit seltenen Lagen (volle Rucksaecke, geteilte Gruppe ...)
 //   node pruefe.mjs --leer              Basissystem mit leerem Abenteuer (bauen.py --leer --ziel leer): nichts darf abstuerzen
 //   node pruefe.mjs --loesung --abenteuer ../../abenteuer/sonnenkoenig    Abenteuer bis zum Ende spielen (loesung.mjs)
+//   node pruefe.mjs --einstieg              start.abt, lade und Fassung: was das Spiel ablehnen muss
+//   node pruefe.mjs --laden --abenteuer ORDNER   nur laden: meldet den ersten Fehler in Skripten und JSON-Dateien
 //   node pruefe.mjs --zeige ART A B S   Protokoll eines Falls ausgeben
 //   Auswahl: --art feld,reise  --nur 4  --saaten 8  --ziel NAME
 import fs from 'node:fs'; import os from 'node:os'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -51,7 +53,7 @@ const SKRIPTE = hat('ergaenzung') ? HIER + '/ergaenzung' : arg('abenteuer', HIER
 async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
   const { default: Fabrik } = await import(pathToFileURL(`${HIER}/build/${ziel}/spiel.mjs`));
   let zeilen = [], bereit = false, kaputt; const gesehen = new Set(), latin = new TextDecoder('latin1');
-  const M = await Fabrik({ print: s => hat('laut') && console.log(s), printErr: s => { if (s.startsWith('Skript:') && !bereit) kaputt ??= s; else if (s.startsWith('Skript:')) laufzeitfehler.add(s); if (hat('laut')) console.error(s); },
+  const M = await Fabrik({ print: s => hat('laut') && console.log(s), printErr: s => { if (s.startsWith('Skript:') && !bereit) kaputt ??= s; else if (s.startsWith('Skript:')) laufzeitfehler.add(s); if (hat('laut') || hat('laden') && s.startsWith('Hinweis:')) console.error(s); },
     zeile: p => { let e = p; while (M.HEAPU8[e]) e++; zeilen.push(latin.decode(M.HEAPU8.subarray(p, e))); },
     antwort: (k, l) => M.spieler(Buffer.from(M.HEAPU8.subarray(k, M.HEAPU8.indexOf(0, k))).toString('latin1'), l ? Buffer.from(M.HEAPU8.subarray(l, M.HEAPU8.indexOf(0, l))).toString('latin1').split('\n').slice(0, -1) : []),
     skriptzeile: (p, z) => { const k = p * 65536 + z; if (!gesehen.has(k)) { gesehen.add(k); skriptzeilen.add(M.UTF8ToString(p) + ':' + z); } },
@@ -101,6 +103,9 @@ if (hat('ergaenzung')) {   // ersetzt Eingang und Schritt der Wolfshöhle, alles
   console.log(`Ergänzung: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;
 }
 else if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
+else if (hat('laden')) { try { await lade(ZIEL); console.log(path.basename(SKRIPTE) + ': Skripte und Daten in Ordnung'); } catch (e) { console.log('FEHLER: ' + e.message.replace(/^Skript: /, '')); process.exitCode = 1; } }
+else if (hat('einstieg')) { const { einstieg } = await import('./einstieg.mjs'); einstieg(fileURLToPath(import.meta.url)); }
+else if (hat('daten')) { const { datentest } = await import('./daten.mjs'); datentest((await lade(ZIEL)).M); }
 else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(() => lade(ZIEL), path.basename(SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }
 else if (hat('zeige')) {
   const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(ZIEL)).lauf(art, +a, +b, +s, true);

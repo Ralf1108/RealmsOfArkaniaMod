@@ -1,9 +1,6 @@
 # Wo die Schicksalsklinge beginnt, und welche Wegweiser und Häfen es gibt. Die Wege dahinter stehen in der Spieldatei,
 # in derselben Reihenfolge. Deshalb hier nichts umstellen.
 
-dsa_script 1.0
-nutzt intern        # Merker der Handlung (gs_...) und Sonderbefehle des Originals
-
 # Traviatempel in Thorwal, 17. Praios 15 Hal, 8 Uhr. Stadt, Ortsart, Nummer, x, y, x und y davor, Blick,
 # Stunde, Wochentag, Tag, Monat, Jahr
 beginn ort.thorwal, ortsart.tempel, 1, 9, 8, 9, 9, nord, 8, 4, 17, 1, 15

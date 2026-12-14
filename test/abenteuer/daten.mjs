@@ -1,0 +1,55 @@
+// Tests der JSON-Dateien eines Abenteuers: node test/abenteuer/pruefe.mjs --daten
+import fs from 'node:fs';
+const ABENTEUER = new URL('../../abenteuer/', import.meta.url), lies = p => fs.readFileSync(new URL(p, ABENTEUER), 'utf8');
+const GRAB = lies('sonnenkoenig/grab.json'), STADT = lies('suedweg/flomersheim.json');
+
+// [Art, Ausgangsdatei, suchen, ersetzen, erwartete Meldung oder '' = in Ordnung]
+const FAELLE = [
+  ['dungeon', GRAB, '', '', ''], ['stadt', STADT, '', '', ''],
+  // JSON
+  ['stadt', STADT, '"art": "markt"}', '"art": "markt"},', 'Zeile 30: nach dem letzten Eintrag darf kein , stehen'],
+  ['stadt', STADT, '"art": "markt"', '"art" "markt"', 'Zeile 29: nach "art" fehlt :'],
+  ['stadt', STADT, '"art": "markt"}', '"art": "markt"', 'hier fehlt , oder }'],
+  ['stadt', STADT, '"M": {', '// Markt\n"M": {', 'JSON kennt keine Kommentare'], ['stadt', STADT, '"M": {', '"E": {', '"E" gibt es schon in Zeile 28'],
+  ['stadt', STADT, '"nummer": 1,', '"nummer": 1.5,', 'Zeile 21: hier geht nur eine ganze Zahl'], ['stadt', STADT, 'müden Wanderer"', 'müden Wanderer', 'Zeile 23: hier fehlt , oder }'],
+  ['stadt', '{"plan": ["', '', '', 'Text endet nicht'], ['stadt', '{"plan": [', '', '', 'die Datei endet zu früh'], ['stadt', '[]', '', '', 'die Datei muss mit { beginnen'], ['stadt', STADT, 'müden', 'm\\u00fcden', ''],
+  // Stadt
+  ['stadt', STADT, ',,,,,,W,', ',,,,,,,W,', 'Zeile 5: eine Zeile des Plans hat 16 Zeichen, hier sind es 17'], ['stadt', STADT, '"art": "krämer"', '"art": "bäcker"', '"bäcker" gibt es nicht. Möglich: kneipe, heiler, kraemer'],
+  ['stadt', STADT, '"tür": "nord"', '"tür": "west"', 'K auf Feld 7,5: vor der Tür ist keine Straße'], ['stadt', STADT, '"haus": 3', '"hausnummer": 3', '"hausnummer" gibt es hier nicht'],
+  ['stadt', STADT, ',,,,a.,K.S,', ',,,,a.,KXS,', 'Feld 8,5: das Zeichen X gibt es nicht'], ['stadt', STADT, '"gott": "peraine", ', '', 'hier fehlt "gott"'],
+  ['stadt', STADT, '"name": "Rehkeule"', '"name": "Keule €"', 'ein Zeichen in diesem Text kennt das Spiel nicht'], ['stadt', STADT, 'W,,,,,,,,,"', ',,,,,,,,,,"', 'das Gebäude W steht nicht im Plan'],
+  // Dungeon
+  ['dungeon', GRAB, '"feld": [0, 8, 3]', '"feld": [0, 8, 4]', 'auf Feld 0,8,4 steht in der Karte keine Tür (D)'], ['dungeon', GRAB, '"ziel": [1, 2, 1]', '"ziel": [1, 0, 0]', 'ziel: dort ist eine Wand'],
+  ['dungeon', GRAB, '"ziel": [1, 2, 1]', '"ziel": [0, 2, 1]', 'eine Treppe führt genau eine Ebene höher oder tiefer'], ['dungeon', GRAB, '"ziel": [1, 2, 1]', '"ziel": [2, 2, 1]', 'ziel: das Feld 2,2,1 gibt es nicht'],
+  ['dungeon', GRAB, '{"notiz": "sieht aus wie eine Treppe, das Skript entscheidet", "feld": [0, 7, 15], "bild": "nord"}', '', 'eine Treppe braucht genau einen Eintrag in treppen oder tore'],
+  ['dungeon', GRAB, '#v..####C###.B.#', '#v..D'.padEnd(16, 'D'), 'höchstens 44 Türen', 'viele'],
+  // Kampf
+  ['dungeon', GRAB, '"steppenhund", "x": 9', '"steppenhunt", "x": 9', 'monster "steppenhunt" gibt es nicht, alle Namen stehen in namen.md'], ['dungeon', GRAB, '["heiltrank"]', '["heiltrunk"]', 'gegenstand "heiltrunk" gibt es nicht'],
+  ['dungeon', GRAB, '"x": 10, "y": 14', '"x": 9, "y": 12', 'auf 9,12 steht schon ein Gegner'], ['dungeon', GRAB, '"x": 11, "y": 3', '"x": 24, "y": 3', 'x: 0 bis 23'], ['dungeon', GRAB, '"nummer": 24', '"nummer": 23', 'Kampf 23 gibt es schon in probe.json'],
+  ['dungeon', GRAB, '        {"x": 11, "y": 3, "blick": "nord"},\n', '', 'helden: genau 7 Plätze, hier sind es 6'],
+  ['kaempfe', '{"kämpfe": [{"nummer": 5, "kampfplatz": 6, "gegner": [{"art": "oger", "x": 5, "y": 5, "blick": "süd"}], "helden": [' + [1, 2, 3, 4, 5, 6, 7].map(x => `{"x": ${x}, "y": 1, "blick": "nord"}`) + ']}]}', '', '', ''],
+];
+export function datentest(M) {
+  const rufe = (art, json) => { const a = M.stringToNewUTF8(art), b = M.stringToNewUTF8(json), r = M.UTF8ToString(M._daten(a, b)); return r; };
+  let schlecht = 0;
+  for (const [art, davor, suche, ersatz, soll, viele] of FAELLE) {
+    if (!davor.includes(suche)) { schlecht++; console.log('Test veraltet, nicht gefunden: ' + suche); continue; }
+    let json = davor.replace(suche, () => ersatz);
+    if (viele) json = '{"name": "x", "ebenen": [[' + Array(16).fill('"DDDDDDDDDDDDDDDD"') + ']]}';
+    const ist = rufe(art, json); if (soll ? !ist.includes(soll) : ist) { schlecht++; console.log(`${suche} -> ${ersatz}\n  soll: ${soll}\n  ist:  ${ist}`); }
+  }
+  // Beispiele aus der Anleitung
+  const t = fs.readFileSync(new URL('../../docs/dsa-script/daten.md', import.meta.url), 'utf8'); let beispiele = 0;
+  for (const [, json] of t.matchAll(/```json\r?\n(\{[^]*?)```/g)) { beispiele++; const art = /"ebenen"/.test(json) ? 'dungeon' : /"plan"/.test(json) ? 'stadt' : 'kaempfe', ist = rufe(art, json); if (ist) { schlecht++; console.log('daten.md: ' + ist); } }
+  // Vergleich mit Dateien im Format des Spiels: --daten --bytes ORDNER
+  const i = process.argv.indexOf('--bytes');
+  if (i > 0) {
+    const z = M.stringToNewUTF8('x'.repeat(65536)), holen = (n, f = M._daten_lies) => { const l = typeof n === 'number' ? f(n, z) : f(M.stringToNewUTF8(n), z); return Buffer.from(M.HEAPU8.slice(z, z + (typeof n === 'number' ? 216 : l))); };
+    const gleich = (n, a, b) => { const g = Buffer.compare(a, b) === 0; if (!g) schlecht++; console.log(`${n}: ${a.length} Bytes ${g ? 'gleich' : 'VERSCHIEDEN'}`); }, alt = n => fs.readFileSync(`${process.argv[i + 1]}/${n}`);
+    rufe('stadt', STADT); gleich('flomersheim.DAT', holen('probe.DAT'), alt('flomersheim.DAT')); gleich('flomersheim.LTX', Buffer.from(holen('probe.LTX').toString('latin1').replace('PROBE', 'FLOMERSHEIM'), 'latin1'), alt('flomersheim.LTX'));
+    rufe('dungeon', GRAB); for (const e of ['DNG', 'DDT', 'DTX']) gleich('grab.' + e, holen('probe.' + e), alt('grab.' + e));
+    const l = alt('KAEMPFE.LST'); for (let k = 0; k * 218 < l.length; k++) gleich('Kampf ' + l.readUInt16LE(k * 218), holen(k, M._daten_kampf_lies), l.subarray(k * 218 + 2, k * 218 + 218));
+  }
+  console.log(`Beispiele aus der Doku: ${beispiele}`);
+  console.log(`Daten: ${FAELLE.length} Fälle ${schlecht ? 'NICHT BESTANDEN (' + schlecht + ')' : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
+}

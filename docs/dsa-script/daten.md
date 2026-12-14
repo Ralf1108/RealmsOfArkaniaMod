@@ -1,0 +1,309 @@
+# Daten und Bilder eines Abenteuers
+
+Ein Abenteuer besteht aus drei Arten von Dateien, mehr gibt es nicht:
+
+| Datei | Inhalt | Format |
+|---|---|---|
+| `start.abt`, weitere `*.abt` | was geschieht: Handlung, Gespräche, Truhen, Orte und Wege, siehe [sprache.md](sprache.md) | Text |
+| `*.json` | was da ist: Stadtpläne, Dungeonkarten, Kämpfe | JSON |
+| `*.NVF` | Bilder, freiwillig | binär |
+
+Alle liegen direkt im Ordner des Abenteuers. Es gibt keinen Übersetzungsschritt: Das Spiel liest JSON selbst und prüft es beim Start. Fehler nennt es mit Datei und Zeile, zum Beispiel `flomersheim.json, Zeile 26: K auf Feld 7,5: vor der Tür ist keine Straße`.
+
+Welche JSON-Datei wozu gehört, steht im Skript:
+
+| Im Skript | Datei | Art |
+|---|---|---|
+| `ort flomersheim "Flomersheim", 226, 172` mit `plan "flomersheim"` | `flomersheim.json` | [Stadt](#stadt) |
+| `dungeon grab "grab"` | `grab.json` | [Dungeon](#dungeon) |
+| – | `kaempfe.json` | [Kämpfe](#kämpfe) ohne Dungeon, freiwillig |
+
+## Regeln für alle JSON-Dateien
+
+- UTF-8, das oberste Element ist ein Objekt `{ }`. Zahlen sind ganze Zahlen.
+- JSON kennt keine Kommentare. Dafür darf in jedem Objekt `"notiz": "..."` stehen, das Spiel überliest es.
+- Unbekannte Schlüssel sind ein Fehler, damit Tippfehler auffallen.
+- Umlaute sind in Schlüsseln und festen Namen freigestellt: `türen` = `tueren`, `süd` = `sued`.
+- Karten sind Listen aus 16 Texten mit je 16 Zeichen. x zählt von links, y von oben, beide ab 0. Norden ist oben.
+- Richtungen heißen `nord`, `ost`, `süd`, `west`.
+- Texte: höchstens 420 Zeichen, das Spiel zeigt sie in Großbuchstaben. Es kennt Ä Ö Ü ß é á „ “ – ’ und die Zeichen einer einfachen Tastatur. `\n` beginnt eine neue Zeile.
+
+## Stadt
+
+```json
+{
+  "plan": [
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,W,,,,,,,,,",
+    ",,,,a,.,bb,,,,,,",
+    ",,,,H.....K,,,,,",
+    ",,,,,.MM.,,,,,,,",
+    ",,,,T.MM.G,,,,,,",
+    ",~~,,....,,,,,,,",
+    "~~~~,,S,c,,,,,,,",
+    "~~~~,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,"
+  ],
+  "gebäude": {
+    "W": {"art": "wegweiser", "nummer": 1, "notiz": "nach Thorwal"},
+    "H": {"art": "herberge", "name": "Zum müden Wanderer", "haus": 3},
+    "K": {"art": "krämer", "name": "Alrik Wagenknecht", "tür": "west"},
+    "T": {"art": "kneipe", "name": "Rehkeule"},
+    "G": {"art": "tempel", "gott": "peraine", "name": "Tempel der Peraine"},
+    "S": {"art": "schmied", "name": "Grimmo, Sohn des Garox"},
+    "M": {"art": "markt"}
+  },
+  "haustür": ["Wir kaufen nichts!", "Niemand öffnet."],
+  "gerüchte": ["Am Galgenberg soll es spuken."]
+}
+```
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `plan` | **Pflicht.** Die Karte, Zeichen siehe unten |
+| `gebäude` | je Großbuchstabe im Plan ein Eintrag. Steht ein Buchstabe auf mehreren Feldern, ist es dasselbe Gebäude |
+| `haustür` | genau zwei Antworten an gewöhnlichen Wohnhäusern: jemand ist da, niemand ist da |
+| `gerüchte` | 1 bis 10 Sätze, die man in der Kneipe hört |
+
+Der Name der Stadt steht im Skript bei `ort`, nicht hier.
+
+| Zeichen | Feld |
+|---|---|
+| `.` | Straße, nur hier kann man gehen |
+| `,` | Wiese |
+| `~` | Wasser |
+| `a` `b` `c` `d` | Wohnhaus in vier Formen |
+| `A` bis `Z` | Gebäude aus `gebäude` |
+
+| Schlüssel eines Gebäudes | Bedeutung |
+|---|---|
+| `art` | **Pflicht**, siehe nächste Tabelle |
+| `name` | Aufschrift, **Pflicht** außer bei `markt` und `wegweiser` |
+| `haus` | Aussehen 1 bis 4, sonst 1. Tempel haben ihr eigenes |
+| `tür` | Richtung der Tür. Ohne Angabe nimmt das Spiel die erste Straße in der Reihenfolge süd, ost, west, nord |
+| `gott` | nur `tempel`, **Pflicht** |
+| `nummer` | `wegweiser`: die Zahl hinter dem Ort bei `von ... nach`, sonst wird durchgezählt. `sonder`: 1 bis 255, **Pflicht** |
+
+| `art` | Baustein | Je Stadt höchstens |
+|---|---|---|
+| `krämer`, `waffenhändler`, `kräuterhändler` | Läden mit Waren und Preisen des Spiels | 12, 8, 8 |
+| `schmied`, `heiler`, `herberge`, `kneipe` | wie im Spiel | 9, 7, 10, 10 |
+| `tempel` | `gott`: praios, rondra, efferd, travia, boron, hesinde, firun, phex, peraine, ingerimm, rahja, swafnir, ifirn | einer je Gott |
+| `markt` | Marktplatz, begehbar wie Straße | – |
+| `wegweiser` | Ausgang und Ankunft. Wohin es geht, steht im Skript beim [weg](welt.md) | – |
+| `sonder` | eigenes Gebäude, das Skript behandelt es in `bei sondergebäude` | – |
+
+Geprüft wird: Jedes Gebäude grenzt an eine Straße, mindestens ein Wegweiser, höchstens 149 Felder mit Gebäuden, zusammen höchstens 5.400 Zeichen Text.
+
+## Dungeon
+
+```json
+{
+  "name": "Der alte Keller",
+  "ebenen": [
+    [
+      "################",
+      "#v..#####......#",
+      "###.#####......#",
+      "###....D.......#",
+      "###.#####..B...#",
+      "###.#####......#",
+      "###.############",
+      "###.############",
+      "###.############",
+      "###.############",
+      "###.############",
+      "###.############",
+      "###.############",
+      "###.############",
+      "###.############",
+      "###^############"
+    ],
+    [
+      "################",
+      "#^....C#########",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################"
+    ]
+  ],
+  "treppen": [
+    {"feld": [0, 1, 1], "bild": "ost", "ziel": [1, 2, 1], "zielblick": "ost"},
+    {"feld": [1, 1, 1], "bild": "ost", "ziel": [0, 2, 1], "zielblick": "ost"}
+  ],
+  "tore": [
+    {"feld": [0, 3, 15], "bild": "nord", "notiz": "Ausgang, das Skript entscheidet"}
+  ],
+  "türen": [
+    {"feld": [0, 7, 3], "einschlagen": 22, "schloss": 2, "foramen": 2}
+  ]
+}
+```
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `name` | **Pflicht.** Anzeige im Spiel |
+| `ebenen` | **Pflicht.** 1 bis 15 Karten, Ebene 0 ist die oberste |
+| `treppen` | für jedes `v` und `^`, das auf eine andere Ebene führt |
+| `tore` | für jedes `v` und `^`, das nur wie eine Treppe aussieht, zum Beispiel der Ausgang. Was beim Betreten geschieht, bestimmt `stelle` oder `schritt` im Skript |
+| `türen` | verschlossene Türen. Jede Tür ohne Eintrag ist nicht verschlossen |
+| `kämpfe` | siehe [Kämpfe](#kämpfe) |
+
+| Zeichen | Feld |
+|---|---|
+| `#` | Wand |
+| `.` | Gang |
+| `D` | Tür |
+| `v` `^` | Treppe hinab, hinauf |
+| `B` | Säule, versperrt den Weg |
+| `C` | Truhe, ihr Inhalt steht im Skript bei `truhe` |
+| `G` | sieht aus wie eine Wand, das Skript kann sie öffnen |
+
+Ein Feld ist immer `[ebene, x, y]`.
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `bild` | zu dieser Seite ist die Treppe offen, also dorthin, wo der Gang liegt |
+| `ziel`, `zielblick` | Ankunftsfeld genau eine Ebene höher oder tiefer, und die Blickrichtung dort. Das Feld daneben wählen, nicht die Gegentreppe |
+| `einschlagen` | 1 bis 255: nötige Körperkraft zum Einschlagen. 0 = die Tür ist nicht verschlossen |
+| `schloss`, `foramen` | Erschwernis 0 bis 255 beim Schlösserknacken und beim Zauber Foramen |
+
+Höchstens 44 Türen, 44 Kämpfe und 19 Treppen je Dungeon.
+
+## Kämpfe
+
+Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skript mit `kampf nummer` beginnt, können auch in `kaempfe.json` stehen:
+
+```json
+{
+  "kämpfe": [
+    {
+      "notiz": "zwei Skelette auf einer Wiese",
+      "nummer": 24,
+      "kampfplatz": 209,
+      "gegner": [
+        {"art": "skelett_stufe_1", "x": 9, "y": 12, "blick": "süd"},
+        {"art": "skelett_stufe_1", "x": 7, "y": 14, "blick": "süd", "runde": 2}
+      ],
+      "helden": [
+        {"x": 11, "y": 3, "blick": "nord"},
+        {"x": 9, "y": 3, "blick": "nord"},
+        {"x": 13, "y": 2, "blick": "nord"},
+        {"x": 11, "y": 1, "blick": "nord"},
+        {"x": 8, "y": 1, "blick": "nord"},
+        {"x": 14, "y": 1, "blick": "nord"},
+        {"x": 15, "y": 1, "blick": "nord"}
+      ],
+      "beute": ["heiltrank", "silberschmuck"],
+      "geld": {"dukaten": 1, "silber": 8}
+    }
+  ]
+}
+```
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `nummer` | **Pflicht.** 1 bis 257, im Abenteuer nur einmal. Das Skript nennt sie bei `kampf` und `kampftext` |
+| `kampfplatz` | **Pflicht.** 1 bis 251, Gelände des Spiels |
+| `gegner` | **Pflicht.** 1 bis 20. `art` ist ein Name aus `monster.*` in [namen.md](namen.md), ohne `monster.`. `runde`: kommt erst in dieser Runde, sonst von Anfang an |
+| `helden` | **Pflicht.** genau 7 Plätze, sechs Helden und ein Begleiter |
+| `beute` | bis zu 30 Namen aus `gegenstand.*`, ohne `gegenstand.` |
+| `geld` | `dukaten`, `silber`, `heller` |
+
+Nur im Dungeon, alle vier zusammen. Fehlt `feld`, beginnt den Kampf nur das Skript:
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `feld` | **Pflicht.** beim Betreten beginnt der Kampf |
+| `flucht`, `fluchtblick` | **Pflicht.** dort steht die Gruppe nach einer Flucht |
+| `ap` | **Pflicht.** Abenteuerpunkte für den Sieg |
+
+Das Brett hat 24 x 24 Felder, x und y gehen von 0 bis 23. Wo Platz ist, zeigt:
+
+```
+python Nativ/tools/kampfplatz.py          alle Plätze mit Art: Dungeon, Land, Stadt, Schiff
+python Nativ/tools/kampfplatz.py 209      Karte eines Platzes:  . frei   # Hindernis
+```
+
+Steht eine Figur auf einem Hindernis oder außerhalb, bricht das Spiel beim Start mit einer Meldung ab. Alle Kämpfe des Originals halten diese Regel ein.
+
+## Bilder
+
+Eigene Wandbilder ersetzen einen der drei Sätze des Spiels. Die Datei heißt wie das Original, im Skript steht beim Dungeon `bilder` mit dem passenden Wort:
+
+| Datei | `bilder` |
+|---|---|
+| `SHIPSL.NVF` | `holz` |
+| `MARBLESL.NVF` | `marmor` |
+| `STONESL.NVF` | `stein` |
+
+Aufbau der Datei, alle Zahlen Little Endian:
+
+| Bytes | Inhalt |
+|---|---|
+| 1 | Art, hier 5 |
+| 2 | Zahl der Bilder: 58 |
+| 58 x 8 | je Bild: Breite (2), Höhe (2), Länge der Daten (4) = Breite x Höhe |
+| ... | die Bildpunkte aller Bilder, zeilenweise, 1 Byte je Punkt. 128 = durchsichtig, 129 bis 191 = Farbe 1 bis 63 |
+| 2 | Zahl der Farben: 64 |
+| 64 x 3 | Palette: Rot, Grün, Blau, je 0 bis 63 |
+
+Die Reihenfolge der 58 Bilder. Drei Bilder bedeuten dasselbe in drei Entfernungen, von nah nach fern:
+
+| Bild | Inhalt |
+|---|---|
+| 0 | Decke |
+| 1, 2 | Boden, abwechselnd bei jedem Schritt |
+| 3, 4 und 20, 21 | schmale Wandstreifen am linken und rechten Bildrand |
+| 5 bis 7 | Wand von vorn |
+| 8 bis 13, 14 bis 19 | Seitenwände links, rechts |
+| 22 bis 24 | Türrahmen von vorn |
+| 25 bis 30 | Seitenwände mit Tür |
+| 31 bis 33, 34 bis 36 | Tür geschlossen, eingeschlagen |
+| 37 bis 40, 41 bis 44 | Grube im Boden, Loch in der Decke |
+| 45 bis 47, 48 bis 50 | Treppe hinauf, hinab |
+| 51 bis 53 | Säule |
+| 54 | Türpfosten von der Seite |
+| 55 bis 57 | Truhe |
+
+Die Maße müssen zu denen des Spiels passen. Sie stehen in der Liste `MASSE` in [abenteuer/sonnenkoenig/quelle/bilder.py](../../abenteuer/sonnenkoenig/quelle/bilder.py). Dieses Programm malt einen vollständigen Satz und taugt als Vorlage: `python abenteuer/sonnenkoenig/quelle/bilder.py abenteuer/sonnenkoenig`.
+
+## Was sich noch nicht austauschen lässt
+
+| Teil | Stand |
+|---|---|
+| Landkarte | bisher immer die des Spiels, eine eigene ist geplant, siehe [welt.md](../welt.md) |
+| Startgruppe, Musik, Porträts | kommen aus dem Spiel |
+| Aussehen der Städte, Monster, Waren der Läden | fest im Basissystem |
+| Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
+
+Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern.
+
+## Prüfen ohne zu spielen
+
+```
+node test/abenteuer/pruefe.mjs --laden --abenteuer abenteuer/suedweg
+```
+
+Lädt Skripte und Daten wie das Spiel und meldet den ersten Fehler mit Datei und Zeile. Gefunden werden: Schreibfehler, unbekannte Namen und Befehle, falsche Zahl von Angaben, fehlende Dateien, abweichende Fassung, Fehler in Karten und Kämpfen.
+
+Nicht gefunden wird, was sich erst beim Spielen zeigt, zum Beispiel eine Teilung durch 0 oder ein Rätsel ohne Lösung.
+
+Voraussetzung ist der Testbau (`python test/abenteuer/bauen.py`) und eine eigene Kopie des Spiels, siehe [bauen-und-testen.md](../bauen-und-testen.md).

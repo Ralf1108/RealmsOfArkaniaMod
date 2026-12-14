@@ -1,0 +1,121 @@
+{
+  "name": "Das Grab des Sonnenkönigs",
+  "ebenen": [
+    [
+      "################",
+      "#v..####C###.B.#",
+      "###.####.###...#",
+      "###G####D###...#",
+      "###........D...#",
+      "#######.########",
+      "#....##.###....#",
+      "#....D....D....#",
+      "#....##.###....#",
+      "#######.########",
+      "#######.########",
+      "#####.#.##C#####",
+      "#####......#####",
+      "#######.########",
+      "#######.########",
+      "#######^########"
+    ],
+    [
+      "################",
+      "#^...###########",
+      "####.###########",
+      "####..B..#######",
+      "####.###.#######",
+      "####.###.#######",
+      "####.....D....##",
+      "##########....##",
+      "##########.C..##",
+      "##########....##",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################",
+      "################"
+    ]
+  ],
+  "treppen": [
+    {"feld": [0, 1, 1], "bild": "ost", "ziel": [1, 2, 1], "zielblick": "ost"},
+    {"feld": [1, 1, 1], "bild": "ost", "ziel": [0, 2, 1], "zielblick": "ost"}
+  ],
+  "tore": [
+    {"notiz": "sieht aus wie eine Treppe, das Skript entscheidet", "feld": [0, 7, 15], "bild": "nord"}
+  ],
+  "türen": [
+    {"feld": [0, 8, 3], "einschlagen": 22, "schloss": 2, "foramen": 2}
+  ],
+  "kämpfe": [
+    {
+      "notiz": "Wüstenhunde",
+      "nummer": 23,
+      "feld": [0, 12, 7], "flucht": [0, 9, 7], "fluchtblick": "west",
+      "ap": 15,
+      "kampfplatz": 209,
+      "gegner": [
+        {"art": "steppenhund", "x": 9, "y": 12, "blick": "süd"},
+        {"art": "steppenhund", "x": 10, "y": 14, "blick": "süd"},
+        {"art": "steppenhund", "x": 7, "y": 14, "blick": "süd"},
+        {"art": "steppenhund", "x": 11, "y": 16, "blick": "süd"}
+      ],
+      "helden": [
+        {"x": 11, "y": 3, "blick": "nord"},
+        {"x": 9, "y": 3, "blick": "nord"},
+        {"x": 13, "y": 2, "blick": "nord"},
+        {"x": 11, "y": 1, "blick": "nord"},
+        {"x": 8, "y": 1, "blick": "nord"},
+        {"x": 14, "y": 1, "blick": "nord"},
+        {"x": 15, "y": 1, "blick": "nord"}
+      ]
+    },
+    {
+      "notiz": "drei Skelette",
+      "nummer": 24,
+      "feld": [0, 3, 1], "flucht": [0, 5, 4], "fluchtblick": "ost",
+      "ap": 20,
+      "kampfplatz": 203,
+      "gegner": [
+        {"art": "skelett_stufe_1", "x": 9, "y": 15, "blick": "süd"},
+        {"art": "skelett_stufe_1", "x": 1, "y": 13, "blick": "ost"},
+        {"art": "skelett_stufe_1", "x": 14, "y": 15, "blick": "süd"}
+      ],
+      "helden": [
+        {"x": 7, "y": 6, "blick": "nord"},
+        {"x": 8, "y": 5, "blick": "ost"},
+        {"x": 6, "y": 4, "blick": "nord"},
+        {"x": 8, "y": 3, "blick": "nord"},
+        {"x": 6, "y": 3, "blick": "ost"},
+        {"x": 7, "y": 2, "blick": "nord"},
+        {"x": 8, "y": 2, "blick": "ost"}
+      ],
+      "beute": ["heiltrank"],
+      "geld": {"silber": 8}
+    },
+    {
+      "notiz": "der Sahir selbst",
+      "nummer": 27,
+      "feld": [1, 10, 6], "flucht": [1, 8, 6], "fluchtblick": "west",
+      "ap": 40,
+      "kampfplatz": 143,
+      "gegner": [
+        {"art": "mumie_stufe_1", "x": 3, "y": 4, "blick": "nord"},
+        {"art": "skelett_stufe_1", "x": 13, "y": 4, "blick": "nord"},
+        {"art": "skelett_stufe_1", "x": 13, "y": 14, "blick": "süd", "runde": 1}
+      ],
+      "helden": [
+        {"x": 3, "y": 8, "blick": "west"},
+        {"x": 5, "y": 11, "blick": "ost"},
+        {"x": 5, "y": 8, "blick": "west"},
+        {"x": 9, "y": 9, "blick": "west"},
+        {"x": 12, "y": 8, "blick": "süd"},
+        {"x": 13, "y": 10, "blick": "nord"},
+        {"x": 14, "y": 8, "blick": "ost"}
+      ],
+      "beute": ["goldschmuck"],
+      "geld": {"dukaten": 5}
+    }
+  ]
+}

@@ -10,6 +10,7 @@
 #include "common.h"
 #include "abenteuer.h"
 #include "skript.h"
+#include "daten.h"
 #include "seg001.h"
 #include "seg002.h"
 #include "seg007.h"
@@ -396,6 +397,15 @@ EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der D
 }
 EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return skript_lies(name); }
 EMSCRIPTEN_KEEPALIVE uint8_t *spiel_karte(void) { return g_dng_map; }
+
+/* Pruefung der JSON-Dateien (daten.mjs) */
+EMSCRIPTEN_KEEPALIVE const char *daten(const char *art, const char *json) { return daten_probe(art, json); }
+EMSCRIPTEN_KEEPALIVE int daten_lies(const char *name, uint8_t *ziel)	/* dieselben Bytes, die das Spiel bekommt */
+{
+	uint32_t l = 0; const int h = daten_datei(name, &l); if (h == -1) return -1;
+	l = (uint32_t)read(h, ziel, l); close(h); return (int)l;
+}
+EMSCRIPTEN_KEEPALIVE int daten_kampf_lies(int i, uint8_t *ziel) { int n; const uint8_t *k = daten_kampf(i, &n); if (!k) return -1; memcpy(ziel, k, sizeof(struct fight)); return n; }
 
 /* Pruefung der Skriptsprache (sprache.mjs): Text laden, Ereignis zeit_tag ausfuehren */
 EMSCRIPTEN_KEEPALIVE const char *sprache(const char *text)

@@ -29,7 +29,7 @@ weg salzpfad
   stelle 12                             # nach 12 Meilen, vom ersten Ort aus gezählt
     ausgabe "Ein Wagen liegt im Graben."
 
-dungeon grab "grab"                     # Dateien grab.DNG, grab.DDT, grab.DTX
+dungeon grab "grab"                     # Karte in grab.json
   eingang 0,7,14, nord
   stelle 0,7,12                         # Ebene, x, y
     ausgabe "Der Boden knirscht."
@@ -46,50 +46,9 @@ bei weg_gesperrt salzpfad
 
 ## Stadtplan
 
-Eine Datei `quelle/stadt_<name>.toml`, gezeichnet wie eine Dungeonkarte: 16 Zeilen mit 16 Zeichen.
-
-```
-name = "Flomersheim"
-datei = "flomersheim"
-plan = """
-,,,,,,,,,,,,,,,,
-,,,,,,W,,,,,,,,,
-,,,,a,.,bb,,,,,,
-,,,,H.....K,,,,,
-...
-"""
-haustuer = ["Wir kaufen nichts!", "Niemand öffnet."]     # jemand da, niemand da
-geruechte = ["Am Galgenberg soll es spuken."]            # bis zu 10, für die Kneipe
-
-[gebaeude.W]
-art = "wegweiser"
-nummer = 1                     # die Zahl hinter dem Ort bei "von ... nach"
-
-[gebaeude.K]
-art = "kraemer"
-name = "Alrik Wagenknecht"
-haus = 2                       # freiwillig: Aussehen 1 bis 4
-tuer = "west"                  # freiwillig: sonst sucht das Werkzeug eine Straße daneben
-```
-
-| Zeichen | Feld |
-|---|---|
-| `.` `,` `~` | Straße, Wiese, Wasser |
-| `a` `b` `c` `d` | Wohnhaus in vier Formen |
-| `A` bis `Z` | Gebäude, erklärt unter `[gebaeude.X]` |
-
-| `art` | Baustein |
-|---|---|
-| `kraemer`, `waffenhaendler`, `kraeuterhaendler` | Läden mit Waren und Preisen des Spiels |
-| `schmied`, `heiler`, `herberge`, `kneipe` | wie im Spiel |
-| `tempel` | dazu `gott = "peraine"`: praios, rondra, efferd, travia, boron, hesinde, firun, phex, peraine, ingerimm, rahja, swafnir, ifirn |
-| `markt` | Marktplatz, ein Straßenfeld |
-| `wegweiser` | Ausgang aus der Stadt. Wohin es geht, steht im Skript beim `weg` |
-| `sonder` | eigenes Gebäude mit `nummer`, das Skript behandelt es in `bei sondergebäude` |
+Der Plan einer Stadt ist eine JSON-Datei, hier `flomersheim.json`: 16 Zeilen mit 16 Zeichen, dazu die Gebäude als Bausteine. Beschreibung und Beispiel: [daten.md](daten.md#stadt).
 
 Wohin ein Wegweiser führt, steht nur beim Weg: Jeder Weg, der an diesem Wegweiser beginnt oder endet, erscheint dort zur Auswahl.
-
-Übersetzen mit `python Nativ/tools/paket_bauen.py abenteuer/<name>`. Das Werkzeug meldet Gebäude ohne Straße, unbekannte Zeichen und fehlende Angaben.
 
 ## Grenzen
 

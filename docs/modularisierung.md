@@ -189,6 +189,6 @@ Stand 14.12.2026, im Code gelesen, **nicht ausprobiert**. Die Thorwal-Karte ist 
 | Stellen der Reiseereignisse | `g_tevents_tab` (156), aus `SCHICKM.EXE` | **fehlt** |
 | Händler, Herbergen, Kneipen, Märkte | Tabellen aus `SCHICKM.EXE` | **fehlt** |
 
-`seg002.c` kopiert diese Tabellen beim Start in den Speicher. Das Abenteuer müsste sie danach überschreiben dürfen. Dazu käme ein Werkzeug, das Karte, Wege und Städte aus lesbaren Dateien erzeugt, wie `paket_bauen.py` für Dungeons. Grenzen bleiben: eine Karte von einem Bildschirm, 52 Orte, 59 Landwege, 46 Seewege.
+`seg002.c` kopiert diese Tabellen beim Start in den Speicher. Das Abenteuer müsste sie danach überschreiben dürfen. Städte, Dungeons und Kämpfe liest das Spiel inzwischen aus JSON, siehe [daten.md](dsa-script/daten.md). Grenzen bleiben: eine Karte von einem Bildschirm, 52 Orte, 59 Landwege, 46 Seewege.
 
 Entwurf für die Umsetzung: [welt.md](welt.md).

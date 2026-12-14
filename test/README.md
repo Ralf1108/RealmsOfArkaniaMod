@@ -21,6 +21,9 @@ node test/abenteuer/pruefe.mjs          # alle Fälle gegen referenz.tsv
 | `--gegen NAME` | zwei gebaute Fassungen vergleichen, zeigt je Fall den ersten Unterschied (`bauen.py --ziel NAME`) |
 | `--leer` | Basissystem ohne Abenteuer, darf nirgends abstürzen |
 | `--ergaenzung` | lädt `ergaenzung/` über die Schicksalsklinge: Ersetztes ist neu, alles andere gleich |
+| `--daten` | JSON-Dateien: Fehlermeldungen und die Beispiele aus `daten.md` (`daten.mjs`) |
+| `--einstieg` | `start.abt`, `lade` und Fassung: was das Spiel ablehnen muss (`einstieg.mjs`) |
+| `--laden --abenteuer ORDNER` | lädt ein Abenteuer wie das Spiel und meldet den ersten Fehler |
 | `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |
 | `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt ein eigenes Abenteuer bis zum Ende durch (`loesung.mjs`), ebenso `abenteuer/suedweg` (Stadt und Reise). `--mit` zeigt jeden Text |
 | `--gegen c --wild --saaten 60` | Skript gegen C in seltenen Lagen: volle Rucksäcke, geteilte Gruppe, seltene Merkerwerte, Lösungswörter |

@@ -7,7 +7,8 @@ DSA Script ist die Skriptsprache für Abenteuer. Damit sind die Schicksalsklinge
 | Datei | Wofür |
 |---|---|
 | [sprache.md](sprache.md) | Aufbau der Sprache: Blöcke, Bedingungen, Schleifen, Variablen, Funktionen, Truhen. **Hier anfangen** |
-| [welt.md](welt.md) | Eigene Welt: Orte, Wege, Kreuzungen, Stadtpläne |
+| [welt.md](welt.md) | Eigene Welt: Orte, Wege, Kreuzungen |
+| [daten.md](daten.md) | Alle Dateien eines Abenteuers: Stadtpläne, Dungeonkarten und Kämpfe in JSON, Bilder |
 | [ereignisse.md](ereignisse.md) | Extension Points: wann das Spiel das Skript fragt und welche Antwort es erwartet |
 | [befehle.md](befehle.md) | Nachschlagen: alle Befehle und Merker |
 | [namen.md](namen.md) | Nachschlagen: feste Namen für Nummern des Spiels, zum Beispiel `gegenstand.seil` statt 121 |
@@ -45,4 +46,4 @@ bei zeit_tag                          # Extension Point: jeden Tag nach Mitterna
 
 Für neue Abenteuer reichen diese Dateien. Wer am Spiel selbst oder an der Schicksalsklinge arbeitet, findet den Rest in [intern.md](intern.md).
 
-Ablauf: Das Spiel übersetzt beim Start alle `.abt`-Dateien des Ordners. Ein Schreibfehler beendet es mit Datei und Zeile.
+Ablauf: Das Spiel beginnt mit `start.abt` und übersetzt es und alle Dateien, die dort mit `lade "name"` stehen. Ein Schreibfehler beendet es mit Datei und Zeile.

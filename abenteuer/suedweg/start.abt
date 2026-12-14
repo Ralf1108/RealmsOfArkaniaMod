@@ -1,5 +1,5 @@
 # Testabenteuer für die eigene Welt: Thorwal bleibt, aber der Südweg führt nicht mehr nach Serske, sondern nach Flomersheim.
-# Der Stadtplan von Flomersheim steht in quelle/stadt_flomersheim.toml.
+# Der Stadtplan von Flomersheim steht in flomersheim.json.
 
 dsa_script 1.0
 nutzt intern                    # nur für den fertigen Stadtplan von Thorwal (plan ort.thorwal)

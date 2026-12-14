@@ -34,8 +34,8 @@ extern const char *const skript_ereignisnamen[EV_ZAHL];
 #define SKRIPT_ALLE (-32768)			/* Ereignis ohne Schluessel: gilt, wenn es kein genaueres gibt */
 
 int skript_lade_text(const char *quelltext, const char *dateiname);	/* 0 = Fehler, siehe skript_meldung() */
-int skript_ordner(const char *ordner, char *ergaenzt, size_t platz);	/* Zahl der *.ABT; ergaenzt = Name aus der Zeile ergaenzt "..." oder "" */
-int skript_lade_ordner(const char *ordner);				/* alle *.ABT: Zahl der Dateien, 0 = keine, -1 = Fehler (dann gilt keine) */
+int skript_ordner(const char *ordner, char *ergaenzt, size_t platz);	/* Zahl der *.abt; ergaenzt = Name aus der Zeile ergaenzt "..." oder "" */
+int skript_lade_ordner(const char *ordner);				/* start.abt und was es mit lade nennt: Zahl der Dateien, 0 = kein Abenteuer, -1 = Fehler (dann gilt keine) */
 const char *skript_titel(void);						/* Zeile abenteuer "Titel", sonst NULL */
 void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen wie im Skript angegeben */
 #define SKRIPT_GESPEICHERT 349						/* Bytes fuer eigene Merker im Spielstand */
@@ -62,6 +62,11 @@ int skript_ereignis(int ereignis, int schluessel, int anzahl, const int32_t *wer
 int skript_ereignis_da(int ereignis);					/* 1 = irgendein Schluessel */
 const char *skript_ergebnis_text(void);
 int32_t skript_ergebnis(void);						/* Wert von "zurueck" im letzten Ereignis */
+
+/* ---------- fuer daten.c ---------- */
+void skript_ohne_umlaute(char *s);					/* Namen: ae, oe, ue, ss */
+int skript_fester_name(const char *name, int32_t *wert);		/* zum Beispiel "monster.oger", 1 = gefunden */
+int skript_schrift(const char *utf8, char *ziel, int platz);		/* Text im Zeichensatz des Spiels: Laenge, -1 = unbekanntes Zeichen, -2 = zu lang */
 
 /* ---------- zwischen den Dateien der Skriptsprache ---------- */
 struct skript_merker {

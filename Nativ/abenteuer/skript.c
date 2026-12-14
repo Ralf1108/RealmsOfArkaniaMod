@@ -108,21 +108,40 @@ static void fehler(const char *muster, ...)
 static int namenszeichen(int c) { return isalnum(c) || c == '_' || c == '.' || c >= 0x80; }
 
 /* UTF-8 nach CP437, dem Zeichensatz des Spiels */
-static int zeichen437(const char **p)
+static int suche437(const char **p)	/* -1 = unbekannt */
 {
 	static const struct { const char *u; unsigned char c; } t[] = { {"ä",0x84},{"ö",0x94},{"ü",0x81},{"Ä",0x8e},{"Ö",0x99},{"Ü",0x9a},{"ß",0xe1},{"é",0x82},{"á",0xa0},{"„",'<'},{"“",'>'},{"–",'-'},{"’",'\''} };
 	unsigned int i;
 	if ((unsigned char)**p < 0x80) return *(*p)++;
 	for (i = 0; i < sizeof(t) / sizeof(t[0]); i++) if (!strncmp(*p, t[i].u, strlen(t[i].u))) { *p += strlen(t[i].u); return t[i].c; }
-	fehler("Dieses Zeichen kennt das Spiel nicht: %.4s", *p);
-	return 0;
+	return -1;
 }
+static int zeichen437(const char **p) { const char *const v = *p; const int c = suche437(p); if (c < 0) fehler("Dieses Zeichen kennt das Spiel nicht: %.4s", v); return c; }
 
 /* In Namen sind ä und ae, ö und oe, ü und ue, ß und ss gleich. Beides ist zwei Bytes lang. */
 static void ohne_umlaute(char *s)
 {
 	static const char *const t[] = { "äae", "öoe", "üue", "ßss" }; int i;
 	for (; *s; s++) for (i = 0; i < 4; i++) if (!strncmp(s, t[i], 2)) { memcpy(s, t[i] + 2, 2); s++; break; }
+}
+
+void skript_ohne_umlaute(char *s) { ohne_umlaute(s); }
+int skript_fester_name(const char *name, int32_t *wert)
+{
+	int i; for (i = 0; i < skript_namen_anzahl; i++) if (!strcmp(skript_namen[i].name, name)) { *wert = skript_namen[i].wert; return 1; }
+	return 0;
+}
+static int gross(int c) { return c == 0x84 ? 0x8e : c == 0x94 ? 0x99 : c == 0x81 ? 0x9a : c < 0x80 ? toupper(c) : c; }
+int skript_schrift(const char *utf8, char *ziel, int platz)
+{
+	int n = 0;
+	while (*utf8) {
+		const int c = suche437(&utf8);
+		if (c < 0) return -1;
+		if (n + 3 > platz) return -2;
+		if (c == 0xe1) { ziel[n++] = 'S'; ziel[n++] = 'S'; } else ziel[n++] = (char)gross(c);
+	}
+	ziel[n] = 0; return n;
 }
 
 /* zeile = Zeile des gelesenen Zeichens, lesezeile = Lesestelle */
@@ -231,7 +250,7 @@ static int fester_text(const char *v)
 		const unsigned char c = (unsigned char)*v++;
 		if (c == '%') { s[n++] = '%'; while (*v && strchr("-0123456789.l", *v)) s[n++] = *v++; if (*v) s[n++] = *v++; }
 		else if (c == 0xe1) { s[n++] = 'S'; s[n++] = 'S'; }
-		else s[n++] = (char)(c == 0x84 ? 0x8e : c == 0x94 ? 0x99 : c == 0x81 ? 0x9a : c < 0x80 ? toupper(c) : c);
+		else s[n++] = (char)gross(c);
 	}
 	s[n] = 0; if (n > 420) fehler("Text passt in kein Fenster: %d Zeichen, höchstens 420", n);
 	texte = groesser(texte, text_n, sizeof(*texte)); texte[text_n] = kopie(s, n); return SKRIPT_TEXT + text_n++;
@@ -495,16 +514,19 @@ static int zeilenrest_leer(const char *p) { while (*p == ' ' || *p == '\t' || *p
 static void zeile_weg(void) { while (*q && *q != '\n') q++; lies(); zeilenende(); }	/* schon gelesen */
 static void kopfzeilen(int n, char **namen, char **inhalte)
 {
-	static const char wie[] = "Schreib dsa_script 1.0"; int i, f = 0;
+	static const char wie[] = "Schreib dsa_script 1.0"; int i, f = 0, hier;
 	fassung = 0; intern_frei = 0;
 	for (i = 0; i < n; i++) {
+		static const char *const nur[] = { "nutzt", "abenteuer", "ergänzt", "ergaenzt", "lade" }; int j;
 		const char *p = inhalte[i]; dateien[datei_n] = namen[i]; datei_n++;	/* nur fuer die Meldung */
 		if (!strncmp(p, "\xef\xbb\xbf", 3)) p += 3;
-		for (zeile = 1; ; zeile++) {
+		for (zeile = 1, hier = 0; ; zeile++) {
+			if (i) for (j = 0; j < 5; j++) { const char *v = p; if (wort(&v, nur[j])) fehler("%s steht nur in start.abt und gilt für alle Dateien", nur[j]); }
 			if (wort(&p, "dsa_script")) {
 				int h, m, l = 0, k;
 				if (sscanf(p, "%d.%d%n", &h, &m, &l) < 2 || !l || h < 0 || h > 99 || m < 0 || m > 99 || !zeilenrest_leer(p + l)) fehler("Fassung nicht verstanden. %s", wie);
-				if (fassung) fehler("dsa_script steht schon in einer anderen Zeile");
+				if (hier++) fehler("dsa_script steht schon in einer anderen Zeile");
+				if (i && f && fassung != h * 100 + m) fehler("Hier steht dsa_script %d.%d, in start.abt aber %d.%d. Alle Dateien eines Abenteuers brauchen dieselbe Fassung", h, m, fassung / 100, fassung % 100);
 				fassung = h * 100 + m; for (k = 0; fassungen[k] && fassungen[k] != fassung; k++) { }
 				if (!fassungen[k]) { char z[60] = ""; for (k = 0; fassungen[k]; k++) sprintf(z + strlen(z), "%s%d.%d", k ? ", " : "", fassungen[k] / 100, fassungen[k] % 100); fehler("Das Abenteuer braucht dsa_script %d.%d, dieses Spiel kann %s", h, m, z); }
 				f = 1;
@@ -512,7 +534,7 @@ static void kopfzeilen(int n, char **namen, char **inhalte)
 			while (*p && *p != '\n') p++;
 			if (!*p++) break;
 		}
-		datei_n--;
+		datei_n--; if (!f) break;	/* start.abt muss sie nennen */
 	}
 	if (!f) { zeile = 1; dateien[datei_n] = namen[0]; datei_n++; fehler("Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. %s", wie); }
 }
@@ -654,6 +676,7 @@ static void vereinbarungen(void)
 			while (nimm(",")) { if (i >= 31) fehler("zu viele Wege"); einzahl("Weg", &w); b[i++] = (uint8_t)w; }
 			if (i) { b[i++] = 0xff; g.wege = memcpy(malloc((size_t)i), b, (size_t)i); }
 			zeilenende(); wege = groesser(wege, weg_n, sizeof(*wege)); wege[weg_n++] = g;
+		} else if (nimm("lade")) { dateiname("lade"); zeilenende();
 		} else if (nimm("ergaenzt")) { if (tok != T_TEXT) fehler("ergänzt: hier fehlt der Name des Abenteuers in Anführungszeichen"); lies(); zeilenende();
 		} else if (nimm("bei")) { while (tok != T_ZEILE && tok != T_ENDE) lies();
 		} else if (nimm("abenteuer")) {
@@ -675,7 +698,7 @@ static void ereignisse(void)
 		if (nimm("kreuzung")) { ort_block(1); continue; }
 		if (nimm("weg")) { weg_block(); continue; }
 		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
-		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("ergaenzt") || ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("funktion")) { const int e = funktionen[suche_funktion(tok_text)].eintrag; lies(); namensliste(); eintrag_block(e); }
 		else if (nimm("dungeon")) dungeon_block();
 		else if (nimm("bei")) {
@@ -689,7 +712,7 @@ static void ereignisse(void)
 				n = s->angaben + (s->nummer && k == SKRIPT_ALLE);
 				e = eintrag_neu(a, k); if ((eintraege[e].parameter = namensliste()) > n) fehler("bei %s: höchstens %d Angaben", skript_ereignisnamen[a], n); eintrag_block(e);
 			}
-		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, beginn, ort, kreuzung, weg, wegweiser, hafen, merker, zahl, variable, inhalt, funktion, dungeon und bei");
+		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, lade, beginn, ort, kreuzung, weg, wegweiser, hafen, merker, zahl, variable, inhalt, funktion, dungeon und bei");
 	}
 }
 
@@ -733,34 +756,56 @@ static int lade_alle(int n, char **namen, char **inhalte)
 }
 int skript_lade_text(const char *quelltext, const char *dateiname) { char *n = (char *)dateiname, *t = (char *)quelltext; return lade_alle(1, &n, &t); }
 
+/* ---------- Ordner: start.abt ist der Einstieg und nennt mit lade "name" alle weiteren Dateien ---------- */
+static char *dateiinhalt(const char *ordner, const char *name)	/* NULL = gibt es nicht */
+{
+	char pfad[4400], *t; FILE *f; long l;
+
+	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, name); if (!(f = fopen(pfad, "rb"))) return NULL;
+	fseek(f, 0, SEEK_END); l = ftell(f); rewind(f); t = malloc((size_t)l + 1); if (!t) abort(); l = (long)fread(t, 1, (size_t)l, f); t[l] = 0; fclose(f); return t;
+}
+/* Naechste Kopfzeile <wort> "Text" ab *p: 1 = gefunden */
+static int kopfzeile(const char **p, const char *w, char *ziel, size_t platz, int *z)
+{
+	while (**p) {
+		const char *v = *p; if (!strncmp(v, "\xef\xbb\xbf", 3)) v += 3;
+		++*z; *p += strcspn(*p, "\n"); if (**p) ++*p;
+		if (wort(&v, w) && *v == '"') { snprintf(ziel, platz, "%.*s", (int)strcspn(v + 1, "\"\r\n"), v + 1); return 1; }
+	}
+	return 0;
+}
+static int ist_skript(const char *n) { const size_t l = strlen(n); return l > 4 && (!strcmp(n + l - 4, ".abt") || !strcmp(n + l - 4, ".ABT")); }
 int skript_ordner(const char *ordner, char *ergaenzt, size_t platz)
 {
-	static const char *const wie[] = { "ergänzt \"", "ergaenzt \"" }; DIR *d = opendir(ordner); struct dirent *e; char pfad[4400], z[300]; int n = 0;
+	DIR *d = opendir(ordner); struct dirent *e; int n = 0, z = 0; char *t; const char *p;
+
 	ergaenzt[0] = 0; if (!d) return 0;
-	while ((e = readdir(d))) {
-		const size_t l = strlen(e->d_name); FILE *f;
-		if (l < 5 || strcmp(e->d_name + l - 4, ".abt") && strcmp(e->d_name + l - 4, ".ABT")) continue;
-		n++; snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name); if (!(f = fopen(pfad, "rb"))) continue;
-		while (fgets(z, sizeof(z), f)) {
-			const char *p = z; int i; if (!strncmp(p, "\xef\xbb\xbf", 3)) p += 3;
-			for (i = 0; i < 2; i++) { const size_t k = strlen(wie[i]); if (!strncmp(p, wie[i], k)) snprintf(ergaenzt, platz, "%.*s", (int)strcspn(p + k, "\"\r\n"), p + k); }
-		}
-		fclose(f);
-	}
-	closedir(d); return n;
+	while ((e = readdir(d))) n += ist_skript(e->d_name);
+	closedir(d);
+	if ((t = dateiinhalt(ordner, "start.abt"))) { p = t; if (!kopfzeile(&p, "ergänzt", ergaenzt, platz, &z)) { p = t; kopfzeile(&p, "ergaenzt", ergaenzt, platz, &z); } free(t); }
+	return n;
 }
-static int nach_name(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
 int skript_lade_ordner(const char *ordner)
 {
-	DIR *d = opendir(ordner); struct dirent *e; char *namen[256], *texte_[256], pfad[4400]; int n = 0, i, gut;
-	if (!d) return 0;
-	while ((e = readdir(d)) && n < 256) { const size_t l = strlen(e->d_name); if (l > 4 && (!strcmp(e->d_name + l - 4, ".abt") || !strcmp(e->d_name + l - 4, ".ABT"))) namen[n++] = kopie(e->d_name, (int)l); }
-	closedir(d); qsort(namen, (size_t)n, sizeof(*namen), nach_name);
-	for (i = 0; i < n; i++) {
-		FILE *f; long l; snprintf(pfad, sizeof(pfad), "%s/%s", ordner, namen[i]); texte_[i] = kopie("", 0);
-		if ((f = fopen(pfad, "rb"))) { fseek(f, 0, SEEK_END); l = ftell(f); rewind(f); free(texte_[i]); texte_[i] = malloc((size_t)l + 1); l = (long)fread(texte_[i], 1, (size_t)l, f); texte_[i][l] = 0; fclose(f); }
+	DIR *d; struct dirent *e; char *namen[256], *texte_[256], z[60], name[70]; const char *p; int n = 0, i, zl = 0, gut = 1, da = 0;
+
+	if (!(d = opendir(ordner))) return 0;
+	while ((e = readdir(d))) da += ist_skript(e->d_name);
+	closedir(d); if (!da) return 0;
+	if (!(texte_[0] = dateiinhalt(ordner, "start.abt"))) { strcpy(meldung, "start.abt fehlt. Dort beginnt jedes Abenteuer"); fprintf(stderr, "Skript: %s\n", meldung); return -1; }
+	namen[n++] = kopie("start.abt", 9);
+	for (p = texte_[0]; gut && kopfzeile(&p, "lade", z, sizeof(z), &zl); ) {
+		snprintf(name, sizeof(name), "%s.abt", z);
+		for (i = 0; i < n; i++) if (!strcmp(namen[i], name)) { snprintf(meldung, sizeof(meldung), "start.abt, Zeile %d: %s ist schon geladen", zl, name); gut = 0; }
+		if (gut && n == 256) { strcpy(meldung, "zu viele Skriptdateien"); gut = 0; }
+		if (gut && !(texte_[n] = dateiinhalt(ordner, name))) { snprintf(meldung, sizeof(meldung), "start.abt, Zeile %d: %s gibt es nicht", zl, name); gut = 0; }
+		if (gut) namen[n++] = kopie(name, (int)strlen(name));
 	}
-	gut = !n || lade_alle(n, namen, texte_); if (!gut) fprintf(stderr, "Skript: %s\n", meldung);
+	gut = gut && lade_alle(n, namen, texte_); if (!gut) fprintf(stderr, "Skript: %s\n", meldung);
+	if (gut && (d = opendir(ordner))) {	/* vergessen? */
+		while ((e = readdir(d))) if (ist_skript(e->d_name)) { for (i = 0; i < n && strcmp(namen[i], e->d_name); i++) { } if (i == n) fprintf(stderr, "Hinweis: %s wird nicht geladen, in start.abt steht kein lade dafuer\n", e->d_name); }
+		closedir(d);
+	}
 	for (i = 0; i < n; i++) { free(namen[i]); free(texte_[i]); }
 	return gut ? n : -1;
 }

@@ -6,19 +6,27 @@ Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des S
 
 | Datei | Inhalt |
 |---|---|
-| `*.abt` | Ereignisse, Gespräche, Truhen und alle Texte, siehe [sprache.md](sprache.md) |
-| `quelle/dungeon*.toml` | Karten, Türen, Treppen, Kämpfe in lesbarer Form |
-| `quelle/stadt*.toml` | Stadtpläne mit Gebäuden, siehe [welt.md](welt.md) |
-| `quelle/bilder.py` | freiwillig: malt eigene Wandbilder |
-| `grab.DNG`, `.DDT`, `.DTX`, `flomersheim.DAT`, `.LTX`, `KAEMPFE.LST`, `MARBLESL.NVF` | daraus erzeugt, nicht von Hand ändern |
+| `start.abt` | **Pflicht**, der Einstieg: Fassung, Titel, Beginn. Kleine Abenteuer stehen ganz darin |
+| weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
+| `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
+| `*.NVF` | freiwillig: eigene Wandbilder, siehe [daten.md](daten.md#bilder) |
+
+Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles beim Start und nennt Fehler mit Datei und Zeile.
+
+## start.abt
 
 ```
-python Nativ/tools/paket_bauen.py abenteuer/sonnenkoenig
+dsa_script 1.0
+abenteuer "Der Südweg"
+
+lade "thorwal"          # thorwal.abt
+lade "flomersheim"      # flomersheim.abt
 ```
 
-Danach liegt alles im Format des Spiels neben den Skripten. Fehler auf der Karte (Treppe ohne Ziel, Kampf in der Wand) meldet das Werkzeug.
-
-**Dateivorrang:** Jede Datei im Ordner, die heißt wie eine Datei in `SCHICK.DAT`, ersetzt sie. So lassen sich auch Stadtkarten, Gesichter oder Musik austauschen (nur Dungeon, Kämpfe und Wandbilder sind ausprobiert). `KAEMPFE.LST` ersetzt einzelne Kämpfe.
+- Fassung, `nutzt`, Titel, `ergänzt` und `lade` stehen hier und gelten für alle Dateien.
+- Andere Dateien dürfen `dsa_script` wiederholen. Eine abweichende Fassung ist ein Fehler, das Abenteuer lädt dann nicht.
+- Namen aus einer Datei gelten in allen. Die Reihenfolge ist egal.
+- Liegt eine `.abt` im Ordner, die niemand lädt, gibt das Spiel einen Hinweis aus. Fehlt eine genannte, bricht es ab.
 
 ## Eigenständig oder Ergänzung
 
@@ -41,6 +49,12 @@ Einzelne Teile der Schicksalsklinge lassen sich auch ändern, statt ein neues Ab
 | Windows, Linux | `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner, sonst `abenteuer/schicksalsklinge` im Spielordner oder beim Programm |
 
 ## Testen
+
+```
+node test/abenteuer/pruefe.mjs --laden --abenteuer abenteuer/sonnenkoenig
+```
+
+Prüft Skripte und Daten, ohne zu spielen.
 
 ```
 node test/abenteuer/pruefe.mjs --loesung --abenteuer abenteuer/sonnenkoenig

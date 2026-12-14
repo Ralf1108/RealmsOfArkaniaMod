@@ -1,0 +1,36 @@
+{
+  "plan": [
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,W,,,,,,,,,",
+    ",,,,a,.,bb,,,,,,",
+    ",,,,H..........,",
+    ",,,,a.,K.S,.,,,,",
+    ",,,,,..MMM..a,,,",
+    ",,,~,b.MMM.Tb,,,",
+    ",,~~,a.....,,,,,",
+    ",~~~,,aG.Ec,,,,,",
+    "~~~~,,,,.,,,,,,,",
+    "~~~,,,,,.a,,,,,,",
+    "~~,,,,,,V,,,,,,,",
+    "~,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,"
+  ],
+  "gebäude": {
+    "W": {"art": "wegweiser", "nummer": 1, "notiz": "nach Thorwal"},
+    "V": {"art": "wegweiser", "nummer": 2, "notiz": "zum Galgenberg"},
+    "H": {"art": "herberge", "name": "Zum müden Wanderer", "haus": 3},
+    "T": {"art": "kneipe", "name": "Rehkeule", "haus": 2},
+    "K": {"art": "krämer", "name": "Alrik Wagenknecht", "tür": "nord"},
+    "S": {"art": "schmied", "name": "Grimmo, Sohn des Garox", "haus": 4},
+    "G": {"art": "tempel", "gott": "peraine", "name": "Tempel der Peraine"},
+    "E": {"art": "heiler", "name": "Mutter Yasmina", "haus": 2},
+    "M": {"art": "markt"}
+  },
+  "haustür": ["Wir kaufen nichts!", "Auf euer Klopfen antwortet nur ein Hund."],
+  "gerüchte": [
+    "Früher ging die Straße von Thorwal nach Serske. Jetzt endet sie bei uns.",
+    "Am Galgenberg soll es spuken."
+  ]
+}

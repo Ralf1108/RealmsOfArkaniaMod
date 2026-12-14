@@ -52,10 +52,11 @@ for p in (WEB / 'seite').iterdir(): shutil.copy(p, DIST / p.name)
 shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):
     dateien = sorted(p.name for p in d.iterdir() if p.is_file()) if d.is_dir() else []
-    if not any(n.endswith('.abt') for n in dateien): continue
+    if 'start.abt' not in dateien: continue
+    start = (d / 'start.abt').read_text(encoding='utf-8')   # Einstieg jedes Abenteuers
     if a.stufe < 2 and d.name == 'schicksalsklinge': dateien = [n for n in dateien if not n.endswith('.abt')]   # Stufe 0 und 1: C-Code, die Skripte enthalten alle Korrekturen
-    t = next((m[1] for p in sorted(d.glob('*.abt')) if (m := re.search(r'^abenteuer "(.+)"', p.read_text(encoding='utf-8'), re.M))), None)
-    g = next((m[1] for p in sorted(d.glob('*.abt')) if (m := re.search(r'^ergänzt "(.+)"', p.read_text(encoding='utf-8'), re.M))), None)   # baut auf einem anderen Abenteuer auf
+    t = m[1] if (m := re.search(r'^abenteuer "(.+)"', start, re.M)) else None
+    g = m[1] if (m := re.search(r'^ergänzt "(.+)"', start, re.M)) else None   # baut auf einem anderen Abenteuer auf
     (DIST / 'abenteuer' / d.name).mkdir(parents=True)
     for n in dateien: shutil.copy(d / n, DIST / 'abenteuer' / d.name / n)
     LISTE.append({'ordner': d.name, 'titel': t or ('Die Schicksalsklinge' if not g else f'{d.name} (ergänzt {g})'), 'eigen': bool(t), 'ergaenzt': g, 'dateien': dateien})

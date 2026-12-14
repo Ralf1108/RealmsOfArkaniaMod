@@ -1,7 +1,7 @@
 /*
  * paket.c - der Ordner eines Abenteuers: eigene Dateien, neues Spiel, Spielstaende
  *
- * Jede Datei im Ordner, die heisst wie eine Datei in SCHICK.DAT, hat Vorrang vor ihr. KAEMPFE.LST ersetzt einzelne Kaempfe.
+ * Jede Datei im Ordner, die heisst wie eine Datei in SCHICK.DAT, hat Vorrang vor ihr. Staedte, Dungeons und Kaempfe: daten.c.
  * Ein eigenstaendiges Abenteuer (Zeile abenteuer "Titel" im Skript) kennt die Schicksalsklinge nicht, beginnt mit der
  * Gruppe aus START.GAM und hat seine Spielstaende in SPIELSTAND/<Ordnername>.
  */
@@ -27,6 +27,8 @@
 #include "abenteuer.h"
 #include "skript.h"
 #include "welt.h"
+#include "daten.h"
+#include "seg027.h"
 #include "seg002.h"
 #include "seg097.h"
 #include "dsa_platform.h"
@@ -78,23 +80,31 @@ int abenteuer_datei(const char *name, uint32_t *laenge)
 	char pfad[4400]; int h;
 
 	if (!ordner[0]) return -1;
+	if ((h = daten_datei(name, laenge)) != -1) return h;
 	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, name);
 	if ((h = open(pfad, O_RDONLY | O_BINARY)) == -1) return -1;
 	*laenge = (uint32_t)lseek(h, 0, SEEK_END); lseek(h, 0, SEEK_SET);
 	return h;
 }
 
-/* Traegt die eigenen Kaempfe in die Arbeitskopie der Kampfliste ein: je 2 Bytes Nummer, dann der Kampf */
+/* Traegt die eigenen Kaempfe in die Arbeitskopie der Kampfliste ein */
+static void kaempfe_pruefen(void)	/* beim Start: passen die Figuren auf ihren Kampfplatz? */
+{
+	static struct scenario platz; struct scenario *const davor = g_scenario_buf; const uint8_t *k; int i, nummer;
+
+	for (i = 0; (k = daten_kampf(i, &nummer)); i++) {
+		g_scenario_buf = &platz; load_scenario(((const struct fight *)k)->scenario_id); g_scenario_buf = davor;
+		daten_kampf_pruefen(i, platz.board);
+	}
+}
 void abenteuer_kaempfe(int liste)
 {
-	uint8_t k[2 + sizeof(struct fight)]; uint32_t laenge; const int h = abenteuer_datei("KAEMPFE.LST", &laenge);
+	const uint8_t *k; int i, nummer;
 
-	if (h == -1) return;
-	while (read(h, k, sizeof(k)) == (int)sizeof(k)) {
-		lseek(liste, (long)sizeof(struct fight) * (k[0] | k[1] << 8) + 2, SEEK_SET);
-		write(liste, k + 2, sizeof(struct fight));
+	for (i = 0; (k = daten_kampf(i, &nummer)); i++) {
+		lseek(liste, (long)sizeof(struct fight) * nummer + 2, SEEK_SET);
+		write(liste, k, sizeof(struct fight));
 	}
-	close(h);
 }
 
 /* Platz fuer die Wandbilder. Hinter dem des Spiels liegt bei 0x2e248 schon der naechste Bereich, groessere bekommen eigenen. */
@@ -110,26 +120,14 @@ uint8_t *abenteuer_bilderplatz(uint32_t laenge)
 /* ---------- eigenstaendige Abenteuer ---------- */
 int abenteuer_eigenstaendig(void) { return skript_titel() != NULL; }
 
-static void welt_pruefen(void)	/* sonst kaeme stillschweigend eine Datei der Schicksalsklinge */
-{
-	const struct skript_ort *o; const char *d; int i, k;
-	for (i = 1; i <= 52 + 15; i++) for (k = 0; k < 3; k++) {
-		const int index = i > 52 ? i - 52 + (k == 0 ? ARCHIVE_FILE_DNGS - 1 : k == 1 ? ARCHIVE_FILE_DNGS_DDT : ARCHIVE_FILE_DNGS_DTX) : i + (k ? ARCHIVE_FILE_CITY_LTX : ARCHIVE_FILE_CITY_DAT - 1);
-		uint32_t l; int h; o = i > 52 ? NULL : skript_ort(i); d = i > 52 ? skript_dungeondatei(i - 52) : NULL;
-		if (!(o && o->datei) && !d) continue;
-		if ((h = abenteuer_datei(welt_dateiname(index), &l)) == -1) { fprintf(stderr, "Skript: %s fehlt im Ordner des Abenteuers. Erzeugen: python Nativ/tools/paket_bauen.py <Ordner>\n", welt_dateiname(index)); exit(1); }
-		close(h);
-	}
-}
-
 void abenteuer_ordner(const char *pfad)
 {
 	static const char namen[5][9] = { "LEER 1", "LEER 2", "LEER 3", "LEER 4", "LEER 5" };
 	const char *name; char stand[300]; static char spiel[4096]; int h;
 
 	if (!GANZER_PFAD(pfad, ordner, sizeof(ordner))) { ordner[0] = 0; return; }
+	daten_laden(ordner); kaempfe_pruefen();
 	if (!abenteuer_eigenstaendig()) return;
-	welt_pruefen();
 	for (name = ordner + strlen(ordner); name > ordner && name[-1] != '/' && name[-1] != '\\'; name--) { }
 	if (GANZER_PFAD(access("SCHICK.DAT", 0) ? dsa_platform_get_game_dir() : ".", spiel, sizeof(spiel))) dsa_platform_set_game_dir(spiel);	/* gilt auch nach dem Wechsel */
 	snprintf(stand, sizeof(stand), "SPIELSTAND/%s", name);
