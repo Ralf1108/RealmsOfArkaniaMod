@@ -1,0 +1,33 @@
+# Realms of Arkania Mod
+
+Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalsklinge“ (Upstream: MeowMuhMuhCow/schicksalsklinge).
+
+**Ziel:** Das Spiel in ein schlankes Basissystem (Regeln, Kampf, Magie, Helden, Oberfläche) und ein Abenteuermodul trennen. Die Schicksalsklinge wird das erste Modul, später folgen eigene Abenteuer.
+
+## Lesen
+
+| Thema | Datei |
+|---|---|
+| Analyse: Module, Extension Points, Stufenplan | [docs/modularisierung.md](docs/modularisierung.md) |
+| Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
+| Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
+| Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
+
+## Aufbau
+
+- `Quelle/`: der Spielcode, einzige Stelle für Änderungen.
+- `Nativ/src/`: daraus erzeugt, **nie von Hand ändern**. `Nativ/platform/`: SDL2-Schicht, von Hand gepflegt.
+- `web/`: Browser-Fassung mit Emscripten.
+
+## Regeln
+
+- Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits.
+- Spielcode in `Quelle/` hinter `#if !defined(__BORLANDC__)` ändern, danach `python Nativ/tools/quellen_neu.py`. Der Borland-Build muss bytegleich bleiben.
+- Nach jeder Änderung: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.
+- Fortschritt der Trennung messen: `python Nativ/tools/kopplung.py`, Ziel ist überall 0.
+- Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
+- Alles Gelernte hier oder in `docs/` festhalten, dabei Geprüftes von Vermutetem trennen.
+
+## Stand 14.12.2026
+
+Browser-Fassung baut und startet. Analyse fertig, Umbau noch nicht begonnen. Nächster Schritt: Stufe 0 und 1 aus der Analyse.

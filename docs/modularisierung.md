@@ -1,0 +1,119 @@
+# Analyse: Basissystem und Abenteuer trennen
+
+Stand 14.12.2026, Branch `modularisierung`. Grundlage ist der komplette Quelltext (110 Module `segNNN.c`, rund 91.000 Zeilen). Zahlen messbar mit `python Nativ/tools/kopplung.py` (`--liste` zeigt jede Fundstelle). Idee und Prototyp: [dsa-extensions.md](dsa-extensions.md).
+
+**Nichts davon ist umgebaut.** Abschnitte 1 bis 5 sind Befund, ab Abschnitt 6 Vorschlag.
+
+## 1. Ergebnis in Kürze
+
+- Die Trennung ist machbar, ohne das Spiel neu zu schreiben. **31 Module (22.000 Zeilen) sind fast reines Abenteuer**, 69.000 Zeilen sind überwiegend Basissystem.
+- Die Schnittstelle ist schmal. Das Abenteuer benutzt **132 Engine-Funktionen**, 40 davon decken 90 % der Aufrufe ab.
+- In der Gegenrichtung springt die Engine an nur **73 Stellen in 11 Modulen** in Abenteuerfunktionen, fast alle in einer Handvoll Verteiler.
+- Schwieriger ist, was verstreut ist: **372 feste Namen** (Orte, Kämpfe, Personen; davon 136 in der Wegetabelle `seg093`) und **183 Zugriffe auf Merker der Handlung** im Basissystem.
+- Empfehlung: **eine Schnittstelle, zwei Arten von Abenteuern.** Die Schicksalsklinge wird das erste Modul dahinter (bestehender C-Code), neue Abenteuer sind Datenpakete mit Skript.
+
+## 2. Wo geändert werden darf
+
+| Regel | Grund |
+|---|---|
+| Spielcode nur in `Quelle/` ändern, nie in `Nativ/src/` | `Nativ/src/` wird daraus erzeugt (nachgeprüft: exakt gleich) |
+| Danach `python Nativ/tools/quellen_neu.py` | erzeugt neu und behält die Zeilenenden, sonst gelten unter Windows 120 Dateien als geändert |
+| Änderungen in `#if !defined(__BORLANDC__)` setzen | `Quelle/` ergibt mit Borland C++ 3.1 ein bytegleiches Original. Das ist der Kern des Upstream-Projekts. 60 Module haben solche Blöcke schon |
+| Kein Aufruf über einen fremden Funktionstyp | WebAssembly bricht ab, Windows merkt nichts |
+
+Damit ist Frage 4 aus `dsa-extensions.md` (Einhängepunkte oder eigene Quellen) beantwortbar: echte Änderungen in `Quelle/` hinter dem Schalter. Textersetzung wie im Prototyp trägt nicht bei Hunderten Stellen.
+
+## 3. Einordnung der Module
+
+| Gruppe | Module | Was geschieht |
+|---|---|---|
+| **Abenteuer** | `068`–`071` Sondergebäude, `072` Informanten, `073` Tavernengerüchte, `077`–`091` 15 Dungeons, `109`–`118` Reiseereignisse | ins Modul |
+| **Gemischt, viel Abenteuer** | `093` Wegetabelle, `095` Mitreisende, `030` Gespräche, `065` Endkampf und Abspann, `066` Stadt, `075`/`076` Dungeon | Ablauf bleibt, Inhalt ins Modul |
+| **Gemischt, Einzelstellen** | `002`, `025`, `028`, `032`, `033`, `036`, `037`, `039`, `041`–`043`, `055`, `058`–`060`, `062`–`064`, `074`, `094`, `097`, `099`, `103`, `105`, `107`, `120` | einzelne Abfragen ersetzen |
+| **Basissystem** | Grafik und Ton `001`–`011`, Dateien und Anzeige `024`, `026`, `027`, `029`, Kampf `034`, `035`, `038`, `040`, `044`, `045`, Helden `046`–`050`, Lager `051`, `052`, Dienste `053`, `054`, `056`, `057`, `061`, Magie `098`–`102`, Talente und Gegenstände `103`–`108`, Krankheit und Gift `119`, `121` | bleibt |
+
+Auch in den Abenteuermodulen steckt Allgemeines, das zurück ins Basissystem gehört: `hero_disappear()` (`seg113`), Jagd und Zufallsbegegnungen (`seg117`), Gasthaus-, Lager- und Kletterbausteine (`seg109`), Gerüchtemechanik (`seg073`).
+
+## 4. Extension Points
+
+Stellen relativ zu `Nativ/src/`, zu ändern in `Quelle/`.
+
+| Nr. | Punkt | Heute | Künftig vom Modul |
+|---|---|---|---|
+| 1 | Dateien | `seg002.c` `open_and_seek_dat()`: einziger Zugriff auf `SCHICK.DAT`, Nummer 0–307 | Datei aus dem Paket, sonst Original |
+| 2 | Tabellen | `seg002.c` `schick_load_tables_from_exe()`: 588 Tabellen aus der EXE | überschriebene Tabellen (Abschnitt 5) |
+| 3 | Start | `seg120.c` `init_game_state()`: Travia-Tempel Thorwal, 17.1.15 Hal; `START___.GAM` | Ort, Datum, Gruppe |
+| 4 | Orte in Städten | `seg066.c` `do_special_buildings()` (24 Aufrufe), `enter_location_daspota()` | `ort_betreten(stadt, typ, nummer)` |
+| 5 | Stadteigenschaften | Thorwal, Prem, Phexcaer, Oberorken fest abgefragt in `seg025`, `seg055`, `seg066`, `seg095` (Wachen, Verhaftung) | Merkmal je Stadt in der Ortstabelle |
+| 6 | Dungeon-Ereignisse | `seg076.c` `g_dng_handlers[15]` | `dungeon_schritt()` |
+| 7 | Dungeon-Eingang, Bildersatz | `seg075.c` `DNG_enter_dungeon()`, `seg028.c` `prepare_dungeon_area()` | Startfeld, Blick, Ebene, Bildersatz je Dungeon |
+| 8 | Türen, Hebel, Gruben | `seg076.c` `DNG_door()`, `DNG_see_lever()`, `DNG_step()` (Spiegelrätsel) | `tuer_pruefen()`, `hebel()` |
+| 9 | Truhen | `seg092.c` `g_dng_specialchest_index[]` | Truhentabelle je Dungeon |
+| 10 | Gespräche | `seg030.c` `talk_switch()` (18 Daspota-Kämpfe, 7 Informantenfunktionen), Textplatzhalter in `do_talk()`; `seg025.c` `do_informer()` | `dialog_schritt()`, `dialog_text()`, Zuordnung Person zu Gespräch |
+| 11 | Reise | `seg109.c` `g_travel_event_handlers[146]`; `seg094.c` (Querweg, Olvir und Treborn) | `reiseereignis()`, `reise_schritt()` |
+| 12 | Seereise | `seg059`, `seg063`: Geisterschiff, Piraten, Krake | `seereise_ereignis()` |
+| 13 | Kampfregie | 8 Kämpfe fest im Code: F064, F084, F099, F122, F126_08, F144, DTHO05, DFIN28 (`seg032`, `033`, `036`, `037`, `039`, `041`, `042`) | `kampf_beginn()`, `kampf_gegnerzug()`, `kampf_gegner_tot()`, `kampf_ende()` |
+| 14 | Kampfeinleitung | `seg097.c` `GUI_print_fight_intro_msg()` | Teil von `kampf_beginn()` |
+| 15 | Mitreisende | `seg095.c` Treffpunkte, Abschied; `seg036.c` Fluchtregeln; `seg103.c` Harika beim Feilschen | Tabelle je Person, `npc_treffen()`, `npc_abschied()` |
+| 16 | Handlungsgegenstände | `seg107.c` Schuldbuch, Orkdokument, Beutel; `seg105.c` Opfergaben beim Wegwerfen | `gegenstand_benutzt()`, `gegenstand_abgelegt()` |
+| 17 | Zeit | `seg002.c` `do_timers()`: Einhorn, Sphärenriss, Orkmist, Giftfalle, Droge, Questmonate | `zeit_5min()`, `zeit_stunde()`, `zeit_tag()`, `zeit_monat()` |
+| 18 | Ende | `seg002.c`: Frist Oktober 17 Hal; `seg065.c` Endkampf, Hyggelik, Abspann | Frist und `spielende(grund)` |
+| 19 | Karten | `seg025.c` Schatzkarte, `seg074.c` `get_maploc()` | Karte des Abenteuers, Beschriftung |
+| 20 | Spielstand | `seg026.c` | Kennung und eigene Merker (Abschnitt 5) |
+
+Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie einzelner Kämpfe steht mitten im Kampfsystem.
+
+## 5. Daten, Tabellen, Spielstand
+
+**Archiv `SCHICK.DAT`** – „auslagern“ heißt hier zuordnen, nicht kopieren. Die Originaldaten gehören nicht uns und bleiben beim Spieler.
+
+| Zum Abenteuer | Zum Basissystem | Beides: Grundbestand plus Ergänzung |
+|---|---|---|
+| Stadtkarten 26–77, Stadttexte 78–129, Gespräche 156–175, Dungeons 242–286, Reisekarte und Wege 5, 8–10, 206, Ortsbeschreibungen 19, Reisetexte 190–198, 237, Sondergebäude 210, 211, 238, 239, Endszenen 135, 136, 138–140, Mitreisende 225–231, Geschichte 288 | Oberfläche, Schriften, Helden- und Waffenfiguren, Symbole, Zauber- und Kampfeffekte, Geräusche 289–306, Regeltexte | Gegenstände 208, 220; Gegner 209, 218 samt Figuren; Kämpfe 205; Kampfplätze 200; Porträts 179; Wandbilder 181–189; Musik |
+
+**Tabellen, die zum Abenteuer gehören:** Informanten, Heiler, Herbergen, Händler, Schmiede, Tavernen, Märkte (`g_*_descr_table`, `g_informer_tab`), Land- und Seewege mit Wegweisern und Häfen, Ortspositionen, Reiseereignisse (`g_tevents_tab`), Zufallsbegegnungen, Feiertage (Aventurien, also Basis mit Ersatzmöglichkeit).
+
+**Feste Obergrenzen durch den Spielstand:** 52 Städte, 94 Händler, 88 Tavernen, 74 Herbergen, 50 Schmiede, 15 Informanten, 160 Gesprächszustände, 78 Gegnerarten, 15 Ereignisse je Reise. Innerhalb dieser Grenzen geht Neubelegen ohne Codeänderung.
+
+**Merker:** Der Block von 5.952 Byte enthält mindestens 1.132 Byte reine Handlung (Dungeons 737, Daspota 232, Reiseereignisse 163). Vorschlag: Der Block bleibt unverändert, damit Originalspielstände ladbar bleiben. Kennung und eigene Merker eines neuen Abenteuers kommen in eine Begleitdatei.
+
+## 6. Vorgeschlagene Bauweise
+
+```
+        Basissystem (C)  --ruft-->  struct abenteuer (Schnittstelle, 20 Punkte)
+              ^                         |                        |
+              |                 schicksalsklinge.c         abenteuer_skript.c
+       Engine-Funktionen        vorhandene 31 Module       Interpreter + Paket (.dsax)
+       (132, davon 40 wichtig)  Verhalten wie Original     neue Abenteuer ohne C
+```
+
+- **Schnittstelle:** eine Struktur aus Funktionszeigern und Tabellen. Leere Einträge bedeuten „Basisverhalten“.
+- **Schicksalsklinge als erstes Modul:** Nur so lässt sich beweisen, dass die Schnittstelle vollständig ist, denn das Original muss unverändert spielbar bleiben.
+- **Neue Abenteuer als Paket mit Skript:** Der Interpreter ist nur eine zweite Umsetzung derselben Schnittstelle. Die 40 meistgenutzten Engine-Funktionen sind zugleich der Befehlssatz.
+- **Verworfen: Abenteuer als nachladbares WebAssembly-Modul (dlopen).** Es müsste 132 Funktionen und rund 100 globale Variablen binär stabil halten, und das Zusammenspiel mit Asyncify ist ungeprüft. Für Autoren brächte es C statt lesbarer Skripte.
+- **Beweis der Trennung:** Das Basissystem muss ohne die 31 Module linken, mit einem leeren Abenteuer.
+
+## 7. Reihenfolge
+
+| Stufe | Inhalt | Fertig, wenn |
+|---|---|---|
+| 0 | Absicherung: Rauchtest (vorhanden), fester Startwert für den Zufall, Vergleichsläufe für Kampf, Dungeon, Reise | gleiche Eingaben ergeben gleichen Spielstand vor und nach dem Umbau |
+| 1 | Schnittstelle, Verteiler umstellen (Punkte 4, 6, 9, 10, 11, 14) | Zähler „Funktionen des Abenteuers“ 73 → 0 |
+| 2 | Verstreute Sonderfälle (Punkte 5, 7, 8, 12, 13, 15–19) | beide anderen Zähler → 0, leeres Abenteuer linkt |
+| 3 | Dateivorrang und Tabellen aus dem Paket (Punkte 1–3), Begleitdatei (20) | Wüstengrab lädt aus einem Paket |
+| 4 | Skriptsprache für Dungeon, Gespräch, Kampf | Wüstengrab ohne C-Code, durchgespielt |
+| 5 | Stadt, dann Reise | zweites Abenteuer ohne C-Änderung |
+
+Gegenüber `dsa-extensions.md` ist die Reihenfolge geändert: erst die Schnittstelle am Original beweisen, dann Paket und Skript. Sonst entsteht ein zweiter Weg neben dem Original, und die Trennung passiert nie.
+
+## 8. Rückgabe an den Upstream
+
+- Der Branch enthält drei trennbare Teile: Absturzkorrektur, Browser-Fassung, Modularisierung. Für einen Pull Request jeweils eigene Commits herauslösen.
+- `docs/`, `CLAUDE.md` und lokale Pfade gehören nicht in den Pull Request.
+- Das Projekt hat Bytegleichheit als Ziel. Vor Stufe 1 beim Entwickler nachfragen, ob eine Modularisierung erwünscht ist.
+
+## 9. Offen
+
+1. Skriptsprache: eigene kleine Sprache (Empfehlung) oder Lua?
+2. Befehle deutsch oder englisch? Für den Upstream spricht Deutsch, der Code ist deutsch kommentiert.
+3. Startgruppe neuer Abenteuer: fest, Generator oder beides?
