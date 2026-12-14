@@ -1,7 +1,7 @@
 # Karten, Türen, Treppen und Kämpfe. Übersetzen: python Nativ/tools/paket_bauen.py abenteuer/sonnenkoenig
 # Felder: [ebene, x, y].   . Gang  # Wand  D Tür  v ^ Treppe  B Säule  C Truhe  G Wand, die das Skript öffnet
 name = "Das Grab des Sonnenkönigs"
-datei = 61          # F061 = Dungeon 4
+datei = "grab"      # im Skript: dungeon grab "grab"
 
 ebenen = ["""
 ################

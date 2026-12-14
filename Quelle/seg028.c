@@ -36,6 +36,7 @@
 #include "seg066.h"
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
+#include "welt.h"
 #endif
 
 static signed int g_locations_tab_size = 0;	// ds:0x5eb8
@@ -527,6 +528,9 @@ void load_map(void)
 
 		read_archive_file(handle, (gs_travel_map_ptr = g_renderbuf_ptr), 64098);
 		close(handle);
+#if !defined(__BORLANDC__)
+		welt_karte(gs_travel_map_ptr);
+#endif
 
 #if defined(__BORLANDC__)
 		if (g_ems_enabled) {

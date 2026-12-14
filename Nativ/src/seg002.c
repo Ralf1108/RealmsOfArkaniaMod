@@ -103,6 +103,7 @@ static int g_skip_copy_protection =
 #endif
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
+#include "welt.h"
 #endif
 
 /* BSS Variables */
@@ -1213,7 +1214,7 @@ static signed int open_and_seek_dat(const uint16_t fileindex)
 
 #if !defined(__BORLANDC__)
 	/* eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang */
-	if ((handle = abenteuer_datei(g_fnames_v302de[fileindex], &end)) != -1) {
+	if ((handle = abenteuer_datei(welt_dateiname(fileindex), &end)) != -1) {
 		g_archive_file_offset = 0;
 		g_archive_file_length = g_archive_file_remaining = end;
 		return handle;
@@ -1231,7 +1232,11 @@ static signed int open_and_seek_dat(const uint16_t fileindex)
 #endif
 
 		/* seek to the fileindex position in the offset table */
+#if !defined(__BORLANDC__)
+		lseek(handle, welt_dateinummer(fileindex) * 4, SEEK_SET);
+#else
 		lseek(handle, fileindex * 4, SEEK_SET);
+#endif
 
 		/* read the start offset of the desired file */
 		_read(handle, (uint8_t*)&start, 4);

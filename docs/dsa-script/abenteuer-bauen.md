@@ -1,6 +1,6 @@
 # Ein eigenes Abenteuer bauen
 
-Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des Spiels. Vorbild: [abenteuer/sonnenkoenig/](../../abenteuer/sonnenkoenig/) (ein Dungeon, zwei Ebenen, drei Kämpfe, ein Rätsel).
+Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des Spiels. Vorbild: [abenteuer/sonnenkoenig/](../../abenteuer/sonnenkoenig/) (ein Dungeon, zwei Ebenen, drei Kämpfe, ein Rätsel) und [abenteuer/suedweg/](../../abenteuer/suedweg/) (eigene Stadt, eigene Wege).
 
 ## Aufbau des Ordners
 
@@ -8,8 +8,9 @@ Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des S
 |---|---|
 | `*.abt` | Ereignisse, Gespräche, Truhen und alle Texte, siehe [sprache.md](sprache.md) |
 | `quelle/dungeon*.toml` | Karten, Türen, Treppen, Kämpfe in lesbarer Form |
+| `quelle/stadt*.toml` | Stadtpläne mit Gebäuden, siehe [welt.md](welt.md) |
 | `quelle/bilder.py` | freiwillig: malt eigene Wandbilder |
-| `F061.DNG`, `.DDT`, `.DTX`, `KAEMPFE.LST`, `MARBLESL.NVF` | daraus erzeugt, nicht von Hand ändern |
+| `grab.DNG`, `.DDT`, `.DTX`, `flomersheim.DAT`, `.LTX`, `KAEMPFE.LST`, `MARBLESL.NVF` | daraus erzeugt, nicht von Hand ändern |
 
 ```
 python Nativ/tools/paket_bauen.py abenteuer/sonnenkoenig
@@ -52,7 +53,6 @@ Spielt den Lösungsweg aus `test/abenteuer/loesung.mjs` durch: läuft, öffnet T
 - Ein Text passt bis 420 Zeichen in ein Fenster, mehr meldet das Spiel beim Laden als Fehler.
 - Die Schrift hat nur Großbuchstaben. Klein geschriebene Texte wandelt das Spiel selbst um, „ und “ werden zu seinen Anführungszeichen.
 - Eigene Merker und `inhalt` haben zusammen 349 Bytes Platz (Merker 2 je Wert, Inhalt 1 je Gegenstand). Ändern sich Namen, Zahl oder Reihenfolge, beginnen sie beim Laden alter Spielstände wieder mit den Anfangswerten.
-- **Plätze:** Das Spiel hat 15 Dungeons (1 bis 15) und 52 Orte (1 bis 52) mit festen Dateinamen. Ein Abenteuer belegt diese Plätze mit eigenen Dateien, mehr gibt es nicht. Ausprobiert ist das nur für Dungeon 4, für Orte noch nicht.
-- Dateinamen der Dungeonplätze: 1 = `SHIP`, 2 = `F046`, 3 = `F051`, 4 = `F061`, 5 = `F076`, 6 = `F094`, 7 = `F100`, 8 = `F108`, 9 = `F126`, 10 = `F129`, 11 = `F131`, 12 = `OBER`, 13 = `PREM`, 14 = `THORWAL`, 15 = `FINAL`. Dungeon 4 besteht also aus `F061.DNG`, `F061.DDT` und `F061.DTX`.
+- Höchstens 15 Dungeons und 52 Orte, alle mit eigenen Namen, siehe [welt.md](welt.md).
 - Wandbilder: 58 Stück in den Maßen des ersetzten Satzes (`bilder.py`, Liste `MASSE`). Sie dürfen größer sein als die des Spiels.
 - Die Startgruppe hat schon Ausrüstung dabei, zum Beispiel volle Wasserschläuche.

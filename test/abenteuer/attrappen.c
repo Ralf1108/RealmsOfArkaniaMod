@@ -172,9 +172,12 @@ signed int __wrap_select_hero_from_group(char *t) { return held("select_hero_fro
 void __wrap_do_location(void)
 {
 	if (!laeuft) js_abbruch(1); /* Spiel ist bereit */
+	if (spielt && gs_town_loc_type == LOCTYPE_WILDCAMP) { timewarp_until_time_of_day(HOURS(8)); return; }	/* sonst bleibt es auf der Reise Nacht */
 	logge("do_location(typ=%d,index=%d,daten=%d)", gs_town_loc_type, gs_town_typeindex, gs_town_locdata);
 }
 void __real_do_dungeon(void);
+void __real_do_town(void);
+void __wrap_do_town(void) { if (!laeuft) js_abbruch(1); __real_do_town(); }	/* oder auf der Straße */
 void __wrap_do_dungeon(void) { if (!laeuft) js_abbruch(1); __real_do_dungeon(); }	/* eigenes Abenteuer beginnt im Dungeon */
 void __wrap_handle_gui_input(void) { if (spielt) { g_action_id = eingabe; eingabe = 0; return; } static const int a[] = { 0, 0, 1, 129, 130, 131, 132, 133, 134, 135, 136, 137 }; g_action_id = a[wuerfel(12)]; logge("handle_gui_input()=%d", (int)g_action_id); }
 
@@ -195,6 +198,8 @@ void __real_save_npc(const signed int);
 void __wrap_write_chr_temp(const signed int a) { if (spielt) __real_write_chr_temp(a); else logge("write_chr_temp(%d)", a); }
 void __wrap_save_npc(const signed int a) { if (spielt) __real_save_npc(a); else logge("save_npc(%d)", a); }
 void __real_wait_for_vsync(void);
+void __real_set_and_spin_lock(void);
+void __wrap_set_and_spin_lock(void) { if (!spielt) __real_set_and_spin_lock(); }	/* wartet auf die Uhr, die es hier nicht gibt */
 void __wrap_wait_for_vsync(void) { if (bilder) __real_wait_for_vsync(); } /* treibt den Zeitgeber, den Kampfbilder brauchen */
 int32_t __real_process_nvf_extraction(struct nvf_extract_desc *nvf);
 int32_t __wrap_process_nvf_extraction(struct nvf_extract_desc *nvf) { return bilder ? __real_process_nvf_extraction(nvf) : 0; }
@@ -366,11 +371,25 @@ EMSCRIPTEN_KEEPALIVE int fall(int art, int a, int b, uint32_t saat, int mit)
 }
 
 /* ---------- Loesungsweg ---------- */
+void __real_do_location(void); void __real_handle_input(void); signed int do_travel_mode(void);
+void __wrap_handle_input(void)	/* Landkarte: im Stand den Wegweiser oeffnen, unterwegs nichts druecken */
+{
+	if (!spielt || !gs_show_travel_map) { __real_handle_input(); return; }
+	g_action_id = 0; g_mouse_leftclick_event = 0; g_mouse_rightclick_event = !g_traveling;
+}
 extern int32_t skript_lies(const char *name);
 EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der Dungeonschleife, 1 = speichern, 2 = laden */
 {
 	spielt = laeuft = 1; mitschrift = 0; budget = aufrufe = 0; start_phase = 0;
 	if (was == 0) { eingabe = wert; g_lockpick_try_counter = 0; __real_do_dungeon(); }
+	if (was == 3) {	/* ein Durchgang der Hauptschleife: Haus, Stadt, Dungeon oder Reise */
+		eingabe = wert; g_lockpick_try_counter = 0; g_mouse_rightclick_event = 0;	/* der Klick vom Wegweiser */
+		if (gs_town_loc_type == LOCTYPE_SIGNPOST) __real_do_location();
+		else if (gs_town_loc_type) { char t[60]; sprintf(t, "HAUS %d,%d,%s", gs_town_loc_type, gs_town_typeindex, get_tx(gs_town_locdata)); js_antwort(t, NULL); leave_location(); }
+		else if (gs_town_id) __real_do_town();
+		else if (gs_dungeon_id) __real_do_dungeon();
+		else if (gs_show_travel_map) do_travel_mode();
+	}
 	if (was == 1) save_game_state();
 	if (was == 2) load_game_state();
 	laeuft = spielt = 0;

@@ -52,6 +52,17 @@ FAELLE.push(
   R('kartenfeld_setze 3, 4, kartenart.wand, 1\nkartenfeld_setze 3, 4, kartenart.grube\nzurück karte[4 * 16 + 3]', 0x61), R('kartenfeld_setze 3, 4, kartenart.wand\nzurück kartenfeld(3, 4)', 15), R('kartenfeld_setze 16, 0, 1', 'probe.abt, Zeile 3: dieses Kartenfeld gibt es nicht'),
   R('flucht_nach feld(1, 2, 3, ost)\nzurück fluchtfeld[0] = fluchtfeld[3] und fluchtfeld[2] = feld(1, 2, 3, ost)', 1), R('versetze_stadt ort.prem, 4, 5, west\nzurück ort * 1000 + x * 100 + y * 10 + blick', 39453),
 );
+// eigene Welt
+const WELT = 'abenteuer "Probe"\nort a "A-Dorf", 10, 20\n  plan "a"\nkreuzung k "Kreuz", 30, 40\n', W = (rest, soll) => [WELT + rest, UTF(soll)];
+FAELLE.push(
+  R('zurück a * 100 + k * 10 + w', 121, WELT + 'weg w\n  von a 2 nach k\n  länge 9\n  stelle 3\n    ausgabe "x"'),
+  W('weg w\n  von a nach a\n  länge 9\n', 'probe.abt, Zeile 6: ein Weg verbindet zwei verschiedene Orte'), W('weg w\n  von a nach k 2\n  länge 9\n', 'probe.abt, Zeile 6: nach: eine Kreuzung hat keine Nummern'),
+  W('weg w\n  von a nach k\n  länge 9\n  stelle 9\n    ausgabe "x"\n', 'probe.abt, Zeile 8: stelle: 1 bis 8 Meilen'), W('weg w\n  von a nach k\n', 'probe.abt, Zeile 8: der Weg w braucht von ... nach und länge'),
+  W('weg w\n  von a nach nirgends\n', 'probe.abt, Zeile 6: nach: feste Zahl erwartet'), W('ort a "Noch einer", 1, 1\n  plan "b"\n', 'probe.abt, Zeile 5: a gibt es schon'),
+  W('ort b "B-Dorf", 1, 1\n', 'probe.abt, Zeile 7: der Ort b braucht einen Stadtplan: plan "datei"'), W('ort b "B-Dorf", 400, 1\n  plan "b"\n', 'probe.abt, Zeile 5: b liegt nicht auf der Karte (0 bis 318, 0 bis 198)'),
+  W('ort b "B-Dorf", 1, 1\n  plan "../b"\n', 'probe.abt, Zeile 6: plan: im Dateinamen gehen nur Buchstaben ohne Umlaute, Ziffern, _ und -, ohne Endung'),
+  ['kreuzung k "Kreuz", 30, 40\n', UTF('probe.abt, Zeile 1: kreuzung gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"')],
+);
 export function sprachtest(S) {
   let schlecht = 0;
   for (const [rumpf, soll, kopf] of FAELLE) { const text = kopf ? rumpf : rumpf + KOPF, ist = S.sprache(text); if (ist !== String(soll)) { schlecht++; console.log(`${text}\n  soll: ${soll}\n  ist:  ${ist}\n`); } }

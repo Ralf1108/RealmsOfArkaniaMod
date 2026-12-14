@@ -158,6 +158,13 @@ B(leiche)
 B(bild) { load_ani(w[0]); draw_main_screen(); init_ani(0); return 0; }
 B(bild_ende) { disable_ani(); g_request_refresh = 1; return 0; }
 B(versetze) { gs_x = w[0]; gs_y = w[1]; gs_viewdir = w[2]; DNG_update_pos(); return 0; }
+/* auf der Landkarte erst, wenn die Reise so weit ist */
+B(dungeon_betreten) { if (gs_show_travel_map) gs_travel_detour = w[0]; else DNG_enter_dungeon(w[0]); return 0; }
+B(auf_karte)
+{
+	if (!skript_ort(w[0])) { skript_abbruch("auf_karte: das ist kein eigener Ort"); return 0; }
+	gs_town_typeindex = w[0]; gs_current_signpost_typeindex = 1; gs_town_id = gs_town_loc_type = 0; gs_show_travel_map = 1; return 0;
+}
 B(versetze_stadt) { gs_town_id = w[0]; gs_x = w[1]; gs_y = w[2]; gs_viewdir = w[3]; gs_town_loc_type = LOCTYPE_NONE; g_fading_state = 3; return 0; }
 B(flucht_nach) { int i; for (i = 0; i < 4; i++) g_fig_escape_position[i] = w[0]; return 0; }
 static uint8_t *kartenplatz(int32_t x, int32_t y) { if (x < 0 || x > 15 || y < 0 || y > 15) { skript_abbruch("dieses Kartenfeld gibt es nicht"); return NULL; } return &g_dng_map[y * 16 + x]; }

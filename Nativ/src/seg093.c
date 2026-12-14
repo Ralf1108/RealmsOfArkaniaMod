@@ -40,6 +40,7 @@
 #include "seg097.h"
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
+#include "welt.h"
 #endif
 
 struct struct_land_route g_land_routes[LROUTE_ID__END - 1]; // ds:0x9dc6
@@ -421,6 +422,9 @@ signed int do_travel_mode(void)
 
 	g_mouse_leftclick_event = 0;
 
+#if !defined(__BORLANDC__)
+an_der_kreuzung:	/* eigene Welt: nach der Ankunft an einer Kreuzung geht die Reise auf der Karte weiter */
+#endif
 	signpost_ptr = &g_signposts[0];
 
 	do {
@@ -465,8 +469,15 @@ signed int do_travel_mode(void)
 					}
 
 					gs_trv_signpost_menu_town_ids[i] = gs_town_id;
+#if !defined(__BORLANDC__)
+					if (!welt_kreuzung(gs_town_id)) {	/* dort gibt es kein Zurueck in einen Ort */
+						destinations_tab[i] = get_ttx(613);
+						i++;
+					}
+#else
 					destinations_tab[i] = get_ttx(613); /* "ZURÜCK" */
 					i++;
+#endif
 
 					sprintf(g_text_output_buf, get_ttx(545), get_ttx(235 + gs_town_id)); /* "WOHIN WILLST DU DEINE GRUPPE VON %s AUS SC..." / TEXT.LTX 236..287: Ortsname */
 
@@ -483,7 +494,15 @@ signed int do_travel_mode(void)
 
 					set_and_spin_lock();
 
+#if !defined(__BORLANDC__)
+					if (welt_kreuzung(gs_town_id) && tmp2 == -2) {
+						g_mouse_rightclick_event = g_action_id = 0;
+						continue;
+					}
+					if ((i - 1 == tmp2 && !welt_kreuzung(gs_town_id)) || tmp2 == -2)
+#else
 					if (i - 1 == tmp2 || tmp2 == -2)
+#endif
 					{
 						gs_show_travel_map = 0;
 						gs_viewdir = REVERSE_VIEWDIR(gs_viewdir);
@@ -503,6 +522,12 @@ signed int do_travel_mode(void)
 						|| route_id == LROUTE_ID_SKJAL_ORVIL
 						|| route_id == LROUTE_ID_SKELELLE_PHEXCAER
 					)) {
+#endif
+#if !defined(__BORLANDC__)
+						if (welt_da()) {	/* das Skript hat selbst geantwortet */
+							if (welt_kreuzung(gs_town_id)) goto an_der_kreuzung;
+							break;
+						}
 #endif
 						/* routes not available in winter */
 						GUI_input(get_tx(69), 0); /* "IM WINTER IST DIESE STRECKE LEBENSGEFÄHRLICH. IHR KÖNNT SIE NICHT B..." */
@@ -527,6 +552,24 @@ signed int do_travel_mode(void)
 					}
 #endif
 
+#if !defined(__BORLANDC__)
+					{
+						const signed int ziel = gs_journey_direction == JOURNEY_DIRECTION_BACKWARD ? gs_town_id : gs_journey_destination_town_id;
+
+						if (welt_kreuzung(ziel) && !gs_travel_detour && g_game_state == GAME_STATE_MAIN) {
+							const signed int angekommen = ziel != gs_town_id;
+
+							gs_town_id = gs_town_typeindex = ziel;
+							gs_current_signpost_typeindex = 1;
+							set_town_marker_and_textbox(ziel);
+							g_mouse_rightclick_event = g_mouse_leftclick_event = g_action_id = 0;
+							if (angekommen) g_abenteuer.kreuzung_ankunft(ziel);
+							if (!gs_travel_detour && g_game_state == GAME_STATE_MAIN) goto an_der_kreuzung;
+							if (gs_travel_detour) DNG_enter_dungeon(gs_travel_detour);
+							break;
+						}
+					}
+#endif
 					if (gs_journey_direction == JOURNEY_DIRECTION_BACKWARD)
 					{
 						if (gs_travel_detour && gs_travel_detour != 99)
@@ -575,7 +618,11 @@ signed int do_travel_mode(void)
 						}
 					}
 
+#if !defined(__BORLANDC__)
+					if (town_id == -1 && !welt_da() && (tmp1 = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_travelmap)))
+#else
 					if (town_id == -1 && (tmp1 = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_travelmap)))
+#endif
 					{
 						town_id = tmp1 + 51; /* Kartengebiete: MAPTEXT.LTX 52..68 */
 					}

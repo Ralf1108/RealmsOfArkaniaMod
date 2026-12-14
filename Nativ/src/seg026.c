@@ -48,6 +48,7 @@
 #include "seg106.h"
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
+#include "welt.h"
 #endif
 
 extern const char g_str_temp_fmt[];
@@ -517,6 +518,9 @@ void load_tx(const signed int index)
 	split_textbuffer((char**)g_tx_index, g_buffer7_ptr, archive_file_len);
 
 	g_tx_file_index = index;
+#if !defined(__BORLANDC__)
+	welt_texte(index);
+#endif
 }
 
 /* laedt eine Textdatei in g_buffer8_ptr, Zeiger nach g_tx2_index (get_tx2()) */

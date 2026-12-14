@@ -107,6 +107,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `ebene_tiefer()` |  | eine Ebene hinab |
 | `ebene_höher()` |  | eine Ebene hinauf |
 | `dungeon_verlassen()` |  | die Gruppe verlässt den Dungeon |
+| `auf_karte(kreuzung)` |  | stellt die Gruppe auf die Landkarte an eine eigene Kreuzung, im Dungeon erst dungeon_verlassen |
 | `dungeon_betreten(dungeon)` |  | die Gruppe betritt einen Dungeon an seinem Eingang |
 | `grube(schaden)` |  | Fallgrube, bleibt auf der Karte |
 | `kartenfeld(x, y)` | Zahl | Art eines Felds auf der Karte der Ebene, kartenart.* |

@@ -92,6 +92,8 @@ struct abenteuer {
 	void (*schmied_schritt)(int zustand);
 	int (*feilschen_bonus)(void);
 	void (*schatzkarte)(void);				/* Optionen: Karte ansehen */
+	void (*ort_stelle)(int stadt, int x, int y);		/* neues Feld auf der Strasse */
+	void (*kreuzung_ankunft)(int kreuzung);			/* auf der Landkarte; gs_travel_detour = Dungeon, der jetzt folgt */
 	int (*ort_betreten)(int stadt);				/* eigene Behandlung des Ortsfelds: 0/1 = Ergebnis von enter_location(), -1 = wie ueblich */
 	void (*sondergebaeude)(void);				/* LOCTYPE_SPECIAL: gs_town_id, gs_town_typeindex */
 	void (*auskunft)(int person);				/* LOCTYPE_INFORMER, person ab 0 */
@@ -108,7 +110,7 @@ struct abenteuer {
 
 	/* --- Reise --- */
 	struct trv_start_point *wegweiser, *haefen;		/* Listen, Ende town_id == -1 */
-	int (*weg_gesperrt)(int landweg);			/* im Winter */
+	int (*weg_gesperrt)(int landweg);			/* 1 = gesperrt; den Text vom Winter gibt es nur ohne eigene Orte */
 	void (*weg_vorstrecke)(int landweg, int loeschen);	/* zusaetzliche Strecke auf die Karte zeichnen */
 	int (*weg_umkehr)(int landweg);				/* 1 = Umkehren moeglich */
 	void (*weg_abzweig)(void);				/* nach der Landreise: weiter auf einem abzweigenden Weg */

@@ -40,6 +40,15 @@ const char *skript_titel(void) { return titel; }
 static int32_t beginn[13]; static int beginn_da;
 static struct skript_weg *wege; static int weg_n;
 const int32_t *skript_beginn(void) { return beginn_da ? beginn : NULL; }
+static struct skript_ort orte[53]; static int ort_n;
+static struct skript_landweg landwege[60]; static int landweg_n;
+static struct skript_stelle stellen[256]; static int stelle_n;
+static struct { char *datei; int stellen; } eigene_dungeons[16]; static int eigener_dungeon_n;	/* ab 1 */
+const struct skript_ort *skript_ort(int nr) { return nr >= 1 && nr <= ort_n ? &orte[nr] : NULL; }
+const struct skript_landweg *skript_landweg(int nr) { return nr >= 1 && nr <= landweg_n ? &landwege[nr] : NULL; }
+const struct skript_stelle *skript_stelle(int nr) { return nr < stelle_n ? &stellen[nr] : NULL; }
+const char *skript_dungeondatei(int d) { return d >= 1 && d <= eigener_dungeon_n ? eigene_dungeons[d].datei : NULL; }
+int skript_dungeon_stellen(int d) { return d >= 1 && d < 16 && eigene_dungeons[d].stellen; }
 const struct skript_weg *skript_weg(int nr) { return nr < weg_n ? &wege[nr] : NULL; }
 static int eintrag_alt, truhe_alt, weg_alt;	/* was davor liegt, gehoert zum ergaenzten Abenteuer und darf ersetzt werden */
 const struct skript_dungeon *skript_dungeon(int d) { int i; for (i = dungeon_n - 1; i >= 0; i--) if (dungeons[i].dungeon == d) return &dungeons[i]; return NULL; }
@@ -446,11 +455,14 @@ static void truhe_block(int d)
 }
 static void dungeon_block(void)
 {
-	int32_t d, w; struct skript_dungeon k = { 0 }; int eingang = 0; einzahl("dungeon", &d); blockanfang(); k.dungeon = d; k.bilder = 2;
+	int32_t d, w; struct skript_dungeon k = { 0 }; int eingang = 0; einzahl("dungeon", &d);
+	if (tok == T_TEXT) lies(); else if (eigener_dungeon_n) fehler("dungeon: hier fehlt die Datei, zum Beispiel dungeon grab \"grab\"");
+	blockanfang(); k.dungeon = d; k.bilder = 2;
 	while (tok != T_AUS && tok != T_ENDE) {
 		if (nimm("schritt")) eintrag_block(eintrag_neu(EV_dungeon_schritt, d));
 		else if (nimm("kampftext")) { const int e = eintrag_neu(EV_kampf_einleitung, d); eintraege[e].parameter = namensliste(); eintrag_block(e); }
 		else if (nimm("truhe")) truhe_block(d);
+		else if (nimm("stelle")) { const int f = feld_lesen(); if (d < 1 || d > 15) fehler("dungeon: 1 bis 15"); eigene_dungeons[d].stellen = 1; eintrag_block(eintrag_neu(EV_dungeon_stelle, d << 16 | f)); }
 		else if (nimm("eingang")) {
 			const int f = feld_lesen(); brauche(","); einzahl("blick", &w); if (w < 0 || w > 3) fehler("eingang: Blick ist nord, ost, süd oder west");
 			eingang = 1; k.eingang[0] = f >> 8 & 15; k.eingang[1] = f & 15; k.eingang[2] = w; k.eingang[3] = f >> 12; zeilenende();
@@ -459,7 +471,7 @@ static void dungeon_block(void)
 			for (i = 0; i < 3 && !ist(art[i]); i++) { }
 			if (i == 3) fehler("bilder: holz, marmor oder stein"); k.bilder = i; lies(); zeilenende();
 		} else if (nimm("abblenden")) { k.abblenden = 1; zeilenende(); }
-		else fehler("in einem Dungeon gibt es nur eingang, bilder, abblenden, schritt, truhe und kampftext, nicht %s", tok_text);
+		else fehler("in einem Dungeon gibt es nur eingang, bilder, abblenden, schritt, stelle, truhe und kampftext, nicht %s", tok_text);
 	}
 	blockende(); if (eingang) { dungeons = groesser(dungeons, dungeon_n, sizeof(*dungeons)); dungeons[dungeon_n++] = k; }
 }
@@ -507,6 +519,98 @@ static void kopfzeilen(int n, char **namen, char **inhalte)
 
 static void datei_beginnen(const char *quelltext) { if (!strncmp(quelltext, "\xef\xbb\xbf", 3)) quelltext += 3; q = quelltext; lesezeile = 1; tiefe_n = tiefen[0] = wartend = klammern = lokal_n = 0; zeilenanfang = 1; lies(); }
 
+/* ---------- eigene Welt ---------- */
+static void eigener_name(char *n, int32_t w)
+{
+	int32_t alt; if (suche_name(n, &alt)) fehler("%s gibt es schon", n);
+	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n++].wert = w;
+}
+static char *dateiname(const char *wofuer)
+{
+	const char *p = tok_text; char *n; if (tok != T_TEXT) fehler("%s: hier fehlt der Name der Datei in Anführungszeichen", wofuer);
+	for (; *p; p++) if (!isalnum((unsigned char)*p) && *p != '_' && *p != '-') fehler("%s: im Dateinamen gehen nur Buchstaben ohne Umlaute, Ziffern, _ und -, ohne Endung", wofuer);
+	if (p == tok_text || p - tok_text > 40) fehler("%s: der Dateiname ist leer oder zu lang", wofuer);
+	n = kopie(tok_text, (int)strlen(tok_text)); lies(); return n;
+}
+/* vor allem anderen: die Namen, damit sie ueberall gelten, egal in welcher Datei sie stehen */
+static void weltnamen(void)
+{
+	int tiefe = 0;
+	while (tok != T_ENDE) {
+		const int kreuzung = ist("kreuzung");
+		if (tok == T_EIN) tiefe++; else if (tok == T_AUS) tiefe--;
+		if (tiefe || tok != T_NAME) { lies(); continue; }
+		if (ist("dsa_script") || ist("nutzt")) { zeile_weg(); continue; }
+		if (nimm("ort") || nimm("kreuzung")) {
+			struct skript_ort o; int32_t w; memset(&o, 0, sizeof(o)); o.kreuzung = kreuzung;
+			if (ort_n == 52) fehler("höchstens 52 Orte und Kreuzungen");
+			o.name = neuer_name("ort"); if (tok != T_TEXT) fehler("%s: hier fehlt die Aufschrift in Anführungszeichen", o.name);
+			{ const int t = fester_text(tok_text); o.titel = texte[t - SKRIPT_TEXT]; } lies();
+			brauche(","); einzahl("x", &w); o.x = w; brauche(","); einzahl("y", &w); o.y = w;
+			if (o.x < 0 || o.x > 318 || o.y < 0 || o.y > 198) fehler("%s liegt nicht auf der Karte (0 bis 318, 0 bis 198)", o.name);
+			orte[++ort_n] = o; eigener_name(o.name, ort_n);
+		} else if (nimm("weg")) {
+			if (landweg_n == 59) fehler("höchstens 59 Wege");
+			memset(&landwege[++landweg_n], 0, sizeof(landwege[0])); landwege[landweg_n].name = neuer_name("weg"); eigener_name(landwege[landweg_n].name, landweg_n);
+		} else if (nimm("dungeon")) {
+			char *n; if (tok != T_NAME) { lies(); continue; }
+			n = kopie(tok_text, (int)strlen(tok_text)); lies(); if (tok != T_TEXT) continue;	/* vorhandener Name */
+			if (eigener_dungeon_n == 15) fehler("höchstens 15 Dungeons");
+			eigene_dungeons[++eigener_dungeon_n].datei = dateiname(n); eigener_name(n, eigener_dungeon_n);
+		} else lies();
+	}
+}
+static void nur_eigenstaendig(const char *was) { if (!titel) fehler("%s gibt es nur in eigenständigen Abenteuern, siehe abenteuer \"Titel\"", was); }
+static void ort_block(int kreuzung)
+{
+	int32_t nr; struct skript_ort *o;
+	einzahl("ort", &nr); o = &orte[nr];
+	nur_eigenstaendig(kreuzung ? "kreuzung" : "ort");
+	while (tok != T_ZEILE && tok != T_ENDE) lies();
+	if (tok == T_ZEILE) lies();
+	if (tok == T_EIN) {
+		lies();
+		while (tok != T_AUS && tok != T_ENDE) {
+			if (!kreuzung && nimm("plan")) {
+				int32_t w; if (tok == T_TEXT) o->datei = dateiname("plan"); else { einzahl("plan", &w); if (w < 1 || w > 52) fehler("plan: diesen Ort gibt es im Original nicht"); o->plan = w; } zeilenende();
+			} else if (!kreuzung && nimm("stelle")) {
+				int32_t x, y; einzahl("x", &x); brauche(","); einzahl("y", &y); if (x < 0 || x > 31 || y < 0 || y > 15) fehler("stelle: dieses Feld gibt es nicht");
+				eintrag_block(eintrag_neu(EV_ort_stelle, nr << 16 | x << 8 | y));
+			} else if (kreuzung && nimm("ankunft")) eintrag_block(eintrag_neu(EV_kreuzung_ankunft, nr));
+			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft, nicht %s" : "in einem Ort gibt es nur plan und stelle, nicht %s", tok_text);
+		}
+		blockende();
+	}
+	if (!kreuzung && !o->datei && !o->plan) fehler("der Ort %s braucht einen Stadtplan: plan \"datei\"", o->name);
+}
+static void ortsangabe(const char *wofuer, int *ort, int *platz)
+{
+	int32_t w; einzahl(wofuer, &w); if (!skript_ort(w)) fehler("%s: das ist kein eigener Ort", wofuer); *ort = w; *platz = 1;
+	if (tok == T_ZAHL) { einzahl(wofuer, &w); if (w < 1 || w > 99) fehler("%s: Nummer des Wegweisers", wofuer); if (orte[*ort].kreuzung) fehler("%s: eine Kreuzung hat keine Nummern", wofuer); *platz = w; }
+}
+static void weg_block(void)
+{
+	int32_t nr, w; struct skript_landweg *l; int n = 0; int16_t p[2 * 64];
+	einzahl("weg", &nr); l = &landwege[nr];
+	nur_eigenstaendig("weg"); blockanfang();
+	while (tok != T_AUS && tok != T_ENDE) {
+		if (nimm("von")) { ortsangabe("von", &l->von, &l->von_platz); brauche("nach"); ortsangabe("nach", &l->nach, &l->nach_platz); if (l->von == l->nach) fehler("ein Weg verbindet zwei verschiedene Orte"); zeilenende(); }
+		else if (nimm("laenge")) { einzahl("länge", &w); if (w < 1 || w > 255) fehler("länge: 1 bis 255 Meilen"); l->laenge = w; zeilenende(); }
+		else if (nimm("tempo")) { einzahl("tempo", &w); if (w < -50 || w > 100) fehler("tempo: -50 bis 100 Prozent"); l->tempo = w / 10; zeilenende(); }
+		else if (nimm("begegnungen")) { einzahl("begegnungen", &w); if (w < 0 || w > 100) fehler("begegnungen: 0 bis 100 Prozent am Tag"); l->begegnungen = w; zeilenende(); }
+		else if (nimm("ueber")) {
+			do { if (n == 64) fehler("über: höchstens 64 Punkte"); einzahl("x", &w); if (w < 0 || w > 319) fehler("über: x liegt nicht auf der Karte"); p[2 * n] = (int16_t)w; brauche(","); einzahl("y", &w); if (w < 0 || w > 199) fehler("über: y liegt nicht auf der Karte"); p[2 * n++ + 1] = (int16_t)w; } while (nimm(","));
+			zeilenende();
+		} else if (nimm("stelle")) {
+			int i, k = 0; einzahl("stelle", &w); if (!l->laenge) fehler("länge muss vor stelle stehen"); if (w < 1 || w >= l->laenge) fehler("stelle: 1 bis %d Meilen", l->laenge - 1);
+			for (i = 0; i < stelle_n; i++) k += stellen[i].weg == nr; if (k == 15) fehler("höchstens 15 Stellen an einem Weg"); if (stelle_n == 150) fehler("höchstens 150 Stellen an allen Wegen");
+			stellen[stelle_n].weg = nr; stellen[stelle_n++].meile = w; eintrag_block(eintrag_neu(EV_reiseereignis, stelle_n));
+		} else fehler("in einem Weg gibt es nur von ... nach, länge, über, tempo, begegnungen und stelle, nicht %s", tok_text);
+	}
+	if (!l->von || !l->laenge) fehler("der Weg %s braucht von ... nach und länge", l->name);
+	l->punkte = n; if (n) l->punkt = memcpy(malloc((size_t)n * 4), p, (size_t)n * 4); blockende();
+}
+
 /* erster Durchgang: Vereinbarungen und Namen der Funktionen, damit die Reihenfolge der Dateien egal ist */
 static void vereinbarungen(void)
 {
@@ -539,7 +643,11 @@ static void vereinbarungen(void)
 			do { if (i >= 63) fehler("%s: zu viele Gegenstände", n); einzahl(n, &w); b[i++] = (uint8_t)w; } while (nimm(","));
 			b[i++] = 0xff; variable_neu(n, 1, i, 2); memcpy(eigene[eigen_n - 1].p, b, (size_t)i); zeilenende();
 		} else if (nimm("beginn")) {	/* Stadt, Ortsart, Nummer, x, y, x und y davor, Blick, Stunde, Wochentag, Tag, Monat, Jahr */
-			int i; for (i = 0; i < 13; i++) { if (i) brauche(","); einzahl("beginn", &beginn[i]); } beginn_da = 1; zeilenende();
+			static const int32_t ueblich[8] = { 0, 8, 4, 1, 1, 15 }; int i;
+			for (i = 0; i < 4; i++) { if (i) brauche(","); einzahl("beginn", &beginn[i]); }
+			if (nimm(",")) for (; i < 13; i++) { if (i > 4) brauche(","); einzahl("beginn", &beginn[i]); }
+			else { const int32_t x = beginn[1], y = beginn[2], b = beginn[3]; beginn[1] = beginn[2] = 0; beginn[3] = beginn[5] = x; beginn[4] = beginn[6] = y; beginn[7] = b; memcpy(beginn + 8, ueblich + 1, 5 * sizeof(*beginn)); }	/* Ort, x, y, Blick */
+			beginn_da = 1; zeilenende();
 		} else if (ist("wegweiser") || ist("hafen")) {	/* Ort, Nummer im Ort, Wege (ohne: die Liste der Spieldatei) */
 			struct skript_weg g; uint8_t b[32]; int32_t w; int i = 0; g.hafen = ist("hafen"); g.wege = NULL; lies();
 			einzahl("Ort", &w); g.ort = (signed char)w; brauche(","); einzahl("Nummer", &w); g.platz = (signed char)w;
@@ -563,6 +671,9 @@ static void vereinbarungen(void)
 static void ereignisse(void)
 {
 	while (tok != T_ENDE) {
+		if (nimm("ort")) { ort_block(0); continue; }
+		if (nimm("kreuzung")) { ort_block(1); continue; }
+		if (nimm("weg")) { weg_block(); continue; }
 		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
 		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("ergaenzt") || ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("funktion")) { const int e = funktionen[suche_funktion(tok_text)].eintrag; lies(); namensliste(); eintrag_block(e); }
@@ -578,7 +689,7 @@ static void ereignisse(void)
 				n = s->angaben + (s->nummer && k == SKRIPT_ALLE);
 				e = eintrag_neu(a, k); if ((eintraege[e].parameter = namensliste()) > n) fehler("bei %s: höchstens %d Angaben", skript_ereignisnamen[a], n); eintrag_block(e);
 			}
-		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, beginn, wegweiser, hafen, merker, zahl, variable, inhalt, funktion, dungeon und bei");
+		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, beginn, ort, kreuzung, weg, wegweiser, hafen, merker, zahl, variable, inhalt, funktion, dungeon und bei");
 	}
 }
 
@@ -610,7 +721,10 @@ static int lade_alle(int n, char **namen, char **inhalte)
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
 	streu_suche("", 0, 1); meldung[0] = 0; d0 = datei_n; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
 	if (setjmp(fehlersprung)) { fassung = fassung0; intern_frei = intern0; datei_n = d0; code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
+	ort_n = landweg_n = stelle_n = eigener_dungeon_n = 0; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
 	kopfzeilen(n, namen, inhalte);
+	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); weltnamen(); }
+	datei_n = d0;
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); vereinbarungen(); }
 	for (i = 0; i < n; i++) { datei_n = d0 + i + 1; datei_beginnen(inhalte[i]); ereignisse(); }
 	if (titel) { kennung(&l); if (l > SKRIPT_GESPEICHERT) fehler("zu viele Merker und Inhalte: %d Bytes, höchstens %d", l, SKRIPT_GESPEICHERT); }

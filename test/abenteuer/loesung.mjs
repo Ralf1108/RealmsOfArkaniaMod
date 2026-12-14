@@ -4,7 +4,22 @@ import fs from 'node:fs';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 // Schritte: geh [ebene, x, y], truhe [x, y] (Nachbarfeld), antworte {Teil der Frage: Teil der Antwort}, pruefe {Merker: Wert}, erwarte Text, speichern_laden
+// Eigene Welt: stadt [x, y] läuft in der Stadt, hinein [x, y] betritt von dort aus ein Nachbarfeld (Haus, Wegweiser) und reist, falls es einer ist
 const WEGE = {
+  suedweg: [
+    { pruefe: { ort: 1, x: 24, y: 11 } },
+    { stadt: [9, 10] }, { stadt: [24, 11] },
+    { hinein: [24, 12], antworte: { WOHIN: 'FLOMERSHEIM', 'EIN KARREN': 'DURCHSUCHEN' }, erwarte: 'FINDET IHR EIN SEIL', pruefe: { wagen_geplündert: 1, ort: 2, x: 6, y: 3 } },
+    { stadt: [8, 4], erwarte: 'SCHÖPFT EIN MÄDCHEN', pruefe: { brunnen: 1 } },
+    { stadt: [7, 4] }, { stadt: [5, 4] }, { hinein: [4, 4], erwarte: 'ZUM MÜDEN WANDERER' },
+    { stadt: [7, 4] }, { hinein: [7, 5], erwarte: 'ALRIK WAGENKNECHT' },
+    { speichern_laden: true, pruefe: { ort: 2, wagen_geplündert: 1, brunnen: 1 } },
+    { stadt: [8, 11] },
+    { hinein: [8, 12], antworte: { 'WOHIN WILLST DU DEINE GRUPPE VON FLOMERSHEIM': 'GALGENBERG', 'WOHIN WILLST DU DEINE GRUPPE VON GALGENBERG': 'THORWAL', 'UMKEHREN ODER': ['UMKEHREN', 'WEITERREISEN'] }, erwarte: 'LEERER GALGEN', pruefe: { ort: 1, x: 30, y: 8 } },
+    { hinein: [31, 8], antworte: { 'VON THORWAL': 'GALGENBERG', 'VON GALGENBERG': 'FLOMERSHEIM' }, erwarte: 'LEERER GALGEN', pruefe: { ort: 2, x: 8, y: 11 } },
+    { hinein: [8, 12], antworte: { 'VON FLOMERSHEIM': 'ZURÜCK' }, pruefe: { ort: 2 } },
+    { stadt: [6, 3] }, { hinein: [6, 2], antworte: { WOHIN: 'THORWAL' }, pruefe: { ort: 1, x: 25, y: 12 } },
+  ],
   sonnenkoenig: [
     { erwarte: 'SEIT DREI TAGEN' },
     { geh: [0, 3, 7], antworte: { 'FEINE LÖCHER': 'GEDUCKT', 'ALTER MANN': 'WASSER GEBEN' }, erwarte: 'ER TRINKT GIERIG', pruefe: { harun: 2, pfeile_vorbei: 1 } },
@@ -35,16 +50,18 @@ export async function loesung(lade, name, skriptzeilen, laufzeitfehler, ordner) 
   const S = await lade(), M = S.M, log = []; let antworten = {}, fehler = 0;
   const klar = s => s.replace(/[\x80-\xff]/g, c => ({ '\x8e': 'Ä', '\x99': 'Ö', '\x9a': 'Ü', '\x84': 'ä', '\x94': 'ö', '\x81': 'ü', '\xe1': 'ß' })[c] ?? c).replace(/@/g, ' ');
   M.spieler = (kopf, liste) => {
-    kopf = klar(kopf); liste = liste.map(klar); log.push(kopf);
+    kopf = klar(kopf); liste = liste.map(klar); log.push(kopf); if (process.argv.includes('--mit')) fs.writeSync(2, kopf + ' ' + liste.join('|') + '\n');
     if (!liste.length) return 0;
     const k = Object.keys(antworten).find(k => kopf.includes(k));
-    if (k) { const i = liste.findIndex(a => a.includes(antworten[k])); if (i < 0) throw new Error(`Antwort ${antworten[k]} fehlt bei: ${kopf}`); log.push('  > ' + liste[i]); return i + 1; }
+    if (k) { const w = Array.isArray(antworten[k]) ? antworten[k].length > 1 ? antworten[k].shift() : antworten[k][0] : antworten[k], i = liste.findIndex(a => a.includes(w)); if (i < 0) throw new Error(`Antwort ${w} fehlt bei: ${kopf} ${JSON.stringify(liste)}`); log.push('  > ' + liste[i]); return i + 1; }
     if (/SPIELSTAND.*(ABSPEICHERN|LADEN)/.test(kopf)) return 1;
     if (kopf === klar(M.titel)) return 2;                        // Spielstand laden
     if (liste.length === 2 && liste[0] === 'JA') return 1;
     if (/LIEGT|LIEGEN/.test(kopf)) return 1;                     // Truhe: immer das Erste nehmen
     if (/ALTER MANN/.test(kopf)) return 3;                       // Weitergehen
     if (/OBELISKEN/.test(kopf)) return 4;
+    if (/UMKEHREN ODER/.test(kopf)) return 1;
+    if (/SEHR ERSCHÖPFT/.test(kopf)) return 0;
     throw new Error('Frage ohne Antwort: ' + kopf + ' ' + JSON.stringify(liste));
   };
   M.titel = fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).map(f => fs.readFileSync(`${ordner}/${f}`, 'utf8').match(/^abenteuer "(.*)"/m)?.[1]).find(Boolean).toUpperCase();
@@ -69,15 +86,31 @@ export async function loesung(lade, name, skriptzeilen, laufzeitfehler, ordner) 
     }
     throw new Error('Ziel nicht erreicht: ' + [e, x, y]);
   };
-  M._spiel_tun(0, 0); M._spiel_tun(0, 0);
+  const breite = () => wert('ort') === 1 && name === 'suedweg' ? 32 : 16, tun = k => M._spiel_tun(3, k);
+  const stadt = (zx, zy) => {   // nur über Straßen, in einzelnen Schritten
+    for (let n = 0; n < 200; n++) {
+      const [, x, y] = wo(); if (x === zx && y === zy) { tun(0); return; }
+      const B = breite(), von = new Map([[y * B + x, null]]), rand = [[x, y]], K = M._spiel_karte();
+      while (rand.length) { const [a, b] = rand.shift(); RICHTUNG.forEach(([dx, dy], r) => { const p = a + dx, q = b + dy, k = q * B + p; if (p < 0 || q < 0 || p >= B || q > 15 || von.has(k) || M.HEAPU8[K + k]) return; von.set(k, [a, b, r]); rand.push([p, q]); }); }
+      if (!von.has(zy * B + zx)) throw new Error(`keine Straße von ${x},${y} nach ${zx},${zy}`);
+      let r, k = zy * B + zx; while (von.get(k)) { r = von.get(k)[2]; k = von.get(k)[1] * B + von.get(k)[0]; }
+      drehe_stadt(r); tun(HOCH); if (String(wo()) === String([0, x, y])) throw new Error(`kein Schritt möglich von ${x},${y} Richtung ${r}`);
+    }
+  };
+  const drehe_stadt = r => { for (let i = 0; i < 4 && wert('blick') !== r; i++) tun((r - wert('blick') + 4) % 4 === 3 ? LINKS : RECHTS); };
+  const hinein = (zx, zy) => { const [, x, y] = wo(); drehe_stadt(RICHTUNG.findIndex(([a, b]) => x + a === zx && y + b === zy)); tun(HOCH); for (let i = 0; i < 4; i++) tun(0); };
+  const ohneDungeon = !wert('dungeon_nr');
+  if (ohneDungeon) tun(0); else { M._spiel_tun(0, 0); M._spiel_tun(0, 0); }
   for (const [i, s] of WEGE[name].entries()) {
     const ab = i ? log.length : 0, t = JSON.stringify(s); antworten = s.antworte ?? {};
     try {
       if (s.geh) geh(s.geh, s.ebene);
+      if (s.stadt) stadt(...s.stadt);
+      if (s.hinein) hinein(...s.hinein);
       if (s.ebene !== undefined && wo()[0] !== s.ebene) throw new Error('Treppe führt nicht nach Ebene ' + s.ebene);
       if (s.truhe) { const [, x, y] = wo(); drehe(RICHTUNG.findIndex(([a, b]) => x + a === s.truhe[0] && y + b === s.truhe[1])); M._spiel_tun(0, 0); M._spiel_tun(0, SYMBOL7); }
       if (s.speichern_laden) { const ort = wo(), gesamt = M.HEAPU8.slice(M._spiel_karte(), M._spiel_karte() + 256); M._spiel_tun(1, 0);
-        M._spiel_tun(2, 0); M._spiel_tun(0, 0);
+        M._spiel_tun(2, 0); M._spiel_tun(wert('dungeon_nr') ? 0 : 3, 0);
         if (String(wo()) !== String(ort)) throw new Error(`nach dem Laden auf ${wo()} statt ${ort}`); gesamt.forEach((v, k) => { if (M.HEAPU8[M._spiel_karte() + k] !== v) throw new Error('Karte nach dem Laden anders: Feld ' + k); }); }
       const neu = log.slice(ab).join('\n');
       if (s.erwarte && !neu.includes(s.erwarte)) throw new Error(`Text fehlt: ${s.erwarte}\n  gelesen: ${neu}`);

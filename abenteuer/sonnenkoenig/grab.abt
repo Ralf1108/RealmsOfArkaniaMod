@@ -22,7 +22,7 @@ zahl gesicht_harun = 15
 zahl gesicht_sahir = 41
 
 bei neues_spiel
-  dungeon_betreten 4
+  dungeon_betreten grab
   feld_davor = -1
 
 # Leert den ersten Wasserschlauch, in dem noch etwas ist. Ergebnis: 0 = niemand hat Wasser
@@ -108,7 +108,7 @@ funktion ende()
   versetze_stadt ort.thorwal, 9, 8, süd         # vor dem Travia-Tempel
   zeit stunden(2)
 
-dungeon 4
+dungeon grab "grab"
   eingang 0,7,14, nord
   bilder marmor
 

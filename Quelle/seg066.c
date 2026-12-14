@@ -62,6 +62,7 @@
 #include "seg098.h"
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
+#include "welt.h"
 #endif
 
 struct market g_market_descr_table[34] = {
@@ -508,7 +509,11 @@ signed int enter_location(const signed int town_id)
 
 		gs_town_loc_type_bak = LOCTYPE_NONE;
 		// assert(g_town_num_locations_table[town_id - 1] == (locations_tab_ptr - g_locations_tab)
+#if !defined(__BORLANDC__)
+		gs_town_locdata = welt_haustext(town_id, g_town_num_locations_table[town_id - 1]);
+#else
 		gs_town_locdata = g_town_num_locations_table[town_id - 1];
+#endif
 
 		if (!((gs_viewdir + gs_x + gs_y) & 1)) {
 			gs_town_loc_type = LOCTYPE_CITIZEN;
@@ -1845,6 +1850,16 @@ signed int town_step(void)
 		set_automap_tiles(gs_x, gs_y);
 	}
 
+#if !defined(__BORLANDC__)
+	if ((gs_x != gs_x_bak) || (gs_y != gs_y_bak)) {
+		const signed int town_id = gs_town_id;
+
+		gs_x_bak = gs_x;
+		gs_y_bak = gs_y;
+		g_abenteuer.ort_stelle(town_id, gs_x, gs_y);
+		if (gs_town_id != town_id || gs_dungeon_id || gs_show_travel_map || g_game_state != GAME_STATE_MAIN) return;
+	}
+#endif
 	gs_x_bak = gs_x;
 	gs_y_bak = gs_y;
 

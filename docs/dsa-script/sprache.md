@@ -33,6 +33,8 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 | `dsa_script 1.0` | **Pflicht**, einmal je Abenteuer: mit welcher Fassung der Schnittstelle es arbeitet, siehe [versionen.md](versionen.md) |
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
 | `abenteuer "Titel"` | macht das Abenteuer eigenständig, siehe [abenteuer-bauen.md](abenteuer-bauen.md) |
+| `ort`, `kreuzung`, `weg` | eigene Welt, siehe [welt.md](welt.md) |
+| `beginn ort, x, y, blick` | kurze Form: auf der Straße, mit Datum und Uhrzeit des Originals |
 | `beginn stadt, ortsart, nummer, x, y, x_davor, y_davor, blick, stunde, wochentag, tag, monat, jahr` | Anfangslage eines neuen Spiels |
 | `wegweiser ort.prem, 3 [, wege]`, `hafen ort.prem, 4 [, wege]` | Nummer im Ort und Nummern der Wege. Ohne Wege gilt die nächste Liste der Spieldatei, deshalb dann alle in der Reihenfolge des Originals. `wegweiser` oder `hafen` im Skript ersetzen die ganze Liste |
 | `merker harun`, `merker tuer[4] = 1, 2` | eigener Merker, steht im Spielstand (nur eigenständige Abenteuer, -32768 bis 32767) |
@@ -40,7 +42,7 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 | `variable tuer = 0`, `variable liste[4] = 1, 2` | eigene Variable, gilt bis zum Beenden des Spiels, wird **nicht** gespeichert |
 | `inhalt kiste = gegenstand.seil, 5` | Inhalt einer eigenen Truhe |
 | `funktion name(a, b)` | eigener Befehl, Ergebnis mit `zurück` |
-| `dungeon 4` | Block mit `eingang ebene,x,y, blick`, `bilder holz/marmor/stein`, `abblenden`, `schritt`, `kampftext (kampf)` und `truhe ebene,x,y` |
+| `dungeon grab "grab"` | eigener Dungeon mit Namen und Dateiname. Block mit `eingang ebene,x,y, blick`, `bilder holz/marmor/stein`, `abblenden`, `schritt`, `kampftext (kampf)` `truhe ebene,x,y` und `stelle ebene,x,y` |
 | `bei ereignis [nummer] [(angaben)]` | jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
 Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` stehen mit Angaben und Ergebnis in [ereignisse.md](ereignisse.md). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.

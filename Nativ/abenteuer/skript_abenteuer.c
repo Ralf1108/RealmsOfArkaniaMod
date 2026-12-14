@@ -11,6 +11,7 @@
 #include "common.h"
 #include "abenteuer.h"
 #include "skript.h"
+#include "welt.h"
 #include "skript_abenteuer.h"
 #include "seg002.h"
 #include "seg092.h"
@@ -85,7 +86,19 @@ static const struct dungeon_daten *a_dungeon(int d)
 	return &w;
 }
 static struct struct_chest *a_truhen(int d) { return d > 0 && d < DUNGEONS && truhen[d] ? truhen[d] : basis.truhen(d); }
-static void a_dungeon_schritt(void) { if (!skript_ereignis(EV_dungeon_schritt, gs_dungeon_id, 0, NULL)) basis.dungeon_schritt(); }
+/* erst der Block schritt, dann die Stelle; eine Stelle gilt nur beim Betreten des Felds */
+static void a_dungeon_schritt(void)
+{
+	const int d = gs_dungeon_id, hier = DNG_POS(gs_dungeon_level, gs_x, gs_y), neu = hier != gs_dng_pos_bak;
+
+	if (!skript_ereignis(EV_dungeon_schritt, d, 0, NULL)) basis.dungeon_schritt();
+	if (!skript_dungeon_stellen(d)) return;
+	if (neu && gs_dungeon_id == d && hier == DNG_POS(gs_dungeon_level, gs_x, gs_y)) skript_ereignis(EV_dungeon_stelle, d << 16 | hier, 0, NULL);
+	if (gs_dungeon_id == d) gs_dng_pos_bak = DNG_POS(gs_dungeon_level, gs_x, gs_y);
+}
+static void a_ort_stelle(int ort, int x, int y) { skript_ereignis(EV_ort_stelle, ort << 16 | x << 8 | y, 0, NULL); }
+static void a_kreuzung_ankunft(int k) { skript_ereignis(EV_kreuzung_ankunft, k, 0, NULL); }
+static int a_welt_merkmale(int ort) { return (skript_ereignis_da(EV_stadt_merkmale) ? skript_ereignis(EV_stadt_merkmale, ort, 0, NULL) ? skript_ergebnis() : 0 : 0) | (welt_breit(ort) ? STADT_BREIT : 0); }
 static void a_kampf_einleitung(int kampf) { const int32_t w[] = { kampf }; if (!skript_ereignis(EV_kampf_einleitung, gs_dungeon_id, 1, w)) basis.kampf_einleitung(kampf); }
 
 /* ---------- Texte als Ergebnis ---------- */
@@ -200,6 +213,9 @@ int abenteuer_skript_laden(const char *ordner, const struct abenteuer *b)
 #define E(n) if (skript_ereignis_da(EV_##n)) a.n = a_##n;
 	E(neues_spiel)
 	E(dungeon_schritt)
+	E(ort_stelle)
+	E(kreuzung_ankunft)
+	if (skript_ereignis_da(EV_dungeon_stelle)) a.dungeon_schritt = a_dungeon_schritt;
 	E(kampf_einleitung)
 	E(kneipe_zechkumpan)
 	E(gespraech_text)
@@ -267,6 +283,7 @@ int abenteuer_skript_laden(const char *ordner, const struct abenteuer *b)
 		if (w) a.wegweiser = w;
 		if (h) a.haefen = h;
 	}
-	abenteuer_setzen(&a);
+	if (welt_da()) { a.stadt_merkmale = a_welt_merkmale; if (!skript_ereignis_da(EV_kneipe_geruecht)) a.kneipe_geruecht = welt_geruecht; }
+	abenteuer_setzen(&a); welt_aufbauen();
 	return n;
 }

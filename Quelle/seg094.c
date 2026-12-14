@@ -42,6 +42,7 @@
 #include "seg119.h"
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
+#include "welt.h"
 #endif
 
 signed char g_traveling = 0; // ds:0xa842
@@ -306,6 +307,9 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 #endif
 
 	gs_travel_course_ptr = (int16_t*)((g_buffer9_ptr + *(int16_t*)((uint8_t*)g_buffer9_ptr + 4 * (land_route_id - 1))) + 0xecL);
+#if !defined(__BORLANDC__)
+	if (welt_verlauf(land_route_id)) gs_travel_course_ptr = welt_verlauf(land_route_id);
+#endif
 	fb_start = g_vga_memstart;
 	gs_travel_course_ptr += 2;
 
@@ -629,7 +633,11 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 							/* travel event handler did not change the traveling direction.
 							 * Hence, the event was settled and the group passed its position. */
 #endif
+#if !defined(__BORLANDC__)
+							if (!welt_da() && !g_tevents_repeatable[gs_journey_tevents[gs_trv_i].tevent_id - 1])
+#else
 							if (!g_tevents_repeatable[gs_journey_tevents[gs_trv_i].tevent_id - 1])
+#endif
 							{
 								/* tevent is "used up" for this journey. */
 								g_journey_tevent_relative_position[gs_trv_i] = TEVENT_POSITION_REMOVED;

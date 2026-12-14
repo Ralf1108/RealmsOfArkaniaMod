@@ -22,7 +22,7 @@ node test/abenteuer/pruefe.mjs          # alle Fälle gegen referenz.tsv
 | `--leer` | Basissystem ohne Abenteuer, darf nirgends abstürzen |
 | `--ergaenzung` | lädt `ergaenzung/` über die Schicksalsklinge: Ersetztes ist neu, alles andere gleich |
 | `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |
-| `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt ein eigenes Abenteuer bis zum Ende durch (`loesung.mjs`) |
+| `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt ein eigenes Abenteuer bis zum Ende durch (`loesung.mjs`), ebenso `abenteuer/suedweg` (Stadt und Reise). `--mit` zeigt jeden Text |
 | `--gegen c --wild --saaten 60` | Skript gegen C in seltenen Lagen: volle Rucksäcke, geteilte Gruppe, seltene Merkerwerte, Lösungswörter |
 | `--zeilen` | nennt die Skriptzeilen, die kein Fall erreicht hat |
 | `--ohne-skript` | ohne `abenteuer/schicksalsklinge/`, also die C-Fassung |

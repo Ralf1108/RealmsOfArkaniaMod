@@ -62,6 +62,8 @@ Schritte, Truhen und Kampftexte stehen im Block `dungeon`, siehe [sprache.md](sp
 
 ## Orte
 
+Felder in der Stadt, Kreuzungen und Stellen am Weg stehen im Block des Orts oder Wegs, siehe [welt.md](welt.md).
+
 | Ereignis | Nummer | Angaben | Wann, Ergebnis | Ohne Block |
 |---|---|---|---|---|
 | `ort_betreten` | Stadt | – | Ortsfeld betreten: 0 oder 1 = das Skript hat es behandelt, -1 = wie üblich | -1 |
@@ -71,7 +73,7 @@ Schritte, Truhen und Kampftexte stehen im Block `dungeon`, siehe [sprache.md](sp
 
 | Ereignis | Nummer | Angaben | Wann, Ergebnis | Ohne Block |
 |---|---|---|---|---|
-| `weg_gesperrt` | Landweg | – | 1 = gesperrt, zum Beispiel im Winter | 0 |
+| `weg_gesperrt` | Weg | – | 1 = gesperrt. Den Grund nennt das Skript mit `ausgabe` | 0 |
 | `reise_tag` | – | – | morgens: was passiert heute | nichts |
 | `reiseereignis` | Ereignis | – | Ereignis auf dem Weg | nichts |
 | `reise_begegnung` | Landweg | – | zufällige Begegnung | nichts |

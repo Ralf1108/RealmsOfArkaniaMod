@@ -9,6 +9,7 @@
 #include "abenteuer.h"
 #include "skript.h"
 #include "skript_abenteuer.h"
+#include "welt.h"
 #include "seg002.h"
 #include "seg004.h"
 #include "seg024.h"
@@ -101,6 +102,8 @@ const struct abenteuer abenteuer_leer = {
 	.truhen = keine_truhen,
 	.hebel = nichts,
 	.kampf_einleitung = nichts_i,
+	.ort_stelle = nichts_iii,
+	.kreuzung_ankunft = nichts_i,
 	.ort_betreten = minus_eins_i,
 	.sondergebaeude = nichts,
 	.auskunft = nichts_i,

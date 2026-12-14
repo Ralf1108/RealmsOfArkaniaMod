@@ -7,6 +7,7 @@ DSA Script ist die Skriptsprache für Abenteuer. Damit sind die Schicksalsklinge
 | Datei | Wofür |
 |---|---|
 | [sprache.md](sprache.md) | Aufbau der Sprache: Blöcke, Bedingungen, Schleifen, Variablen, Funktionen, Truhen. **Hier anfangen** |
+| [welt.md](welt.md) | Eigene Welt: Orte, Wege, Kreuzungen, Stadtpläne |
 | [ereignisse.md](ereignisse.md) | Extension Points: wann das Spiel das Skript fragt und welche Antwort es erwartet |
 | [befehle.md](befehle.md) | Nachschlagen: alle Befehle und Merker |
 | [namen.md](namen.md) | Nachschlagen: feste Namen für Nummern des Spiels, zum Beispiel `gegenstand.seil` statt 121 |

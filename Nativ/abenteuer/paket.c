@@ -26,6 +26,7 @@
 #include "v302de.h"
 #include "abenteuer.h"
 #include "skript.h"
+#include "welt.h"
 #include "seg002.h"
 #include "seg097.h"
 #include "dsa_platform.h"
@@ -109,6 +110,18 @@ uint8_t *abenteuer_bilderplatz(uint32_t laenge)
 /* ---------- eigenstaendige Abenteuer ---------- */
 int abenteuer_eigenstaendig(void) { return skript_titel() != NULL; }
 
+static void welt_pruefen(void)	/* sonst kaeme stillschweigend eine Datei der Schicksalsklinge */
+{
+	const struct skript_ort *o; const char *d; int i, k;
+	for (i = 1; i <= 52 + 15; i++) for (k = 0; k < 3; k++) {
+		const int index = i > 52 ? i - 52 + (k == 0 ? ARCHIVE_FILE_DNGS - 1 : k == 1 ? ARCHIVE_FILE_DNGS_DDT : ARCHIVE_FILE_DNGS_DTX) : i + (k ? ARCHIVE_FILE_CITY_LTX : ARCHIVE_FILE_CITY_DAT - 1);
+		uint32_t l; int h; o = i > 52 ? NULL : skript_ort(i); d = i > 52 ? skript_dungeondatei(i - 52) : NULL;
+		if (!(o && o->datei) && !d) continue;
+		if ((h = abenteuer_datei(welt_dateiname(index), &l)) == -1) { fprintf(stderr, "Skript: %s fehlt im Ordner des Abenteuers. Erzeugen: python Nativ/tools/paket_bauen.py <Ordner>\n", welt_dateiname(index)); exit(1); }
+		close(h);
+	}
+}
+
 void abenteuer_ordner(const char *pfad)
 {
 	static const char namen[5][9] = { "LEER 1", "LEER 2", "LEER 3", "LEER 4", "LEER 5" };
@@ -116,6 +129,7 @@ void abenteuer_ordner(const char *pfad)
 
 	if (!GANZER_PFAD(pfad, ordner, sizeof(ordner))) { ordner[0] = 0; return; }
 	if (!abenteuer_eigenstaendig()) return;
+	welt_pruefen();
 	for (name = ordner + strlen(ordner); name > ordner && name[-1] != '/' && name[-1] != '\\'; name--) { }
 	if (GANZER_PFAD(access("SCHICK.DAT", 0) ? dsa_platform_get_game_dir() : ".", spiel, sizeof(spiel))) dsa_platform_set_game_dir(spiel);	/* gilt auch nach dem Wechsel */
 	snprintf(stand, sizeof(stand), "SPIELSTAND/%s", name);
@@ -141,6 +155,13 @@ int abenteuer_startstand(void)
 void abenteuer_anfang(void)
 {
 	skript_anfangswerte();
+	if (skript_beginn()) {	/* START.GAM steht im Tempel von Thorwal */
+		const struct spielbeginn *const b = g_abenteuer.beginn;
+
+		gs_town_id = gs_town_id_bak = b->stadt; gs_town_loc_type = b->ortsart; gs_town_loc_type_bak = LOCTYPE_NONE; gs_town_typeindex = b->ortsnummer; gs_dungeon_id = DUNGEON_ID_NONE;
+		gs_x = b->x; gs_y = b->y; gs_x_bak = b->x_davor; gs_y_bak = b->y_davor; gs_viewdir = gs_viewdir_bak = b->blick;
+		gs_day_timer = HOURS(b->stunde); gs_day_of_week = b->wochentag; gs_day_of_month = b->tag; gs_month = b->monat; gs_year = b->jahr;
+	}
 	g_abenteuer.neues_spiel();
 }
 

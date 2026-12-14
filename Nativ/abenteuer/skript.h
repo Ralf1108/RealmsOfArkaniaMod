@@ -15,7 +15,7 @@
 
 /* Ereignisse: "bei <name> [schluessel] [(angaben)]". Namen gleich den Punkten in abenteuer.h. */
 #define SKRIPT_EREIGNISSE(E) \
-	E(neues_spiel) E(dungeon_schritt) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
+	E(neues_spiel) E(ort_stelle) E(kreuzung_ankunft) E(dungeon_stelle) E(dungeon_schritt) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
 	E(zeit_tick) E(zeit_5min) E(zeit_stunde) E(zeit_tag) E(zeit_monat) \
 	E(hebel_da) E(hebel) E(dungeon_betreten) E(dungeon_verlassen) E(dungeon_untergang) E(tuer) E(gruppen_vereinen) E(gegenstand_abgelegt) E(gegenstand_benutzt) \
 	E(kampf_merkmale) E(kampf_ausfall) E(lagerkampf) E(kampf_runde) E(kampf_gegner_neu) E(kampf_gegnerzug) E(kampf_gegner_tot) E(kampf_vorteil) E(kampf_waffenbonus) E(gegner_harmlos) E(nsc_kampfzug) \
@@ -45,6 +45,15 @@ struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; 
 const int32_t *skript_beginn(void);					/* 13 Werte der Zeile beginn oder NULL */
 struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */
 const struct skript_weg *skript_weg(int nr);				/* NULL = Ende */
+/* eigene Welt, Nummern ab 1, NULL = gibt es nicht */
+struct skript_ort { char *name, *titel, *datei; int x, y, plan, kreuzung; };		/* datei = eigener Stadtplan, sonst plan = Nummer im Original */
+struct skript_landweg { char *name; int von, von_platz, nach, nach_platz, laenge, tempo, begegnungen, punkte; int16_t *punkt; };	/* Platz = Nummer des Wegweisers im Ort */
+struct skript_stelle { int weg, meile; };						/* Nummer ab 0, Ereignis reiseereignis mit Nummer + 1 */
+const struct skript_ort *skript_ort(int nr);
+const struct skript_landweg *skript_landweg(int nr);
+const struct skript_stelle *skript_stelle(int nr);
+const char *skript_dungeondatei(int dungeon);
+int skript_dungeon_stellen(int dungeon);					/* 1 = der Dungeon hat Stellen */
 const struct skript_dungeon *skript_dungeon(int dungeon);		/* NULL = kein Eingang angegeben */
 const char *skript_meldung(void);					/* letzter Fehler "Datei, Zeile n: ..." oder "" */
 int skript_hat(int ereignis, int schluessel);
