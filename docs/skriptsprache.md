@@ -18,7 +18,7 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 
 - Blöcke entstehen durch Einrücken, wie in Python. `#` beginnt einen Kommentar.
 - Werte sind ganze Zahlen oder Texte. Ein Held ist eine Zahl: sein Platz 0 bis 6, -1 = keiner. Wahr ist alles außer 0.
-- Texte stehen in `"..."`, `\n` trennt Zeilen. Möglich sind Zeichen, die das Spiel kennt, also auch Umlaute.
+- Texte stehen in `"..."`, `\n` trennt Zeilen. Die Schrift kennt nur Großbuchstaben, das Spiel wandelt beim Laden um. Höchstens 420 Zeichen. Möglich sind Zeichen, die das Spiel kennt, also auch Umlaute.
 - `2W6` würfelt. `=` vergleicht in Bedingungen, am Zeilenanfang setzt es.
 - Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(5)`).
 
@@ -27,11 +27,13 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 | Zeile | Bedeutung |
 |---|---|
 | `merker helm = gs_...` | eigener Name für einen gespeicherten Merker des Spiels |
+| `abenteuer "Titel"` | macht das Abenteuer eigenständig, siehe [abenteuer-bauen.md](abenteuer-bauen.md) |
+| `merker harun`, `merker tuer[4] = 1, 2` | eigener Merker, steht im Spielstand (nur eigenständige Abenteuer, -32768 bis 32767) |
 | `zahl preis = 20` | fester Wert |
 | `variable tuer = 0`, `variable liste[4] = 1, 2` | eigene Variable, gilt bis zum Beenden des Spiels, wird **nicht** gespeichert |
 | `inhalt kiste = gegenstand.seil, 5` | Inhalt einer eigenen Truhe |
 | `funktion name(a, b)` | eigener Befehl, Ergebnis mit `zurück` |
-| `dungeon 4` | Block mit `schritt`, `kampftext (kampf)` und `truhe ebene,x,y` |
+| `dungeon 4` | Block mit `eingang ebene,x,y, blick`, `bilder holz/marmor/stein`, `abblenden`, `schritt`, `kampftext (kampf)` und `truhe ebene,x,y` |
 | `bei ereignis [nummer] [(angaben)]` | jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
 Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` heißen wie die Punkte in `Nativ/abenteuer/abenteuer.h`, dort steht auch, was sie bedeuten. Umlaute sind erlaubt (`bei gespräch_schritt 6 (person, zustand)`). Steht eine Nummer dabei, gilt der Block nur dafür.
@@ -67,5 +69,5 @@ Alle Angaben sind freiwillig: `schloss` (Erschwernis oder Schlüssel), `ap`, `ge
 
 - `skript.c` übersetzt in einfache Anweisungen für einen Stapelrechner. Das Laden dauert Millisekunden.
 - Neuer Befehl: eine Zeile in `Nativ/abenteuer/befehle.txt`, dann `python Nativ/tools/skript_tabellen.py`. Das erzeugt Tabelle und Beschreibung.
-- Ordner: Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner. Was im Skript fehlt, beantwortet das eingebaute Abenteuer.
+- Ordner: `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner. Was im Skript fehlt, beantwortet das eingebaute Abenteuer.
 - Ein Fehler beim Laden schaltet alle Skripte ab. Ein Fehler im Lauf beendet nur das laufende Ereignis.

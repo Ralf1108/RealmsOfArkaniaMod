@@ -1052,6 +1052,14 @@ static signed int open_and_seek_dat(const uint16_t fileindex)
 	uint32_t end;
 	signed int handle;
 
+#if !defined(__BORLANDC__)
+	/* eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang */
+	if ((handle = abenteuer_datei(g_fnames_v302de[fileindex], &end)) != -1) {
+		g_archive_file_offset = 0;
+		g_archive_file_length = g_archive_file_remaining = end;
+		return handle;
+	}
+#endif
 	/* open SCHICK.DAT */
 #if defined(__BORLANDC__) || defined(_WIN32)
 	if ( (handle = open(g_fname_schick_dat, O_BINARY | O_RDONLY)) != -1) {
@@ -1219,6 +1227,9 @@ static void copy_from_archive_to_temp(const signed int index, const char* fname)
 			write(handle2, g_renderbuf_ptr, len);
 		}
 
+#if !defined(__BORLANDC__)
+		if (index == ARCHIVE_FILE_FIGHT_LST) abenteuer_kaempfe(handle2);
+#endif
 		close(handle1);
 		close(handle2);
 	}
@@ -6233,7 +6244,11 @@ int main(int argc, char** argv)
 
 				/* ask for generation or game */
 				do {
+#if !defined(__BORLANDC__)
+					answer = abenteuer_eigenstaendig() ? 0 : GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
+#else
 					answer = GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
+#endif
 
 				} while (answer == -1);
 

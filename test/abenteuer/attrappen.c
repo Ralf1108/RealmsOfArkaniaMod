@@ -102,10 +102,21 @@ static int wuerfel(int n) { rnd = rnd * 1103515245u + 12345u; return n > 0 ? (in
 static int start_phase = 1; /* beim Start: immer die erste Auswahl */
 static const char *S(const char *s) { return s ? s : "(null)"; }
 
-void __wrap_GUI_output(char *s) { logge("GUI_output(%s)", S(s)); }
+/* Loesungsweg (loesung.mjs): Antworten kommen aus JS, Kaempfe gelten als gewonnen */
+static int spielt, eingabe;
+EM_JS(int, js_antwort, (const char *kopf, const char *liste), { return Module.antwort(kopf, liste); });
+static int antworten_lassen(const char *kopf, int n, va_list a)
+{
+	static char l[4096]; int i; l[0] = 0;
+	for (i = 0; i < n; i++) { strncat(l, S(va_arg(a, char *)), sizeof(l) - strlen(l) - 2); strcat(l, "\n"); }
+	return js_antwort(S(kopf), l);
+}
+
+void __wrap_GUI_output(char *s) { if (spielt) js_antwort(S(s), NULL); logge("GUI_output(%s)", S(s)); }
 signed int __wrap_GUI_input(char *s, const signed int digits)
 {
 	int r = 0, i, m = 1;
+	if (spielt) { js_antwort(S(s), g_text_input_buf); strcpy(g_text_input_buf, "TEST"); return 0; }
 	if (!s || !*s) { logge("GUI_input(leer)"); return -1; }
 	if (digits) {
 		for (i = 0; i < digits && i < 4; i++) m *= 10;
@@ -115,10 +126,11 @@ signed int __wrap_GUI_input(char *s, const signed int digits)
 	logge("GUI_input(%s,%d)=%d", s, digits, r);
 	return r;
 }
-signed int __wrap_GUI_bool(char *s) { int r = start_phase ? 1 : wuerfel(3) > 0; logge("GUI_bool(%s)=%d", S(s), r); return r; }
+signed int __wrap_GUI_bool(char *s) { if (spielt) return js_antwort(S(s), "JA\nNEIN\n") == 1; int r = start_phase ? 1 : wuerfel(3) > 0; logge("GUI_bool(%s)=%d", S(s), r); return r; }
 signed int __wrap_GUI_radio(char *kopf, const signed int n, ...)
 {
 	va_list a; int i, r = start_phase ? 1 : (wuerfel(9) ? wuerfel((signed char)n) + 1 : -1);
+	if (spielt) { va_start(a, n); r = antworten_lassen(kopf, (signed char)n, a); va_end(a); }
 	if (bilder && n == 13 && (wuerfel(5) || r == 12)) r = 11; /* Kampfmenue: meist COMPUTERKAMPF, nie VERLASSEN */
 	logge("GUI_radio(%s,%d)=%d", S(kopf), n, r);
 	va_start(a, n); for (i = 0; i < (signed char)n; i++) logge("  %s", S(va_arg(a, char *))); va_end(a);
@@ -127,6 +139,7 @@ signed int __wrap_GUI_radio(char *kopf, const signed int n, ...)
 signed int __wrap_GUI_dialogbox(unsigned char *bild, char *name, char *text, signed int n, ...)
 {
 	va_list a; int i, r = (signed char)n ? (wuerfel(12) ? wuerfel((signed char)n) + 1 : -1) : -1;
+	if (spielt) { va_start(a, n); r = antworten_lassen(text, (signed char)n, a); va_end(a); }
 	logge("GUI_dialogbox(%d,%s,%s,%d)=%d", bild != NULL, S(name), S(text), n, r);
 	va_start(a, n); for (i = 0; i < (signed char)n; i++) logge("  %s", S(va_arg(a, char *))); va_end(a);
 	return r;
@@ -136,6 +149,7 @@ signed int __wrap_do_fight(const signed int id)
 {
 	int i, r = wuerfel(8); r = r < 5 ? 0 : r - 4;
 	if (id == 0) { logge("do_fight(0)"); return 0; }
+	if (spielt) { char t[30]; sprintf(t, "KAMPF %d", id); js_antwort(t, NULL); r = 0; }
 	logge("do_fight(%d)=%d lose=%d init=%d max=%d esc=%d,%d,%d,%d", id, r, g_fig_discard, g_fig_initiative, g_max_enemies,
 		g_fig_escape_position[0], g_fig_escape_position[1], g_fig_escape_position[2], g_fig_escape_position[3]);
 	for (i = 0; i < 4; i++) g_fig_escape_position[i] = 0;
@@ -158,7 +172,9 @@ void __wrap_do_location(void)
 	if (!laeuft) js_abbruch(1); /* Spiel ist bereit */
 	logge("do_location(typ=%d,index=%d,daten=%d)", gs_town_loc_type, gs_town_typeindex, gs_town_locdata);
 }
-void __wrap_handle_gui_input(void) { static const int a[] = { 0, 0, 1, 129, 130, 131, 132, 133, 134, 135, 136, 137 }; g_action_id = a[wuerfel(12)]; logge("handle_gui_input()=%d", (int)g_action_id); }
+void __real_do_dungeon(void);
+void __wrap_do_dungeon(void) { if (!laeuft) js_abbruch(1); __real_do_dungeon(); }	/* eigenes Abenteuer beginnt im Dungeon */
+void __wrap_handle_gui_input(void) { if (spielt) { g_action_id = eingabe; eingabe = 0; return; } static const int a[] = { 0, 0, 1, 129, 130, 131, 132, 133, 134, 135, 136, 137 }; g_action_id = a[wuerfel(12)]; logge("handle_gui_input()=%d", (int)g_action_id); }
 
 #define STUMM0(n) void __wrap_##n(void) { logge(#n "()"); }
 #define STUMM1(n) void __wrap_##n(const signed int a) { logge(#n "(%d)", a); }
@@ -167,10 +183,14 @@ void __wrap_handle_gui_input(void) { static const int a[] = { 0, 0, 1, 129, 130,
 STUMM0(do_merchant) STUMM0(do_smith) STUMM0(do_temple) STUMM0(do_tavern) STUMM0(do_inn) STUMM0(do_healer) STUMM0(talk_merchant)
 STUMM0(show_treasure_map) STUMM0(show_hyggelik_ani) STUMM0(final_intro) STUMM0(show_outro) STUMM0(show_automap)
 STUMM0(disable_ani) STUMM0(draw_main_screen) STUMM0(draw_status_line) STUMM0(GRP_merge) STUMM0(GRP_split)
-STUMM1(load_ani) STUMM1(load_in_head) STUMM1(play_voc) STUMM1(vsync_or_key) STUMM1(status_menu) STUMM1(write_chr_temp) STUMM1(save_npc)
+STUMM1(load_ani) STUMM1(load_in_head) STUMM1(play_voc) STUMM1(vsync_or_key) STUMM1(status_menu)
 STUMMU(init_ani)
 STILL0(refresh_colors) STILL0(update_wallclock) STILL0(wait_for_keypress) STILL0(call_mouse) STILL0(call_mouse_bg) STILL0(draw_compass)
 STILL0(game_over_screen)
+void __real_write_chr_temp(const signed int);
+void __real_save_npc(const signed int);
+void __wrap_write_chr_temp(const signed int a) { if (spielt) __real_write_chr_temp(a); else logge("write_chr_temp(%d)", a); }
+void __wrap_save_npc(const signed int a) { if (spielt) __real_save_npc(a); else logge("save_npc(%d)", a); }
 void __real_wait_for_vsync(void);
 void __wrap_wait_for_vsync(void) { if (bilder) __real_wait_for_vsync(); } /* treibt den Zeitgeber, den Kampfbilder brauchen */
 int32_t __real_process_nvf_extraction(struct nvf_extract_desc *nvf);
@@ -288,6 +308,19 @@ EMSCRIPTEN_KEEPALIVE int fall(int art, int a, int b, uint32_t saat, int mit)
 	einstieg(art, a, b, 0);
 	return 1;
 }
+
+/* ---------- Loesungsweg ---------- */
+extern int32_t skript_lies(const char *name);
+EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der Dungeonschleife, 1 = speichern, 2 = laden */
+{
+	spielt = laeuft = 1; mitschrift = 0; budget = aufrufe = 0; start_phase = 0;
+	if (was == 0) { eingabe = wert; g_lockpick_try_counter = 0; __real_do_dungeon(); }
+	if (was == 1) save_game_state();
+	if (was == 2) load_game_state();
+	laeuft = spielt = 0;
+}
+EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return skript_lies(name); }
+EMSCRIPTEN_KEEPALIVE uint8_t *spiel_karte(void) { return g_dng_map; }
 
 /* Pruefung der Skriptsprache (sprache.mjs): Text laden, Ereignis zeit_tag ausfuehren */
 EMSCRIPTEN_KEEPALIVE const char *sprache(const char *text)

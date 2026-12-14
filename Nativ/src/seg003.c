@@ -21,6 +21,9 @@
 #include "seg002.h"
 #include "seg008.h"
 #include "seg097.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 #if 0
 static const char no_way_msg[][41] = {
@@ -178,7 +181,11 @@ void door_frame(const signed int no, signed int x, signed int y, const signed in
 	struct nvf_extract_desc nvf;
 
 	nvf.dst = (uint8_t*)((HugePt)g_buffer9_ptr3 + 0x2e248L);
+#if !defined(__BORLANDC__)
+	nvf.src = g_dungeon_bilder;
+#else
 	nvf.src = (uint8_t*)g_buffer9_ptr3;
+#endif
 	nvf.image_num = no;
 	nvf.compression_type = 3;
 	nvf.width = &width;

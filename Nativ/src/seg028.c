@@ -99,7 +99,11 @@ void prepare_dungeon_area(void)
 		file_len = offset = 0;
 
 		/* clear palette */
+#if !defined(__BORLANDC__)
+		buf = g_dungeon_bilder = abenteuer_bilderplatz(get_archive_file_length(handle));
+#else
 		buf = g_buffer9_ptr3;
+#endif
 		memset((uint8_t*)buf, 0, 0xc0);
 		wait_for_vsync();
 		set_palette((uint8_t*)buf, 0x80, 0x40);
@@ -113,7 +117,11 @@ void prepare_dungeon_area(void)
 
 		close(handle);
 
+#if !defined(__BORLANDC__)
+		g_buffer11_ptr = (g_dungeon_bilder + offset) - 0xc0L;
+#else
 		g_buffer11_ptr = (g_buffer9_ptr3 + offset) - 0xc0L;
+#endif
 
 		/* gs_dungeon_id != 0, also AREA_TYPE_DUNGEON (0) */
 		g_area_prepared = !gs_dungeon_id;

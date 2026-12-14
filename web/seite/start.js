@@ -5,7 +5,7 @@ const ORDNER = '/spiel';
 const PFLICHT = ['SCHICK.DAT', 'SCHICKM.EXE', 'GAMES.NAM'];
 const KANN = { 'DSAGEN.DAT': 'Heldengenerator', 'INTRODAT.VOL': 'Intro' };
 const NUTZEN = /^(SCHICK\.DAT|SCHICKM\.EXE|DSAGEN\.DAT|GEN\.EXE|INTRO_E\.OVL|INTRODAT\.(DIR|VOL|SND)|TRACK\d\d\.OGG|.*\.(NVF|CHR|GAM|NAM|CFG|AD))$/;
-let M, laeuft = false;
+let M, laeuft = false, ABENTEUER = [];
 
 const melde = t => { $('meldung').textContent = t; };
 const syncen = laden => new Promise((ok, f) => M.FS.syncfs(laden, e => e ? f(e) : ok()));
@@ -44,9 +44,26 @@ function groesse() {
   c.style.setProperty('width', w + 'px', 'important'); c.style.setProperty('height', h + 'px', 'important');
 }
 
+const gewaehlt = () => ABENTEUER[$('abenteuer').selectedIndex];
+function abenteuerZeigen() { const a = gewaehlt(); $('hinweis').hidden = !a?.eigen; $('introzeile').hidden = !!a?.eigen; }
+
+// Skripte und Dateien des Abenteuers in den Speicher legen, nicht zu den Spieldateien
+async function abenteuerLaden(a) {
+  const ziel = '/abenteuer/' + a.ordner;
+  M.FS.mkdirTree(ziel);
+  await Promise.all(a.dateien.map(async n => {
+    const r = await fetch(`abenteuer/${a.ordner}/${n}`);
+    if (!r.ok) throw new Error(`${n} fehlt auf dem Server (${r.status})`);
+    M.FS.writeFile(`${ziel}/${n}`, new Uint8Array(await r.arrayBuffer()));
+  }));
+  return ['--abenteuer', ziel];
+}
+
 async function starten() {
   if (laeuft) return;
   laeuft = true;
+  const a = gewaehlt(); let wahl = [];
+  try { if (a) { melde('Lade Abenteuer …'); wahl = await abenteuerLaden(a); melde(''); } } catch (e) { laeuft = false; melde('Fehler: ' + e.message); return; }
   $('start').hidden = true; $('spiel').hidden = false;
   groesse(); addEventListener('resize', groesse);
   $('canvas').focus();
@@ -56,7 +73,7 @@ async function starten() {
   M.sichern = sichern;
   setInterval(sichern, 5000);
   document.addEventListener('visibilitychange', sichern);
-  try { M.callMain(['--gamedir', ORDNER, '--music=cd', $('intro').checked ? '--intro' : '--kein-intro']); groesse(); }
+  try { M.callMain(['--gamedir', ORDNER, ...wahl, '--music=cd', $('intro').checked && !a?.eigen ? '--intro' : '--kein-intro']); groesse(); }
   catch (e) { if (e?.name !== 'ExitStatus') throw e; }
 }
 
@@ -69,12 +86,15 @@ async function starten() {
     window.M = M;
     M.FS.mkdir(ORDNER); M.FS.mount(M.IDBFS, {}, ORDNER);
     await syncen(true);
-    zeigeListe(); melde('');
+    ABENTEUER = await (await fetch('abenteuer/liste.json')).json();
+    $('abenteuer').replaceChildren(...ABENTEUER.map(a => new Option(a.titel)));
+    abenteuerZeigen(); zeigeListe(); melde('');
   } catch (e) { melde('Fehler: ' + e); }
 })();
 
 for (const id of ['ordner', 'dateien']) $(id).addEventListener('change', e => einlesen(e.target.files).catch(f => melde('Fehler: ' + f)));
 $('los').addEventListener('click', starten);
+$('abenteuer').addEventListener('change', abenteuerZeigen);
 $('weg').addEventListener('click', async () => {
   if (!confirm('Alle Spieldateien und Spielstände in diesem Browser löschen?')) return;
   const leeren = p => { for (const n of M.FS.readdir(p)) { if (n === '.' || n === '..') continue; const q = p + '/' + n; if (M.FS.isDir(M.FS.stat(q).mode)) { leeren(q); M.FS.rmdir(q); } else M.FS.unlink(q); } };

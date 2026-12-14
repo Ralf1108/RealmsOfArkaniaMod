@@ -4,7 +4,7 @@
     python web/bauen_web.py [--stufe 0|1|2] [--debug]
 
 Emscripten: EMSDK=<Ordner> oder ../emsdk neben diesem Repo. Ergebnis: web/dist/ (statische Dateien, ohne Spieldaten)."""
-import argparse, os, shutil, subprocess, sys
+import argparse, json, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -46,4 +46,14 @@ rc, aus = emcc(*LINK, f'@{rsp.as_posix()}', '-o', DIST / 'schick.js', cxx=True)
 print(aus[:6000])
 if rc: sys.exit('Linken fehlgeschlagen')
 for p in (WEB / 'seite').iterdir(): shutil.copy(p, DIST / p.name)
-for p in sorted(DIST.iterdir()): print(f'{p.name:16} {p.stat().st_size:>10,}')
+# Abenteuer: jeder Ordner in abenteuer/ mit Skripten, Titel aus der Zeile abenteuer "..."
+shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
+for d in sorted((ROOT / 'abenteuer').iterdir()):
+    dateien = sorted(p.name for p in d.iterdir() if p.is_file()) if d.is_dir() else []
+    if not any(n.endswith('.abt') for n in dateien): continue
+    t = next((m[1] for p in sorted(d.glob('*.abt')) if (m := re.search(r'^abenteuer "(.+)"', p.read_text(encoding='utf-8'), re.M))), None)
+    (DIST / 'abenteuer' / d.name).mkdir(parents=True)
+    for n in dateien: shutil.copy(d / n, DIST / 'abenteuer' / d.name / n)
+    LISTE.append({'ordner': d.name, 'titel': t or 'Die Schicksalsklinge', 'eigen': bool(t), 'dateien': dateien})
+LISTE.sort(key=lambda a: a['eigen']); (DIST / 'abenteuer' / 'liste.json').write_text(json.dumps(LISTE, ensure_ascii=False, indent=1), encoding='utf-8')
+for p in sorted(p for p in DIST.rglob('*') if p.is_file()): print(f'{p.relative_to(DIST).as_posix():40} {p.stat().st_size:>10,}')

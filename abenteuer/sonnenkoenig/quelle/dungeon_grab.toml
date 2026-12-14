@@ -1,0 +1,95 @@
+# Karten, Türen, Treppen und Kämpfe. Übersetzen: python Nativ/tools/paket_bauen.py abenteuer/sonnenkoenig
+# Felder: [ebene, x, y].   . Gang  # Wand  D Tür  v ^ Treppe  B Säule  C Truhe  G Wand, die das Skript öffnet
+name = "Das Grab des Sonnenkönigs"
+datei = 61          # F061 = Dungeon 4
+
+ebenen = ["""
+################
+#v..####C###.B.#
+###.####.###...#
+###G####D###...#
+###........D...#
+#######.########
+#....##.###....#
+#....D....D....#
+#....##.###....#
+#######.########
+#######.########
+#####.#.##C#####
+#####......#####
+#######.########
+#######.########
+#######^########""", """
+################
+#^...###########
+####.###########
+####..B..#######
+####.###.#######
+####.###.#######
+####.....D....##
+##########....##
+##########.C..##
+##########....##
+################
+################
+################
+################
+################
+################"""]
+
+[[treppe]]
+feld = [0, 1, 1]
+bild = "ost"
+ziel = [1, 2, 1]
+zielblick = "ost"
+
+[[treppe]]
+feld = [1, 1, 1]
+bild = "ost"
+ziel = [0, 2, 1]
+zielblick = "ost"
+
+[[tor]]             # sieht aus wie eine Treppe, das Skript entscheidet
+feld = [0, 7, 15]
+bild = "nord"
+
+[[tuer]]            # alle anderen Türen sind offen
+feld = [0, 8, 3]
+einschlagen = 22
+schloss = 2
+foramen = 2
+
+# gegner: [art, x, y, blick, ab runde], helden: [x, y, blick], platz = Kampfplatz des Spiels, geld = Dukaten, Silber, Heller
+[[kampf]]           # Wüstenhunde
+nummer = 23
+feld = [0, 12, 7]
+flucht = [0, 9, 7]
+fluchtblick = "west"
+ap = 15
+platz = 209
+gegner = [[71, 9, 12, 1, 0], [71, 10, 14, 1, 0], [71, 7, 14, 1, 0], [71, 11, 16, 1, 0]]
+helden = [[11, 3, 3], [9, 3, 3], [13, 2, 3], [11, 1, 3], [8, 1, 3], [14, 1, 3], [15, 1, 3]]
+
+[[kampf]]           # drei Skelette
+nummer = 24
+feld = [0, 3, 1]
+flucht = [0, 5, 4]
+fluchtblick = "ost"
+ap = 20
+platz = 203
+gegner = [[6, 9, 15, 1, 0], [6, 1, 13, 0, 0], [6, 14, 15, 1, 0]]
+helden = [[7, 6, 3], [8, 5, 0], [6, 4, 3], [8, 3, 3], [6, 3, 0], [7, 2, 3], [8, 2, 0]]
+beute = [145]
+geld = [0, 8, 0]
+
+[[kampf]]           # Sahir
+nummer = 27
+feld = [1, 10, 6]
+flucht = [1, 8, 6]
+fluchtblick = "west"
+ap = 40
+platz = 143
+gegner = [[8, 3, 4, 3, 0], [6, 13, 4, 3, 0], [6, 13, 14, 1, 1]]
+helden = [[3, 8, 2], [5, 11, 0], [5, 8, 2], [9, 9, 2], [12, 8, 1], [13, 10, 3], [14, 8, 0]]
+beute = [74]
+geld = [5, 0, 0]

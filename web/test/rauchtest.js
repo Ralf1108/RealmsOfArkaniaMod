@@ -1,12 +1,12 @@
 // Rauchtest der Browser-Fassung: liest die Originaldateien ein, startet das Spiel, laedt START und macht Bilder.
 //   npm install --prefix web/test playwright-core      (einmalig, Chromium aus ms-playwright oder CHROME=<Pfad>)
-//   node web/test/rauchtest.js [handy]                  Bilder: web/test/bilder/
+//   node web/test/rauchtest.js [handy] [abenteuer=sonnenkoenig]                  Bilder: web/test/bilder/
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright-core');
 const SPIEL = process.env.DSA_SPIEL || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const SEITE = process.env.SEITE || 'http://127.0.0.1:8085/';
-const HANDY = process.argv[2] === 'handy', BILDER = path.join(__dirname, 'bilder');
+const HANDY = process.argv.includes('handy'), EIGEN = (process.argv.find(a => a.startsWith('abenteuer=')) || '').slice(10), BILDER = path.join(__dirname, 'bilder');
 const DATEIEN = /^(SCHICK\.DAT|SCHICKM\.EXE|DSAGEN\.DAT|GEN\.EXE|INTRO_E\.OVL|INTRODAT\..*|.*\.(NVF|CHR|GAM|NAM|CFG))$/i;
 const ENTER = 0x1C0D;
 
@@ -22,10 +22,12 @@ const ENTER = 0x1C0D;
   await p.waitForFunction(() => /übernommen/.test(document.getElementById('meldung').textContent), null, { timeout: 60000 });
   let nr = 0;
   const bild = name => p.screenshot({ path: path.join(BILDER, `${HANDY ? 'handy' : 'pc'}_${nr++}_${name}.png`) });
+  if (EIGEN) await p.evaluate(n => { const s = document.getElementById('abenteuer'); s.selectedIndex = ABENTEUER.findIndex(a => a.ordner === n); s.dispatchEvent(new Event('change')); }, EIGEN);
   await bild('startseite');
   await p.click('#los'); await p.waitForTimeout(6000); await bild('schwierigkeit');
-  for (const name of ['programm', 'laden', 'spielstand', 'tempel']) {
-    await p.evaluate(t => M._dsa_web_taste(t), ENTER);
+  const TASTEN = EIGEN ? [['neu'], ['einleitung'], ['einleitung2'], ['dungeon'], ['schritt', 0x4800], ['schritt2', 0x4800], ['drehen', 0x4B00], ['vorwaerts', 0x4800]] : [['programm'], ['laden'], ['spielstand'], ['tempel']];
+  for (const [name, taste] of TASTEN) {
+    await p.evaluate(t => M._dsa_web_taste(t), taste || ENTER);
     await p.waitForTimeout(2000); await bild(name);
   }
   const laeuft = await p.evaluate(() => !document.getElementById('spiel').hidden);

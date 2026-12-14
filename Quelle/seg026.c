@@ -37,6 +37,9 @@
 #include "seg028.h"
 #include "seg097.h"
 #include "seg106.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 
 extern const char g_str_temp_fmt[];
 const char *g_str_temp_fmt_ptr = &g_str_temp_fmt[0]; // ds:0x4c88
@@ -652,6 +655,12 @@ signed int load_game_state(void)
 	retval = 0;
 
 	/* select a game state */
+#if !defined(__BORLANDC__)
+	const int neu = abenteuer_neu_beginnen();	/* eigenes Abenteuer: Gruppe aus START.GAM, danach sein Anfang */
+	if (neu) {
+		answer = 0;
+	} else
+#endif
 	answer = GUI_radio(get_ttx(0), 6, g_savegame_names[0], /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
 			g_savegame_names[1], g_savegame_names[2],
 			g_savegame_names[3], g_savegame_names[4],
@@ -731,6 +740,12 @@ signed int load_game_state(void)
 		/* create for each saved file in gam a file in TEMP */
 		for (i = 0; i < 286; i++) {
 
+#if !defined(__BORLANDC__)
+			if (neu && g_saved_files_buf[i]) {	/* alles ausser der Gruppe kommt frisch aus dem Archiv */
+				lseek(handle_sg, (uint16_t)g_saved_files_buf[i], SEEK_CUR);
+				continue;
+			}
+#endif
 			if (g_saved_files_buf[i]) {
 
 				/* write file content to TEMP */
@@ -835,6 +850,9 @@ signed int load_game_state(void)
 			g_new_menu_icons[6] = g_new_menu_icons[7] = g_new_menu_icons[8] = MENU_ICON_NONE;
 		}
 
+#if !defined(__BORLANDC__)
+		if (neu) abenteuer_anfang();
+#endif
 		load_area_description(2);
 
 		g_update_statusline = sl_bak;

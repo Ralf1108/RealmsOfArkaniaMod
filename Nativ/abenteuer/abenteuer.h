@@ -42,6 +42,7 @@ struct spielbeginn {
 struct abenteuer {
 	const char *name;
 	const struct spielbeginn *beginn;
+	void (*neues_spiel)(void);				/* nur eigenstaendige Abenteuer: die Gruppe aus START.GAM steht bereit */
 
 	/* --- Zeit --- */
 	void (*zeit_tick)(void);				/* jeder Zeitschritt: kurz halten */
@@ -128,6 +129,21 @@ void hero_disappear(struct struct_hero *, const signed int, const signed int);	/
 extern struct abenteuer g_abenteuer;
 void abenteuer_start(void);			/* beim Programmstart: das eingebaute Abenteuer */
 void abenteuer_setzen(const struct abenteuer *a);
+
+/* Ordner des Abenteuers, siehe paket.c */
+extern uint8_t *g_dungeon_bilder;
+void abenteuer_waehlen(const char *pfad);	/* --abenteuer ORDNER, sonst DSA_ABENTEUER oder ABENTEUER im Spielordner */
+const char *abenteuer_gewaehlt(void);
+void abenteuer_ordner(const char *pfad);
+int abenteuer_datei(const char *name, uint32_t *laenge);
+void abenteuer_kaempfe(int liste);
+uint8_t *abenteuer_bilderplatz(uint32_t laenge);
+int abenteuer_eigenstaendig(void);		/* 1 = baut nicht auf der Schicksalsklinge auf */
+int abenteuer_neu_beginnen(void);
+int abenteuer_startstand(void);
+void abenteuer_anfang(void);
+void abenteuer_sichern(uint8_t *status);	/* eigene Merker in den und aus dem Statusblock des Spielstands */
+void abenteuer_lesen(const uint8_t *status);
 
 extern const struct abenteuer abenteuer_leer;
 extern const struct abenteuer abenteuer_schicksalsklinge;

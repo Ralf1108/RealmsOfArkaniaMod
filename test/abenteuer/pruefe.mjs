@@ -3,6 +3,7 @@
 //   node pruefe.mjs --aufnehmen         referenz.tsv neu schreiben
 //   node pruefe.mjs --gegen NAME        zwei gebaute Fassungen direkt vergleichen, zeigt den ersten Unterschied je Fall
 //   node pruefe.mjs --leer              Basissystem mit leerem Abenteuer (bauen.py --leer --ziel leer): nichts darf abstuerzen
+//   node pruefe.mjs --loesung --abenteuer ../../abenteuer/sonnenkoenig    Abenteuer bis zum Ende spielen (loesung.mjs)
 //   node pruefe.mjs --zeige ART A B S   Protokoll eines Falls ausgeben
 //   Auswahl: --art feld,reise  --nur 4  --saaten 8  --ziel NAME
 import fs from 'node:fs'; import os from 'node:os'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -44,13 +45,14 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
   let zeilen = [], bereit = false, kaputt; const gesehen = new Set(), latin = new TextDecoder('latin1');
   const M = await Fabrik({ print: s => hat('laut') && console.log(s), printErr: s => { if (s.startsWith('Skript:') && !bereit) kaputt ??= s; else if (s.startsWith('Skript:')) laufzeitfehler.add(s); if (hat('laut')) console.error(s); },
     zeile: p => { let e = p; while (M.HEAPU8[e]) e++; zeilen.push(latin.decode(M.HEAPU8.subarray(p, e))); },
+    antwort: (k, l) => M.spieler(Buffer.from(M.HEAPU8.subarray(k, M.HEAPU8.indexOf(0, k))).toString('latin1'), l ? Buffer.from(M.HEAPU8.subarray(l, M.HEAPU8.indexOf(0, l))).toString('latin1').split('\n').slice(0, -1) : []),
     skriptzeile: (p, z) => { const k = p * 65536 + z; if (!gesehen.has(k)) { gesehen.add(k); skriptzeilen.add(M.UTF8ToString(p) + ':' + z); } },
     funktion: p => erreicht.add(M.UTF8ToString(p)),
     held: (i, z, n) => { const d = fs.readFileSync(`${SPIEL}/${HELDEN[i]}.CHR`); M.HEAPU8.set(d.subarray(0, n), z); return 1; } });
   const FS = M.FS; FS.mkdir('/spiel');
   for (const f of fs.readdirSync(SPIEL)) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) FS.writeFile('/spiel/' + f.toUpperCase(), fs.readFileSync(`${SPIEL}/${f}`));
   if (!FS.analyzePath('/spiel/TEMP').exists) FS.mkdir('/spiel/TEMP');
-  if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); for (const f of fs.readdirSync(SKRIPTE)) if (/\.abt$/i.test(f)) FS.writeFile('/spiel/ABENTEUER/' + f, fs.readFileSync(`${SKRIPTE}/${f}`)); }
+  if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); for (const f of fs.readdirSync(SKRIPTE)) if (fs.statSync(`${SKRIPTE}/${f}`).isFile()) FS.writeFile('/spiel/ABENTEUER/' + f, fs.readFileSync(`${SKRIPTE}/${f}`)); }
   FS.chdir('/spiel');
   const stapel = M.stackSave();
   try { M.callMain([]); throw new Error('Spiel endete, bevor ein Ort betreten wurde'); } catch (e) { if (e?.abbruch !== 1) throw e; }
@@ -58,15 +60,15 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
   bereit = true; process.exitCode = 0;   // Emscripten hat beim gewollten Abbruch 1 gesetzt
   M.stackRestore(stapel);
   if (M._gruppe() < 1) throw new Error('keine Helden');
-  const ende = M._speicherende(), bild = M.HEAPU8.slice(0, ende), temp = new Map(FS.readdir('/spiel/TEMP').filter(f => f[0] !== '.').map(f => [f, FS.readFile('/spiel/TEMP/' + f)]));
+  const ende = M._speicherende(), bild = M.HEAPU8.slice(0, ende), TEMP = FS.cwd() + '/TEMP/', temp = new Map(FS.readdir(TEMP).filter(f => f[0] !== '.').map(f => [f, FS.readFile(TEMP + f)]));
   const ruecksetzen = () => {
     { const jetzt = M._speicherende(); M.HEAPU8.set(bild); if (jetzt > ende) M.HEAPU8.fill(0, ende, jetzt); } M.stackRestore(stapel);
-    for (const f of FS.readdir('/spiel/TEMP')) if (f[0] !== '.' && !temp.has(f)) FS.unlink('/spiel/TEMP/' + f);
-    for (const [f, d] of temp) FS.writeFile('/spiel/TEMP/' + f, d);
+    for (const f of FS.readdir(TEMP)) if (f[0] !== '.' && !temp.has(f)) FS.unlink(TEMP + f);
+    for (const [f, d] of temp) FS.writeFile(TEMP + f, d);
     for (let i = 3; i < FS.streams.length; i++) if (FS.streams[i]) FS.close(FS.streams[i]);
   };
   if (hat('laut')) console.error('Speicherbild', ende);
-  return { sprache(t) { ruecksetzen(); const p = M.stringToNewUTF8(t), r = Buffer.from(M.HEAPU8.slice(M._sprache(p)).subarray(0, 600)).toString('latin1').split('\0')[0]; M.stackRestore(stapel); return r; },
+  return { M, ruecksetzen, latin, sprache(t) { ruecksetzen(); const p = M.stringToNewUTF8(t), r = Buffer.from(M.HEAPU8.slice(M._sprache(p)).subarray(0, 600)).toString('latin1').split('\0')[0]; M.stackRestore(stapel); return r; },
   lauf(art, a, b, saat, mit) {
     ruecksetzen(); zeilen = []; let schluss = '';
     try { if (!M._fall(ARTEN.indexOf(art), a, b, saat, mit ? 1 : 0)) return null; }
@@ -78,6 +80,7 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
 
 const t0 = Date.now(), datei = HIER + '/referenz.tsv';
 if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
+else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(() => lade(arg('ziel', 'spiel')), path.basename(SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }
 else if (hat('zeige')) {
   const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(arg('ziel', hat('leer') ? 'leer' : 'spiel'))).lauf(art, +a, +b, +s, true);
   console.log(r ? r.zeilen.join('\n') + '\n' + r.schluss + '\n' + r.h : 'gibt es nicht');

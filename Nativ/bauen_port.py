@@ -190,6 +190,13 @@ def pruefe_elf_pfade(pfad: Path, arch_flag: str) -> None:
     print(f"      Pruefung: Lader {lader}, RPATH {':'.join(pfade)}")
 
 
+def kopiere_abenteuer(ziel: Path) -> None:
+    """Schnittstelle zum Abenteuer und Skriptsprache neben die Spielmodule legen, damit beide zusammen uebersetzt werden."""
+    for p in (PORT_DIR / "abenteuer").glob("*.[ch]"):
+        if not (ziel / p.name).exists() or (ziel / p.name).read_bytes() != p.read_bytes():
+            shutil.copy2(p, ziel / p.name)
+
+
 def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], copy_to_default: bool, linux_build_dir: Path, arch_flag: str = "-m64") -> Path:
     obj_dir = linux_build_dir / f"obj_linux_fix{fix_bugs}"
     obj_dir.mkdir(parents=True, exist_ok=True)
@@ -507,6 +514,7 @@ def main() -> int:
                 dst_item.parent.mkdir(parents=True, exist_ok=True)
                 if not dst_item.exists() or dst_item.stat().st_size != src_item.stat().st_size or dst_item.read_bytes() != src_item.read_bytes():
                     shutil.copy2(src_item, dst_item)
+        kopiere_abenteuer(linux_build_dir / "src")
         shutil.copytree(PORT_DIR / "platform", linux_build_dir / "platform", dirs_exist_ok=True)
         shutil.copytree(PORT_DIR / "third_party", linux_build_dir / "third_party", dirs_exist_ok=True)
 
@@ -532,6 +540,7 @@ def main() -> int:
             dst_item.parent.mkdir(parents=True, exist_ok=True)
             if not dst_item.exists() or dst_item.stat().st_size != src_item.stat().st_size or dst_item.read_bytes() != src_item.read_bytes():
                 shutil.copy2(src_item, dst_item)
+    kopiere_abenteuer(WIN_BUILD_DIR / "src")
     shutil.copytree(PORT_DIR / "platform", WIN_BUILD_DIR / "platform", dirs_exist_ok=True)
     shutil.copytree(PORT_DIR / "third_party", WIN_BUILD_DIR / "third_party", dirs_exist_ok=True)
 

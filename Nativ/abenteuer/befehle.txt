@@ -19,7 +19,7 @@ eingabe = GUI_input tz > z | fragt nach einer Zahl oder einem Text, Ergebnis -1 
 frage = *frage Tt* > z | Auswahl, Ergebnis ab 1, -1 = abgebrochen (frage, antworten ...)
 frage_n = *frage_n Tzt* > z | wie frage, zeigt nur die ersten antworten (frage, anzahl, antworten ...)
 gesicht = load_in_head z > - | lädt ein Porträt für den nächsten Dialog (nummer)
-dialog = *dialog zTTt* > z | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. bild 1 = geladenes Gesicht, 0 = ohne (bild, name, text, antworten ...)
+dialog = *dialog zTT?t* > z | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. bild 1 = geladenes Gesicht, 0 = ohne (bild, name, text, antworten ...)
 dialog_kurz = GUI_dialog_na zt > - | ein Satz mit Porträt ohne Antworten (gesicht, text)
 gespräch = do_talk zz > - | startet ein Gespräch (datei, person)
 fürwort = GUI_get_personal_pronoun zz > t | ER, SIE, IHN ... (geschlecht, fall)

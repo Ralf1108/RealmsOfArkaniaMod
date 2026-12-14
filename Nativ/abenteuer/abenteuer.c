@@ -47,6 +47,7 @@ static struct trv_start_point keine_wege[2] = { { -1, 0, NULL }, { -1, 0, NULL }
 const struct abenteuer abenteuer_leer = {
 	.name = "leer",
 	.beginn = &beginn_ueblich,
+	.neues_spiel = nichts,
 	.zeit_tick = nichts,
 	.zeit_5min = nichts_l,
 	.zeit_stunde = nichts,
@@ -134,11 +135,10 @@ void abenteuer_setzen(const struct abenteuer *a)
 
 void abenteuer_start(void)
 {
-	const char *ordner = getenv("DSA_ABENTEUER");
+	const char *ordner = abenteuer_gewaehlt();
 
 	abenteuer_setzen(&ABENTEUER);
-	if (!ordner || !*ordner) ordner = "ABENTEUER";
-	abenteuer_skript_laden(ordner, &ABENTEUER);
+	if (abenteuer_skript_laden(ordner, &ABENTEUER) > 0) abenteuer_ordner(ordner);
 }
 
 /* ---------- Schalter, die Basissystem und Abenteuer teilen ---------- */

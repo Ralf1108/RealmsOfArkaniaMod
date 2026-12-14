@@ -29,10 +29,15 @@ static char **texte; static int text_n;				/* feste Texte */
 static char *dateien[256]; static int datei_n;
 static struct skript_truhe *truhen; static int truhe_n;
 static struct skript_merker *eigene; static int eigen_n;		/* im Skript angelegte Variablen, Nummern hinter den Merkern des Spiels */
+static struct zusatz { void *anfang; int bytes, sichern; } *eigen_zusatz;	/* zu jeder eigenen Variablen: Anfangswerte, steht im Spielstand */
+static struct skript_dungeon *dungeons; static int dungeon_n;
+static char *titel;
 static int merker_n;
 static char meldung[300];
 
 const char *skript_meldung(void) { return meldung; }
+const char *skript_titel(void) { return titel; }
+const struct skript_dungeon *skript_dungeon(int d) { int i; for (i = 0; i < dungeon_n; i++) if (dungeons[i].dungeon == d) return &dungeons[i]; return NULL; }
 
 static void *groesser(void *p, int n, size_t g) { p = realloc(p, (size_t)(n + 1) * g); if (!p) abort(); return p; }
 const struct skript_merker *skript_merker(int m) { return m < merker_n ? &skript_merker_liste[m] : &eigene[m - merker_n]; }
@@ -78,7 +83,7 @@ static int namenszeichen(int c) { return isalnum(c) || c == '_' || c == '.' || c
 /* UTF-8 nach CP437, dem Zeichensatz des Spiels */
 static int zeichen437(const char **p)
 {
-	static const struct { const char *u; unsigned char c; } t[] = { {"ä",0x84},{"ö",0x94},{"ü",0x81},{"Ä",0x8e},{"Ö",0x99},{"Ü",0x9a},{"ß",0xe1},{"é",0x82},{"á",0xa0},{"„",'"'},{"“",'"'},{"–",'-'},{"’",'\''} };
+	static const struct { const char *u; unsigned char c; } t[] = { {"ä",0x84},{"ö",0x94},{"ü",0x81},{"Ä",0x8e},{"Ö",0x99},{"Ü",0x9a},{"ß",0xe1},{"é",0x82},{"á",0xa0},{"„",'<'},{"“",'>'},{"–",'-'},{"’",'\''} };
 	unsigned int i;
 	if ((unsigned char)**p < 0x80) return *(*p)++;
 	for (i = 0; i < sizeof(t) / sizeof(t[0]); i++) if (!strncmp(*p, t[i].u, strlen(t[i].u))) { *p += strlen(t[i].u); return t[i].c; }
@@ -169,7 +174,19 @@ static int neu_lokal(const char *n)
 	if (lokal_n >= MAX_LOKAL) fehler("zu viele eigene Werte in einem Block, höchstens %d", MAX_LOKAL);
 	strcpy(lokale[lokal_n].name, n); if (lokal_n + 1 > lokal_max) lokal_max = lokal_n + 1; return lokal_n++;
 }
-static int fester_text(const char *s) { texte = groesser(texte, text_n, sizeof(*texte)); texte[text_n] = kopie(s, (int)strlen(s)); return SKRIPT_TEXT + text_n++; }
+/* Die Schrift des Spiels hat nur Grossbuchstaben. %s, %d usw. bleiben stehen. */
+static int fester_text(const char *v)
+{
+	static char s[2 * sizeof(tok_text)]; int n = 0;
+	while (*v) {
+		const unsigned char c = (unsigned char)*v++;
+		if (c == '%') { s[n++] = '%'; while (*v && strchr("-0123456789.l", *v)) s[n++] = *v++; if (*v) s[n++] = *v++; }
+		else if (c == 0xe1) { s[n++] = 'S'; s[n++] = 'S'; }
+		else s[n++] = (char)(c == 0x84 ? 0x8e : c == 0x94 ? 0x99 : c == 0x81 ? 0x9a : c < 0x80 ? toupper(c) : c);
+	}
+	s[n] = 0; if (n > 420) fehler("Text passt in kein Fenster: %d Zeichen, höchstens 420", n);
+	texte = groesser(texte, text_n, sizeof(*texte)); texte[text_n] = kopie(s, n); return SKRIPT_TEXT + text_n++;
+}
 
 static void ausdruck(void);
 static void platz(int m)	/* [i] oder [i, j], ohne Klammern Platz 0 */
@@ -380,18 +397,27 @@ static void truhe_block(int d)
 }
 static void dungeon_block(void)
 {
-	int32_t d; einzahl("dungeon", &d); blockanfang();
+	int32_t d, w; struct skript_dungeon k = { 0 }; int eingang = 0; einzahl("dungeon", &d); blockanfang(); k.dungeon = d; k.bilder = 2;
 	while (tok != T_AUS && tok != T_ENDE) {
 		if (nimm("schritt")) eintrag_block(eintrag_neu(EV_dungeon_schritt, d));
 		else if (nimm("kampftext")) { const int e = eintrag_neu(EV_kampf_einleitung, d); eintraege[e].parameter = namensliste(); eintrag_block(e); }
 		else if (nimm("truhe")) truhe_block(d);
-		else fehler("in einem Dungeon gibt es nur schritt, truhe und kampftext, nicht %s", tok_text);
+		else if (nimm("eingang")) {
+			const int f = feld_lesen(); brauche(","); einzahl("blick", &w); if (w < 0 || w > 3) fehler("eingang: Blick ist nord, ost, süd oder west");
+			eingang = 1; k.eingang[0] = f >> 8 & 15; k.eingang[1] = f & 15; k.eingang[2] = w; k.eingang[3] = f >> 12; zeilenende();
+		} else if (nimm("bilder")) {
+			static const char *const art[] = { "holz", "marmor", "stein" }; int i;
+			for (i = 0; i < 3 && !ist(art[i]); i++) { }
+			if (i == 3) fehler("bilder: holz, marmor oder stein"); k.bilder = i; lies(); zeilenende();
+		} else if (nimm("abblenden")) { k.abblenden = 1; zeilenende(); }
+		else fehler("in einem Dungeon gibt es nur eingang, bilder, abblenden, schritt, truhe und kampftext, nicht %s", tok_text);
 	}
-	blockende();
+	blockende(); if (eingang) { dungeons = groesser(dungeons, dungeon_n, sizeof(*dungeons)); dungeons[dungeon_n++] = k; }
 }
-static void variable_neu(char *name, int groesse, int anzahl)
+static void variable_neu(char *name, int groesse, int anzahl, int sichern)
 {
 	struct skript_merker m; memset(&m, 0, sizeof(m)); m.name = name; m.p = calloc((size_t)anzahl, (size_t)groesse); m.anzahl = anzahl; m.groesse = (signed char)groesse; m.vorzeichen = groesse > 1; m.zweite = 1;
+	eigen_zusatz = groesser(eigen_zusatz, eigen_n, sizeof(*eigen_zusatz)); eigen_zusatz[eigen_n].anfang = NULL; eigen_zusatz[eigen_n].bytes = groesse * anzahl; eigen_zusatz[eigen_n].sichern = sichern;
 	eigene = groesser(eigene, eigen_n, sizeof(*eigene)); eigene[eigen_n++] = m;
 	aliase = groesser(aliase, alias_n, sizeof(*aliase)); aliase[alias_n].name = name; aliase[alias_n++].merker = merker_n + eigen_n - 1;
 }
@@ -410,7 +436,15 @@ static void vereinbarungen(void)
 	char name[64];
 	while (tok != T_ENDE) {
 		if (nimm("merker")) {
-			char *n = neuer_name("merker"); int m; brauche("=");
+			char *n = neuer_name("merker"); int m; int32_t w = 1; int i = 0;
+			if (nimm("[")) { einzahl(n, &w); brauche("]"); if (w < 1 || w > 128) fehler("merker: zwischen 1 und 128 Plätzen"); i = -1; }
+			if (!ist("=") || i < 0) {	/* eigener Merker, steht im Spielstand */
+				variable_neu(n, 2, w, 1); i = 0;
+				if (nimm("=")) do { int32_t v; if (i >= w) fehler("%s: zu viele Werte", n); einzahl(n, &v); ((int16_t *)eigene[eigen_n - 1].p)[i++] = (int16_t)v; } while (nimm(","));
+				zeilenende(); continue;
+			}
+			lies();
+			if (tok == T_ZAHL || ist("-")) { int32_t v; einzahl(n, &v); variable_neu(n, 2, 1, 1); *(int16_t *)eigene[eigen_n - 1].p = (int16_t)v; zeilenende(); continue; }
 			if (tok != T_NAME || (m = streu_suche(tok_text, 0)) < 0) fehler("unbekannter Merker des Spiels: %s", tok_text);
 			aliase = groesser(aliase, alias_n, sizeof(*aliase)); aliase[alias_n].name = n; aliase[alias_n++].merker = m; lies(); zeilenende();
 		} else if (nimm("zahl")) {
@@ -419,13 +453,16 @@ static void vereinbarungen(void)
 		} else if (nimm("variable")) {
 			char *n = neuer_name("variable"); int32_t w = 1; int i = 0;
 			if (nimm("[")) { einzahl(n, &w); brauche("]"); if (w < 1 || w > 4096) fehler("variable: zwischen 1 und 4096 Plätzen"); }
-			variable_neu(n, 4, w);
+			variable_neu(n, 4, w, 0);
 			if (nimm("=")) do { if (i >= w) fehler("%s: zu viele Werte", n); einzahl(n, (int32_t *)eigene[eigen_n - 1].p + i++); } while (nimm(","));
 			zeilenende();
 		} else if (nimm("inhalt")) {	/* Gegenstaende einer eigenen Truhe */
 			char *n = neuer_name("inhalt"); uint8_t b[64]; int32_t w; int i = 0; brauche("=");
 			do { if (i >= 63) fehler("%s: zu viele Gegenstände", n); einzahl(n, &w); b[i++] = (uint8_t)w; } while (nimm(","));
-			b[i++] = 0xff; variable_neu(n, 1, i); memcpy(eigene[eigen_n - 1].p, b, (size_t)i); zeilenende();
+			b[i++] = 0xff; variable_neu(n, 1, i, 2); memcpy(eigene[eigen_n - 1].p, b, (size_t)i); zeilenende();
+		} else if (nimm("abenteuer")) {
+			if (tok != T_TEXT) fehler("abenteuer: hier fehlt der Titel in Anführungszeichen");
+			if (titel) fehler("abenteuer gibt es schon"); { const int t = fester_text(tok_text); titel = texte[t - SKRIPT_TEXT]; } lies(); zeilenende();
 		} else if (nimm("funktion")) {
 			int n; if (tok != T_NAME) fehler("funktion: hier fehlt ein Name");
 			strcpy(name, tok_text); if (suche_befehl(name) >= 0 || suche_funktion(name) >= 0) fehler("%s gibt es schon", name);
@@ -448,7 +485,7 @@ static int gleicher_name(const char *a, const char *b)
 static void ereignisse(void)
 {
 	while (tok != T_ENDE) {
-		if (ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		if (ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("funktion")) { const int e = funktionen[suche_funktion(tok_text)].eintrag; lies(); namensliste(); eintrag_block(e); }
 		else if (nimm("dungeon")) dungeon_block();
 		else if (nimm("bei")) {
@@ -457,20 +494,43 @@ static void ereignisse(void)
 			if (tok != T_NAME || a >= EV_ZAHL) fehler("dieses Ereignis gibt es nicht: %s", tok_text);
 			lies(); if (tok == T_ZAHL || tok == T_NAME || ist("-")) einzahl("bei", &k);
 			e = eintrag_neu(a, k); eintraege[e].parameter = namensliste(); eintrag_block(e);
-		} else fehler("außerhalb von Blöcken gibt es nur merker, zahl, variable, inhalt, funktion, dungeon und bei");
+		} else fehler("außerhalb von Blöcken gibt es nur abenteuer, merker, zahl, variable, inhalt, funktion, dungeon und bei");
 	}
+}
+
+/* ---------- eigene Merker im Spielstand: 4 Bytes Kennung, dann die Werte der Reihe nach ---------- */
+static uint32_t kennung(int *laenge)	/* aendern sich Namen, Zahl oder Reihenfolge, passt ein alter Spielstand nicht mehr */
+{
+	uint32_t h = 2166136261u; int i; *laenge = 4;
+	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern) { h = (h ^ name_streu(eigene[i].name)) * 16777619u; h = (h ^ (uint32_t)eigen_zusatz[i].bytes) * 16777619u; *laenge += eigen_zusatz[i].bytes; }
+	return h;
+}
+static void anfang_merken(void) { int i; for (i = 0; i < eigen_n; i++) if (!eigen_zusatz[i].anfang) eigen_zusatz[i].anfang = memcpy(malloc((size_t)eigen_zusatz[i].bytes), eigene[i].p, (size_t)eigen_zusatz[i].bytes); }
+void skript_anfangswerte(void) { int i; for (i = 0; i < eigen_n; i++) memcpy(eigene[i].p, eigen_zusatz[i].anfang, (size_t)eigen_zusatz[i].bytes); }
+void skript_sichern(uint8_t *z)
+{
+	int i, l; const uint32_t k = kennung(&l); memcpy(z, &k, 4); z += 4;
+	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern) { memcpy(z, eigene[i].p, (size_t)eigen_zusatz[i].bytes); z += eigen_zusatz[i].bytes; }
+}
+void skript_lesen(const uint8_t *z)
+{
+	int i, l; const uint32_t k = kennung(&l); skript_anfangswerte();
+	if (memcmp(z, &k, 4)) return;	/* Startstand oder Spielstand einer anderen Fassung */
+	for (z += 4, i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern) { memcpy(eigene[i].p, z, (size_t)eigen_zusatz[i].bytes); z += eigen_zusatz[i].bytes; }
 }
 
 /* Alle Texte zusammen uebersetzen; bei einem Fehler gilt keiner davon */
 static int lade_alle(int n, char **namen, char **inhalte)
 {
-	const int c0 = code_n, e0 = eintrag_n, f0 = funktion_n, a0 = alias_n, k0 = konstante_n, t0 = truhe_n; volatile int i; int d0;
+	const int c0 = code_n, e0 = eintrag_n, f0 = funktion_n, a0 = alias_n, k0 = konstante_n, t0 = truhe_n, v0 = eigen_n, g0 = dungeon_n; char *const titel0 = titel; volatile int i; int d0, l;
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
 	streu_suche("", 0); meldung[0] = 0; d0 = datei_n;
-	if (setjmp(fehlersprung)) { code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; ereignisse_ordnen(); return 0; }
+	if (setjmp(fehlersprung)) { code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; titel = titel0; ereignisse_ordnen(); return 0; }
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); vereinbarungen(); }
 	for (i = 0; i < n; i++) { datei_n = d0 + i + 1; datei_beginnen(inhalte[i]); ereignisse(); }
-	ereignisse_ordnen(); return 1;
+	if (titel) { kennung(&l); if (l > SKRIPT_GESPEICHERT) fehler("zu viele Merker und Inhalte: %d Bytes, höchstens %d", l, SKRIPT_GESPEICHERT); }
+	else for (l = v0; l < eigen_n; l++) if (eigen_zusatz[l].sichern == 1) fehler("eigene Merker (%s) gibt es nur in eigenständigen Abenteuern, siehe abenteuer \"Titel\"", eigene[l].name);
+	anfang_merken(); ereignisse_ordnen(); return 1;
 }
 int skript_lade_text(const char *quelltext, const char *dateiname) { char *n = (char *)dateiname, *t = (char *)quelltext; return lade_alle(1, &n, &t); }
 
@@ -493,6 +553,8 @@ int skript_lade_ordner(const char *ordner)
 /* ==================== Ausfuehrung ==================== */
 #ifdef SKRIPT_PRUEFUNG	/* Tests: welche Zeilen wurden erreicht, und Abbruch von Endlosschleifen */
 void skript_erreicht(const char *datei, int zeile);
+static int32_t merker_lies(int m, int32_t i);
+int32_t skript_lies(const char *name) { const int m = suche_alias(name); return m < 0 ? -9999 : merker_lies(m, 0); }
 #define SKRIPT_ZEILE skript_erreicht(dateien[laufdatei], laufzeile);
 #else
 #define SKRIPT_ZEILE

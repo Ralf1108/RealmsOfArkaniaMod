@@ -94,7 +94,11 @@ void DNG_floor_ceil(void)
 
 	/* Load ceiling */
 	nvf.dst = g_renderbuf_ptr;
+#if !defined(__BORLANDC__)
+	nvf.src = g_dungeon_bilder;
+#else
 	nvf.src = g_buffer9_ptr3;
+#endif
 	nvf.image_num = 0;
 	nvf.compression_type = !g_dng_floor_tex ? 3 : 5;
 	nvf.width = &width;
@@ -104,7 +108,11 @@ void DNG_floor_ceil(void)
 
 	/* Load floor (former comment said "ceiling"; lower part of the view, image 1 or 2 by viewdir) */
 	nvf.dst = g_renderbuf_ptr + 0x4030;
+#if !defined(__BORLANDC__)
+	nvf.src = g_dungeon_bilder;
+#else
 	nvf.src = g_buffer9_ptr3;
+#endif
 	nvf.image_num = (!(gs_viewdir&1)) ? 1 : 2;
 	nvf.compression_type = !g_dng_floor_tex ? 3 : 5;
 	nvf.width = &width;
@@ -420,7 +428,11 @@ void DNG_draw_image(signed int x, signed int y, signed int image_id)
 	}
 
 	nvf.dst = src_ptr = g_renderbuf_ptr + 0x7530;
+#if !defined(__BORLANDC__)
+	nvf.src = g_dungeon_bilder;
+#else
 	nvf.src = (uint8_t*)g_buffer9_ptr3;
+#endif
 	nvf.image_num = image_id;
 	nvf.width = &nvf_width;
 	nvf.height = &nvf_height;

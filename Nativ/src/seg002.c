@@ -1211,6 +1211,14 @@ static signed int open_and_seek_dat(const uint16_t fileindex)
 	uint32_t end;
 	signed int handle;
 
+#if !defined(__BORLANDC__)
+	/* eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang */
+	if ((handle = abenteuer_datei(g_fnames_v302de[fileindex], &end)) != -1) {
+		g_archive_file_offset = 0;
+		g_archive_file_length = g_archive_file_remaining = end;
+		return handle;
+	}
+#endif
 	/* open SCHICK.DAT */
 #if defined(__BORLANDC__)
 	if ( (handle = open(g_fname_schick_dat, O_BINARY | O_RDONLY)) != -1) {
@@ -1398,6 +1406,9 @@ static void copy_from_archive_to_temp(const signed int index, const char* fname)
 			write(handle2, g_renderbuf_ptr, len);
 		}
 
+#if !defined(__BORLANDC__)
+		if (index == ARCHIVE_FILE_FIGHT_LST) abenteuer_kaempfe(handle2);
+#endif
 		close(handle1);
 		close(handle2);
 	}
@@ -8392,6 +8403,8 @@ int main(int argc, char** argv)
 				explicit_gamedir = 1;
 			} else if (strcmp(argv[arg_i], "--savedir") == 0 && arg_i + 1 < argc) {
 				dsa_platform_set_save_dir(argv[++arg_i]);
+			} else if (strcmp(argv[arg_i], "--abenteuer") == 0 && arg_i + 1 < argc) {
+				abenteuer_waehlen(argv[++arg_i]);
 			} else if (argv[arg_i][0] != '-') {
 				dsa_platform_set_game_dir(argv[arg_i]);
 				explicit_gamedir = 1;
@@ -8539,7 +8552,11 @@ int main(int argc, char** argv)
 
 				/* ask for generation or game */
 				do {
+#if !defined(__BORLANDC__)
+					answer = abenteuer_eigenstaendig() ? 0 : GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
+#else
 					answer = GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
+#endif
 
 				} while (answer == -1);
 

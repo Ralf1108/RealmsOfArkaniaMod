@@ -1567,6 +1567,8 @@ int main(int argc, char** argv)
 				explicit_gamedir = 1;
 			} else if (strcmp(argv[arg_i], "--savedir") == 0 && arg_i + 1 < argc) {
 				dsa_platform_set_save_dir(argv[++arg_i]);
+			} else if (strcmp(argv[arg_i], "--abenteuer") == 0 && arg_i + 1 < argc) {
+				abenteuer_waehlen(argv[++arg_i]);
 			} else if (argv[arg_i][0] != '-') {
 				dsa_platform_set_game_dir(argv[arg_i]);
 				explicit_gamedir = 1;
@@ -2425,7 +2427,7 @@ static signed int open_file_ci(const char *fname, int flags)
 #if defined(__BORLANDC__)
 		if ((handle_sg = open(g_text_output_buf, O_BINARY | O_RDONLY)) == -1)
 #else
-		handle_sg = open_file_ci(g_text_output_buf, O_BINARY | O_RDONLY);
+		handle_sg = neu ? abenteuer_startstand() : open_file_ci(g_text_output_buf, O_BINARY | O_RDONLY);
 		if (handle_sg == -1) {
 			char gam_resolved[512];
 			handle_sg = _open(dsa_platform_resolve_path(g_text_output_buf, gam_resolved, sizeof(gam_resolved)), O_BINARY | O_RDONLY);
@@ -2513,6 +2515,7 @@ static signed int open_file_ci(const char *fname, int flags)
 			if (status_buf != NULL) {
 				_read(handle_sg, status_buf, status_length);
 				status_from_dos(status_buf);
+				abenteuer_lesen(status_buf);
 				free(status_buf);
 			}
 		}
@@ -2672,6 +2675,7 @@ static signed int open_file_ci(const char *fname, int flags)
 			uint8_t *status_buf = (uint8_t*)calloc(STATUS_DOS_LENGTH, 1);
 			if (status_buf != NULL) {
 				status_to_dos(status_buf);
+				abenteuer_sichern(status_buf);
 				filepos += write(handle_sg, status_buf, status_length);
 				free(status_buf);
 			}

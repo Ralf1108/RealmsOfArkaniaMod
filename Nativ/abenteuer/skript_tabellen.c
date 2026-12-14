@@ -2338,7 +2338,7 @@ const struct skript_befehl skript_befehle[] = {
 	{ "frage", "Tt*", bf_frage },
 	{ "frage_n", "Tzt*", bf_frage_n },
 	{ "gesicht", "z", b14 },
-	{ "dialog", "zTTt*", bf_dialog },
+	{ "dialog", "zTT?t*", bf_dialog },
 	{ "dialog_kurz", "zt", b16 },
 	{ "gespräch", "zz", b17 },
 	{ "fürwort", "zz", b18 },

@@ -77,6 +77,13 @@ static void truhen_aufbauen(void)
 		if (v->beute_skript || v->inhalt >= 0) c->loot.func = truhe_beute;
 	}
 }
+static const struct dungeon_daten *a_dungeon(int d)
+{
+	static struct dungeon_daten w; const struct skript_dungeon *s = skript_dungeon(d);
+	if (!s) return basis.dungeon(d);
+	w.x = s->eingang[0]; w.y = s->eingang[1]; w.blick = s->eingang[2]; w.ebene = s->eingang[3]; w.bilder = s->bilder; w.abblenden = s->abblenden;
+	return &w;
+}
 static struct struct_chest *a_truhen(int d) { return d > 0 && d < DUNGEONS && truhen[d] ? truhen[d] : basis.truhen(d); }
 static void a_dungeon_schritt(void) { if (!skript_ereignis(EV_dungeon_schritt, gs_dungeon_id, 0, NULL)) basis.dungeon_schritt(); }
 static void a_kampf_einleitung(int kampf) { const int32_t w[] = { kampf }; if (!skript_ereignis(EV_kampf_einleitung, gs_dungeon_id, 1, w)) basis.kampf_einleitung(kampf); }
@@ -99,6 +106,7 @@ static int a_gespraech_text(char *ziel, char *muster, int gespraech, int person,
 }
 
 /* ---------- alle uebrigen Punkte ---------- */
+static void a_neues_spiel(void) { skript_ereignis(EV_neues_spiel, SKRIPT_ALLE, 0, NULL); }
 static void a_zeit_tick(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_zeit_tick, SKRIPT_ALLE, 0, w)) basis.zeit_tick(); }
 static void a_zeit_5min(int32_t a) { const int32_t w[] = { a }; if (!skript_ereignis(EV_zeit_5min, SKRIPT_ALLE, 1, w)) basis.zeit_5min(a); }
 static void a_zeit_stunde(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_zeit_stunde, SKRIPT_ALLE, 0, w)) basis.zeit_stunde(); }
@@ -161,8 +169,9 @@ int abenteuer_skript_laden(const char *ordner, const struct abenteuer *b)
 	const int n = skript_lade_ordner(ordner); struct abenteuer a;
 
 	if (n <= 0) return n;
-	abenteuer_setzen(b); basis = g_abenteuer; a = basis;
+	abenteuer_setzen(skript_titel() ? &abenteuer_leer : b); basis = g_abenteuer; a = basis;
 #define E(n) if (skript_ereignis_da(EV_##n)) a.n = a_##n;
+	E(neues_spiel)
 	E(dungeon_schritt)
 	E(kampf_einleitung)
 	E(kneipe_zechkumpan)
@@ -224,7 +233,7 @@ int abenteuer_skript_laden(const char *ordner, const struct abenteuer *b)
 	E(reise_kampf)
 	E(seeereignis)
 #undef E
-	truhen_aufbauen(); a.truhen = a_truhen;
+	truhen_aufbauen(); a.truhen = a_truhen; a.dungeon = a_dungeon;
 	abenteuer_setzen(&a);
 	return n;
 }

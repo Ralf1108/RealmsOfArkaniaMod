@@ -13,7 +13,7 @@
 
 /* Ereignisse: "bei <name> [schluessel] [(angaben)]". Namen gleich den Punkten in abenteuer.h. */
 #define SKRIPT_EREIGNISSE(E) \
-	E(dungeon_schritt) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
+	E(neues_spiel) E(dungeon_schritt) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
 	E(zeit_tick) E(zeit_5min) E(zeit_stunde) E(zeit_tag) E(zeit_monat) \
 	E(hebel_da) E(hebel) E(dungeon_betreten) E(dungeon_verlassen) E(dungeon_untergang) E(tuer) E(gruppen_vereinen) E(gegenstand_abgelegt) E(gegenstand_benutzt) \
 	E(kampf_merkmale) E(kampf_ausfall) E(lagerkampf) E(kampf_runde) E(kampf_gegner_neu) E(kampf_gegnerzug) E(kampf_gegner_tot) E(kampf_vorteil) E(kampf_waffenbonus) E(gegner_harmlos) E(nsc_kampfzug) \
@@ -33,6 +33,13 @@ extern const char *const skript_ereignisnamen[EV_ZAHL];
 
 int skript_lade_text(const char *quelltext, const char *dateiname);	/* 0 = Fehler, siehe skript_meldung() */
 int skript_lade_ordner(const char *ordner);				/* alle *.ABT: Zahl der Dateien, 0 = keine, -1 = Fehler (dann gilt keine) */
+const char *skript_titel(void);						/* Zeile abenteuer "Titel", sonst NULL */
+void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen wie im Skript angegeben */
+#define SKRIPT_GESPEICHERT 349						/* Bytes fuer eigene Merker im Spielstand */
+void skript_sichern(uint8_t *ziel);
+void skript_lesen(const uint8_t *quelle);
+struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; };	/* x, y, blick, ebene */
+const struct skript_dungeon *skript_dungeon(int dungeon);		/* NULL = kein Eingang angegeben */
 const char *skript_meldung(void);					/* letzter Fehler "Datei, Zeile n: ..." oder "" */
 int skript_hat(int ereignis, int schluessel);
 int skript_ereignis(int ereignis, int schluessel, int anzahl, const int32_t *werte);	/* 1 = das Skript hat geantwortet */

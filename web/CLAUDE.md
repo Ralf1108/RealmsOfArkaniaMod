@@ -17,6 +17,9 @@ python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 - `seite/`: Startseite. Sucht im gewählten Ordner die nötigen Dateien und legt sie im Browser ab (IDBFS, `/spiel`).
 - `Nativ/platform/dsa_platform_sdl2.cpp`, Abschnitte `__EMSCRIPTEN__`: Kontrolle an den Browser abgeben (Asyncify), keine Signalbehandlung, Touch-Knöpfe, Sichern nach dem Speichern.
 
+- `bauen_web.py` kopiert jeden Ordner aus `abenteuer/` nach `dist/abenteuer/` und schreibt `liste.json`. Die Startseite zeigt sie als Auswahl, übergeben wird `--abenteuer` (Umgebungsvariablen wirken nach dem Laden nicht mehr).
+- `node web/test/rauchtest.js [handy] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer.
+
 Pflichtdateien: `SCHICK.DAT`, `SCHICKM.EXE` (Tabellen), `GAMES.NAM`. Optional: `DSAGEN.DAT`, Intro-Dateien, `MUSIC/`.
 
 ## Regeln

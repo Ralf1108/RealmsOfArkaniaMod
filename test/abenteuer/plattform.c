@@ -54,6 +54,7 @@ const char *dsa_platform_resolve_path(const char *p, char *buf, size_t n)
 	char *c;
 	snprintf(buf, n, "%s", p);
 	for (c = buf; *c; c++) if (*c == '\\') *c = '/';
+	if (buf[0] != '/' && access(buf, 0)) { snprintf(buf, n, "/spiel/%s", p); for (c = buf; *c; c++) if (*c == '\\') *c = '/'; }
 	return buf;
 }
 int dsa_platform_open_ci(const char *f, int flags, int mode) { char b[512]; return open(dsa_platform_resolve_path(f, b, sizeof(b)), flags, mode); }
