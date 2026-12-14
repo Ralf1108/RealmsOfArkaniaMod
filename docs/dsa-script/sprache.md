@@ -1,6 +1,6 @@
 # Skriptsprache
 
-Ein Abenteuer besteht aus Textdateien mit der Endung `.abt` (UTF-8). Das Spiel lädt beim Start alle aus einem Ordner und übersetzt sie. Fehler meldet es mit Datei und Zeile. Alle Befehle und Merker: [skript-befehle.md](skript-befehle.md). Alle Stellen, an denen das Spiel das Skript fragt: [skript-ereignisse.md](skript-ereignisse.md). Vollständiges Beispiel: [dng04_wolfshoehle.abt](../abenteuer/schicksalsklinge/dng04_wolfshoehle.abt).
+Ein Abenteuer besteht aus Textdateien mit der Endung `.abt` (UTF-8). Das Spiel lädt beim Start alle aus einem Ordner und übersetzt sie. Fehler meldet es mit Datei und Zeile. Alle Befehle und Merker: [befehle.md](befehle.md). Alle Stellen, an denen das Spiel das Skript fragt: [ereignisse.md](ereignisse.md). Vollständiges Beispiel: [dng04_wolfshoehle.abt](../../abenteuer/schicksalsklinge/dng04_wolfshoehle.abt).
 
 ```
 merker helm_weg = gs_dng04_helmet_flag
@@ -39,7 +39,7 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 | `dungeon 4` | Block mit `eingang ebene,x,y, blick`, `bilder holz/marmor/stein`, `abblenden`, `schritt`, `kampftext (kampf)` und `truhe ebene,x,y` |
 | `bei ereignis [nummer] [(angaben)]` | jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
-Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` stehen mit Angaben und Ergebnis in [skript-ereignisse.md](skript-ereignisse.md). Umlaute sind erlaubt (`bei gespräch_schritt 6 (person, zustand)`). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.
+Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` stehen mit Angaben und Ergebnis in [ereignisse.md](ereignisse.md). Umlaute sind erlaubt (`bei gespräch_schritt 6 (person, zustand)`). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.
 
 ## In Blöcken
 
@@ -67,7 +67,7 @@ Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`
     geld 500
 ```
 
-Alle Angaben sind freiwillig: `schloss` (Erschwernis oder Schlüssel), `ap`, `geld`, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [skript-befehle.md](skript-befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
+Alle Angaben sind freiwillig: `schloss` (Erschwernis oder Schlüssel), `ap`, `geld`, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
 
 ## Technik
 

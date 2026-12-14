@@ -1,6 +1,6 @@
 # Befehle und Merker der Skriptsprache
 
-Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, nicht von Hand ändern. Einführung: [skriptsprache.md](skriptsprache.md).
+Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, nicht von Hand ändern. Einführung: [sprache.md](sprache.md).
 
 
 ## Text und Fragen

@@ -11,8 +11,8 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Analyse: Module, Extension Points, Stufenplan | [docs/modularisierung.md](docs/modularisierung.md) |
 | Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
 | Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
-| Eigenes Abenteuer bauen, Paketordner | [docs/abenteuer-bauen.md](docs/abenteuer-bauen.md) |
-| Skriptsprache für Abenteuer | [docs/skriptsprache.md](docs/skriptsprache.md), [Befehle](docs/skript-befehle.md), [Ereignisse](docs/skript-ereignisse.md) |
+| DSA Script: Sprache, Befehle, Ereignisse, Abenteuer bauen | [docs/dsa-script/](docs/dsa-script/README.md) |
+| Gefundene Fehler des Originals, für den Upstream | [docs/originalfehler.md](docs/originalfehler.md) |
 | Automatische Tests | [test/README.md](test/README.md) |
 | Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
 
@@ -23,7 +23,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und die Schicksalsklinge dahinter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
 - `abenteuer/schicksalsklinge/*.abt`: die Schicksalsklinge als Skript. Der Standardbau (Stufe 2) enthält ihren C-Code nicht mehr, Stufe 0 und 1 nutzen nur ihn. Liste: `Nativ/tools/module.py`.
 - `abenteuer/sonnenkoenig/`: eigenständiges Abenteuer. Karten in `quelle/`, danach `python Nativ/tools/paket_bauen.py abenteuer/sonnenkoenig`.
-- `Nativ/abenteuer/skript_tabellen.c` und `docs/skript-befehle.md` entstehen aus `befehle.txt` mit `python Nativ/tools/skript_tabellen.py`.
+- `Nativ/abenteuer/skript_tabellen.c` und `docs/dsa-script/befehle.md` entstehen aus `befehle.txt` mit `python Nativ/tools/skript_tabellen.py`.
 - `web/`: Browser-Fassung mit Emscripten.
 
 ## Regeln
@@ -33,6 +33,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - Nach jeder Änderung am Spielcode: `python test/abenteuer/bauen.py` und `node test/abenteuer/pruefe.mjs`, muss BESTANDEN melden. Ebenso ohne Abenteuer: `pruefe.mjs --leer`. Änderbare Teile: `pruefe.mjs --ergaenzung`. Gegen den C-Code des Originals: `bauen.py --mit-c --ziel c`, dann `pruefe.mjs --gegen c`. Und das Wüstengrab: `pruefe.mjs --loesung --abenteuer abenteuer/sonnenkoenig`.
 - Nach jedem größeren Schritt: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.
 - Fortschritt der Trennung messen: `python Nativ/tools/kopplung.py`, Ziel ist überall 0.
+- Neue Fehler des Originals: Schalter `FIX_nnnn` in `Quelle/s_fix.h` wie im Hauptprojekt, Eintrag in `docs/originalfehler.md`.
 - Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
 - Alles Gelernte hier oder in `docs/` festhalten, dabei Geprüftes von Vermutetem trennen.
 

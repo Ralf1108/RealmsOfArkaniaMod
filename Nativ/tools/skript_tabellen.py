@@ -1,5 +1,5 @@
 """Erzeugt aus Nativ/abenteuer/befehle.txt und den Kopfdateien des Spiels die Tabellen der Skriptsprache:
-Nativ/abenteuer/skript_tabellen.c (Merker, feste Namen, Befehle) und docs/skript-befehle.md.
+Nativ/abenteuer/skript_tabellen.c (Merker, feste Namen, Befehle) und docs/dsa-script/befehle.md.
 
     python Nativ/tools/skript_tabellen.py"""
 import re
@@ -72,7 +72,7 @@ def main():
     Z += ['', 'const struct skript_befehl skript_befehle[] = {', *P, '\t{ NULL }', '};', '']
     (N / 'abenteuer/skript_tabellen.c').write_text('\n'.join(Z), encoding='utf-8', newline='\n')
     # Beschreibung
-    D = ['# Befehle und Merker der Skriptsprache', '', 'Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, nicht von Hand ändern. Einführung: [skriptsprache.md](skriptsprache.md).', '']
+    D = ['# Befehle und Merker der Skriptsprache', '', 'Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, nicht von Hand ändern. Einführung: [sprache.md](sprache.md).', '']
     g = None
     for name, _, muster, erg, text, gruppe in B:
         if gruppe != g: D += ['', f'## {gruppe}', '', '| Befehl | Ergebnis | Wirkung |', '|---|---|---|']; g = gruppe
@@ -80,6 +80,6 @@ def main():
     D += ['', '## Merker', '', 'Lesen und setzen wie eine Variable. Dazu kommen alle gespeicherten Merker des Spiels unter ihrem Namen `gs_...` (`Nativ/src/datseg_status.h`).', '', '| Merker | Bedeutung |', '|---|---|']
     D += [f'| `{n}{"[i, j]" if m > 1 else "[i]" if k > 1 else ""}` | {t or "(" + c.lstrip("*") + ")"} |' for n, c, k, m, t in M]
     D += ['', '## Feste Namen', '', '| Vorsatz | Herkunft in `common.h` |', '|---|---|', *[f'| `{v}.` | `{c}...` |' for v, c in V.items()], '', 'Dazu `nord`, `ost`, `süd`, `west`.', '', '## Fertige Truhenteile', '', ', '.join(f'`{t}`' for t in T), '']
-    (N.parent / 'docs/skript-befehle.md').write_text('\n'.join(D), encoding='utf-8', newline='\n')
+    (N.parent / 'docs/dsa-script/befehle.md').write_text('\n'.join(D), encoding='utf-8', newline='\n')
     print(f'{len(B)} Befehle, {len(M)} + {len(GS)} Merker, {len(A)} Namen')
 if __name__ == '__main__': main()

@@ -4,7 +4,7 @@
     python Nativ/tools/paket_bauen.py abenteuer/sonnenkoenig
 
 Liest quelle/dungeon*.toml, schreibt daneben F<n>.DNG (Karten), .DDT (Kaempfe, Tueren, Treppen), .DTX (Name) und KAEMPFE.LST.
-quelle/bilder.py wird ausgefuehrt, falls vorhanden (Wandbilder). Aufbau der Quellen: docs/abenteuer-bauen.md"""
+quelle/bilder.py wird ausgefuehrt, falls vorhanden (Wandbilder). Aufbau der Quellen: docs/dsa-script/abenteuer-bauen.md"""
 import re, struct, subprocess, sys, tomllib
 from pathlib import Path
 

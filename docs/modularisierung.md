@@ -2,7 +2,7 @@
 
 Stand 14.12.2026, Branch `modularisierung`. Grundlage ist der komplette Quelltext (110 Module `segNNN.c`, rund 91.000 Zeilen). Zahlen messbar mit `python Nativ/tools/kopplung.py` (`--liste` zeigt jede Fundstelle). Idee und Prototyp: [dsa-extensions.md](dsa-extensions.md).
 
-**Nichts davon ist umgebaut.** Abschnitte 1 bis 5 sind Befund, ab Abschnitt 6 Vorschlag.
+Abschnitte 1 bis 6 sind die Analyse **vor** dem Umbau. Was davon umgesetzt ist, steht in Abschnitt 7.
 
 ## 1. Ergebnis in Kürze
 
@@ -112,8 +112,8 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 | Schritt | Stand |
 |---|---|
 | 1 | **fertig** (14.12.2026): Schnittstelle in `Nativ/abenteuer/`, `kopplung.py` überall 0, leeres Abenteuer linkt ohne die 31 Module |
-| 2 | **fertig** (14.12.2026): [Skriptsprache](skriptsprache.md), Wolfshöhle als Skript. Gleich der C-Fassung in 115 Feldern und 3 Truhen mit je 200 Zufallsfolgen, dabei lief jede Skriptzeile |
-| 3 | **fertig** (14.12.2026): [Wüstengrab](../abenteuer/sonnenkoenig/) nur aus Daten und Skript, siehe [abenteuer-bauen.md](abenteuer-bauen.md). Automatisch vom Start bis zum Ende gespielt, mit zweimal Speichern und Laden. Im Browser geprüft: Start, Einleitung, Laufen. Seine drei Kämpfe liefen je 60-mal mit Computerkampf, aber nicht als Teil des Lösungswegs |
+| 2 | **fertig** (14.12.2026): [Skriptsprache](dsa-script/sprache.md), Wolfshöhle als Skript. Gleich der C-Fassung in 115 Feldern und 3 Truhen mit je 200 Zufallsfolgen, dabei lief jede Skriptzeile |
+| 3 | **fertig** (14.12.2026): [Wüstengrab](../abenteuer/sonnenkoenig/) nur aus Daten und Skript, siehe [abenteuer-bauen.md](dsa-script/abenteuer-bauen.md). Automatisch vom Start bis zum Ende gespielt, mit zweimal Speichern und Laden. Im Browser geprüft: Start, Einleitung, Laufen. Seine drei Kämpfe liefen je 60-mal mit Computerkampf, aber nicht als Teil des Lösungswegs |
 | 4 | **fertig** (14.12.2026): Dungeons, Orte, Gespräche, Kneipen, Reise und Sonderfälle stehen in `abenteuer/schicksalsklinge/*.abt`, rund 7.800 Skriptzeilen. Siehe unten |
 | 5 | **fertig** (14.12.2026): Standardbau ohne die 31 Module, `schicksalsklinge.c` und `sk_*.c` (Schalter `ABENTEUER_LADEN`). Die Schicksalsklinge liegt als Ordner daneben. Siehe unten |
 
@@ -140,10 +140,7 @@ Zwei Fehler des Originals behoben, weil sie fremden Speicher lasen: Zauberprobe 
 - Ein Abenteuer ohne Titel, das die Schicksalsklinge nur abändert, braucht jetzt die Zeile `ergänzt "schicksalsklinge"`.
 - Gefunden: Der Wolfshöhle fehlte im Skript der Eingang. Bisher sprang unbemerkt der C-Code ein.
 
-Zwei Kämpfe enden im Zufallstest nie, gleich im Skript und im C-Code (Saat 100027, auch nach 2.000 Runden):
-
-- **Kampf 121** (Piratenhöhle, ein Pirat): Ein Held und der Pirat sind übrig, beide gesund, keiner greift den anderen mehr an. Warum, ist ungeklärt.
-- **Kampf 146** (`DOBE22`, ein Lindwurm): Die Spieldaten geben ihm -106 LE, nach der Kürzung -85. Er flieht sofort, wird aber ohne Treffer nie als tot gezählt. Für den Kampf fand sich keine Stelle im Spiel, die ihn startet. Dasselbe Monster steht im ebenfalls unbenutzten Kampf 187 (`F080`).
+Dabei fielen drei Fehler des Originals auf, behoben und beschrieben in [originalfehler.md](originalfehler.md).
 
 Nicht geprüft: Windows-, Linux- und Borland-Bau (kein Compiler auf dem Rechner). `CMakeLists.txt` und `bauen_port.py` sind angepasst, aber nur Dateiliste und Kopieren der Skripte ausprobiert. Stufe 0 und 1 sind seit Schritt 2 nicht neu geprüft.
 

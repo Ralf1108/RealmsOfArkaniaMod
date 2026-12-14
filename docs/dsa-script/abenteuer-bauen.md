@@ -1,12 +1,12 @@
 # Ein eigenes Abenteuer bauen
 
-Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des Spiels. Vorbild: [abenteuer/sonnenkoenig/](../abenteuer/sonnenkoenig/) (ein Dungeon, zwei Ebenen, drei Kämpfe, ein Rätsel).
+Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des Spiels. Vorbild: [abenteuer/sonnenkoenig/](../../abenteuer/sonnenkoenig/) (ein Dungeon, zwei Ebenen, drei Kämpfe, ein Rätsel).
 
 ## Aufbau des Ordners
 
 | Datei | Inhalt |
 |---|---|
-| `*.abt` | Ereignisse, Gespräche, Truhen und alle Texte, siehe [skriptsprache.md](skriptsprache.md) |
+| `*.abt` | Ereignisse, Gespräche, Truhen und alle Texte, siehe [sprache.md](sprache.md) |
 | `quelle/dungeon*.toml` | Karten, Türen, Treppen, Kämpfe in lesbarer Form |
 | `quelle/bilder.py` | freiwillig: malt eigene Wandbilder |
 | `F061.DNG`, `.DDT`, `.DTX`, `KAEMPFE.LST`, `MARBLESL.NVF` | daraus erzeugt, nicht von Hand ändern |

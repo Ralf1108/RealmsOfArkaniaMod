@@ -1,5 +1,5 @@
 /*
- * skript.c - Uebersetzer und Ausfuehrung der Skriptsprache (docs/skriptsprache.md)
+ * skript.c - Uebersetzer und Ausfuehrung der Skriptsprache (docs/dsa-script/sprache.md)
  */
 #include <ctype.h>
 #include <dirent.h>

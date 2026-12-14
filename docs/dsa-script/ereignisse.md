@@ -19,7 +19,7 @@ bei gespräch_schritt 6 (person, zustand)
 - **Ergebnis:** mit `zurück`. Wo „–“ steht, erwartet das Spiel keins.
 - Umlaute im Namen sind erlaubt: `gespräch_schritt` = `gespraech_schritt`.
 
-Maßgeblich ist `Nativ/abenteuer/abenteuer.h`. Sprache: [skriptsprache.md](skriptsprache.md), Befehle: [skript-befehle.md](skript-befehle.md).
+Maßgeblich ist `Nativ/abenteuer/abenteuer.h`. Sprache: [sprache.md](sprache.md), Befehle: [befehle.md](befehle.md).
 
 ## Zeit und Spielbeginn
 
@@ -34,7 +34,7 @@ Maßgeblich ist `Nativ/abenteuer/abenteuer.h`. Sprache: [skriptsprache.md](skrip
 
 ## Dungeon
 
-Schritte, Truhen und Kampftexte stehen im Block `dungeon`, siehe [skriptsprache.md](skriptsprache.md).
+Schritte, Truhen und Kampftexte stehen im Block `dungeon`, siehe [sprache.md](sprache.md).
 
 | Ereignis | Nummer | Angaben | Wann, Ergebnis | Ohne Block |
 |---|---|---|---|---|

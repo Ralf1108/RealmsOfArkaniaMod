@@ -1,4 +1,4 @@
-# Befehle der Skriptsprache. Daraus erzeugt Nativ/tools/skript_tabellen.py die Datei skript_tabellen.c und die Tabelle in docs/skript-befehle.md.
+# Befehle der Skriptsprache. Daraus erzeugt Nativ/tools/skript_tabellen.py die Datei skript_tabellen.c und die Tabelle in docs/dsa-script/befehle.md.
 # Name = C-Funktion  Angaben  > Ergebnis | Beschreibung (Angaben mit Namen)
 # Angaben: z Zahl, h Held (Platz 0..6), H Held oder -1, t Text, T Text oder 0, m Merker (auch mit Platz: merker[3]), * beliebig viele, ? ab hier freiwillig
 # Ergebnis: - nichts, z Zahl, h Held (-1 = keiner), t Text.  C-Funktion mit Stern davor: von Hand geschrieben in skript_befehle.c

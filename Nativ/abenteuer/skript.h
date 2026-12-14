@@ -1,5 +1,5 @@
 /*
- * skript.h - die Skriptsprache der Abenteuer. Beschreibung fuer Autoren: docs/skriptsprache.md
+ * skript.h - die Skriptsprache der Abenteuer. Beschreibung fuer Autoren: docs/dsa-script/sprache.md
  *
  * skript.c            uebersetzt den Text beim Laden in Anweisungen und fuehrt sie aus
  * skript_befehle.c    Befehle, die mehr tun als eine Funktion des Spiels aufzurufen
