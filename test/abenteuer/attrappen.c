@@ -25,6 +25,9 @@
 #include "seg075.h"
 #include "seg076.h"
 #include "seg092.h"
+#include "seg063.h"
+#include "seg074.h"
+#include "seg093.h"
 #include "seg095.h"
 #include "seg097.h"
 #include "seg105.h"
@@ -53,16 +56,17 @@
 
 /* ---------- Protokoll ---------- */
 static uint32_t hash1, hash2, rnd, budget;
-static int mitschrift, laeuft;
+static int mitschrift, laeuft, bilder; /* bilder = echter Kampf: braucht Bildgroessen und mehr Zeit */
+#define GRENZE (bilder ? 4000000u : 60000u)
 EM_JS(void, js_zeile, (const char *p), { Module.zeile(p); });
-EM_JS(void, js_abbruch, (int art), { throw { abbruch: art }; });
+EM_JS(void, js_abbruch, (int art), { throw { abbruch: art, ort: Error().stack }; });
 
 static void misch(const void *p, size_t n)
 {
 	const uint8_t *b = p;
 	while (n--) { hash1 = (hash1 ^ *b) * 16777619u; hash2 = (hash2 + *b++) * 2654435761u; hash2 ^= hash2 >> 15; }
 }
-void pruefe_budget(void) { if (laeuft && ++budget > 60000) js_abbruch(2); }
+void pruefe_budget(void) { if (laeuft && ++budget > GRENZE) js_abbruch(2); }
 /* Abdeckung liegt ausserhalb des Speicherabbilds, also in JS. Schleifen ohne Bedienung enden nach 3 Mio. Aufrufen. */
 EM_JS(void, js_funktion, (const char *p), { Module.funktion(p); });
 static uint8_t gesehen[2048]; static uint32_t aufrufe;
@@ -70,7 +74,7 @@ void funktion_erreicht(int id, const char *name)
 {
 	if (!laeuft) return;
 	if (id >= 0 && id < 2048 && !gesehen[id]) { gesehen[id] = 1; js_funktion(name); }
-	if (++aufrufe > 3000000) js_abbruch(2);
+	if (++aufrufe > (bilder ? 40000000 : 3000000)) js_abbruch(2);
 }
 static void logge(const char *fmt, ...)
 {
@@ -80,7 +84,7 @@ static void logge(const char *fmt, ...)
 	va_start(a, fmt); vsnprintf(z, sizeof(z), fmt, a); va_end(a);
 	misch(z, strlen(z) + 1);
 	if (mitschrift) js_zeile(z);
-	if ((budget += 100) > 60000) js_abbruch(2);
+	if ((budget += 100) > GRENZE) js_abbruch(2);
 }
 static int wuerfel(int n) { rnd = rnd * 1103515245u + 12345u; return n > 0 ? (int)((rnd >> 16) % (unsigned)n) : 0; }
 
@@ -105,6 +109,7 @@ signed int __wrap_GUI_bool(char *s) { int r = start_phase ? 1 : wuerfel(3) > 0; 
 signed int __wrap_GUI_radio(char *kopf, const signed int n, ...)
 {
 	va_list a; int i, r = start_phase ? 1 : (wuerfel(9) ? wuerfel((signed char)n) + 1 : -1);
+	if (bilder && n == 13 && (wuerfel(5) || r == 12)) r = 11; /* Kampfmenue: meist COMPUTERKAMPF, nie VERLASSEN */
 	logge("GUI_radio(%s,%d)=%d", S(kopf), n, r);
 	va_start(a, n); for (i = 0; i < (signed char)n; i++) logge("  %s", S(va_arg(a, char *))); va_end(a);
 	return r;
@@ -154,9 +159,12 @@ STUMM0(show_treasure_map) STUMM0(show_hyggelik_ani) STUMM0(final_intro) STUMM0(s
 STUMM0(disable_ani) STUMM0(draw_main_screen) STUMM0(draw_status_line) STUMM0(GRP_merge) STUMM0(GRP_split)
 STUMM1(load_ani) STUMM1(load_in_head) STUMM1(play_voc) STUMM1(vsync_or_key) STUMM1(status_menu) STUMM1(write_chr_temp) STUMM1(save_npc)
 STUMMU(init_ani)
-STILL0(refresh_colors) STILL0(update_wallclock) STILL0(wait_for_keypress) STILL0(wait_for_vsync) STILL0(call_mouse) STILL0(call_mouse_bg) STILL0(draw_compass)
+STILL0(refresh_colors) STILL0(update_wallclock) STILL0(wait_for_keypress) STILL0(call_mouse) STILL0(call_mouse_bg) STILL0(draw_compass)
 STILL0(game_over_screen)
-int32_t __wrap_process_nvf_extraction(struct nvf_extract_desc *nvf) { return 0; } /* Bilder werden nicht gebraucht */
+void __real_wait_for_vsync(void);
+void __wrap_wait_for_vsync(void) { if (bilder) __real_wait_for_vsync(); } /* treibt den Zeitgeber, den Kampfbilder brauchen */
+int32_t __real_process_nvf_extraction(struct nvf_extract_desc *nvf);
+int32_t __wrap_process_nvf_extraction(struct nvf_extract_desc *nvf) { return bilder ? __real_process_nvf_extraction(nvf) : 0; }
 
 /* ---------- Zustand ---------- */
 struct merker { const char *name; void *p; int len; };
@@ -209,6 +217,8 @@ EMSCRIPTEN_KEEPALIVE void ende(void)
 	logge("= sonst: zustand=%d neu=%d blende=%d feld=%d zufall=%04x breite=%d", g_game_state, g_request_refresh, g_fading_state, gs_dng_pos_bak, g_random_schick_seed, g_textbox_width);
 	laeuft = 0;
 }
+extern const char *g_dsa_last_func;
+EMSCRIPTEN_KEEPALIVE const char *zuletzt(void) { return g_dsa_last_func; }
 EMSCRIPTEN_KEEPALIVE uint32_t summe1(void) { return hash1; }
 EMSCRIPTEN_KEEPALIVE uint32_t summe2(void) { return hash2; }
 
@@ -263,6 +273,7 @@ EMSCRIPTEN_KEEPALIVE int fall(int art, int a, int b, uint32_t saat, int mit)
 	lage(saat);
 	if (!einstieg(art, a, b, 1)) return 0;
 	merke_zustand();
+	bilder = art == E_KAMPF;
 	laeuft = 1;
 	einstieg(art, a, b, 0);
 	return 1;

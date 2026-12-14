@@ -8,26 +8,32 @@ import fs from 'node:fs'; import os from 'node:os'; import { spawn } from 'node:
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const arg = (n, v) => { const i = process.argv.indexOf('--' + n); return i < 0 ? v : process.argv[i + 1]; }, hat = n => process.argv.includes('--' + n);
 const SPIEL = process.env.DSA_GAME_DIR || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
-const ARTEN = ['feld', 'truhe', 'reise', 'gebaeude', 'auskunft', 'gespraech', 'daspota', 'kampftext', 'gegenstand', 'stunden', 'kneipe', 'nsc', 'betreten', 'begegnung', 'sonder'];
+const ARTEN = ['feld', 'truhe', 'reise', 'gebaeude', 'auskunft', 'gespraech', 'daspota', 'kampftext', 'gegenstand', 'stunden', 'kneipe', 'nsc', 'betreten', 'begegnung', 'sonder',
+  'kampf', 'tuer', 'schritt', 'schmied', 'abschied', 'karte', 'ablegen', 'hafen', 'reiseweg', 'todesfalle'];
 const HELDEN = ['ARBOSH', 'HJALDIS', 'RHENAYA', 'TALIMEE', 'TAMION', 'YARANO'];
 const EBENEN = [0, 6, 2, 2, 1, 1, 2, 3, 1, 2, 3, 1, 2, 1, 5, 4];   // je Dungeon 1..15
 const bis = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 function* faelle() {
   const D = bis(1, 15), ort = (t, l) => l.map(i => [t, i]);
+  const L_feld = function* () { for (const d of D) for (let p = 0; p < EBENEN[d] * 256; p++) yield [d, p]; };
   const L = {
-    feld: function* () { for (const d of D) for (let p = 0; p < EBENEN[d] * 256; p++) yield [d, p]; }, truhe: function* () { for (const d of D) for (let p = 0; p < EBENEN[d] * 256; p++) yield [d, p]; },
+    feld: L_feld, truhe: L_feld,
     reise: () => bis(1, 145).map(i => [i, 0]), gebaeude: () => [...ort(1, bis(1, 48)), ...ort(GEB.phex, bis(1, 28)), ...ort(GEB.see, [1])],
     auskunft: () => bis(1, 15).map(i => [i, 0]), gespraech: () => [[0, 0], [12, 1], [17, 0], [18, 0], [19, 0], [19, 1], [6, 0], [6, 1], [7, 0], [7, 1], [7, 2], [8, 0], [8, 1], [8, 2], [9, 0], [9, 1], [10, 0], [10, 1], [11, 0], [11, 2], [12, 0]],
     daspota: () => bis(0, 30).map(i => [i, 0]), kampftext: function* () { for (const d of D) for (let f = 1; f < 200; f++) yield [d, f]; },
     gegenstand: function* () { for (let i = 1; i < 254; i++) { yield [i, 0]; yield [i, 7]; } }, stunden: () => D.flatMap(d => [1, 5, 30].map(h => [d, h])),
     kneipe: () => bis(1, 52).map(t => [t, 1 + t % 80]), nsc: () => bis(1, 52).flatMap(t => [[t, 0]]), betreten: () => D.map(d => [d, 0]), begegnung: () => bis(1, 59).map(i => [i, 0]), sonder: () => [...bis(0, 10).map(i => [i, 0]), [10, 1]],
+    kampf: () => bis(1, 257).map(f => [f, f % 4 ? 0 : 15]), tuer: L_feld, schritt: L_feld, schmied: () => bis(0, 41).map(i => [i, 0]), abschied: () => bis(1, 6).flatMap(n => [1, 5, 39, 49].map(t => [n, t])),
+    karte: () => bis(1, 52).map(t => [t, 0]), ablegen: () => bis(1, 253).flatMap(i => [[i, 2 * 256 + 153], [i, 256 + 226], [i, 40]]), hafen: () => bis(1, 52).map(t => [t, 0]),
+    reiseweg: () => bis(1, 52).flatMap(t => [1, 2, 3].map(w => [t, w])), todesfalle: () => [[1, 1], [3, 2], [3, 0]],
   };
   const art = arg('art'), nur = arg('nur');
   for (const a of art ? art.split(',') : ARTEN) for (const [x, y] of L[a]()) if (!nur || nur.split(',').includes(String(x))) yield [a, x, y];
 }
 const GEB = { phex: 49, see: 0 };
-const SAAT = { feld: 3, truhe: 16, reise: 24, gebaeude: 24, auskunft: 48, gespraech: 48, daspota: 8, kampftext: 1, gegenstand: 2, stunden: 6, kneipe: 12, nsc: 8, betreten: 2, begegnung: 24, sonder: 24 };
+const SAAT = { feld: 3, truhe: 16, reise: 24, gebaeude: 24, auskunft: 48, gespraech: 48, daspota: 8, kampftext: 1, gegenstand: 2, stunden: 6, kneipe: 12, nsc: 8, betreten: 2, begegnung: 24, sonder: 24,
+  kampf: 4, tuer: 8, schritt: 2, schmied: 24, abschied: 12, karte: 1, ablegen: 2, hafen: 12, reiseweg: 4, todesfalle: 8 };
 { const t = fs.readFileSync(HIER + '/../../Nativ/src/common.h', 'latin1'); GEB.phex = +t.match(/TOWN_ID_PHEXCAER\s*=\s*(\d+)/)[1]; GEB.see = +t.match(/TOWN_ID_EINSIEDLERSEE\s*=\s*(\d+)/)[1]; }
 
 const erreicht = new Set();
@@ -58,7 +64,7 @@ async function lade(ziel) {
   return { lauf(art, a, b, saat, mit) {
     ruecksetzen(); zeilen = []; let schluss = '';
     try { if (!M._fall(ARTEN.indexOf(art), a, b, saat, mit ? 1 : 0)) return null; }
-    catch (e) { schluss = e?.abbruch === 2 ? 'ENDLOS' : e instanceof WebAssembly.RuntimeError || e instanceof RangeError ? 'ABSTURZ ' + e.message + (mit ? '\n' + e.stack : '') : e?.name === 'ExitStatus' ? 'ENDE' : null; if (schluss === null) throw e; }
+    catch (e) { schluss = e?.abbruch === 2 ? 'ENDLOS' + (mit ? '\n' + M.UTF8ToString(M._zuletzt()) + '\n' + e.ort : '') : e instanceof WebAssembly.RuntimeError || e instanceof RangeError ? 'ABSTURZ ' + e.message + (mit ? '\n' + e.stack : '') : e?.name === 'ExitStatus' ? 'ENDE' : null; if (schluss === null) throw e; }
     M.stackRestore(stapel); M._ende();
     return { h: (M._summe1() >>> 0).toString(16).padStart(8, '0') + (M._summe2() >>> 0).toString(16).padStart(8, '0') + (schluss ? '!' + schluss.split('\n')[0] : ''), zeilen, schluss };
   } };
@@ -78,7 +84,7 @@ async function arbeite(k, n) {
     const e = { k: `${art} ${a} ${b}`, laeufe: 0, endlos: 0, absturz: 0, anders: 0, text: [] }; let h = 5381n;
     for (let s = 0; s < +arg('saaten', SAAT[art]); s++) {
       const r = S.lauf(art, a, b, s); if (!r) continue;
-      e.laeufe++; if (r.schluss === 'ENDLOS') e.endlos++; else if (r.schluss.startsWith('ABSTURZ')) { e.absturz++; e.text.push(`${art} ${a} ${b} ${s}: ${r.schluss}`); }
+      e.laeufe++; if (r.schluss.startsWith('ENDLOS')) e.endlos++; else if (r.schluss.startsWith('ABSTURZ')) { e.absturz++; e.text.push(`${art} ${a} ${b} ${s}: ${r.schluss}`); }
       for (const c of r.h.slice(0, 16)) h = (h * 33n + BigInt(c.charCodeAt(0))) & 0xffffffffffffffffn;
       if (T && T.lauf(art, a, b, s)?.h !== r.h && e.anders++ < 1) {
         const x = S.lauf(art, a, b, s, true).zeilen, y = T.lauf(art, a, b, s, true)?.zeilen ?? []; let i = 0; while (i < x.length && x[i] === y[i]) i++;
