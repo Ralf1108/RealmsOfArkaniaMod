@@ -26,3 +26,8 @@ web/dist/
 *.dat
 *.OGG
 *.ogg
+
+# Rauchtest der Browser-Fassung
+web/test/node_modules/
+web/test/package*.json
+web/test/bilder/
