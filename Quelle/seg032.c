@@ -755,7 +755,12 @@ void FIG_do_round(void)
 										/* REMARK: here the original passes object_id as a char (mov al,..; push ax),
 										 * as if this call saw a prototype with a char parameter. Attic's C code
 										 * obviously had differing prototypes, which C allows and C++ does not. */
+#if defined(__BORLANDC__)
 										((void (*)(const signed int, const signed int, const signed char))FIG_set_cb_object)(y, x, p_fighter->object_id);
+#else
+										/* gleiche Wirkung ohne Umweg: WebAssembly bricht Aufrufe ueber einen fremden Funktionstyp ab */
+										FIG_set_cb_object(y, x, (signed char)p_fighter->object_id);
+#endif
 									} else {
 										/* otherwise, set the square in the cb to 0 (free) */
 										FIG_set_cb_object(p_fighter->cby, p_fighter->cbx, 0);
