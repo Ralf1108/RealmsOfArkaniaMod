@@ -43,12 +43,17 @@ Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md
 
 **Behebung:** Die Ersatzwaffe kommt dann direkt in die leere Hand.
 
+## Weitergabe als Pull Request
+
+Drei eigene Branches, jeder direkt von `main` und nur mit einer Korrektur: `fix-461-startfeld`, `fix-462-lindwurm-le`, `fix-463-kukrisdolch`. Sie ändern in `s_fix.h` dieselbe Stelle, nach dem ersten Merge müssen die übrigen angepasst werden. Werkzeug: GitHub CLI (`gh`), einmal `gh auth login`.
+
 ## Stand der Prüfung
 
 Automatisch, ohne Bild und Ton, nativer Port auf Stufe 2:
 
 - Alle 257 Kämpfe in je 40 extremen Zufallslagen: vorher 2 endlos und 8 Abstürze, jetzt keiner.
 - Alle 257 Kämpfe in je 12 Lagen: jeder Held und jeder Gegner der ersten Runde steht auf dem Feld. Versetzt wird nur in den vier genannten Kämpfen, immer um ein Feld.
+- Jede Korrektur behebt allein ihren Fehler, ohne sie tritt er wieder auf (Kämpfe 121, 146 und 99, Saaten 100027, 100027, 100022 mit `--wild`).
 - In der Referenz ändern sich genau sechs Kämpfe: 71, 116, 121, 146, 170 und 187.
 
 Unter Borland sind die drei Schalter aus, der DOS-Bau bleibt unverändert. Vor der Weitergabe dort einschalten (Bedingung `__BORLANDC__` in `s_fix.h` entfernen), bauen und im Spiel prüfen. Noch niemand hat die drei Korrekturen von Hand im Spiel getestet.
