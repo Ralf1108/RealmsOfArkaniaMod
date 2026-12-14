@@ -11,6 +11,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Analyse: Module, Extension Points, Stufenplan | [docs/modularisierung.md](docs/modularisierung.md) |
 | Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
 | Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
+| **Nächster Schritt:** eigene Welt statt Thorwal (Karte, Orte, Wege, Dungeons) | [docs/welt.md](docs/welt.md) |
 | DSA Script: Sprache, Befehle, Ereignisse, Abenteuer bauen | [docs/dsa-script/](docs/dsa-script/README.md) |
 | Gefundene Fehler des Originals, für den Upstream | [docs/originalfehler.md](docs/originalfehler.md) |
 | Automatische Tests | [test/README.md](test/README.md) |
