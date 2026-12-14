@@ -115,7 +115,7 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 | 2 | **fertig** (14.12.2026): [Skriptsprache](skriptsprache.md), Wolfshöhle als Skript. Gleich der C-Fassung in 115 Feldern und 3 Truhen mit je 200 Zufallsfolgen, dabei lief jede Skriptzeile |
 | 3 | **fertig** (14.12.2026): [Wüstengrab](../abenteuer/sonnenkoenig/) nur aus Daten und Skript, siehe [abenteuer-bauen.md](abenteuer-bauen.md). Automatisch vom Start bis zum Ende gespielt, mit zweimal Speichern und Laden. Im Browser geprüft: Start, Einleitung, Laufen. Seine drei Kämpfe liefen je 60-mal mit Computerkampf, aber nicht als Teil des Lösungswegs |
 | 4 | **fertig** (14.12.2026): Dungeons, Orte, Gespräche, Kneipen, Reise und Sonderfälle stehen in `abenteuer/schicksalsklinge/*.abt`, rund 7.800 Skriptzeilen. Siehe unten |
-| 5 | als Nächstes |
+| 5 | **fertig** (14.12.2026): Standardbau ohne die 31 Module, `schicksalsklinge.c` und `sk_*.c` (Schalter `ABENTEUER_LADEN`). Die Schicksalsklinge liegt als Ordner daneben. Siehe unten |
 
 #### Geprüft in Schritt 4
 
@@ -126,6 +126,21 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 - Die Skripte bilden Stufe 2 ab (alle Fehlerkorrekturen).
 
 Zwei Fehler des Originals behoben, weil sie fremden Speicher lasen: Zauberprobe ohne Ziel (`test_spell` in `seg098.c`) und ein fehlendes Fürwort im Einhorn-Gespräch.
+
+#### Schritt 5: was sich geändert hat
+
+| Bau | Abenteuercode | Schicksalsklinge |
+|---|---|---|
+| Stufe 2 (Standard) | keiner, Liste in `Nativ/tools/module.py` | Skripte aus `abenteuer/schicksalsklinge/` |
+| Stufe 0 und 1 | C-Code des Originals | C-Code, weil die Skripte alle Korrekturen enthalten |
+| Test `bauen.py --mit-c --ziel c` | C-Code | Vergleichsfassung für `pruefe.mjs --gegen c` |
+
+- Spielbeginn, Wegweiser und Häfen stehen in `welt.abt`. Die Listen der Wege kommen aus der Spieldatei (`wege_original.c`).
+- Fehlt der Ordner oder enthält er einen Fehler, beendet sich das Spiel mit einer Meldung statt mit leerer Welt zu starten.
+- Ein Abenteuer ohne Titel, das die Schicksalsklinge nur abändert, braucht jetzt die Zeile `ergänzt "schicksalsklinge"`.
+- Gefunden: Der Wolfshöhle fehlte im Skript der Eingang. Bisher sprang unbemerkt der C-Code ein.
+
+Nicht geprüft: Windows-, Linux- und Borland-Bau (kein Compiler auf dem Rechner). `CMakeLists.txt` und `bauen_port.py` sind angepasst, aber nur Dateiliste und Kopieren der Skripte ausprobiert. Stufe 0 und 1 sind seit Schritt 2 nicht neu geprüft.
 
 ### Schnittstelle (Schritt 1)
 

@@ -50,6 +50,7 @@ function abenteuerZeigen() { const a = gewaehlt(); $('hinweis').hidden = !a?.eig
 // Skripte und Dateien des Abenteuers in den Speicher legen, nicht zu den Spieldateien
 async function abenteuerLaden(a) {
   const ziel = '/abenteuer/' + a.ordner;
+  if (a.ergaenzt) { const b = ABENTEUER.find(x => x.ordner === a.ergaenzt); if (!b) throw new Error(`Abenteuer ${a.ergaenzt} fehlt`); await abenteuerLaden(b); }
   M.FS.mkdirTree(ziel);
   await Promise.all(a.dateien.map(async n => {
     const r = await fetch(`abenteuer/${a.ordner}/${n}`);

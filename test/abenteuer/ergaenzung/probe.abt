@@ -1,0 +1,7 @@
+# Test: ändert nur einen Eingang und einen Feldschritt der Schicksalsklinge
+ergänzt "schicksalsklinge"
+
+dungeon 4
+  eingang 0,3,5, ost
+  schritt
+    gs_dng04_corpse0_flag = 1

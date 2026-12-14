@@ -53,6 +53,7 @@ funktion ausgang()
   überblenden = 3
 
 dungeon 4
+  eingang 0,7,14, nord
   schritt
     breite_davor = textbreite
     textbreite = 7

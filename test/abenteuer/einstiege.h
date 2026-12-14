@@ -54,6 +54,12 @@ static void frage(int a, int b)
 	case 19: if (b) { gs_town_id = b / 100; gs_town_typeindex = b % 100; } load_tlk(ARCHIVE_FILE_TAVERN_TLK); w = g->kneipe_auftrag(); break;
 	case 20: g->seeereignis(b); break;
 	case 21: g->reise_kampf(); break;
+	case 23: {	/* Anfang, Wegweiser, Haefen */
+		const struct trv_start_point *l = b ? g->haefen : g->wegweiser; const signed char *s = (const signed char *)g->beginn;
+		for (i = 0; i < 13; i++) logge("beginn %d", s[i]);
+		for (; l->town_id != -1; l++) { logge("%s %d,%d", b ? "hafen" : "wegweiser", l->town_id, l->typeindex); for (i = 0; l->linked_travel_routes[i] != 0xff; i++) logge("  weg %d", l->linked_travel_routes[i]); }
+		break;
+	}
 	case 22: g_current_fight_id = b; g_fight_round = wuerfel(12); w = g->kampf_waffenbonus(get_hero(0)); break;
 	}
 	logge("Antwort %d, weiter %d, Zustand %d", w, g_in_fight, g_dialog_next_state);

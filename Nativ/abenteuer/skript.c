@@ -37,7 +37,12 @@ static char meldung[300];
 
 const char *skript_meldung(void) { return meldung; }
 const char *skript_titel(void) { return titel; }
-const struct skript_dungeon *skript_dungeon(int d) { int i; for (i = 0; i < dungeon_n; i++) if (dungeons[i].dungeon == d) return &dungeons[i]; return NULL; }
+static int32_t beginn[13]; static int beginn_da;
+static struct skript_weg *wege; static int weg_n;
+const int32_t *skript_beginn(void) { return beginn_da ? beginn : NULL; }
+const struct skript_weg *skript_weg(int nr) { return nr < weg_n ? &wege[nr] : NULL; }
+static int eintrag_alt, truhe_alt, weg_alt;	/* was davor liegt, gehoert zum ergaenzten Abenteuer und darf ersetzt werden */
+const struct skript_dungeon *skript_dungeon(int d) { int i; for (i = dungeon_n - 1; i >= 0; i--) if (dungeons[i].dungeon == d) return &dungeons[i]; return NULL; }
 
 static void *groesser(void *p, int n, size_t g) { p = realloc(p, (size_t)(n + 1) * g); if (!p) abort(); return p; }
 const struct skript_merker *skript_merker(int m) { return m < merker_n ? &skript_merker_liste[m] : &eigene[m - merker_n]; }
@@ -349,12 +354,12 @@ static void ereignis_merken(int e) { unsigned int h = ereignis_h(eintraege[e].ar
 static void ereignisse_ordnen(void)
 {
 	int i; free(ereignis_streu); ereignis_max = eintrag_n * 2 + 64; ereignis_streu = calloc((size_t)ereignis_max, sizeof(int)); memset(ereignis_zahl, 0, sizeof(ereignis_zahl));
-	for (i = 0; i < eintrag_n; i++) if (eintraege[i].art != EV_FUNKTION) { ereignis_merken(i); ereignis_zahl[eintraege[i].art]++; }
+	for (i = 0; i < eintrag_n; i++) if (eintraege[i].art < EV_ZAHL) { ereignis_merken(i); ereignis_zahl[eintraege[i].art]++; }
 }
 static int eintrag_neu(int art, int schluessel)
 {
 	int i;
-	if (art != EV_FUNKTION) for (i = 0; i < eintrag_n; i++) if (eintraege[i].art == art && eintraege[i].schluessel == schluessel) fehler("dieses Ereignis gibt es schon in %s", dateien[eintraege[i].datei]);
+	if (art != EV_FUNKTION) for (i = 0; i < eintrag_n; i++) if (eintraege[i].art == art && eintraege[i].schluessel == schluessel) { if (i < eintrag_alt) { eintraege[i].art = EV_ERSETZT; continue; } fehler("dieses Ereignis gibt es schon in %s", dateien[eintraege[i].datei]); }
 	eintraege = groesser(eintraege, eintrag_n, sizeof(*eintraege)); memset(&eintraege[eintrag_n], 0, sizeof(*eintraege));
 	eintraege[eintrag_n].art = art; eintraege[eintrag_n].schluessel = schluessel; eintraege[eintrag_n].datei = datei_n - 1; return eintrag_n++;
 }
@@ -400,7 +405,8 @@ static void truhe_block(int d)
 		else if (nimm("proviant")) { einzahl("proviant", &w); t.proviant = w; zeilenende(); }
 		else fehler("in einer Truhe gibt es nur öffnen, falle, beute, inhalt, schloss, ap, geld und proviant");
 	}
-	blockende(); truhen = groesser(truhen, truhe_n, sizeof(*truhen)); truhen[truhe_n++] = t;
+	blockende(); for (w = 0; w < truhe_alt; w++) if (truhen[w].dungeon == d && truhen[w].feld == f) { truhen[w] = t; return; }
+	truhen = groesser(truhen, truhe_n, sizeof(*truhen)); truhen[truhe_n++] = t;
 }
 static void dungeon_block(void)
 {
@@ -467,6 +473,16 @@ static void vereinbarungen(void)
 			char *n = neuer_name("inhalt"); uint8_t b[64]; int32_t w; int i = 0; brauche("=");
 			do { if (i >= 63) fehler("%s: zu viele Gegenstände", n); einzahl(n, &w); b[i++] = (uint8_t)w; } while (nimm(","));
 			b[i++] = 0xff; variable_neu(n, 1, i, 2); memcpy(eigene[eigen_n - 1].p, b, (size_t)i); zeilenende();
+		} else if (nimm("beginn")) {	/* Stadt, Ortsart, Nummer, x, y, x und y davor, Blick, Stunde, Wochentag, Tag, Monat, Jahr */
+			int i; for (i = 0; i < 13; i++) { if (i) brauche(","); einzahl("beginn", &beginn[i]); } beginn_da = 1; zeilenende();
+		} else if (ist("wegweiser") || ist("hafen")) {	/* Ort, Nummer im Ort, Wege (ohne: die Liste der Spieldatei) */
+			struct skript_weg g; uint8_t b[32]; int32_t w; int i = 0; g.hafen = ist("hafen"); g.wege = NULL; lies();
+			einzahl("Ort", &w); g.ort = (signed char)w; brauche(","); einzahl("Nummer", &w); g.platz = (signed char)w;
+			while (nimm(",")) { if (i >= 31) fehler("zu viele Wege"); einzahl("Weg", &w); b[i++] = (uint8_t)w; }
+			if (i) { b[i++] = 0xff; g.wege = memcpy(malloc((size_t)i), b, (size_t)i); }
+			zeilenende(); wege = groesser(wege, weg_n, sizeof(*wege)); wege[weg_n++] = g;
+		} else if (nimm("ergänzt")) { if (tok != T_TEXT) fehler("ergänzt: hier fehlt der Name des Abenteuers in Anführungszeichen"); lies(); zeilenende();
+		} else if (nimm("bei")) { while (tok != T_ZEILE && tok != T_ENDE) lies();
 		} else if (nimm("abenteuer")) {
 			if (tok != T_TEXT) fehler("abenteuer: hier fehlt der Titel in Anführungszeichen");
 			if (titel) fehler("abenteuer gibt es schon"); { const int t = fester_text(tok_text); titel = texte[t - SKRIPT_TEXT]; } lies(); zeilenende();
@@ -492,7 +508,7 @@ static int gleicher_name(const char *a, const char *b)
 static void ereignisse(void)
 {
 	while (tok != T_ENDE) {
-		if (ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("ergänzt") || ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("funktion")) { const int e = funktionen[suche_funktion(tok_text)].eintrag; lies(); namensliste(); eintrag_block(e); }
 		else if (nimm("dungeon")) dungeon_block();
 		else if (nimm("bei")) {
@@ -501,7 +517,7 @@ static void ereignisse(void)
 			if (tok != T_NAME || a >= EV_ZAHL) fehler("dieses Ereignis gibt es nicht: %s", tok_text);
 			lies(); if (tok == T_ZAHL || tok == T_NAME || ist("-")) einzahl("bei", &k);
 			e = eintrag_neu(a, k); eintraege[e].parameter = namensliste(); eintrag_block(e);
-		} else fehler("außerhalb von Blöcken gibt es nur abenteuer, merker, zahl, variable, inhalt, funktion, dungeon und bei");
+		} else fehler("außerhalb von Blöcken gibt es nur abenteuer, ergänzt, beginn, wegweiser, hafen, merker, zahl, variable, inhalt, funktion, dungeon und bei");
 	}
 }
 
@@ -531,8 +547,8 @@ static int lade_alle(int n, char **namen, char **inhalte)
 {
 	const int c0 = code_n, e0 = eintrag_n, f0 = funktion_n, a0 = alias_n, k0 = konstante_n, t0 = truhe_n, v0 = eigen_n, g0 = dungeon_n; char *const titel0 = titel; volatile int i; int d0, l;
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
-	streu_suche("", 0); meldung[0] = 0; d0 = datei_n;
-	if (setjmp(fehlersprung)) { code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; titel = titel0; ereignisse_ordnen(); return 0; }
+	streu_suche("", 0); meldung[0] = 0; d0 = datei_n; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
+	if (setjmp(fehlersprung)) { code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); vereinbarungen(); }
 	for (i = 0; i < n; i++) { datei_n = d0 + i + 1; datei_beginnen(inhalte[i]); ereignisse(); }
 	if (titel) { kennung(&l); if (l > SKRIPT_GESPEICHERT) fehler("zu viele Merker und Inhalte: %d Bytes, höchstens %d", l, SKRIPT_GESPEICHERT); }
@@ -541,10 +557,23 @@ static int lade_alle(int n, char **namen, char **inhalte)
 }
 int skript_lade_text(const char *quelltext, const char *dateiname) { char *n = (char *)dateiname, *t = (char *)quelltext; return lade_alle(1, &n, &t); }
 
+int skript_ordner(const char *ordner, char *ergaenzt, size_t platz)
+{
+	static const char wort[] = "ergänzt \""; DIR *d = opendir(ordner); struct dirent *e; char pfad[4400], z[300]; int n = 0;
+	ergaenzt[0] = 0; if (!d) return 0;
+	while ((e = readdir(d))) {
+		const size_t l = strlen(e->d_name); FILE *f;
+		if (l < 5 || strcmp(e->d_name + l - 4, ".abt") && strcmp(e->d_name + l - 4, ".ABT")) continue;
+		n++; snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name); if (!(f = fopen(pfad, "rb"))) continue;
+		while (fgets(z, sizeof(z), f)) if (!strncmp(z, wort, sizeof(wort) - 1)) snprintf(ergaenzt, platz, "%.*s", (int)strcspn(z + sizeof(wort) - 1, "\"\r\n"), z + sizeof(wort) - 1);
+		fclose(f);
+	}
+	closedir(d); return n;
+}
 static int nach_name(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
 int skript_lade_ordner(const char *ordner)
 {
-	DIR *d = opendir(ordner); struct dirent *e; char *namen[256], *texte_[256], pfad[600]; int n = 0, i, gut;
+	DIR *d = opendir(ordner); struct dirent *e; char *namen[256], *texte_[256], pfad[4400]; int n = 0, i, gut;
 	if (!d) return 0;
 	while ((e = readdir(d)) && n < 256) { const size_t l = strlen(e->d_name); if (l > 4 && (!strcmp(e->d_name + l - 4, ".abt") || !strcmp(e->d_name + l - 4, ".ABT"))) namen[n++] = kopie(e->d_name, (int)l); }
 	closedir(d); qsort(namen, (size_t)n, sizeof(*namen), nach_name);

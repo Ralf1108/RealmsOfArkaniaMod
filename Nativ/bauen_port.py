@@ -35,6 +35,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+import module  # welche Dateien zum Original-Abenteuer gehoeren
+
 PORT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = PORT_DIR.parent if (PORT_DIR.parent / "Quelle").exists() else PORT_DIR.parent.parent
 
@@ -197,15 +200,24 @@ def kopiere_abenteuer(ziel: Path) -> None:
             shutil.copy2(p, ziel / p.name)
 
 
+def skripte_dazu(fix_bugs: int, *ordner: Path) -> None:
+    """Stufe 2 enthaelt kein Abenteuer: die Skripte gehoeren als abenteuer/ neben das Programm."""
+    if fix_bugs == 2:
+        for o in ordner:
+            shutil.copytree(ROOT_DIR / "abenteuer", o / "abenteuer", dirs_exist_ok=True)
+
+
 def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], copy_to_default: bool, linux_build_dir: Path, arch_flag: str = "-m64") -> Path:
     obj_dir = linux_build_dir / f"obj_linux_fix{fix_bugs}"
     obj_dir.mkdir(parents=True, exist_ok=True)
 
-    def_flags = [f"-DFIX_BUGS={fix_bugs}", "-DSKIP_COPY_PROTECTION=1"] + extra_defines
+    def_flags = [f"-DFIX_BUGS={fix_bugs}", "-DSKIP_COPY_PROTECTION=1"] + ([module.SCHALTER] if fix_bugs == 2 else []) + extra_defines
     def_str = " ".join(def_flags)
 
     cxx_linux, tc_inc, tc_libdirs = linux_toolchain(arch_flag)
     c_files = sorted((linux_build_dir / "src").glob("*.c"))
+    if fix_bugs == 2:
+        c_files = module.ohne_abenteuer(c_files)
     h_mtime = max((p.stat().st_mtime for p in (linux_build_dir / "src").glob("*.h")), default=0.0)
     dirty_c: list[str] = []
 
@@ -311,6 +323,7 @@ def build_stufe_linux(fix_bugs: int, bin_name: str, extra_defines: list[str], co
     out_bin = build_out_dir / bin_name
     shutil.copy2(linux_build_dir / bin_name, out_bin)
     os.chmod(out_bin, 0o755)
+    skripte_dazu(fix_bugs, build_out_dir)
     print(f"      Gebaut (Linux): {out_bin} ({out_bin.stat().st_size:,} Bytes)")
 
     if copy_to_default:
@@ -326,10 +339,12 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
     obj_dir = WIN_BUILD_DIR / f"obj_fix{fix_bugs}"
     obj_dir.mkdir(parents=True, exist_ok=True)
 
-    def_flags = [f"-DFIX_BUGS={fix_bugs}", "-DSKIP_COPY_PROTECTION=1"] + extra_defines
+    def_flags = [f"-DFIX_BUGS={fix_bugs}", "-DSKIP_COPY_PROTECTION=1"] + ([module.SCHALTER] if fix_bugs == 2 else []) + extra_defines
     def_str = " ".join(def_flags)
 
     c_files = sorted((WIN_BUILD_DIR / "src").glob("*.c"))
+    if fix_bugs == 2:
+        c_files = module.ohne_abenteuer(c_files)
     h_mtime = max((p.stat().st_mtime for p in (WIN_BUILD_DIR / "src").glob("*.h")), default=0.0)
     dirty_c: list[str] = []
 
@@ -437,6 +452,7 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
     for rdir in release_dirs:
         if rdir.exists():
             shutil.copy2(out_exe, rdir / exe_name)
+    skripte_dazu(fix_bugs, build_out_dir, *(r for r in release_dirs if r.exists()))
 
     if copy_to_default:
         shutil.copy2(WIN_BUILD_DIR / exe_name, WIN_BUILD_DIR / "SCHICK_PORT.EXE")

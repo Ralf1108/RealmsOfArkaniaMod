@@ -21,7 +21,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - `Quelle/`: der Spielcode, einzige Stelle für Änderungen.
 - `Nativ/src/`: daraus erzeugt, **nie von Hand ändern**. `Nativ/platform/`: SDL2-Schicht, von Hand gepflegt.
 - `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und die Schicksalsklinge dahinter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
-- `abenteuer/schicksalsklinge/*.abt`: die Schicksalsklinge als Skript, Vorrang vor dem C-Code.
+- `abenteuer/schicksalsklinge/*.abt`: die Schicksalsklinge als Skript. Der Standardbau (Stufe 2) enthält ihren C-Code nicht mehr, Stufe 0 und 1 nutzen nur ihn. Liste: `Nativ/tools/module.py`.
 - `abenteuer/sonnenkoenig/`: eigenständiges Abenteuer. Karten in `quelle/`, danach `python Nativ/tools/paket_bauen.py abenteuer/sonnenkoenig`.
 - `Nativ/abenteuer/skript_tabellen.c` und `docs/skript-befehle.md` entstehen aus `befehle.txt` mit `python Nativ/tools/skript_tabellen.py`.
 - `web/`: Browser-Fassung mit Emscripten.
@@ -30,7 +30,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 - Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits.
 - Spielcode in `Quelle/` hinter `#if !defined(__BORLANDC__)` ändern, danach `python Nativ/tools/quellen_neu.py`. Der Borland-Build muss bytegleich bleiben.
-- Nach jeder Änderung am Spielcode: `python test/abenteuer/bauen.py` und `node test/abenteuer/pruefe.mjs`, muss BESTANDEN melden. Ebenso das leere Abenteuer: `bauen.py --leer --ziel leer`, dann `pruefe.mjs --leer`. Und das Wüstengrab: `pruefe.mjs --loesung --abenteuer abenteuer/sonnenkoenig`.
+- Nach jeder Änderung am Spielcode: `python test/abenteuer/bauen.py` und `node test/abenteuer/pruefe.mjs`, muss BESTANDEN melden. Ebenso ohne Abenteuer: `pruefe.mjs --leer`. Änderbare Teile: `pruefe.mjs --ergaenzung`. Gegen den C-Code des Originals: `bauen.py --mit-c --ziel c`, dann `pruefe.mjs --gegen c`. Und das Wüstengrab: `pruefe.mjs --loesung --abenteuer abenteuer/sonnenkoenig`.
 - Nach jedem größeren Schritt: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.
 - Fortschritt der Trennung messen: `python Nativ/tools/kopplung.py`, Ziel ist überall 0.
 - Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
@@ -38,4 +38,4 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 ## Stand 14.12.2026
 
-Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Schritt 1 (Schnittstelle), 2 (Skriptsprache), 3 (eigenes Abenteuer) und 4 (Schicksalsklinge als Skript) fertig.
+Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Alle fünf fertig: Das Basissystem baut ohne Abenteuercode und lädt die Schicksalsklinge wie jedes andere Abenteuer. Ungeprüft: Windows-, Linux- und Borland-Bau, Stufe 0 und 1.

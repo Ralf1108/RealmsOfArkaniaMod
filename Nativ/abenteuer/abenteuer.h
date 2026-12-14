@@ -134,6 +134,7 @@ void abenteuer_setzen(const struct abenteuer *a);
 extern uint8_t *g_dungeon_bilder;
 void abenteuer_waehlen(const char *pfad);	/* --abenteuer ORDNER, sonst DSA_ABENTEUER oder ABENTEUER im Spielordner */
 const char *abenteuer_gewaehlt(void);
+const char *abenteuer_suchen(const char *name, const char *neben);	/* mitgelieferter Ordner oder NULL */
 void abenteuer_ordner(const char *pfad);
 int abenteuer_datei(const char *name, uint32_t *laenge);
 void abenteuer_kaempfe(int liste);

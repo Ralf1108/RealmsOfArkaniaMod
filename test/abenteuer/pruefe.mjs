@@ -31,7 +31,7 @@ function* faelle() {
     karte: () => bis(1, 52).map(t => [t, 0]), ablegen: () => bis(1, 253).flatMap(i => [[i, 2 * 256 + 153], [i, 256 + 226], [i, 40]]), hafen: () => bis(1, 52).map(t => [t, 0]),
     reiseweg: () => bis(1, 52).flatMap(t => [1, 2, 3].map(w => [t, w])), todesfalle: () => [[1, 1], [3, 2], [3, 0]],
     dialog: function* () { for (const [g, n] of [[0, 1], [3, 8], [4, 8], [5, 8], [6, 2], [7, 3], [8, 3], [9, 2], [10, 2], [11, 3], [12, 3], [17, 1], [18, 1]]) for (let p = 0; p < n; p++) for (let z = 0; z < 60; z++) yield [g * 8 + p, z]; },
-    frage: function* () { const bereich = [257, 1, 77, 52, 52, 14, 41, 41, 0, 59, 59, 59, 52, 45, 0, 0, 0, 0, 15, 0, 1, 0, 257]; for (let a = 0; a < bereich.length; a++) for (let b = 0; b <= bereich[a]; b++) yield [a, b]; for (const [o, k] of KNEIPEN) yield [19, o * 100 + k]; },
+    frage: function* () { const bereich = [257, 1, 77, 52, 52, 14, 41, 41, 0, 59, 59, 59, 52, 45, 0, 0, 0, 0, 15, 0, 1, 0, 257, 1]; for (let a = 0; a < bereich.length; a++) for (let b = 0; b <= bereich[a]; b++) yield [a, b]; for (const [o, k] of KNEIPEN) yield [19, o * 100 + k]; },
   };
   const art = arg('art'), nur = arg('nur');
   for (const a of art ? art.split(',') : ARTEN) for (const [x, y] of L[a]()) if (!nur || nur.split(',').includes(String(x))) yield [a, x, y];
@@ -45,8 +45,9 @@ const SAAT = { feld: 3, truhe: 16, reise: 24, gebaeude: 24, auskunft: 48, gespra
   NSC = ort([['CLANEGH', 48], ['PHEXCAER', 40], ['OVERTHORN', 60], ['THORWAL', 6], ['PREM', 74], ['MANRIN', 87]]);
   KNEIPEN = ort([['SKJAL', 69], ['VIDSAND', 84], ['ANGBODIRTAL', 27], ['ANGBODIRTAL', 28], ['BREIDA', 14], ['BREIDA', 15], ['HJALSINGOR', 61], ['HJALSINGOR', 62], ['PHEXCAER', 35]]); }
 
+const ZIEL = arg('ziel', 'spiel');
 const erreicht = new Set(), skriptzeilen = new Set(), laufzeitfehler = new Set();
-const SKRIPTE = arg('abenteuer', HIER + '/../../abenteuer/schicksalsklinge');
+const SKRIPTE = hat('ergaenzung') ? HIER + '/ergaenzung' : arg('abenteuer', HIER + '/../../abenteuer/schicksalsklinge');
 async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
   const { default: Fabrik } = await import(pathToFileURL(`${HIER}/build/${ziel}/spiel.mjs`));
   let zeilen = [], bereit = false, kaputt; const gesehen = new Set(), latin = new TextDecoder('latin1');
@@ -59,6 +60,10 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
   const FS = M.FS; FS.mkdir('/spiel');
   for (const f of fs.readdirSync(SPIEL)) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) FS.writeFile('/spiel/' + f.toUpperCase(), fs.readFileSync(`${SPIEL}/${f}`));
   if (!FS.analyzePath('/spiel/TEMP').exists) FS.mkdir('/spiel/TEMP');
+  for (const f of skript ? fs.readdirSync(SKRIPTE).filter(f => f.endsWith('.abt')) : []) {   // baut auf einem anderen Abenteuer auf
+    const g = fs.readFileSync(`${SKRIPTE}/${f}`, 'utf8').match(/^ergänzt "(.+)"/m)?.[1]; if (!g) continue;
+    FS.mkdirTree('/spiel/abenteuer/' + g); for (const n of fs.readdirSync(`${HIER}/../../abenteuer/${g}`)) if (n.endsWith('.abt')) FS.writeFile(`/spiel/abenteuer/${g}/${n}`, fs.readFileSync(`${HIER}/../../abenteuer/${g}/${n}`));
+  }
   if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); for (const f of fs.readdirSync(SKRIPTE)) if (fs.statSync(`${SKRIPTE}/${f}`).isFile()) FS.writeFile('/spiel/ABENTEUER/' + f, fs.readFileSync(`${SKRIPTE}/${f}`)); }
   FS.chdir('/spiel');
   const stapel = M.stackSave();
@@ -86,16 +91,25 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
 }
 
 const t0 = Date.now(), datei = HIER + '/referenz.tsv';
-if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
-else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(() => lade(arg('ziel', 'spiel')), path.basename(SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }
+if (hat('ergaenzung')) {   // ersetzt Eingang und Schritt der Wolfshöhle, alles andere bleibt
+  const M = await lade(ZIEL); let schlecht = 0;
+  const pruef = (was, gut) => { if (!gut) { schlecht++; console.log('FEHLER: ' + was); } };
+  const zeilen = (...f) => M.lauf(...f, true).zeilen.join('\n');
+  pruef('neuer Eingang', /gs_x\[0\] 9->3\b/.test(zeilen('betreten', 4, 0, 0)) && /gs_y\[0\] 8->5\b/.test(zeilen('betreten', 4, 0, 0)));
+  pruef('anderer Eingang unverändert', /gs_x\[0\] 9->6\b/.test(zeilen('betreten', 5, 0, 0)));
+  pruef('neuer Schritt', /gs_dng04_corpse0_flag/.test(zeilen('feld', 4, 136, 1)));
+  console.log(`Ergänzung: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;
+}
+else if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
+else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(() => lade(ZIEL), path.basename(SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }
 else if (hat('zeige')) {
-  const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(arg('ziel', hat('leer') ? 'leer' : 'spiel'))).lauf(art, +a, +b, +s, true);
+  const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(ZIEL)).lauf(art, +a, +b, +s, true);
   console.log(r ? r.zeilen.join('\n') + '\n' + r.schluss + '\n' + r.h : 'gibt es nicht');
 } else if (hat('teil')) { await arbeite(...arg('teil').split('/').map(Number)); } else await leite();
 
 // Ein Kindprozess: jeder n-te Fall, Ergebnis als JSON-Zeilen
 async function arbeite(k, n) {
-  const S = await lade(arg('ziel', hat('leer') ? 'leer' : 'spiel')), T = hat('gegen') ? await lade(arg('gegen'), false) : null; let nr = 0;
+  const S = await lade(ZIEL), T = hat('gegen') ? await lade(arg('gegen'), false) : null; let nr = 0;
   for (const [art, a, b] of faelle()) {
     if (nr++ % n !== k) continue;
     const e = { k: `${art} ${a} ${b}`, laeufe: 0, endlos: 0, absturz: 0, anders: 0, text: [] }; let h = 5381n;
@@ -105,7 +119,7 @@ async function arbeite(k, n) {
       for (const c of r.h.slice(0, 16)) h = (h * 33n + BigInt(c.charCodeAt(0))) & 0xffffffffffffffffn;
       if (T && T.lauf(art, a, b, s)?.h !== r.h && e.anders++ < 1) {
         const x = S.lauf(art, a, b, s, true).zeilen, y = T.lauf(art, a, b, s, true)?.zeilen ?? []; let i = 0; while (i < x.length && x[i] === y[i]) i++;
-        e.text.push(`UNTERSCHIED --zeige ${art} ${a} ${b} ${s}, Zeile ${i}\n  vorher: ${x[i - 1]}\n  ${arg('ziel', hat('leer') ? 'leer' : 'spiel')}: ${x[i]}\n  ${arg('gegen')}: ${y[i]}`);
+        e.text.push(`UNTERSCHIED --zeige ${art} ${a} ${b} ${s}, Zeile ${i}\n  vorher: ${x[i - 1]}\n  ${ZIEL}: ${x[i]}\n  ${arg('gegen')}: ${y[i]}`);
       }
     }
     if (e.laeufe) { e.h = h.toString(16); process.stdout.write(JSON.stringify(e) + '\n'); }
@@ -114,7 +128,7 @@ async function arbeite(k, n) {
 }
 
 async function leite() {
-  for (const z of [arg('ziel', hat('leer') ? 'leer' : 'spiel'), arg('gegen')]) if (z && !fs.existsSync(`${HIER}/build/${z}/spiel.mjs`)) { console.log(`${z} ist nicht gebaut: python test/abenteuer/bauen.py --ziel ${z}`); process.exit(2); }
+  for (const z of [ZIEL, arg('gegen')]) if (z && !fs.existsSync(`${HIER}/build/${z}/spiel.mjs`)) { console.log(`${z} ist nicht gebaut: python test/abenteuer/bauen.py --ziel ${z}`); process.exit(2); }
   const n = +arg('prozesse', Math.max(1, Math.min(12, os.cpus().length - 2))), alles = []; let kaputt = 0;
   await Promise.all(bis(0, n - 1).map(k => new Promise(fertig => {
     const c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--teil', `${k}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] }); let t = '';
@@ -138,7 +152,7 @@ async function leite() {
     });
     console.log(`Skriptzeilen erreicht: ${alle - offen.length} von ${alle}`); if (hat('zeilen')) console.log(offen.join('\n'));
   }
-  if (!hat('art') && !hat('nur')) {   // Abdeckung der Abenteuermodule
+  if (hat('ohne-skript') && !hat('art') && !hat('nur')) {   // Abdeckung der Abenteuermodule in C
     const M = [...bis(68, 73), ...bis(77, 91), ...bis(109, 118)].map(m => String(m).padStart(3, '0')), fehlt = []; let alle = 0;
     for (const m of M) for (const [, f] of fs.readFileSync(`${HIER}/../../Nativ/src/seg${m}.c`, 'latin1').matchAll(/dsa_trace_enter\(\d+, "([^"]+)"/g)) { alle++; if (!erreicht.has(f)) fehlt.push(f); }
     console.log(`Abenteuerfunktionen erreicht: ${alle - fehlt.length} von ${alle}${hat('laut') ? '; nicht erreicht: ' + fehlt.join(' ') : ''}`);

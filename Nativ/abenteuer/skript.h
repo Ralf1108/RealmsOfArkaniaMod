@@ -26,12 +26,13 @@ enum {
 #define E(n) EV_##n,
 	SKRIPT_EREIGNISSE(E)
 #undef E
-	EV_ZAHL, EV_FUNKTION
+	EV_ZAHL, EV_FUNKTION, EV_ERSETZT
 };
 extern const char *const skript_ereignisnamen[EV_ZAHL];
 #define SKRIPT_ALLE (-32768)			/* Ereignis ohne Schluessel: gilt, wenn es kein genaueres gibt */
 
 int skript_lade_text(const char *quelltext, const char *dateiname);	/* 0 = Fehler, siehe skript_meldung() */
+int skript_ordner(const char *ordner, char *ergaenzt, size_t platz);	/* Zahl der *.ABT; ergaenzt = Name aus der Zeile ergaenzt "..." oder "" */
 int skript_lade_ordner(const char *ordner);				/* alle *.ABT: Zahl der Dateien, 0 = keine, -1 = Fehler (dann gilt keine) */
 const char *skript_titel(void);						/* Zeile abenteuer "Titel", sonst NULL */
 void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen wie im Skript angegeben */
@@ -39,6 +40,9 @@ void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen
 void skript_sichern(uint8_t *ziel);
 void skript_lesen(const uint8_t *quelle);
 struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; };	/* x, y, blick, ebene */
+const int32_t *skript_beginn(void);					/* 13 Werte der Zeile beginn oder NULL */
+struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */
+const struct skript_weg *skript_weg(int nr);				/* NULL = Ende */
 const struct skript_dungeon *skript_dungeon(int dungeon);		/* NULL = kein Eingang angegeben */
 const char *skript_meldung(void);					/* letzter Fehler "Datei, Zeile n: ..." oder "" */
 int skript_hat(int ereignis, int schluessel);

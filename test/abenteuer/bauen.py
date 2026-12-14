@@ -1,6 +1,6 @@
 """Baut das Testprogramm (WebAssembly fuer Node): Spielcode aus Nativ/src, Plattform und Bedienung durch Attrappen ersetzt.
 
-    python test/abenteuer/bauen.py [--stufe 0|1|2] [--ziel NAME] [--leer] [--def NAME ...]
+    python test/abenteuer/bauen.py [--stufe 0|1|2] [--ziel NAME] [--mit-c] [--def NAME ...]
 
 Emscripten: EMSDK=<Ordner> oder ../emsdk neben dem Repo. Ergebnis: test/abenteuer/build/<ziel>/spiel.mjs"""
 import argparse, os, re, subprocess, sys
@@ -9,7 +9,7 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent; ROOT = HIER.parents[1]; N = ROOT / 'Nativ'
 EMSDK = Path(os.environ.get('EMSDK', ROOT.parent / 'emsdk')); EM = EMSDK / 'upstream' / 'emscripten'
-A = argparse.ArgumentParser(); A.add_argument('--stufe', type=int, default=2); A.add_argument('--ziel', default='spiel'); A.add_argument('--leer', action='store_true', help='Basissystem mit leerem Abenteuer, ohne die Module der Schicksalsklinge'); A.add_argument('--def', dest='defs', nargs='*', default=[]); a = A.parse_args()
+A = argparse.ArgumentParser(); A.add_argument('--stufe', type=int, default=2); A.add_argument('--ziel', default='spiel'); A.add_argument('--mit-c', action='store_true', help='mit dem C-Code der Schicksalsklinge, zum Vergleich mit den Skripten'); A.add_argument('--def', dest='defs', nargs='*', default=[]); a = A.parse_args()
 BAU = HIER / 'build' / a.ziel; BAU.mkdir(parents=True, exist_ok=True)
 for f in ('spiel.mjs', 'spiel.wasm'): (BAU / f).unlink(missing_ok=True)   # nach einem Baufehler nie die alte Fassung pruefen
 ENV = {**os.environ, 'EM_CONFIG': str(EMSDK / '.emscripten')}
@@ -23,9 +23,8 @@ FLAGS = ['-std=gnu99', '-O1', '-fno-strict-overflow', '-fno-strict-aliasing', '-
          f'-DFIX_BUGS={a.stufe}', '-DSKIP_COPY_PROTECTION=1', '-DSKRIPT_PRUEFUNG', *[f'-D{d}' for d in a.defs], f'-I{N}/src', f'-I{N}/src/AIL', f'-I{N}/platform', f'-I{N}/abenteuer']
 SPIEL = [p for p in sorted((N / 'src').glob('*.c')) if p.name != 'ngen_embed.c']   # Heldenerschaffung wird nicht gebraucht
 SPIEL += sorted((N / 'abenteuer').glob('*.c'))
-if a.leer:
-    ABENTEUER = {f'seg{i:03d}' for i in (*range(68, 74), *range(77, 92), *range(109, 119))}
-    SPIEL = [p for p in SPIEL if p.stem not in ABENTEUER and p.stem != 'schicksalsklinge' and not p.stem.startswith('sk_')]; FLAGS += ['-DABENTEUER=abenteuer_leer', '-DLEER']
+sys.path.insert(0, str(N / 'tools')); import module
+if not a.mit_c: SPIEL = module.ohne_abenteuer(SPIEL); FLAGS += [module.SCHALTER]
 EIGENE = sorted(HIER.glob('*.c'))
 KOPF = max(p.stat().st_mtime for d in (N / 'src', N / 'platform', N / 'abenteuer', HIER) for p in (*d.glob('*.h'), *d.glob('*.inc')))
 

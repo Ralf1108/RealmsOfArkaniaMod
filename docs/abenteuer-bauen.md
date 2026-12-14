@@ -28,14 +28,16 @@ Mit der Zeile `abenteuer "Titel"` im Skript ist das Abenteuer eigenständig:
 - Spielstände liegen getrennt in `SPIELSTAND/<Ordnername>` im Spielordner.
 - `merker name` legt eigene Merker an, die im Spielstand stehen.
 
-Ohne diese Zeile ergänzt oder ersetzt der Ordner einzelne Teile der Schicksalsklinge.
+Mit der Zeile `ergänzt "schicksalsklinge"` ändert der Ordner nur einzelne Teile der Schicksalsklinge. Sie wird zuerst geladen und muss im Nachbarordner, im Spielordner oder beim Programm unter `abenteuer/` liegen. Beispiel: `test/abenteuer/ergaenzung/`.
+
+Ohne beide Zeilen läuft der Ordner als Hauptspiel mit den normalen Spielständen. Das nutzt nur die Schicksalsklinge selbst.
 
 ## Starten
 
 | Wo | Wie |
 |---|---|
 | Browser | Auswahl „Abenteuer“ auf der Startseite. `web/bauen_web.py` nimmt jeden Ordner aus `abenteuer/` mit |
-| Windows, Linux | `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner |
+| Windows, Linux | `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner, sonst `abenteuer/schicksalsklinge` im Spielordner oder beim Programm |
 
 ## Testen
 

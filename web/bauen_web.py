@@ -26,6 +26,8 @@ PLAT = [*OPT, f'-I{N}/src', f'-I{N}/platform', f'-I{N}/third_party/dbopl', '-sUS
 J = [(p, SPIEL, False) for d in ('src', 'abenteuer') for p in sorted((N / d).glob('*.c'))]
 J += [(N / 'platform/vgalib.c', ['-std=gnu99', *PLAT], False), (N / 'third_party/stb_vorbis/stb_vorbis.c', [*OPT, '-w'], False)]
 J += [(N / x, PLAT, True) for x in ('third_party/dbopl/dbopl.cpp', 'platform/dsa_platform_sdl2.cpp', 'platform/dsa_intro.cpp')]
+sys.path.insert(0, str(N / 'tools')); import module
+if a.stufe == 2: J = [j for j in J if j[0].stem not in module.ABENTEUER]; SPIEL.append(module.SCHALTER)   # die Schicksalsklinge kommt als Skript
 KOPF = max(p.stat().st_mtime for d in ('src', 'abenteuer', 'platform', 'third_party/dbopl') for p in (N / d).glob('*.h'))
 
 def uebersetze(j):
@@ -39,7 +41,7 @@ F = [(o, aus) for o, rc, aus in R if rc]
 for o, aus in F: print(f'--- {o.stem}\n{aus[:3000]}')
 if F: sys.exit(f'{len(F)} von {len(R)} Dateien fehlerhaft')
 LINK = [*OPT, '-sUSE_SDL=2', '-sASYNCIFY', '-sASYNCIFY_STACK_SIZE=131072', '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=134217728', '-sALLOW_MEMORY_GROWTH', '-sFORCE_FILESYSTEM', '-sINVOKE_RUN=0',
-        '-sEXIT_RUNTIME=0', '-sMODULARIZE', '-sEXPORT_NAME=Schick', '-sENVIRONMENT=web', '-lidbfs.js', '-sEXPORTED_RUNTIME_METHODS=FS,IDBFS,callMain,ENV', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs']
+        '-sEXIT_RUNTIME=1', '-sMODULARIZE', '-sEXPORT_NAME=Schick', '-sENVIRONMENT=web', '-lidbfs.js', '-sEXPORTED_RUNTIME_METHODS=FS,IDBFS,callMain,ENV', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs']
 if a.debug: LINK += ['-sASSERTIONS=1']
 rsp = BAU / 'objekte.rsp'; rsp.write_text('\n'.join(f'"{o.as_posix()}"' for o, _, _ in R))
 rc, aus = emcc(*LINK, f'@{rsp.as_posix()}', '-o', DIST / 'schick.js', cxx=True)
@@ -51,9 +53,11 @@ shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):
     dateien = sorted(p.name for p in d.iterdir() if p.is_file()) if d.is_dir() else []
     if not any(n.endswith('.abt') for n in dateien): continue
+    if a.stufe < 2 and d.name == 'schicksalsklinge': dateien = [n for n in dateien if not n.endswith('.abt')]   # Stufe 0 und 1: C-Code, die Skripte enthalten alle Korrekturen
     t = next((m[1] for p in sorted(d.glob('*.abt')) if (m := re.search(r'^abenteuer "(.+)"', p.read_text(encoding='utf-8'), re.M))), None)
+    g = next((m[1] for p in sorted(d.glob('*.abt')) if (m := re.search(r'^ergänzt "(.+)"', p.read_text(encoding='utf-8'), re.M))), None)   # baut auf einem anderen Abenteuer auf
     (DIST / 'abenteuer' / d.name).mkdir(parents=True)
     for n in dateien: shutil.copy(d / n, DIST / 'abenteuer' / d.name / n)
-    LISTE.append({'ordner': d.name, 'titel': t or 'Die Schicksalsklinge', 'eigen': bool(t), 'dateien': dateien})
-LISTE.sort(key=lambda a: a['eigen']); (DIST / 'abenteuer' / 'liste.json').write_text(json.dumps(LISTE, ensure_ascii=False, indent=1), encoding='utf-8')
+    LISTE.append({'ordner': d.name, 'titel': t or ('Die Schicksalsklinge' if not g else f'{d.name} (ergänzt {g})'), 'eigen': bool(t), 'ergaenzt': g, 'dateien': dateien})
+LISTE.sort(key=lambda a: (a['eigen'], bool(a['ergaenzt']))); (DIST / 'abenteuer' / 'liste.json').write_text(json.dumps(LISTE, ensure_ascii=False, indent=1), encoding='utf-8')
 for p in sorted(p for p in DIST.rglob('*') if p.is_file()): print(f'{p.relative_to(DIST).as_posix():40} {p.stat().st_size:>10,}')

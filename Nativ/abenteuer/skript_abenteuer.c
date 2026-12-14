@@ -170,6 +170,27 @@ static void a_reise_begegnung(int a) { static const int32_t *w = NULL; if (!skri
 static void a_reise_kampf(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_reise_kampf, SKRIPT_ALLE, 0, w)) basis.reise_kampf(); }
 static void a_seeereignis(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_seeereignis, a, 0, w)) basis.seeereignis(a); }
 
+/* Wegweiser oder Haefen: der n-te ohne eigene Wege bekommt die n-te Liste der Spieldatei. Ergebnis NULL = keine im Skript */
+static struct trv_start_point *wegeliste(int hafen)
+{
+	const struct skript_weg *g; struct trv_start_point *l; int i, n = 0, nr = 0;
+	for (i = 0; (g = skript_weg(i)); i++) n += g->hafen == hafen;
+	if (!n) return NULL;
+	l = calloc((size_t)n + 2, sizeof(*l)); n = 0;
+	for (i = 0; (g = skript_weg(i)); i++) if (g->hafen == hafen) {
+		l[n].town_id = g->ort; l[n].typeindex = (uint8_t)g->platz; l[n].linked_travel_routes = g->wege ? g->wege : wege_original(hafen, nr++);
+		if (!l[n++].linked_travel_routes) { fprintf(stderr, "Skript: zu viele %s ohne eigene Wege\n", hafen ? "Haefen" : "Wegweiser"); exit(1); }
+	}
+	l[n].town_id = l[n + 1].town_id = -1; return l;
+}
+static const struct spielbeginn *anfangslage(void)
+{
+	static struct spielbeginn b; const int32_t *w = skript_beginn(); signed char *z = (signed char *)&b; int i;
+	if (!w) return NULL;
+	for (i = 0; i < 13; i++) z[i] = (signed char)w[i];
+	return &b;
+}
+
 int abenteuer_skript_laden(const char *ordner, const struct abenteuer *b)
 {
 	const int n = skript_lade_ordner(ordner); struct abenteuer a;
@@ -240,6 +261,12 @@ int abenteuer_skript_laden(const char *ordner, const struct abenteuer *b)
 	E(seeereignis)
 #undef E
 	truhen_aufbauen(); a.truhen = a_truhen; a.dungeon = a_dungeon;
+	{
+		const struct spielbeginn *anfang = anfangslage(); struct trv_start_point *w = wegeliste(0), *h = wegeliste(1);
+		if (anfang) a.beginn = anfang;
+		if (w) a.wegweiser = w;
+		if (h) a.haefen = h;
+	}
 	abenteuer_setzen(&a);
 	return n;
 }

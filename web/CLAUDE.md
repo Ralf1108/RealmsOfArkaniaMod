@@ -9,7 +9,7 @@ python web/bauen_web.py              # Ergebnis: web/dist/ (Emscripten aus ../em
 python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 ```
 
-`--stufe 0|1|2` wählt die Fehlerkorrekturen (Original, wichtig, alle; Standard 2), `--debug` schaltet Prüfungen ein. Nach geänderten Schaltern `web/build/` löschen.
+`--stufe 0|1|2` wählt die Fehlerkorrekturen (Original, wichtig, alle; Standard 2). Stufe 2 lädt die Schicksalsklinge als Skript, 0 und 1 enthalten ihren C-Code. `--debug` schaltet Prüfungen ein. Nach geänderten Schaltern `web/build/` löschen.
 
 ## Aufbau
 
@@ -18,7 +18,8 @@ python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 - `Nativ/platform/dsa_platform_sdl2.cpp`, Abschnitte `__EMSCRIPTEN__`: Kontrolle an den Browser abgeben (Asyncify), keine Signalbehandlung, Touch-Knöpfe, Sichern nach dem Speichern.
 
 - `bauen_web.py` kopiert jeden Ordner aus `abenteuer/` nach `dist/abenteuer/` und schreibt `liste.json`. Die Startseite zeigt sie als Auswahl, übergeben wird `--abenteuer` (Umgebungsvariablen wirken nach dem Laden nicht mehr).
-- `node web/test/rauchtest.js [handy] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer.
+- `node web/test/rauchtest.js [handy] [quer] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer, `kaputt` die Meldung bei einem Skriptfehler.
+- `-sEXIT_RUNTIME=1` ist nötig, sonst erfährt die Startseite nie vom Ende des Spiels und bleibt schwarz.
 
 Pflichtdateien: `SCHICK.DAT`, `SCHICKM.EXE` (Tabellen), `GAMES.NAM`. Optional: `DSAGEN.DAT`, Intro-Dateien, `MUSIC/`.
 

@@ -45,6 +45,32 @@ const char *abenteuer_gewaehlt(void)
 	return wahl[0] ? wahl : u && *u ? u : "ABENTEUER";
 }
 
+/* Mitgeliefertes Abenteuer: neben einem anderen, im Spielordner oder beim Programm, jeweils unter abenteuer/ */
+static const char *programmordner(void)
+{
+	static char p[4096];
+#if defined(_WIN32)
+	char *g = NULL; if (_get_pgmptr(&g) || !g) return "."; snprintf(p, sizeof(p), "%s", g);
+#elif defined(__linux__)
+	const ssize_t l = readlink("/proc/self/exe", p, sizeof(p) - 1); if (l <= 0) return "."; p[l] = 0;
+#else
+	return ".";
+#endif
+	{ char *e = p + strlen(p); while (e > p && *e != '/' && *e != '\\') e--; *e = 0; }
+	return p[0] ? p : ".";
+}
+const char *abenteuer_suchen(const char *name, const char *neben)
+{
+	static char p[4400]; char e[64]; int i;
+
+	for (i = neben ? 0 : 1; i < 4; i++) {
+		if (i == 0) snprintf(p, sizeof(p), "%s/../%s", neben, name);
+		else snprintf(p, sizeof(p), "%s/abenteuer/%s", i == 1 ? "." : i == 2 ? dsa_platform_get_game_dir() : programmordner(), name);
+		if (skript_ordner(p, e, sizeof(e)) > 0) return p;
+	}
+	return NULL;
+}
+
 /* Lesbar geoeffnete Datei aus dem Ordner des Abenteuers oder -1 */
 int abenteuer_datei(const char *name, uint32_t *laenge)
 {

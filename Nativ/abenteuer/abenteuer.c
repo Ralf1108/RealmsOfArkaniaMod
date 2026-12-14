@@ -1,11 +1,13 @@
 /*
  * abenteuer.c - das geladene Abenteuer, Grundverhalten und was beide Seiten teilen
  */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "v302de.h"
 #include "abenteuer.h"
+#include "skript.h"
 #include "skript_abenteuer.h"
 #include "seg002.h"
 #include "seg004.h"
@@ -128,8 +130,11 @@ void abenteuer_setzen(const struct abenteuer *a)
 	}
 }
 
-/* Uebersetzen mit -DABENTEUER=abenteuer_leer: Basissystem ohne die Schicksalsklinge */
-#ifndef ABENTEUER
+/* Mit -DABENTEUER_LADEN ist kein Abenteuer eingebaut, auch die Schicksalsklinge kommt aus ihrem Ordner. Ohne den Schalter
+ * (Stufe 0 und 1) liegt unter den Skripten der C-Code des Originals. */
+#if defined(ABENTEUER_LADEN)
+#define ABENTEUER abenteuer_leer
+#else
 #define ABENTEUER abenteuer_schicksalsklinge
 #endif
 
@@ -138,7 +143,28 @@ void abenteuer_start(void)
 	const char *ordner = abenteuer_gewaehlt();
 
 	abenteuer_setzen(&ABENTEUER);
+#if defined(ABENTEUER_LADEN)
+	{
+		char ergaenzt[64]; const char *unten;
+
+		if (!strcmp(ordner, "ABENTEUER") && !skript_ordner(ordner, ergaenzt, sizeof(ergaenzt))) {	/* nichts gewaehlt */
+			if (!(ordner = abenteuer_suchen("schicksalsklinge", NULL))) ordner = "ABENTEUER";
+		}
+		if (!skript_ordner(ordner, ergaenzt, sizeof(ergaenzt))) {
+#if defined(SKRIPT_PRUEFUNG)
+			return;		/* Tests: Basissystem ohne Abenteuer */
+#endif
+			fprintf(stderr, "Kein Abenteuer gefunden: der Ordner abenteuer/schicksalsklinge muss neben dem Programm liegen.\n"); exit(1);
+		}
+		if (ergaenzt[0] && (!(unten = abenteuer_suchen(ergaenzt, ordner)) || skript_lade_ordner(unten) < 0)) {
+			fprintf(stderr, "Abenteuer %s nicht gefunden oder fehlerhaft, %s baut darauf auf\n", ergaenzt, ordner); exit(1);
+		}
+		if (abenteuer_skript_laden(ordner, &ABENTEUER) < 0) exit(1);	/* die Meldung steht schon da */
+		abenteuer_ordner(ordner);
+	}
+#else
 	if (abenteuer_skript_laden(ordner, &ABENTEUER) > 0) abenteuer_ordner(ordner);
+#endif
 }
 
 /* ---------- Schalter, die Basissystem und Abenteuer teilen ---------- */

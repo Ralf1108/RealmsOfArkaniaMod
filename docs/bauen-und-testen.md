@@ -23,9 +23,14 @@ npm install --prefix web/test playwright-core      # einmalig
 $env:CHROME = "$env:LOCALAPPDATA/ms-playwright/chromium-1234/chrome-win64/chrome.exe"
 node web/test/rauchtest.js
 node web/test/rauchtest.js handy
+node web/test/rauchtest.js quer      # dazu abenteuer=sonnenkoenig für das Wüstengrab
 ```
 
 Lädt die Originaldateien, startet das Spiel bis in den Travia-Tempel, Bilder in `web/test/bilder/`. Server muss laufen.
+
+## Desktop-Bau
+
+`Nativ/bauen_port.py` und `Nativ/CMakeLists.txt` lassen auf Stufe 2 den Abenteuercode weg und legen `abenteuer/` neben das Programm. Ohne diesen Ordner startet das Spiel nicht. Hier ungeprüft, kein Compiler vorhanden.
 
 ## Spielcode ändern
 
