@@ -45,6 +45,16 @@ Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md
 
 ## Weitergabe als Pull Request
 
+Am 14.12.2026 beim Hauptprojekt angelegt, Stand dort: offen.
+
+| Fehler | Pull Request |
+|---|---|
+| 461 | https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/6 |
+| 462 | https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/7 |
+| 463 | https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/8 |
+
+In jedem PR steht ein Testpatch (`DSA_TESTKAMPF`, `DSA_TESTKUKRIS`), mit dem sich der Fehler im nativen Port zeigen lässt.
+
 Drei eigene Branches, jeder direkt von `main` und nur mit einer Korrektur: `fix-461-startfeld`, `fix-462-lindwurm-le`, `fix-463-kukrisdolch`. Sie ändern in `s_fix.h` dieselbe Stelle, nach dem ersten Merge müssen die übrigen angepasst werden. Werkzeug: GitHub CLI (`gh`), einmal `gh auth login`.
 
 ## Stand der Prüfung
