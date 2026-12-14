@@ -14,10 +14,7 @@ dungeon 11
         heilung_gruppe 1
         gs_dng11_soup_supply = gs_dng11_soup_supply - 1
         wenn zufall(100) <= 50
-          fluchtfeld[west] = feld(0, 8, 15, süd)
-          fluchtfeld[süd] = feld(0, 8, 15, süd)
-          fluchtfeld[ost] = feld(0, 8, 15, süd)
-          fluchtfeld[nord] = feld(0, 8, 15, süd)
+          flucht_nach feld(0, 8, 15, süd)
           kampf kampf.f131_01b
     sonst wenn hier = feld(0, 11, 14) und hier != feld_davor
       wasserfass gs_dng11_waterbarrel1
@@ -65,54 +62,54 @@ dungeon 11
         held = 0
         für antwort von 0 bis 6
           held = antwort
-          wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+          wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
             verschwinden held, antwort, -1
         bild_aus
       sonst
-        x = gs_x_bak
-        y = gs_y_bak
-    sonst wenn hier = feld(0, 8, 12) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = nord und gs_dng11_secretdoor1_flag != 2
+        x = x_davor
+        y = y_davor
+    sonst wenn hier = feld(0, 8, 12) und (hier != feld_davor oder blick != blick_davor) und blick = nord und gs_dng11_secretdoor1_flag != 2
       wenn gs_dng11_secretdoor1_flag oder talentprobe(held, talent.sinnesschaerfe, 8) > 0
         gs_dng11_secretdoor1_flag = 1
         zeile = format(text(26), name(held))
         test_result = 0
-        zeile2 = format(wahl((gs_dng11_lever_flag = 2 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.3rd))
+        zeile2 = format(wahl((gs_dng11_lever_flag = 2 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn test_result > 0
-          karte[11 * 16 + 8] = und_bits(karte[11 * 16 + 8], karte.corridor * 16 + 15)
+          kartenfeld_setze 8, 11, kartenart.gang
           gs_dng11_secretdoor1_flag = 2
           position_neu
-        gs_viewdir_bak = blick
-    sonst wenn hier = feld(0, 4, 7) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = ost und gs_dng11_secretdoor2_flag != 2
+        blick_davor = blick
+    sonst wenn hier = feld(0, 4, 7) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng11_secretdoor2_flag != 2
       wenn gs_dng11_secretdoor2_flag != 0 oder talentprobe(held, talent.sinnesschaerfe, 4) > 0
         gs_dng11_secretdoor2_flag = 1
         zeile = format(text(26), name(held))
         test_result = 0
-        zeile2 = format(wahl((gs_dng11_lever_flag = 1 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 3)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.3rd))
+        zeile2 = format(wahl((gs_dng11_lever_flag = 1 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 3)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn test_result > 0
-          karte[7 * 16 + 5] = und_bits(karte[7 * 16 + 5], karte.corridor * 16 + 15)
+          kartenfeld_setze 5, 7, kartenart.gang
           gs_dng11_secretdoor2_flag = 2
           position_neu
-        gs_viewdir_bak = blick
-    sonst wenn hier = feld(0, 9, 8) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = ost und gs_dng11_secretdoor3_flag != 2
+        blick_davor = blick
+    sonst wenn hier = feld(0, 9, 8) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng11_secretdoor3_flag != 2
       wenn gs_dng11_secretdoor3_flag != 0 oder talentprobe(held, talent.sinnesschaerfe, 6) > 0
         gs_dng11_secretdoor3_flag = 1
         zeile = format(text(26), name(held))
         test_result = 0
-        zeile2 = format(wahl((gs_dng11_lever_flag = 5 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.3rd))
+        zeile2 = format(wahl((gs_dng11_lever_flag = 5 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn test_result > 0
-          karte[8 * 16 + 10] = und_bits(karte[8 * 16 + 10], karte.corridor * 16 + 15)
+          kartenfeld_setze 10, 8, kartenart.gang
           gs_dng11_secretdoor3_flag = 2
           position_neu
-        gs_viewdir_bak = blick
+        blick_davor = blick
     sonst wenn hier = feld(0, 8, 15) und hier != feld_davor
       dungeon_verlassen
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(29), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(3)

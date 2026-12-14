@@ -1,4 +1,5 @@
 // Tests der Skriptsprache: node test/abenteuer/pruefe.mjs --sprache
+import fs from 'node:fs';
 // Rumpf: wird als "bei zeit_tag" ausgefuehrt. Erwartet wird der Wert von zurück oder die Fehlermeldung.
 const R = (rumpf, soll, davor = '') => [davor + '\nbei zeit_tag\n' + rumpf.split('\n').map(z => '  ' + z).join('\n') + '\n', soll];
 const UTF = s => Buffer.from(s, 'utf8').toString('latin1');   // Meldungen sind UTF-8
@@ -20,8 +21,8 @@ const FAELLE = [
   R('zurück feld(2, 3, 4)', 2 << 12 | 3 << 8 | 4), R('zurück stunden(2) / minuten(1)', 120), R('zurück nord + 10 * west', 30), R('zurück gegenstand.silberhelm > 0', 1),
   R('# Kommentar\n\nzurück feld(0, # in Klammern darf\n  1, 2)', 258), R('a = 1 / 0\nzurück 5', 'probe.abt, Zeile 3: durch 0 geteilt'),
   R('zurück "„Ja“, %3d%% Öl"', '<JA>, %3d%% \x99L'), R(`zurück "${'a'.repeat(421)}"`, UTF('probe.abt, Zeile 3: Text passt in kein Fenster: 421 Zeichen, höchstens 420')),
-  R('m = m + 1\nl[2] = 9\nzurück m * 100 + l[2] + l[0]', 609, 'abenteuer "Probe"\nmerker m = 5\nmerker l[3]'), R('zurück m', UTF('probe.abt, Zeile 4: eigene Merker (m) gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"'), 'merker m'),
-  R('zurück 1', UTF('probe.abt, Zeile 6: zu viele Merker und Inhalte: 360 Bytes, höchstens 349'), 'abenteuer "Probe"\nmerker a[100]\nmerker b[78]'),
+  R('m = m + 1\nl[2] = 9\nzurück m * 100 + l[2] + l[0]', 609, 'abenteuer "Probe"\nmerker m = 5\nmerker l[3]'), R('zurück m', UTF('probe.abt, Zeile 7: eigene Merker (m) gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"'), 'merker m'),
+  R('zurück 1', UTF('probe.abt, Zeile 9: zu viele Merker und Inhalte: 360 Bytes, höchstens 349'), 'abenteuer "Probe"\nmerker a[100]\nmerker b[78]'),
   ['dungeon 4\n  eingang 0,1,2, oben\n', 'probe.abt, Zeile 2: blick: feste Zahl erwartet'], ['dungeon 4\n  bilder gold\n', 'probe.abt, Zeile 2: bilder: holz, marmor oder stein'],
   // Fehler beim Laden
   R('zurück unsinn', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('unsinn 5', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('schaden 1', UTF('probe.abt, Zeile 3: schaden: es fehlen Angaben')),
@@ -31,8 +32,34 @@ const FAELLE = [
   ['bei unfug\n  zurück 1\n', UTF('probe.abt, Zeile 1: dieses Ereignis gibt es nicht: unfug')], ['dungeon 1\n  schritt\n    x = 1\n   y = 1\n', UTF('probe.abt, Zeile 4: Einrückung passt zu keiner Zeile darüber')],
   ['bei zeit_tag\n  zurück 1\nbei zeit_tag\n  zurück 2\n', 'probe.abt, Zeile 3: dieses Ereignis gibt es schon in probe.abt'], ['bei gespräch_schritt 3 (person, zustand)\n  zurück 1\nbei zeit_tag\n  zurück 9\n', 9],
 ];
+// Fassung und Inneres: hier steht der Kopf mit im Text, sonst kommt KOPF ans Ende
+const KOPF = '\ndsa_script 1.0\nnutzt intern\n', K = (kopf, rumpf, soll) => [`${kopf}\nbei zeit_tag\n  ${rumpf}\n`, soll, true];
+FAELLE.push(
+  K('dsa_script 1.0', 'zurück 7', 7), K('  # davor\n\ndsa_script 1.0   # so\r', 'zurück 7', 7), K('nutzt intern', 'zurück 7', UTF('probe.abt, Zeile 1: Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. Schreib dsa_script 1.0')),
+  K('dsa_script 1.2', 'zurück 7', 'probe.abt, Zeile 1: Das Abenteuer braucht dsa_script 1.2, dieses Spiel kann 1.0, 1.1, 2.0'), K('\ndsa_script eins', 'zurück 7', 'probe.abt, Zeile 2: Fassung nicht verstanden. Schreib dsa_script 1.0'), K('dsa_script 1.05x', 'zurück 7', 'probe.abt, Zeile 1: Fassung nicht verstanden. Schreib dsa_script 1.0'),
+  K('dsa_script 1.0\ndsa_script 1.0', 'zurück 7', 'probe.abt, Zeile 2: dsa_script steht schon in einer anderen Zeile'), K('dsa_script 1.0\nnutzt alles', 'zurück 7', 'probe.abt, Zeile 2: nach nutzt gibt es nur intern'),
+  // Neues in 1.1 stört Abenteuer für 1.0 nicht, Geändertes in 2.0 auch nicht
+  K('dsa_script 1.0', 'zurück probe_neu()', UTF('probe.abt, Zeile 3: probe_neu gibt es erst ab dsa_script 1.1')), K('dsa_script 1.1', 'zurück probe_neu()', 1), K('dsa_script 1.0\nfunktion probe_neu()\n  zurück 5', 'zurück probe_neu()', 5),
+  K('dsa_script 1.0', 'zurück probe_alt()', 1), K('dsa_script 1.1', 'zurück probe_alt()', 1), K('dsa_script 2.0', 'zurück probe_alt()', 2),
+  // Inneres
+  K('dsa_script 1.0', 'zurück gs_hermit_visited', UTF('probe.abt, Zeile 3: gs_hermit_visited gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0\nnutzt intern', 'gs_hermit_visited = 3\n  zurück gs_hermit_visited', 3),
+  K('dsa_script 1.0', 'hyggelik', UTF('probe.abt, Zeile 3: hyggelik gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0', 'zurück zustand.dead', UTF('probe.abt, Zeile 3: zustand.dead gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')),
+  K('dsa_script 1.0\nbei kneipe_folgen\n  nichts', 'nichts', UTF('probe.abt, Zeile 2: kneipe_folgen gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0', 'markt = 4\n  zurück markt', 4),
+  // Ereignisse: Nummer und Angaben
+  R('zurück 1', UTF('probe.abt, Zeile 1: bei kampf_vorteil: höchstens 2 Angaben'), 'bei kampf_vorteil (a, b, c)\n  zurück 1'), R('zurück 1', 'probe.abt, Zeile 1: bei zeit_stunde: hier gibt es keine Nummer', 'bei zeit_stunde 3\n  zurück 1'),
+  // Umlaute und Bausteine
+  R('größe = 3\nzurueck groesse + sued', 5), R('zurück gegenstand.schlüssel_gelb = gegenstand.schluessel_gelb', 1), R('zurück lebt_in_gruppe(0) * 10 + lebt_in_gruppe(-1)', 10),
+  R('kartenfeld_setze 3, 4, kartenart.wand, 1\nkartenfeld_setze 3, 4, kartenart.grube\nzurück karte[4 * 16 + 3]', 0x61), R('kartenfeld_setze 3, 4, kartenart.wand\nzurück kartenfeld(3, 4)', 15), R('kartenfeld_setze 16, 0, 1', 'probe.abt, Zeile 3: dieses Kartenfeld gibt es nicht'),
+  R('flucht_nach feld(1, 2, 3, ost)\nzurück fluchtfeld[0] = fluchtfeld[3] und fluchtfeld[2] = feld(1, 2, 3, ost)', 1), R('versetze_stadt ort.prem, 4, 5, west\nzurück ort * 1000 + x * 100 + y * 10 + blick', 39453),
+);
 export function sprachtest(S) {
   let schlecht = 0;
-  for (const [text, soll] of FAELLE) { const ist = S.sprache(text); if (ist !== String(soll)) { schlecht++; console.log(`${text}\n  soll: ${soll}\n  ist:  ${ist}\n`); } }
+  for (const [rumpf, soll, kopf] of FAELLE) { const text = kopf ? rumpf : rumpf + KOPF, ist = S.sprache(text); if (ist !== String(soll)) { schlecht++; console.log(`${text}\n  soll: ${soll}\n  ist:  ${ist}\n`); } }
+  const DOKU = new URL('../../docs/dsa-script/', import.meta.url); let beispiele = 0;   // vollständige Beispiele müssen sich übersetzen lassen
+  for (const f of fs.readdirSync(DOKU)) for (const [, text] of fs.readFileSync(new URL(f, DOKU), 'utf8').matchAll(/```\r?\n([^`]*?)```/g)) {
+    if (!/^dsa_script/m.test(text) || text.trim().split('\n').length < 3) continue;
+    beispiele++; const ist = S.sprache(text); if (/^probe\.abt, Zeile/.test(ist)) { schlecht++; console.log(`${f}: ${ist}`); }
+  }
+  console.log(`Beispiele aus der Doku: ${beispiele}`);
   console.log(`Sprache: ${FAELLE.length - schlecht} von ${FAELLE.length} ${schlecht ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
 }

@@ -2,9 +2,7 @@
 
 # the Eisenhof: visit a smith (typeindex 41) or ask a worker for 1 S (CH test, rumor)
 funktion THO_eisenhof()
-  wiederhole
-    antwort = frage(text2(47), text2(48), text2(49), text2(50))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(47), text2(48), text2(49), text2(50))
   wenn antwort = 1
     ortsnummer = 41
     schmied
@@ -23,7 +21,7 @@ funktion THO_eisenhof()
 # the Imman stadium: games only in spring and autumn on day 5 of the week
 funktion THO_imman()
   wert = jahreszeit()
-  wenn (wert = jahreszeit.spring oder wert = jahreszeit.autumn) und gs_day_of_week = 5
+  wenn (wert = jahreszeit.frühling oder wert = jahreszeit.herbst) und datum.wochentag = 5
     wenn janein(text2(55)) != 0
       wert = zufall(4) + 56
       zeile = format(text2(56), text2(wert), text2(zufall(7) + 60), text2(wert), zufall_von(15, 30), zufall(14))
@@ -34,7 +32,7 @@ funktion THO_imman()
 # the embassy of the old empire
 funktion THO_botschaft()
   closed = 0
-  wenn gs_year > 17 oder gs_year = 17 und gs_month > 5
+  wenn datum.jahr > 17 oder datum.jahr = 17 und datum.monat > 5
     closed = 1
   eingabe wahl(nicht closed, text2(68), text2(69)), 0
 
@@ -48,15 +46,13 @@ funktion THO_bank()
   gesicht 16
   wiederhole
     zeile2 = format(text2(72), gs_bank_deposit)
-    wiederhole
-      antwort = dialog(1, text2(81), zeile2, text2(73), text2(74), text2(80))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, text2(81), zeile2, text2(73), text2(74), text2(80))
     wenn antwort = 2
       antwort = eingabe(text2(75), 3)
       wenn antwort <= 0
-        dialog 1, text2(81), text2(79)
+        dialog mit_gesicht, text2(81), text2(79)
       sonst wenn gs_days_to_cens oder gs_bank_deposit > 0 und gs_bank_deposit + 200 < antwort oder gs_bank_deposit <= 0 und antwort > 200
-        dialog 1, text2(81), text2(76)
+        dialog mit_gesicht, text2(81), text2(76)
       sonst
         wenn gs_bank_deposit < antwort
           wenn gs_bank_deposit > 0
@@ -67,7 +63,7 @@ funktion THO_bank()
             gs_bank_deposit = 0
           gs_monthly_credit = gs_monthly_credit + antwort
           wenn gs_monthly_credit > 200
-            dialog 1, text2(81), text2(76)
+            dialog mit_gesicht, text2(81), text2(76)
             excess = gs_monthly_credit - 200
             antwort = antwort - excess
             gs_monthly_credit = 200
@@ -88,7 +84,7 @@ funktion THO_bank()
         wenn antwort * 10 > geld_gruppe
           ausgabe spieltext(401)
         sonst wenn antwort <= 0
-          dialog 1, text2(81), text2(79)
+          dialog mit_gesicht, text2(81), text2(79)
         sonst
           geld_gruppe = geld_gruppe - 10 * antwort
           setze_geld geld_gruppe
@@ -112,9 +108,9 @@ funktion THO_arsenal()
     händler_gespräch
   sonst wenn gs_arsenal_money
     gesicht 13
-    options = wahl(besitzer(gegenstand.schreiben_von_jadra) != -1 oder besitzer(gegenstand.empfehlungsschreiben_hetman) != -1, 2, 1)
+    options = wahl(besitzer(gegenstand.schreiben_von_jadra) != -1 oder besitzer(gegenstand.empfehlungsschreiben_hetmann) != -1, 2, 1)
     wiederhole
-      antwort = dialog_n(1, 0, text2(0), options, text2(2), text2(1))
+      antwort = dialog_n(mit_gesicht, 0, text2(0), options, text2(2), text2(1))
     bis antwort != -1
     wenn antwort = 2
       wenn gs_arsenal_money = -1
@@ -146,9 +142,7 @@ funktion THO_magistracy()
     ausgabe text2(6)
     ausgabe text2(7)
   sonst
-    wiederhole
-      antwort = frage(text2(5), text2(8), text2(9), text2(10))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(5), text2(8), text2(9), text2(10))
     wenn antwort = 1
       wenn nicht gs_got_letter_jad
         gs_got_letter_jad = 1
@@ -173,23 +167,21 @@ funktion THO_black_finger()
     ausgabe text2(22)
 
 funktion dramosch_says(msg)
-  dialog 1, text2(48), msg
+  dialog mit_gesicht, text2(48), msg
 
 # the Zwingfeste: master Dramosch and the Ugdalf quest
 funktion THO_ugdalf()
   gesicht wahl(gs_quest_ugdalf = 0, 0, 14)
   wenn gs_quest_ugdalf = 0
     wurf = zufall(10) - 1
-    antwort = dialog(1, 0, text2(23), text2(wurf + 38), text2(24), text2(25))
+    antwort = dialog(mit_gesicht, 0, text2(23), text2(wurf + 38), text2(24), text2(25))
     wenn antwort = 1
-      dialog 1, 0, text2(27)
+      dialog mit_gesicht, 0, text2(27)
     sonst wenn antwort = 2
-      dialog 1, 0, text2(28)
+      dialog mit_gesicht, 0, text2(28)
       gesicht 14
       dramosch_says text2(29)
-      wiederhole
-        antwort = dialog(1, text2(48), text2(30), text2(31), text2(32))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, text2(48), text2(30), text2(31), text2(32))
       wenn antwort = 1
         dramosch_says text2(33)
         gs_quest_ugdalf = 1
@@ -198,8 +190,8 @@ funktion THO_ugdalf()
   sonst wenn gs_quest_ugdalf = 1 oder nicht gs_dng14_ugdalf_done
     dramosch_says text2(35)
     dungeon_betreten dungeon.zwingfeste
-    gs_x_bak = x
-    gs_y_bak = y
+    x_davor = x
+    y_davor = y
     wenn gs_quest_ugdalf = 1
       gib_geld 2000
       gs_quest_ugdalf = 2
@@ -214,8 +206,8 @@ funktion THO_ugdalf()
     ansage = text(zufall(26) + 55)
     dramosch_says ansage
     dungeon_betreten dungeon.zwingfeste
-    gs_x_bak = x
-    gs_y_bak = y
+    x_davor = x
+    y_davor = y
 
 funktion academy_analues()
   eingabe text2(62), 0
@@ -244,12 +236,10 @@ funktion THO_academy()
   verfluchter = -1
   für i von 0 bis 6
     held = i
-    wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe und (held.abtrünnig[held] oder held.verwandelt[held])
+    wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe und (held.abtrünnig[held] oder held.verwandelt[held])
       verfluchter = i
       abbruch
-  wiederhole
-    antwort = frage(text2(49), text2(50), text2(51), text2(52))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(49), text2(50), text2(51), text2(52))
   wenn antwort = 1
     wenn verfluchter = -1
       eingabe text2(67), 0
@@ -257,16 +247,12 @@ funktion THO_academy()
       eingabe text2(65), 0
     sonst
       zeile = format(text2(53), name(held))
-      wiederhole
-        antwort = frage(zeile, text2(68), text2(69))
-      bis antwort != -1
+      antwort = frage_pflicht(zeile, text2(68), text2(69))
       wenn antwort = 1
         ding = academy_get_equal_item(2000)
         wenn ding >= 0
-          zeile = format(text2(56), beugung(oder_bits(oder_bits(beugung.definite_article, beugung.singular), beugung.4th_case), ding, beugung.name_type_item))
-          wiederhole
-            antwort = frage(zeile, text2(57), text2(58), text2(59), text2(60))
-          bis antwort != -1
+          zeile = format(text2(56), beugung(oder_bits(oder_bits(beugung.bestimmt, beugung.einzahl), beugung.akkusativ), ding, beugung.gegenstand))
+          antwort = frage_pflicht(zeile, text2(57), text2(58), text2(59), text2(60))
           wenn antwort = 1 oder antwort = 3
             eingabe text2(61), 0
           sonst
@@ -299,16 +285,12 @@ funktion THO_academy()
     wenn gs_academy_daily_ident != 0
       eingabe text2(66), 0
     sonst
-      wiederhole
-        antwort = frage(text2(54), text2(68), text2(69))
-      bis antwort != -1
+      antwort = frage_pflicht(text2(54), text2(68), text2(69))
       wenn antwort = 1
         ding = academy_get_equal_item(1000)
         wenn ding >= 0
-          zeile = format(text2(56), beugung(oder_bits(oder_bits(beugung.definite_article, beugung.singular), beugung.4th_case), ding, beugung.name_type_item))
-          wiederhole
-            antwort = frage(zeile, text2(57), text2(58), text2(59), text2(60))
-          bis antwort != -1
+          zeile = format(text2(56), beugung(oder_bits(oder_bits(beugung.bestimmt, beugung.einzahl), beugung.akkusativ), ding, beugung.gegenstand))
+          antwort = frage_pflicht(zeile, text2(57), text2(58), text2(59), text2(60))
           wenn antwort = 1 oder antwort = 3
             eingabe text2(61), 0
           sonst
@@ -339,7 +321,7 @@ funktion academy_get_equal_item(preis)
     für held von 0 bis 5
       wenn lebt_in_gruppe(held)
         für fach von 0 bis 22
-          wenn held.gepäck[held, fach] != gegenstand.none und nicht held.gepäck_zerbrochen[held, fach]
+          wenn held.gepäck[held, fach] != gegenstand.kein und nicht held.gepäck_zerbrochen[held, fach]
             wenn ware.preis[held.gepäck[held, fach]] * ware.einheit[held.gepäck[held, fach]] >= preis
               ergebnis = held.gepäck[held, fach]
               abbruch
@@ -355,61 +337,55 @@ funktion THO_hetmann()
       wenn gs_treasure_maps[i] != 0
         map_parts = map_parts + 1
     gesicht 61
-    dialog 1, text2(85), text(82)
-    dialog 1, text2(85), text(83)
-    dialog 1, text2(85), wahl(gs_min_map_parts <= map_parts, text(84), text(85))
+    dialog mit_gesicht, text2(85), text(82)
+    dialog mit_gesicht, text2(85), text(83)
+    dialog mit_gesicht, text2(85), wahl(gs_min_map_parts <= map_parts, text(84), text(85))
     antwort = wahl(gs_min_map_parts <= map_parts, 10, 50)
     für i von 1 bis 14
-      plog_alt = gs_gods_estimation[i]
-      gs_gods_estimation[i] = gs_gods_estimation[i] + antwort
+      plog_alt = göttergunst[i]
+      göttergunst[i] = göttergunst[i] + antwort
       gunstlog i, plog_alt, 4
-    dialog 1, text2(85), text(86)
+    dialog mit_gesicht, text2(85), text(86)
     gs_got_letter_het = 1
-    gib gegenstand.empfehlungsschreiben_hetman
+    gib gegenstand.empfehlungsschreiben_hetmann
   sonst wenn nicht gs_heard_announce oder gs_got_main_quest != 0
     ausgabe text2(0)
   sonst
     gs_subvention = 0
-    wiederhole
-      antwort = dialog(1, 0, text2(1), text2(2), text2(3), text2(4))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(1), text2(2), text2(3), text2(4))
     wenn antwort = 1
-      dialog 1, 0, text2(5)
+      dialog mit_gesicht, 0, text2(5)
     sonst wenn antwort = 2
-      dialog 1, 0, text2(6)
+      dialog mit_gesicht, 0, text2(6)
       gs_subvention = gs_subvention + 2
     sonst
-      dialog 1, 0, text2(7)
+      dialog mit_gesicht, 0, text2(7)
       gs_subvention = gs_subvention + 1
     gesicht 61
-    dialog 1, text2(85), text2(8)
+    dialog mit_gesicht, text2(85), text2(8)
     gs_heard_announce = 3
-    dialog 1, text2(85), text2(9)
-    wiederhole
-      antwort = dialog(1, text2(85), text2(10), text2(11), text2(12), text2(13))
-    bis antwort != -1
+    dialog mit_gesicht, text2(85), text2(9)
+    antwort = dialog_pflicht(mit_gesicht, text2(85), text2(10), text2(11), text2(12), text2(13))
     wenn antwort = 1
-      dialog 1, text2(85), text2(14)
+      dialog mit_gesicht, text2(85), text2(14)
       wenn nicht gs_informer_flags[person.isleif]
         gs_informer_flags[person.isleif] = 1
       gs_subvention = gs_subvention + 1
       gs_got_main_quest = 1
       gs_quested_months = 0
     sonst wenn antwort = 2
-      dialog 1, text2(85), text2(15)
+      dialog mit_gesicht, text2(85), text2(15)
       wenn nicht gs_informer_flags[person.isleif]
         gs_informer_flags[person.isleif] = 1
       gs_got_main_quest = 1
       gs_quested_months = 0
       gs_got_letter_het = 1
-      gib gegenstand.empfehlungsschreiben_hetman
+      gib gegenstand.empfehlungsschreiben_hetmann
     sonst wenn antwort = 3
       gs_subvention = gs_subvention + 2
-      wiederhole
-        antwort = dialog(1, text2(85), text2(16), text2(17), text2(18))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, text2(85), text2(16), text2(17), text2(18))
       wenn antwort = 1
-        dialog 1, text2(85), text2(19)
+        dialog mit_gesicht, text2(85), text2(19)
         gs_got_main_quest = 1
         gs_quested_months = 0
 
@@ -444,7 +420,7 @@ funktion THO_tav_inn_combi()
       antwort = ortsnummer
       ortsnummer = wahl(antwort = 11, 0, wahl(antwort = 14, 1, wahl(antwort = 17, 2, 6)))
       textbreite = 3
-      ortsart = ortsart.tavern
+      ortsart = ortsart.taverne
       taverne
       antwort = 0
       wenn combo = 2
@@ -454,7 +430,7 @@ funktion THO_tav_inn_combi()
       antwort = ortsnummer
       ortsnummer = wahl(antwort = 11, 70, wahl(antwort = 14, 71, wahl(antwort = 17, 72, 73)))
       textbreite = 3
-      ortsart = ortsart.inn
+      ortsart = ortsart.herberge
       herberge
       antwort = 0
       wenn combo = 2

@@ -8,29 +8,30 @@ DSA Script ist die Skriptsprache für Abenteuer. Damit sind die Schicksalsklinge
 |---|---|
 | [sprache.md](sprache.md) | Aufbau der Sprache: Blöcke, Bedingungen, Schleifen, Variablen, Funktionen, Truhen. **Hier anfangen** |
 | [ereignisse.md](ereignisse.md) | Extension Points: wann das Spiel das Skript fragt und welche Antwort es erwartet |
-| [befehle.md](befehle.md) | Nachschlagen: alle Befehle, Merker und festen Namen |
+| [befehle.md](befehle.md) | Nachschlagen: alle Befehle und Merker |
+| [namen.md](namen.md) | Nachschlagen: feste Namen für Nummern des Spiels, zum Beispiel `gegenstand.seil` statt 121 |
 | [abenteuer-bauen.md](abenteuer-bauen.md) | Ordner, Karten, Starten, Testen |
+| [versionen.md](versionen.md) | Fassung der Schnittstelle: was zugesagt ist und wie sie sich ändern darf |
 
 ## Kleines Beispiel
 
 ```
-ergänzt "schicksalsklinge"            # ändert nur Teile der Schicksalsklinge
+dsa_script 1.0                        # mit dieser Fassung arbeitet das Abenteuer
+abenteuer "Die Probe"                 # eigenes Abenteuer mit eigenen Spielständen
 
-variable gewarnt = 0                  # gilt, bis das Spiel beendet wird
+merker gewarnt                        # steht im Spielstand, beginnt mit 0
 
 funktion stolperfalle(held)           # eigener Befehl
   wenn eigenschaftsprobe(held, eigenschaft.ge, 2) <= 0
     ausgabe format("%s stolpert!", name(held))
     schaden held, 1W6
 
-dungeon 4                             # Wolfshöhle
+dungeon 4                             # Platz 4 von 15
   eingang 0,7,14, nord
   schritt                             # läuft nach jedem Schritt
     hier = feld(ebene, x, y)
     wenn hier = feld(0,7,12) und hier != feld_davor
-      wiederhole                      # fragen, bis eine Antwort kommt
-        antwort = frage("Ein Seil spannt sich über den Gang.", "Darübersteigen", "Weiterlaufen")
-      bis antwort != -1
+      antwort = frage_pflicht("Ein Seil spannt sich über den Gang.", "Darübersteigen", "Weiterlaufen")
       wenn antwort = 2
         stolperfalle erster_held()
     feld_davor = hier
@@ -40,5 +41,7 @@ bei zeit_tag                          # Extension Point: jeden Tag nach Mitterna
     ausgabe "Ein neuer Tag beginnt."
     gewarnt = 1
 ```
+
+Für neue Abenteuer reichen diese Dateien. Wer am Spiel selbst oder an der Schicksalsklinge arbeitet, findet den Rest in [intern.md](intern.md).
 
 Ablauf: Das Spiel übersetzt beim Start alle `.abt`-Dateien des Ordners. Ein Schreibfehler beendet es mit Datei und Zeile.

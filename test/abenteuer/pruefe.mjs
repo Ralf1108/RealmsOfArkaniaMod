@@ -67,7 +67,7 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
   if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); for (const f of fs.readdirSync(SKRIPTE)) if (fs.statSync(`${SKRIPTE}/${f}`).isFile()) FS.writeFile('/spiel/ABENTEUER/' + f, fs.readFileSync(`${SKRIPTE}/${f}`)); }
   FS.chdir('/spiel');
   const stapel = M.stackSave();
-  try { M.callMain([]); throw new Error('Spiel endete, bevor ein Ort betreten wurde'); } catch (e) { if (e?.abbruch !== 1) throw e; }
+  try { M.callMain([]); throw new Error('Spiel endete, bevor ein Ort betreten wurde'); } catch (e) { if (e?.abbruch !== 1) throw kaputt ? new Error(kaputt) : e; }
   if (kaputt) { console.error(kaputt); process.exit(3); }
   bereit = true; process.exitCode = 0;   // Emscripten hat beim gewollten Abbruch 1 gesetzt
   M.stackRestore(stapel);

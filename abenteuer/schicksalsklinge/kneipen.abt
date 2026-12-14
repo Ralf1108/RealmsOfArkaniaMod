@@ -275,7 +275,7 @@ bei kneipe_auftrag
   wenn nicht gs_heard_announce
     ausgabe text(210)
     gs_heard_announce = 1
-    gs_announce_day = gs_day_of_month + 7
+    gs_announce_day = datum.tag + 7
     wenn gs_announce_day > 30
       gs_announce_day = gs_announce_day - 30
   sonst wenn ort = ort.thorwal und nicht gs_quest_deadship und ortsnummer = 6
@@ -311,27 +311,27 @@ bei kneipe_folgen
   fall = auskunft_hier() + 1
   wenn fall = 1
     gespräch 6, 0
-    gs_x_bak = 8
-    gs_y_bak = 6
+    x_davor = 8
+    y_davor = 6
     blick = west
   sonst wenn fall = 6
     gespräch 8, 0
-    gs_x_bak = 5
-    gs_y_bak = 4
+    x_davor = 5
+    y_davor = 4
     blick = west
   sonst wenn fall = 7
     gespräch 8, 1
-    gs_x_bak = 12
-    gs_y_bak = 10
+    x_davor = 12
+    y_davor = 10
     blick = ost
   sonst wenn fall = 8
     gespräch 10, 1
-    gs_y_bak = 7
-    gs_x_bak = 7
+    y_davor = 7
+    x_davor = 7
     blick = ost
   sonst wenn fall = 14
     gespräch 8, 2
-    gs_x_bak = 5
-    gs_y_bak = 8
+    x_davor = 5
+    y_davor = 8
     blick = nord
 

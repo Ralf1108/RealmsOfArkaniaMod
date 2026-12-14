@@ -52,7 +52,20 @@ const struct skript_merker *skript_merker(int m) { return m < merker_n ? &skript
 static struct { const char *name; int wert; } streu[STREU]; static int streu_fertig;
 static unsigned int name_streu(const char *s) { unsigned int h = 5381; while (*s) h = h * 33 + (unsigned char)*s++; return h; }
 static void streu_neu(const char *name, int wert) { unsigned int h = name_streu(name); while (streu[h % STREU].name) h++; streu[h % STREU].name = name; streu[h % STREU].wert = wert; }
-static int streu_suche(const char *name, int art)	/* art: 0 = Merker, 1 = Befehl */
+/* Fassung der Schnittstelle, mit der das Abenteuer arbeiten will: 100 = 1.0. Neue Fassung: hier eintragen, siehe docs/dsa-script/versionen.md */
+static const int fassungen[] = { 100,
+#ifdef SKRIPT_PRUEFUNG
+	101, 200,
+#endif
+	0 };
+static int fassung = 100, intern_frei = 1;
+static int sichtbar(int intern, int ab, int bis) { return (!intern || intern_frei) && ab <= fassung && (!bis || fassung <= bis); }
+static int streu_sichtbar(int wert)
+{
+	if (wert & 1) { const struct skript_befehl *b = &skript_befehle[wert >> 1]; return sichtbar(b->intern, b->ab, b->bis); }
+	{ const struct skript_merker *m = &skript_merker_liste[wert >> 1]; return sichtbar(m->intern, m->ab, m->bis); }
+}
+static int streu_suche(const char *name, int art, int alle)	/* art: 0 = Merker, 1 = Befehl; alle = auch, was dieses Abenteuer nicht sehen darf */
 {
 	unsigned int h = name_streu(name); int i;
 	if (!streu_fertig) {
@@ -60,7 +73,7 @@ static int streu_suche(const char *name, int art)	/* art: 0 = Merker, 1 = Befehl
 		for (i = 0; skript_befehle[i].name; i++) streu_neu(skript_befehle[i].name, i * 2 + 1);
 		streu_fertig = 1;
 	}
-	for (; streu[h % STREU].name; h++) if ((streu[h % STREU].wert & 1) == art && !strcmp(streu[h % STREU].name, name)) return streu[h % STREU].wert >> 1;
+	for (; streu[h % STREU].name; h++) if ((streu[h % STREU].wert & 1) == art && !strcmp(streu[h % STREU].name, name) && (alle || streu_sichtbar(streu[h % STREU].wert))) return streu[h % STREU].wert >> 1;
 	return -1;
 }
 
@@ -94,6 +107,13 @@ static int zeichen437(const char **p)
 	for (i = 0; i < sizeof(t) / sizeof(t[0]); i++) if (!strncmp(*p, t[i].u, strlen(t[i].u))) { *p += strlen(t[i].u); return t[i].c; }
 	fehler("Dieses Zeichen kennt das Spiel nicht: %.4s", *p);
 	return 0;
+}
+
+/* In Namen sind ä und ae, ö und oe, ü und ue, ß und ss gleich. Beides ist zwei Bytes lang. */
+static void ohne_umlaute(char *s)
+{
+	static const char *const t[] = { "äae", "öoe", "üue", "ßss" }; int i;
+	for (; *s; s++) for (i = 0; i < 4; i++) if (!strncmp(s, t[i], 2)) { memcpy(s, t[i] + 2, 2); s++; break; }
 }
 
 /* zeile = Zeile des gelesenen Zeichens, lesezeile = Lesestelle */
@@ -138,7 +158,7 @@ static void lies(void)
 	}
 	if (namenszeichen((unsigned char)*q)) {
 		while (namenszeichen((unsigned char)*q)) { if (n >= 60) fehler("Name ist zu lang"); tok_text[n++] = *q++; }
-		tok_text[n] = 0; tok = T_NAME; return;
+		tok_text[n] = 0; ohne_umlaute(tok_text); tok = T_NAME; return;
 	}
 	if (*q == '"') {
 		for (q++; *q != '"';) {
@@ -163,16 +183,31 @@ static void zeilenende(void) { if (tok == T_ENDE) return; if (tok != T_ZEILE) fe
 static int schreib(int32_t w) { if (code_n == code_max) code = groesser(code, (code_max = code_max * 2 + 1024), sizeof(*code)); code[code_n] = w; return code_n++; }
 static int sprung(int op, int ziel) { schreib(op); return schreib(ziel); }
 
-static int suche_alias(const char *n) { int i; for (i = 0; i < alias_n; i++) if (!strcmp(aliase[i].name, n)) return aliase[i].merker; return streu_suche(n, 0); }
+static int suche_alias(const char *n) { int i; for (i = 0; i < alias_n; i++) if (!strcmp(aliase[i].name, n)) return aliase[i].merker; return streu_suche(n, 0, 0); }
 static int suche_lokal(const char *n) { int i; for (i = lokal_n - 1; i >= 0; i--) if (!strcmp(lokale[i].name, n)) return i; return -1; }
-static int suche_befehl(const char *n) { return streu_suche(n, 1); }
+static int suche_befehl(const char *n) { return streu_suche(n, 1, 0); }
 static int suche_funktion(const char *n) { int i; for (i = 0; i < funktion_n; i++) if (!strcmp(funktionen[i].name, n)) return i; return -1; }
+static void nicht_sichtbar(const char *n, int intern, int ab, int bis);
 static int suche_name(const char *n, int32_t *w)
 {
 	int u = 0, o = skript_namen_anzahl - 1, i;
 	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; return 1; }
-	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { *w = skript_namen[m].wert; return 1; } if (v < 0) o = m - 1; else u = m + 1; }
+	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; return 1; } if (v < 0) o = m - 1; else u = m + 1; }
 	return 0;
+}
+/* Warum gibt es den Namen nicht? Innere und spaetere Namen nennen den Grund */
+static void nicht_sichtbar(const char *n, int intern, int ab, int bis)
+{
+	if (intern && !intern_frei) fehler("%s gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern", n);
+	if (ab > fassung) fehler("%s gibt es erst ab dsa_script %d.%d", n, ab / 100, ab % 100);
+	fehler("%s gibt es nur bis dsa_script %d.%d", n, bis / 100, bis % 100);
+}
+static void unbekannt(const char *n)
+{
+	int i;
+	if ((i = streu_suche(n, 0, 1)) >= 0) nicht_sichtbar(n, skript_merker_liste[i].intern, skript_merker_liste[i].ab, skript_merker_liste[i].bis);
+	if ((i = streu_suche(n, 1, 1)) >= 0) nicht_sichtbar(n, skript_befehle[i].intern, skript_befehle[i].ab, skript_befehle[i].bis);
+	fehler("unbekannt: %s", n);
 }
 static int neu_lokal(const char *n)
 {
@@ -230,7 +265,7 @@ static int parameter(const char *muster, int klammer, const char *name)
 static void aufruf(const char *name, int klammer)
 {
 	const int b = suche_befehl(name), f = b < 0 ? suche_funktion(name) : -1; int n;
-	if (b < 0 && f < 0) fehler("unbekannt: %s", name);
+	if (b < 0 && f < 0) unbekannt(name);
 	n = parameter(b >= 0 ? skript_befehle[b].muster : NULL, klammer, name);
 	if (f >= 0 && n != funktionen[f].parameter) fehler("%s braucht %d Angaben, nicht %d", name, funktionen[f].parameter, n);
 	schreib(b >= 0 ? OP_BEFEHL : OP_FUNKTION); schreib(b >= 0 ? b : funktionen[f].eintrag); schreib(n);
@@ -242,7 +277,7 @@ static void grundwert(void)
 	if (tok == T_ZAHL) { schreib(OP_ZAHL); schreib(tok_zahl); lies(); return; }
 	if (tok == T_TEXT) { schreib(OP_ZAHL); schreib(fester_text(tok_text)); lies(); return; }
 	if (tok == T_WUERFEL) {
-		i = suche_befehl("würfle"); schreib(OP_ZAHL); schreib(tok_zahl); schreib(OP_ZAHL); schreib(tok_zahl2); schreib(OP_BEFEHL); schreib(i); schreib(2); lies(); return;
+		i = suche_befehl("wuerfle"); schreib(OP_ZAHL); schreib(tok_zahl); schreib(OP_ZAHL); schreib(tok_zahl2); schreib(OP_BEFEHL); schreib(i); schreib(2); lies(); return;
 	}
 	if (nimm("(")) { ausdruck(); brauche(")"); return; }
 	if (tok != T_NAME) fehler("hier fehlt ein Wert%s%s", tok == T_ZEICHEN ? ", gefunden: " : "", tok == T_ZEICHEN ? tok_text : "");
@@ -264,7 +299,8 @@ static void grundwert(void)
 		platz(i); if (nimm(":=")) { ausdruck(); schreib(OP_SETZE_LIES); } else schreib(OP_MERKER); schreib(i); return;
 	}
 	if (suche_name(name, &w)) { schreib(OP_ZAHL); schreib(w); return; }
-	fehler(suche_befehl(name) >= 0 || suche_funktion(name) >= 0 ? "%s braucht Klammern: %s(...)" : "unbekannt: %s", name, name);
+	if (suche_befehl(name) >= 0 || suche_funktion(name) >= 0) fehler("%s braucht Klammern: %s(...)", name, name);
+	unbekannt(name);
 }
 static void vorzeichen(void) { if (nimm("-")) { vorzeichen(); schreib(OP_MINUS); } else grundwert(); }
 static void punkt(void) { vorzeichen(); while (ist("*") || ist("/") || ist("%")) { const int c = tok_text[0]; lies(); vorzeichen(); schreib(c == '*' ? OP_MAL : c == '/' ? OP_DURCH : OP_REST); } }
@@ -297,8 +333,8 @@ static void anweisung(void)
 		if (s) code[s] = code_n;
 		loese(ende, code_n); return;
 	}
-	if (ist("solange") || ist("für")) {
-		const int fuer = ist("für"), ende_alt = schleife_ende, anfang_alt = schleife_anfang; int anfang, s, v = 0, grenze = 0;
+	if (ist("solange") || ist("fuer")) {
+		const int fuer = ist("fuer"), ende_alt = schleife_ende, anfang_alt = schleife_anfang; int anfang, s, v = 0, grenze = 0;
 		lies();
 		if (fuer) {
 			if (tok != T_NAME) fehler("für: hier fehlt ein Name");
@@ -321,7 +357,7 @@ static void anweisung(void)
 	}
 	if (nimm("abbruch")) { if (schleife_ende < 0) fehler("abbruch geht nur in einer Schleife"); schleife_ende = sprung(OP_SPRUNG, schleife_ende); zeilenende(); return; }
 	if (nimm("weiter")) { if (schleife_ende < 0) fehler("weiter geht nur in einer Schleife"); schleife_anfang = sprung(OP_SPRUNG, schleife_anfang); zeilenende(); return; }
-	if (nimm("zurück")) { if (tok == T_ZEILE || tok == T_ENDE) { schreib(OP_ZAHL); schreib(0); } else ausdruck(); schreib(OP_ZURUECK); zeilenende(); return; }
+	if (nimm("zurueck")) { if (tok == T_ZEILE || tok == T_ENDE) { schreib(OP_ZAHL); schreib(0); } else ausdruck(); schreib(OP_ZURUECK); zeilenende(); return; }
 	if (nimm("nichts")) { zeilenende(); return; }
 	if (ist("sonst")) fehler("sonst ohne wenn");
 	strcpy(name, tok_text); lies();
@@ -395,7 +431,7 @@ static void truhe_block(int d)
 	memset(&t, 0, sizeof(t)); t.dungeon = d; t.feld = f; t.inhalt = -1;
 	blockanfang();
 	while (tok != T_AUS && tok != T_ENDE) {
-		if (nimm("öffnen")) { if (tok == T_ZEILE) { t.oeffnen_skript = 1; eintrag_block(eintrag_neu(EV_truhe_oeffnen, k)); } else t.oeffnen = truhenteil(); }
+		if (nimm("oeffnen")) { if (tok == T_ZEILE) { t.oeffnen_skript = 1; eintrag_block(eintrag_neu(EV_truhe_oeffnen, k)); } else t.oeffnen = truhenteil(); }
 		else if (nimm("falle")) { if (tok == T_ZEILE) { t.falle_skript = 1; eintrag_block(eintrag_neu(EV_truhe_falle, k)); } else t.falle = truhenteil(); }
 		else if (nimm("beute")) { t.beute_skript = 1; eintrag_block(eintrag_neu(EV_truhe_beute, k)); }
 		else if (nimm("inhalt")) { if (tok != T_NAME || (t.inhalt = suche_alias(tok_text)) < 0) fehler("inhalt: hier muss ein Merker stehen"); lies(); zeilenende(); }
@@ -441,6 +477,34 @@ static char *neuer_name(const char *wofuer)
 	{ char *n = kopie(tok_text, (int)strlen(tok_text)); lies(); return n; }
 }
 
+/* Zeilen dsa_script und nutzt stehen irgendwo im Ordner und gelten fuer ihn ganz: vorher suchen */
+static int wort(const char **p, const char *w) { const size_t l = strlen(w); if (strncmp(*p, w, l) || namenszeichen((unsigned char)(*p)[l])) return 0; for (*p += l; **p == ' ' || **p == '\t'; (*p)++) { } return 1; }
+static int zeilenrest_leer(const char *p) { while (*p == ' ' || *p == '\t' || *p == '\r') p++; return !*p || *p == '\n' || *p == '#'; }
+static void zeile_weg(void) { while (*q && *q != '\n') q++; lies(); zeilenende(); }	/* schon gelesen */
+static void kopfzeilen(int n, char **namen, char **inhalte)
+{
+	static const char wie[] = "Schreib dsa_script 1.0"; int i, f = 0;
+	fassung = 0; intern_frei = 0;
+	for (i = 0; i < n; i++) {
+		const char *p = inhalte[i]; dateien[datei_n] = namen[i]; datei_n++;	/* nur fuer die Meldung */
+		if (!strncmp(p, "\xef\xbb\xbf", 3)) p += 3;
+		for (zeile = 1; ; zeile++) {
+			if (wort(&p, "dsa_script")) {
+				int h, m, l = 0, k;
+				if (sscanf(p, "%d.%d%n", &h, &m, &l) < 2 || !l || h < 0 || h > 99 || m < 0 || m > 99 || !zeilenrest_leer(p + l)) fehler("Fassung nicht verstanden. %s", wie);
+				if (fassung) fehler("dsa_script steht schon in einer anderen Zeile");
+				fassung = h * 100 + m; for (k = 0; fassungen[k] && fassungen[k] != fassung; k++) { }
+				if (!fassungen[k]) { char z[60] = ""; for (k = 0; fassungen[k]; k++) sprintf(z + strlen(z), "%s%d.%d", k ? ", " : "", fassungen[k] / 100, fassungen[k] % 100); fehler("Das Abenteuer braucht dsa_script %d.%d, dieses Spiel kann %s", h, m, z); }
+				f = 1;
+			} else if (wort(&p, "nutzt")) { if (!wort(&p, "intern") || !zeilenrest_leer(p)) fehler("nach nutzt gibt es nur intern"); intern_frei = 1; }
+			while (*p && *p != '\n') p++;
+			if (!*p++) break;
+		}
+		datei_n--;
+	}
+	if (!f) { zeile = 1; dateien[datei_n] = namen[0]; datei_n++; fehler("Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. %s", wie); }
+}
+
 static void datei_beginnen(const char *quelltext) { if (!strncmp(quelltext, "\xef\xbb\xbf", 3)) quelltext += 3; q = quelltext; lesezeile = 1; tiefe_n = tiefen[0] = wartend = klammern = lokal_n = 0; zeilenanfang = 1; lies(); }
 
 /* erster Durchgang: Vereinbarungen und Namen der Funktionen, damit die Reihenfolge der Dateien egal ist */
@@ -448,7 +512,8 @@ static void vereinbarungen(void)
 {
 	char name[64];
 	while (tok != T_ENDE) {
-		if (nimm("merker")) {
+		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
+		else if (nimm("merker")) {
 			char *n = neuer_name("merker"); int m; int32_t w = 1; int i = 0;
 			if (nimm("[")) { einzahl(n, &w); brauche("]"); if (w < 1 || w > 128) fehler("merker: zwischen 1 und 128 Plätzen"); i = -1; }
 			if (!ist("=") || i < 0) {	/* eigener Merker, steht im Spielstand */
@@ -458,7 +523,7 @@ static void vereinbarungen(void)
 			}
 			lies();
 			if (tok == T_ZAHL || ist("-")) { int32_t v; einzahl(n, &v); variable_neu(n, 2, 1, 1); *(int16_t *)eigene[eigen_n - 1].p = (int16_t)v; zeilenende(); continue; }
-			if (tok != T_NAME || (m = streu_suche(tok_text, 0)) < 0) fehler("unbekannter Merker des Spiels: %s", tok_text);
+			if (tok != T_NAME || (m = streu_suche(tok_text, 0, 0)) < 0) unbekannt(tok_text);
 			aliase = groesser(aliase, alias_n, sizeof(*aliase)); aliase[alias_n].name = n; aliase[alias_n++].merker = m; lies(); zeilenende();
 		} else if (nimm("zahl")) {
 			int32_t w; char *n = neuer_name("zahl"); brauche("="); einzahl(n, &w);
@@ -481,7 +546,7 @@ static void vereinbarungen(void)
 			while (nimm(",")) { if (i >= 31) fehler("zu viele Wege"); einzahl("Weg", &w); b[i++] = (uint8_t)w; }
 			if (i) { b[i++] = 0xff; g.wege = memcpy(malloc((size_t)i), b, (size_t)i); }
 			zeilenende(); wege = groesser(wege, weg_n, sizeof(*wege)); wege[weg_n++] = g;
-		} else if (nimm("ergänzt")) { if (tok != T_TEXT) fehler("ergänzt: hier fehlt der Name des Abenteuers in Anführungszeichen"); lies(); zeilenende();
+		} else if (nimm("ergaenzt")) { if (tok != T_TEXT) fehler("ergänzt: hier fehlt der Name des Abenteuers in Anführungszeichen"); lies(); zeilenende();
 		} else if (nimm("bei")) { while (tok != T_ZEILE && tok != T_ENDE) lies();
 		} else if (nimm("abenteuer")) {
 			if (tok != T_TEXT) fehler("abenteuer: hier fehlt der Titel in Anführungszeichen");
@@ -495,29 +560,25 @@ static void vereinbarungen(void)
 		} else if (tok == T_EIN) { int t = 0; do { if (tok == T_EIN) t++; if (tok == T_AUS) t--; lies(); } while (t && tok != T_ENDE); } else lies();
 	}
 }
-/* Ereignisse heissen in C ohne Umlaute: gespraech_schritt = gespräch_schritt */
-static int gleicher_name(const char *a, const char *b)
-{
-	static const struct { const char *u, *c; } t[] = { {"ä","ae"}, {"ö","oe"}, {"ü","ue"}, {"ß","ss"} }; int i;
-	while (*a && *b) {
-		for (i = 0; i < 4; i++) if (!strncmp(a, t[i].u, 2) && !strncmp(b, t[i].c, 2)) break;
-		if (i < 4) { a += 2; b += 2; } else if (*a++ != *b++) return 0;
-	}
-	return *a == *b;
-}
 static void ereignisse(void)
 {
 	while (tok != T_ENDE) {
-		if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("ergänzt") || ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
+		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("ergaenzt") || ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("funktion")) { const int e = funktionen[suche_funktion(tok_text)].eintrag; lies(); namensliste(); eintrag_block(e); }
 		else if (nimm("dungeon")) dungeon_block();
 		else if (nimm("bei")) {
 			int a, e; int32_t k = SKRIPT_ALLE;
-			for (a = 0; a < EV_ZAHL && !gleicher_name(tok_text, skript_ereignisnamen[a]); a++) { }
-			if (tok != T_NAME || a >= EV_ZAHL) fehler("dieses Ereignis gibt es nicht: %s", tok_text);
-			lies(); if (tok == T_ZAHL || tok == T_NAME || ist("-")) einzahl("bei", &k);
-			e = eintrag_neu(a, k); eintraege[e].parameter = namensliste(); eintrag_block(e);
-		} else fehler("außerhalb von Blöcken gibt es nur abenteuer, ergänzt, beginn, wegweiser, hafen, merker, zahl, variable, inhalt, funktion, dungeon und bei");
+			for (a = 0; a < EV_ZAHL && strcmp(tok_text, skript_ereignisnamen[a]); a++) { }
+			if (tok != T_NAME || a >= EV_ZAHL || !skript_ereignisarten[a].ab) fehler("dieses Ereignis gibt es nicht: %s", tok_text);
+			{
+				const struct skript_ereignisart *const s = &skript_ereignisarten[a]; int n;
+				if (!sichtbar(s->intern, s->ab, s->bis)) nicht_sichtbar(tok_text, s->intern, s->ab, s->bis);
+				lies(); if (tok == T_ZAHL || tok == T_NAME || ist("-")) { if (!s->nummer) fehler("bei %s: hier gibt es keine Nummer", skript_ereignisnamen[a]); einzahl("bei", &k); }
+				n = s->angaben + (s->nummer && k == SKRIPT_ALLE);
+				e = eintrag_neu(a, k); if ((eintraege[e].parameter = namensliste()) > n) fehler("bei %s: höchstens %d Angaben", skript_ereignisnamen[a], n); eintrag_block(e);
+			}
+		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, beginn, wegweiser, hafen, merker, zahl, variable, inhalt, funktion, dungeon und bei");
 	}
 }
 
@@ -545,10 +606,11 @@ void skript_lesen(const uint8_t *z)
 /* Alle Texte zusammen uebersetzen; bei einem Fehler gilt keiner davon */
 static int lade_alle(int n, char **namen, char **inhalte)
 {
-	const int c0 = code_n, e0 = eintrag_n, f0 = funktion_n, a0 = alias_n, k0 = konstante_n, t0 = truhe_n, v0 = eigen_n, g0 = dungeon_n; char *const titel0 = titel; volatile int i; int d0, l;
+	const int fassung0 = fassung, intern0 = intern_frei, c0 = code_n, e0 = eintrag_n, f0 = funktion_n, a0 = alias_n, k0 = konstante_n, t0 = truhe_n, v0 = eigen_n, g0 = dungeon_n; char *const titel0 = titel; volatile int i; int d0, l;
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
-	streu_suche("", 0); meldung[0] = 0; d0 = datei_n; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
-	if (setjmp(fehlersprung)) { code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
+	streu_suche("", 0, 1); meldung[0] = 0; d0 = datei_n; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
+	if (setjmp(fehlersprung)) { fassung = fassung0; intern_frei = intern0; datei_n = d0; code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
+	kopfzeilen(n, namen, inhalte);
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); vereinbarungen(); }
 	for (i = 0; i < n; i++) { datei_n = d0 + i + 1; datei_beginnen(inhalte[i]); ereignisse(); }
 	if (titel) { kennung(&l); if (l > SKRIPT_GESPEICHERT) fehler("zu viele Merker und Inhalte: %d Bytes, höchstens %d", l, SKRIPT_GESPEICHERT); }
@@ -559,13 +621,16 @@ int skript_lade_text(const char *quelltext, const char *dateiname) { char *n = (
 
 int skript_ordner(const char *ordner, char *ergaenzt, size_t platz)
 {
-	static const char wort[] = "ergänzt \""; DIR *d = opendir(ordner); struct dirent *e; char pfad[4400], z[300]; int n = 0;
+	static const char *const wie[] = { "ergänzt \"", "ergaenzt \"" }; DIR *d = opendir(ordner); struct dirent *e; char pfad[4400], z[300]; int n = 0;
 	ergaenzt[0] = 0; if (!d) return 0;
 	while ((e = readdir(d))) {
 		const size_t l = strlen(e->d_name); FILE *f;
 		if (l < 5 || strcmp(e->d_name + l - 4, ".abt") && strcmp(e->d_name + l - 4, ".ABT")) continue;
 		n++; snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name); if (!(f = fopen(pfad, "rb"))) continue;
-		while (fgets(z, sizeof(z), f)) if (!strncmp(z, wort, sizeof(wort) - 1)) snprintf(ergaenzt, platz, "%.*s", (int)strcspn(z + sizeof(wort) - 1, "\"\r\n"), z + sizeof(wort) - 1);
+		while (fgets(z, sizeof(z), f)) {
+			const char *p = z; int i; if (!strncmp(p, "\xef\xbb\xbf", 3)) p += 3;
+			for (i = 0; i < 2; i++) { const size_t k = strlen(wie[i]); if (!strncmp(p, wie[i], k)) snprintf(ergaenzt, platz, "%.*s", (int)strcspn(p + k, "\"\r\n"), p + k); }
+		}
 		fclose(f);
 	}
 	closedir(d); return n;
@@ -590,7 +655,7 @@ int skript_lade_ordner(const char *ordner)
 #ifdef SKRIPT_PRUEFUNG	/* Tests: welche Zeilen wurden erreicht, und Abbruch von Endlosschleifen */
 void skript_erreicht(const char *datei, int zeile);
 static int32_t merker_lies(int m, int32_t i);
-int32_t skript_lies(const char *name) { const int m = suche_alias(name); return m < 0 ? -9999 : merker_lies(m, 0); }
+int32_t skript_lies(const char *name) { char z[64]; int m; snprintf(z, sizeof(z), "%s", name); ohne_umlaute(z); m = suche_alias(z); return m < 0 ? -9999 : merker_lies(m, 0); }
 #define SKRIPT_ZEILE skript_erreicht(dateien[laufdatei], laufzeile);
 #else
 #define SKRIPT_ZEILE

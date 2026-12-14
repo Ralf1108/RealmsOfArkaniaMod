@@ -1,4 +1,6 @@
 # Test: ändert nur einen Eingang und einen Feldschritt der Schicksalsklinge
+dsa_script 1.0
+nutzt intern
 ergänzt "schicksalsklinge"
 
 dungeon 4

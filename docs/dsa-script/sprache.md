@@ -1,24 +1,28 @@
 # Skriptsprache
 
-Ein Abenteuer besteht aus Textdateien mit der Endung `.abt` (UTF-8). Das Spiel lädt beim Start alle aus einem Ordner und übersetzt sie. Fehler meldet es mit Datei und Zeile. Alle Befehle und Merker: [befehle.md](befehle.md). Alle Stellen, an denen das Spiel das Skript fragt: [ereignisse.md](ereignisse.md). Vollständiges Beispiel: [dng04_wolfshoehle.abt](../../abenteuer/schicksalsklinge/dng04_wolfshoehle.abt).
+Ein Abenteuer besteht aus Textdateien mit der Endung `.abt` (UTF-8). Das Spiel lädt beim Start alle aus einem Ordner und übersetzt sie. Fehler meldet es mit Datei und Zeile. Alle Befehle und Merker: [befehle.md](befehle.md). Alle Stellen, an denen das Spiel das Skript fragt: [ereignisse.md](ereignisse.md). Vollständiges Beispiel: [grab.abt](../../abenteuer/sonnenkoenig/grab.abt).
 
 ```
-merker helm_weg = gs_dng04_helmet_flag
+dsa_script 1.0
+abenteuer "Der Silberhelm"
+
+merker helm_weg
 
 dungeon 4
   schritt
     wenn feld(ebene, x, y) = feld(0,5,11) und nicht helm_weg
-      wenn janein(text(7)) und gib(gegenstand.silberhelm)
+      wenn janein("Im Staub liegt ein Helm. Mitnehmen?") und gib(gegenstand.silberhelm)
         helm_weg = 1
 ```
 
-Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 fragt das Spiel mit Text 7 aus der Ortsdatei, ob die Gruppe den Helm nimmt.
+Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 fragt das Spiel, ob die Gruppe den Helm nimmt.
 
 ## Regeln
 
 - Blöcke entstehen durch Einrücken, wie in Python. `#` beginnt einen Kommentar.
 - Werte sind ganze Zahlen oder Texte. Ein Held ist eine Zahl: sein Platz 0 bis 6, -1 = keiner. Wahr ist alles außer 0.
 - Texte stehen in `"..."`, `\n` trennt Zeilen. Die Schrift kennt nur Großbuchstaben, das Spiel wandelt beim Laden um. Höchstens 420 Zeichen. Möglich sind Zeichen, die das Spiel kennt, also auch Umlaute.
+- In Namen sind `ä` und `ae`, `ö` und `oe`, `ü` und `ue`, `ß` und `ss` gleich: `würfle` = `wuerfle`.
 - `2W6` würfelt. `=` vergleicht in Bedingungen, am Zeilenanfang setzt es.
 - Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(5)`).
 
@@ -26,9 +30,9 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 
 | Zeile | Bedeutung |
 |---|---|
-| `merker helm = gs_...` | eigener Name für einen gespeicherten Merker des Spiels |
+| `dsa_script 1.0` | **Pflicht**, einmal je Abenteuer: mit welcher Fassung der Schnittstelle es arbeitet, siehe [versionen.md](versionen.md) |
+| `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
 | `abenteuer "Titel"` | macht das Abenteuer eigenständig, siehe [abenteuer-bauen.md](abenteuer-bauen.md) |
-| `ergänzt "schicksalsklinge"` | lädt zuerst dieses Abenteuer. Gleiche Ereignisse, Truhen und Dungeons ersetzen dort die alten |
 | `beginn stadt, ortsart, nummer, x, y, x_davor, y_davor, blick, stunde, wochentag, tag, monat, jahr` | Anfangslage eines neuen Spiels |
 | `wegweiser ort.prem, 3 [, wege]`, `hafen ort.prem, 4 [, wege]` | Nummer im Ort und Nummern der Wege. Ohne Wege gilt die nächste Liste der Spieldatei, deshalb dann alle in der Reihenfolge des Originals. `wegweiser` oder `hafen` im Skript ersetzen die ganze Liste |
 | `merker harun`, `merker tuer[4] = 1, 2` | eigener Merker, steht im Spielstand (nur eigenständige Abenteuer, -32768 bis 32767) |
@@ -39,7 +43,7 @@ Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 frag
 | `dungeon 4` | Block mit `eingang ebene,x,y, blick`, `bilder holz/marmor/stein`, `abblenden`, `schritt`, `kampftext (kampf)` und `truhe ebene,x,y` |
 | `bei ereignis [nummer] [(angaben)]` | jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
-Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` stehen mit Angaben und Ergebnis in [ereignisse.md](ereignisse.md). Umlaute sind erlaubt (`bei gespräch_schritt 6 (person, zustand)`). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.
+Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` stehen mit Angaben und Ergebnis in [ereignisse.md](ereignisse.md). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.
 
 ## In Blöcken
 
@@ -59,19 +63,18 @@ Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`
 ## Truhen
 
 ```
+dsa_script 1.0
+abenteuer "Die Kiste"
+
+inhalt kiste = gegenstand.seil, gegenstand.heiltrank
+
+dungeon 4
   truhe 1,5,8
     schloss 3
     öffnen dietrich
     falle gift
-    inhalt gs_dng01_chest1_content
+    inhalt kiste
     geld 500
 ```
 
 Alle Angaben sind freiwillig: `schloss` (Erschwernis oder Schlüssel), `ap`, `geld`, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
-
-## Technik
-
-- `skript.c` übersetzt in einfache Anweisungen für einen Stapelrechner. Das Laden dauert Millisekunden.
-- Neuer Befehl: eine Zeile in `Nativ/abenteuer/befehle.txt`, dann `python Nativ/tools/skript_tabellen.py`. Das erzeugt Tabelle und Beschreibung.
-- Ordner: `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner, sonst `abenteuer/schicksalsklinge`. Was im Skript fehlt, beantwortet bei `ergänzt` das untere Abenteuer, sonst das Grundverhalten.
-- Ein Fehler beim Laden beendet das Spiel mit einer Meldung. Ein Fehler im Lauf beendet nur das laufende Ereignis.

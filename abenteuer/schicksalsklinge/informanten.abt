@@ -438,7 +438,7 @@ funktion INF_treborn_unicorn(person, zustand)
       verschwinden einhorn_held, gs_unicorn_hero_pos, -1
     sonst wenn zustand = 17
       schaden einhorn_held, held.le[einhorn_held] - 1
-      ortsart = ortsart.wildcamp
+      ortsart = ortsart.wildnislager
       ort_besuchen
     sonst wenn zustand = 18
       zeit stunden(2)
@@ -495,24 +495,24 @@ funktion INF_swafnild_unicorn(person, zustand)
     sonst wenn zustand = 37
       ort = wahl(gs_swafnild_destination = 1, gs_swafnild_tp1, wahl(gs_swafnild_destination = 2, gs_swafnild_tp2, gs_swafnild_tp3))
       wenn ort = ort.prem
-        gs_x_bak = 22
-        gs_y_bak = 8
+        x_davor = 22
+        y_davor = 8
       sonst wenn ort = ort.kord
-        gs_x_bak = 4
-        gs_y_bak = 3
+        x_davor = 4
+        y_davor = 3
       sonst wenn ort = ort.ottarje
-        gs_x_bak = 9
-        gs_y_bak = 10
+        x_davor = 9
+        y_davor = 10
       sonst wenn ort = ort.skjal
-        gs_x_bak = 11
-        gs_y_bak = 11
+        x_davor = 11
+        y_davor = 11
       sonst wenn ort = ort.treban
-        gs_x_bak = 4
-        gs_y_bak = 12
+        x_davor = 4
+        y_davor = 12
       sonst wenn ort = ort.runinshaven
-        gs_x_bak = 6
-        gs_y_bak = 6
-      gs_town_loc_type_bak = ortsart.none
+        x_davor = 6
+        y_davor = 6
+      gs_town_loc_type_bak = ortsart.kein
       g_swafnild_traveled = 1
       zeit_bis_mitternacht
     sonst wenn zustand = 42
@@ -543,5 +543,5 @@ funktion count_map_parts()
 
 # check if a hero in the group has the letter of introduction of the hetman
 funktion has_hetman_letter()
-  zurück wahl(besitzer(gegenstand.empfehlungsschreiben_hetman) != -1, 1, 0)
+  zurück wahl(besitzer(gegenstand.empfehlungsschreiben_hetmann) != -1, 1, 0)
 

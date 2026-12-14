@@ -38,17 +38,17 @@ funktion DNG15_collapsing_ceiling(ptr)
     ausgabe text(43)
     für i von (cnt := 0) bis 6
       wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 0) <= 0
-        ausgabe format(text(44), name(held), fürwort(held.geschlecht[held], fall.1st))
+        ausgabe format(text(44), name(held), fürwort(held.geschlecht[held], fall.nominativ))
         schaden held, zufall(6)
       held = held + 1
-    x = gs_x_bak
-    y = gs_y_bak
+    x = x_davor
+    y = y_davor
   sonst wenn gs_dng15_ceilings[ptr] = 3
     wenn janein(text(45))
       DNG15_clear_way ptr
     sonst
-      x = gs_x_bak
-      y = gs_y_bak
+      x = x_davor
+      y = y_davor
   sonst wenn gs_dng15_ceilings[ptr] = 4
     wenn zufall(100) >= 65
       ausgabe text(48)
@@ -68,10 +68,10 @@ funktion DNG15_clear_way(ptr)
     ausgabe text(46)
     für held von 0 bis 6
       wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 0) <= 0
-        ausgabe format(text(44), name(held), fürwort(held.geschlecht[held], fall.1st))
+        ausgabe format(text(44), name(held), fürwort(held.geschlecht[held], fall.nominativ))
         schaden held, zufall(6)
-    x = gs_x_bak
-    y = gs_y_bak
+    x = x_davor
+    y = y_davor
   sonst
     gs_dng15_ceilings[ptr] = gs_dng15_ceilings[ptr] + 1
     ausgabe text(47)
@@ -129,22 +129,22 @@ dungeon 15
         ebene_höher
         blick = west
         x = x - 1
-    sonst wenn hier = feld(1, 8, 1) und (hier != feld_davor oder gs_viewdir_bak != viewdir) und (nicht gs_dng15_lever_south oder nicht gs_dng15_lever_north)
+    sonst wenn hier = feld(1, 8, 1) und (hier != feld_davor oder blick_davor != viewdir) und (nicht gs_dng15_lever_south oder nicht gs_dng15_lever_north)
       wert = viewdir
       zeile = format(text(23), wahl(wert = nord, text(22), wahl(wert = süd, text(21), wahl(wert = west, text(20), text(19)))))
       für i von (wert := 0) bis 5
         wenn gs_groups_x[i] = 8 und gs_groups_y[i] = 5 und gruppe != i
           wert = 1
       ausgabe verbinde(zeile, wahl(wert = 0, text(24), text(25)))
-      gs_viewdir_bak = viewdir
-    sonst wenn hier = feld(1, 8, 5) und (hier != feld_davor oder gs_viewdir_bak != viewdir) und (nicht gs_dng15_lever_south oder nicht gs_dng15_lever_north)
+      blick_davor = viewdir
+    sonst wenn hier = feld(1, 8, 5) und (hier != feld_davor oder blick_davor != viewdir) und (nicht gs_dng15_lever_south oder nicht gs_dng15_lever_north)
       wert = viewdir
       zeile = format(text(23), wahl(wert = 0, text(21), wahl(wert = 2, text(22), wahl(wert = 3, text(19), text(20)))))
       für i von (wert := 0) bis 5
         wenn gs_groups_x[i] = 8 und gs_groups_y[i] = 1 und gruppe != i
           wert = 1
       ausgabe verbinde(zeile, wahl(wert = 0, text(24), text(25)))
-      gs_viewdir_bak = viewdir
+      blick_davor = viewdir
     sonst wenn hier = feld(1, 8, 2) und hier != feld_davor
       für i von (wert := 0) bis 5
         wenn gs_groups_x[i] = 8 und gs_groups_y[i] = 5 und gruppe != i
@@ -155,7 +155,7 @@ dungeon 15
         position_neu
       sonst
         ausgabe text(27)
-        y = gs_y_bak
+        y = y_davor
     sonst wenn hier = feld(1, 8, 4) und hier != feld_davor
       für i von (wert := 0) bis 5
         wenn gs_groups_x[i] = 8 und gs_groups_y[i] = 1 und gruppe != i
@@ -166,7 +166,7 @@ dungeon 15
         position_neu
       sonst
         ausgabe text(27)
-        y = gs_y_bak
+        y = y_davor
     sonst wenn hier = feld(1, 1, 14) und hier != feld_davor
       beute_menge gs_dng15_chest_equips, text(38)
     sonst wenn hier = feld(1, 1, 11) und hier != feld_davor
@@ -230,10 +230,7 @@ dungeon 15
           gs_dng15_undead_fight = 1
     sonst wenn hier = feld(3, 13, 3) und hier != feld_davor
       wenn zufall(100) < 10
-        fluchtfeld[west] = feld(3, 13, 5, süd)
-        fluchtfeld[süd] = feld(3, 13, 5, süd)
-        fluchtfeld[ost] = feld(3, 13, 5, süd)
-        fluchtfeld[nord] = feld(3, 13, 5, süd)
+        flucht_nach feld(3, 13, 5, süd)
         wenn nicht kampf(kampf.dfin26)
           gs_dng15_undead_fight = 1
     sonst wenn (hier = feld(2, 8, 9) oder hier = feld(2, 9, 9)) und hier != feld_davor
@@ -254,10 +251,7 @@ dungeon 15
       wenn gs_dng15_took_cursed_money
         gespräch 19, 1
       sonst wenn nicht gs_got_grimring
-        fluchtfeld[west] = feld(3, 10, 10, nord)
-        fluchtfeld[süd] = feld(3, 10, 10, nord)
-        fluchtfeld[ost] = feld(3, 10, 10, nord)
-        fluchtfeld[nord] = feld(3, 10, 10, nord)
+        flucht_nach feld(3, 10, 10, nord)
         wenn nicht kampf(kampf.dfin28)
           hauptbild
           position_neu
@@ -277,14 +271,14 @@ dungeon 15
     sonst wenn hier = feld(0, 0, 11) und hier != feld_davor
       wenn gs_dng15_took_cursed_money
         ausgabe text(6)
-        x = gs_x_bak
-        y = gs_y_bak
+        x = x_davor
+        y = y_davor
       sonst
         dungeon_verlassen
         ort = gs_travel_destination_town_id
         x = gs_travel_destination_x
         y = gs_travel_destination_y
-        ortsart = ortsart.none
+        ortsart = ortsart.kein
         blick = und_bits(gs_travel_destination_viewdir + 2, 3)
         ausgabe format(text(55), spieltext(gs_journey_destination_town_id + 235))
         zeit stunden(2)

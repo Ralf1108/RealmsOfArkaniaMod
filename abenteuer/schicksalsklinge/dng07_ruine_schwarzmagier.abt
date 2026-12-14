@@ -20,8 +20,8 @@ funktion DNG09_statues(prozent, bonus)
       karte[y * 16 + x] = und_bits(karte[y * 16 + x], 251)
       ausgabe text(10)
       für i von 1 bis 14
-        plog_alt = gs_gods_estimation[i]
-        gs_gods_estimation[i] = gs_gods_estimation[i] + bonus
+        plog_alt = göttergunst[i]
+        göttergunst[i] = göttergunst[i] + bonus
         gunstlog i, plog_alt, 8
       für held von 0 bis 6
         wenn lebt_in_gruppe(held)
@@ -38,39 +38,31 @@ dungeon 7
     hier = feld(ebene, x, y)
     held = erster_held()
     wenn hier = feld(0, 13, 2) und hier != feld_davor
-      wenn kartenart(karte[2 * 16 + 13]) != karte.stair_down
-        wiederhole
-          i = frage(text(8), text(9), text(10), text(11))
-        bis i != -1
+      wenn kartenfeld(13, 2) != kartenart.treppe_hinab
+        i = frage_pflicht(text(8), text(9), text(10), text(11))
         wenn i = 1
-          wenn (dietrich := hat_dietrich(held)) != -1
+          wenn (dietrich := dietrich_platz(held)) != -1
             wenn dietrich != -2
               talentwurf = talentprobe(held, talent.schloesser, 7)
               wenn talentwurf = -99
                 meldung_held spieltext(533)
                 held.gepäck_zerbrochen[held, dietrich] = 1
-                fluchtfeld[west] = hier
-                fluchtfeld[süd] = hier
-                fluchtfeld[ost] = hier
-                fluchtfeld[nord] = hier
+                flucht_nach hier
                 kampf kampf.f100_03
               sonst wenn talentwurf <= 0
                 meldung_held spieltext(532)
-                fluchtfeld[west] = hier
-                fluchtfeld[süd] = hier
-                fluchtfeld[ost] = hier
-                fluchtfeld[nord] = hier
+                flucht_nach hier
                 kampf kampf.f100_03
               sonst
                 karte[32 + 13] = und_bits(karte[32 + 13], 15)
-                karte[32 + 13] = oder_bits(karte[32 + 13], karte.stair_down * 16)
+                karte[32 + 13] = oder_bits(karte[32 + 13], kartenart.treppe_hinab * 16)
                 ap held, 1
             sonst
               meldung_held spieltext(531)
           sonst
             meldung_held spieltext(530)
         sonst wenn i = 2
-          held = wähle_held_fest(spieltext(317))
+          held = wähle_held_pflicht(spieltext(317))
           wenn held.typ[held] < typ.hexe
             ausgabe spieltext(330)
           sonst
@@ -78,19 +70,16 @@ dungeon 7
             wenn zauberwurf > 0
               astral_verlust held, zauberkosten(zauber.foramen_foraminor, 0)
               karte[32 + 13] = und_bits(karte[32 + 13], 15)
-              karte[32 + 13] = oder_bits(karte[32 + 13], karte.stair_down * 16)
+              karte[32 + 13] = oder_bits(karte[32 + 13], kartenart.treppe_hinab * 16)
               ap held, 1
             sonst wenn zauberwurf != -99
               astral_verlust held, zauberkosten(zauber.foramen_foraminor, 1)
-              fluchtfeld[west] = hier
-              fluchtfeld[süd] = hier
-              fluchtfeld[ost] = hier
-              fluchtfeld[nord] = hier
+              flucht_nach hier
               kampf kampf.f100_03
             sonst
               ausgabe format(spieltext(607), name(held))
-        x = gs_x_bak
-        y = gs_y_bak
+        x = x_davor
+        y = y_davor
         dungeon_drehen = -1
       sonst
         x = x + 1
@@ -119,7 +108,7 @@ dungeon 7
       ausgabe text(4)
     sonst wenn hier = feld(2, 1, 11) und hier != feld_davor und nicht gs_dng07_anti_mu_elixir_flag
       wenn janein(text(5))
-        gib gegenstand.mu_elixier_bad
+        gib gegenstand.mu_elixier_schlecht
         gs_dng07_anti_mu_elixir_flag = 1
     sonst wenn hier = feld(2, 10, 1) und hier != feld_davor
       wenn nicht kampf(kampf.f100_13)
@@ -142,21 +131,21 @@ dungeon 7
     sonst wenn hier = feld(0, 1, 14) und hier != feld_davor
       wenn janein(text(15))
         für held von 0 bis 6
-          wenn held.typ[held] != typ.none und held.ermutigt[held]
+          wenn held.typ[held] != typ.kein und held.ermutigt[held]
             held.eigenschaft[held, eigenschaft.mu] = held.eigenschaft[held, eigenschaft.mu] - 3
             held.ermutigt[held] = 0
         dungeon_verlassen
         ort = gs_travel_destination_town_id
         x = gs_travel_destination_x
         y = gs_travel_destination_y
-        ortsart = ortsart.none
+        ortsart = ortsart.kein
         blick = und_bits(gs_travel_destination_viewdir + 2, 3)
         ausgabe format(text(14), spieltext(gs_journey_destination_town_id + 235))
         zeit stunden(3)
         überblenden = 3
       sonst
-        y = gs_y_bak
-        x = gs_x_bak
+        y = y_davor
+        x = x_davor
     textbreite = breite_davor
     feld_davor = hier
 

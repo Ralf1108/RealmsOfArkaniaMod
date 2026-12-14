@@ -3,21 +3,15 @@
 bei reiseereignis 16
   wenn nicht gs_tevent016_flag
     gesicht 46
-    wiederhole
-      antwort = dialog(1, 0, text2(19), text2(20), text2(21))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(19), text2(20), text2(21))
     wenn antwort = 1
       dialog_kurz 0, text2(22)
     sonst
-      wiederhole
-        antwort = dialog(1, 0, text2(23), text2(24), text2(25))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, 0, text2(23), text2(24), text2(25))
       wenn antwort = 1
         dialog_kurz 0, text2(26)
       sonst
-        wiederhole
-          antwort = dialog(1, 0, text2(27), text2(28), text2(29))
-        bis antwort != -1
+        antwort = dialog_pflicht(mit_gesicht, 0, text2(27), text2(28), text2(29))
         wenn antwort = 2
           dialog_kurz 0, text2(30)
         sonst
@@ -32,14 +26,14 @@ bei reiseereignis 16
             held = zufallsheld()
             wenn eigenschaftsprobe(held, eigenschaft.ge, 0) > 0
               zeit minuten(15)
-              ansage = format(text2(35), name(held), fürwort(held.geschlecht[held], fall.1st))
+              ansage = format(text2(35), name(held), fürwort(held.geschlecht[held], fall.nominativ))
               dialog_kurz 0, ansage
               dialog_kurz 0, text2(36)
             sonst
-              ansage = format(text2(34), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.4th), fürwort(held.geschlecht[held], fall.3rd), fürwort(held.geschlecht[held], fall.4th))
+              ansage = format(text2(34), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.akkusativ), fürwort(held.geschlecht[held], fall.dativ), fürwort(held.geschlecht[held], fall.akkusativ))
               dialog_kurz 0, ansage
               zeit stunden(1)
-              ansage = format(text2(37), name(held), fürwort(held.geschlecht[held], fall.2nd))
+              ansage = format(text2(37), name(held), fürwort(held.geschlecht[held], fall.genitiv))
               dialog_kurz 0, ansage
               ap held, 5
               verlieren held, 10, spieltext(506)
@@ -72,9 +66,7 @@ bei reiseereignis 94
   wenn gs_daspota_treasure_hint != 0
     ausgabe text2(3)
     gesicht 53
-    wiederhole
-      antwort = dialog(1, 0, text2(4), text2(5), text2(6))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(4), text2(5), text2(6))
     wenn antwort = 1
       gs_travel_detour = dungeon.daspotaschatz
 
@@ -95,13 +87,11 @@ bei reiseereignis 95
       ausgabe text2(16)
       fertig = 1
     sonst wenn counter_failed = counter_heroes
-      wiederhole
-        counter_failed = frage(text2(9), text2(10), text2(11))
-      bis counter_failed != -1
+      counter_failed = frage_pflicht(text2(9), text2(10), text2(11))
       wenn counter_failed = 2
-        ortsart = ortsart.wildcamp
+        ortsart = ortsart.wildnislager
         ort_besuchen
-        ortsart = ortsart.none
+        ortsart = ortsart.kein
         TRV_load_textfile -1
       sonst
         gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
@@ -109,15 +99,13 @@ bei reiseereignis 95
     sonst
       counter_heroes = 0
       wiederhole
-        wiederhole
-          counter_failed = frage(wahl(counter_heroes = 0, text2(12), text2(87)), text2(13), text2(14), text2(15))
-        bis counter_failed != -1
+        counter_failed = frage_pflicht(wahl(counter_heroes = 0, text2(12), text2(87)), text2(13), text2(14), text2(15))
         wenn counter_failed = 1
           zeit stunden(2)
           ausgabe text2(16)
           fertig = 1
         sonst wenn counter_failed = 2
-          held = wähle_held_fest(spieltext(317))
+          held = wähle_held_pflicht(spieltext(317))
           wenn held.typ[held] < typ.hexe
             ausgabe spieltext(330)
           sonst
@@ -140,9 +128,7 @@ bei reiseereignis 95
   bis fertig
 
 bei reiseereignis 96
-  wiederhole
-    antwort = frage(text2(17), text2(18), text2(19))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(17), text2(18), text2(19))
   wenn antwort = 1
     wenn talentprobe(erster_held(), talent.orientierung, 2) > 0
       zeit stunden(3)
@@ -165,28 +151,22 @@ bei reiseereignis 96
     sonst
       zeit stunden(4)
       ausgabe text2(25)
-      ortsart = ortsart.wildcamp
+      ortsart = ortsart.wildnislager
       ort_besuchen
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
       TRV_load_textfile -1
       ausgabe text2(26)
 
 bei reiseereignis 126
-  wiederhole
-    antwort = frage(text2(0), text2(1), text2(2))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(0), text2(1), text2(2))
   wenn antwort = 1
-    wiederhole
-      antwort = frage(text2(3), text2(4), text2(5))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(3), text2(4), text2(5))
     wenn antwort = 1
       gs_travel_detour = dungeon.kultstaette_des_namenlosen
 
 bei reiseereignis 127
   gesicht 14
-  wiederhole
-    antwort = dialog(1, 0, text2(6), text2(7), text2(8), text2(9))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, 0, text2(6), text2(7), text2(8), text2(9))
   wenn antwort = 1 oder antwort = 2
     dialog_kurz 0, wahl(antwort = 1, text2(10), text2(11))
     zeit minuten(30)
@@ -205,51 +185,37 @@ bei reiseereignis 129
     gs_tevent129_flag = 1
     ausgabe text2(12)
     gesicht 53
-    wiederhole
-      antwort = dialog(1, 0, text2(13), text2(14), text2(15))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(13), text2(14), text2(15))
     wenn antwort = 1
       gs_travel_detour = dungeon.drachenhort
   sonst wenn gs_tevent129_flag
     gesicht 53
-    wiederhole
-      antwort = dialog(1, 0, text2(16), text2(17), text2(18))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(16), text2(17), text2(18))
     wenn antwort = 1
       gs_travel_detour = dungeon.drachenhort
 
 bei reiseereignis 47
   ran_off_or_dest = 0
-  wiederhole
-    antwort = frage(text2(0), text2(1), text2(2))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(0), text2(1), text2(2))
   wenn antwort = 1
     ausgabe text2(3)
   sonst
-    wiederhole
-      antwort = frage(text2(4), text2(5), text2(6))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(4), text2(5), text2(6))
     wenn antwort = 1
-      wiederhole
-        antwort = frage(text2(7), text2(9), text2(8))
-      bis antwort != -1
+      antwort = frage_pflicht(text2(7), text2(9), text2(8))
       wenn antwort = 1
         ausgabe text2(10)
       sonst
         ran_off_or_dest = 1
     wenn antwort = 2
       gesicht 42
-      wiederhole
-        antwort = dialog(1, 0, wahl(nicht ran_off_or_dest, text2(15), text2(11)), text2(12), text2(13))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, 0, wahl(nicht ran_off_or_dest, text2(15), text2(11)), text2(12), text2(13))
       wenn antwort = 1
         dialog_kurz 0, text2(14)
       sonst
         ran_off_or_dest = zufall(2) - 1
         wenn nicht ran_off_or_dest
-          wiederhole
-            antwort = dialog(1, 0, text2(16), text2(17), text2(18), text2(19))
-          bis antwort != -1
+          antwort = dialog_pflicht(mit_gesicht, 0, text2(16), text2(17), text2(18), text2(19))
           wenn antwort = 3
             dialog_kurz 0, text2(20)
           sonst
@@ -265,9 +231,7 @@ bei reiseereignis 47
               y = 10
             gs_travel_detour = 99
         sonst
-          wiederhole
-            antwort = dialog(1, 0, text2(21), text2(22), text2(19))
-          bis antwort != -1
+          antwort = dialog_pflicht(mit_gesicht, 0, text2(21), text2(22), text2(19))
           wenn antwort = 2
             dialog_kurz 0, text2(20)
           sonst
@@ -280,19 +244,13 @@ bei reiseereignis 47
 
 bei reiseereignis 100
   wenn gs_tevent100_flag
-    wiederhole
-      wert = frage(text2(52), text2(53), text2(54), text2(55))
-    bis wert != -1
+    wert = frage_pflicht(text2(52), text2(53), text2(54), text2(55))
     wenn wert = 1
       ausgabe text2(56)
       ereignisbild = 1
-      bild_laden 11
-      hauptbild
-      bild_zeigen 0
+      bild 11
       ausgabe text2(57)
-      wiederhole
-        wert = frage(text2(58), text2(59), text2(60))
-      bis wert != -1
+      wert = frage_pflicht(text2(58), text2(59), text2(60))
       wenn wert = 1
         gs_travel_detour = dungeon.ruine_des_schwarzmagiers
       sonst
@@ -303,7 +261,7 @@ bei reiseereignis 100
           held = erster_held()
           eigenschaft_ändern held, eigenschaft.ge, -2, tage(1)
           zeit minuten(15)
-          ausgabe format(text2(69), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.1st))
+          ausgabe format(text2(69), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.nominativ))
         ausgabe text2(70)
       neu_zeichnen = 1
     sonst wenn wert = 3

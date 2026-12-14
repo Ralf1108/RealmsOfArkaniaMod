@@ -12,19 +12,13 @@ bei reiseereignis 80
       wenn held = -1
         held = erster_held()
       zeile = format(text2(87), name(held))
-      wiederhole
-        antwort = frage(zeile, text2(88), text2(89))
-      bis antwort != -1
+      antwort = frage_pflicht(zeile, text2(88), text2(89))
       wenn antwort = 1
         zeit stunden(1)
-        wiederhole
-          antwort = frage(text2(90), text2(91), text2(92))
-        bis antwort != -1
+        antwort = frage_pflicht(text2(90), text2(91), text2(92))
         wenn antwort = 2
           zeit stunden(1)
-          wiederhole
-            antwort = frage(text2(93), text2(94), text2(95))
-          bis antwort != -1
+          antwort = frage_pflicht(text2(93), text2(94), text2(95))
           wenn antwort = 1
             ausgabe text2(96)
             gs_tevent080_tatzelwurm = 2
@@ -48,9 +42,7 @@ bei reiseereignis 83
 bei reiseereignis 84
   wenn nicht gs_tevent084_flag
     gesicht 44
-    wiederhole
-      antwort = dialog(1, 0, text2(97), text2(98), text2(99))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(97), text2(98), text2(99))
     wenn antwort = 1
       wenn nicht kampf(kampf.f084)
         gs_tevent084_flag = 1
@@ -73,12 +65,10 @@ bei reiseereignis 85
 
 bei reiseereignis 86
   gesicht 58
-  wiederhole
-    antwort = dialog(1, 0, text2(100), text2(101), text2(102))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, 0, text2(100), text2(101), text2(102))
   wenn antwort = 1
     für held von 0 bis 6
-      wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+      wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
         schaden held, 2
     dialog_kurz 0, text2(103)
     wenn nicht gs_tevent086_flag
@@ -98,9 +88,9 @@ bei reiseereignis 89
 
 bei reiseereignis 97
   wenn TRV_enter_hut_question()
-    ortsart = ortsart.wildcamp
+    ortsart = ortsart.wildnislager
     ort_besuchen
-    ortsart = ortsart.none
+    ortsart = ortsart.kein
 
 # travelevent 98: a gap
 bei reiseereignis 98
@@ -125,12 +115,12 @@ bei reiseereignis 98
       held = erster_held()
       krankheit held, krankheit.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaft.kk] + held.eigenschaft_zuschlag[held, eigenschaft.kk])
       verlieren held, 1, spieltext(506)
-      ortsart = ortsart.wildcamp
+      ortsart = ortsart.wildnislager
       ort_besuchen
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
       TRV_load_textfile -1
     sonst
-      held = (held_nr := wähle_held_fest(text2(34)))
+      held = (held_nr := wähle_held_pflicht(text2(34)))
       wenn talentprobe(held, talent.akrobatik, 0) > 0
         ausgabe format(text2(35), name(held))
         held = 0
@@ -145,17 +135,13 @@ bei reiseereignis 98
       sonst
         ausgabe format(text2(32), name(held))
         verschwinden held, held_nr, 33
-        wiederhole
-          antwort = frage(text2(37), text2(28), text2(29), text2(30))
-        bis antwort != -1
+        antwort = frage_pflicht(text2(37), text2(28), text2(29), text2(30))
         repeat = 1
   bis nicht repeat
 
 bei reiseereignis 99
   wenn nicht gs_tevent099_flag
-    wiederhole
-      antwort = frage(text2(38), text2(39), text2(40))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(38), text2(39), text2(40))
     wenn antwort = 1
       wenn nicht kampf(kampf.f099)
         gs_tevent099_flag = 1
@@ -167,9 +153,7 @@ bei reiseereignis 99
 bei reiseereignis 101
   wenn nicht gs_tevent101_flag
     zeile = format(text2(41), (handicap := zufall(4) + 2))
-    wiederhole
-      antwort = frage(zeile, text2(42), text2(43))
-    bis antwort != -1
+    antwort = frage_pflicht(zeile, text2(42), text2(43))
     kampf_höchstens = handicap
     wenn antwort = 1
       wenn nicht kampf(kampf.f101)
@@ -181,15 +165,13 @@ bei reiseereignis 101
 
 bei reiseereignis 102
   wenn TRV_enter_hut_question()
-    ortsart = ortsart.wildcamp
+    ortsart = ortsart.wildnislager
     ort_besuchen
-    ortsart = ortsart.none
+    ortsart = ortsart.kein
 
 bei reiseereignis 103
   held = erster_held()
-  wiederhole
-    antwort = frage(text2(44), text2(45), text2(46))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(44), text2(45), text2(46))
   wenn antwort = 1
     wenn talentprobe(held, talent.orientierung, 2) > 0
       zeit stunden(4)
@@ -212,9 +194,9 @@ bei reiseereignis 103
     sonst
       zeit stunden(6)
       ausgabe text2(52)
-      ortsart = ortsart.wildcamp
+      ortsart = ortsart.wildnislager
       ort_besuchen
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
       TRV_load_textfile -1
       ausgabe text2(53)
 
@@ -237,13 +219,11 @@ bei reiseereignis 104
       dialog_kurz 0, text2(63)
       fertig = 1
     sonst wenn antwort = nr_heroes
-      wiederhole
-        antwort = dialog(1, 0, text2(56), text2(57), text2(58))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, 0, text2(56), text2(57), text2(58))
       wenn antwort = 2
-        ortsart = ortsart.wildcamp
+        ortsart = ortsart.wildnislager
         ort_besuchen
-        ortsart = ortsart.none
+        ortsart = ortsart.kein
         TRV_load_textfile -1
         gesicht 57
       sonst
@@ -252,15 +232,13 @@ bei reiseereignis 104
     sonst
       nr_heroes = 0
       wiederhole
-        wiederhole
-          antwort = dialog(1, 0, wahl(nr_heroes = 0, text2(59), text2(87)), text2(60), text2(61), text2(62))
-        bis antwort != -1
+        antwort = dialog_pflicht(mit_gesicht, 0, wahl(nr_heroes = 0, text2(59), text2(87)), text2(60), text2(61), text2(62))
         wenn antwort = 1
           zeit stunden(2)
           dialog_kurz 0, text2(63)
           fertig = 1
         sonst wenn antwort = 2
-          held = wähle_held_fest(spieltext(317))
+          held = wähle_held_pflicht(spieltext(317))
           wenn held.typ[held] < typ.hexe
             ausgabe spieltext(330)
           sonst
@@ -284,9 +262,9 @@ bei reiseereignis 104
 
 bei reiseereignis 105
   wenn TRV_enter_hut_question()
-    ortsart = ortsart.wildcamp
+    ortsart = ortsart.wildnislager
     ort_besuchen
-    ortsart = ortsart.none
+    ortsart = ortsart.kein
 
 bei reiseereignis 106
   wenn talentprobe(erster_held(), talent.wildnisleben, 4) > 0 und nicht gs_tevent106_flag oder gs_tevent106_flag
@@ -294,12 +272,8 @@ bei reiseereignis 106
     TRV_found_camp_place 1
 
 bei reiseereignis 107
-  bild_laden 1
-  hauptbild
-  bild_zeigen 0
-  wiederhole
-    antwort = frage(text2(64), text2(65), text2(66))
-  bis antwort != -1
+  bild 1
+  antwort = frage_pflicht(text2(64), text2(65), text2(66))
   wenn antwort = 1
     für held von 0 bis 6
       wenn lebt_in_gruppe(held) und talentprobe(held, talent.klettern, 1) <= 0
@@ -317,23 +291,18 @@ bei reiseereignis 107
   sonst
     zeit stunden(12)
     ausgabe text2(68)
-  bild_aus
-  neu_zeichnen = 1
+  bild_ende
 
 bei reiseereignis 108
   wenn talentprobe(erster_held(), talent.sinnesschaerfe, 3) > 0 und nicht gs_tevent108_flag
     gs_tevent108_flag = 1
     dialog_kurz 53, text2(72)
-    wiederhole
-      antwort = dialog(1, 0, text2(73), text2(74), text2(75))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(73), text2(74), text2(75))
     wenn antwort = 1
       gs_travel_detour = dungeon.orkbehausung
   sonst wenn gs_tevent108_flag
     gesicht 53
-    wiederhole
-      antwort = dialog(1, 0, text2(76), text2(77), text2(78))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(76), text2(77), text2(78))
     wenn antwort = 1
       gs_travel_detour = dungeon.orkbehausung
 

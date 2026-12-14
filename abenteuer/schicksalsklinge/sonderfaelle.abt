@@ -6,7 +6,7 @@ bei zeit_tick
     wenn gs_dng07_poison_timer % minuten(15) = 0
       für held von 0 bis 6
         hier = held.gruppe[held] = gruppe und dungeon_nr = dungeon.ruine_des_schwarzmagiers
-        wenn held.typ[held] = typ.none
+        wenn held.typ[held] = typ.kein
           weiter
         wenn nicht hier und gs_groups_dungeon_id[held.gruppe[held]] != dungeon.ruine_des_schwarzmagiers
           weiter
@@ -46,7 +46,7 @@ bei zeit_tag
   gs_academy_daily_curse = 0
   wenn gs_drug_timer
     gs_drug_timer = gs_drug_timer - 1
-  wenn gs_year = 17 und gs_month >= 10 und gs_day_of_month >= 17
+  wenn datum.jahr = 17 und datum.monat >= 10 und datum.tag >= 17
     spielzustand = zustand.timeup
 
 bei zeit_monat
@@ -55,11 +55,11 @@ bei zeit_monat
 
 bei kampf_merkmale (nummer)
   wenn nummer = kampf.f144
-    zurück 1
-  sonst wenn nummer = kampf.campfight1 oder nummer = kampf.campfight2 oder nummer = kampf.campfight3 oder nummer = kampf.campfight4
-    zurück 2
-  sonst wenn nummer = kampf.dcampfight1 oder nummer = kampf.dcampfight2 oder nummer = kampf.dcampfight3 oder nummer = kampf.dcampfight4
-    zurück 4
+    zurück merkmal.zweikampf
+  sonst wenn nummer = kampf.lager_wildnis_1 oder nummer = kampf.lager_wildnis_2 oder nummer = kampf.lager_wildnis_3 oder nummer = kampf.lager_wildnis_4
+    zurück merkmal.lager_wildnis
+  sonst wenn nummer = kampf.lager_dungeon_1 oder nummer = kampf.lager_dungeon_2 oder nummer = kampf.lager_dungeon_3 oder nummer = kampf.lager_dungeon_4
+    zurück merkmal.lager_dungeon
 
 variable sk_lagerkampf_kampf[8] = 217, 218, 219, 232, 254, 255, 256, 257
 
@@ -78,7 +78,7 @@ bei kampf_gegner_neu (gegner)
     gegner.mr[gegner] = 5
   sonst wenn kampf_nummer = kampf.f144 und gegner.art[gegner] != monster.orkchampion
     gegner.gefesselt[gegner] = 1
-  sonst wenn kampf_nummer = kampf.f126_08 und gegner.art[gegner] = monster.kultist_lvl_4
+  sonst wenn kampf_nummer = kampf.f126_08 und gegner.art[gegner] = monster.kultist_stufe_4
     gegner.furcht[gegner] = 1
 
 bei kampf_gegnerzug (gegner)
@@ -93,7 +93,7 @@ bei kampf_gegnerzug (gegner)
     gegner.bp[gegner] = 0
 
 bei kampf_gegner_tot (gegner)
-  wenn kampf_nummer = kampf.f126_08 und gegner.art[gegner] = monster.kultist_lvl_4
+  wenn kampf_nummer = kampf.f126_08 und gegner.art[gegner] = monster.kultist_stufe_4
     gs_dng09_cultist_flag = 0
   sonst wenn kampf_nummer = kampf.f144 und gegner.art[gegner] = monster.orkchampion und nicht kampf_tumult
     kampf_läuft = 0
@@ -106,17 +106,17 @@ bei kampf_vorteil (held, gegner)
   zurück gs_tevent071_orcstatue und held.typ[held] = typ.zwerg und gegner.bild[gegner] = figur.ork
 
 bei kampf_waffenbonus (held)
-  zurück wahl(held.gepäck[held, platz.right_hand] = gegenstand.das_schwert_grimring und kampf_nummer = kampf.f144, 5, 0)
+  zurück wahl(held.gepäck[held, platz.rechte_hand] = gegenstand.das_schwert_grimring und kampf_nummer = kampf.f144, 5, 0)
 
 bei gegner_harmlos (monster)
-  zurück monster = monster.heshtot_weak
+  zurück monster = monster.heshthot_schwach
 
 funktion bogen_nehmen(held)
-  wenn kampfrunde != 0 oder held.gepäck[held, platz.right_hand] = gegenstand.langbogen oder platz_von(held, gegenstand.pfeil) = -1 oder platz_von(held, gegenstand.langbogen) = -1
+  wenn kampfrunde != 0 oder held.gepäck[held, platz.rechte_hand] = gegenstand.langbogen oder platz_von(held, gegenstand.pfeil) = -1 oder platz_von(held, gegenstand.langbogen) = -1
     zurück
-  tauschen platz.right_hand, platz_von(held, gegenstand.langbogen), held
-  wenn held.gepäck[held, platz.left_hand] != gegenstand.pfeil
-    tauschen platz.left_hand, platz_von(held, gegenstand.pfeil), held
+  tauschen platz.rechte_hand, platz_von(held, gegenstand.langbogen), held
+  wenn held.gepäck[held, platz.linke_hand] != gegenstand.pfeil
+    tauschen platz.linke_hand, platz_von(held, gegenstand.pfeil), held
   zurück 1
 
 bei nsc_kampfzug (held, platz)
@@ -124,7 +124,7 @@ bei nsc_kampfzug (held, platz)
   wenn held.nsc[held] = begleiter.nariell
     bogen_nehmen held
   sonst wenn held.nsc[held] = begleiter.harika
-    flieht = held.le[held] <= 12 und nicht bogen_nehmen(held) und waffe_fernkampf(held) = waffenbild.none
+    flieht = held.le[held] <= 12 und nicht bogen_nehmen(held) und waffe_fernkampf(held) = waffenbild.kein
   sonst wenn held.nsc[held] = begleiter.curian
     flieht = held.le[held] < 10 und held.ae[held] < 10
   sonst wenn held.nsc[held] = begleiter.ardora
@@ -138,18 +138,18 @@ bei nsc_kampfzug (held, platz)
 
 bei stadt_merkmale (stadt)
   wenn stadt = ort.thorwal oder stadt = ort.prem oder stadt = ort.phexcaer
-    zurück oder_bits(1, 2)
+    zurück merkmal.wache + merkmal.breit
   sonst wenn stadt = ort.oberorken
-    zurück 1
+    zurück merkmal.wache
 
 bei feldart (stadt, feld_x, feld_y)
   fall = oder_bits(stadt * 65536, stadtort(feld_x, feld_y))
   wenn fall = oder_bits(ort.thorwal * 65536, stadtort(4, 13))
-    zurück stadtfeld.black_finger
+    zurück stadtfeld.schwarzer_finger
   sonst wenn fall = oder_bits(ort.thorwal * 65536, stadtort(5, 2)) oder fall = oder_bits(ort.guddasunden * 65536, stadtort(1, 14))
-    zurück stadtfeld.signpost
+    zurück stadtfeld.wegweiser
   sonst wenn fall = oder_bits(ort.thorwal * 65536, stadtort(5, 1)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(5, 4)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(3, 6)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(13, 8)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(20, 11)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(5, 5)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(3, 10)) oder fall = oder_bits(ort.prem * 65536, stadtort(28, 9))
-    zurück stadtfeld.inn_or_tavern
+    zurück stadtfeld.herberge_taverne
   zurück -1
 
 bei wunder_bonus (gott)
@@ -163,9 +163,9 @@ bei schmied_schritt (zustand)
     dungeon_betreten dungeon.zwingfeste
     ebene = 3
     x = 11
-    gs_x_bak = 11
+    x_davor = 11
     y = 2
-    gs_y_bak = 2
+    y_davor = 2
     blick = süd
 
 bei schmied_zu (schmied2)
@@ -218,14 +218,12 @@ bei nsc_abschied (nsc)
 funktion npc_nariell()
   lade_text datei.nsc_ltx
   gesicht 20
-  wiederhole
-    antwort = dialog(1, spieltext(753), text(0), text(1), text(2), text(3))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, spieltext(753), text(0), text(1), text(2), text(3))
   wenn antwort = 1
-    dialog 1, spieltext(753), text(4)
+    dialog mit_gesicht, spieltext(753), text(4)
   sonst
     wiederhole
-      antwort = dialog(1, spieltext(753), wahl(antwort = 2, text(5), text(6)), text(7), text(8))
+      antwort = dialog(mit_gesicht, spieltext(753), wahl(antwort = 2, text(5), text(6)), text(7), text(8))
     bis antwort != -1
     wenn antwort = 2
       begleiter_dazu datei.npcs + 0
@@ -234,16 +232,14 @@ funktion npc_nariell()
 funktion npc_harika()
   lade_text datei.nsc_ltx
   gesicht 22
-  wiederhole
-    antwort = dialog(1, spieltext(754), text(10), text(11), text(12), text(13))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, spieltext(754), text(10), text(11), text(12), text(13))
   wenn antwort = 1
-    dialog 1, spieltext(754), text(14)
+    dialog mit_gesicht, spieltext(754), text(14)
   sonst wenn antwort = 2
     münzen = geld()
     antwort = wahl(münzen >= 2000, 2, 1)
     wiederhole
-      antwort = dialog_n(1, spieltext(754), text(15), antwort, text(17), text(18))
+      antwort = dialog_n(mit_gesicht, spieltext(754), text(15), antwort, text(17), text(18))
     bis antwort != -1
     wenn antwort = 2
       münzen = münzen - 2000
@@ -253,7 +249,7 @@ funktion npc_harika()
     münzen = geld()
     antwort = wahl(münzen >= 1500, 2, 1)
     wiederhole
-      antwort = dialog_n(1, spieltext(754), text(16), antwort, text(17), text(18))
+      antwort = dialog_n(mit_gesicht, spieltext(754), text(16), antwort, text(17), text(18))
     bis antwort != -1
     wenn antwort = 2
       münzen = münzen - 1500
@@ -264,14 +260,12 @@ funktion npc_harika()
 funktion npc_curian()
   lade_text datei.nsc_ltx
   gesicht 25
-  wiederhole
-    antwort = dialog(1, spieltext(755), text(20), text(21), text(22), text(23))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, spieltext(755), text(20), text(21), text(22), text(23))
   wenn antwort = 1
-    dialog 1, spieltext(755), text(24)
+    dialog mit_gesicht, spieltext(755), text(24)
   sonst
     wiederhole
-      antwort = dialog(1, spieltext(755), wahl(antwort = 2, text(25), text(26)), text(27), text(28))
+      antwort = dialog(mit_gesicht, spieltext(755), wahl(antwort = 2, text(25), text(26)), text(27), text(28))
     bis antwort != -1
     wenn antwort = 2
       begleiter_dazu datei.npcs + 2
@@ -280,46 +274,36 @@ funktion npc_curian()
 funktion npc_ardora()
   lade_text datei.nsc_ltx
   gesicht 21
-  wiederhole
-    antwort = dialog(1, spieltext(756), text(30), text(31), text(32), text(33))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(30), text(31), text(32), text(33))
   wenn antwort = 1
-    wiederhole
-      antwort = dialog(1, spieltext(756), text(34), text(35), text(36))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(34), text(35), text(36))
     wenn antwort = 2
-      dialog 1, spieltext(756), text(37)
+      dialog mit_gesicht, spieltext(756), text(37)
     sonst
-      wiederhole
-        antwort = dialog(1, spieltext(756), text(39), text(40), text(41))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(39), text(40), text(41))
       wenn antwort = 1
         begleiter_dazu datei.npcs + 3
       sonst
-        dialog 1, spieltext(756), text(42)
+        dialog mit_gesicht, spieltext(756), text(42)
   sonst
     wenn antwort = 2
-      dialog 1, spieltext(756), text(38)
-    wiederhole
-      antwort = dialog(1, spieltext(756), text(39), text(40), text(41))
-    bis antwort != -1
+      dialog mit_gesicht, spieltext(756), text(38)
+    antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(39), text(40), text(41))
     wenn antwort = 1
       begleiter_dazu datei.npcs + 3
     sonst
-      dialog 1, spieltext(756), text(42)
+      dialog mit_gesicht, spieltext(756), text(42)
   lade_gespräch datei.tavern_tlk
 
 funktion npc_garsvik()
   lade_text datei.nsc_ltx
   gesicht 23
-  wiederhole
-    antwort = dialog(1, spieltext(757), text(44), text(45), text(46), text(47))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, spieltext(757), text(44), text(45), text(46), text(47))
   wenn antwort = 1
-    dialog 1, spieltext(757), text(48)
+    dialog mit_gesicht, spieltext(757), text(48)
   sonst
     wiederhole
-      antwort = dialog(1, spieltext(757), wahl(antwort = 2, text(49), text(50)), text(51), text(52))
+      antwort = dialog(mit_gesicht, spieltext(757), wahl(antwort = 2, text(49), text(50)), text(51), text(52))
     bis antwort != -1
     wenn antwort = 2
       begleiter_dazu datei.npcs + 4
@@ -328,14 +312,12 @@ funktion npc_garsvik()
 funktion npc_erwo()
   lade_text datei.nsc_ltx
   gesicht 24
-  wiederhole
-    antwort = dialog(1, spieltext(758), text(54), text(55), text(56), text(57))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, spieltext(758), text(54), text(55), text(56), text(57))
   wenn antwort = 1
-    dialog 1, spieltext(758), text(58)
+    dialog mit_gesicht, spieltext(758), text(58)
   sonst
     wiederhole
-      antwort = dialog(1, spieltext(758), wahl(antwort = 2, text(59), text(60)), text(61), text(62))
+      antwort = dialog(mit_gesicht, spieltext(758), wahl(antwort = 2, text(59), text(60)), text(61), text(62))
     bis antwort != -1
     wenn antwort = 2
       begleiter_dazu datei.npcs + 5
@@ -346,7 +328,7 @@ bei dungeon_betreten (dungeon)
     gs_dng13_collapsecount = 0
     gs_dng13_herocount = helden_zahl()
   sonst wenn dungeon = dungeon.zwingfeste
-    ortsart = ortsart.none
+    ortsart = ortsart.kein
 
 bei dungeon_verlassen
   gs_deathtrap = 0
@@ -418,7 +400,7 @@ funktion orkdokument_lesen()
 
 funktion beutel_oeffnen()
   wenn dungeon_nr = dungeon.ruine_des_schwarzmagiers und ebene = 0
-    karte[3 * 16 + 10] = karte.corridor + 1
+    karte[3 * 16 + 10] = kartenart.gang + 1
   ausgabe spieltext(775)
   nimm nutzer, platz_von(nutzer, gegenstand.beutel), 1
 
@@ -525,9 +507,7 @@ funktion prolog_ghostship()
   lade_text datei.dngs_dtx + 1
   ausgabe text(18)
   ausgabe text(19)
-  wiederhole
-    antwort = frage(text(20), text(21), text(22))
-  bis antwort != -1
+  antwort = frage_pflicht(text(20), text(21), text(22))
   wenn antwort = 1
     neu_zeichnen = 0
     gs_travel_detour = dungeon.totenschiff

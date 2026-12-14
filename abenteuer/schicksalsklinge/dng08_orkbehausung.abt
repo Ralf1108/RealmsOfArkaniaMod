@@ -6,12 +6,12 @@ funktion DNG08_search_bed()
   held = erster_held()
   eigenschaft_ändern held, eigenschaft.ch, -2, stunden(6)
   wenn zufall(100) <= 10
-    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugung.indefinite_article, beugung.singular), beugung.4th_case), gegenstand.schnapsflasche, beugung.name_type_item))
+    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugung.unbestimmt, beugung.einzahl), beugung.akkusativ), gegenstand.schnapsflasche, beugung.gegenstand))
     gib gegenstand.schnapsflasche
     ausgabe zeile
     zähler = zähler + 1
   wenn zufall(100) <= 10
-    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugung.indefinite_article, beugung.singular), beugung.4th_case), gegenstand.dolch, beugung.name_type_item))
+    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugung.unbestimmt, beugung.einzahl), beugung.akkusativ), gegenstand.dolch, beugung.gegenstand))
     gib gegenstand.dolch
     ausgabe zeile
     zähler = zähler + 1
@@ -128,53 +128,51 @@ dungeon 8
         kampf kampf.f108_3b
     sonst wenn hier = feld(0, 11, 14) und hier != feld_davor
       ausgabe text(12)
-    sonst wenn hier = feld(0, 11, 11) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = west
-      wiederhole
-        i = frage(text(13), text(14), text(15), text(16))
-      bis i != -1
+    sonst wenn hier = feld(0, 11, 11) und (hier != feld_davor oder blick != blick_davor) und blick = west
+      i = frage_pflicht(text(13), text(14), text(15), text(16))
       wenn i = 2
         ausgabe text(17)
       sonst wenn i = 3
-        held = wähle_held_fest(text(18))
+        held = wähle_held_pflicht(text(18))
         ausgabe format(text(19), name(held))
         karte[208 + 8] = und_bits(karte[208 + 8], 15)
-        karte[208 + 8] = oder_bits(karte[208 + 8], karte.open_door * 16)
-        wenn gs_group_member_counts[gruppe] > 1
-          gs_viewdir_bak = blick
+        karte[208 + 8] = oder_bits(karte[208 + 8], kartenart.tür_offen * 16)
+        wenn gruppen_größe[gruppe] > 1
+          blick_davor = blick
           wert = 0
-          solange gs_group_member_counts[wert] != 0
+          solange gruppen_größe[wert] != 0
             nichts
             wert = wert + 1
           held.gruppe[held] = wert
-          gs_group_member_counts[wert] = gs_group_member_counts[wert] + 1
-          gs_group_member_counts[gruppe] = gs_group_member_counts[gruppe] - 1
+          gruppen_größe[wert] = gruppen_größe[wert] + 1
+          gruppen_größe[gruppe] = gruppen_größe[gruppe] - 1
           gruppe_ort_merken wert
       sonst
-        gs_viewdir_bak = blick
+        blick_davor = blick
     sonst wenn (hier = feld(0, 11, 10) oder hier = feld(0, 11, 12)) und hier != feld_davor
       für i von (wert := 0) bis 5
         wenn gs_groups_x[i] = 11 und gs_groups_y[i] = 11 und gs_groups_dungeon_id[i] = dungeon_nr und gs_groups_dng_level[i] = ebene und gruppe != i
           wert = 1
       wenn wert = 0
         karte[208 + 8] = und_bits(karte[208 + 8], 15)
-        karte[208 + 8] = oder_bits(karte[208 + 8], karte.closed_door * 16)
+        karte[208 + 8] = oder_bits(karte[208 + 8], kartenart.tür_zu * 16)
     sonst wenn hier = feld(0, 10, 12) und hier != feld_davor
       ausgabe text(20)
       für held von 0 bis 6
         wenn lebt_in_gruppe(held) und talentprobe(held, talent.klettern, 2) <= 0
-          ausgabe format(text(21), name(held), fürwort(held.geschlecht[held], fall.1st))
+          ausgabe format(text(21), name(held), fürwort(held.geschlecht[held], fall.nominativ))
           schaden held, 1W6 + 4
-    sonst wenn hier = feld(0, 5, 8) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = west und gs_dng08_secret_door_status != geheimtür.open
+    sonst wenn hier = feld(0, 5, 8) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng08_secret_door_status != geheimtür.open
       wenn gs_dng08_secret_door_status oder talentprobe((held := erster_held()), talent.sinnesschaerfe, 1) > 0
         gs_dng08_secret_door_status = geheimtür.discovered
         zeile = format(text(29), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht[held], fall.1st))
+        zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht[held], fall.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn wert > 0
           karte[8 * 16 + 4] = 0
           gs_dng08_secret_door_status = geheimtür.open
           position_neu
-        gs_viewdir_bak = blick
+        blick_davor = blick
     sonst wenn hier = feld(0, 5, 7) und hier != feld_davor
       ausgabe format(text(22), wahl(talentprobe(held, talent.goetter_kulte, 4) <= 0, text(23), text(24)))
     sonst wenn hier = feld(0, 5, 9) und hier != feld_davor
@@ -184,7 +182,7 @@ dungeon 8
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(33), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(3)
@@ -204,7 +202,7 @@ dungeon 8
     öffnen dietrich
     falle
       held = erster_held()
-      ausgabe format(text(11), name(held), fürwort(held.geschlecht[held], fall.2nd))
+      ausgabe format(text(11), name(held), fürwort(held.geschlecht[held], fall.genitiv))
       schaden held, 3W6
     beute
       beute_menge gs_dng08_chest1_content, text(34)

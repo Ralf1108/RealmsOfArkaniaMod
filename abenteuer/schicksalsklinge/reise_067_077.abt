@@ -5,13 +5,11 @@ variable g_tevent067_chest[10] = 113, 1, 92, 1, 169, 1, 13, 2, 255, 0
 bei reiseereignis 67
   wenn talentprobe(erster_held(), talent.sinnesschaerfe, 6) > 0 und nicht gs_tevent067_flag oder gs_tevent067_flag
     ausgabe text2(90)
-    wiederhole
-      antwort = frage(text2(91), text2(92), text2(93), text2(94))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(91), text2(92), text2(93), text2(94))
     wenn antwort = 2
-      ortsart = ortsart.wildcamp
+      ortsart = ortsart.wildnislager
       ort_besuchen
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
     sonst wenn antwort = 3
       held = 0
       für i von (anzahl := 0) bis 6
@@ -23,28 +21,26 @@ bei reiseereignis 67
         ausgabe text2(97)
         held = erster_held()
         gib_geld 7
-        ortsart = ortsart.wildcamp
+        ortsart = ortsart.wildnislager
         ort_besuchen
-        ortsart = ortsart.none
+        ortsart = ortsart.kein
       sonst
         ausgabe text2(95)
         für held von 0 bis 6
-          wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+          wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
             schaden held, zufall(8)
-        ortsart = ortsart.wildcamp
+        ortsart = ortsart.wildnislager
         ort_besuchen
-        ortsart = ortsart.none
+        ortsart = ortsart.kein
         TRV_load_textfile -1
       gs_tevent067_flag = 1
   sonst
     ausgabe text2(90)
-    wiederhole
-      antwort = frage(text2(91), text2(92), text2(93))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(91), text2(92), text2(93))
     wenn antwort = 2
-      ortsart = ortsart.wildcamp
+      ortsart = ortsart.wildnislager
       ort_besuchen
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
 
 bei reiseereignis 68
   zurück
@@ -67,9 +63,7 @@ bei reiseereignis 70
     wenn antwort und nicht gs_tevent070_trail_flag und talentprobe(erster_held(), talent.faehrtensuchen, 0) > 0 oder gs_tevent070_trail_flag != 0
       gs_tevent070_trail_flag = 1
       wenn nicht TRV_follow_trail_question()
-        wiederhole
-          antwort = frage(text2(0), text2(1), text2(2))
-        bis antwort != -1
+        antwort = frage_pflicht(text2(0), text2(1), text2(2))
         wenn antwort = 1
           TRV_hunt_generic 25, 3, -1, 3, 8, 3, 7, 2, 4, 35, 0
 
@@ -78,14 +72,10 @@ bei reiseereignis 71
   wenn talentprobe((held := erster_held()), talent.sinnesschaerfe, 8) > 0 und nicht gs_tevent071_flag
     gs_tevent071_flag = 1
     wenn talentprobe(held, talent.faehrtensuchen, 4) > 0
-      zeile = format(text2(13), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.3rd))
-      wiederhole
-        antwort = frage(zeile, text2(14), text2(15))
-      bis antwort != -1
+      zeile = format(text2(13), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.dativ))
+      antwort = frage_pflicht(zeile, text2(14), text2(15))
       wenn antwort = 2
-        wiederhole
-          antwort = frage(text2(16), text2(17), text2(18), text2(19))
-        bis antwort != -1
+        antwort = frage_pflicht(text2(16), text2(17), text2(18), text2(19))
         wenn antwort = 1
           TRV_swimm 2, 5
         sonst wenn antwort = 2
@@ -94,21 +84,19 @@ bei reiseereignis 71
           TRV_swimm -1, 0
         wenn antwort = 1 oder antwort = 2
           zeile = format(text2(22), name(held))
-          wiederhole
-            antwort = frage(zeile, text2(23), text2(24))
-          bis antwort != -1
+          antwort = frage_pflicht(zeile, text2(23), text2(24))
           wenn antwort = 1
             ausgabe text2(25)
             für i von 1 bis 14
-              plog_alt = gs_gods_estimation[i]
-              gs_gods_estimation[i] = gs_gods_estimation[i] + 500
+              plog_alt = göttergunst[i]
+              göttergunst[i] = göttergunst[i] + 500
               gunstlog i, plog_alt, 12
             gs_tevent071_orcstatue = 1
             ap_jeder 10
           sonst
             für i von 1 bis 14
-              plog_alt2 = gs_gods_estimation[i]
-              gs_gods_estimation[i] = 0
+              plog_alt2 = göttergunst[i]
+              göttergunst[i] = 0
               gunstlog i, plog_alt2, 13
           i = wahl(nicht have_raft, 1, 2)
           wiederhole
@@ -138,14 +126,10 @@ funktion tevent_unused_herb_swim()
   held = erster_held()
   wenn talentprobe(held, talent.sinnesschaerfe, 8) > 0 und nicht gs_tevent_unused_herb_flag oder gs_tevent_unused_herb_flag
     gs_tevent_unused_herb_flag = 1
-    zeile = format(text2(29), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.3rd))
-    wiederhole
-      antwort = frage(zeile, text2(30), text2(31))
-    bis antwort != -1
+    zeile = format(text2(29), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.dativ))
+    antwort = frage_pflicht(zeile, text2(30), text2(31))
     wenn antwort = 2
-      wiederhole
-        antwort = frage(text2(32), text2(33), text2(34), text2(35))
-      bis antwort != -1
+      antwort = frage_pflicht(text2(32), text2(33), text2(34), text2(35))
       wenn antwort = 1
         TRV_swimm 2, 5
       sonst wenn antwort = 2
@@ -175,9 +159,7 @@ bei reiseereignis 72
 bei reiseereignis 73
   wenn nicht gs_tevent073_flag
     gesicht 55
-    wiederhole
-      antwort = dialog(1, 0, text2(42), text2(43), text2(44))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(42), text2(43), text2(44))
     wenn antwort = 1
       dialog_kurz 0, text2(45)
       beute_menge gs_tevent073_corpse, text2(105)
@@ -187,9 +169,7 @@ bei reiseereignis 74
   wenn nicht gs_tevent074_flag
     gs_tevent074_flag = 1
     gesicht 49
-    wiederhole
-      antwort = dialog(1, text(49), text2(46), text2(47), text2(48), text2(49))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, text(49), text2(46), text2(47), text2(48), text2(49))
     wenn antwort = 1
       gs_tevent074_fight_result = TRV_fight_event(kampf.f074, 74)
     sonst wenn antwort = 2
@@ -204,12 +184,10 @@ bei reiseereignis 74
             antwort = i
         held = antwort
         ansage = format(text2(54), name(held))
-        dialog 1, text(49), ansage
+        dialog mit_gesicht, text(49), ansage
         schaden held, 2W6 + 4
     sonst
-      wiederhole
-        antwort = dialog(1, text(49), text2(50), text2(51), text2(52), text2(53))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, text(49), text2(50), text2(51), text2(52), text2(53))
       wenn antwort = 1
         geld_gruppe = geld()
         wenn geld_gruppe < 1500 * helden_zahl()
@@ -228,13 +206,9 @@ bei reiseereignis 74
 bei reiseereignis 75
   ret = -1
   wenn nicht gs_tevent075_flag
-    wiederhole
-      antwort = frage(text2(55), text2(56), text2(57))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(55), text2(56), text2(57))
     wenn antwort = 1
-      wiederhole
-        antwort = frage(text2(58), text2(59), text2(60), text2(61))
-      bis antwort != -1
+      antwort = frage_pflicht(text2(58), text2(59), text2(60), text2(61))
       wenn antwort = 1
         kampf_vorrang = 2
         ret = TRV_fight_event(kampf.f075_a, 75)
@@ -272,16 +246,12 @@ bei reiseereignis 76
     wenn talentprobe(erster_held(), talent.sinnesschaerfe, 5) > 0
       gs_tevent076_flag = 1
       dialog_kurz 53, text2(63)
-      wiederhole
-        antwort = dialog(1, 0, text2(64), text2(65), text2(66))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, 0, text2(64), text2(65), text2(66))
       wenn antwort = 1
         gs_travel_detour = dungeon.goblinhoehle
   sonst
     gesicht 53
-    wiederhole
-      antwort = dialog(1, 0, text2(67), text2(68), text2(69))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(67), text2(68), text2(69))
     wenn antwort = 1
       gs_travel_detour = dungeon.goblinhoehle
 
@@ -289,9 +259,7 @@ bei reiseereignis 77
   wenn nicht gs_tevent077_flag
     gs_tevent077_flag = 1
     gesicht 4
-    wiederhole
-      antwort = dialog(1, text(50), text2(70), text2(71), text2(72), text2(73))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, text(50), text2(70), text2(71), text2(72), text2(73))
     wenn antwort = 1
       gs_tevent077_fight_result = TRV_fight_event(186, 77)
     sonst wenn antwort = 2
@@ -306,12 +274,10 @@ bei reiseereignis 77
             antwort = i
         held = antwort
         ansage = format(text2(54), name(held))
-        dialog 1, text(50), ansage
+        dialog mit_gesicht, text(50), ansage
         schaden held, zufall(11) + 5
     sonst
-      wiederhole
-        antwort = dialog(1, text(50), text2(74), text2(75), text2(76), text2(77))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, text(50), text2(74), text2(75), text2(76), text2(77))
       wenn antwort = 1
         geld_gruppe = geld()
         wenn geld_gruppe < 1500 * helden_zahl()

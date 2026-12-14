@@ -1,91 +1,99 @@
-# Befehle der Skriptsprache. Daraus erzeugt Nativ/tools/skript_tabellen.py die Datei skript_tabellen.c und die Tabelle in docs/dsa-script/befehle.md.
+# Befehle der Skriptsprache. Daraus erzeugt Nativ/tools/skript_tabellen.py die Datei skript_tabellen.c und die Tabellen in docs/dsa-script/.
+#
+# OEFFENTLICHE SCHNITTSTELLE. Was in schnittstelle_1.0.txt steht, darf sich nicht mehr aendern, sonst gehen Abenteuer kaputt.
+#   Neues            name @1.1 = ...        gibt es ab dsa_script 1.1
+#   Ersetztes        name @1.0-1.4 = ...    gibt es nur bis 1.4, dahinter darf derselbe Name neu belegt werden
+#   Inneres          !name = ...            nur mit der Zeile "nutzt intern", ohne Zusage
+# Regeln: docs/dsa-script/versionen.md
 # Name = C-Funktion  Angaben  > Ergebnis | Beschreibung (Angaben mit Namen)
 # Angaben: z Zahl, h Held (Platz 0..6), H Held oder -1, t Text, T Text oder 0, m Merker (auch mit Platz: merker[3]), * beliebig viele, ? ab hier freiwillig
 # Ergebnis: - nichts, z Zahl, h Held (-1 = keiner), t Text.  C-Funktion mit Stern davor: von Hand geschrieben in skript_befehle.c
 
 ## Text und Fragen
-text = *text z > t | Text aus der geladenen Ortsdatei (nummer)
-text2 = *text2 z > t | Text aus der zweiten geladenen Datei (nummer)
-spieltext = *spieltext z > t | Text aus TEXT.LTX (nummer)
+!text = *text z > t | Text aus der geladenen Ortsdatei (nummer)
+!text2 = *text2 z > t | Text aus der zweiten geladenen Datei (nummer)
+!spieltext = *spieltext z > t | Text aus TEXT.LTX (nummer)
 format = *format t* > t | setzt Werte der Reihe nach in %s und %d ein (vorlage, werte ...)
 verbinde = *verbinde t* > t | hängt Texte aneinander (texte ...)
 gleich = *gleich tt > z | 1 = beide Texte sind gleich (a, b)
 eingabe_text = *eingabe_text > t | der zuletzt eingetippte Text
 ausgabe = GUI_output T > - | Textfenster, wartet auf eine Taste (text)
-meldung_held = print_msg_with_first_hero t > - | Textfenster, setzt den ersten handlungsfähigen Helden für %s ein (vorlage)
-ortszeile = GUI_print_loc_line t > - | Text in die Zeile unter dem Bild (text)
+!meldung_held = print_msg_with_first_hero t > - | Textfenster, setzt den ersten handlungsfähigen Helden für %s ein (vorlage)
+!ortszeile = GUI_print_loc_line t > - | Text in die Zeile unter dem Bild (text)
 janein = GUI_bool t > z | Frage mit Ja und Nein, 1 = ja (frage)
 eingabe = GUI_input tz > z | fragt nach einer Zahl oder einem Text, Ergebnis -1 = abgebrochen (frage, stellen)
 frage = *frage Tt* > z | Auswahl, Ergebnis ab 1, -1 = abgebrochen (frage, antworten ...)
-frage_n = *frage_n Tzt* > z | wie frage, zeigt nur die ersten antworten (frage, anzahl, antworten ...)
+frage_pflicht = *frage_pflicht Tt* > z | wie frage, fragt aber, bis eine Antwort kommt (frage, antworten ...)
+!frage_n = *frage_n Tzt* > z | wie frage, zeigt nur die ersten antworten (frage, anzahl, antworten ...)
 gesicht = load_in_head z > - | lädt ein Porträt für den nächsten Dialog (nummer)
-dialog = *dialog zTT?t* > z | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. bild 1 = geladenes Gesicht, 0 = ohne (bild, name, text, antworten ...)
-dialog_n = *dialog_n zTTzt* > z | wie dialog, zeigt nur die ersten antworten (bild, name, text, anzahl, antworten ...)
+dialog = *dialog zTT?t* > z | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. bild = mit_gesicht oder ohne_gesicht (bild, name, text, antworten ...)
+dialog_pflicht = *dialog_pflicht zTT?t* > z | wie dialog, fragt aber, bis eine Antwort kommt (bild, name, text, antworten ...)
+!dialog_n = *dialog_n zTTzt* > z | wie dialog, zeigt nur die ersten antworten (bild, name, text, anzahl, antworten ...)
 dialog_kurz = GUI_dialog_na zt > - | ein Satz mit Porträt ohne Antworten (gesicht, text)
-gespräch = do_talk zz > - | startet ein Gespräch (datei, person)
+!gespräch = do_talk zz > - | startet ein Gespräch (datei, person)
 fürwort = GUI_get_personal_pronoun zz > t | ER, SIE, IHN ... (geschlecht, fall)
-artikel = GUI_get_definite_article zz > t | DER, DIE, DAS ... (geschlecht, fall)
-beugung = GUI_name_inflect_with_article zzz > t | Name eines Gegenstands mit Artikel (form, nummer, art)
-beugung_fürwort = GUI_grammar_name_to_personal_pronoun zzz > t | passendes Fürwort zu einem Gegenstand (form, nummer, art)
-lade_text = load_tx z > - | lädt eine Textdatei für text() (datei)
-lade_text2 = load_tx2 z > - | lädt eine Textdatei für text2() (datei)
-lade_gespräch = load_tlk z > - | lädt eine Gesprächsdatei (datei)
-lade_auskunft = load_informer_tlk z > - | lädt eine Auskunftsdatei (datei)
-gesprächstitel = *gespraechstitel > t | Titel des laufenden Gesprächs
-gesprächstitel_setze = *gespraechstitel_setze t > - | Titel des laufenden Gesprächs ändern (titel)
+!artikel = GUI_get_definite_article zz > t | DER, DIE, DAS ... (geschlecht, fall)
+!beugung = GUI_name_inflect_with_article zzz > t | Name eines Gegenstands mit Artikel (form, nummer, art)
+!beugung_fürwort = GUI_grammar_name_to_personal_pronoun zzz > t | passendes Fürwort zu einem Gegenstand (form, nummer, art)
+!lade_text = load_tx z > - | lädt eine Textdatei für text() (datei)
+!lade_text2 = load_tx2 z > - | lädt eine Textdatei für text2() (datei)
+!lade_gespräch = load_tlk z > - | lädt eine Gesprächsdatei (datei)
+!lade_auskunft = load_informer_tlk z > - | lädt eine Auskunftsdatei (datei)
+!gesprächstitel = *gespraechstitel > t | Titel des laufenden Gesprächs
+!gesprächstitel_setze = *gespraechstitel_setze t > - | Titel des laufenden Gesprächs ändern (titel)
 gesicht_von = *gesicht_von h > - | nimmt das Porträt eines Helden für den nächsten Dialog (held)
-ohne_anfang = *ohne_anfang tt > t | schneidet den Anfang ab, wenn der Text so beginnt (text, anfang)
-gesprächspartner_gesicht = *partner_gesicht zz > - | ändert das Porträt eines Gesprächspartners (person, gesicht)
+!ohne_anfang = *ohne_anfang tt > t | schneidet den Anfang ab, wenn der Text so beginnt (text, anfang)
 
 ## Bild und Ton
-bild_laden = load_ani z > - | lädt das große Bild (nummer)
-bild_zeigen = init_ani z > - | zeigt das geladene Bild (art)
-bild_aus = disable_ani > - | beendet die Bewegung im Bild
-hauptbild = draw_main_screen > - | zeichnet den Hauptbildschirm neu
-statuszeile = draw_status_line > - | zeichnet die Heldenleiste neu
-schatzkarte = *schatzkarte > - | zeigt die Schatzkarte, startet den Block bei schatzkarte
-teilebild = *teilebild zmmmz > - | schwarzer Bildschirm, darauf alle Teile aus einer NVF-Datei, deren Platz in sichtbar nicht 0 ist (datei, sichtbar, x, y, anzahl)
-teilebild_ende = *teilebild_ende > - | wartet kurz und stellt den Bildschirm wieder her
-klang = play_voc z > - | spielt ein Geräusch (datei)
+bild = *bild z > - | zeigt ein großes Bild des Spiels, bis bild_ende (nummer)
+bild_ende = *bild_ende > - | beendet das große Bild
+!bild_laden = load_ani z > - | lädt das große Bild (nummer)
+!bild_zeigen = init_ani z > - | zeigt das geladene Bild (art)
+!bild_aus = disable_ani > - | beendet die Bewegung im Bild
+!hauptbild = draw_main_screen > - | zeichnet den Hauptbildschirm neu
+!statuszeile = draw_status_line > - | zeichnet die Heldenleiste neu
+!schatzkarte = *schatzkarte > - | zeigt die Schatzkarte, startet den Block bei schatzkarte
+!teilebild = *teilebild zmmmz > - | schwarzer Bildschirm, darauf alle Teile aus einer NVF-Datei, deren Platz in sichtbar nicht 0 ist (datei, sichtbar, x, y, anzahl)
+!teilebild_ende = *teilebild_ende > - | wartet kurz und stellt den Bildschirm wieder her
+klang = play_voc z > - | spielt ein Geräusch, klang.* (nummer)
 warte = vsync_or_key z > - | wartet oder bis eine Taste kommt (bilder)
-warte_bild = wait_for_vsync > - | wartet ein Bild
-maus_aus = call_mouse_bg > - | Mauszeiger verstecken
-maus_an = call_mouse > - | Mauszeiger zeigen
-bedienung = handle_gui_input > - | wartet auf eine Bedienung, Ergebnis in aktion
-statusfenster = status_menu z > - | öffnet das Heldenfenster (held)
-abspann_einleitung = final_intro > - | Bildfolge vor dem Endkampf
-hyggelik = show_hyggelik_ani > - | Bildfolge am Ende
+!maus_aus = call_mouse_bg > - | Mauszeiger verstecken
+!maus_an = call_mouse > - | Mauszeiger zeigen
+!bedienung = handle_gui_input > - | wartet auf eine Bedienung, Ergebnis in aktion
+!statusfenster = status_menu z > - | öffnet das Heldenfenster (held)
+!abspann_einleitung = final_intro > - | Bildfolge vor dem Endkampf
+!hyggelik = show_hyggelik_ani > - | Bildfolge am Ende
 
 ## Zufall und Proben
 zufall = random_schick z > z | 1 bis hoch (hoch)
 zufall_von = random_interval zz > z | niedrig bis hoch (niedrig, hoch)
 würfle = *wuerfle zz > z | Summe mehrerer Würfel, kurz 2W6 (anzahl, seiten)
-würfle_plus = dice_roll zzz > z | Summe mehrerer Würfel plus Zuschlag (anzahl, seiten, zuschlag)
 talentprobe = test_talent hzz > z | über 0 = gelungen, -99 = Patzer (held, talent, erschwernis)
 eigenschaftsprobe = test_attrib hzz > z | über 0 = gelungen, -99 = Patzer (held, eigenschaft, erschwernis)
 zauberprobe = test_spell hzz > z | über 0 = gelungen, -99 = Patzer (held, zauber, erschwernis)
-zauberprobe_gruppe = test_spell_group zz > z | wie zauberprobe, aber irgendein Held (zauber, erschwernis)
+!zauberprobe_gruppe = test_spell_group zz > z | wie zauberprobe, aber irgendein Held (zauber, erschwernis)
 zauberkosten = get_spell_cost zz > z | Astralpunkte (zauber, halb)
 
-probenlog = *probenlog zH* > - | schreibt eine Zeile in das Probenlog (art, held, werte ...)
+!probenlog = *probenlog zH* > - | schreibt eine Zeile in das Probenlog (art, held, werte ...)
 
-gunstlog = *gunstlog zzz > - | schreibt eine geänderte Göttergunst in das Probenlog (gott, vorher, grund)
+!gunstlog = *gunstlog zzz > - | schreibt eine geänderte Göttergunst in das Probenlog (gott, vorher, grund)
 
 ## Helden
 erster_held = get_first_hero_available_in_group > h | erster handlungsfähiger Held
-zweiter_held = get_second_hero_available_in_group > h | zweiter handlungsfähiger Held
-zufallsheld = get_random_hero > z | irgendein lebender Held der Gruppe
-schwerster_held = get_heaviest_hero > h | Held mit dem größten Gewicht samt Gepäck
-gewicht = get_hero_weight h > z | Gewicht samt Gepäck (held)
-wähle_held = select_hero_ok t > z | der Spieler wählt, -1 = abgebrochen (frage)
-wähle_held_fest = select_hero_ok_forced t > z | der Spieler muss wählen (frage)
+!zweiter_held = get_second_hero_available_in_group > h | zweiter handlungsfähiger Held
+zufallsheld = get_random_hero > i | irgendein lebender Held der Gruppe
+!schwerster_held = get_heaviest_hero > h | Held mit dem größten Gewicht samt Gepäck
+!gewicht = get_hero_weight h > z | Gewicht samt Gepäck (held)
+wähle_held = select_hero_ok t > i | der Spieler wählt, -1 = abgebrochen (frage)
+wähle_held_pflicht = select_hero_ok_forced t > i | der Spieler muss wählen (frage)
 name = *name h > t | Name des Helden (held)
 handlungsfähig = check_hero h > z | 1 = lebt, schläft nicht, nicht versteinert ... (held)
-in_gruppe = is_hero_available_in_group h > z | 1 = handlungsfähig und in der aktiven Gruppe (held)
+lebt_in_gruppe = *lebt_in_gruppe z > z | 1 = der Platz ist besetzt, der Held lebt und gehört zur aktiven Gruppe, auch wenn er schläft (held)
+!in_gruppe = is_hero_available_in_group h > z | 1 = handlungsfähig und in der aktiven Gruppe (held)
 helden_zahl = count_heroes_in_group > z | lebende Helden der Gruppe
-helden_handlungsfähig = count_heroes_available_in_group > z | handlungsfähige Helden der Gruppe
-beste_charisma = get_hero_CH_best > z | Held mit der höchsten CH
-beste_körperkraft = get_hero_KK_best > z | Held mit der höchsten KK
+!helden_handlungsfähig = count_heroes_available_in_group > z | handlungsfähige Helden der Gruppe
+!beste_charisma = get_hero_CH_best > i | Held mit der höchsten CH
+!beste_körperkraft = get_hero_KK_best > i | Held mit der höchsten KK
 schaden = sub_hero_le hz > - | Held verliert Lebenspunkte (held, punkte)
 schaden_gruppe = sub_group_le z > - | jeder Held der Gruppe verliert Lebenspunkte (punkte)
 heilung = add_hero_le hz > - | Held erhält Lebenspunkte (held, punkte)
@@ -94,276 +102,291 @@ astral_verlust = sub_ae_splash hz > - | Held verliert Astralpunkte (held, punkte
 ap = add_hero_ap hz > - | Abenteuerpunkte für einen Helden (held, punkte)
 ap_jeder = add_hero_ap_all z > - | jeder Held erhält so viele Abenteuerpunkte (punkte)
 ap_verteilt = add_group_ap z > - | Abenteuerpunkte werden auf die Gruppe verteilt (punkte)
-ap_verlust = sub_hero_ap_all z > - | jeder Held verliert Abenteuerpunkte (punkte)
+!ap_verlust = sub_hero_ap_all z > - | jeder Held verliert Abenteuerpunkte (punkte)
 krankheit = hero_disease_test hzz > - | Held wird vielleicht krank (held, krankheit, prozent)
-betrinken = hero_get_drunken h > - | Held ist betrunken (held)
-trinken = drink_while_drinking z > - | Gruppe stillt Durst (menge)
-verschwinden = hero_disappear hzz > - | Held verschwindet (held, platz, rückkehr)
+!betrinken = hero_get_drunken h > - | Held ist betrunken (held)
+!trinken = drink_while_drinking z > - | Gruppe stillt Durst (menge)
+!verschwinden = hero_disappear hzz > - | Held verschwindet (held, platz, rückkehr)
 eigenschaft_ändern = *eigenschaft_aendern hzzz > - | verändert eine Eigenschaft auf Zeit (held, eigenschaft, änderung, dauer)
-hat_dietrich = hero_has_lockpicks h > z | Platz der Dietriche, -1 = keine, -2 = zerbrochen (held)
+!dietrich_platz = hero_has_lockpicks h > z | Platz der Dietriche, -1 = keine, -2 = zerbrochen (held)
 kletterzeug = DNG_check_climb_tools > z | 1 = Gruppe hat Seil und Haken
-begleiter_dazu = add_npc z > - | ein Begleiter schließt sich an (nummer)
-begleiter_weg = remove_npc zzzTT > - | ein Begleiter geht (gesicht, tage, nummer, name, text)
-gruppe_prüfen = check_group > - | prüft, ob noch jemand lebt
+!begleiter_dazu = add_npc z > - | ein Begleiter schließt sich an (nummer)
+!begleiter_weg = remove_npc zzzTT > - | ein Begleiter geht (gesicht, tage, nummer, name, text)
+!gruppe_prüfen = check_group > - | prüft, ob noch jemand lebt
 
 ## Gegenstände, Geld, Truhen
 gib = *gib z?z > z | Gruppe erhält einen Gegenstand, 1 = angenommen (gegenstand, anzahl)
 gib_held = *gib_held hz?z > z | Held erhält einen Gegenstand (held, gegenstand, anzahl)
 nimm = drop_item hzz > z | entfernt einen Gegenstand aus dem Gepäck (held, platz, anzahl)
 platz_von = *platz_von zz > z | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist (held, gegenstand)
-besitzer = get_first_hero_with_item z > z | erster Held mit dem Gegenstand, -1 = keiner (gegenstand)
+besitzer = get_first_hero_with_item z > i | erster Held mit dem Gegenstand, -1 = keiner (gegenstand)
 anzahl_held = hero_count_item hz > z | wie viele der Held hat (held, gegenstand)
 anzahl_gruppe = group_count_item z > z | wie viele die Gruppe hat (gegenstand)
-verlieren = lose_random_item hzt > - | Held verliert vielleicht etwas (held, prozent, meldung)
-tauschen = move_item zzh > - | verschiebt Gepäck (von, nach, held)
-gegenstandsname = *gegenstandsname z > t | (gegenstand)
-gefällt_ingerimm = is_item_pleasing_ingerimm z > z | 1 = Waffe, die Ingerimm gefällt (gegenstand)
+!verlieren = lose_random_item hzt > - | Held verliert vielleicht etwas (held, prozent, meldung)
+!tauschen = move_item zzh > - | verschiebt Gepäck (von, nach, held)
+gegenstandsname = *gegenstandsname z > t | Name des Gegenstands (gegenstand)
+!gefällt_ingerimm = is_item_pleasing_ingerimm z > z | 1 = Waffe, die Ingerimm gefällt (gegenstand)
 geld = get_party_money > z | Geld der Gruppe in Hellern
-setze_geld = set_party_money z > - | (heller)
+!setze_geld = set_party_money z > - | (heller)
 gib_geld = add_party_money z > - | Geld der Gruppe erhöhen oder senken (heller)
-vorräte = replenish_stocks zz > z | Jagd und Wasser (erschwernis, versuche)
-kräuter = gather_herbs hzz > z | Kräutersuche (held, stunden, erschwernis)
+!vorräte = replenish_stocks zz > z | Jagd und Wasser (erschwernis, versuche)
+!kräuter = gather_herbs hzz > z | Kräutersuche (held, stunden, erschwernis)
 beute = *beute m > - | Truhe mit diesem Inhalt zeigen (inhalt)
 beute_text = *beute_text mtt > - | wie beute mit eigenem Text (inhalt, text, text_leer)
-at_waffe = *at_waffe z > z | Attacke mit der Waffe in der Hand (held)
-pa_waffe = *pa_waffe z > z | Parade mit der Waffe in der Hand (held)
-beute_menge = *beute_menge mt > - | Inhalt mit Stückzahlen (inhalt, text)
-leiche = *leiche tm > - | Leiche durchsuchen: Frage, Boron zürnt vielleicht, danach truhe_beute (text, merker)
-truhe_wähle = *truhe_waehle zz > - | macht eine Truhe zur laufenden, auch außerhalb von Dungeons (dungeon, feld)
-truhe_hat_falle = *truhe_hat_falle > z | 1 = die laufende Truhe hat eine Falle
-truhe_hier = loot_special_chest z > - | öffnet die Truhe auf dem eigenen Feld oder davor (davor)
+!at_waffe = *at_waffe h > z | Attacke mit der Waffe in der Hand (held)
+!pa_waffe = *pa_waffe h > z | Parade mit der Waffe in der Hand (held)
+!beute_menge = *beute_menge mt > - | Inhalt mit Stückzahlen (inhalt, text)
+!leiche = *leiche tm > - | Leiche durchsuchen: Frage, Boron zürnt vielleicht, danach truhe_beute (text, merker)
+!truhe_wähle = *truhe_waehle zz > - | macht eine Truhe zur laufenden, auch außerhalb von Dungeons (dungeon, feld)
+!truhe_hat_falle = *truhe_hat_falle > z | 1 = die laufende Truhe hat eine Falle
+!truhe_hier = loot_special_chest z > - | öffnet die Truhe auf dem eigenen Feld oder davor (davor)
 truhe_beute = *truhe_beute > - | Beute der laufenden Truhe zeigen
 truhe_falle = *truhe_falle > - | Falle der laufenden Truhe auslösen
 truhe_schloss = *truhe_schloss > - | Dietriche an der laufenden Truhe versuchen
 truhe_schlüssel = *truhe_schluessel > - | Schlüssel an der laufenden Truhe versuchen
-falle_verschlossen = chest_closed > - | Meldung: verschlossen
-falle_gift = chest_poisoned2 > - | Giftfalle
-falle_stein = chest_petrified > - | Versteinerung
+!falle_verschlossen = chest_closed > - | Meldung: verschlossen
+!falle_gift = chest_poisoned2 > - | Giftfalle
+!falle_stein = chest_petrified > - | Versteinerung
 
 ## Kampf
 kampf = do_fight z > z | 0 = gewonnen, 1 = verloren, 2 = geflohen (nummer)
 gegner_zahl = FIG_count_active_enemies > z | kämpfende Gegner
-helden_im_kampf = AFIG_count_heroes z > z | (art)
-waffe_fernkampf = FIG_weapon_gfx_id_ranged h > z | Bildnummer der Fernwaffe, -1 = keine (held)
+!helden_im_kampf = AFIG_count_heroes z > z | (art)
+!waffe_fernkampf = FIG_weapon_gfx_id_ranged h > z | Bildnummer der Fernwaffe, -1 = keine (held)
 
 ## Dungeon
-position_neu = DNG_update_pos > - | nach eigener Änderung von x, y, blick
+versetze = *versetze zzz > - | stellt die Gruppe auf ein anderes Feld derselben Ebene (x, y, blick)
+versetze_stadt = *versetze_stadt zzzz > - | stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen (ort, x, y, blick)
+flucht_nach = *flucht_nach z > - | wohin eine Flucht aus dem nächsten Kampf führt, in jede Richtung (feld)
+!position_neu = DNG_update_pos > - | nach eigener Änderung von x, y, blick
 ebene_tiefer = DNG_inc_level > - | eine Ebene hinab
 ebene_höher = DNG_dec_level > - | eine Ebene hinauf
 dungeon_verlassen = leave_dungeon > - | die Gruppe verlässt den Dungeon
-dungeon_betreten = DNG_enter_dungeon z > - | (dungeon)
+dungeon_betreten = DNG_enter_dungeon z > - | die Gruppe betritt einen Dungeon an seinem Eingang (dungeon)
 grube = DNG_pitfall_add_pit z > - | Fallgrube, bleibt auf der Karte (schaden)
-grubensturz = DNG_pitfall z > z | Fallgrube (schaden)
-weg_zeichnen = TM_draw_track zzzz > - | zeichnet die ersten Punkte eines Landwegs auf die Reisekarte (weg, punkte, rückwärts, löschen)
-grubensturz_seil = DNG01_pitfall > - | Fallgrube, in die die Gruppe bei Dunkelheit mit dem Seil hinabsteigt
-wasserfass = DNG_waterbarrel m > - | Wasserfass (merker)
-nahfelder = update_visual_squares > - | berechnet die sichtbaren Felder neu
-kartenart = div16 z > z | Art eines Kartenfelds, karte.* (wert aus karte[])
-karte_merken = set_automap_tile zz > - | trägt ein Feld in die Karte ein (x, y)
-gruppe_ort_merken = GRP_save_pos z > - | (gruppe)
-gruppe_wechseln = GRP_switch_to_next z > - | (art)
-gruppen_vereinen = GRP_merge > - |
+!grubensturz = DNG_pitfall z > z | Fallgrube (schaden)
+!weg_zeichnen = TM_draw_track zzzz > - | zeichnet die ersten Punkte eines Landwegs auf die Reisekarte (weg, punkte, rückwärts, löschen)
+!grubensturz_seil = DNG01_pitfall > - | Fallgrube, in die die Gruppe bei Dunkelheit mit dem Seil hinabsteigt
+!wasserfass = DNG_waterbarrel m > - | Wasserfass (merker)
+!nahfelder = update_visual_squares > - | berechnet die sichtbaren Felder neu
+kartenfeld = *kartenfeld zz > z | Art eines Felds auf der Karte der Ebene, kartenart.* (x, y)
+kartenfeld_setze = *kartenfeld_setze zzz?z > - | ändert ein Feld der Karte. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher (x, y, art, zusatz)
+!kartenart = div16 z > z | Art eines Kartenfelds, kartenart.* (wert aus karte[])
+!karte_merken = set_automap_tile zz > - | trägt ein Feld in die Karte ein (x, y)
+!gruppe_ort_merken = GRP_save_pos z > - | (gruppe)
+!gruppe_wechseln = GRP_switch_to_next z > - | (art)
+!gruppen_vereinen = GRP_merge > - |
 
 ## Orte
-ort_besuchen = do_location > - | führt den Ort in ortsart, ortsnummer aus
-ort_verlassen = leave_location > - |
-händler = do_merchant > - |
-händler_gespräch = talk_merchant > - |
-schmied = do_smith > - |
-tempel = do_temple > - |
-taverne = do_tavern > - |
-herberge = do_inn > - |
-heiler = do_healer > - |
-auskunft = do_informer > - |
-zauber_analüs = spell_analues > t | Zauber Analüs auf einen Gegenstand
-gebiet_laden = load_area_description z > - | (art)
-reiseereignis = *reiseereignis z > z | startet den Block bei reiseereignis mit dieser Nummer, 0 = gibt es nicht (nummer)
-stadtfeld = get_town_tile_type z > z | Art eines Stadtfelds (wert)
+!ort_besuchen = do_location > - | führt den Ort in ortsart, ortsnummer aus
+!ort_verlassen = leave_location > - |
+!händler = do_merchant > - |
+!händler_gespräch = talk_merchant > - |
+!schmied = do_smith > - |
+!tempel = do_temple > - |
+!taverne = do_tavern > - |
+!herberge = do_inn > - |
+!heiler = do_healer > - |
+!auskunft = do_informer > - |
+!zauber_analüs = spell_analues > t | Zauber Analüs auf einen Gegenstand
+!gebiet_laden = load_area_description z > - | (art)
+!reiseereignis = *reiseereignis z > z | startet den Block bei reiseereignis mit dieser Nummer, 0 = gibt es nicht (nummer)
+!stadtfeld = get_town_tile_type z > z | Art eines Stadtfelds (wert)
 
 ## Zeit und Reise
 zeit = timewarp z > - | lässt Zeit vergehen, siehe stunden() (dauer)
 zeit_bis = timewarp_until_time_of_day z > - | bis zu dieser Tageszeit (uhrzeit)
-zeit_bis_mitternacht = timewarp_until_midnight > - |
-tagesuhr = mod_day_timer z > z | 1 = Tageszeit ist durch die Dauer teilbar (dauer)
+!zeit_bis_mitternacht = timewarp_until_midnight > - |
+!tagesuhr = mod_day_timer z > z | 1 = Tageszeit ist durch die Dauer teilbar (dauer)
 jahreszeit = get_current_season > z | jahreszeit.*
-reise = trv_do_journey zz > - | reist auf einem Landweg (weg, rückwärts)
-zähler_spiel = sub_ingame_timers z > - | Spielzähler weiterstellen (schritte)
-zähler_wirkung = sub_mod_timers z > - | Wirkungen weiterstellen (schritte)
-zähler_stab = sub_heal_staffspell_timers z > - | (minuten)
-zähler_licht = sub_light_timers z > - | Lichtquellen weiterstellen (viertelstunden)
-auskunft_bekannt = *auskunft_bekannt z > - | eine Auskunftsperson ist ab jetzt bekannt (person)
-auskunft_hier = informer_id_from_current_town > z | Auskunftsperson dieses Orts, -1 = keine
+!reise = trv_do_journey zz > - | reist auf einem Landweg (weg, rückwärts)
+!zähler_spiel = sub_ingame_timers z > - | Spielzähler weiterstellen (schritte)
+!zähler_wirkung = sub_mod_timers z > - | Wirkungen weiterstellen (schritte)
+!zähler_stab = sub_heal_staffspell_timers z > - | (minuten)
+!zähler_licht = sub_light_timers z > - | Lichtquellen weiterstellen (viertelstunden)
+!auskunft_bekannt = *auskunft_bekannt z > - | eine Auskunftsperson ist ab jetzt bekannt (person)
+!auskunft_hier = informer_id_from_current_town > z | Auskunftsperson dieses Orts, -1 = keine
 
 ## Rechnen
 betrag = *betrag z > z | ohne Vorzeichen (zahl)
 stunden = *stunden z > z | Dauer in Zeitschritten (zahl)
-minuten = *minuten z > z | (zahl)
-tage = *tage z > z | (zahl)
+minuten = *minuten z > z | Dauer in Zeitschritten (zahl)
+tage = *tage z > z | Dauer in Zeitschritten (zahl)
 feld = *feld zzz?z > z | Feldnummer im Dungeon (ebene, x, y, blick)
-stadtort = *stadtort zz > z | Feldnummer in der Stadt (x, y)
-und_bits = *und_bits zz > z | (a, b)
-oder_bits = *oder_bits zz > z | (a, b)
-xor_bits = *xor_bits zz > z | (a, b)
+!stadtort = *stadtort zz > z | Feldnummer in der Stadt (x, y)
+!und_bits = *und_bits zz > z | (a, b)
+!oder_bits = *oder_bits zz > z | (a, b)
+!xor_bits = *xor_bits zz > z | (a, b)
 
 [merker]
 # Name im Skript = Ausdruck in C  Anzahl  zweite Anzahl | Beschreibung.  i, j = Plaetze in eckigen Klammern.
 # Alle gespeicherten Merker des Spiels (gs_...) sind zusaetzlich unter ihrem eigenen Namen erreichbar.
-x = gs_x | Feld der Gruppe
-y = gs_y |
+x = gs_x | Spalte der Gruppe, 0 = Westen
+y = gs_y | Zeile der Gruppe, 0 = Norden
 ebene = gs_dungeon_level | Dungeonebene ab 0
 blick = gs_viewdir | 0 Nord, 1 Ost, 2 Süd, 3 West
 dungeon_nr = gs_dungeon_id | 0 = in keinem Dungeon
 ort = gs_town_id | 0 = in keinem Ort
-ortsart = gs_town_loc_type | ortsart.*
-ortsnummer = gs_town_typeindex | Nummer des Gebäudes
-ortstext = gs_town_locdata | Textnummer des Gebäudes
-gruppe = gs_active_group_id | aktive Gruppe
+!ortsart = gs_town_loc_type | ortsart.*
+!ortsnummer = gs_town_typeindex | Nummer des Gebäudes
+!ortstext = gs_town_locdata | Textnummer des Gebäudes
+!gruppe = gs_active_group_id | aktive Gruppe
 uhr = gs_day_timer | Tageszeit in Zeitschritten
-feld_davor = gs_dng_pos_bak | Feld des letzten Schritts
-karte = g_dng_map[i] 512 | Dungeonkarte der Ebene, Platz y * 16 + x
-karte_gruppe = g_dng_map_ptr[i] 512 |
-sicht = g_visual_square_vals[i] 29 | sichtbare Felder, 1 = direkt davor
+x_davor = gs_x_bak | Spalte vor dem letzten Schritt
+y_davor = gs_y_bak | Zeile vor dem letzten Schritt
+!blick_davor = gs_viewdir_bak | Blick vor dem letzten Schritt
+datum.tag = gs_day_of_month | 1 bis 30
+datum.monat = gs_month | 1 = Praios
+datum.jahr = gs_year | Jahre Hal
+datum.wochentag = gs_day_of_week | Nummer des Wochentags
+göttergunst = gs_gods_estimation[i] 15 | Ansehen bei den Göttern, gott.*
+!gruppen_größe = gs_group_member_counts[i] 6 | Helden je Gruppe
+feld_davor = gs_dng_pos_bak | Feld des letzten Schritts, siehe feld()
+!karte = g_dng_map[i] 512 | Dungeonkarte der Ebene, Platz y * 16 + x
+!karte_gruppe = g_dng_map_ptr[i] 512 |
+!sicht = g_visual_square_vals[i] 29 | sichtbare Felder, 1 = direkt davor
 textbreite = g_textbox_width | Breite der Textfenster
-bild_x = g_basepos_x |
-bild_y = g_basepos_y |
-neu_zeichnen = g_request_refresh |
-überblenden = g_fading_state |
-ereignisbild = g_event_ani_busy |
-sonderbild = g_special_screen |
-bild_nummer = g_current_ani |
-combo = g_combo_mode |
-gebiet_bereit = g_area_prepared |
-fluchtfeld = g_fig_escape_position[i] 4 | wohin die Gruppe nach einer Flucht kommt, je Himmelsrichtung
-kampf_ohne_beute = g_fig_discard |
-kampf_vorrang = g_fig_initiative | wer beginnt
-kampf_höchstens = g_max_enemies | Zahl der Gegner, 0 = alle
-kampf_nummer = g_current_fight_id |
-kampf_läuft = g_in_fight |
-kampfrunde = g_fight_round |
-kampf_tumult = g_finalfight_tumult |
-gesprächspartner.gesicht = gs_dialog_partners[i].head_id 10 | Porträt der Personen im laufenden Gespräch
-gesprächsschritt = g_dialog_next_state | nächster Schritt des Gesprächs
-gesprächsdatei = g_tlk_id |
-gesprächsperson = g_dialog_informer |
-gespräch_fertig = g_dialog_done |
-dialog_sperre = g_dialogbox_lock |
-textdatei = g_tx_file_index |
-reise_ereignis = g_travel_event_active |
-reise_abzweig = g_journey_crosslink_status |
-reise_x = g_pp20_index |
-uhr_läuft = g_wallclock_update |
-spielzustand = g_game_state |
-schlafgüte = g_wildcamp_sleep_quality |
-guter_lagerplatz = g_good_camp_place |
-vorräte_zuschlag = g_replenish_stocks_mod |
-kräuter_zuschlag = g_gather_herbs_mod |
-kräuter_besonders = g_gather_herbs_special |
-lager_vorräte = g_wildcamp_replstatus[i] 7 |
-lager_kräuter = g_wildcamp_herbstatus[i] 7 |
-lager_magie = g_wildcamp_magicstatus[i] 7 |
-lager_wache = g_wildcamp_guardstatus[i] 8 |
+!bild_x = g_basepos_x |
+!bild_y = g_basepos_y |
+!neu_zeichnen = g_request_refresh |
+!überblenden = g_fading_state |
+!ereignisbild = g_event_ani_busy |
+!sonderbild = g_special_screen |
+!bild_nummer = g_current_ani |
+!combo = g_combo_mode |
+!gebiet_bereit = g_area_prepared |
+!fluchtfeld = g_fig_escape_position[i] 4 | wohin die Gruppe nach einer Flucht kommt, je Himmelsrichtung
+!kampf_ohne_beute = g_fig_discard |
+!kampf_vorrang = g_fig_initiative | wer beginnt
+!kampf_höchstens = g_max_enemies | Zahl der Gegner, 0 = alle
+kampf_nummer = g_current_fight_id | Nummer des laufenden Kampfs
+kampf_läuft = g_in_fight | 0 setzen beendet den Kampf
+kampfrunde = g_fight_round | Runde ab 0
+!kampf_tumult = g_finalfight_tumult |
+!gesprächspartner.gesicht = gs_dialog_partners[i].head_id 10 | Porträt der Personen im laufenden Gespräch
+!gesprächsschritt = g_dialog_next_state | nächster Schritt des Gesprächs
+!gesprächsdatei = g_tlk_id |
+!gesprächsperson = g_dialog_informer |
+!gespräch_fertig = g_dialog_done |
+!dialog_sperre = g_dialogbox_lock |
+!textdatei = g_tx_file_index |
+!reise_ereignis = g_travel_event_active |
+!reise_abzweig = g_journey_crosslink_status |
+!reise_x = g_pp20_index |
+!uhr_läuft = g_wallclock_update |
+!spielzustand = g_game_state |
+!schlafgüte = g_wildcamp_sleep_quality |
+!guter_lagerplatz = g_good_camp_place |
+!vorräte_zuschlag = g_replenish_stocks_mod |
+!kräuter_zuschlag = g_gather_herbs_mod |
+!kräuter_besonders = g_gather_herbs_special |
+!lager_vorräte = g_wildcamp_replstatus[i] 7 |
+!lager_kräuter = g_wildcamp_herbstatus[i] 7 |
+!lager_magie = g_wildcamp_magicstatus[i] 7 |
+!lager_wache = g_wildcamp_guardstatus[i] 8 |
 extra_beute = g_get_extra_loot | 1 = Geld und Punkte der Truhe gibt es auch
-markt = g_location_market_flag |
-dungeon_geladen = g_dng_loaded_dungeon_id |
-dungeon_drehen = g_dng_refresh_direction |
-gruppe_umsehen = g_check_party |
-aktion = g_action_id | letzte Bedienung
-mausklick = g_mouse1_event2 |
+!markt = g_location_market_flag |
+!dungeon_geladen = g_dng_loaded_dungeon_id |
+!dungeon_drehen = g_dng_refresh_direction |
+!gruppe_umsehen = g_check_party |
+!aktion = g_action_id | letzte Bedienung
+!mausklick = g_mouse1_event2 |
 nutzer = *g_itemuser | Held, der den Gegenstand benutzt
-zauberer = *g_spelluser | Held, der zaubert
-zauberziel = *g_spelltarget |
-haupt_held = *gs_main_acting_hero | Held, um den es gerade geht
-ruinen_held = *gs_ruin_hero |
-einhorn_held = *gs_unicorn_hero_ptr |
-gesprächs_held = *gs_random_tlk_hero |
-begegnungen = g_trv_journey_random_encounter_stats[i][j] 14 7 |
-ortsliste.feld = g_locations_tab[i].pos 150 | Gebäude des Orts, Ende -1
-ortsliste.art = g_locations_tab[i].loctype 150 |
-ortsliste.nummer = g_locations_tab[i].typeindex 150 |
-ortsliste.text = g_locations_tab[i].locdata 150 |
-held.typ = get_hero(i)->typus 7 | 0 = Platz ist leer
-held.gruppe = get_hero(i)->group_id 7 |
-held.geschlecht = get_hero(i)->sex 7 |
+!zauberer = *g_spelluser | Held, der zaubert
+!zauberziel = *g_spelltarget |
+!haupt_held = *gs_main_acting_hero | Held, um den es gerade geht
+!ruinen_held = *gs_ruin_hero |
+!einhorn_held = *gs_unicorn_hero_ptr |
+!gesprächs_held = *gs_random_tlk_hero |
+!begegnungen = g_trv_journey_random_encounter_stats[i][j] 14 7 |
+!ortsliste.feld = g_locations_tab[i].pos 150 | Gebäude des Orts, Ende -1
+!ortsliste.art = g_locations_tab[i].loctype 150 |
+!ortsliste.nummer = g_locations_tab[i].typeindex 150 |
+!ortsliste.text = g_locations_tab[i].locdata 150 |
+held.typ = get_hero(i)->typus 7 | typ.*, 0 = Platz ist leer
+!held.gruppe = get_hero(i)->group_id 7 |
+held.geschlecht = get_hero(i)->sex 7 | 0 = männlich, 1 = weiblich
 held.le = get_hero(i)->le 7 | Lebenspunkte
-held.le_max = get_hero(i)->le_max 7 |
+held.le_max = get_hero(i)->le_max 7 | höchste Lebenspunkte
 held.ae = get_hero(i)->ae 7 | Astralpunkte
-held.ae_max = get_hero(i)->ae_max 7 |
+held.ae_max = get_hero(i)->ae_max 7 | höchste Astralpunkte
 held.mr = get_hero(i)->mr 7 | Magieresistenz
-held.hunger = get_hero(i)->hunger 7 |
-held.durst = get_hero(i)->thirst 7 |
-held.nsc = get_hero(i)->npc_id 7 | Nummer des Begleiters
-held.eigenschaft = get_hero(i)->attrib[j].current 7 14 | [held, eigenschaft.*]
-held.eigenschaft_zuschlag = get_hero(i)->attrib[j].mod 7 14 |
-held.eigenschaft_grund = get_hero(i)->attrib[j].normal 7 14 |
-held.talent = get_hero(i)->talents[j] 7 52 | [held, talent.*]
-held.tot = get_hero(i)->flags.dead 7 |
-held.versteinert = get_hero(i)->flags.petrified 7 |
-held.verwandelt = get_hero(i)->flags.transformed 7 |
-held.abtrünnig = get_hero(i)->flags.renegade 7 |
-held.ermutigt = get_hero(i)->flags.encouraged 7 |
-held.götter_zürnen = get_hero(i)->flags.gods_pissed 7 |
-held.sah_phantom = get_hero(i)->flags.seen_phantom 7 |
+held.hunger = get_hero(i)->hunger 7 | 0 bis 100
+held.durst = get_hero(i)->thirst 7 | 0 bis 100
+!held.nsc = get_hero(i)->npc_id 7 | Nummer des Begleiters
+held.eigenschaft = get_hero(i)->attrib[j].current 7 14 | jetziger Wert, Platz: held, eigenschaft.*
+!held.eigenschaft_zuschlag = get_hero(i)->attrib[j].mod 7 14 |
+!held.eigenschaft_grund = get_hero(i)->attrib[j].normal 7 14 |
+held.talent = get_hero(i)->talents[j] 7 52 | Talentwert, Platz: held, talent.*
+held.tot = get_hero(i)->flags.dead 7 | 1 = tot
+!held.versteinert = get_hero(i)->flags.petrified 7 |
+!held.verwandelt = get_hero(i)->flags.transformed 7 |
+!held.abtrünnig = get_hero(i)->flags.renegade 7 |
+!held.ermutigt = get_hero(i)->flags.encouraged 7 |
+!held.götter_zürnen = get_hero(i)->flags.gods_pissed 7 |
+!held.sah_phantom = get_hero(i)->flags.seen_phantom 7 |
 held.rs = get_hero(i)->rs_bonus 7 | Rüstungsschutz
 held.be = get_hero(i)->rs_be 7 | Behinderung
-held.waffenart = get_hero(i)->weapon_type 7 |
-held.at_bonus = get_hero(i)->at_talent_bonus[j] 7 7 |
-held.pa_bonus = get_hero(i)->pa_talent_bonus[j] 7 7 |
-held.steigerungen = get_hero(i)->saved_talent_increases 7 |
-held.stab = get_hero(i)->staff_level 7 |
-held.belohnung = get_hero(i)->start_gear__monolith_reward 7 |
-held.aktion = get_hero(i)->action_id 7 |
-held.gepäck = get_hero(i)->inventory[j].item_id 7 23 | [held, platz], 0 = leer
-held.gepäck_anzahl = get_hero(i)->inventory[j].quantity 7 23 |
-held.gepäck_zerbrochen = get_hero(i)->inventory[j].flags.broken 7 23 |
-held.gepäck_leer = get_hero(i)->inventory[j].flags.empty 7 23 |
-held.gepäck_halbleer = get_hero(i)->inventory[j].flags.half_empty 7 23 |
-held.gepäck_rs_verlust = get_hero(i)->inventory[j].rs_lost 7 23 |
-gegner.art = g_enemy_sheets[i].monster_id 20 |
-gegner.bild = g_enemy_sheets[i].actor_sprite_id 20 |
-gegner.mr = g_enemy_sheets[i].mr 20 |
+!held.waffenart = get_hero(i)->weapon_type 7 |
+!held.at_bonus = get_hero(i)->at_talent_bonus[j] 7 7 |
+!held.pa_bonus = get_hero(i)->pa_talent_bonus[j] 7 7 |
+!held.steigerungen = get_hero(i)->saved_talent_increases 7 |
+!held.stab = get_hero(i)->staff_level 7 |
+!held.belohnung = get_hero(i)->start_gear__monolith_reward 7 |
+!held.aktion = get_hero(i)->action_id 7 |
+held.gepäck = get_hero(i)->inventory[j].item_id 7 23 | Gegenstand, 0 = leer. Platz: held, platz.*
+held.gepäck_anzahl = get_hero(i)->inventory[j].quantity 7 23 | Stückzahl
+held.gepäck_zerbrochen = get_hero(i)->inventory[j].flags.broken 7 23 | 1 = zerbrochen
+held.gepäck_leer = get_hero(i)->inventory[j].flags.empty 7 23 | 1 = leer, zum Beispiel ein Wasserschlauch
+held.gepäck_halbleer = get_hero(i)->inventory[j].flags.half_empty 7 23 | 1 = halb leer
+!held.gepäck_rs_verlust = get_hero(i)->inventory[j].rs_lost 7 23 |
+gegner.art = g_enemy_sheets[i].monster_id 20 | monster.*
+!gegner.bild = g_enemy_sheets[i].actor_sprite_id 20 |
+gegner.mr = g_enemy_sheets[i].mr 20 | Magieresistenz
 gegner.bp = g_enemy_sheets[i].bp 20 | Bewegungspunkte
-gegner.furcht = g_enemy_sheets[i].flags.scared 20 |
-gegner.gefesselt = g_enemy_sheets[i].flags.tied 20 |
-gegner.tot = g_enemy_sheets[i].flags.dead 20 |
-ware.preis = g_itemsdat[i].price 254 |
-ware.einheit = g_itemsdat[i].price_unit 254 |
-ware.werte = g_itemsdat[i].item_type_stats_id 254 |
-rüstung.rs = g_armor_stats_table[i].rs 25 |
+gegner.furcht = g_enemy_sheets[i].flags.scared 20 | 1 = flieht
+gegner.gefesselt = g_enemy_sheets[i].flags.tied 20 | 1 = gefesselt
+gegner.tot = g_enemy_sheets[i].flags.dead 20 | 1 = tot
+!ware.preis = g_itemsdat[i].price 254 |
+!ware.einheit = g_itemsdat[i].price_unit 254 |
+!ware.werte = g_itemsdat[i].item_type_stats_id 254 |
+!rüstung.rs = g_armor_stats_table[i].rs 25 |
 
 [namen]
-# Vorsatz im Skript = Vorsatz in common.h
+# Vorsatz im Skript = Vorsatz in common.h. Deutsche Namen fuer englische: Abschnitt [deutsch]
 gegenstand = ITEM_ID_
 talent = TA_
 zauber = SP_
 eigenschaft = ATTRIB_
-kampf = FIGHT_ID_
+!kampf = FIGHT_ID_
 ort = TOWN_ID_
-dungeon = DUNGEON_ID_
+!dungeon = DUNGEON_ID_
 krankheit = DISEASE_ID_
 gott = GOD_ID_
-person = INFORMER_ID_
+!person = INFORMER_ID_
 typ = HERO_TYPE_
 platz = HERO_INVENTORY_SLOT_
-datei = ARCHIVE_FILE_
+!datei = ARCHIVE_FILE_
+klang = ARCHIVE_FILE_FX
 ortsart = LOCTYPE_
 monster = MONSTER_ID_
-figur = ACTOR_SPRITE_ID_
-begleiter = NPC_
+!figur = ACTOR_SPRITE_ID_
+!begleiter = NPC_
 fall = GRAMMAR_CASE_
-beugung = INFLECT_
-karte = DNG_TILE_
-geheimtür = DNG_SECRET_DOOR_STATUS_
-stadtfeld = TOWN_TILE_
+!beugung = INFLECT_
+kartenart = DNG_TILE_
+!geheimtür = DNG_SECRET_DOOR_STATUS_
+!stadtfeld = TOWN_TILE_
 landweg = LROUTE_ID_
-abzweig = CROSSLINK_STATUS_
-richtung = JOURNEY_DIRECTION_
-zustand = GAME_STATE_
+!abzweig = CROSSLINK_STATUS_
+!richtung = JOURNEY_DIRECTION_
+!zustand = GAME_STATE_
 jahreszeit = SEASON_
-gebiet = AREA_TYPE_
-händler = MERCHANT_TYPEINDEX_
-waffenbild = WEAPON_GFX_ID_
-kampfaktion = FIG_ACTION_
-see = SEE_
+!gebiet = AREA_TYPE_
+!händler = MERCHANT_TYPEINDEX_
+!waffenbild = WEAPON_GFX_ID_
+!kampfaktion = FIG_ACTION_
+!see = SEE_
 tür = TUER_
 
 [truhen]
@@ -384,3 +407,194 @@ ignifax = chest_ignifax_normal
 ignifax_stark = chest_ignifax_heavy
 ignifax_sehr_stark = chest_ignifax_brutal
 bolzen = chest_crossbow_bolts
+
+[ereignisse]
+# Name = C-Name  Nummer (oder -)  Angaben ...   Beschreibung fuer Autoren: docs/dsa-script/ereignisse.md
+neues_spiel = -
+!zeit_tick = -
+!zeit_5min = - anzahl
+zeit_stunde = -
+zeit_tag = -
+zeit_monat = -
+hebel_da = -
+hebel = -
+dungeon_betreten = dungeon
+dungeon_verlassen = -
+!dungeon_untergang = -
+tür = - x y
+!gruppen_vereinen = -
+gegenstand_abgelegt = gegenstand
+gegenstand_benutzt = gegenstand
+!kampf_merkmale = kampf
+!kampf_ausfall = kampf
+!lagerkampf = art
+kampf_runde = -
+kampf_gegner_neu = - gegner
+kampf_gegnerzug = - gegner
+kampf_gegner_tot = - gegner
+kampf_vorteil = - held gegner
+!kampf_waffenbonus = - held
+!gegner_harmlos = monster
+!nsc_kampfzug = - held platz
+!nsc_treffen = - kneipe
+!nsc_abschied = begleiter
+!stadt_merkmale = stadt
+!feldart = stadt x y
+!wunder_bonus = gott
+!schmied_zu = schmied
+!schmied_anfang = schmied
+!schmied_schritt = zustand
+!feilschen_bonus = -
+!schatzkarte = -
+ort_betreten = stadt
+sondergebäude = -
+!auskunft = person
+!gespräch_schritt = gespräch person zustand
+!gespräch_text = gespräch person text vorlage
+!kneipe_gerücht = -
+!kneipe_zechkumpan = -
+!kneipe_auftrag = -
+!kneipe_folgen = -
+weg_gesperrt = landweg
+!weg_vorstrecke = - landweg löschen
+!weg_umkehr = landweg
+!weg_abzweig = -
+reise_tag = -
+!reise_treffen = -
+!hafen_nummer = - von nach
+!hafen_betreten = -
+!seereise_beginn = - seeweg
+!seereise_treffen = -
+reiseereignis = ereignis
+reise_begegnung = landweg
+!reise_kampf = -
+!seeereignis = art
+
+[deutsch]
+# englischer Name = deutscher Name, "-" = weglassen. Vorsatz.* am Ende: gilt fuer jeden Vorsatz. *_teil: Endung
+*.none = kein
+*.end = -
+person.end = anzahl
+*_lvl_* = _stufe_
+*_female = _frau
+*_male = _mann
+*_magic = _magisch
+*_cursed = _verflucht
+*_bad = _schlecht
+*_voc = 
+*_knapsack_* = _rucksack_
+jahreszeit.spring = frühling
+jahreszeit.summer = sommer
+jahreszeit.autumn = herbst
+jahreszeit.winter = winter
+fall.1st = nominativ
+fall.2nd = genitiv
+fall.3rd = dativ
+fall.4th = akkusativ
+beugung.1st_case = nominativ
+beugung.2nd_case = genitiv
+beugung.3rd_case = dativ
+beugung.4th_case = akkusativ
+beugung.article_bitmask = -
+beugung.case_bitmask = -
+beugung.case_number_bitmask = -
+beugung.gender_bitmask = -
+beugung.number_bitmask = -
+beugung.gender_unspecified = geschlecht_des_worts
+beugung.definite_article = bestimmt
+beugung.indefinite_article = unbestimmt
+beugung.omit_article = ohne_artikel
+beugung.masculine = männlich
+beugung.feminine = weiblich
+beugung.neuter = sächlich
+beugung.singular = einzahl
+beugung.plural = mehrzahl
+beugung.name_type_item = gegenstand
+beugung.name_type_monster = monster
+kartenart.corridor = gang
+kartenart.wall = wand
+kartenart.closed_door = tür_zu
+kartenart.open_door = tür_offen
+kartenart.smashed_door = tür_zerschlagen
+kartenart.stair_down = treppe_hinab
+kartenart.stair_up = treppe_hinauf
+kartenart.pit = grube
+kartenart.pit_in_ceiling = loch_in_decke
+kartenart.chest = truhe
+kartenart.blocker = hindernis
+kartenart.fake_wall = scheinwand
+kartenart.removable_wall = wand_beweglich
+kartenart.semipermeable_wall = wand_einseitig
+stadtfeld.street = straße
+stadtfeld.house_1 = haus_1
+stadtfeld.house_2 = haus_2
+stadtfeld.house_3 = haus_3
+stadtfeld.house_4 = haus_4
+stadtfeld.water = wasser
+stadtfeld.grass = gras
+stadtfeld.signpost = wegweiser
+stadtfeld.inn_or_tavern = herberge_taverne
+stadtfeld.healer = heiler
+stadtfeld.merchant = händler
+stadtfeld.smith = schmied
+stadtfeld.temple = tempel
+stadtfeld.black_finger = schwarzer_finger
+ortsart.area_camp = dungeonlager
+ortsart.wildcamp = wildnislager
+ortsart.citizen = bürger
+ortsart.dungeon_entry = dungeoneingang
+ortsart.harbor = hafen
+ortsart.healer = heiler
+ortsart.house = haus
+ortsart.informer = auskunft
+ortsart.inn = herberge
+ortsart.market = markt
+ortsart.merchant = händler
+ortsart.signpost = wegweiser
+ortsart.smith = schmied
+ortsart.special = sondergebäude
+ortsart.tavern = taverne
+ortsart.temple = tempel
+ortsart.unkn1 = -
+ortsart.unkn2 = -
+händler.market = markt
+händler.street_merchant = straßenhändler
+platz.head = kopf
+platz.arms = arme
+platz.body = körper
+platz.right_hand = rechte_hand
+platz.left_hand = linke_hand
+platz.legs = beine
+platz.feet = füße
+platz.eye = auge
+platz.mouth = mund
+gebiet.town = stadt
+gegenstand.fackel_lit = fackel_brennend
+gegenstand.fackel_unlit = fackel
+gegenstand.laterne_lit = laterne_brennend
+gegenstand.laterne_unlit = laterne
+gegenstand.ring_blue = ring_blau
+gegenstand.ring_green = ring_grün
+gegenstand.ring_red = ring_rot
+gegenstand.robe_green_1 = robe_grün_1
+gegenstand.robe_green_2 = robe_grün_2
+gegenstand.robe_red = robe_rot
+gegenstand.schluessel_silver = schlüssel_silbern
+gegenstand.schluessel_yellow = schlüssel_gelb
+gegenstand.dokument_unicorn = dokument_einhorn
+gegenstand.kriegsbeil_special = kriegsbeil_besonders
+gegenstand.amulett_ordinary = amulett_einfach
+gegenstand.buch_pirate_accounting = buch_piraten
+gegenstand.empfehlungsschreiben_hetman = empfehlungsschreiben_hetmann
+monster.heshtot_weak = heshthot_schwach
+kampf.campfight1 = lager_wildnis_1
+kampf.campfight2 = lager_wildnis_2
+kampf.campfight3 = lager_wildnis_3
+kampf.campfight4 = lager_wildnis_4
+kampf.dcampfight1 = lager_dungeon_1
+kampf.dcampfight2 = lager_dungeon_2
+kampf.dcampfight3 = lager_dungeon_3
+kampf.dcampfight4 = lager_dungeon_4
+kampf.cityfight1 = stadt_1
+kampf.cityfight2 = stadt_2
+kampf.cityfight3 = stadt_3

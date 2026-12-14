@@ -26,21 +26,16 @@ dungeon 5
         ausgabe text(5)
         gs_dng05_bats_flag = 1
     sonst wenn hier = feld(0, 3, 9) und hier != feld_davor und nicht gs_dng05_god_flag
-      wiederhole
-        wert = frage(text(6), text(7), text(8))
-      bis wert != -1
-      plog_alt = gs_gods_estimation[gott.travia]
-      gs_gods_estimation[gott.travia] = gs_gods_estimation[gott.travia] + wahl(wert = 1, -15, 15)
+      wert = frage_pflicht(text(6), text(7), text(8))
+      plog_alt = göttergunst[gott.travia]
+      göttergunst[gott.travia] = göttergunst[gott.travia] + wahl(wert = 1, -15, 15)
       gunstlog gott.travia, plog_alt, 7
       ausgabe text(9)
       gs_dng05_god_flag = 1
     sonst wenn hier = feld(0, 8, 5) und hier != feld_davor
       wenn zufall(100) < 30
         kampf_höchstens = wahl(zufall(100) < 10, 3, 2)
-        fluchtfeld[west] = feld(0, 8, 7, süd)
-        fluchtfeld[süd] = feld(0, 8, 7, süd)
-        fluchtfeld[ost] = feld(0, 8, 7, süd)
-        fluchtfeld[nord] = feld(0, 8, 7, süd)
+        flucht_nach feld(0, 8, 7, süd)
         kampf kampf.f061_4b
     sonst wenn hier = feld(0, 11, 1) und hier != feld_davor
       ausgabe text(11)
@@ -56,13 +51,13 @@ dungeon 5
       ausgabe text(14)
       bild_aus
       x = 5
-      gebiet_bereit = gebiet.none
+      gebiet_bereit = gebiet.kein
     sonst wenn hier = feld(0, 6, 15) und hier != feld_davor
       dungeon_verlassen
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(17), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(2)

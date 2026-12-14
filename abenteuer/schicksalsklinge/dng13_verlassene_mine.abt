@@ -11,8 +11,8 @@ funktion DNG13_unblock_passage(meldung, merker_wert)
       ausgabe text(5)
       merker_wert = 1
     sonst
-      x = gs_x_bak
-      y = gs_y_bak
+      x = x_davor
+      y = y_davor
   zurück merker_wert
 
 # a ceiling in danger of collapsing (Schleichen-4 for every hero)
@@ -69,19 +69,19 @@ dungeon 13
     wenn hier = feld(0, 9, 13) und hier != feld_davor und nicht gs_dng13_lantern_flag
       wenn janein(text(1))
         gs_dng13_lantern_flag = 1
-        gib gegenstand.laterne_unlit
+        gib gegenstand.laterne
     sonst wenn (hier = feld(0, 1, 12) oder hier = feld(0, 14, 6) oder hier = feld(0, 14, 13) oder hier = feld(0, 3, 1)) und hier != feld_davor
       ausgabe text(2)
     sonst wenn hier = feld(0, 2, 13) und hier != feld_davor
       dialog_kurz 60, text(3)
     sonst wenn hier = feld(0, 3, 12) und hier != feld_davor
       gs_dng13_passage1_flag = DNG13_unblock_passage(text(4), gs_dng13_passage1_flag)
-    sonst wenn hier = feld(0, 4, 9) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = west
+    sonst wenn hier = feld(0, 4, 9) und (hier != feld_davor oder blick != blick_davor) und blick = west
       ausgabe text(6)
-      gs_viewdir_bak = blick
-    sonst wenn hier = feld(0, 10, 2) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = ost
+      blick_davor = blick
+    sonst wenn hier = feld(0, 10, 2) und (hier != feld_davor oder blick != blick_davor) und blick = ost
       ausgabe text(6)
-      gs_viewdir_bak = blick
+      blick_davor = blick
     sonst wenn hier = feld(0, 5, 9) und hier != feld_davor
       gs_dng13_passage2_flag = DNG13_unblock_passage(text(7), gs_dng13_passage2_flag)
     sonst wenn hier = feld(0, 2, 9) und hier != feld_davor

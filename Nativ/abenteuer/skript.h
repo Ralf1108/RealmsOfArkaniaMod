@@ -1,6 +1,8 @@
 /*
  * skript.h - die Skriptsprache der Abenteuer. Beschreibung fuer Autoren: docs/dsa-script/sprache.md
  *
+ * Namen stehen hier ueberall ohne Umlaute (ae, oe, ue, ss), der Uebersetzer wandelt die des Skripts um.
+ *
  * skript.c            uebersetzt den Text beim Laden in Anweisungen und fuehrt sie aus
  * skript_befehle.c    Befehle, die mehr tun als eine Funktion des Spiels aufzurufen
  * skript_tabellen.c   erzeugt aus befehle.txt: Merker, feste Namen, Befehle
@@ -56,6 +58,7 @@ int32_t skript_ergebnis(void);						/* Wert von "zurueck" im letzten Ereignis */
 struct skript_merker {
 	const char *name; void *p; int anzahl; signed char groesse, vorzeichen; int zweite;	/* zweite = Laenge der zweiten Zaehlung oder 1 */
 	int32_t (*lies)(int i, int j); void (*setze)(int i, int j, int32_t w);			/* statt p */
+	signed char intern; short ab, bis;							/* intern = nur mit "nutzt intern"; ab, bis = Fassungen, 101 = 1.1, bis 0 = weiterhin */
 };
 extern const struct skript_merker skript_merker_liste[];		/* Ende: name == NULL */
 const struct skript_merker *skript_merker(int nr);
@@ -63,12 +66,15 @@ int32_t skript_merker_wert(int32_t wert, int i);			/* Angabe der Art m: Wert i P
 void skript_merker_setze(int32_t wert, int i, int32_t neu);
 uint8_t *skript_merker_zeiger(int32_t wert);				/* Angabe der Art m */
 
-struct skript_befehl { const char *name, *muster; int32_t (*f)(int anzahl, const int32_t *w); };	/* Muster: siehe befehle.txt */
+struct skript_befehl { const char *name, *muster; int32_t (*f)(int anzahl, const int32_t *w); signed char intern; short ab, bis; };	/* Muster: siehe befehle.txt */
 extern const struct skript_befehl skript_befehle[];			/* Ende: name == NULL */
 
-struct skript_name { const char *name; int32_t wert; };
+struct skript_name { const char *name; int32_t wert; signed char intern; };
 extern const struct skript_name skript_namen[];				/* sortiert */
 extern const int skript_namen_anzahl;
+
+struct skript_ereignisart { signed char nummer, angaben, intern; short ab, bis; };	/* nummer = es gibt Bloecke je Nummer */
+extern const struct skript_ereignisart skript_ereignisarten[EV_ZAHL];
 
 struct skript_truhenteil { const char *name; void (*f)(void); };
 extern const struct skript_truhenteil skript_truhenteile[];		/* Ende: name == NULL */

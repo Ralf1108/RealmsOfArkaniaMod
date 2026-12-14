@@ -17,6 +17,9 @@
 #include "seg004.h"
 #include "seg007.h"
 #include "seg026.h"
+#include "seg027.h"
+#include "seg029.h"
+#include "seg075.h"
 #include "seg092.h"
 #include "seg096.h"
 #include "seg097.h"
@@ -39,7 +42,6 @@ B(gesicht_von) { memcpy(g_dtp2, get_hero(w[0])->pic, 0x400); return 0; }
 B(ohne_anfang) { const char *t = TXT(0), *a = TXT(1); const size_t l = strlen(a); return strncmp(t, a, l) ? w[0] : skript_text_neu(t + l); }
 B(schatzkarte) { g_abenteuer.schatzkarte(); return 0; }
 B(reiseereignis) { if (!skript_hat_genau(EV_reiseereignis, w[0])) return 0; skript_ereignis(EV_reiseereignis, w[0], 0, NULL); return 1; }
-B(partner_gesicht) { if (w[0] >= 0 && w[0] < 10) gs_dialog_partners[w[0]].head_id = w[1]; return 0; }
 B(gegenstandsname) { return skript_text_neu(w[0] >= 0 && w[0] < 254 ? GUI_name_inflect(INFLECT_GENDER_UNSPECIFIED | INFLECT_SINGULAR | INFLECT_1ST_CASE, g_itemsname[w[0]]) : ""); }
 
 static char puffer[4096];
@@ -66,8 +68,10 @@ static int antworten(int n, const int32_t *w) { int i; for (i = 0; i < 20; i++) 
 #define ANTWORTEN antwort[0], antwort[1], antwort[2], antwort[3], antwort[4], antwort[5], antwort[6], antwort[7], antwort[8], antwort[9], \
 	antwort[10], antwort[11], antwort[12], antwort[13], antwort[14], antwort[15], antwort[16], antwort[17], antwort[18], antwort[19]
 B(frage) { const int k = antworten(n - 1, w + 1); return GUI_radio(TXT0(0), k, ANTWORTEN); }
+B(frage_pflicht) { int32_t a; do a = bf_frage(n, w); while (a == -1); return a; }
 B(frage_n) { antworten(n - 2, w + 2); return GUI_radio(TXT0(0), w[1], ANTWORTEN); }
 B(dialog) { const int k = antworten(n - 3, w + 3); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), k, ANTWORTEN); }
+B(dialog_pflicht) { int32_t a; do a = bf_dialog(n, w); while (a == -1); return a; }
 B(dialog_n) { antworten(n - 4, w + 4); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), w[3], ANTWORTEN); }
 
 /* ---------- Zufall, Rechnen ---------- */
@@ -101,6 +105,7 @@ B(eigenschaft_aendern)
 	if (w[1] < 0 || w[1] > 13) { skript_abbruch("diese Eigenschaft gibt es nicht"); return 0; }
 	set_mod_slot(platz, w[3], (uint8_t *)&get_hero(w[0])->attrib[w[1]].current, (signed char)w[2], (signed char)w[0]); return 0;
 }
+B(lebt_in_gruppe) { const struct struct_hero *h; if (w[0] < 0 || w[0] > 6) return 0; h = get_hero(w[0]); return h->typus && h->group_id == gs_active_group_id && !h->flags.dead; }
 B(gib) { return give_new_item_to_group(w[0], 1, n > 1 ? w[1] : 1); }
 B(gib_held) { return give_new_item_to_hero(get_hero(w[0]), w[1], 1, n > 2 ? w[2] : 1); }
 B(auskunft_bekannt) { update_informer_cond(w[0]); return 0; }
@@ -148,3 +153,13 @@ B(leiche)
 #endif
 	return 0;
 }
+
+/* ---------- Bild, Gruppe und Karte ---------- */
+B(bild) { load_ani(w[0]); draw_main_screen(); init_ani(0); return 0; }
+B(bild_ende) { disable_ani(); g_request_refresh = 1; return 0; }
+B(versetze) { gs_x = w[0]; gs_y = w[1]; gs_viewdir = w[2]; DNG_update_pos(); return 0; }
+B(versetze_stadt) { gs_town_id = w[0]; gs_x = w[1]; gs_y = w[2]; gs_viewdir = w[3]; gs_town_loc_type = LOCTYPE_NONE; g_fading_state = 3; return 0; }
+B(flucht_nach) { int i; for (i = 0; i < 4; i++) g_fig_escape_position[i] = w[0]; return 0; }
+static uint8_t *kartenplatz(int32_t x, int32_t y) { if (x < 0 || x > 15 || y < 0 || y > 15) { skript_abbruch("dieses Kartenfeld gibt es nicht"); return NULL; } return &g_dng_map[y * 16 + x]; }
+B(kartenfeld) { const uint8_t *p = kartenplatz(w[0], w[1]); return p ? *p >> 4 : 0; }
+B(kartenfeld_setze) { uint8_t *p = kartenplatz(w[0], w[1]); if (p) *p = (uint8_t)(w[2] << 4 | (n > 3 ? w[3] & 15 : *p & 15)); return 0; }

@@ -2,6 +2,7 @@
 # Lösung: Vorratskiste (Wasser), geduckt durch die Pfeile, Harun im Westen Wasser geben, Obelisk im Nordosten (der Schatten),
 # durch den neuen Gang im Nordwesten die Treppe hinab, Sahir besiegen, Sonnenscheibe aus der Truhe, zurück zum Tor.
 
+dsa_script 1.0
 abenteuer "Das Grab des Sonnenkönigs"
 
 # stehen im Spielstand
@@ -14,8 +15,8 @@ merker käfer_vorbei
 merker sonnenscheibe
 
 inhalt vorratskiste = gegenstand.wasserschlauch, gegenstand.heiltrank, gegenstand.proviantpaket
-inhalt waffenkiste  = gegenstand.khunchomer, gegenstand.starker_heiltrank, 215   # Silberschmuck
-inhalt königstruhe  = 74, 234                                                   # Goldschmuck, goldener Schild
+inhalt waffenkiste  = gegenstand.khunchomer, gegenstand.starker_heiltrank, gegenstand.silberschmuck_magisch
+inhalt königstruhe  = gegenstand.goldschmuck, gegenstand.goldener_schild
 
 zahl gesicht_harun = 15
 zahl gesicht_sahir = 41
@@ -23,9 +24,6 @@ zahl gesicht_sahir = 41
 bei neues_spiel
   dungeon_betreten 4
   feld_davor = -1
-
-funktion lebt_in_gruppe(held)
-  zurück held.typ[held] != typ.none und held.gruppe[held] = gruppe und nicht held.tot[held]
 
 # Leert den ersten Wasserschlauch, in dem noch etwas ist. Ergebnis: 0 = niemand hat Wasser
 funktion wasser_geben()
@@ -40,7 +38,7 @@ funktion wasser_geben()
 
 funktion harun_sagt(satz)
   gesicht gesicht_harun
-  dialog 1, "Harun", satz
+  dialog mit_gesicht, "Harun", satz
 
 # Wer geschickt ist, weicht aus. Ergebnis: 1 = jemand wurde getroffen
 funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
@@ -53,9 +51,7 @@ funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
   zurück getroffen
 
 funktion pfeilfalle()
-  wiederhole
-    antwort = frage("Feine Löcher ziehen sich in Brusthöhe durch beide Wände. Der Boden davor ist von Kratzern übersät.", "Geduckt hindurchkriechen", "So schnell wie möglich rennen")
-  bis antwort != -1
+  antwort = frage_pflicht("Feine Löcher ziehen sich in Brusthöhe durch beide Wände. Der Boden davor ist von Kratzern übersät.", "Geduckt hindurchkriechen", "So schnell wie möglich rennen")
   pfeile_vorbei = 1
   getroffen = 0
   wenn antwort = 2
@@ -75,7 +71,7 @@ funktion harun_treffen()
   harun = 1
   wiederhole
     gesicht gesicht_harun
-    antwort = dialog(1, "Harun", "Ein alter Mann liegt im Sand, das Bein verbunden.\n„Menschen! Bei allen Sternen! Ich bin Harun, Gelehrter. Seit zwei Tagen sitze ich hier fest. Habt ihr Wasser?“", "Ihm Wasser geben", "„Was ist das für ein Ort?“", "Weitergehen")
+    antwort = dialog(mit_gesicht, "Harun", "Ein alter Mann liegt im Sand, das Bein verbunden.\n„Menschen! Bei allen Sternen! Ich bin Harun, Gelehrter. Seit zwei Tagen sitze ich hier fest. Habt ihr Wasser?“", "Ihm Wasser geben", "„Was ist das für ein Ort?“", "Weitergehen")
     wenn antwort = 2
       harun_sagt "„Das Grab von Sahir, dem Sonnenkönig. Er ließ sich mit der goldenen Sonnenscheibe bestatten. Sie ist der Schlüssel zum Tor. Doch der Weg zu ihm ist verborgen.“"
   bis antwort != 2
@@ -96,7 +92,7 @@ funktion obelisk()
   antwort = frage("Als ihr vor den Obelisken tretet, glühen seine Zeichen auf:\n\n„Am Morgen groß, am Mittag klein, am Abend groß. In der Nacht bin ich überall und nirgends. Wer bin ich?“", "Der König", "Der Schatten", "Der Sand", "Schweigen")
   wenn antwort = 2
     obelisk_gelöst = 1
-    karte[3 * 16 + 3] = 1       # die Wand auf 3,3 gibt den Gang frei
+    kartenfeld_setze 3, 3, kartenart.gang, 1      # die Wand gibt den Gang frei
     ausgabe "Die Zeichen leuchten golden. Weit im Westen knirscht Stein auf Stein. Dort muss sich etwas geöffnet haben."
     ap_jeder 10
   sonst wenn antwort = 1 oder antwort = 3
@@ -109,13 +105,8 @@ funktion ende()
   ausgabe "Ihr habt das Abenteuer bestanden!\n\nJeder Held erhält 50 Abenteuerpunkte."
   ap_jeder 50
   dungeon_verlassen
-  ort = ort.thorwal             # vor dem Travia-Tempel
-  x = 9
-  y = 8
-  ortsart = ortsart.none
-  blick = süd
+  versetze_stadt ort.thorwal, 9, 8, süd         # vor dem Travia-Tempel
   zeit stunden(2)
-  überblenden = 3
 
 dungeon 4
   eingang 0,7,14, nord
@@ -168,7 +159,7 @@ dungeon 4
       ausgabe "Drei Gerippe in zerfallenen Rüstungen lösen sich von der Wand. Ihre Kiefer klappern im Takt: „Nie-mand! Nie-mand! Nie-mand!“"
     sonst wenn nummer = 27
       gesicht gesicht_sahir
-      dialog 1, "Sahir", "Auf einem Thron aus Sandstein sitzt eine Gestalt in vergilbten Binden. Langsam hebt sie den Kopf.\n\n„Tausend Jahre Stille. Und nun ihr.“"
+      dialog mit_gesicht, "Sahir", "Auf einem Thron aus Sandstein sitzt eine Gestalt in vergilbten Binden. Langsam hebt sie den Kopf.\n\n„Tausend Jahre Stille. Und nun ihr.“"
 
   truhe 0,10,11
     ap 2

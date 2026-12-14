@@ -21,16 +21,12 @@ funktion TRV_found_herb_place(hunt_hint)
   held = erster_held()
   wurf = zufall(5) + 2
   zeile = format(text(0), text(wurf), name(held), wahl(hunt_hint != 0, text(42), ""))
-  wiederhole
-    antwort = frage(zeile, text(1), text(2))
-  bis antwort != -1
+  antwort = frage_pflicht(zeile, text(1), text(2))
   wenn antwort = 1
     TRV_inside_herb_place
 
 funktion TRV_inside_herb_place()
-  bild_laden 1
-  hauptbild
-  bild_zeigen 0
+  bild 1
   held_nr = wähle_held(spieltext(326))
   wenn held_nr != -1
     hours = eingabe(spieltext(327), 1)
@@ -39,16 +35,13 @@ funktion TRV_inside_herb_place()
       sonderbild = 1
       kräuter held_nr, hours - 1, -3
       sonderbild = screen_bak
-  bild_aus
-  neu_zeichnen = 1
+  bild_ende
 
 # Rastplatz am Weg: Ortsbeschreibung zufaellig (FEATURE.LTX 11..15), Frage nach Rast, dann Wildnislager (g_good_camp_place = 1)
 funktion TRV_found_camp_place(bonus_type)
   wurf = zufall(5) + 10
   zeile = format(text(8), text(wurf), wahl(bonus_type = 1, text(42), wahl(bonus_type = 2, text(45), "")))
-  wiederhole
-    antwort = frage(zeile, text(9), text(10))
-  bis antwort != -1
+  antwort = frage_pflicht(zeile, text(9), text(10))
   wenn antwort = 1
     kräuter_zuschlag = 0
     vorräte_zuschlag = 0
@@ -58,10 +51,10 @@ funktion TRV_found_camp_place(bonus_type)
     sonst wenn bonus_type = 2
       kräuter_zuschlag = -3
     guter_lagerplatz = 1
-    ortsart = ortsart.wildcamp
+    ortsart = ortsart.wildnislager
     ort_besuchen
-    guter_lagerplatz = ortsart.none
-    ortsart = ortsart.none
+    guter_lagerplatz = ortsart.kein
+    ortsart = ortsart.kein
     TRV_load_textfile -1
     kräuter_zuschlag = 0
     vorräte_zuschlag = 0
@@ -72,13 +65,9 @@ funktion TRV_found_camp_place(bonus_type)
 # Jagd-/Nahrungsplatz am Weg: Frage, ob der Tagesmarsch beendet und nach Nahrung gesucht wird
 funktion TRV_found_replenish_place(herb_hint)
   zeile = format(text(16), text(zufall(5) + 11), wahl(herb_hint != 0, text(45), ""))
-  wiederhole
-    antwort = frage(zeile, text(21), text(22))
-  bis antwort != -1
+  antwort = frage_pflicht(zeile, text(21), text(22))
   wenn antwort = 1
-    bild_laden 1
-    hauptbild
-    bild_zeigen 0
+    bild 1
     für held_nr von 0 bis 6
       lager_wache[held_nr] = 0
       lager_magie[held_nr] = 0
@@ -86,54 +75,41 @@ funktion TRV_found_replenish_place(herb_hint)
       lager_vorräte[held_nr] = 0
     vorräte -3, 0
     zeit stunden(1)
-    bild_aus
-    neu_zeichnen = 1
+    bild_ende
 
 # Herberge am Weg: Frage nach Einkehr, dann do_location() mit LOCTYPE_INN
 funktion TRV_found_inn(inn_name_tx, inn_typeindex)
-  bild_laden 12
-  hauptbild
-  bild_zeigen 0
+  bild 12
   wenn janein(text(23))
     ortstext = inn_name_tx
     ortsnummer = inn_typeindex
-    ortsart = ortsart.inn
+    ortsart = ortsart.herberge
     ort_besuchen
-    ortsart = ortsart.none
+    ortsart = ortsart.kein
     TRV_load_textfile -1
-  bild_aus
-  neu_zeichnen = 1
+  bild_ende
 
 # question if you want to rest in a hut
 funktion TRV_enter_hut_question()
-  bild_laden 8
-  hauptbild
-  bild_zeigen 0
+  bild 8
   antwort = janein(text(24))
-  bild_aus
-  neu_zeichnen = 1
+  bild_ende
   zurück antwort
 
 funktion TRV_follow_trail_question()
   held = erster_held()
   zeile = format(text(25), name(held))
-  wiederhole
-    antwort = frage(zeile, text(26), text(27))
-  bis antwort != -1
+  antwort = frage_pflicht(zeile, text(26), text(27))
   zurück antwort - 1
 
 # Furt: durchqueren (TRV_ford_test()) oder umkehren
 funktion TRV_cross_a_ford(msg, time, handicap)
   fertig = 0
   ereignisbild = 1
-  bild_laden 7
-  hauptbild
-  bild_zeigen 0
+  bild 7
   wiederhole
     zeile = format(text(34), msg)
-    wiederhole
-      antwort = frage(zeile, text(35), text(36))
-    bis antwort != -1
+    antwort = frage_pflicht(zeile, text(35), text(36))
     wenn antwort = 1
       fertig = 1
       TRV_ford_test handicap, time
@@ -169,9 +145,7 @@ funktion TRV_ferry(msg, preis)
   wiederhole
     preis = fix_base_price
     zeile = format(text(28), msg, preis, 5 * preis)
-    wiederhole
-      antwort = frage(zeile, text(29), text(30), text(31))
-    bis antwort != -1
+    antwort = frage_pflicht(zeile, text(29), text(30), text(31))
     wenn antwort = 1
       preis = preis * (5 * heroes_num)
       geld_gruppe = geld()
@@ -204,9 +178,7 @@ bei reiseereignis 1
 
 bei reiseereignis 2
   gesicht 10
-  wiederhole
-    antwort = dialog(1, 0, text2(0), text2(1), text2(2), text2(3))
-  bis antwort != -1
+  antwort = dialog_pflicht(mit_gesicht, 0, text2(0), text2(1), text2(2), text2(3))
   wenn antwort = 1 oder antwort = 2
     dialog_kurz 0, wahl(antwort = 1, text2(4), text2(5))
     zeit minuten(15)
@@ -223,9 +195,7 @@ bei reiseereignis 4
 # Jagd mit Schusswaffe nach einer Faehrte (Texte ab text_start in FEATUREn.LTX)
 funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2, handicap_ranged_weapon, ap_all1, ap_hero, ap_all2, ap_all3, foods1, foods2)
   ereignisbild = 1
-  bild_laden ani_id
-  hauptbild
-  bild_zeigen 0
+  bild ani_id
   ausgabe text2(text_start)
   held = 0
   für i von (failed_sneaks_num := 0) bis 6
@@ -233,16 +203,12 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
       failed_sneaks_num = failed_sneaks_num + 1
     held = held + 1
   wenn failed_sneaks_num
-    wiederhole
-      antwort = frage(text2(text_start + 1), text2(text_start + 7), text2(text_start + 8))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(text_start + 1), text2(text_start + 7), text2(text_start + 8))
   sonst
-    i = wähle_held_fest(text2(text_start + 2))
+    i = wähle_held_pflicht(text2(text_start + 2))
     held = i
     wenn talentprobe(held, talent.schleichen, handicap_sneak_2) <= 0
-      wiederhole
-        antwort = frage(text2(text_start + 1), text2(text_start + 7), text2(text_start + 8))
-      bis antwort != -1
+      antwort = frage_pflicht(text2(text_start + 1), text2(text_start + 7), text2(text_start + 8))
     sonst
       zeile = format(text2(text_start + 3), name(held))
       eingabe zeile, (failed_sneaks_num := 0)
@@ -259,9 +225,7 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
         antwort = 0
       sonst
         zeile = format(text2(wahl(failed_sneaks_num = 1, text_start + 5, text_start + 6)), name(held))
-        wiederhole
-          antwort = frage(zeile, text2(text_start + 7), text2(text_start + 8))
-        bis antwort != -1
+        antwort = frage_pflicht(zeile, text2(text_start + 7), text2(text_start + 8))
   wenn antwort = 2
     ap_jeder ap_all2
     wenn foods2 != 0
@@ -284,7 +248,7 @@ bei reiseereignis 6
 
 bei reiseereignis 7
   season = jahreszeit()
-  wenn season = jahreszeit.autumn oder season = jahreszeit.spring
+  wenn season = jahreszeit.herbst oder season = jahreszeit.frühling
     TRV_barrier 16
 
 # Bach ohne Bruecke: Umweg suchen (2 h) oder mit zwei Seilen/Strickleitern, Axt und Hammer eine Bruecke bauen
@@ -292,9 +256,7 @@ funktion TRV_barrier(text_start)
   fertig = 0
   gesicht 54
   wiederhole
-    wiederhole
-      antwort = dialog(1, 0, text2(text_start + 0), text2(text_start + 1), text2(text_start + 2))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(text_start + 0), text2(text_start + 1), text2(text_start + 2))
     wenn antwort = 1
       zeit stunden(2)
       dialog_kurz 0, text2(text_start + 3)
@@ -302,7 +264,7 @@ funktion TRV_barrier(text_start)
     sonst
       held = 0
       für i von (tools_num := 0) bis 6
-        wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+        wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
           tools_num = tools_num + anzahl_held(held, gegenstand.seil)
           tools_num = tools_num + anzahl_held(held, gegenstand.strickleiter)
         held = held + 1
@@ -334,8 +296,8 @@ funktion TRV_barrier(text_start)
           wenn tools_num >= 3
             dialog_kurz 0, text2(text_start + 6)
           sonst
-            held = wähle_held_fest(text2(text_start + 5))
-            ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht[held], fall.3rd), fürwort(held.geschlecht[held], fall.4th))
+            held = wähle_held_pflicht(text2(text_start + 5))
+            ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht[held], fall.dativ), fürwort(held.geschlecht[held], fall.akkusativ))
             dialog_kurz 0, ansage
             krankheit held, krankheit.dumpfschaedel, 30
             verlieren held, 30, spieltext(506)
@@ -378,8 +340,8 @@ bei reiseereignis 92
 bei reiseereignis (nummer)
   TRV_load_textfile nummer
   breite_davor = textbreite
-  x_davor = bild_x
-  y_davor = bild_y
+  bild_x_davor = bild_x
+  bild_y_davor = bild_y
   karte_davor = gs_show_travel_map
   bild_x = 0
   bild_y = 0
@@ -390,8 +352,8 @@ bei reiseereignis (nummer)
   reiseereignis nummer
   reise_ereignis = 0
   gs_show_travel_map = karte_davor
-  bild_x = x_davor
-  bild_y = y_davor
+  bild_x = bild_x_davor
+  bild_y = bild_y_davor
   textbreite = breite_davor
   dialog_sperre = 0
   lade_text datei.maptext_ltx

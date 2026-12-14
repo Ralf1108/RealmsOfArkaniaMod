@@ -6,40 +6,32 @@ variable g_tevent135_climb_damage_hi[5] = 5, 13, 21, 32, 40
 bei reiseereignis 130
   wenn TRV_enter_hut_question()
     gs_camp_incident = 0
-    ortsart = ortsart.wildcamp
+    ortsart = ortsart.wildnislager
     ort_besuchen
-    ortsart = ortsart.none
+    ortsart = ortsart.kein
     TRV_load_textfile -1
     gs_camp_incident = -1
     gesicht 10
-    wiederhole
-      antwort = dialog(1, 0, text2(19), text2(20), text2(21))
-    bis antwort != -1
+    antwort = dialog_pflicht(mit_gesicht, 0, text2(19), text2(20), text2(21))
     wenn antwort = 1
-      wiederhole
-        antwort = dialog(1, 0, text2(22), text2(23), text2(24), text2(25))
-      bis antwort != -1
+      antwort = dialog_pflicht(mit_gesicht, 0, text2(22), text2(23), text2(24), text2(25))
       wenn antwort = 1 oder antwort = 2
         dialog_kurz 0, wahl(antwort = 1, text2(26), text2(27))
       sonst
         dialog_kurz 0, wahl(eigenschaftsprobe(erster_held(), eigenschaft.ch, 0) > 0, text2(27), text2(26))
-    ortsart = ortsart.wildcamp
+    ortsart = ortsart.wildnislager
     ort_besuchen
-    ortsart = ortsart.none
+    ortsart = ortsart.kein
 
 bei reiseereignis 131
   wenn talentprobe(erster_held(), talent.sinnesschaerfe, 8) > 0 und nicht gs_tevent131_flag
     gs_tevent131_flag = 1
     ausgabe text2(28)
-    wiederhole
-      antwort = frage(text2(29), text2(30), text2(31))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(29), text2(30), text2(31))
     wenn antwort = 1
       gs_travel_detour = dungeon.piratenhoehle
   sonst wenn gs_tevent131_flag
-    wiederhole
-      antwort = frage(text2(32), text2(33), text2(34))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(32), text2(33), text2(34))
     wenn antwort = 1
       gs_travel_detour = dungeon.piratenhoehle
 
@@ -55,9 +47,7 @@ bei reiseereignis 132
       TRV_found_camp_place 0
 
 bei reiseereignis 133
-  wiederhole
-    antwort = frage(text2(35), text2(36), text2(37))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(35), text2(36), text2(37))
   wenn antwort = 1
     gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
   sonst
@@ -67,7 +57,7 @@ bei reiseereignis 133
         zeit stunden(1)
         wenn eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
           zeit stunden(1)
-          ausgabe format(text2(39), name(held), fürwort(held.geschlecht[held], fall.3rd), fürwort(held.geschlecht[held], fall.4th))
+          ausgabe format(text2(39), name(held), fürwort(held.geschlecht[held], fall.dativ), fürwort(held.geschlecht[held], fall.akkusativ))
           schaden held, zufall(8)
           verlieren held, 50, spieltext(506)
           verlieren held, 50, spieltext(506)
@@ -82,17 +72,13 @@ bei reiseereignis 134
     gs_tevent134_flag = 1
 
 bei reiseereignis 135
-  bild_laden 1
-  hauptbild
-  bild_zeigen 0
+  bild 1
   ausgabe text2(41)
-  wiederhole
-    antwort = frage(text2(42), text2(43), text2(44))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(42), text2(43), text2(44))
   wenn antwort = 1
     wiederhole
       fertig = 0
-      held = wähle_held_fest(text2(45))
+      held = wähle_held_pflicht(text2(45))
       wert = 1
       wenn talentprobe(held, talent.klettern, -1) > 0
         wert = 2
@@ -108,9 +94,9 @@ bei reiseereignis 135
               ausgabe text2(49)
               wenn talentprobe(held, talent.klettern, 1) > 0
                 ausgabe text2(50)
-                ausgabe format(text2(54), name(held), fürwort(held.geschlecht[held], fall.3rd))
+                ausgabe format(text2(54), name(held), fürwort(held.geschlecht[held], fall.dativ))
                 gesicht 45
-                ansage = format(text2(55), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.1st))
+                ansage = format(text2(55), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.nominativ))
                 dialog_kurz 0, ansage
                 für wert2 von (anzahl := 0) bis 8
                   wenn gs_treasure_maps[wert2] != 0
@@ -124,7 +110,7 @@ bei reiseereignis 135
                   held.belohnung[held] = oder_bits(held.belohnung[held], 2)
                   held.eigenschaft_grund[held, eigenschaft.in] = held.eigenschaft_grund[held, eigenschaft.in] + 1
                   held.eigenschaft[held, eigenschaft.in] = held.eigenschaft[held, eigenschaft.in] + 1
-                ansage = format(text2(58), name(held), fürwort(held.geschlecht[held], fall.4th))
+                ansage = format(text2(58), name(held), fürwort(held.geschlecht[held], fall.akkusativ))
                 dialog_kurz 0, ansage
                 wert = 0
                 fertig = 1
@@ -143,15 +129,12 @@ bei reiseereignis 135
         sonst
           fertig = 1
     bis fertig != 0
-  bild_aus
-  neu_zeichnen = 1
+  bild_ende
 
 bei reiseereignis 137
   wenn talentprobe(erster_held(), talent.wildnisleben, 5) > 0 und nicht gs_tevent137_flag oder gs_tevent137_flag
     gs_tevent137_flag = 1
-    wiederhole
-      antwort = frage(text2(60), text2(61), text2(62))
-    bis antwort != -1
+    antwort = frage_pflicht(text2(60), text2(61), text2(62))
     wenn antwort = 1
       für held von 0 bis 6
         wenn lebt_in_gruppe(held)
@@ -169,9 +152,7 @@ bei reiseereignis 138
     TRV_found_camp_place 1
 
 bei reiseereignis 139
-  wiederhole
-    antwort = frage(text2(63), text2(64), text2(65))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(63), text2(64), text2(65))
   wenn antwort = 1
     für held von 0 bis 6
       wenn lebt_in_gruppe(held)
@@ -188,9 +169,9 @@ bei reiseereignis 139
     sonst
       zeit stunden(3)
       ausgabe text2(71)
-      ortsart = ortsart.wildcamp
+      ortsart = ortsart.wildnislager
       ort_besuchen
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
 
 bei reiseereignis 140
   wenn talentprobe(erster_held(), talent.wildnisleben, 2) > 0 und nicht gs_tevent140_flag oder gs_tevent140_flag
@@ -215,12 +196,10 @@ bei reiseereignis 142
     TRV_found_camp_place 1
 
 bei reiseereignis 143
-  wiederhole
-    antwort = frage(text2(0), text2(1), text2(2))
-  bis antwort != -1
+  antwort = frage_pflicht(text2(0), text2(1), text2(2))
   wenn antwort = 1
     für held von 0 bis 6
-      wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+      wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
         schaden held, zufall(2) + 1
     zeit stunden(4)
     ausgabe wahl((i := talentprobe(erster_held(), talent.orientierung, 2)) > 0, text2(3), text2(5))
@@ -234,20 +213,20 @@ bei reiseereignis 143
     sonst
       zeit stunden(3)
       ausgabe text2(8)
-      ortsart = ortsart.wildcamp
+      ortsart = ortsart.wildnislager
       ort_besuchen
-      ortsart = ortsart.none
+      ortsart = ortsart.kein
 
 bei reiseereignis 144
   right_time_flag = 0
   wenn (grimring_hero_pos := besitzer(gegenstand.das_schwert_grimring)) != -1
-    wenn gs_year = 17 und gs_month = 10 und gs_day_of_month >= 10
+    wenn datum.jahr = 17 und datum.monat = 10 und datum.tag >= 10
       right_time_flag = 1
     sonst wenn gs_orcdocument_read_flag und janein(text2(46))
       ausgabe text2(47)
-      gs_year = 17
-      gs_month = 10
-      gs_day_of_month = 10
+      datum.jahr = 17
+      datum.monat = 10
+      datum.tag = 10
       zähler_spiel tage(30)
       zähler_wirkung tage(30)
       zähler_stab tage(30) / minuten(5)
@@ -259,12 +238,12 @@ bei reiseereignis 144
       held = grimring_hero_pos
       ausgabe format(text2(10), name(held))
       zeile = format(text2(11), name(held))
-      dialog 1, 0, zeile
-      dialog 1, 0, text2(12)
-      dialog 1, 0, text2(13)
+      dialog mit_gesicht, 0, zeile
+      dialog mit_gesicht, 0, text2(12)
+      dialog mit_gesicht, 0, text2(13)
       zeile = format(text2(14), name(held))
-      dialog 1, 0, zeile
-      dialog 1, 0, text2(15)
+      dialog mit_gesicht, 0, zeile
+      dialog mit_gesicht, 0, text2(15)
       wiederhole
         statusfenster grimring_hero_pos
         grimring_hero_pos = besitzer(gegenstand.das_schwert_grimring)
@@ -272,7 +251,7 @@ bei reiseereignis 144
           grimring_hero_pos = erster_held()
         wenn grimring_hero_pos = 6
           zeile = format(text2(38), name(6))
-          dialog 1, name(6), zeile
+          dialog mit_gesicht, name(6), zeile
       bis grimring_hero_pos != 6
       haupt_held = grimring_hero_pos
       abspann_einleitung
@@ -280,7 +259,7 @@ bei reiseereignis 144
         ausgabe text2(17)
         spielzustand = zustand.victory
         ap_jeder 500
-        ortsart = ortsart.none
+        ortsart = ortsart.kein
         gs_npc_months = 200
       sonst
         ausgabe text2(18)
