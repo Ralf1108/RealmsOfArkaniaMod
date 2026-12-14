@@ -1,0 +1,268 @@
+/* Attrappen und Testtreiber: ersetzen Bild, Eingabe, Kaempfe und Orte (Linker --wrap), protokollieren jeden Aufruf
+ * und antworten wiederholbar aus einem eigenen Zufallsgenerator. Danach wird der ganze Spielzustand zusammengefasst. */
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <emscripten.h>
+
+#include "v302de.h"
+#include "common.h"
+#include "seg001.h"
+#include "seg002.h"
+#include "seg007.h"
+#include "seg025.h"
+#include "seg026.h"
+#include "seg028.h"
+#include "seg030.h"
+#include "seg032.h"
+#include "seg039.h"
+#include "seg041.h"
+#include "seg059.h"
+#include "seg060.h"
+#include "seg066.h"
+#include "seg075.h"
+#include "seg076.h"
+#include "seg092.h"
+#include "seg095.h"
+#include "seg097.h"
+#include "seg105.h"
+#include "seg107.h"
+#include "seg109.h"
+#include "seg003.h"
+#include "seg024.h"
+#include "seg027.h"
+#include "seg073.h"
+#include "seg077.h"
+#include "seg078.h"
+#include "seg079.h"
+#include "seg080.h"
+#include "seg081.h"
+#include "seg082.h"
+#include "seg083.h"
+#include "seg084.h"
+#include "seg085.h"
+#include "seg086.h"
+#include "seg087.h"
+#include "seg088.h"
+#include "seg089.h"
+#include "seg117.h"
+#include "seg090.h"
+#include "seg091.h"
+
+/* ---------- Protokoll ---------- */
+static uint32_t hash1, hash2, rnd, budget;
+static int mitschrift, laeuft;
+EM_JS(void, js_zeile, (const char *p), { Module.zeile(p); });
+EM_JS(void, js_abbruch, (int art), { throw { abbruch: art }; });
+
+static void misch(const void *p, size_t n)
+{
+	const uint8_t *b = p;
+	while (n--) { hash1 = (hash1 ^ *b) * 16777619u; hash2 = (hash2 + *b++) * 2654435761u; hash2 ^= hash2 >> 15; }
+}
+void pruefe_budget(void) { if (laeuft && ++budget > 60000) js_abbruch(2); }
+/* Abdeckung liegt ausserhalb des Speicherabbilds, also in JS. Schleifen ohne Bedienung enden nach 3 Mio. Aufrufen. */
+EM_JS(void, js_funktion, (const char *p), { Module.funktion(p); });
+static uint8_t gesehen[2048]; static uint32_t aufrufe;
+void funktion_erreicht(int id, const char *name)
+{
+	if (!laeuft) return;
+	if (id >= 0 && id < 2048 && !gesehen[id]) { gesehen[id] = 1; js_funktion(name); }
+	if (++aufrufe > 3000000) js_abbruch(2);
+}
+static void logge(const char *fmt, ...)
+{
+	static char z[8192];
+	va_list a;
+	if (!laeuft) return;
+	va_start(a, fmt); vsnprintf(z, sizeof(z), fmt, a); va_end(a);
+	misch(z, strlen(z) + 1);
+	if (mitschrift) js_zeile(z);
+	if ((budget += 100) > 60000) js_abbruch(2);
+}
+static int wuerfel(int n) { rnd = rnd * 1103515245u + 12345u; return n > 0 ? (int)((rnd >> 16) % (unsigned)n) : 0; }
+
+/* ---------- Attrappen ---------- */
+static int start_phase = 1; /* beim Start: immer die erste Auswahl */
+static const char *S(const char *s) { return s ? s : "(null)"; }
+
+void __wrap_GUI_output(char *s) { logge("GUI_output(%s)", S(s)); }
+signed int __wrap_GUI_input(char *s, const signed int digits)
+{
+	int r = 0, i, m = 1;
+	if (!s || !*s) { logge("GUI_input(leer)"); return -1; }
+	if (digits) {
+		for (i = 0; i < digits && i < 4; i++) m *= 10;
+		r = wuerfel(6) ? wuerfel(m) : -1;
+		if (r >= 0) sprintf(g_text_input_buf, "%d", r); else g_text_input_buf[0] = 0;
+	}
+	logge("GUI_input(%s,%d)=%d", s, digits, r);
+	return r;
+}
+signed int __wrap_GUI_bool(char *s) { int r = start_phase ? 1 : wuerfel(3) > 0; logge("GUI_bool(%s)=%d", S(s), r); return r; }
+signed int __wrap_GUI_radio(char *kopf, const signed int n, ...)
+{
+	va_list a; int i, r = start_phase ? 1 : (wuerfel(9) ? wuerfel((signed char)n) + 1 : -1);
+	logge("GUI_radio(%s,%d)=%d", S(kopf), n, r);
+	va_start(a, n); for (i = 0; i < (signed char)n; i++) logge("  %s", S(va_arg(a, char *))); va_end(a);
+	return r;
+}
+signed int __wrap_GUI_dialogbox(unsigned char *bild, char *name, char *text, signed int n, ...)
+{
+	va_list a; int i, r = (signed char)n ? (wuerfel(12) ? wuerfel((signed char)n) + 1 : -1) : -1;
+	logge("GUI_dialogbox(%d,%s,%s,%d)=%d", bild != NULL, S(name), S(text), n, r);
+	va_start(a, n); for (i = 0; i < (signed char)n; i++) logge("  %s", S(va_arg(a, char *))); va_end(a);
+	return r;
+}
+void __wrap_GUI_dialog_na(const signed int kopf, char *t) { logge("GUI_dialog_na(%d,%s)", kopf, S(t)); }
+signed int __wrap_do_fight(const signed int id)
+{
+	int i, r = wuerfel(8); r = r < 5 ? 0 : r - 4;
+	if (id == 0) { logge("do_fight(0)"); return 0; }
+	logge("do_fight(%d)=%d lose=%d init=%d max=%d esc=%d,%d,%d,%d", id, r, g_fig_discard, g_fig_initiative, g_max_enemies,
+		g_fig_escape_position[0], g_fig_escape_position[1], g_fig_escape_position[2], g_fig_escape_position[3]);
+	for (i = 0; i < 4; i++) g_fig_escape_position[i] = 0;
+	g_fig_initiative = 0; g_max_enemies = 0;
+	return r;
+}
+static signed int held(const char *n, char *t, int abbruch)
+{
+	int r, k, frei[7], c = 0;
+	for (k = 0; k < 7; k++) if (get_hero(k)->typus && get_hero(k)->group_id == gs_active_group_id && !get_hero(k)->flags.dead) frei[c++] = k;
+	r = (!c || (abbruch && !wuerfel(8))) ? (abbruch ? -1 : 0) : frei[wuerfel(c)];
+	logge("%s(%s)=%d", n, S(t), r);
+	return r;
+}
+signed int __wrap_select_hero_ok(char *t) { return held("select_hero_ok", t, 1); }
+signed int __wrap_select_hero_ok_forced(char *t) { return held("select_hero_ok_forced", t, 0); }
+signed int __wrap_select_hero_from_group(char *t) { return held("select_hero_from_group", t, 1); }
+void __wrap_do_location(void)
+{
+	if (!laeuft) js_abbruch(1); /* Spiel ist bereit */
+	logge("do_location(typ=%d,index=%d,daten=%d)", gs_town_loc_type, gs_town_typeindex, gs_town_locdata);
+}
+void __wrap_handle_gui_input(void) { static const int a[] = { 0, 0, 1, 129, 130, 131, 132, 133, 134, 135, 136, 137 }; g_action_id = a[wuerfel(12)]; logge("handle_gui_input()=%d", (int)g_action_id); }
+
+#define STUMM0(n) void __wrap_##n(void) { logge(#n "()"); }
+#define STUMM1(n) void __wrap_##n(const signed int a) { logge(#n "(%d)", a); }
+#define STUMMU(n) void __wrap_##n(uint16_t a) { logge(#n "(%d)", a); }
+#define STILL0(n) void __wrap_##n(void) {}
+STUMM0(do_merchant) STUMM0(do_smith) STUMM0(do_temple) STUMM0(do_tavern) STUMM0(do_inn) STUMM0(do_healer) STUMM0(talk_merchant)
+STUMM0(show_treasure_map) STUMM0(show_hyggelik_ani) STUMM0(final_intro) STUMM0(show_outro) STUMM0(show_automap)
+STUMM0(disable_ani) STUMM0(draw_main_screen) STUMM0(draw_status_line) STUMM0(GRP_merge) STUMM0(GRP_split)
+STUMM1(load_ani) STUMM1(load_in_head) STUMM1(play_voc) STUMM1(vsync_or_key) STUMM1(status_menu) STUMM1(write_chr_temp) STUMM1(save_npc)
+STUMMU(init_ani)
+STILL0(refresh_colors) STILL0(update_wallclock) STILL0(wait_for_keypress) STILL0(wait_for_vsync) STILL0(call_mouse) STILL0(call_mouse_bg) STILL0(draw_compass)
+STILL0(game_over_screen)
+int32_t __wrap_process_nvf_extraction(struct nvf_extract_desc *nvf) { return 0; } /* Bilder werden nicht gebraucht */
+
+/* ---------- Zustand ---------- */
+struct merker { const char *name; void *p; int len; };
+/* erst nur die Deklarationen aus datseg_status.h, dann die Liste */
+#define STATUS_VAR(off, len, var)
+#define STATUS_DUMMY(off, len, var)
+#define STATUS_PTR(off, len, var)
+#define STATUS_SKIP(off, len, var)
+#include "datseg_status.h"
+#undef STATUS_VAR
+#undef STATUS_DUMMY
+#undef STATUS_PTR
+#undef STATUS_SKIP
+static const struct merker merker[] = {
+#define STATUS_VAR(off, len, var) { #var, (void*)&(var), (len) },
+#define STATUS_DUMMY(off, len, var)
+#define STATUS_PTR(off, len, var)
+#define STATUS_SKIP(off, len, var)
+#include "datseg_status.h"
+#undef STATUS_VAR
+#undef STATUS_DUMMY
+#undef STATUS_PTR
+#undef STATUS_SKIP
+};
+#define ANZ_MERKER ((int)(sizeof(merker) / sizeof(merker[0])))
+#define HELDEN_BYTES (7 * (int)sizeof(struct struct_hero))
+static uint8_t vorher[16384], helden_vorher[7 * sizeof(struct struct_hero)], karte_vorher[512];
+
+static void vergleiche(const char *name, const uint8_t *alt, const uint8_t *neu, int n)
+{
+	int i, z = 0;
+	if (!memcmp(alt, neu, n)) return;
+	for (i = 0; i < n; i++) if (alt[i] != neu[i] && z++ < 24) logge("= %s[%d] %d->%d", name, i, alt[i], neu[i]);
+	if (z >= 24) { uint32_t h = 2166136261u; for (i = 0; i < n; i++) h = (h ^ neu[i]) * 16777619u; logge("= %s insgesamt %d Bytes, Summe %08x", name, z, h); }
+}
+static void merke_zustand(void)
+{
+	int i, o = 0;
+	for (i = 0; i < ANZ_MERKER; o += merker[i++].len) memcpy(vorher + o, merker[i].p, merker[i].len);
+	memcpy(helden_vorher, g_heroes, HELDEN_BYTES); memcpy(karte_vorher, g_dng_map, 512);
+}
+/* Schreibt alle Unterschiede zum Beginn des Falls ins Protokoll; auch nach einem Abbruch aufrufbar */
+EMSCRIPTEN_KEEPALIVE void ende(void)
+{
+	int i, o = 0; char n[16];
+	budget = aufrufe = 0;
+	for (i = 0; i < ANZ_MERKER; o += merker[i++].len) { vergleiche(merker[i].name, vorher + o, merker[i].p, merker[i].len); budget = 0; }
+	for (i = 0; i < 7; i++) { sprintf(n, "held%d", i); vergleiche(n, helden_vorher + i * sizeof(struct struct_hero), (uint8_t*)get_hero(i), sizeof(struct struct_hero)); budget = 0; }
+	vergleiche("karte", karte_vorher, g_dng_map, 512);
+	logge("= sonst: zustand=%d neu=%d blende=%d feld=%d zufall=%04x breite=%d", g_game_state, g_request_refresh, g_fading_state, gs_dng_pos_bak, g_random_schick_seed, g_textbox_width);
+	laeuft = 0;
+}
+EMSCRIPTEN_KEEPALIVE uint32_t summe1(void) { return hash1; }
+EMSCRIPTEN_KEEPALIVE uint32_t summe2(void) { return hash2; }
+
+/* ---------- Ausgangslage ---------- */
+static const char *const streuen[] = { "gs_dng", "gs_quest", "gs_got", "gs_tevent", "gs_informer", "gs_known", "gs_beorn", "gs_olvir", "gs_swafnild",
+	"gs_isleif", "gs_ragna", "gs_jurge", "gs_umbrik", "gs_eliane", "gs_algrid", "gs_tiomar", "gs_hermit", "gs_estorik", "gs_otta", "gs_daspota", "gs_thorwal", "gs_phex", "gs_unicorn_get", NULL };
+static void lage(uint32_t saat)
+{
+	int i, k;
+	rnd = saat * 2654435761u + 99991u; wuerfel(2);
+	g_random_schick_seed = (uint16_t)(saat * 7919u + 12345u); g_random_schick_seed2 = (int16_t)(saat * 31u & 0x7fff);
+	gs_day_of_month = 1 + wuerfel(30); gs_month = 1 + wuerfel(12); gs_day_timer = HOURS(wuerfel(24));
+	gs_unicorn_hero_ptr = get_hero(0); gs_ruin_hero = get_hero(0);
+	g_autofight = 0; g_game_state = GAME_STATE_MAIN; g_dialogbox_lock = 0; g_textbox_width = 3;
+	if (saat % 4 == 0) return; /* jede vierte Saat: unberuehrter Spielstand */
+	for (i = 0; i < ANZ_MERKER; i++) for (k = 0; streuen[k]; k++)
+		if (!strncmp(merker[i].name, streuen[k], strlen(streuen[k]))) {
+			if (strstr(merker[i].name, "chest")) ; /* Listen mit Endezeichen */
+			else if (merker[i].len <= 2 && !wuerfel(4)) memset(merker[i].p, 0, merker[i].len), *(uint8_t*)merker[i].p = wuerfel(3);
+			else if (strstr(merker[i].name, "flags") && !wuerfel(2)) ((uint8_t*)merker[i].p)[wuerfel(merker[i].len)] = 1;
+			break;
+		}
+	for (i = 0; i < 7; i++) if (get_hero(i)->typus) {
+		get_hero(i)->le = 5 + wuerfel(get_hero(i)->le_max > 5 ? get_hero(i)->le_max - 4 : 1);
+		for (k = 0; k < 3; k++) give_new_item_to_hero(get_hero(i), 1 + wuerfel(250), 1, 1 + wuerfel(3));
+	}
+}
+EM_JS(int, js_held, (int nr, uint8_t *ziel, int n), { return Module.held(nr, ziel, n); });
+/* Vor der Momentaufnahme: Gruppe aus den mitgelieferten Helden auffuellen */
+EMSCRIPTEN_KEEPALIVE int gruppe(void)
+{
+	int i, n = 0;
+	for (i = 0; i < 6; i++) {
+		if (!get_hero(i)->typus && js_held(i, (uint8_t*)get_hero(i), sizeof(struct struct_hero))) {
+			get_hero(i)->slot_pos = i + 1; get_hero(i)->group_id = 0;
+		}
+		n += get_hero(i)->typus != 0;
+	}
+	gs_active_group_id = 0; gs_total_hero_counter = gs_group_member_counts[0] = n;
+	return n;
+}
+
+#include <unistd.h>
+EMSCRIPTEN_KEEPALIVE uint32_t speicherende(void) { return (uint32_t)(uintptr_t)sbrk(0); }
+
+/* ---------- Einstiege ins Abenteuer ---------- */
+#include "einstiege.h"
+
+EMSCRIPTEN_KEEPALIVE int fall(int art, int a, int b, uint32_t saat, int mit)
+{
+	hash1 = 2166136261u; hash2 = 1; budget = aufrufe = 0; mitschrift = mit; start_phase = 0;
+	lage(saat);
+	if (!einstieg(art, a, b, 1)) return 0;
+	merke_zustand();
+	laeuft = 1;
+	einstieg(art, a, b, 0);
+	return 1;
+}

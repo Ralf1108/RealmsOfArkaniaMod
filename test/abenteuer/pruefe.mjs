@@ -1,0 +1,119 @@
+// Vergleichstests fuer das Abenteuer. Aufruf siehe test/README.md.
+//   node pruefe.mjs                     alle Faelle gegen referenz.tsv
+//   node pruefe.mjs --aufnehmen         referenz.tsv neu schreiben
+//   node pruefe.mjs --gegen NAME        zwei gebaute Fassungen direkt vergleichen, zeigt den ersten Unterschied je Fall
+//   node pruefe.mjs --zeige ART A B S   Protokoll eines Falls ausgeben
+//   Auswahl: --art feld,reise  --nur 4  --saaten 8  --ziel NAME
+import fs from 'node:fs'; import os from 'node:os'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const HIER = path.dirname(fileURLToPath(import.meta.url));
+const arg = (n, v) => { const i = process.argv.indexOf('--' + n); return i < 0 ? v : process.argv[i + 1]; }, hat = n => process.argv.includes('--' + n);
+const SPIEL = process.env.DSA_GAME_DIR || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
+const ARTEN = ['feld', 'truhe', 'reise', 'gebaeude', 'auskunft', 'gespraech', 'daspota', 'kampftext', 'gegenstand', 'stunden', 'kneipe', 'nsc', 'betreten', 'begegnung', 'sonder'];
+const HELDEN = ['ARBOSH', 'HJALDIS', 'RHENAYA', 'TALIMEE', 'TAMION', 'YARANO'];
+const EBENEN = [0, 6, 2, 2, 1, 1, 2, 3, 1, 2, 3, 1, 2, 1, 5, 4];   // je Dungeon 1..15
+const bis = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+function* faelle() {
+  const D = bis(1, 15), ort = (t, l) => l.map(i => [t, i]);
+  const L = {
+    feld: function* () { for (const d of D) for (let p = 0; p < EBENEN[d] * 256; p++) yield [d, p]; }, truhe: function* () { for (const d of D) for (let p = 0; p < EBENEN[d] * 256; p++) yield [d, p]; },
+    reise: () => bis(1, 145).map(i => [i, 0]), gebaeude: () => [...ort(1, bis(1, 48)), ...ort(GEB.phex, bis(1, 28)), ...ort(GEB.see, [1])],
+    auskunft: () => bis(1, 15).map(i => [i, 0]), gespraech: () => [[0, 0], [12, 1], [17, 0], [18, 0], [19, 0], [19, 1], [6, 0], [6, 1], [7, 0], [7, 1], [7, 2], [8, 0], [8, 1], [8, 2], [9, 0], [9, 1], [10, 0], [10, 1], [11, 0], [11, 2], [12, 0]],
+    daspota: () => bis(0, 30).map(i => [i, 0]), kampftext: function* () { for (const d of D) for (let f = 1; f < 200; f++) yield [d, f]; },
+    gegenstand: function* () { for (let i = 1; i < 254; i++) { yield [i, 0]; yield [i, 7]; } }, stunden: () => D.flatMap(d => [1, 5, 30].map(h => [d, h])),
+    kneipe: () => bis(1, 52).map(t => [t, 1 + t % 80]), nsc: () => bis(1, 52).flatMap(t => [[t, 0]]), betreten: () => D.map(d => [d, 0]), begegnung: () => bis(1, 59).map(i => [i, 0]), sonder: () => [...bis(0, 10).map(i => [i, 0]), [10, 1]],
+  };
+  const art = arg('art'), nur = arg('nur');
+  for (const a of art ? art.split(',') : ARTEN) for (const [x, y] of L[a]()) if (!nur || nur.split(',').includes(String(x))) yield [a, x, y];
+}
+const GEB = { phex: 49, see: 0 };
+const SAAT = { feld: 3, truhe: 16, reise: 24, gebaeude: 24, auskunft: 48, gespraech: 48, daspota: 8, kampftext: 1, gegenstand: 2, stunden: 6, kneipe: 12, nsc: 8, betreten: 2, begegnung: 24, sonder: 24 };
+{ const t = fs.readFileSync(HIER + '/../../Nativ/src/common.h', 'latin1'); GEB.phex = +t.match(/TOWN_ID_PHEXCAER\s*=\s*(\d+)/)[1]; GEB.see = +t.match(/TOWN_ID_EINSIEDLERSEE\s*=\s*(\d+)/)[1]; }
+
+const erreicht = new Set();
+async function lade(ziel) {
+  const { default: Fabrik } = await import(pathToFileURL(`${HIER}/build/${ziel}/spiel.mjs`));
+  let zeilen = []; const latin = new TextDecoder('latin1');
+  const M = await Fabrik({ print: s => hat('laut') && console.log(s), printErr: s => hat('laut') && console.error(s),
+    zeile: p => { let e = p; while (M.HEAPU8[e]) e++; zeilen.push(latin.decode(M.HEAPU8.subarray(p, e))); },
+    funktion: p => erreicht.add(M.UTF8ToString(p)),
+    held: (i, z, n) => { const d = fs.readFileSync(`${SPIEL}/${HELDEN[i]}.CHR`); M.HEAPU8.set(d.subarray(0, n), z); return 1; } });
+  const FS = M.FS; FS.mkdir('/spiel');
+  for (const f of fs.readdirSync(SPIEL)) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) FS.writeFile('/spiel/' + f.toUpperCase(), fs.readFileSync(`${SPIEL}/${f}`));
+  if (!FS.analyzePath('/spiel/TEMP').exists) FS.mkdir('/spiel/TEMP');
+  FS.chdir('/spiel');
+  const stapel = M.stackSave();
+  try { M.callMain([]); throw new Error('Spiel endete, bevor ein Ort betreten wurde'); } catch (e) { if (e?.abbruch !== 1) throw e; }
+  process.exitCode = 0;   // Emscripten hat beim gewollten Abbruch 1 gesetzt
+  M.stackRestore(stapel);
+  if (M._gruppe() < 1) throw new Error('keine Helden');
+  const ende = M._speicherende(), bild = M.HEAPU8.slice(0, ende), temp = new Map(FS.readdir('/spiel/TEMP').filter(f => f[0] !== '.').map(f => [f, FS.readFile('/spiel/TEMP/' + f)]));
+  const ruecksetzen = () => {
+    { const jetzt = M._speicherende(); M.HEAPU8.set(bild); if (jetzt > ende) M.HEAPU8.fill(0, ende, jetzt); } M.stackRestore(stapel);
+    for (const f of FS.readdir('/spiel/TEMP')) if (f[0] !== '.' && !temp.has(f)) FS.unlink('/spiel/TEMP/' + f);
+    for (const [f, d] of temp) FS.writeFile('/spiel/TEMP/' + f, d);
+    for (let i = 3; i < FS.streams.length; i++) if (FS.streams[i]) FS.close(FS.streams[i]);
+  };
+  if (hat('laut')) console.error('Speicherbild', ende);
+  return { lauf(art, a, b, saat, mit) {
+    ruecksetzen(); zeilen = []; let schluss = '';
+    try { if (!M._fall(ARTEN.indexOf(art), a, b, saat, mit ? 1 : 0)) return null; }
+    catch (e) { schluss = e?.abbruch === 2 ? 'ENDLOS' : e instanceof WebAssembly.RuntimeError || e instanceof RangeError ? 'ABSTURZ ' + e.message + (mit ? '\n' + e.stack : '') : e?.name === 'ExitStatus' ? 'ENDE' : null; if (schluss === null) throw e; }
+    M.stackRestore(stapel); M._ende();
+    return { h: (M._summe1() >>> 0).toString(16).padStart(8, '0') + (M._summe2() >>> 0).toString(16).padStart(8, '0') + (schluss ? '!' + schluss.split('\n')[0] : ''), zeilen, schluss };
+  } };
+}
+
+const t0 = Date.now(), datei = HIER + '/referenz.tsv';
+if (hat('zeige')) {
+  const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(arg('ziel', 'spiel'))).lauf(art, +a, +b, +s, true);
+  console.log(r ? r.zeilen.join('\n') + '\n' + r.schluss + '\n' + r.h : 'gibt es nicht');
+} else if (hat('teil')) { await arbeite(...arg('teil').split('/').map(Number)); } else await leite();
+
+// Ein Kindprozess: jeder n-te Fall, Ergebnis als JSON-Zeilen
+async function arbeite(k, n) {
+  const S = await lade(arg('ziel', 'spiel')), T = hat('gegen') ? await lade(arg('gegen')) : null; let nr = 0;
+  for (const [art, a, b] of faelle()) {
+    if (nr++ % n !== k) continue;
+    const e = { k: `${art} ${a} ${b}`, laeufe: 0, endlos: 0, absturz: 0, anders: 0, text: [] }; let h = 5381n;
+    for (let s = 0; s < +arg('saaten', SAAT[art]); s++) {
+      const r = S.lauf(art, a, b, s); if (!r) continue;
+      e.laeufe++; if (r.schluss === 'ENDLOS') e.endlos++; else if (r.schluss.startsWith('ABSTURZ')) { e.absturz++; e.text.push(`${art} ${a} ${b} ${s}: ${r.schluss}`); }
+      for (const c of r.h.slice(0, 16)) h = (h * 33n + BigInt(c.charCodeAt(0))) & 0xffffffffffffffffn;
+      if (T && T.lauf(art, a, b, s)?.h !== r.h && e.anders++ < 1) {
+        const x = S.lauf(art, a, b, s, true).zeilen, y = T.lauf(art, a, b, s, true)?.zeilen ?? []; let i = 0; while (i < x.length && x[i] === y[i]) i++;
+        e.text.push(`UNTERSCHIED --zeige ${art} ${a} ${b} ${s}, Zeile ${i}\n  vorher: ${x[i - 1]}\n  ${arg('ziel', 'spiel')}: ${x[i]}\n  ${arg('gegen')}: ${y[i]}`);
+      }
+    }
+    if (e.laeufe) { e.h = h.toString(16); process.stdout.write(JSON.stringify(e) + '\n'); }
+  }
+  process.stdout.write(JSON.stringify({ erreicht: [...erreicht] }) + '\n');
+}
+
+async function leite() {
+  const n = +arg('prozesse', Math.max(1, Math.min(12, os.cpus().length - 2))), alles = []; let kaputt = 0;
+  await Promise.all(bis(0, n - 1).map(k => new Promise(fertig => {
+    const c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--teil', `${k}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] }); let t = '';
+    c.stdout.setEncoding('utf8'); c.stdout.on('data', d => t += d);
+    c.on('close', rc => { if (rc) kaputt++; for (const z of t.split('\n')) if (z) alles.push(JSON.parse(z)); fertig(); });
+  })));
+  const ref = new Map(), vergleich = !hat('gegen') && !hat('aufnehmen') && !hat('saaten');
+  if (vergleich || hat('aufnehmen') && fs.existsSync(datei)) for (const z of fs.readFileSync(datei, 'utf8').split('\n')) { const [k, h] = z.split('\t'); if (h) ref.set(k, h); }
+  const erg = new Map(), stat = {}, text = []; let fehler = 0;
+  for (const e of alles) { if (e.erreicht) { e.erreicht.forEach(f => erreicht.add(f)); continue; } erg.set(e.k, e); }
+  for (const [art, a, b] of faelle()) {
+    const k = `${art} ${a} ${b}`, e = erg.get(k); if (!e) { if (vergleich && ref.has(k)) { fehler++; text.push(`FEHLT ${k}`); } continue; }
+    const st = stat[art] ??= { orte: 0, laeufe: 0, anders: 0, endlos: 0, absturz: 0 };
+    st.orte++; st.laeufe += e.laeufe; st.endlos += e.endlos; st.absturz += e.absturz; text.push(...e.text);
+    if (e.anders || vergleich && ref.get(k) !== e.h) { st.anders++; fehler++; if (vergleich) text.push(`ABWEICHUNG ${k}: ${ref.get(k) ?? 'fehlt in der Referenz'} -> ${e.h}`); }
+  }
+  if (!hat('art') && !hat('nur')) {   // Abdeckung der Abenteuermodule
+    const M = [...bis(68, 73), ...bis(77, 91), ...bis(109, 118)].map(m => String(m).padStart(3, '0')), fehlt = []; let alle = 0;
+    for (const m of M) for (const [, f] of fs.readFileSync(`${HIER}/../../Nativ/src/seg${m}.c`, 'latin1').matchAll(/dsa_trace_enter\(\d+, "([^"]+)"/g)) { alle++; if (!erreicht.has(f)) fehlt.push(f); }
+    console.log(`Abenteuerfunktionen erreicht: ${alle - fehlt.length} von ${alle}${hat('laut') ? '; nicht erreicht: ' + fehlt.join(' ') : ''}`);
+  }
+  console.table(stat); for (const t of text.slice(0, +arg('max', 10))) console.log(t);
+  if (hat('aufnehmen')) { for (const [k, e] of erg) ref.set(k, e.h); fs.writeFileSync(datei, [...ref].map(z => z.join('\t')).join('\n') + '\n'); }
+  console.log(`${kaputt ? 'FEHLER: ' + kaputt + ' Prozesse abgebrochen' : fehler ? 'NICHT BESTANDEN: ' + fehler + ' Abweichungen' : hat('aufnehmen') ? 'aufgenommen' : 'BESTANDEN'} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  process.exitCode = fehler || kaputt ? 1 : 0;
+}

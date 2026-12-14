@@ -1,0 +1,29 @@
+# Automatische Tests
+
+Zwei Arten, beide brauchen die eigenen Spieldateien (`DSA_GAME_DIR`, sonst der GOG-Ordner) und Emscripten (`EMSDK`).
+
+| Test | Was er prüft | Dauer |
+|---|---|---|
+| `test/abenteuer/` | alle Abenteuer-Ereignisse ohne Bild und Ton, in Node | rund 1 Minute |
+| `web/test/rauchtest.js` | Start bis in den Tempel im echten Browser, PC- und Handygröße | rund 2 Minuten |
+
+## Abenteuertest
+
+```
+python test/abenteuer/bauen.py          # baut Nativ/src mit Attrappen statt SDL
+node test/abenteuer/pruefe.mjs          # 8.177 Fälle gegen referenz.tsv
+```
+
+| Aufruf | Zweck |
+|---|---|
+| `--art feld,reise --nur 4` | Auswahl: Art, erste Nummer |
+| `--zeige feld 4 136 1` | Protokoll eines Falls: Dungeon 4, Feld 136, Saat 1 |
+| `--gegen NAME` | zwei gebaute Fassungen vergleichen, zeigt je Fall den ersten Unterschied (`bauen.py --ziel NAME`) |
+| `--aufnehmen` | Referenz neu schreiben. Nur bei gewollter Verhaltensänderung, im Commit begründen |
+
+**So arbeitet er:** Das Spiel startet bis zum ersten Ort, dann wird der Speicher gesichert. Jeder Fall beginnt auf diesem Bild, bekommt aus einer Saat Zufallszahlen, Merker, Lebenspunkte und Gegenstände und springt direkt in ein Ereignis (`einstiege.h`). Bedienung, Kämpfe und Orte sind Attrappen (`attrappen.c`), sie antworten wiederholbar und schreiben mit. Zum Schluss kommen alle Änderungen an Spielstand, Helden und Karte ins Protokoll. Verglichen wird dessen Prüfsumme, die Referenz enthält deshalb keine Originaltexte.
+
+**Grenzen:**
+- Nicht geprüft: Grafik, Ton, Kampfablauf, Bedienung, Borland-Bau.
+- 340 von 351 Abenteuerfunktionen werden erreicht (`--laut` nennt die übrigen).
+- „endlos“ bei `kneipe` (45 Läufe): der Abbruchzähler beendet die Gespräche. Die Ursache ist nicht untersucht, das Ergebnis ist wiederholbar.

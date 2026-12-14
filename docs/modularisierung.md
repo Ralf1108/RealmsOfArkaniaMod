@@ -93,27 +93,34 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 - **Verworfen: Abenteuer als nachladbares WebAssembly-Modul (dlopen).** Es müsste 132 Funktionen und rund 100 globale Variablen binär stabil halten, und das Zusammenspiel mit Asyncify ist ungeprüft. Für Autoren brächte es C statt lesbarer Skripte.
 - **Beweis der Trennung:** Das Basissystem muss ohne die 31 Module linken, mit einem leeren Abenteuer.
 
-## 7. Reihenfolge
+## 7. Fünf Schritte
 
-| Stufe | Inhalt | Fertig, wenn |
+| Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
-| 0 | Absicherung: Rauchtest (vorhanden), fester Startwert für den Zufall, Vergleichsläufe für Kampf, Dungeon, Reise | gleiche Eingaben ergeben gleichen Spielstand vor und nach dem Umbau |
-| 1 | Schnittstelle, Verteiler umstellen (Punkte 4, 6, 9, 10, 11, 14) | Zähler „Funktionen des Abenteuers“ 73 → 0 |
-| 2 | Verstreute Sonderfälle (Punkte 5, 7, 8, 12, 13, 15–19) | beide anderen Zähler → 0, leeres Abenteuer linkt |
-| 3 | Dateivorrang und Tabellen aus dem Paket (Punkte 1–3), Begleitdatei (20) | Wüstengrab lädt aus einem Paket |
-| 4 | Skriptsprache für Dungeon, Gespräch, Kampf | Wüstengrab ohne C-Code, durchgespielt |
-| 5 | Stadt, dann Reise | zweites Abenteuer ohne C-Änderung |
+| 1. Trennen | Vergleichstests, dann Schnittstelle: Der C-Code der Schicksalsklinge kommt dahinter (alle Punkte aus Abschnitt 4) | Tests unverändert, Zähler von `kopplung.py` auf 0, leeres Abenteuer linkt |
+| 2. Skriptsprache | eigene kleine Sprache, Probe am Original: Wolfshöhle (`seg080.c`) | C- und Skriptfassung liefern in allen Testfällen dasselbe |
+| 3. Eigenes Abenteuer | Wüstengrab nur aus Daten und Skript, Paket mit Dateivorrang | ohne C-Änderung ladbar und durchspielbar |
+| 4. Schicksalsklinge umstellen | übrige Dungeons, dann Gespräche und Sondergebäude, zuletzt Reiseereignisse | je Teil: gleiche Testergebnisse; nicht Umgestelltes läuft weiter in C |
+| 5. Ziel | Basissystem ohne Abenteuercode, Schicksalsklinge wird geladen wie jedes andere Abenteuer | unsere Fassung baut ohne die 31 Abenteuermodule |
 
-Gegenüber `dsa-extensions.md` ist die Reihenfolge geändert: erst die Schnittstelle am Original beweisen, dann Paket und Skript. Sonst entsteht ein zweiter Weg neben dem Original, und die Trennung passiert nie.
+- Der C-Code in `Quelle/` bleibt erhalten, der Upstream braucht ihn für den bytegleichen Nachbau. Er fällt nur aus unserer Fassung heraus.
+- Originaltexte und -grafiken kommen immer aus den Spieldateien des Spielers. Ein Skript verweist nur auf ihre Nummern.
+- Geprüft wird jeder Schritt mit [test/](../test/README.md): gleiche Eingaben, gleiches Ergebnis vor und nach dem Umbau.
+
+### Stand
+
+| Schritt | Stand |
+|---|---|
+| 1 | Vergleichstests fertig: 8.177 Fälle, 340 von 351 Abenteuerfunktionen |
 
 ## 8. Rückgabe an den Upstream
 
 - Der Branch enthält drei trennbare Teile: Absturzkorrektur, Browser-Fassung, Modularisierung. Für einen Pull Request jeweils eigene Commits herauslösen.
 - `docs/`, `CLAUDE.md` und lokale Pfade gehören nicht in den Pull Request.
-- Das Projekt hat Bytegleichheit als Ziel. Vor Stufe 1 beim Entwickler nachfragen, ob eine Modularisierung erwünscht ist.
+- Das Projekt hat Bytegleichheit als Ziel. Vor einem Pull Request beim Entwickler nachfragen, ob eine Modularisierung erwünscht ist.
 
 ## 9. Offen
 
-1. Skriptsprache: eigene kleine Sprache (Empfehlung) oder Lua?
-2. Befehle deutsch oder englisch? Für den Upstream spricht Deutsch, der Code ist deutsch kommentiert.
-3. Startgruppe neuer Abenteuer: fest, Generator oder beides?
+Entschieden: eigene kleine Sprache, Befehle deutsch (Code und Doku sind deutsch).
+
+1. Startgruppe neuer Abenteuer: fest, Generator oder beides?

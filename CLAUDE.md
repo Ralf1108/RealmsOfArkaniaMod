@@ -11,6 +11,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Analyse: Module, Extension Points, Stufenplan | [docs/modularisierung.md](docs/modularisierung.md) |
 | Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
 | Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
+| Automatische Tests | [test/README.md](test/README.md) |
 | Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
 
 ## Aufbau
@@ -23,11 +24,12 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 - Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits.
 - Spielcode in `Quelle/` hinter `#if !defined(__BORLANDC__)` ändern, danach `python Nativ/tools/quellen_neu.py`. Der Borland-Build muss bytegleich bleiben.
-- Nach jeder Änderung: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.
+- Nach jeder Änderung am Spielcode: `python test/abenteuer/bauen.py` und `node test/abenteuer/pruefe.mjs`, muss BESTANDEN melden.
+- Nach jedem größeren Schritt: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.
 - Fortschritt der Trennung messen: `python Nativ/tools/kopplung.py`, Ziel ist überall 0.
 - Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
 - Alles Gelernte hier oder in `docs/` festhalten, dabei Geprüftes von Vermutetem trennen.
 
 ## Stand 14.12.2026
 
-Browser-Fassung baut und startet. Analyse fertig, Umbau noch nicht begonnen. Nächster Schritt: Stufe 0 und 1 aus der Analyse.
+Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Vergleichstests stehen, als Nächstes die Schnittstelle (Schritt 1).
