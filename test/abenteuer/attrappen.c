@@ -113,6 +113,7 @@ static int antworten_lassen(const char *kopf, int n, va_list a)
 }
 
 void __wrap_GUI_output(char *s) { if (spielt) js_antwort(S(s), NULL); logge("GUI_output(%s)", S(s)); }
+static int wild;
 signed int __wrap_GUI_input(char *s, const signed int digits)
 {
 	int r = 0, i, m = 1;
@@ -123,6 +124,7 @@ signed int __wrap_GUI_input(char *s, const signed int digits)
 		r = wuerfel(6) ? wuerfel(m) : -1;
 		if (r >= 0) sprintf(g_text_input_buf, "%d", r); else g_text_input_buf[0] = 0;
 	}
+	if (wild && digits > 4 && wuerfel(3)) { static const char *const loesung[] = { "MARBO", "SPINNENNETZ", "MACTANS", "TAIRACH" }; strcpy(g_text_input_buf, loesung[wuerfel(4)]); r = 0; }
 	logge("GUI_input(%s,%d)=%d", s, digits, r);
 	return r;
 }
@@ -255,6 +257,7 @@ EMSCRIPTEN_KEEPALIVE uint32_t summe2(void) { return hash2; }
 /* ---------- Ausgangslage ---------- */
 static const char *const streuen[] = { "gs_dng", "gs_quest", "gs_got", "gs_tevent", "gs_informer", "gs_known", "gs_beorn", "gs_olvir", "gs_swafnild",
 	"gs_isleif", "gs_ragna", "gs_jurge", "gs_umbrik", "gs_eliane", "gs_algrid", "gs_tiomar", "gs_hermit", "gs_estorik", "gs_otta", "gs_daspota", "gs_thorwal", "gs_phex", "gs_unicorn_get", NULL };
+#define WILD 100000
 static void lage(uint32_t saat)
 {
 	int i, k;
@@ -275,6 +278,25 @@ static void lage(uint32_t saat)
 		get_hero(i)->le = 5 + wuerfel(get_hero(i)->le_max > 5 ? get_hero(i)->le_max - 4 : 1);
 		for (k = 0; k < 3; k++) give_new_item_to_hero(get_hero(i), 1 + wuerfel(250), 1, 1 + wuerfel(3));
 	}
+	if (saat < WILD) return;
+	/* Wilde Lage, nur zum Vergleich zweier Fassungen: volle Rucksaecke, seltene Merkerwerte, geteilte Gruppe, Blickrichtung */
+	for (i = 0; i < 7; i++) if (get_hero(i)->typus) {
+		for (k = HERO_INVENTORY_SLOT_KNAPSACK_1; k < NR_HERO_INVENTORY_SLOTS; k++) if (wuerfel(4)) { get_hero(i)->inventory[k].item_id = 1 + wuerfel(252); get_hero(i)->inventory[k].quantity = 1; }
+		if (!wuerfel(3)) get_hero(i)->ae = wuerfel(get_hero(i)->ae_max + 1);
+		if (!wuerfel(5)) get_hero(i)->flags.encouraged = 1;
+		if (!wuerfel(5)) get_hero(i)->flags.gods_pissed = 1;
+	}
+	for (i = 0; i < ANZ_MERKER; i++) for (k = 0; streuen[k]; k++)
+		if (!strncmp(merker[i].name, streuen[k], strlen(streuen[k])) && !strstr(merker[i].name, "chest") && !strstr(merker[i].name, "loot")) {
+			if (merker[i].len <= 2 && !wuerfel(4)) *(uint8_t*)merker[i].p = wuerfel(8);
+			else if (merker[i].len > 4 && merker[i].len < 40) ((uint8_t*)merker[i].p)[wuerfel(merker[i].len)] = wuerfel(5);
+			break;
+		}
+	for (i = 0; i < 10; i++) gs_treasure_maps[i] = wuerfel(3);
+	gs_viewdir = wuerfel(4); gs_deathtrap = !wuerfel(4) * (1 + wuerfel(2)); gs_deathtrap_steps = 1 + wuerfel(30);
+	set_party_money(wuerfel(3) ? wuerfel(30000) : wuerfel(50));
+	if (!wuerfel(3) && get_hero(1)->typus) { get_hero(1)->group_id = 1; gs_group_member_counts[1]++; gs_group_member_counts[0]--; }
+	if (get_hero(5)->typus && !wuerfel(6)) get_hero(5)->flags.dead = 1;
 }
 EM_JS(int, js_held, (int nr, uint8_t *ziel, int n), { return Module.held(nr, ziel, n); });
 /* Vor der Momentaufnahme: Gruppe aus den mitgelieferten Helden auffuellen */
@@ -300,8 +322,13 @@ EMSCRIPTEN_KEEPALIVE uint32_t speicherende(void) { return (uint32_t)(uintptr_t)s
 EMSCRIPTEN_KEEPALIVE int fall(int art, int a, int b, uint32_t saat, int mit)
 {
 	hash1 = 2166136261u; hash2 = 1; budget = aufrufe = 0; mitschrift = mit; start_phase = 0;
-	lage(saat);
+	lage(saat); wild = saat >= WILD;
 	if (!einstieg(art, a, b, 1)) return 0;
+	if (wild && gs_dungeon_id) { int k; gs_viewdir_bak = wuerfel(4); for (k = 0; k < 256; k++) if ((g_dng_map[k] >> 4) == DNG_TILE_CLOSED_DOOR && !wuerfel(6)) g_dng_map[k] = DNG_TILE_OPEN_DOOR << 4; }
+	if (wild && get_hero(1)->group_id == 1) {	/* die zweite Gruppe steht im selben Dungeon */
+		gs_groups_dungeon_id[1] = gs_dungeon_id; gs_groups_dng_level[1] = wuerfel(2) ? gs_dungeon_level : wuerfel(3); gs_groups_x[1] = wuerfel(16); gs_groups_y[1] = wuerfel(16);
+		{ static const signed char ort[][2] = { { 8, 1 }, { 8, 5 }, { 10, 11 }, { 11, 6 }, { 11, 8 }, { 3, 6 }, { 1, 2 }, { 11, 11 }, { 7, 13 } }; const int o = wuerfel(10); if (o < 9) { gs_groups_x[1] = ort[o][0]; gs_groups_y[1] = ort[o][1]; } }
+	}
 	merke_zustand();
 	bilder = art == E_KAMPF;
 	laeuft = 1;

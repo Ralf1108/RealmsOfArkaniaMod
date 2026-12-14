@@ -1,0 +1,242 @@
+# Daspotas Schatz. Die Zahlen in text() zeigen auf die Ortsdatei des Dungeons in den Spieldateien.
+
+# handles the pit in Kultstaette des Namenlosen, level 2 (DNG_POS(1,3,12)), square (3,12)
+funktion DNG09_pitfall()
+  held = erster_held()
+  wenn nicht gs_dng09_pit_flag
+    held = 0
+    für i von (l3 := 0) bis 6
+      wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe und handlungsfähig(held) und talentprobe(held, talent.gefahrensinn, 4) > 0
+        l3 = 1
+      held = held + 1
+    wenn l3 != 0
+      ausgabe text(29)
+    sonst
+      hero_first = erster_held()
+      hero_second = zweiter_held()
+      wenn gs_group_member_counts[gruppe] >= 2
+        ausgabe format(text(30), name(hero_first), name(hero_second))
+        schaden hero_first, 3W6 + 3
+        schaden hero_second, 3W6 + 3
+        l3 = 0
+        solange gs_group_member_counts[l3] != 0
+          l3 = l3 + 1
+        held.gruppe[hero_first] = l3
+        held.gruppe[hero_second] = l3
+        gs_group_member_counts[l3] = gs_group_member_counts[l3] + 2
+        gs_group_member_counts[gruppe] = gs_group_member_counts[gruppe] - 2
+        gruppe_ort_merken l3
+        gs_groups_dng_level[l3] = ebene + 1
+        gs_dng09_pit_flag = 2
+      sonst
+        ausgabe format(text(31), name(hero_first), fürwort(held.geschlecht[hero_first], fall.1st))
+        schaden hero_first, 3W6 + 3
+        l3 = 0
+        solange gs_group_member_counts[l3] != 0
+          l3 = l3 + 1
+        held.gruppe[hero_first] = l3
+        gs_group_member_counts[l3] = gs_group_member_counts[l3] + 1
+        gs_group_member_counts[gruppe] = gs_group_member_counts[gruppe] - 1
+        gruppe_ort_merken l3
+        gs_groups_dng_level[l3] = ebene + 1
+        gs_dng09_pit_flag = 1
+  sonst wenn janein(text(33))
+    wenn (i := kletterzeug()) != -1
+      l3 = anzahl_gruppe(gegenstand.seil)
+      l3 = l3 + anzahl_gruppe(gegenstand.strickleiter)
+      wenn l3 >= 2 oder l3 = 1 und i
+        zeile = ""
+        wenn i
+          zeile = format(spieltext(768), name(i - 1))
+        ausgabe verbinde(zeile, wahl(gs_dng09_pit_flag = 2, text(36), text(37)))
+        für i von 0 bis 5
+          wenn gs_groups_dungeon_id[i] = dungeon.kultstaette_des_namenlosen und gs_groups_dng_level[i] = 2
+            gs_groups_dng_level[i] = 1
+        gruppen_vereinen
+        gs_dng09_pit_flag = 0
+      sonst
+        ausgabe text(35)
+    sonst
+      ausgabe text(34)
+
+dungeon 6
+  eingang 0,13,14, nord
+
+  schritt
+    breite_davor = textbreite
+    textbreite = 7
+    hier = feld(ebene, x, y)
+    wenn hier = feld(0, 14, 5) und hier != feld_davor und nicht gs_dng06_book_flag
+      wenn janein(text(1)) und gib(gegenstand.buch_kaisersprueche_hals)
+        gs_dng06_book_flag = 1
+    wenn hier = feld(0, 9, 9) und hier != feld_davor
+      ausgabe text(35)
+    sonst wenn hier = feld(0, 4, 13) und hier != feld_davor
+      wenn janein(text(2))
+        zeile = text(3)
+        wenn nicht gs_dng06_money_flag
+          gs_dng06_money_flag = 1
+          held = erster_held()
+          i = 3W20
+          gib_geld 100 * i
+          zeile2 = format(text(4), name(held), i)
+          zeile = verbinde(zeile, zeile2)
+        ausgabe zeile
+    sonst wenn hier = feld(0, 5, 3) und hier != feld_davor und nicht gs_dng06_proviant_flag
+      wenn janein(text(5))
+        gib gegenstand.proviantpaket, 40
+        gs_dng06_proviant_flag = 1
+    sonst wenn hier = feld(0, 2, 1) und hier != feld_davor
+      hero_first = erster_held()
+      hero_second = zweiter_held()
+      l3 = wahl(hero_second != -1, 2, 1)
+      ausgabe verbinde(format(wahl(l3 = 1, "%s WAR ", "%s UND %s WAREN "), name(hero_first), name(hero_second)), text(6))
+      schaden hero_first, zufall(6)
+      wenn l3 > 1
+        schaden hero_second, zufall(6)
+    sonst wenn hier = feld(0, 9, 7) und hier != feld_davor
+      wenn nicht und_bits(gs_dng06_pitdoor_flag, 3)
+        für held von 0 bis 6
+          wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe und handlungsfähig(held) und talentprobe(held, talent.gefahrensinn, 5) > 0
+            gs_dng06_pitdoor_flag = oder_bits(gs_dng06_pitdoor_flag, 2)
+            abbruch
+      l3 = 0
+      wenn und_bits(gs_dng06_pitdoor_flag, 3) und janein(text(7))
+        ausgabe text(8)
+        wenn nicht und_bits(gs_dng06_pitdoor_flag, 5)
+          für held von 0 bis 6
+            wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe und handlungsfähig(held) und talentprobe(held, talent.gefahrensinn, 5) > 0
+              gs_dng06_pitdoor_flag = oder_bits(gs_dng06_pitdoor_flag, 4)
+              abbruch
+        wenn und_bits(gs_dng06_pitdoor_flag, 5) und janein(text(9))
+          gs_dng06_pitdoor_flag = xor_bits(oder_bits(gs_dng06_pitdoor_flag, 6), 1)
+          ausgabe text(10)
+          karte[7 * 16 + 9] = und_bits(karte[7 * 16 + 9], 15)
+          wenn nicht und_bits(gs_dng06_pitdoor_flag, 1)
+            karte[7 * 16 + 9] = oder_bits(karte[7 * 16 + 9], karte.pit * 16)
+          l3 = 1
+      wenn nicht l3 und nicht und_bits(gs_dng06_pitdoor_flag, 1)
+        grube 6
+    sonst wenn hier = feld(0, 8, 7) und hier != feld_davor und gs_dng06_goldkey_flag != 2
+      held = 0
+      für i von (l3 := 0) bis 6
+        wenn lebt_in_gruppe(held) und talentprobe(held, talent.sinnesschaerfe, 10) > 0
+          l3 = l3 + 1
+        held = held + 1
+      wenn gs_dng06_goldkey_flag oder l3 != 0
+        gs_dng06_goldkey_flag = 1
+        wenn janein(text(11))
+          gs_dng06_goldkey_flag = 2
+          gib gegenstand.goldener_schluessel
+          held = erster_held()
+          gib_geld 3000
+    sonst wenn hier = feld(0, 11, 6) und hier != feld_davor und gs_dng06_countdown_timer
+      wenn kartenart(karte[1 * 16 + 11]) != karte.closed_door oder kartenart(karte[6 * 16 + 2]) != karte.closed_door oder kartenart(karte[4 * 16 + 11]) != karte.closed_door
+        gs_dng06_countdown_timer = gs_dng06_countdown_timer - 1
+        l3 = zufall(5)
+        held = erster_held()
+        ausgabe format(wahl(l3 = 1, text(12), text(13)), name(held))
+        schaden held, würfle(l3, 6)
+    sonst wenn hier = feld(1, 13, 5) und hier != feld_davor
+      wiederhole
+        i = frage(text(14), text(15), text(16), text(17))
+      bis i != -1
+      held = erster_held()
+      wenn i = 1 oder i = 3
+        ausgabe format(wahl(i = 1, text(18), text(19)), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.1st), name(held), fürwort(held.geschlecht[held], fall.2nd))
+        schaden held, 3W6
+      sonst
+        für held von 0 bis 6
+          wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe und handlungsfähig(held) und talentprobe(held, talent.koerperbeherrschung, held.rs[held]) <= 0
+            ausgabe format(text(20), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.3rd))
+            schaden held, 3W6
+    sonst wenn hier = feld(1, 1, 2) und hier != feld_davor
+      wenn janein(text(21)) und janein(text(22))
+        für i von (l3 := 0) bis 5
+          wenn gs_groups_x[i] = 3 und gs_groups_y[i] = 6 und gs_groups_dungeon_id[i] = dungeon_nr und gs_groups_dng_level[i] = ebene und gruppe != i
+            für held von 0 bis 6
+              wenn held.typ[held] != typ.none und held.gruppe[held] = i
+                l3 = 1
+                abbruch
+        wenn l3 != 0
+          ausgabe text(24)
+          gs_dng06_lever_flag = 1
+        sonst
+          held = erster_held()
+          ausgabe format(text(23), name(held))
+          schaden held, 2
+    sonst wenn hier = feld(1, 3, 6) und hier != feld_davor
+      wenn janein(text(21)) und janein(text(22))
+        für i von (l3 := 0) bis 5
+          wenn gs_groups_x[i] = 1 und gs_groups_y[i] = 2 und gs_groups_dungeon_id[i] = dungeon_nr und gs_groups_dng_level[i] = ebene und gruppe != i
+            für held von 0 bis 6
+              wenn held.typ[held] != typ.none und held.gruppe[held] = i
+                l3 = 1
+                abbruch
+        wenn l3 != 0
+          ausgabe text(24)
+          gs_dng06_lever_flag = 1
+        sonst
+          held = erster_held()
+          ausgabe format(text(23), name(held))
+          schaden held, 2
+    sonst wenn hier = feld(1, 5, 8) und hier != feld_davor und nicht gs_dng06_lever_flag
+      held = erster_held()
+      ausgabe format(text(25), name(held))
+      wenn talentprobe(held, talent.koerperbeherrschung, 0) > 0 und talentprobe(held, talent.gefahrensinn, 0) > 0
+        ausgabe format(text(26), fürwort(held.geschlecht[held], fall.1st))
+      sonst
+        ausgabe format(text(27), fürwort(held.geschlecht[held], fall.4th))
+        schaden held, 3W6
+    sonst wenn hier = feld(1, 7, 13) und hier != feld_davor und nicht gs_dng06_fight19_flag
+      wenn janein(text(28))
+        held = erster_held()
+        ausgabe format(text(29), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.1st))
+        schaden held, 2
+    sonst wenn hier = feld(1, 6, 11) und hier != feld_davor
+      wenn nicht gs_dng06_dasptreas_found
+        ausgabe text(36)
+        geld_gruppe = geld()
+        geld_gruppe = geld_gruppe + 50000
+        setze_geld geld_gruppe
+        gs_dng06_dasptreas_found = 1
+        ap_jeder 30
+      beute_menge gs_dng06_chest_dasptreas, text(37)
+    sonst wenn hier = feld(1, 8, 14) und hier != feld_davor
+      fluchtfeld[west] = feld(1, 6, 14, west)
+      fluchtfeld[nord] = feld(1, 6, 14, west)
+      fluchtfeld[ost] = feld(1, 13, 13, nord)
+      fluchtfeld[süd] = feld(1, 13, 13, nord)
+      wenn nicht kampf(kampf.f094_19)
+        gs_dng06_fight19_flag = 1
+    sonst wenn hier = feld(0, 13, 15) und hier != feld_davor
+      dungeon_verlassen
+      ort = gs_travel_destination_town_id
+      x = gs_travel_destination_x
+      y = gs_travel_destination_y
+      ortsart = ortsart.none
+      blick = und_bits(gs_travel_destination_viewdir + 2, 3)
+      ausgabe format(text(38), spieltext(gs_journey_destination_town_id + 235))
+      zeit stunden(2)
+      überblenden = 3
+    textbreite = breite_davor
+    feld_davor = hier
+
+  kampftext (nummer)
+    wenn nummer = kampf.f094_22
+      ausgabe format(text(30), wahl(nicht gs_estorik_known, text(32), text(31)))
+
+  truhe 0,7,3
+    proviant 40
+    inhalt gs_dng06_chest1_content
+
+  truhe 1,9,4
+    öffnen dietrich
+    falle gift
+    beute
+      zeile = text(33)
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held) und talentprobe(held, talent.lesen, 0) > 0
+          zeile = verbinde(zeile, text(34))
+          abbruch
+      ausgabe zeile

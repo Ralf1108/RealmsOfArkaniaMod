@@ -34,6 +34,9 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `lade_gespräch(datei)` |  | lädt eine Gesprächsdatei |
 | `lade_auskunft(datei)` |  | lädt eine Auskunftsdatei |
 | `gesprächstitel()` | Text | Titel des laufenden Gesprächs |
+| `gesprächstitel_setze(titel)` |  | Titel des laufenden Gesprächs ändern |
+| `gesicht_von(held)` |  | nimmt das Porträt eines Helden für den nächsten Dialog |
+| `ohne_anfang(text, anfang)` | Text | schneidet den Anfang ab, wenn der Text so beginnt |
 | `gesprächspartner_gesicht(person, gesicht)` |  | ändert das Porträt eines Gesprächspartners |
 
 ## Bild und Ton
@@ -45,6 +48,7 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `bild_aus()` |  | beendet die Bewegung im Bild |
 | `hauptbild()` |  | zeichnet den Hauptbildschirm neu |
 | `statuszeile()` |  | zeichnet die Heldenleiste neu |
+| `schatzkarte()` |  | zeigt die Schatzkarte des Abenteuers |
 | `klang(datei)` |  | spielt ein Geräusch |
 | `warte(bilder)` |  | wartet oder bis eine Taste kommt |
 | `warte_bild()` |  | wartet ein Bild |
@@ -69,6 +73,7 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `zauberprobe_gruppe(zauber, erschwernis)` | Zahl | wie zauberprobe, aber irgendein Held |
 | `zauberkosten(zauber, halb)` | Zahl | Astralpunkte |
 | `probenlog(art, held, werte ...)` |  | schreibt eine Zeile in das Probenlog |
+| `gunstlog(gott, vorher, grund)` |  | schreibt eine geänderte Göttergunst in das Probenlog |
 
 ## Helden
 
@@ -163,8 +168,10 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `dungeon_betreten(dungeon)` |  |  |
 | `grube(schaden)` |  | Fallgrube, bleibt auf der Karte |
 | `grubensturz(schaden)` | Zahl | Fallgrube |
+| `grubensturz_seil()` |  | Fallgrube, in die die Gruppe bei Dunkelheit mit dem Seil hinabsteigt |
 | `wasserfass(merker)` |  | Wasserfass |
 | `nahfelder()` |  | berechnet die sichtbaren Felder neu |
+| `kartenart(wert aus karte[])` | Zahl | Art eines Kartenfelds, karte.* |
 | `karte_merken(x, y)` |  | trägt ein Feld in die Karte ein |
 | `gruppe_ort_merken(gruppe)` |  |  |
 | `gruppe_wechseln(art)` |  |  |
@@ -186,6 +193,7 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `auskunft()` |  |  |
 | `zauber_analüs()` | Text | Zauber Analüs auf einen Gegenstand |
 | `gebiet_laden(art)` |  |  |
+| `reiseereignis(nummer)` | Zahl | startet den Block bei reiseereignis mit dieser Nummer, 0 = gibt es nicht |
 | `stadtfeld(wert)` | Zahl | Art eines Stadtfelds |
 
 ## Zeit und Reise
@@ -198,7 +206,6 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 | `tagesuhr(dauer)` | Zahl | 1 = Tageszeit ist durch die Dauer teilbar |
 | `jahreszeit()` | Zahl | jahreszeit.* |
 | `reise(weg, rückwärts)` |  | reist auf einem Landweg |
-| `tagesstrecke(wert)` | Zahl |  |
 | `zähler_spiel(schritte)` |  | Spielzähler weiterstellen |
 | `zähler_wirkung(schritte)` |  | Wirkungen weiterstellen |
 | `zähler_stab(minuten)` |  |  |
@@ -259,12 +266,14 @@ Lesen und setzen wie eine Variable. Dazu kommen alle gespeicherten Merker des Sp
 | `kampf_läuft` | (g_in_fight) |
 | `kampfrunde` | (g_fight_round) |
 | `kampf_tumult` | (g_finalfight_tumult) |
+| `gesprächspartner.gesicht[i]` | Porträt der Personen im laufenden Gespräch |
 | `gesprächsschritt` | nächster Schritt des Gesprächs |
 | `gesprächsdatei` | (g_tlk_id) |
 | `gesprächsperson` | (g_dialog_informer) |
 | `gespräch_fertig` | (g_dialog_done) |
 | `dialog_sperre` | (g_dialogbox_lock) |
 | `textdatei` | (g_tx_file_index) |
+| `karte_doppelt` | 1 = die Schatzkarte meldet, dass es das neue Teil schon gab |
 | `reise_ereignis` | (g_travel_event_active) |
 | `reise_abzweig` | (g_journey_crosslink_status) |
 | `reise_x` | (g_pp20_index) |

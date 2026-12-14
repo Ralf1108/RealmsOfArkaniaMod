@@ -1,0 +1,139 @@
+# Verlassene Mine in Prem. Die Zahlen in text() zeigen auf die Ortsdatei des Dungeons in den Spieldateien.
+
+# unblock a passage if its blocked
+funktion DNG13_unblock_passage(meldung, merker_wert)
+  wenn nicht merker_wert
+    wenn janein(meldung)
+      has_items = 0
+      wenn besitzer(gegenstand.schaufel) != -1 und besitzer(gegenstand.hacke) != -1 und besitzer(gegenstand.brecheisen) != -1 und besitzer(gegenstand.wurfbeil) != -1
+        has_items = 1
+      zeit wahl(nicht has_items, stunden(6), stunden(2))
+      ausgabe text(5)
+      merker_wert = 1
+    sonst
+      x = gs_x_bak
+      y = gs_y_bak
+  zurück merker_wert
+
+# a ceiling in danger of collapsing (Schleichen-4 for every hero)
+funktion DNG13_collapsing_ceiling()
+  gs_dng13_collapsecount = gs_dng13_collapsecount + 1
+  held = 0
+  für i von (fails := (tested := 0)) bis 6
+    wenn lebt_in_gruppe(held)
+      tested = tested + 1
+      wenn talentprobe(held, talent.schleichen, -4) <= 0
+        fails = fails + 1
+    held = held + 1
+  wenn fails > 1 oder fails = 1 und tested = 1
+    ausgabe text(19)
+    schaden_gruppe 1W6 + 4
+    ausgabe text(20)
+    has_items = 0
+    wenn besitzer(gegenstand.schaufel) != -1 und besitzer(gegenstand.hacke) != -1 und besitzer(gegenstand.brecheisen) != -1 und besitzer(gegenstand.wurfbeil) != -1
+      has_items = 1
+    zeit wahl(has_items, stunden(6), tage(1))
+
+# a ceiling in danger of collapsing, second variant
+funktion DNG13_collapsing_ceiling_hard()
+  gs_dng13_collapsecount = gs_dng13_collapsecount + 1
+  held = 0
+  für i von (fails := (tested := 0)) bis 6
+    wenn lebt_in_gruppe(held)
+      tested = tested + 1
+      wenn talentprobe(held, talent.schleichen, -1) <= 0
+        fails = fails + 1
+    held = held + 1
+  wenn fails > 1 oder fails = 1 und tested = 1
+    ausgabe text(19)
+    schaden_gruppe 1W6 + 5
+    ausgabe text(20)
+    has_items = 0
+    wenn besitzer(gegenstand.schaufel) != -1 und besitzer(gegenstand.hacke) != -1 und besitzer(gegenstand.brecheisen) != -1 und besitzer(gegenstand.wurfbeil) != -1
+      has_items = 1
+    zeit wahl(has_items = 0, stunden(18), stunden(12))
+
+dungeon 13
+  eingang 0,7,14, nord
+  bilder marmor
+
+  schritt
+    breite_davor = textbreite
+    textbreite = 7
+    hier = feld(ebene, x, y)
+    held = erster_held()
+    wenn nicht uhr % minuten(5) und (hier = feld(0, 5, 1) oder hier = feld(0, 6, 1) oder hier = feld(0, 7, 1) oder hier = feld(0, 8, 1)) und zufall(100) <= 5
+      held = zufallsheld()
+      ausgabe format(text(18), name(held))
+      schaden held, 2
+    wenn hier = feld(0, 9, 13) und hier != feld_davor und nicht gs_dng13_lantern_flag
+      wenn janein(text(1))
+        gs_dng13_lantern_flag = 1
+        gib gegenstand.laterne_unlit
+    sonst wenn (hier = feld(0, 1, 12) oder hier = feld(0, 14, 6) oder hier = feld(0, 14, 13) oder hier = feld(0, 3, 1)) und hier != feld_davor
+      ausgabe text(2)
+    sonst wenn hier = feld(0, 2, 13) und hier != feld_davor
+      dialog_kurz 60, text(3)
+    sonst wenn hier = feld(0, 3, 12) und hier != feld_davor
+      gs_dng13_passage1_flag = DNG13_unblock_passage(text(4), gs_dng13_passage1_flag)
+    sonst wenn hier = feld(0, 4, 9) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = west
+      ausgabe text(6)
+      gs_viewdir_bak = blick
+    sonst wenn hier = feld(0, 10, 2) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = ost
+      ausgabe text(6)
+      gs_viewdir_bak = blick
+    sonst wenn hier = feld(0, 5, 9) und hier != feld_davor
+      gs_dng13_passage2_flag = DNG13_unblock_passage(text(7), gs_dng13_passage2_flag)
+    sonst wenn hier = feld(0, 2, 9) und hier != feld_davor
+      beute_menge gs_dng13_chest_equips, text(8)
+    sonst wenn hier = feld(0, 10, 6) und hier != feld_davor
+      gs_dng13_passage3_flag = DNG13_unblock_passage(text(7), gs_dng13_passage3_flag)
+    sonst wenn hier = feld(0, 11, 5) und hier != feld_davor
+      truhe_hier 0
+    sonst wenn hier = feld(0, 10, 10) und hier != feld_davor
+      ausgabe text(12)
+    sonst wenn hier = feld(0, 14, 9) und hier != feld_davor
+      gs_dng13_passage4_flag = DNG13_unblock_passage(text(7), gs_dng13_passage4_flag)
+    sonst wenn hier = feld(0, 7, 3) und hier != feld_davor
+      gs_dng13_passage5_flag = DNG13_unblock_passage(text(7), gs_dng13_passage5_flag)
+    sonst wenn hier = feld(0, 4, 1) und hier != feld_davor
+      truhe_hier 0
+    sonst wenn hier = feld(0, 5, 5) und hier != feld_davor
+      ausgabe text(15)
+      ausgabe text(16)
+    sonst wenn hier = feld(0, 4, 7) und hier != feld_davor und nicht gs_dng13_money_flag
+      ausgabe text(17)
+      gs_dng13_money_flag = 1
+      geld_gruppe = geld()
+      geld_gruppe = geld_gruppe + 41
+      setze_geld geld_gruppe
+    sonst wenn (hier = feld(0, 7, 14) oder hier = feld(0, 5, 12) oder hier = feld(0, 1, 8) oder hier = feld(0, 4, 3) oder hier = feld(0, 7, 5) oder hier = feld(0, 14, 1) oder hier = feld(0, 8, 8)) und hier != feld_davor
+      DNG13_collapsing_ceiling
+    sonst wenn (hier = feld(0, 14, 12) oder hier = feld(0, 7, 1)) und hier != feld_davor
+      DNG13_collapsing_ceiling_hard
+    sonst wenn hier = feld(0, 7, 15) und hier != feld_davor
+      ap_jeder gs_dng13_collapsecount * wahl(gs_dng13_herocount = helden_zahl(), 8, 5)
+      dungeon_verlassen
+      x = 9
+      y = 1
+      blick = ost
+    textbreite = breite_davor
+    feld_davor = hier
+
+  kampftext (nummer)
+    wenn nummer = kampf.dpre10_1
+      ausgabe text(13)
+
+  truhe 0,11,5
+    schloss 1
+    öffnen
+      leiche text(9), gs_dng13_corpse0_flag
+    beute
+      beute_text gs_dng13_chest0_content, text(10), text(11)
+
+  truhe 0,4,1
+    schloss 1
+    öffnen
+      leiche text(14), gs_dng13_corpse1_flag
+    beute
+      beute_text gs_dng13_chest1_content, text(10), text(11)

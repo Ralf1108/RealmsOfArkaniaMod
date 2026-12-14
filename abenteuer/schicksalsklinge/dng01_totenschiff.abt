@@ -1,0 +1,158 @@
+# Totenschiff. Die Zahlen in text() zeigen auf die Ortsdatei des Dungeons in den Spieldateien.
+
+dungeon 1
+  eingang 2,9,11, nord
+  bilder holz
+
+  schritt
+    hier = feld(ebene, x, y)
+    wenn hier = feld(0, 1, 8)
+      grube 6
+    sonst wenn hier = feld(1, 2, 9)
+      grube 6
+    sonst wenn hier = feld(1, 14, 5)
+      grube 6
+    sonst wenn hier = feld(2, 7, 6) oder hier = feld(2, 7, 9)
+      grubensturz_seil
+    sonst wenn hier = feld(3, 14, 7)
+      grube 6
+    sonst wenn hier = feld(4, 7, 6)
+      grube 6
+    sonst wenn hier = feld(1, 13, 5) und hier != feld_davor und nicht gs_dng01_sabre_taken
+      wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugung.indefinite_article, beugung.singular), beugung.1st_case), gegenstand.saebel, beugung.name_type_item), beugung_fürwort(oder_bits(beugung.singular, beugung.4th_case), gegenstand.saebel, beugung.name_type_item))) und gib(gegenstand.saebel)
+        gs_dng01_sabre_taken = 1
+    sonst wenn hier = feld(3, 2, 9) und hier != feld_davor und nicht gs_dng01_crossbow_taken
+      wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugung.indefinite_article, beugung.singular), beugung.1st_case), gegenstand.armbrust, beugung.name_type_item), beugung_fürwort(oder_bits(beugung.singular, beugung.4th_case), gegenstand.armbrust, beugung.name_type_item))) und gib(gegenstand.armbrust)
+        gs_dng01_crossbow_taken = 1
+    sonst wenn hier = feld(4, 2, 9) und hier != feld_davor und nicht gs_dng01_amulet_taken
+      wenn janein(text(7)) und gib(gegenstand.amulett_flim_flam)
+        gs_dng01_amulet_taken = 1
+        plog_alt = gs_gods_estimation[gott.boron]
+        gs_gods_estimation[gott.boron] = gs_gods_estimation[gott.boron] - 100
+        gunstlog gott.boron, plog_alt, 6
+    sonst wenn hier = feld(4, 13, 6) und hier != feld_davor
+      truhe_hier 0
+    sonst wenn sicht[1] = 2
+      wenn tagesuhr(minuten(10))
+        für held von 0 bis 6
+          wenn zufall(100) <= 10 und held.typ[held] != typ.none und held.gruppe[held] = gruppe
+            schaden held, 2
+            ausgabe format(text(12), name(held))
+    sonst wenn hier = feld(5, 1, 8) und nicht gs_dng01_ardora_freed
+      textbreite = 7
+      gesicht 21
+      wenn dialog(1, spieltext(756), text(8), spieltext(2), spieltext(3)) = 1
+        textbreite = 3
+        dialog 1, spieltext(756), text(9)
+        wenn held.typ[6] != typ.none
+          begleiter_weg held.nsc[6] + 19, 31, held.nsc[6] + datei.nsc_ltx, 0, 0
+        begleiter_dazu datei.nsc_ltx + 4
+      sonst
+        textbreite = 3
+        dialog 1, spieltext(756), text(10)
+      gs_dng01_ardora_freed = 1
+      ap_jeder 20
+    sonst wenn hier = feld(5, 14, 7) und hier != feld_davor
+      wenn janein(text(11))
+        wenn kletterzeug() != -1
+          wenn talentprobe(erster_held(), talent.klettern, 0) > 0
+            karte[16 * y + x] = karte.pit_in_ceiling * 16
+            ebene_höher
+            karte[16 * y + x] = karte.pit * 16
+            y = y + 1
+        sonst
+          ausgabe spieltext(529)
+    sonst wenn hier = feld(2, 8, 11) und hier != feld_davor
+      wenn janein(text(24))
+        dungeon_verlassen
+        ort = gs_travel_destination_town_id
+        x = gs_travel_destination_x
+        y = gs_travel_destination_y
+        ortsart = ortsart.none
+        blick = und_bits(gs_travel_destination_viewdir + 2, 3)
+        ausgabe text(15)
+        wenn gs_quest_deadship_done = 1
+          bild_laden 18
+          bild_zeigen 1
+          bild_aus
+          ausgabe text(16)
+        sonst
+          ausgabe text(17)
+        sonderbild = 1
+        zeit stunden(6)
+        überblenden = 3
+    feld_davor = hier
+
+  truhe 0,12,9
+    schloss 219
+    öffnen schlüssel
+    falle gesichert
+    beute
+      wenn nicht gs_deadship_final und janein(text(1))
+        gs_deadship_final = 1
+        gs_deathtrap_steps = 30
+        gs_deathtrap = 1
+        fluchtfeld[west] = feld(1, 13, 10, west)
+        fluchtfeld[süd] = feld(1, 13, 10, west)
+        fluchtfeld[ost] = feld(1, 13, 10, west)
+        fluchtfeld[nord] = feld(1, 13, 10, west)
+        wenn nicht kampf(kampf.ship10_1)
+          ap_jeder 50
+        gs_quest_deadship_done = 1
+
+  truhe 1,5,8
+    schloss 2
+    öffnen dietrich
+    falle verschlossen
+    inhalt gs_dng01_chest1_content
+
+  truhe 1,14,8
+    schloss 3
+    öffnen dietrich
+    falle schwer_gesichert
+    inhalt gs_dng01_chest2_content
+
+  truhe 3,5,5
+    inhalt gs_dng01_chest3_content
+
+  truhe 3,13,4
+    schloss 6
+    geld 5000
+    öffnen dietrich
+    falle verflucht
+
+  truhe 3,14,6
+    schloss 3
+    öffnen dietrich
+    falle fulminictus
+    inhalt gs_dng01_chest5_content
+
+  truhe 3,13,11
+    schloss 1
+    ap 10
+    öffnen
+      wenn nicht gs_dng01_key_taken
+        eingabe text(2), 10
+        wenn gleich(eingabe_text(), "MARBO")
+          truhe_beute
+          extra_beute = 1
+        sonst wenn truhe_hat_falle()
+          truhe_falle
+      sonst
+        ausgabe spieltext(522)
+    falle
+      ausgabe text(3)
+    beute
+      wenn nicht gs_dng01_key_taken
+        gib gegenstand.goldschluessel
+        meldung_held text(14)
+        gs_dng01_key_taken = 1
+      sonst
+        ausgabe spieltext(522)
+
+  truhe 4,13,6
+    schloss 1
+    öffnen
+      leiche text(4), gs_dng01_corpse_looted
+    beute
+      beute_text gs_dng01_chest7_content, text(5), text(6)

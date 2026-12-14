@@ -1,0 +1,167 @@
+# Ruine des Schwarzmagiers. Die Zahlen in text() zeigen auf die Ortsdatei des Dungeons in den Spieldateien.
+
+# statue of the Nameless God in the Kultstaette des Namenlosen (DNG09)
+funktion DNG09_statues(prozent, bonus)
+  held = erster_held()
+  wenn karte[y * 16 + x] = 4
+    i = frage(text(4), text(5), text(6), text(7))
+    wenn i = 1
+      wenn zufall(100) <= prozent
+        wenn zufall(100) < 50 und nicht held.götter_zürnen[held] und nicht gs_nameless_destroyed
+          wurf = zufall(7) - 1
+          held.eigenschaft_grund[held, wurf] = held.eigenschaft_grund[held, wurf] + 1
+          held.eigenschaft[held, wurf] = held.eigenschaft[held, wurf] + 1
+          held.götter_zürnen[held] = 1
+          ausgabe format(text(8), name(held))
+        sonst
+          schaden held, zufall(6)
+          ausgabe format(text(9), name(held))
+    sonst wenn i = 2
+      karte[y * 16 + x] = und_bits(karte[y * 16 + x], 251)
+      ausgabe text(10)
+      für i von 1 bis 14
+        plog_alt = gs_gods_estimation[i]
+        gs_gods_estimation[i] = gs_gods_estimation[i] + bonus
+        gunstlog i, plog_alt, 8
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held)
+          held.götter_zürnen[held] = 0
+      gs_nameless_destroyed = 1
+
+dungeon 7
+  eingang 0,1,13, nord
+  bilder marmor
+
+  schritt
+    breite_davor = textbreite
+    textbreite = 7
+    hier = feld(ebene, x, y)
+    held = erster_held()
+    wenn hier = feld(0, 13, 2) und hier != feld_davor
+      wenn kartenart(karte[2 * 16 + 13]) != karte.stair_down
+        wiederhole
+          i = frage(text(8), text(9), text(10), text(11))
+        bis i != -1
+        wenn i = 1
+          wenn (dietrich := hat_dietrich(held)) != -1
+            wenn dietrich != -2
+              talentwurf = talentprobe(held, talent.schloesser, 7)
+              wenn talentwurf = -99
+                meldung_held spieltext(533)
+                held.gepäck_zerbrochen[held, dietrich] = 1
+                fluchtfeld[west] = hier
+                fluchtfeld[süd] = hier
+                fluchtfeld[ost] = hier
+                fluchtfeld[nord] = hier
+                kampf kampf.f100_03
+              sonst wenn talentwurf <= 0
+                meldung_held spieltext(532)
+                fluchtfeld[west] = hier
+                fluchtfeld[süd] = hier
+                fluchtfeld[ost] = hier
+                fluchtfeld[nord] = hier
+                kampf kampf.f100_03
+              sonst
+                karte[32 + 13] = und_bits(karte[32 + 13], 15)
+                karte[32 + 13] = oder_bits(karte[32 + 13], karte.stair_down * 16)
+                ap held, 1
+            sonst
+              meldung_held spieltext(531)
+          sonst
+            meldung_held spieltext(530)
+        sonst wenn i = 2
+          held = wähle_held_fest(spieltext(317))
+          wenn held.typ[held] < typ.hexe
+            ausgabe spieltext(330)
+          sonst
+            zauberwurf = zauberprobe(held, zauber.foramen_foraminor, 5)
+            wenn zauberwurf > 0
+              astral_verlust held, zauberkosten(zauber.foramen_foraminor, 0)
+              karte[32 + 13] = und_bits(karte[32 + 13], 15)
+              karte[32 + 13] = oder_bits(karte[32 + 13], karte.stair_down * 16)
+              ap held, 1
+            sonst wenn zauberwurf != -99
+              astral_verlust held, zauberkosten(zauber.foramen_foraminor, 1)
+              fluchtfeld[west] = hier
+              fluchtfeld[süd] = hier
+              fluchtfeld[ost] = hier
+              fluchtfeld[nord] = hier
+              kampf kampf.f100_03
+            sonst
+              ausgabe format(spieltext(607), name(held))
+        x = gs_x_bak
+        y = gs_y_bak
+        dungeon_drehen = -1
+      sonst
+        x = x + 1
+        ebene_tiefer
+    sonst wenn hier = feld(1, 12, 3) und hier != feld_davor und gs_treasure_maps[1] != 1
+      ausgabe text(1)
+    sonst wenn hier = feld(1, 13, 2) und hier != feld_davor
+      x = x + 1
+      ebene_höher
+    sonst wenn hier = feld(1, 6, 1) und hier != feld_davor und gs_dng07_mu_elixir_flag != 2
+      wenn nicht gs_dng07_mu_elixir_flag
+        gs_dng07_mu_elixir_flag = 1
+        ausgabe text(2)
+        wenn janein(text(3))
+          gib gegenstand.mu_elixier
+          gs_dng07_mu_elixir_flag = 2
+        für held von 0 bis 6
+          wenn lebt_in_gruppe(held)
+            held.eigenschaft[held, eigenschaft.mu] = held.eigenschaft[held, eigenschaft.mu] + 3
+            held.ermutigt[held] = 1
+      sonst wenn janein(text(5))
+        gib gegenstand.mu_elixier
+        gs_dng07_mu_elixir_flag = 2
+    sonst wenn (hier = feld(2, 3, 13) oder hier = feld(2, 2, 13)) und hier != feld_davor und nicht gs_dng07_flicker_flag
+      gs_dng07_flicker_flag = 1
+      ausgabe text(4)
+    sonst wenn hier = feld(2, 1, 11) und hier != feld_davor und nicht gs_dng07_anti_mu_elixir_flag
+      wenn janein(text(5))
+        gib gegenstand.mu_elixier_bad
+        gs_dng07_anti_mu_elixir_flag = 1
+    sonst wenn hier = feld(2, 10, 1) und hier != feld_davor
+      wenn nicht kampf(kampf.f100_13)
+        wenn gs_treasure_maps[1] = 2
+          karte_doppelt = 1
+        gs_treasure_maps[1] = 1
+        ap_jeder 10
+        schatzkarte
+    sonst wenn hier = feld(2, 14, 13) und hier != feld_davor
+      x = 7
+      blick = und_bits(blick + 2, 3)
+    sonst wenn hier = feld(2, 8, 13) und hier != feld_davor
+      x = 13
+      blick = und_bits(blick + 2, 3)
+    sonst wenn hier = feld(2, 1, 2) und hier != feld_davor und nicht gs_dng07_poison_flag
+      wenn janein(text(6))
+        ausgabe format(text(7), name(held))
+        gs_dng07_poison_flag = 1
+        gs_dng07_poison_timer = tage(1)
+    sonst wenn hier = feld(0, 1, 14) und hier != feld_davor
+      wenn janein(text(15))
+        für held von 0 bis 6
+          wenn held.typ[held] != typ.none und held.ermutigt[held]
+            held.eigenschaft[held, eigenschaft.mu] = held.eigenschaft[held, eigenschaft.mu] - 3
+            held.ermutigt[held] = 0
+        dungeon_verlassen
+        ort = gs_travel_destination_town_id
+        x = gs_travel_destination_x
+        y = gs_travel_destination_y
+        ortsart = ortsart.none
+        blick = und_bits(gs_travel_destination_viewdir + 2, 3)
+        ausgabe format(text(14), spieltext(gs_journey_destination_town_id + 235))
+        zeit stunden(3)
+        überblenden = 3
+      sonst
+        y = gs_y_bak
+        x = gs_x_bak
+    textbreite = breite_davor
+    feld_davor = hier
+
+  truhe 2,8,5
+    schloss 5
+    geld 50000
+    öffnen dietrich
+    falle ignifax

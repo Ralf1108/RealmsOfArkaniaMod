@@ -31,6 +31,9 @@ lade_text2 = load_tx2 z > - | lädt eine Textdatei für text2() (datei)
 lade_gespräch = load_tlk z > - | lädt eine Gesprächsdatei (datei)
 lade_auskunft = load_informer_tlk z > - | lädt eine Auskunftsdatei (datei)
 gesprächstitel = *gespraechstitel > t | Titel des laufenden Gesprächs
+gesprächstitel_setze = *gespraechstitel_setze t > - | Titel des laufenden Gesprächs ändern (titel)
+gesicht_von = *gesicht_von h > - | nimmt das Porträt eines Helden für den nächsten Dialog (held)
+ohne_anfang = *ohne_anfang tt > t | schneidet den Anfang ab, wenn der Text so beginnt (text, anfang)
 gesprächspartner_gesicht = *partner_gesicht zz > - | ändert das Porträt eines Gesprächspartners (person, gesicht)
 
 ## Bild und Ton
@@ -39,6 +42,7 @@ bild_zeigen = init_ani z > - | zeigt das geladene Bild (art)
 bild_aus = disable_ani > - | beendet die Bewegung im Bild
 hauptbild = draw_main_screen > - | zeichnet den Hauptbildschirm neu
 statuszeile = draw_status_line > - | zeichnet die Heldenleiste neu
+schatzkarte = *schatzkarte > - | zeigt die Schatzkarte des Abenteuers
 klang = play_voc z > - | spielt ein Geräusch (datei)
 warte = vsync_or_key z > - | wartet oder bis eine Taste kommt (bilder)
 warte_bild = wait_for_vsync > - | wartet ein Bild
@@ -61,6 +65,8 @@ zauberprobe_gruppe = test_spell_group zz > z | wie zauberprobe, aber irgendein H
 zauberkosten = get_spell_cost zz > z | Astralpunkte (zauber, halb)
 
 probenlog = *probenlog zH* > - | schreibt eine Zeile in das Probenlog (art, held, werte ...)
+
+gunstlog = *gunstlog zzz > - | schreibt eine geänderte Göttergunst in das Probenlog (gott, vorher, grund)
 
 ## Helden
 erster_held = get_first_hero_available_in_group > h | erster handlungsfähiger Held
@@ -143,8 +149,10 @@ dungeon_verlassen = leave_dungeon > - | die Gruppe verlässt den Dungeon
 dungeon_betreten = DNG_enter_dungeon z > - | (dungeon)
 grube = DNG_pitfall_add_pit z > - | Fallgrube, bleibt auf der Karte (schaden)
 grubensturz = DNG_pitfall z > z | Fallgrube (schaden)
+grubensturz_seil = DNG01_pitfall > - | Fallgrube, in die die Gruppe bei Dunkelheit mit dem Seil hinabsteigt
 wasserfass = DNG_waterbarrel m > - | Wasserfass (merker)
 nahfelder = update_visual_squares > - | berechnet die sichtbaren Felder neu
+kartenart = div16 z > z | Art eines Kartenfelds, karte.* (wert aus karte[])
 karte_merken = set_automap_tile zz > - | trägt ein Feld in die Karte ein (x, y)
 gruppe_ort_merken = GRP_save_pos z > - | (gruppe)
 gruppe_wechseln = GRP_switch_to_next z > - | (art)
@@ -163,6 +171,7 @@ heiler = do_healer > - |
 auskunft = do_informer > - |
 zauber_analüs = spell_analues > t | Zauber Analüs auf einen Gegenstand
 gebiet_laden = load_area_description z > - | (art)
+reiseereignis = *reiseereignis z > z | startet den Block bei reiseereignis mit dieser Nummer, 0 = gibt es nicht (nummer)
 stadtfeld = get_town_tile_type z > z | Art eines Stadtfelds (wert)
 
 ## Zeit und Reise
@@ -172,7 +181,6 @@ zeit_bis_mitternacht = timewarp_until_midnight > - |
 tagesuhr = mod_day_timer z > z | 1 = Tageszeit ist durch die Dauer teilbar (dauer)
 jahreszeit = get_current_season > z | jahreszeit.*
 reise = trv_do_journey zz > - | reist auf einem Landweg (weg, rückwärts)
-tagesstrecke = div16 z > z | (wert)
 zähler_spiel = sub_ingame_timers z > - | Spielzähler weiterstellen (schritte)
 zähler_wirkung = sub_mod_timers z > - | Wirkungen weiterstellen (schritte)
 zähler_stab = sub_heal_staffspell_timers z > - | (minuten)
@@ -227,12 +235,14 @@ kampf_nummer = g_current_fight_id |
 kampf_läuft = g_in_fight |
 kampfrunde = g_fight_round |
 kampf_tumult = g_finalfight_tumult |
+gesprächspartner.gesicht = gs_dialog_partners[i].head_id 10 | Porträt der Personen im laufenden Gespräch
 gesprächsschritt = g_dialog_next_state | nächster Schritt des Gesprächs
 gesprächsdatei = g_tlk_id |
 gesprächsperson = g_dialog_informer |
 gespräch_fertig = g_dialog_done |
 dialog_sperre = g_dialogbox_lock |
 textdatei = g_tx_file_index |
+karte_doppelt = g_tmap_double2 | 1 = die Schatzkarte meldet, dass es das neue Teil schon gab
 reise_ereignis = g_travel_event_active |
 reise_abzweig = g_journey_crosslink_status |
 reise_x = g_pp20_index |

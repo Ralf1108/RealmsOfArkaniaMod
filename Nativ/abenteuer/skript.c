@@ -243,8 +243,17 @@ static void grundwert(void)
 	if (tok != T_NAME) fehler("hier fehlt ein Wert%s%s", tok == T_ZEICHEN ? ", gefunden: " : "", tok == T_ZEICHEN ? tok_text : "");
 	strcpy(name, tok_text); lies();
 	if (!strcmp(name, "wahr") || !strcmp(name, "falsch")) { schreib(OP_ZAHL); schreib(name[0] == 'w'); return; }
+	if (ist("(") && !strcmp(name, "wahl")) {	/* wahl(bedingung, dann, sonst): nur der passende Teil laeuft */
+		int s, ende; lies(); ausdruck(); brauche(","); s = sprung(OP_SPRUNG_FALSCH, 0); ausdruck(); brauche(","); ende = sprung(OP_SPRUNG, 0);
+		code[s] = code_n; ausdruck(); brauche(")"); code[ende] = code_n; return;
+	}
 	if (nimm("(")) { aufruf(name, 1); brauche(")"); return; }
 	if (nimm(":=")) {	/* Zuweisung mitten im Ausdruck */
+		const int m = suche_lokal(name) < 0 ? suche_alias(name) : -1;
+		if (m >= 0) {	/* Merker: setzen und wieder lesen, damit seine Groesse gilt */
+			if (skript_merker(m)->anzahl > 1) fehler("%s: mit := geht nur ein Merker ohne [ ]", name);
+			schreib(OP_ZAHL); schreib(0); ausdruck(); schreib(OP_SETZE_MERKER); schreib(m); schreib(OP_ZAHL); schreib(0); schreib(OP_MERKER); schreib(m); return;
+		}
 		ausdruck(); if ((i = suche_lokal(name)) < 0) i = neu_lokal(name);
 		schreib(OP_DOPPELT); schreib(OP_SETZE_LOKAL); schreib(i); return;
 	}
@@ -311,6 +320,7 @@ static void anweisung(void)
 	if (nimm("abbruch")) { if (schleife_ende < 0) fehler("abbruch geht nur in einer Schleife"); schleife_ende = sprung(OP_SPRUNG, schleife_ende); zeilenende(); return; }
 	if (nimm("weiter")) { if (schleife_ende < 0) fehler("weiter geht nur in einer Schleife"); schleife_anfang = sprung(OP_SPRUNG, schleife_anfang); zeilenende(); return; }
 	if (nimm("zurück")) { if (tok == T_ZEILE || tok == T_ENDE) { schreib(OP_ZAHL); schreib(0); } else ausdruck(); schreib(OP_ZURUECK); zeilenende(); return; }
+	if (nimm("nichts")) { zeilenende(); return; }
 	if (ist("sonst")) fehler("sonst ohne wenn");
 	strcpy(name, tok_text); lies();
 	if (ist("=") || ist("[")) {
@@ -686,6 +696,7 @@ static int suche_genau(int art, int schluessel)
 	return -1;
 }
 static int suche_ereignis(int art, int schluessel) { int e; if (!ereignis_zahl[art]) return -1; e = suche_genau(art, schluessel); return e >= 0 ? e : suche_genau(art, SKRIPT_ALLE); }
+int skript_hat_genau(int art, int schluessel) { int i; for (i = 0; i < eintrag_n; i++) if (eintraege[i].art == art && eintraege[i].schluessel == schluessel) return 1; return 0; }
 int skript_hat(int art, int schluessel) { return suche_ereignis(art, schluessel) >= 0; }
 int skript_ereignis(int art, int schluessel, int anzahl, const int32_t *w)
 {

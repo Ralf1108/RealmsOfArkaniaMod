@@ -1,0 +1,197 @@
+# Zwergenfeste in Oberorken. Die Zahlen in text() zeigen auf die Ortsdatei des Dungeons in den Spieldateien.
+
+variable g_dng12_obstacle_tries = 0
+variable g_dng12_watertrap_bak = 0
+
+# a collapsed tunnel in the mine of Oberorken (DNG12): digging takes a whole day
+funktion DNG12_clear_corridor(merker_wert)
+  wenn janein(text(1))
+    ausgabe text(2)
+    zeit tage(1)
+    merker_wert = -1
+  sonst
+    x = gs_x_bak
+    y = gs_y_bak
+  zurück merker_wert
+
+dungeon 12
+  eingang 0,13,14, nord
+  bilder marmor
+
+  schritt
+    breite_davor = textbreite
+    textbreite = 7
+    hier = feld(ebene, x, y)
+    held = erster_held()
+    wenn hier = feld(1, 6, 8) und hier != feld_davor und blick = ost und gs_dng12_watertrap_water_runs
+      wenn talentprobe(held, talent.sinnesschaerfe, 6) > 0
+        ausgabe text(21)
+        karte[8 * 16 + 7] = und_bits(karte[8 * 16 + 7], karte.corridor * 16 + 15)
+        gs_dng12_watertrap_active = 0
+        gs_dng12_watertrap_water_runs = 0
+      sonst wenn janein(text(16))
+        ausgabe text(17)
+    sonst wenn ebene = 1 und (x >= 1 und x <= 6 und y >= 7 und y <= 9 oder x = 3 und y = 10) und gs_dng12_watertrap_active
+      gs_dng12_watertrap_water_runs = 1
+      wenn gs_dng12_watertrap_timer = minuten(0) und helden_handlungsfähig()
+        g_dng12_watertrap_bak = -1
+      wenn gs_dng12_watertrap_timer / minuten(5) != g_dng12_watertrap_bak
+        g_dng12_watertrap_bak = gs_dng12_watertrap_timer / minuten(5)
+        ausgabe wahl(gs_dng12_watertrap_timer = minuten(0), text(20), wahl(gs_dng12_watertrap_timer <= minuten(10), text(19), text(18)))
+        wenn gs_dng12_watertrap_timer = minuten(0)
+          held = 0
+          für i von 0 bis 6
+            held = i
+            wenn lebt_in_gruppe(held)
+              schaden held, 5000
+        sonst wenn gs_dng12_watertrap_timer <= minuten(40)
+          wenn in_gruppe(6)
+            ausgabe format(text(22), name(6))
+            solange x != 6
+              x = x + wahl(x > 6, -1, 1)
+              position_neu
+            solange y != 8
+              y = y + wahl(y > 8, -1, 1)
+              position_neu
+            karte[8 * 16 + 7] = und_bits(karte[8 * 16 + 7], karte.corridor * 16 + 15)
+            gs_dng12_watertrap_active = 0
+            gs_dng12_watertrap_water_runs = 0
+            position_neu
+    sonst
+      gs_dng12_watertrap_water_runs = 0
+      gs_dng12_watertrap_timer = minuten(50) + 5
+    wenn hier = feld(0, 13, 9) und hier != feld_davor und nicht gs_dng12_tunnel1
+      gs_dng12_tunnel1 = DNG12_clear_corridor(gs_dng12_tunnel1)
+    sonst wenn hier = feld(0, 14, 8) und hier != feld_davor und nicht gs_dng12_tunnel2
+      gs_dng12_tunnel2 = DNG12_clear_corridor(gs_dng12_tunnel2)
+    sonst wenn hier = feld(0, 13, 7) und hier != feld_davor und nicht gs_dng12_tunnel3
+      gs_dng12_tunnel3 = DNG12_clear_corridor(gs_dng12_tunnel3)
+    sonst wenn hier = feld(0, 14, 5) und hier != feld_davor und nicht gs_dng12_tunnel4
+      gs_dng12_tunnel4 = DNG12_clear_corridor(gs_dng12_tunnel4)
+    sonst wenn hier = feld(0, 8, 4) und hier != feld_davor
+      ausgabe text(3)
+      wenn janein(text(4))
+        wiederhole
+          i = frage(text(5), text(6), text(7), text(8))
+        bis i != -1
+        wenn i = 1
+          ausgabe text(9)
+        sonst wenn i = 2
+          ausgabe text(9)
+          wenn gs_dng12_tunnel1 > 0
+            gs_dng12_tunnel1 = -1
+          wenn gs_dng12_tunnel2 > 0
+            gs_dng12_tunnel2 = -1
+          wenn gs_dng12_tunnel3 > 0
+            gs_dng12_tunnel3 = -1
+          wenn gs_dng12_tunnel4 > 0
+            gs_dng12_tunnel4 = -1
+        sonst wenn i = 3
+          ausgabe text(10)
+          münzen = geld()
+          wenn münzen >= 100
+            münzen = münzen - 100
+            setze_geld münzen
+    sonst wenn hier = feld(0, 5, 3) und hier != feld_davor
+      ausgabe text(11)
+      grubensturz 6
+    sonst wenn hier = feld(0, 4, 6) und hier != feld_davor
+      ausgabe text(11)
+      x = 1
+      y = 3
+      ebene_tiefer
+    sonst wenn hier = feld(0, 6, 13) und hier != feld_davor
+      meldung_held text(13)
+      schaden held, zufall(6)
+    sonst wenn hier = feld(1, 2, 14) und hier != feld_davor und nicht gs_dng12_ingerimm_hint
+      ausgabe text(14)
+    sonst wenn hier = feld(1, 2, 14)
+      wenn gs_dng12_ingerimm_sacrifice und nicht gs_dng12_ingerimm_hint
+        gs_dng12_ingerimm_hint = 1
+        gs_dng12_ingerimm_sacrifice = 0
+        ausgabe text(15)
+    sonst wenn hier = feld(1, 3, 10) und hier != feld_davor
+      wenn gs_dng12_watertrap_active
+        wenn kartenart(karte[11 * 16 + 3]) = karte.open_door
+          karte[11 * 16 + 3] = und_bits(karte[11 * 16 + 3], 15)
+          karte[11 * 16 + 3] = oder_bits(karte[11 * 16 + 3], karte.closed_door * 16)
+    sonst wenn hier = feld(1, 3, 7) und hier != feld_davor
+      wenn gs_dng12_watertrap_active
+        wenn kartenart(karte[6 * 16 + 3]) = 2
+          karte[6 * 16 + 3] = und_bits(karte[6 * 16 + 3], 15)
+          karte[6 * 16 + 3] = oder_bits(karte[6 * 16 + 3], karte.closed_door * 16)
+    sonst wenn hier = feld(1, 1, 8) und hier != feld_davor und blick = west
+      wenn janein(text(16))
+        ausgabe text(17)
+    sonst wenn hier = feld(1, 3, 2) und hier != feld_davor und blick = süd
+      ausgabe text(23)
+      x = 1
+      y = 3
+      blick = west
+      position_neu
+    sonst wenn hier = feld(1, 2, 3) und hier != feld_davor und blick = ost
+      ausgabe text(23)
+      x = 5
+      y = 3
+      blick = ost
+      position_neu
+    sonst wenn hier = feld(1, 4, 3) und hier != feld_davor und blick = west
+      ausgabe text(23)
+      x = 3
+      y = 1
+      blick = nord
+      position_neu
+    sonst wenn hier = feld(1, 11, 6) und hier != feld_davor
+      wenn janein(text(24))
+        wenn gs_dng12_obstacle_active
+          wenn (g_dng12_obstacle_tries := g_dng12_obstacle_tries + 1) < 3
+            zeile = format(text(25), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.4th))
+          sonst
+            zeile = format(text(31), name(held), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.4th), fürwort(held.geschlecht[held], fall.1st), fürwort(held.geschlecht[held], fall.1st))
+          gs_dng12_obstacle_hp = gs_dng12_obstacle_hp - (4W6 + 2)
+          wenn gs_dng12_obstacle_hp < 0
+            gs_dng12_obstacle_active = 0
+            zeile = format(text(32), name(held))
+          ausgabe zeile
+          schaden held, zufall(4)
+          x = gs_x_bak
+          y = gs_y_bak
+        sonst
+          ausgabe text(26)
+      sonst
+        x = gs_x_bak
+        y = gs_y_bak
+    sonst wenn hier = feld(1, 14, 3) und hier != feld_davor und gs_dng12_speartrap_active
+      wenn talentprobe(held, talent.sinnesschaerfe, 2) > 0
+        wenn janein(text(28))
+          wenn talentprobe(held, talent.schloesser, 0) <= 0
+            zeile = format(text(29), name(held))
+            schaden held, 3W6
+          sonst
+            zeile = format(text(30), name(held), name(held))
+            gs_dng12_speartrap_active = 0
+            ap held, 10
+          ausgabe zeile
+      sonst
+        ausgabe text(27)
+        schaden_gruppe 3W6
+    sonst wenn hier = feld(0, 13, 15) und hier != feld_davor
+      dungeon_verlassen
+      x = 1
+      y = 6
+      blick = nord
+    textbreite = breite_davor
+    feld_davor = hier
+
+  kampftext (nummer)
+    wenn nummer = 141
+      ausgabe text(12)
+
+  truhe 0,8,10
+    schloss 6
+    öffnen dietrich
+    falle bolzen
+    inhalt gs_dng12_chest1_content
+
+  truhe 1,14,7
+    geld 40000

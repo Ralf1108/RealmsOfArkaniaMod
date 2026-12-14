@@ -49,7 +49,7 @@ static int tuer_vor_uns(void)
 static int einstieg(int art, int a, int b, int vorbereiten)
 {
 	switch (art) {
-	case E_FELD: if (vorbereiten) { im_dungeon(a, b); return (g_dng_map[b & 255] >> 4) != DNG_TILE_WALL; } else g_abenteuer.dungeon_schritt(); break;
+	case E_FELD: if (vorbereiten) { im_dungeon(a, b); return wild || (g_dng_map[b & 255] >> 4) != DNG_TILE_WALL; } else g_abenteuer.dungeon_schritt(); break;
 	case E_TRUHE: /* jede zweite Saat: Truhe ist schon offen, dann zaehlt nur der Inhalt */
 		if (vorbereiten) { im_dungeon(a, b); if (!truhe_auf(a, DNG_POS(gs_dungeon_level, gs_x, gs_y))) return 0; if (wuerfel(2)) g_dng_map[b & 255] |= 2; else g_dng_map[b & 255] &= ~2; }
 		else loot_special_chest(0);

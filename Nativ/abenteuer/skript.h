@@ -42,6 +42,7 @@ struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; 
 const struct skript_dungeon *skript_dungeon(int dungeon);		/* NULL = kein Eingang angegeben */
 const char *skript_meldung(void);					/* letzter Fehler "Datei, Zeile n: ..." oder "" */
 int skript_hat(int ereignis, int schluessel);
+int skript_hat_genau(int ereignis, int schluessel);	/* ohne Rueckfall auf das Ereignis ohne Schluessel */
 int skript_ereignis(int ereignis, int schluessel, int anzahl, const int32_t *werte);	/* 1 = das Skript hat geantwortet */
 int skript_ereignis_da(int ereignis);					/* 1 = irgendein Schluessel */
 const char *skript_ergebnis_text(void);

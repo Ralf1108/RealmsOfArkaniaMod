@@ -2,6 +2,7 @@
 //   node pruefe.mjs                     alle Faelle gegen referenz.tsv
 //   node pruefe.mjs --aufnehmen         referenz.tsv neu schreiben
 //   node pruefe.mjs --gegen NAME        zwei gebaute Fassungen direkt vergleichen, zeigt den ersten Unterschied je Fall
+//   node pruefe.mjs --gegen spiel --wild --saaten 60   Skript gegen C mit seltenen Lagen (volle Rucksaecke, geteilte Gruppe ...)
 //   node pruefe.mjs --leer              Basissystem mit leerem Abenteuer (bauen.py --leer --ziel leer): nichts darf abstuerzen
 //   node pruefe.mjs --loesung --abenteuer ../../abenteuer/sonnenkoenig    Abenteuer bis zum Ende spielen (loesung.mjs)
 //   node pruefe.mjs --zeige ART A B S   Protokoll eines Falls ausgeben
@@ -92,7 +93,7 @@ async function arbeite(k, n) {
   for (const [art, a, b] of faelle()) {
     if (nr++ % n !== k) continue;
     const e = { k: `${art} ${a} ${b}`, laeufe: 0, endlos: 0, absturz: 0, anders: 0, text: [] }; let h = 5381n;
-    for (let s = 0; s < +arg('saaten', SAAT[art]); s++) {
+    const von = hat('wild') ? 100000 : 0; for (let s = von; s < von + +arg('saaten', SAAT[art]); s++) {
       const r = S.lauf(art, a, b, s); if (!r) continue;
       e.laeufe++; if (r.schluss.startsWith('ENDLOS')) e.endlos++; else if (r.schluss.startsWith('ABSTURZ')) { e.absturz++; e.text.push(`${art} ${a} ${b} ${s}: ${r.schluss}`); }
       for (const c of r.h.slice(0, 16)) h = (h * 33n + BigInt(c.charCodeAt(0))) & 0xffffffffffffffffn;

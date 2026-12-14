@@ -1,0 +1,259 @@
+# Kultstätte des Namenlosen. Die Zahlen in text() zeigen auf die Ortsdatei des Dungeons in den Spieldateien.
+
+dungeon 9
+  eingang 0,7,14, nord
+  bilder marmor
+
+  schritt
+    breite_davor = textbreite
+    textbreite = 7
+    hier = feld(ebene, x, y)
+    held = 0
+    wenn gs_dng09_pit_flag und nicht uhr % minuten(20)
+      ausgabe text(32)
+    wenn hier = feld(0, 11, 14) und hier != feld_davor und blick = ost
+      ausgabe text(1)
+    sonst wenn hier = feld(0, 10, 8) und hier != feld_davor
+      ausgabe text(2)
+    sonst wenn (hier = feld(0, 14, 14) oder hier = feld(0, 14, 8)) und hier != feld_davor
+      ausgabe text(3)
+    sonst wenn (hier = feld(0, 3, 14) oder hier = feld(0, 5, 14) oder hier = feld(0, 1, 14) oder hier = feld(0, 1, 1) oder hier = feld(0, 1, 3) oder hier = feld(0, 6, 1) oder hier = feld(0, 9, 1) oder hier = feld(0, 6, 4) oder hier = feld(0, 9, 4) oder hier = feld(0, 12, 6) oder hier = feld(1, 12, 7) oder hier = feld(1, 14, 4) oder hier = feld(1, 14, 6) oder hier = feld(1, 13, 14) oder hier = feld(1, 10, 14) oder hier = feld(1, 1, 14) oder hier = feld(1, 4, 8) oder hier = feld(1, 11, 1) oder hier = feld(1, 6, 1) oder hier = feld(1, 8, 1) oder hier = feld(1, 6, 3) oder hier = feld(1, 8, 3)) und hier != feld_davor
+      DNG09_statues 10, 20
+    sonst wenn hier = feld(0, 4, 11) und hier != feld_davor und gs_dng09_bolttrap1_flag und nicht gs_dng09_lever1_flag
+      ausgabe text(11)
+      gs_dng09_bolttrap1_flag = gs_dng09_bolttrap1_flag - 1
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+          schaden held, 2W6 + 4
+          ausgabe format(text(12), name(held))
+    sonst wenn hier = feld(0, 1, 8) und hier != feld_davor
+      wenn janein(text(14))
+        ausgabe text(15)
+        x = x + 2
+        blick = ost
+        ebene_tiefer
+    sonst wenn hier = feld(0, 4, 5) und hier != feld_davor und gs_dng09_bolttrap2_flag und gs_dng09_lever1_flag
+      gs_dng09_bolttrap2_flag = gs_dng09_bolttrap2_flag - 1
+      ausgabe text(11)
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+          schaden held, 2W6 + 4
+          ausgabe format(text(12), name(held))
+    sonst wenn hier = feld(0, 2, 2) und hier != feld_davor und gs_dng09_bolttrap3_flag
+      gs_dng09_bolttrap3_flag = gs_dng09_bolttrap3_flag - 1
+      ausgabe text(11)
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+          schaden held, 2W6 + 4
+          ausgabe format(text(12), name(held))
+    sonst wenn hier = feld(0, 4, 3) und hier != feld_davor
+      wenn janein(text(16))
+        ausgabe text(17)
+        gs_dng09_lever1_flag = xor_bits(gs_dng09_lever1_flag, 1)
+    sonst wenn hier = feld(0, 8, 6) und hier != feld_davor
+      für i von (l3 := 0) bis 6
+        wenn lebt_in_gruppe(held) und talentprobe(held, talent.gefahrensinn, 2) > 0
+          l3 = 1
+        held = held + 1
+      wenn l3 != 0
+        ausgabe text(18)
+      sonst
+        ausgabe text(19)
+        x = x - 1
+        y = y + 2
+        ebene_tiefer
+    sonst wenn hier = feld(1, 13, 6) und hier != feld_davor und gs_dng09_cultist_flag und nicht gs_dng09_lever2_flag
+      ausgabe text(11)
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+          schaden held, 2W6 + 4
+          ausgabe format(text(12), name(held))
+    sonst wenn hier = feld(1, 14, 9) und hier != feld_davor
+      wenn janein(text(16))
+        ausgabe text(28)
+        gs_dng09_lever2_flag = xor_bits(gs_dng09_lever2_flag, 1)
+    sonst wenn hier = feld(1, 9, 11) und hier != feld_davor und gs_dng09_bolttrap4_flag und gs_dng09_secretdoor2 = 2
+      ausgabe text(11)
+      gs_dng09_bolttrap4_flag = gs_dng09_bolttrap4_flag - 1
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+          schaden held, 2W6 + 4
+          ausgabe format(text(12), name(held))
+    sonst wenn (hier = feld(1, 6, 7) oder hier = feld(1, 4, 1) oder hier = feld(1, 4, 3)) und hier != feld_davor
+      DNG09_statues 20, 50
+    sonst wenn hier = feld(1, 3, 12) und hier != feld_davor
+      DNG09_pitfall
+    sonst wenn hier = feld(1, 2, 8) und hier != feld_davor
+      wenn janein(text(38))
+        x = x - 1
+        y = y + 1
+        blick = süd
+        ebene_höher
+    sonst wenn hier = feld(1, 7, 13) und hier != feld_davor und nicht gs_dng09_lever_fast
+      wiederhole
+        i = frage(text(39), text(40), text(41), text(42))
+      bis i != -1
+      wenn i = 2
+        ausgabe text(43)
+      sonst wenn i = 3
+        wenn (i := wähle_held(text(44))) != -1
+          held = i
+          ausgabe format(text(45), name(held))
+          karte[80 + 4] = und_bits(karte[80 + 4], karte.corridor * 16 + 0 + 15)
+          karte[80 + 3] = oder_bits(karte[80 + 3], 240)
+          wenn gs_group_member_counts[gruppe] > 1
+            gs_viewdir_bak = blick
+            l3 = 0
+            solange gs_group_member_counts[l3]
+              l3 = l3 + 1
+            held.gruppe[held] = l3
+            gs_group_member_counts[l3] = gs_group_member_counts[l3] + 1
+            gs_group_member_counts[gruppe] = gs_group_member_counts[gruppe] - 1
+            gruppe_ort_merken l3
+            gs_dng09_lever_fast = 1
+        sonst
+          gs_viewdir_bak = blick
+      sonst
+        gs_viewdir_bak = blick
+    sonst wenn (hier = feld(1, 8, 13) oder hier = feld(1, 7, 14)) und hier != feld_davor
+      für i von (l3 := 0) bis 5
+        wenn gs_groups_x[i] = 7 und gs_groups_y[i] = 13 und gs_groups_dng_level[i] = 1 und gruppe != i
+          l3 = 1
+      wenn l3 = 0
+        karte[80 + 4] = oder_bits(karte[80 + 4], 240)
+        karte[80 + 3] = und_bits(karte[80 + 3], karte.corridor * 16 + 15)
+        gs_dng09_lever_fast = 0
+    sonst wenn hier = feld(1, 5, 2) und hier != feld_davor und nicht gs_dng09_altar_flag
+      bild_laden 26
+      bild_zeigen 0
+      warte 100
+      wenn janein(text(46))
+        gs_dng09_altar_flag = 1
+        ap_jeder 60
+        für i von 1 bis 14
+          plog_alt = gs_gods_estimation[i]
+          gs_gods_estimation[i] = gs_gods_estimation[i] + 100
+          gunstlog i, plog_alt, 9
+        gs_quest_nameless_done = 1
+        wiederhole
+          i = frage(text(47), text(48), text(49))
+        bis i != -1
+        wenn i = 1
+          gib gegenstand.schwarze_statuette
+        sonst
+          ausgabe text(50)
+      bild_aus
+      gebiet_bereit = gebiet.none
+    sonst wenn hier = feld(1, 4, 2) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = west und gs_dng09_secretdoor1 != 2
+      wenn gs_dng09_secretdoor1 oder talentprobe((held := erster_held()), talent.sinnesschaerfe, 6) > 0
+        gs_dng09_secretdoor1 = 1
+        zeile = format(text(51), name(held))
+        zeile2 = format(wahl((l3 := talentprobe(held, talent.schloesser, 4)) > 0, text(52), text(54)), fürwort(held.geschlecht[held], fall.3rd), fürwort(held.geschlecht[held], fall.4th), fürwort(held.geschlecht[held], fall.4th))
+        ausgabe verbinde(zeile, zeile2)
+        wenn l3 > 0
+          karte[32 + 3] = und_bits(karte[32 + 3], karte.corridor * 16 + 15)
+          gs_dng09_secretdoor1 = 2
+          position_neu
+        sonst
+          schaden held, 2W6
+        gs_viewdir_bak = blick
+    sonst wenn hier = feld(1, 5, 11) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = ost und gs_dng09_secretdoor2 != 2
+      wenn gs_dng09_secretdoor2 oder talentprobe((held := erster_held()), talent.sinnesschaerfe, 8) > 0
+        gs_dng09_secretdoor2 = 1
+        zeile = format(text(51), name(held))
+        zeile2 = format(wahl((l3 := talentprobe(held, talent.schloesser, 6)) > 0, text(52), text(53)), fürwort(held.geschlecht[held], fall.3rd))
+        ausgabe verbinde(zeile, zeile2)
+        wenn l3 > 0
+          karte[176 + 6] = und_bits(karte[176 + 6], karte.corridor * 16 + 15)
+          gs_dng09_secretdoor2 = 2
+          position_neu
+        gs_viewdir_bak = blick
+    sonst wenn hier = feld(0, 7, 15) und hier != feld_davor
+      dungeon_verlassen
+      ort = gs_travel_destination_town_id
+      x = gs_travel_destination_x
+      y = gs_travel_destination_y
+      ortsart = ortsart.none
+      blick = und_bits(gs_travel_destination_viewdir + 2, 3)
+      ausgabe format(text(55), spieltext(gs_journey_destination_town_id + 235))
+      zeit stunden(3)
+      überblenden = 3
+    textbreite = breite_davor
+    feld_davor = hier
+
+  kampftext (nummer)
+    wenn nummer = kampf.f126_08
+      ausgabe text(13)
+
+  truhe 0,12,8
+    proviant 8
+    inhalt gs_dng09_chest0
+
+  truhe 0,13,4
+    inhalt gs_dng09_chest1
+
+  truhe 0,14,5
+    schloss 4
+    öffnen dietrich
+    inhalt gs_dng09_chest2
+
+  truhe 1,12,11
+    geld 160
+    inhalt gs_dng09_chest3
+
+  truhe 1,9,8
+    schloss 8
+    öffnen dietrich
+    falle
+      fluchtfeld[west] = feld(1, 10, 11, süd)
+      fluchtfeld[süd] = feld(1, 10, 11, süd)
+      fluchtfeld[ost] = feld(1, 10, 11, süd)
+      fluchtfeld[nord] = feld(1, 10, 11, süd)
+      kampf kampf.f126_22
+    beute
+      wenn nicht gs_dng09_crystal_flag
+        wenn janein(text(20))
+          wiederhole
+            antwort = frage(text(21), text(22), text(23), text(24))
+          bis antwort != -1
+          held = erster_held()
+          wenn antwort = 1
+            ausgabe format(text(25), name(held))
+            schaden held, 2W20
+          sonst wenn antwort = 2
+            held = wähle_held_fest(spieltext(317))
+            wenn zauberprobe(held, zauber.destructibo_arcanitas, 0) > 0
+              astral_verlust held, 20
+              held.ae_max[held] = held.ae_max[held] - 3
+              ausgabe text(27)
+              ap_jeder 50
+              gs_dng09_crystal_flag = 1
+            sonst
+              ausgabe format(text(26), name(held))
+              astral_verlust held, 10
+          sonst wenn antwort = 3
+            held = wähle_held_fest(spieltext(317))
+            wenn zauberprobe(held, zauber.ignifaxius_flammenstrahl, 0) > 0
+              astral_verlust held, 35
+              held.ae_max[held] = held.ae_max[held] - 3
+              ausgabe text(27)
+              ap_jeder 50
+              gs_dng09_crystal_flag = 1
+            sonst
+              ausgabe format(text(26), name(held))
+              astral_verlust held, 20
+      sonst
+        ausgabe spieltext(522)
+
+  truhe 1,1,1
+    schloss 4
+    geld 1500
+    öffnen dietrich
+    inhalt gs_dng09_chest5
+
+  truhe 1,1,5
+    schloss 8
+    geld 25000
+    öffnen dietrich
+    falle gift_stark
+    inhalt gs_dng09_chest6

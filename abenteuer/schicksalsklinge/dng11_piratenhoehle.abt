@@ -1,0 +1,205 @@
+# Piratenhöhle auf Manrek. Die Zahlen in text() zeigen auf die Ortsdatei des Dungeons in den Spieldateien.
+
+dungeon 11
+  eingang 0,7,14, nord
+  bilder marmor
+
+  schritt
+    breite_davor = textbreite
+    textbreite = 7
+    hier = feld(ebene, x, y)
+    held = erster_held()
+    wenn hier = feld(0, 6, 12) und hier != feld_davor und gs_dng11_soup_supply
+      wenn frage(text(1), text(2), text(3)) = 1
+        heilung_gruppe 1
+        gs_dng11_soup_supply = gs_dng11_soup_supply - 1
+        wenn zufall(100) <= 50
+          fluchtfeld[west] = feld(0, 8, 15, süd)
+          fluchtfeld[süd] = feld(0, 8, 15, süd)
+          fluchtfeld[ost] = feld(0, 8, 15, süd)
+          fluchtfeld[nord] = feld(0, 8, 15, süd)
+          kampf kampf.f131_01b
+    sonst wenn hier = feld(0, 11, 14) und hier != feld_davor
+      wasserfass gs_dng11_waterbarrel1
+    sonst wenn hier = feld(0, 12, 14) und hier != feld_davor
+      wasserfass gs_dng11_waterbarrel2
+    sonst wenn hier = feld(0, 6, 9) und hier != feld_davor
+      antwort = frage(text(4), text(5), text(6), text(7), text(8), text(9), text(10))
+      gs_dng11_lever_flag = 0
+      wenn antwort >= 1 und antwort <= 5
+        gs_dng11_lever_flag = antwort
+        ausgabe text(11)
+    sonst wenn hier = feld(0, 9, 9)
+      wenn hier != feld_davor und nicht gs_dng11_swafnir_hint
+        ausgabe text(12)
+      sonst wenn gs_dng11_swafnir_sacrifice und nicht gs_dng11_swafnir_hint
+        gs_dng11_swafnir_hint = 1
+        gs_dng11_swafnir_sacrifice = 0
+        gs_dng11_firetrap2_active = 0
+        ausgabe text(13)
+    sonst wenn hier = feld(0, 12, 10) und hier != feld_davor und gs_dng11_firetrap1_flag
+      wenn gs_dng11_swafnir_hint oder gs_dng11_firetrap1_active
+        ausgabe text(15)
+        gs_dng11_firetrap1_flag = gs_dng11_firetrap1_flag - 1
+        für held von 0 bis 6
+          wenn lebt_in_gruppe(held)
+            schaden held, wahl(eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0, 6W6 + 6, 3W6 + 3)
+    sonst wenn hier = feld(0, 11, 8) und hier != feld_davor und gs_dng11_firetrap2_flag
+      wenn gs_dng11_firetrap2_active
+        ausgabe text(15)
+        gs_dng11_firetrap2_flag = gs_dng11_firetrap2_flag - 1
+        für held von 0 bis 6
+          wenn lebt_in_gruppe(held)
+            schaden held, wahl(eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0, 6W6 + 6, 3W6 + 3)
+    sonst wenn hier = feld(0, 11, 3) und hier != feld_davor und blick = ost
+      ausgabe text(17)
+    sonst wenn (hier = feld(0, 12, 3) und blick = ost oder hier = feld(0, 11, 2) und blick = nord) und hier != feld_davor
+      ausgabe text(16)
+    sonst wenn (hier = feld(0, 6, 0) oder hier = feld(0, 7, 0) oder hier = feld(0, 8, 0) oder hier = feld(0, 9, 0)) und hier != feld_davor
+      wenn frage(text(18), text(19), text(20)) = 1
+        ausgabe text(21)
+        ausgabe text(22)
+        bild_laden 18
+        bild_zeigen 0
+        ausgabe text(23)
+        held = 0
+        für antwort von 0 bis 6
+          held = antwort
+          wenn held.typ[held] != typ.none und held.gruppe[held] = gruppe
+            verschwinden held, antwort, -1
+        bild_aus
+      sonst
+        x = gs_x_bak
+        y = gs_y_bak
+    sonst wenn hier = feld(0, 8, 12) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = nord und gs_dng11_secretdoor1_flag != 2
+      wenn gs_dng11_secretdoor1_flag oder talentprobe(held, talent.sinnesschaerfe, 8) > 0
+        gs_dng11_secretdoor1_flag = 1
+        zeile = format(text(26), name(held))
+        test_result = 0
+        zeile2 = format(wahl((gs_dng11_lever_flag = 2 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.3rd))
+        ausgabe verbinde(zeile, zeile2)
+        wenn test_result > 0
+          karte[11 * 16 + 8] = und_bits(karte[11 * 16 + 8], karte.corridor * 16 + 15)
+          gs_dng11_secretdoor1_flag = 2
+          position_neu
+        gs_viewdir_bak = blick
+    sonst wenn hier = feld(0, 4, 7) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = ost und gs_dng11_secretdoor2_flag != 2
+      wenn gs_dng11_secretdoor2_flag != 0 oder talentprobe(held, talent.sinnesschaerfe, 4) > 0
+        gs_dng11_secretdoor2_flag = 1
+        zeile = format(text(26), name(held))
+        test_result = 0
+        zeile2 = format(wahl((gs_dng11_lever_flag = 1 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 3)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.3rd))
+        ausgabe verbinde(zeile, zeile2)
+        wenn test_result > 0
+          karte[7 * 16 + 5] = und_bits(karte[7 * 16 + 5], karte.corridor * 16 + 15)
+          gs_dng11_secretdoor2_flag = 2
+          position_neu
+        gs_viewdir_bak = blick
+    sonst wenn hier = feld(0, 9, 8) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = ost und gs_dng11_secretdoor3_flag != 2
+      wenn gs_dng11_secretdoor3_flag != 0 oder talentprobe(held, talent.sinnesschaerfe, 6) > 0
+        gs_dng11_secretdoor3_flag = 1
+        zeile = format(text(26), name(held))
+        test_result = 0
+        zeile2 = format(wahl((gs_dng11_lever_flag = 5 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talent.schloesser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fall.3rd))
+        ausgabe verbinde(zeile, zeile2)
+        wenn test_result > 0
+          karte[8 * 16 + 10] = und_bits(karte[8 * 16 + 10], karte.corridor * 16 + 15)
+          gs_dng11_secretdoor3_flag = 2
+          position_neu
+        gs_viewdir_bak = blick
+    sonst wenn hier = feld(0, 8, 15) und hier != feld_davor
+      dungeon_verlassen
+      ort = gs_travel_destination_town_id
+      x = gs_travel_destination_x
+      y = gs_travel_destination_y
+      ortsart = ortsart.none
+      blick = und_bits(gs_travel_destination_viewdir + 2, 3)
+      ausgabe format(text(29), spieltext(gs_journey_destination_town_id + 235))
+      zeit stunden(3)
+      überblenden = 3
+    textbreite = breite_davor
+    feld_davor = hier
+
+  kampftext (nummer)
+    wenn nummer = kampf.f131_11_1
+      ausgabe text(14)
+
+  truhe 0,11,12
+    proviant 50
+    beute
+      wenn nicht gs_dng11_proviant1_flag
+        ausgabe text(24)
+        gs_dng11_proviant1_flag = 1
+      sonst
+        ausgabe spieltext(522)
+
+  truhe 0,12,12
+    proviant 21
+    beute
+      wenn nicht gs_dng11_proviant2_flag
+        ausgabe text(25)
+        gs_dng11_proviant2_flag = 1
+      sonst
+        ausgabe spieltext(522)
+
+  truhe 0,14,12
+    schloss 6
+    öffnen dietrich
+    falle bolzen
+    inhalt gs_dng11_chest3
+
+  truhe 0,14,14
+    schloss 6
+    öffnen dietrich
+    falle bolzen
+    inhalt gs_dng11_chest4
+
+  truhe 0,1,13
+    geld 230
+    inhalt gs_dng11_chest5
+
+  truhe 0,1,10
+    schloss 3
+    geld 680
+    öffnen dietrich
+    inhalt gs_dng11_chest6
+
+  truhe 0,1,7
+    inhalt gs_dng11_chest7
+
+  truhe 0,1,4
+    schloss 4
+    geld 440
+    öffnen dietrich
+    inhalt gs_dng11_chest8
+
+  truhe 0,1,1
+    inhalt gs_dng11_chest9
+
+  truhe 0,1,2
+    inhalt gs_dng11_chest10
+
+  truhe 0,6,10
+    schloss 4
+    geld 2000
+    öffnen dietrich
+    falle ignifax_stark
+    inhalt gs_dng11_chest11
+
+  truhe 0,11,5
+    schloss 6
+    geld 10000
+    öffnen dietrich
+    falle ignifax_sehr_stark
+    inhalt gs_dng11_chest12
+
+  truhe 0,12,5
+    schloss 6
+    öffnen dietrich
+    falle ignifax_sehr_stark
+    inhalt gs_dng11_chest13
+
+  truhe 0,9,5
+    schloss 4
+    öffnen dietrich
+    inhalt gs_dng11_chest14

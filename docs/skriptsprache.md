@@ -49,8 +49,9 @@ Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` h
 | `abbruch`, `weiter` | Schleife verlassen, nächster Durchlauf |
 | `name = wert` | setzt einen Merker oder legt einen Wert an, der bis zum Ende des Blocks `schritt`, `funktion` usw. gilt |
 | `zurück wert` | beendet den Block |
+| `nichts` | tut nichts, für leere Blöcke |
 
-Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`. `(name := wert)` setzt mitten in einer Bedingung.
+Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`. `(name := wert)` setzt mitten in einer Bedingung. `wahl(bedingung, dann, sonst)` wählt einen Wert, nur der passende Teil wird berechnet.
 
 ## Truhen
 

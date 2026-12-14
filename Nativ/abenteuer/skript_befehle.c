@@ -33,6 +33,11 @@ B(name) { return skript_text_neu(get_hero(w[0])->alias); }
 B(gleich) { return !strcmp(TXT(0), TXT(1)); }
 B(eingabe_text) { return skript_text_neu(g_text_input_buf); }
 B(gespraechstitel) { return skript_text_neu(g_dialog_title ? g_dialog_title : ""); }
+B(gespraechstitel_setze) { static char t[80]; snprintf(t, sizeof(t), "%s", TXT(0)); g_dialog_title = t; return 0; }
+B(gesicht_von) { memcpy(g_dtp2, get_hero(w[0])->pic, 0x400); return 0; }
+B(ohne_anfang) { const char *t = TXT(0), *a = TXT(1); const size_t l = strlen(a); return strncmp(t, a, l) ? w[0] : skript_text_neu(t + l); }
+B(schatzkarte) { g_abenteuer.schatzkarte(); return 0; }
+B(reiseereignis) { if (!skript_hat_genau(EV_reiseereignis, w[0])) return 0; skript_ereignis(EV_reiseereignis, w[0], 0, NULL); return 1; }
 B(partner_gesicht) { if (w[0] >= 0 && w[0] < 10) gs_dialog_partners[w[0]].head_id = w[1]; return 0; }
 B(gegenstandsname) { return skript_text_neu(w[0] >= 0 && w[0] < 254 ? GUI_name_inflect(INFLECT_GENDER_UNSPECIFIED | INFLECT_SINGULAR | INFLECT_1ST_CASE, g_itemsname[w[0]]) : ""); }
 
@@ -67,7 +72,13 @@ B(dialog) { const int k = antworten(n - 3, w + 3); return GUI_dialogbox(w[0] ? (
 B(wuerfle) { return dice_roll(w[0], w[1], 0); }
 B(probenlog) {
 #if FIX_PROBENLOG
-	int p[8], i; for (i = 0; i < 8; i++) p[i] = i + 2 < n ? w[i + 2] : 0; fix_probenlog(w[0], w[1] < 0 ? NULL : get_hero(w[1])->alias, n - 2, p);
+	int p[16], i; for (i = 0; i < 16; i++) p[i] = i + 2 < n ? w[i + 2] : 0; fix_probenlog(w[0], w[1] < 0 ? NULL : get_hero(w[1])->alias, n - 2, p);
+#endif
+	return 0;
+}
+B(gunstlog) {
+#if FIX_PROBENLOG
+	fix_plog_gunst(w[0], w[1], w[2]);
 #endif
 	return 0;
 }

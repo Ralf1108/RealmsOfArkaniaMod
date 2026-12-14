@@ -159,7 +159,13 @@ static int a_hafen_nummer(int a, int b) { const int32_t w[] = { a, b }; return s
 static int a_hafen_betreten(void) { static const int32_t *w = NULL; return skript_ereignis(EV_hafen_betreten, SKRIPT_ALLE, 0, w) ? skript_ergebnis() : basis.hafen_betreten(); }
 static void a_seereise_beginn(int a) { const int32_t w[] = { a }; if (!skript_ereignis(EV_seereise_beginn, SKRIPT_ALLE, 1, w)) basis.seereise_beginn(a); }
 static int a_seereise_treffen(void) { static const int32_t *w = NULL; return skript_ereignis(EV_seereise_treffen, SKRIPT_ALLE, 0, w) ? skript_ergebnis() : basis.seereise_treffen(); }
-static void a_reiseereignis(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_reiseereignis, a, 0, w)) basis.reiseereignis(a); }
+/* Gibt es einen Block ohne Nummer, laeuft der und startet das einzelne Ereignis selbst mit dem Befehl reiseereignis */
+static void a_reiseereignis(int a)
+{
+	const int32_t w[] = { a };
+	if (skript_hat_genau(EV_reiseereignis, SKRIPT_ALLE)) skript_ereignis(EV_reiseereignis, SKRIPT_ALLE, 1, w);
+	else if (!skript_ereignis(EV_reiseereignis, a, 0, w)) basis.reiseereignis(a);
+}
 static void a_reise_begegnung(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_reise_begegnung, a, 0, w)) basis.reise_begegnung(a); }
 static void a_reise_kampf(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_reise_kampf, SKRIPT_ALLE, 0, w)) basis.reise_kampf(); }
 static void a_seeereignis(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_seeereignis, a, 0, w)) basis.seeereignis(a); }

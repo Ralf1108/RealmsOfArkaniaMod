@@ -1,0 +1,267 @@
+# Orkbehausung. Die Zahlen in text() zeigen auf die Ortsdatei des Dungeons in den Spieldateien.
+
+funktion DNG08_search_bed()
+  zähler = 0
+  münzen = 0
+  held = erster_held()
+  eigenschaft_ändern held, eigenschaft.ch, -2, stunden(6)
+  wenn zufall(100) <= 10
+    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugung.indefinite_article, beugung.singular), beugung.4th_case), gegenstand.schnapsflasche, beugung.name_type_item))
+    gib gegenstand.schnapsflasche
+    ausgabe zeile
+    zähler = zähler + 1
+  wenn zufall(100) <= 10
+    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugung.indefinite_article, beugung.singular), beugung.4th_case), gegenstand.dolch, beugung.name_type_item))
+    gib gegenstand.dolch
+    ausgabe zeile
+    zähler = zähler + 1
+  wenn zufall(100) <= 10
+    münzen = zufall(6)
+    zeile2 = format(text(4), münzen)
+    ausgabe format(text(3), name(held), zeile2)
+    gib_geld münzen
+    zähler = zähler + 1
+  wenn nicht zähler
+    ausgabe text(2)
+
+dungeon 8
+  eingang 0,1,14, ost
+
+  schritt
+    breite_davor = textbreite
+    textbreite = 7
+    hier = feld(ebene, x, y)
+    held = erster_held()
+    wenn hier = feld(0, 1, 10) und hier != feld_davor und nicht gs_dng08_bed_00
+      wenn janein(text(1))
+        gs_dng08_bed_00 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 1, 9) und hier != feld_davor und nicht gs_dng08_bed_01
+      wenn janein(text(1))
+        gs_dng08_bed_01 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 1, 8) und hier != feld_davor und nicht gs_dng08_bed_02
+      wenn janein(text(1))
+        gs_dng08_bed_02 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 1, 7) und hier != feld_davor und nicht gs_dng08_bed_03
+      wenn janein(text(1))
+        gs_dng08_bed_03 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 1, 6) und hier != feld_davor und nicht gs_dng08_bed_04
+      wenn janein(text(1))
+        gs_dng08_bed_04 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 6, 6) und hier != feld_davor und nicht gs_dng08_bed_05
+      wenn janein(text(1))
+        gs_dng08_bed_05 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 6, 10) und hier != feld_davor und nicht gs_dng08_bed_06
+      wenn janein(text(1))
+        gs_dng08_bed_06 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 7, 7) und hier != feld_davor und nicht gs_dng08_bed_07
+      wenn janein(text(1))
+        gs_dng08_bed_07 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 7, 1) und hier != feld_davor und nicht gs_dng08_bed_08
+      wenn janein(text(1))
+        gs_dng08_bed_08 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 11, 1) und hier != feld_davor und nicht gs_dng08_bed_09
+      wenn janein(text(1))
+        gs_dng08_bed_09 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 7, 4) und hier != feld_davor und nicht gs_dng08_bed_10
+      wenn janein(text(1))
+        gs_dng08_bed_10 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 10, 5) und hier != feld_davor und nicht gs_dng08_bed_11
+      wenn janein(text(1))
+        gs_dng08_bed_11 = 1
+        DNG08_search_bed
+    sonst wenn hier = feld(0, 8, 5) und hier != feld_davor und gs_dng08_waterbarrel
+      wasserfass gs_dng08_waterbarrel
+    sonst wenn hier = feld(0, 3, 6) und hier != feld_davor und nicht gs_dng08_timer1
+      wenn janein(text(5))
+        ausgabe text(6)
+        held = 0
+        für i von 0 bis 6
+          held = i
+          wenn lebt_in_gruppe(held)
+            gs_dng08_timer1 = 24
+            held.durst[held] = 0
+            held.hunger[held] = 0
+            heilung held, 2
+            eigenschaft_ändern i, eigenschaft.ch, -1, tage(1)
+    sonst wenn hier = feld(0, 8, 9) und hier != feld_davor und nicht gs_dng08_timer2
+      wenn janein(text(5))
+        ausgabe text(6)
+        held = 0
+        für i von 0 bis 6
+          held = i
+          wenn lebt_in_gruppe(held)
+            gs_dng08_timer2 = 24
+            held.durst[held] = 0
+            held.hunger[held] = 0
+            heilung held, 2
+            eigenschaft_ändern i, eigenschaft.ch, -1, tage(1)
+    sonst wenn hier = feld(0, 1, 1) und hier != feld_davor und nicht gs_dng08_ballista_done
+      wenn janein(text(7))
+        gs_dng08_ballista_done = 1
+        ausgabe text(8)
+        ap_jeder 10
+        fluchtfeld[west] = feld(0, 2, 7, süd)
+        fluchtfeld[süd] = feld(0, 2, 7, süd)
+        fluchtfeld[nord] = feld(0, 2, 7, süd)
+        fluchtfeld[ost] = feld(0, 6, 3, ost)
+        kampf kampf.f108_3b
+    sonst wenn hier = feld(0, 1, 4) und hier != feld_davor und nicht gs_dng08_bundles_done
+      wenn janein(text(9))
+        gs_dng08_bundles_done = 1
+        ausgabe text(10)
+        ap_jeder 10
+        fluchtfeld[west] = feld(0, 2, 7, süd)
+        fluchtfeld[süd] = feld(0, 2, 7, süd)
+        fluchtfeld[nord] = feld(0, 2, 7, süd)
+        fluchtfeld[ost] = feld(0, 6, 3, ost)
+        kampf kampf.f108_3b
+    sonst wenn hier = feld(0, 11, 14) und hier != feld_davor
+      ausgabe text(12)
+    sonst wenn hier = feld(0, 11, 11) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = west
+      wiederhole
+        i = frage(text(13), text(14), text(15), text(16))
+      bis i != -1
+      wenn i = 2
+        ausgabe text(17)
+      sonst wenn i = 3
+        held = wähle_held_fest(text(18))
+        ausgabe format(text(19), name(held))
+        karte[208 + 8] = und_bits(karte[208 + 8], 15)
+        karte[208 + 8] = oder_bits(karte[208 + 8], karte.open_door * 16)
+        wenn gs_group_member_counts[gruppe] > 1
+          gs_viewdir_bak = blick
+          wert = 0
+          solange gs_group_member_counts[wert] != 0
+            nichts
+            wert = wert + 1
+          held.gruppe[held] = wert
+          gs_group_member_counts[wert] = gs_group_member_counts[wert] + 1
+          gs_group_member_counts[gruppe] = gs_group_member_counts[gruppe] - 1
+          gruppe_ort_merken wert
+      sonst
+        gs_viewdir_bak = blick
+    sonst wenn (hier = feld(0, 11, 10) oder hier = feld(0, 11, 12)) und hier != feld_davor
+      für i von (wert := 0) bis 5
+        wenn gs_groups_x[i] = 11 und gs_groups_y[i] = 11 und gs_groups_dungeon_id[i] = dungeon_nr und gs_groups_dng_level[i] = ebene und gruppe != i
+          wert = 1
+      wenn wert = 0
+        karte[208 + 8] = und_bits(karte[208 + 8], 15)
+        karte[208 + 8] = oder_bits(karte[208 + 8], karte.closed_door * 16)
+    sonst wenn hier = feld(0, 10, 12) und hier != feld_davor
+      ausgabe text(20)
+      für held von 0 bis 6
+        wenn lebt_in_gruppe(held) und talentprobe(held, talent.klettern, 2) <= 0
+          ausgabe format(text(21), name(held), fürwort(held.geschlecht[held], fall.1st))
+          schaden held, 1W6 + 4
+    sonst wenn hier = feld(0, 5, 8) und (hier != feld_davor oder blick != gs_viewdir_bak) und blick = west und gs_dng08_secret_door_status != geheimtür.open
+      wenn gs_dng08_secret_door_status oder talentprobe((held := erster_held()), talent.sinnesschaerfe, 1) > 0
+        gs_dng08_secret_door_status = geheimtür.discovered
+        zeile = format(text(29), name(held))
+        zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht[held], fall.1st))
+        ausgabe verbinde(zeile, zeile2)
+        wenn wert > 0
+          karte[8 * 16 + 4] = 0
+          gs_dng08_secret_door_status = geheimtür.open
+          position_neu
+        gs_viewdir_bak = blick
+    sonst wenn hier = feld(0, 5, 7) und hier != feld_davor
+      ausgabe format(text(22), wahl(talentprobe(held, talent.goetter_kulte, 4) <= 0, text(23), text(24)))
+    sonst wenn hier = feld(0, 5, 9) und hier != feld_davor
+      ausgabe format(text(22), wahl(talentprobe(held, talent.goetter_kulte, 6) <= 0, text(23), text(25)))
+    sonst wenn hier = feld(0, 0, 14) und hier != feld_davor
+      dungeon_verlassen
+      ort = gs_travel_destination_town_id
+      x = gs_travel_destination_x
+      y = gs_travel_destination_y
+      ortsart = ortsart.none
+      blick = und_bits(gs_travel_destination_viewdir + 2, 3)
+      ausgabe format(text(33), spieltext(gs_journey_destination_town_id + 235))
+      zeit stunden(3)
+      überblenden = 3
+    textbreite = breite_davor
+    feld_davor = hier
+
+  truhe 0,14,1
+    beute
+      wenn nicht gs_dng08_chest0_looted
+        gs_dng08_chest0_looted = 1
+        ausgabe text(32)
+        gib gegenstand.proviantpaket, 40
+
+  truhe 0,14,3
+    schloss 4
+    öffnen dietrich
+    falle
+      held = erster_held()
+      ausgabe format(text(11), name(held), fürwort(held.geschlecht[held], fall.2nd))
+      schaden held, 3W6
+    beute
+      beute_menge gs_dng08_chest1_content, text(34)
+
+  truhe 0,9,7
+    öffnen
+      wenn nicht gs_dng08_chest2_looted
+        wenn talentprobe(erster_held(), talent.sprachen, 2) > 0
+          eingabe text(27), 10
+          wenn gleich(eingabe_text(), "TAIRACH")
+            truhe_beute
+          sonst wenn truhe_hat_falle()
+            truhe_falle
+        sonst
+          ausgabe text(26)
+      sonst
+        eingabe spieltext(522), 0
+    inhalt gs_dng08_chest2_content
+
+  truhe 0,5,13
+    schloss 5
+    öffnen
+      held = erster_held()
+      wenn besitzer(gegenstand.bronzeschluessel) != -1 oder talentprobe(held, talent.schloesser, 5) > 0
+        wenn nicht und_bits(gs_dng08_chest35_looted, 1)
+          ausgabe text(28)
+          gib_geld 8530
+          gs_dng08_chest35_looted = oder_bits(gs_dng08_chest35_looted, 1)
+        sonst
+          ausgabe spieltext(522)
+      sonst
+        truhe_falle
+    falle gift_leicht
+
+  truhe 0,6,12
+    schloss 5
+    öffnen
+      held = erster_held()
+      wenn besitzer(gegenstand.bronzeschluessel) != -1 oder talentprobe(held, talent.schloesser, 5) > 0
+        truhe_beute
+      sonst
+        truhe_falle
+    falle gift_leicht
+    inhalt gs_dng08_chest4_content
+
+  truhe 0,6,14
+    schloss 5
+    öffnen
+      held = erster_held()
+      wenn besitzer(gegenstand.bronzeschluessel) != -1 oder talentprobe(held, talent.schloesser, 5) > 0
+        truhe_beute
+      sonst
+        truhe_falle
+    falle gift_leicht
+    beute
+      beute gs_dng08_chest5_content
+      wenn nicht und_bits(gs_dng08_chest35_looted, 2)
+        ausgabe text(35)
+        gib_geld 2890
+        gs_dng08_chest35_looted = oder_bits(gs_dng08_chest35_looted, 2)

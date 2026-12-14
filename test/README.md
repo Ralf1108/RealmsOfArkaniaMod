@@ -22,6 +22,7 @@ node test/abenteuer/pruefe.mjs          # 14.449 Fälle gegen referenz.tsv
 | `--leer` | Basissystem ohne Schicksalsklinge, darf nirgends abstürzen. Vorher `bauen.py --leer --ziel leer` |
 | `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |
 | `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt ein eigenes Abenteuer bis zum Ende durch (`loesung.mjs`) |
+| `--gegen spiel --wild --saaten 60` | Skript gegen C in seltenen Lagen: volle Rucksäcke, geteilte Gruppe, seltene Merkerwerte, Lösungswörter |
 | `--zeilen` | nennt die Skriptzeilen, die kein Fall erreicht hat |
 | `--ohne-skript` | ohne `abenteuer/schicksalsklinge/`, also die C-Fassung |
 | `--aufnehmen` | Referenz neu schreiben. Nur bei gewollter Verhaltensänderung, im Commit begründen |
