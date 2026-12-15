@@ -242,7 +242,7 @@ Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skrip
 |---|---|
 | `nummer` | **Pflicht.** 1 bis 257, im Abenteuer nur einmal. Das Skript nennt sie bei `kampf` und `kampftext` |
 | `kampfplatz` | **Pflicht.** 1 bis 251, Gelände des Spiels, siehe [Aufstellung](#aufstellung) |
-| `gegner` | **Pflicht.** 1 bis 20. Nur der Name aus `monster.*` in [namen.md](namen.md), ohne `monster.`, oder ein Objekt: `art`, dazu freiwillig der Platz `x`, `y`, `blick` und `runde` (kommt erst in dieser Runde) |
+| `gegner` | **Pflicht.** 1 bis 20. Nur der Name aus `monster.*` in [namen.md](namen.md) oder eines eigenen Monsters, ohne `monster.`, oder ein Objekt: `art`, dazu freiwillig der Platz `x`, `y`, `blick` und `runde` (kommt erst in dieser Runde) |
 | `helden` | freiwillig: genau 7 Plätze, sechs Helden und ein Begleiter |
 | `beute` | bis zu 30 Namen aus `gegenstände.*`, ohne `gegenstände.` |
 | `geld` | `dukaten`, `silber`, `heller` |
@@ -396,7 +396,8 @@ Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türki
 | Aussehen der Städte | ein eigener Satz je Stadt geht, siehe oben. Mehr als vier Hausformen gibt es nicht |
 | Gegenstände | eigene mit Name, Gewicht, Preis und Wirkung, Bild und Art von einem des Spiels, siehe [sprache.md](sprache.md#eigene-gegenstände). Eigene Bilder für Gegenstände gehen noch nicht |
 | Begleiter | eigene mit Name, Porträt, Stufe, LE, AE und Eigenschaften, alles Übrige von einem der sechs Begleiter des Spiels, siehe [sprache.md](sprache.md#eigene-begleiter) |
-| Monster, Waren der Läden | fest im Basissystem |
+| Monster | eigene mit Name und Werten, Figur und Zauber von einem Monster des Spiels, siehe [sprache.md](sprache.md#eigene-monster) |
+| Waren der Läden | fest im Basissystem |
 | Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
 
 Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern. Was jedes Bild erfüllen muss: [bilder.md](bilder.md).

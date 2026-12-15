@@ -50,6 +50,7 @@ dungeon grab "grab"                   # Karte in grab.json
 | `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe |
 | `gegenstand feuerauge "Feuerauge"` | Block: eigener Gegenstand, siehe [Eigene Gegenstände](#eigene-gegenstände) |
 | `begleiter pokallos "Pokallos"` | Block: eigener Begleiter, siehe [Eigene Begleiter](#eigene-begleiter) |
+| `monster gubbruz "Ogerfürst"` | Block: eigenes Monster, siehe [Eigene Monster](#eigene-monster) |
 | `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
 | `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md). Im `ort` dazu `bilder`: welcher Bildersatz gerade gilt, siehe [daten.md](daten.md#bildersatz-einer-stadt) |
 | `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
@@ -179,6 +180,29 @@ bei zeit_tag
 - **Er bleibt**, bis das Skript ihn gehen lässt, auch über Monate. Geht er und kommt später wieder, ist er so, wie er ging: mit Wunden, Ausrüstung und Stufe.
 - **Stufe** setzt die Abenteuerpunkte passend, sonst stiege er gleich auf.
 - Den Platz 7 liest das Skript mit `held.le[6]`, `held.stufe[6]` und den anderen Merkern der Helden, den Namen mit `name(6)`.
+
+## Eigene Monster
+
+```
+monster gubbruz "Ogerfürst"            # Name im Skript, Name im Spiel (höchstens 20 Zeichen)
+  wie monster.oger                     # Pflicht: Figur, Angriffe, Zauber und alles Übrige von diesem Monster des Spiels
+  le 3W20+40                           # Würfel wie im Spiel: W3, W4, W6, W20, dazu + oder - eine Zahl, oder nur eine Zahl
+  ae 0
+  mr 2W6
+  at 14                                # Attacke, Parade, Rüstungsschutz, Bewegungspunkte: feste Zahlen
+  pa 8
+  rs 4
+  bp 6
+  tp 3W6+4                             # Trefferpunkte eines Schlags
+  ap 60                                # Abenteuerpunkte beim ersten Sieg über diese Art
+  artikel der                          # für die Sätze im Kampf, sonst wie das Vorbild
+```
+
+Im Kampf steht es wie die Monster des Spiels, ohne `monster.`: in der Liste `kämpfe` eines Dungeons oder in `kaempfe.json`, zum Beispiel `"gegner": ["gubbruz", "oger"]`. Eigene Gegenstände gehen dort auch als `beute`.
+
+- **Ohne Zeile** gilt der Wert des Vorbilds.
+- **Abenteuerpunkte:** Das Spiel merkt sich, welche Arten die Gruppe schon besiegt hat, und gibt beim zweiten Mal nur ein Zehntel. Ein eigenes Monster zählt dabei als sein Vorbild.
+- **Nicht möglich:** eigene Figuren und eigene Zauber. Sie kommen vom Vorbild.
 
 ## Truhen
 
