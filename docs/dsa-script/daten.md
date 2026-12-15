@@ -88,6 +88,7 @@ Eine Marke gibt einem Feld der Karte einen Namen. In den Plan kommt ein kleiner 
 | `marken` | Namen für Felder, siehe [Marken](#marken) |
 | `haustür` | genau zwei Antworten an gewöhnlichen Wohnhäusern: jemand ist da, niemand ist da |
 | `gerüchte` | 1 bis 10 Sätze, die man in der Kneipe hört |
+| `bilder` | Unterordner mit einem eigenen Bildersatz für diese Stadt, siehe [Bildersatz einer Stadt](#bildersatz-einer-stadt) |
 
 Der Name der Stadt steht im Skript bei `ort`, nicht hier.
 
@@ -345,6 +346,27 @@ Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesic
 - **Ortsbilder bewegen sich nicht.** Die des Spiels haben bewegte Teile, etwa Flammen. Eigene sind ein einziges Standbild.
 - Das Spiel liest PNG mit `stb_image` (`Nativ/third_party/stb_image/`), umgewandelt wird beim Laden in `Nativ/abenteuer/ressourcen.c`.
 
+## Bildersatz einer Stadt
+
+Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Was dort fehlt, kommt aus dem Spiel. Andere Städte behalten ihre Bilder.
+
+| Datei | Inhalt | Bilder |
+|---|---|---|
+| `HOUSE1.NVF` bis `HOUSE4.NVF` | die vier Hausformen, `a` bis `d` und `"haus"`, von vorn und von der Seite in mehreren Entfernungen | je 20 |
+| `TDIVERSE.NVF` | Himmel, Wegweiser, Tempel. Am Ende die Farben für Gebäude und Himmel | 9 |
+| `TFLOOR1.NVF`, `TFLOOR2.NVF` | Boden: Straße, Wiese, Wasser. Am Ende die Farben des Bodens. Der Port nutzt nur `TFLOOR2.NVF` | je 31 |
+| `FINGER.NVF`, `LTURM.NVF` | Schild an Gasthaus und Kneipe, Turm am Händler | je 4 |
+
+Zahl und Größe der Bilder müssen bleiben wie im Spiel, denn wo das Spiel sie hinzeichnet, steht fest im Code. Die Prüfung meldet jede Abweichung als Fehler.
+
+**Farben:** Alle Gebäudebilder teilen sich 32 Farben (0x80 bis 0x9f, 0x80 ist durchsichtig), der Himmel hat 32 eigene (0xa0 bis 0xbf), der Boden 32 (0x00 bis 0x1f). Nachts blendet das Spiel wie immer zu seinen Nachtfarben, am Morgen zurück zu denen des Satzes.
+
+**Werkzeug:** `python abenteuer/stadtbilder.py auspacken <PNG-Ordner>` packt die Bilder des Spiels als PNG mit Farbtabelle aus, zum Beispiel `HOUSE1_00.png`. Bearbeiten, dabei zählt die Nummer der Farbe. `python abenteuer/stadtbilder.py einpacken <PNG-Ordner> <Abenteuer>/alanfa_bilder` packt jede Datei ein, von der alle Bilder da sind. Die Farben nimmt es aus `TDIVERSE_00.png` (Gebäude, Himmel) und `TFLOOR2_00.png` (Boden). Am einfachsten ist ein anderer Farbton: nur diese beiden Farbtabellen ändern.
+
+Ausgepackte Bilder sind Originaldaten. Ein Satz, der auf ihnen beruht, darf nicht veröffentlicht werden. Für ein Abenteuer zum Weitergeben braucht es selbst gemalte Bilder in denselben Maßen.
+
+Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türkises Wasser, violetter Himmel. Gesehen im Browser beim Betreten der Stadt. Ungeprüft: der Wechsel zurück in eine Stadt mit den Bildern des Spiels und der Morgen nach einer Nacht in der Stadt.
+
 ## Was sich noch nicht austauschen lässt
 
 | Teil | Stand |
@@ -352,7 +374,7 @@ Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesic
 | Landkarte | bisher immer die des Spiels, eine eigene ist geplant, siehe [welt.md](../welt.md) |
 | Startgruppe | kommt aus dem Spiel |
 | Musik | die 12 Stücke des Spiels. Das Skript wählt eines mit `musik musikstücke.kampf`, bis das Spiel beim nächsten Haus, Ort, Dungeon oder Kampf selbst wechselt. Eigene Stücke gehen noch nicht |
-| Aussehen der Städte | ein Satz für alle Städte, die Häuser in vier Formen. Ein eigener Satz je Stadt ist geplant |
+| Aussehen der Städte | ein eigener Satz je Stadt geht, siehe oben. Mehr als vier Hausformen gibt es nicht |
 | Monster, Waren der Läden | fest im Basissystem |
 | Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
 
