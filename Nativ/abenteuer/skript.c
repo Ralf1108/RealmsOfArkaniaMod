@@ -970,16 +970,28 @@ static void ortsangabe(const char *wofuer, int *ort, int *platz)
 	int32_t w; einzahl(wofuer, &w); if (!skript_ort(w)) fehler("%s: das ist kein eigener Ort", wofuer); *ort = w; *platz = 1;
 	if (tok == T_ZAHL) { einzahl(wofuer, &w); if (w < 1 || w > 99) fehler("%s: Nummer des Wegweisers", wofuer); if (orte[*ort].kreuzung) fehler("%s: eine Kreuzung hat keine Nummern", wofuer); *platz = w; }
 }
+/* Gelände eines Wegs: Mittelwerte der Wege des Originals mit derselben Landschaft (g_trv_route_landscape_type_table, seg117.c,
+ * Werte aus g_land_routes). Tempo in Zehnteln, Überfälle in Prozent am Tag (das Spiel nimmt ein Drittel seines Werts) */
+static const struct { const char *name; int tempo, begegnungen, ueberfaelle; } gelaende_arten[] = {
+	{ "strasse", 0, 15, 2 }, { "wald", 0, 20, 5 }, { "huegel", -1, 25, 6 }, { "gebirge", -2, 40, 17 }, { "wildnis", -3, 45, 6 },
+};
 static void weg_block(void)
 {
-	int32_t nr, w; struct skript_landweg *l; int n = 0; int16_t p[2 * 64];
+	int32_t nr, w; struct skript_landweg *l; int n = 0, gesetzt = 0; int16_t p[2 * 64];
 	einzahl("weg", &nr); l = &landwege[nr];
 	nur_eigenstaendig("weg"); blockanfang();
 	while (tok != T_AUS && tok != T_ENDE) {
 		if (nimm("von")) { ortsangabe("von", &l->von, &l->von_platz); brauche("nach"); ortsangabe("nach", &l->nach, &l->nach_platz); if (l->von == l->nach) fehler("ein Weg verbindet zwei verschiedene Orte"); zeilenende(); }
 		else if (nimm("laenge")) { einzahl("länge", &w); if (w < 1 || w > 255) fehler("länge: 1 bis 255 Meilen"); l->laenge = w; zeilenende(); }
-		else if (nimm("tempo")) { einzahl("tempo", &w); if (w < -50 || w > 100) fehler("tempo: -50 bis 100 Prozent"); l->tempo = w / 10; zeilenende(); }
-		else if (nimm("begegnungen")) { einzahl("begegnungen", &w); if (w < 0 || w > 100) fehler("begegnungen: 0 bis 100 Prozent am Tag"); l->begegnungen = w; zeilenende(); }
+		else if (nimm("tempo")) { einzahl("tempo", &w); if (w < -50 || w > 100) fehler("tempo: -50 bis 100 Prozent"); l->tempo = w / 10; gesetzt |= 1; zeilenende(); }
+		else if (nimm("begegnungen")) { einzahl("begegnungen", &w); if (w < 0 || w > 100) fehler("begegnungen: 0 bis 100 Prozent am Tag"); l->begegnungen = w; gesetzt |= 2; zeilenende(); }
+		else if (nimm("ueberfaelle")) { einzahl("überfälle", &w); if (w < 0 || w > 85) fehler("überfälle: 0 bis 85 Prozent am Tag"); l->ueberfaelle = w; gesetzt |= 4; zeilenende(); }
+		else if (nimm("gelaende")) {
+			int i; if (l->gelaende) fehler("gelände steht für diesen Weg schon da");
+			for (i = 0; i < (int)(sizeof(gelaende_arten) / sizeof(gelaende_arten[0])); i++) if (nimm(gelaende_arten[i].name)) break;
+			if (i == (int)(sizeof(gelaende_arten) / sizeof(gelaende_arten[0]))) fehler("gelände: straße, wald, hügel, gebirge oder wildnis");
+			l->gelaende = i + 1; zeilenende();
+		}
 		else if (nimm("ueber")) {
 			do { if (n == 64) fehler("über: höchstens 64 Punkte"); einzahl("x", &w); if (w < 0 || w > 319) fehler("über: x liegt nicht auf der Karte"); p[2 * n] = (int16_t)w; brauche(","); einzahl("y", &w); if (w < 0 || w > 199) fehler("über: y liegt nicht auf der Karte"); p[2 * n++ + 1] = (int16_t)w; } while (nimm(","));
 			zeilenende();
@@ -987,7 +999,13 @@ static void weg_block(void)
 			int i, k = 0; einzahl("stelle", &w); if (!l->laenge) fehler("länge muss vor stelle stehen"); if (w < 1 || w >= l->laenge) fehler("stelle: 1 bis %d Meilen", l->laenge - 1);
 			for (i = 0; i < stelle_n; i++) k += stellen[i].weg == nr; if (k == 15) fehler("höchstens 15 Stellen an einem Weg"); if (stelle_n == 150) fehler("höchstens 150 Stellen an allen Wegen");
 			stellen[stelle_n].weg = nr; stellen[stelle_n++].meile = w; k = eintrag_neu(EV_weg_stelle, stelle_n, 0); einmal(k, l->name, w); eintrag_block(k);
-		} else fehler("in einem Weg gibt es nur von ... nach, länge, über, tempo, begegnungen und stelle, nicht %s", tok_text);
+		} else fehler("in einem Weg gibt es nur von ... nach, länge, über, gelände, tempo, begegnungen, überfälle und stelle, nicht %s", tok_text);
+	}
+	if (l->gelaende) {	/* eigene Zeilen gehen vor */
+		const int g = l->gelaende - 1;
+		if (!(gesetzt & 1)) l->tempo = gelaende_arten[g].tempo;
+		if (!(gesetzt & 2)) l->begegnungen = gelaende_arten[g].begegnungen;
+		if (!(gesetzt & 4)) l->ueberfaelle = gelaende_arten[g].ueberfaelle;
 	}
 	if (!l->von || !l->laenge) fehler("der Weg %s braucht von ... nach und länge", l->name);
 	l->punkte = n; if (n) l->punkt = memcpy(malloc((size_t)n * 4), p, (size_t)n * 4); blockende();

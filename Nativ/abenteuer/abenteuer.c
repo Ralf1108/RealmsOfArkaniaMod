@@ -117,7 +117,7 @@ const struct abenteuer abenteuer_leer = {
 	.kneipe_folgen = nichts,
 	.reiseereignis = nichts_i,
 	.reise_begegnung = nichts_i,
-	.reise_kampf = nichts,
+	.reise_kampf = abenteuer_wegkampf,
 	.seeereignis = nichts_i,
 };
 

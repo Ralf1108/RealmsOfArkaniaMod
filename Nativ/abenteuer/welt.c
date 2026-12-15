@@ -16,6 +16,7 @@
 #include "daten.h"
 #include "seg002.h"
 #include "seg007.h"
+#include "seg032.h"
 
 #define ORTE ((int)(sizeof(g_town_positions) / sizeof(g_town_positions[0])))
 #define WEGE ((int)(sizeof(g_land_routes) / sizeof(g_land_routes[0])))
@@ -54,7 +55,7 @@ static void ein_weg(int nr, const struct skript_landweg *w)
 	}
 	if (n < 2) stirb(n < 0 ? "der Weg ist auf der Karte zu lang" : "Anfang und Ende liegen auf derselben Stelle der Karte", w->name);
 	memset(r, 0, sizeof(*r));
-	r->town_id_1 = (uint8_t)w->von; r->town_id_2 = (uint8_t)w->nach; r->distance = (uint8_t)w->laenge; r->speed_mod = (int8_t)w->tempo; r->encounters = (uint8_t)w->begegnungen;
+	r->town_id_1 = (uint8_t)w->von; r->town_id_2 = (uint8_t)w->nach; r->distance = (uint8_t)w->laenge; r->speed_mod = (int8_t)w->tempo; r->encounters = (uint8_t)w->begegnungen; r->fights = (uint8_t)(w->ueberfaelle * 3);
 	free(verlauf[nr - 1]); verlauf[nr - 1] = malloc((size_t)(n + 2) * 4);
 	verlauf[nr - 1][0] = verlauf[nr - 1][1] = verlauf[nr - 1][2 * n + 2] = verlauf[nr - 1][2 * n + 3] = -1;
 	memcpy(verlauf[nr - 1] + 2, z, (size_t)n * 4);
@@ -231,3 +232,15 @@ void abenteuer_monster(void)
 }
 int abenteuer_monster_genus(int nr) { const struct skript_monster *m = skript_monster(nr); return !m ? 0 : m->artikel >= 0 ? m->artikel : m->wie < MONSTER_ID__END ? g_monster_name_genders[m->wie] : 0; }
 int abenteuer_monster_bekannt(int nr) { const struct skript_monster *m = skript_monster(nr); return m ? m->wie : nr; }
+
+/* Überfall auf eigenen Wegen (überfälle am Weg): 5 bis 10 Gegner im Kampf WILD8 aus der Kampfliste des Spiels, wie in der Schicksalsklinge */
+void abenteuer_wegkampf(void)
+{
+	const signed int x = g_basepos_x, y = g_basepos_y;
+	gs_journey_fight_flag = 0;
+	if (!welt_da()) return;
+	g_basepos_x = g_basepos_y = 0; gs_show_travel_map = 0;
+	g_max_enemies = random_interval(5, 10); g_fig_discard = 1;
+	do_fight(FIGHT_ID_WILD8);
+	gs_show_travel_map = 1; g_basepos_x = x; g_basepos_y = y;
+}

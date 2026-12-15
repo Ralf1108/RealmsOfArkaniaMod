@@ -7,7 +7,7 @@ const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -
 const HANDLUNG = ['geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2 };
 
 /* Zeilen mit Anweisungen, die kein Weg erreicht hat. Angaben wie eingang oder plan zählen nicht */
-const ANGABE = /^(sonst$|stelle |gebäude |gebaeude |truhe |eingang |ausgang |plan |von |länge |laenge |kampftext\b|ankunft|schritt$|bilder |abblenden|schloss |öffnen\b|oeffnen\b|falle\b|beute$|inhalt |proviant |geld \d|ap \d+$|wiederhole$|nichts$|bis |abbruch$|weiter$)/;
+const ANGABE = /^(sonst$|gelände |begegnungen |überfälle |tempo |über |stelle |gebäude |gebaeude |truhe |eingang |ausgang |plan |von |länge |laenge |kampftext\b|ankunft|schritt$|bilder |abblenden|schloss |öffnen\b|oeffnen\b|falle\b|beute$|inhalt |proviant |geld \d|ap \d+$|wiederhole$|nichts$|bis |abbruch$|weiter$)/;
 function unerreicht(ordner, erreicht) {
   return fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).flatMap(f => {
     let kampf = -1; const z = fs.readFileSync(`${ordner}/${f}`, 'utf8').split('\n').flatMap((t, i) => { const tief = t.search(/\S/); if (tief < 0) return []; if (tief <= kampf) kampf = -1; if (/^(\s*kampftext\b|bei neues_spiel|gegenstand |begleiter )/.test(t)) kampf = tief; if (kampf >= 0) return []; /* Kämpfe finden hier nicht statt, der Anfang läuft vor dem ersten Schritt, Gegenstände und Begleiter sind nur Angaben */ const a = t.replace(/\s#[^"]*$/, '').trim(); return /^\s/.test(t) && a && a[0] !== '#' && !ANGABE.test(a) && !erreicht.has(`${f}:${i + 1}`) ? [i + 1] : []; }), r = [];

@@ -55,7 +55,8 @@ struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NUL
 const struct skript_weg *skript_weg(int nr);				/* NULL = Ende */
 /* eigene Welt, Nummern ab 1, NULL = gibt es nicht */
 struct skript_ort { char *name, *titel, *datei; int x, y, plan, kreuzung; struct skript_quelle q; };		/* datei = eigener Stadtplan, sonst plan = Nummer im Original */
-struct skript_landweg { char *name; int von, von_platz, nach, nach_platz, laenge, tempo, begegnungen, punkte; int16_t *punkt; struct skript_quelle q; };	/* Platz = Nummer des Wegweisers im Ort */
+struct skript_landweg { char *name; int von, von_platz, nach, nach_platz, laenge, tempo, begegnungen, ueberfaelle, gelaende, punkte;	/* gelaende ab 1, 0 = keins */
+  int16_t *punkt; struct skript_quelle q; };	/* Platz = Nummer des Wegweisers im Ort */
 struct skript_stelle { int weg, meile; };						/* Nummer ab 0, Ereignis weg_stelle mit Nummer + 1 */
 struct skript_gebaeude { int ort; char *name; struct skript_quelle q; };		/* Nummer ab 0 = Schluessel des Ereignisses gebaeude */
 const struct skript_gebaeude *skript_gebaeude(int nr);

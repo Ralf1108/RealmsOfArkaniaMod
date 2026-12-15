@@ -75,3 +75,7 @@ Sie stehen für Nummern des Spiels: `gib gegenstände.seil` ist dasselbe wie `gi
 ## musikstücke
 
 `musikstücke.stadt` 142, `musikstücke.heldenbogen` 143, `musikstücke.tempel` 144, `musikstücke.handel` 145, `musikstücke.schmied` 146, `musikstücke.herberge` 147, `musikstücke.heiler` 148, `musikstücke.lager` 149, `musikstücke.sieg` 150, `musikstücke.dungeon` 212, `musikstücke.kampf` 213, `musikstücke.abspann` 307
+
+## rastplätze
+
+`rastplätze.einfach` 0, `rastplätze.jagd` 1, `rastplätze.kräuter` 2

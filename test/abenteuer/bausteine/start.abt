@@ -13,12 +13,14 @@ merker dabei
 merker begleiter_le
 merker begleiter_mu
 merker begleiter_stufe
+merker lager_stunde
 
 bei neues_spiel
   beginn_tag = heute()
   gib gegenstände.feuerauge
   gib gegenstände.scherbe
   gib gegenstände.pfeife
+  gib gegenstände.zelt
 
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
 gegenstand feuerauge "Feuerauge"
@@ -40,6 +42,16 @@ begleiter pokallos "Pokallos"
   stufe 3
   le 25
   mu 14
+
+# das Zelt schlägt ein Lager auf, am Weg sonst in einer stelle
+gegenstand zelt "Zelt"
+  wie gegenstände.decke
+  benutzbar
+
+bei gegenstand_benutzt gegenstände.zelt
+  rastplatz rastplätze.kräuter
+  lager_stunde = stunde()
+  ausgabe format("Lager bis %d Uhr", lager_stunde)
 
 # die Pfeife ruft ihn und schickt ihn fort
 gegenstand pfeife "Pfeife"
@@ -71,6 +83,9 @@ kreuzung wald "Waldrand", 238, 185
 weg strasse
   von dorf nach wald
   länge 12
+  gelände hügel                         # langsamer, mehr Begegnungen
+  begegnungen 0                         # eigene Zeilen gehen vor: der Test soll gleich bleiben
+  überfälle 0
   stelle 6
     wenn nicht umgekehrt
       umgekehrt = 1

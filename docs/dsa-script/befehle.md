@@ -33,6 +33,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `bild(bild)` |  | zeigt ein großes Bild des Spiels, bis bild_ende. bilder.* |
 | `bild_ende()` |  | beendet das große Bild |
 | `klang(klang)` |  | spielt ein Geräusch, klänge.* |
+| `rastplatz(rastplatz)` |  | die Gruppe schlägt ein Lager auf, wie im Lager-Menü: rastplätze.einfach, rastplätze.jagd (Vorräte auffüllen um 3 leichter) oder rastplätze.kräuter (Kräuter suchen um 3 leichter). Gedacht für eine stelle am Weg |
 | `musik(musikstück)` |  | wechselt die Musik, musikstücke.*. Betritt die Gruppe danach ein Haus, eine Stadt, einen Dungeon oder einen Kampf, wählt das Spiel wieder selbst |
 | `warte(bilder)` |  | wartet oder bis eine Taste kommt |
 

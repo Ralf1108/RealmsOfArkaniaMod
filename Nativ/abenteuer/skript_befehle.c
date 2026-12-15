@@ -148,6 +148,21 @@ B(eigenschaft_aendern)
 B(lebt_in_gruppe) { const struct struct_hero *h; if (w[0] < 0 || w[0] > 6) return 0; h = get_hero(w[0]); return h->typus && h->group_id == gs_active_group_id && !h->flags.dead; }
 B(gib) { return give_new_item_to_group(w[0], 1, n > 1 ? w[1] : 1); }
 
+/* Lager am Weg wie TRV_found_camp_place() der Schicksalsklinge, ohne Frage: die stellt das Skript selbst */
+B(rastplatz)
+{
+	const signed int x = g_basepos_x, y = g_basepos_y, karte = gs_show_travel_map;
+	g_basepos_x = g_basepos_y = 0; gs_show_travel_map = 0;
+	g_wildcamp_sleep_quality = g_replenish_stocks_mod = g_gather_herbs_mod = 0;
+	if (w[0] == 1) g_replenish_stocks_mod = -3; else if (w[0] == 2) g_gather_herbs_mod = -3;
+	g_good_camp_place = 1; gs_town_loc_type = LOCTYPE_WILDCAMP;
+	do_location();
+	gs_town_loc_type = g_good_camp_place = LOCTYPE_NONE;
+	g_wildcamp_sleep_quality = g_replenish_stocks_mod = g_gather_herbs_mod = 0;
+	g_request_refresh = 2; gs_show_travel_map = (uint8_t)karte; g_basepos_x = x; g_basepos_y = y;
+	return 0;
+}
+
 /* Eigene Begleiter: Platz 7, Datei und Nummer der Vorlage (ARCHIVE_FILE_NPCS + 0 bis 5). Beim ersten Mal kommen
  * die eigenen Werte darueber. Geht er und kommt wieder, laedt add_npc() ihn so, wie er ging */
 static int ist_begleiter(const struct skript_begleiter *b) { const struct struct_hero *h = get_hero(6); return h->typus != HERO_TYPE_NONE && !strncmp(h->name, b->titel, 15); }

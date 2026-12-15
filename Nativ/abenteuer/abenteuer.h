@@ -145,7 +145,8 @@ uint8_t *abenteuer_bilderplatz(uint32_t laenge);
 void abenteuer_gegenstaende(void);
 void abenteuer_monster(void);	/* nach dem Laden von MONSTER.DAT: eigene Monster ab 79 einrichten */
 int abenteuer_monster_bekannt(int monster);
-int abenteuer_monster_genus(int monster);	/* Geschlecht eines eigenen Monsters: 0 der, 1 die, 2 das */	/* Platz in gs_known_monsters: eigene zaehlen als ihr Vorbild */	/* nach dem Laden von ITEMS.DAT: eigene Gegenstaende ab 254 einrichten */
+int abenteuer_monster_genus(int monster);
+void abenteuer_wegkampf(void);	/* Vorgabe: Überfall auf eigenen Wegen */	/* Geschlecht eines eigenen Monsters: 0 der, 1 die, 2 das */	/* Platz in gs_known_monsters: eigene zaehlen als ihr Vorbild */	/* nach dem Laden von ITEMS.DAT: eigene Gegenstaende ab 254 einrichten */
 void ressourcen_karte(const char *pfad);
 const char *ressourcen_karte_pfad(void);	/* eigene Landkarte aus ressourcen.json, NULL = die des Spiels */
 int abenteuer_eigene_karte(uint8_t *karte);	/* 1 = Bild und Farben in karte (wie KARTE.DAT) ersetzt */
