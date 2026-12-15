@@ -142,6 +142,9 @@ void abenteuer_ordner(const char *pfad);
 int abenteuer_datei(const char *name, uint32_t *laenge);
 void abenteuer_kaempfe(int liste);
 uint8_t *abenteuer_bilderplatz(uint32_t laenge);
+void ressourcen_karte(const char *pfad);
+const char *ressourcen_karte_pfad(void);	/* eigene Landkarte aus ressourcen.json, NULL = die des Spiels */
+int abenteuer_eigene_karte(uint8_t *karte);	/* 1 = Bild und Farben in karte (wie KARTE.DAT) ersetzt */
 int abenteuer_eigenes_ortsbild(signed int nr, uint8_t *ziel);	/* ressourcen.json: 1 = ziel enthaelt das Bild wie ein Eintrag aus ANIS, 0 = eines des Spiels */
 int abenteuer_eigenes_portraet(signed int nr, uint8_t *ziel);	/* 1 = ziel enthaelt 1024 Bytes wie in IN_HEADS.NVF, 0 = eines des Spiels */
 int abenteuer_ortsbild_gibt_es(signed int nr);

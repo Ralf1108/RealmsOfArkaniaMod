@@ -2,6 +2,7 @@
 
   python abenteuer/bild.py ort      <Eingabe> <Ausgabe.png>   Ortsbild: 208 x 135 Bildpunkte, höchstens 32 Farben
   python abenteuer/bild.py portraet <Eingabe> <Ausgabe.png>   Porträt: 32 x 32 Bildpunkte in den 32 festen Farben des Spiels
+  python abenteuer/bild.py karte    <Eingabe> <Ausgabe.png>   Landkarte: 320 x 200 Bildpunkte, höchstens 31 Farben
 
 Die Eingabe darf jedes Bild sein, das Pillow lesen kann, in jeder Größe. Es wird mittig auf das Seitenverhältnis
 zugeschnitten und verkleinert. Braucht: pip install pillow
@@ -11,6 +12,7 @@ from PIL import Image
 
 ORT = (208, 135)
 KOPF = (32, 32)
+KARTE = (320, 200)
 # Farben der Porträts, 0 bis 63 je Anteil (g_palette_general, Quelle/seg120.c)
 ALLGEMEIN = [
     (0x00, 0x00, 0x00), (0x00, 0x00, 0x3f), (0x00, 0x00, 0x24), (0x3c, 0x30, 0x28), (0x3c, 0x2c, 0x24), (0x3c, 0x28, 0x1c), (0x38, 0x24, 0x18), (0x34, 0x20, 0x14),
@@ -29,10 +31,19 @@ def zuschneiden(bild, groesse):
     return bild.resize(groesse, Image.LANCZOS)
 
 
+def farben(bild, groesse, n):
+    bild = zuschneiden(bild.convert('RGB'), groesse)
+    # Spielfarben haben 6 Bit je Anteil: so gerundet sieht das Bild aus wie im Spiel
+    return bild.quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).convert('RGB').point(lambda v: (v >> 2) * 4 + (v >> 6))
+
+
 def ort(bild):
-    bild = zuschneiden(bild.convert('RGB'), ORT)
-    # Spielfarben haben 6 Bit je Anteil: vorher runden, damit keine zwei Farben im Spiel gleich werden
-    return bild.quantize(32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).convert('RGB').point(lambda v: (v >> 2) * 4 + (v >> 6))
+    return farben(bild, ORT, 32)
+
+
+def karte(bild):
+    # die 32. Farbe ist die rote Reisespur des Spiels
+    return farben(bild, KARTE, 31)
 
 
 def portraet(bild):
@@ -43,9 +54,10 @@ def portraet(bild):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 4 or sys.argv[1] not in ('ort', 'portraet'):
+    arten = {'ort': ort, 'portraet': portraet, 'karte': karte}
+    if len(sys.argv) != 4 or sys.argv[1] not in arten:
         sys.exit(__doc__)
-    aus = (ort if sys.argv[1] == 'ort' else portraet)(Image.open(sys.argv[2]))
+    aus = arten[sys.argv[1]](Image.open(sys.argv[2]))
     farben = len(aus.getcolors(1 << 16))
     aus.save(sys.argv[3])
     print(f'{sys.argv[3]}: {aus.size[0]} x {aus.size[1]}, {farben} Farben')

@@ -41,7 +41,11 @@ const FAELLE = [
   ['eigenes Bild kein PNG', eigen('bild bilder.halle', '{"bilder": {"halle": "halle.png"}}', { 'halle.png': 'kein Bild' }), F + 'halle.png: ist kein lesbares PNG'],
   ['eigenes Bild fehlt', eigen('bild bilder.halle', '{"bilder": {"halle": "halle.png"}}', {}), F + 'ressourcen.json, Zeile 1: halle.png gibt es nicht'],
   ['eigenes Bild heißt wie eins des Spiels', eigen('bild bilder.tempel', '{"bilder": {"tempel": "halle.png"}}', { 'halle.png': png(208, 135) }), F + 'ressourcen.json, Zeile 1: bilder.tempel gibt es schon im Spiel, bitte einen anderen Namen'],
-  ['eigene Klänge', eigen('nichts', '{"klänge": {"tür": "tuer.png"}}', {}), F + 'ressourcen.json, Zeile 1: "klaenge" gibt es hier nicht. Möglich: bilder gesichter'],
+  ['eigene Klänge', eigen('nichts', '{"klänge": {"tür": "tuer.png"}}', {}), F + 'ressourcen.json, Zeile 1: "klaenge" gibt es hier nicht. Möglich: karte bilder gesichter'],
+  ['eigene Landkarte', eigen('nichts', '{"karte": "karte.png"}', { 'karte.png': png(320, 200, 31) }), GUT],
+  ['eigene Landkarte zu klein', eigen('nichts', '{"karte": "karte.png"}', { 'karte.png': png(208, 135) }), F + 'karte.png: ist 208 x 135 groß, die Landkarte muss 320 x 200 sein'],
+  ['eigene Landkarte zu bunt', eigen('nichts', '{"karte": "karte.png"}', { 'karte.png': png(320, 200, 32) }), F + 'karte.png: hat mehr als 31 Farben. Umwandeln mit: python abenteuer/bild.py karte <Datei>'],
+  ['eigene Landkarte kein Text', eigen('nichts', '{"karte": {"a": "karte.png"}}', {}), F + 'ressourcen.json, Zeile 1: karte'],
   ['eigenes Bild nicht eingetragen', nur(KOPF, { 'halle.png': png(208, 135) }), H + 'halle.png: ressourcen.json nennt dieses Bild nicht, es bleibt ungenutzt'],
   ['eigenes Bild Tippfehler', eigen('bild bilder.hale', '{"bilder": {"halle": "halle.png"}}', { 'halle.png': png(208, 135) }), F + 'start.abt, Zeile 6: unbekannt: bilder.hale. Meinst du bilder.halle?'],
   // feste Angaben

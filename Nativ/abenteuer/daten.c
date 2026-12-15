@@ -19,6 +19,7 @@
 
 #include "v302de.h"
 #include "skript.h"
+#include "abenteuer.h"
 #include "daten.h"
 
 /* Plaetze, die das Spiel fuer die Tabellen eines Dungeons und einer Stadt hat (seg120.c, seg028.c) */
@@ -496,21 +497,29 @@ const char *daten_marken(const char *ordner, const char *name, const char *ort)
 	for (i = 0; i < marken_n; i++) skript_marke(ort, marken[i].name, marken[i].feld);
 	weg(w); free(t); return NULL;
 }
-/* ressourcen.json: {"bilder": {"sklavenmarkt": "sklavenmarkt.png"}, "gesichter": {...}}. Ob die Bilder taugen, prueft ressourcen.c */
+/* ressourcen.json: {"karte": "karte.png", "bilder": {"sklavenmarkt": "sklavenmarkt.png"}, "gesichter": {...}}. Ob die Bilder taugen, prueft ressourcen.c */
+static void png_da(const struct wert *k, const char *ordner, const char *name)
+{
+	char pfad[4400]; FILE *da;
+	art(k, TEXT);
+	if (strpbrk(k->text, "/\\") || strlen(k->text) < 5 || strcmp(k->text + strlen(k->text) - 4, ".png")) fehler(k->zeile, "%s: eine PNG-Datei im Ordner des Abenteuers, zum Beispiel \"%s.png\"", name, name);
+	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, k->text);
+	if (!(da = fopen(pfad, "rb"))) fehler(k->zeile, "%s gibt es nicht", k->text); fclose(da);
+}
 const char *daten_ressourcen(const char *ordner)
 {
-	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *g, *k; const char *f; FILE *da; char pfad[4400];
+	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *g, *k; const char *f; char pfad[4400];
 
+	ressourcen_karte(NULL);
 	if (setjmp(sprung)) return meldung;
 	if (!(t = inhalt(ordner, "ressourcen"))) return NULL;
-	w = lies_json(t); schluessel(w, "bilder gesichter");
-	for (g = w->kind; g; g = g->weiter) if (strcmp(g->name, "notiz")) {
+	w = lies_json(t); schluessel(w, "karte bilder gesichter");
+	for (g = w->kind; g; g = g->weiter) if (!strcmp(g->name, "karte")) {
+		png_da(g, ordner, "karte"); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, g->text); ressourcen_karte(pfad);
+	} else if (strcmp(g->name, "notiz")) {
 		art(g, OBJEKT);
 		for (k = g->kind; k; k = k->weiter) if (strcmp(k->name, "notiz")) {
-			art(k, TEXT);
-			if (strpbrk(k->text, "/\\") || !strstr(k->text, ".png") || strcmp(k->text + strlen(k->text) - 4, ".png")) fehler(k->zeile, "%s: eine PNG-Datei im Ordner des Abenteuers, zum Beispiel \"%s.png\"", k->name, k->name);
-			snprintf(pfad, sizeof(pfad), "%s/%s", ordner, k->text);
-			if (!(da = fopen(pfad, "rb"))) fehler(k->zeile, "%s gibt es nicht", k->text); fclose(da);
+			png_da(k, ordner, k->name);
 			if ((f = skript_ressource(g->name, k->name, ordner, k->text))) fehler(k->zeile, "%s", f);
 		}
 	}

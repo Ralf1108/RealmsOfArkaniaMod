@@ -183,5 +183,6 @@ void welt_texte(int datei)
 void welt_karte(uint8_t *karte)
 {
 	const struct skript_ort *o; int i, a;
+	abenteuer_eigene_karte(karte);	/* aus ressourcen.json, sonst bleibt die des Spiels */
 	for (i = 1; (o = skript_ort(i)); i++) for (a = 0; a < (o->kreuzung ? 1 : 4); a++) karte[(o->y + a / 2) * 320 + o->x + a % 2] = ROT;
 }

@@ -96,7 +96,49 @@ static int kopf(const char *pfad, uint8_t *ziel)
 	return 1;
 }
 
+/* Landkarte: 320 x 200, hoechstens 31 Farben. Farbe 28 bleibt die rote Reisespur des Spiels, mit ihr malt es auch die Orte.
+ * Ziel wie KARTE.DAT: 64000 Bildpunkte, 2 Bytes Farbanzahl, 32 Farben je 3 Bytes 0 bis 63 */
+#define KARTE_B 320
+#define KARTE_H 200
+#define SPUR 28
+static char karte_pfad[4400];
+const char *ressourcen_karte_pfad(void) { return karte_pfad[0] ? karte_pfad : NULL; }
+void ressourcen_karte(const char *pfad) { snprintf(karte_pfad, sizeof(karte_pfad), "%s", pfad ? pfad : ""); }
+static int karte(const char *pfad, uint8_t *ziel)
+{
+	int b, h, i, j, farben = 0; uint32_t pal[31]; uint8_t *const bild = lies(pfad, &b, &h), *const p = ziel + KARTE_B * KARTE_H + 2;
+
+	if (!bild) return 0;
+	if (b != KARTE_B || h != KARTE_H) { snprintf(meldung, sizeof(meldung), "ist %d x %d groß, die Landkarte muss %d x %d sein", b, h, KARTE_B, KARTE_H); stbi_image_free(bild); return 0; }
+	for (i = 0; i < b * h; i++) {
+		const uint8_t *const q = bild + 4 * i; const uint32_t c = (uint32_t)q[0] << 16 | q[1] << 8 | q[2];
+		if (q[3] < 255) { snprintf(meldung, sizeof(meldung), "hat durchsichtige Stellen, die Landkarte muss ganz deckend sein"); stbi_image_free(bild); return 0; }
+		for (j = 0; j < farben && pal[j] != c; j++) { }
+		if (j == farben) {
+			if (farben == 31) { snprintf(meldung, sizeof(meldung), "hat mehr als 31 Farben. Umwandeln mit: python abenteuer/bild.py karte <Datei>"); stbi_image_free(bild); return 0; }
+			pal[farben++] = c;
+		}
+		ziel[i] = (uint8_t)(j < SPUR ? j : j + 1);
+	}
+	stbi_image_free(bild);
+	ziel[KARTE_B * KARTE_H] = 32; ziel[KARTE_B * KARTE_H + 1] = 0;
+	for (j = 0; j < 31; j++) {
+		const uint32_t c = j < farben ? pal[j] : 0; const int k = j < SPUR ? j : j + 1;
+		p[3 * k] = (uint8_t)(c >> 18 & 63); p[3 * k + 1] = (uint8_t)(c >> 10 & 63); p[3 * k + 2] = (uint8_t)(c >> 2 & 63);
+	}
+	return 1;
+}
+
 /* ---------- fuer das Spiel ---------- */
+int abenteuer_eigene_karte(uint8_t *ziel)
+{
+	uint8_t spur[3];
+	if (!karte_pfad[0]) return 0;
+	memcpy(spur, ziel + KARTE_B * KARTE_H + 2 + 3 * SPUR, 3);	/* das Rot des Spiels behalten */
+	if (!karte(karte_pfad, ziel)) { fprintf(stderr, "Skript: %s %s\n", karte_pfad, meldung); exit(1); }
+	memcpy(ziel + KARTE_B * KARTE_H + 2 + 3 * SPUR, spur, 3);
+	return 1;
+}
 int abenteuer_eigenes_ortsbild(signed int nr, uint8_t *ziel)
 {
 	const char *const pfad = skript_ressource_pfad('a', nr, NULL);
@@ -116,8 +158,12 @@ int abenteuer_ortsbild_gibt_es(signed int nr) { return (nr >= 1 && nr <= 36) || 
 /* ---------- fuer pruefung.c: jedes eigene Bild einmal ganz lesen ---------- */
 const char *ressourcen_pruefen(int i, const char **datei)
 {
-	static uint8_t platz[12 + ORT_B * ORT_H + 6 + 96]; const char *name, *pfad; int art;
+	static uint8_t platz[KARTE_B * KARTE_H + 2 + 96]; const char *name, *pfad; int art;
 
+	if (karte_pfad[0] && !i--) {
+		*datei = strrchr(karte_pfad, '/') ? strrchr(karte_pfad, '/') + 1 : karte_pfad;
+		return karte(karte_pfad, platz) ? "" : meldung;
+	}
 	for (art = 0; art < 2; art++) {
 		const char a = art ? 'h' : 'a'; int32_t nr;
 		for (nr = art ? 71 : 37; nr < (art ? 71 : 37) + SKRIPT_EIGENE_BILDER; nr++) {

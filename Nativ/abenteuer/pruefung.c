@@ -382,6 +382,7 @@ static void dateien(const char *ordner)
 			if (!da) hinweis(q, "im Spiel gibt es kein Bild mit diesem Namen, die Datei bleibt ungenutzt"); else if (da == 1) hinweis(q, "der Dateiname muss in Großbuchstaben stehen");
 		} else if (gleich(p, ".png")) {
 			const char *pfad; int32_t nr; int k;
+			if ((pfad = ressourcen_karte_pfad()) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;
 			for (k = 0; k < 2; k++) for (nr = k ? 71 : 37; !da && nr < (k ? 71 : 37) + SKRIPT_EIGENE_BILDER; nr++) if ((pfad = skript_ressource_pfad(k ? 'h' : 'a', nr, NULL)) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;
 			if (!da) hinweis(q, "ressourcen.json nennt dieses Bild nicht, es bleibt ungenutzt");
 		}
