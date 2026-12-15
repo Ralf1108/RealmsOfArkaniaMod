@@ -99,6 +99,8 @@ node abenteuer/pruefen.mjs
 - **Wer sicher gehen will, baut den Fehler ein:** Aufgefallen ist das nur, weil ein absichtlich falsch gesetzter Gegner keine Meldung auslöste.
 - **Erreichbarkeit ist nur ein Hinweis:** Das Original versetzt die Gruppe oft aus dem Skript. In der Schicksalsklinge meldet die Prüfung deshalb 33 Truhen, zu denen zu Fuß kein Weg führt. Das ist eine Auskunft, kein Fehler, und hält das Spiel nicht auf.
 - **Truhen und Säulen betritt man nicht:** Das Spiel lässt die Gruppe davor stehen. Eine `stelle` dort läuft nie.
+- **Hinweise finden auch Fehler des Originals:** „die Funktion … wird nie aufgerufen“ führte zu zwei Ereignissen, die im Original nie vorkommen (Fehler 464 und 465 in [docs/originalfehler.md](docs/originalfehler.md)). Seitdem ruft das Skript beide auf, `bei reiseereignis 146` ist der Kräuterplatz am Hjaldorval.
+- **Ein Testabbruch nach harmloser Änderung kann ein alter Speicherfehler sein:** Mehr Speicher beim Laden ließ 251 Kampftests abbrechen. Ursache war ein Byte hinter dem Bildschirm im Port. Vorgehen: [docs/bauen-und-testen.md](docs/bauen-und-testen.md#speicherfehler-finden).
 - **Zwei Arten von Richtungen:** Im Kampf zählt das Spiel anders als auf der Karte. In JSON stehen deshalb überall die Wörter `nord`, `ost`, `süd`, `west`.
 
 ## Geprüft und ungeprüft

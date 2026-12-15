@@ -1,12 +1,14 @@
 # Fehler des Originals, hier gefunden
 
-Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md`. Nummern und Schalter folgen dessen Verfahren (`FIX_nnnn` in `Quelle/s_fix.h`); vergibt das Hauptprojekt 461 bis 463 selbst, hier umnummerieren.
+Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md`. Nummern und Schalter folgen dessen Verfahren (`FIX_nnnn` in `Quelle/s_fix.h`); vergibt das Hauptprojekt 461 bis 465 selbst, hier umnummerieren.
 
 | Nr. | Stufe | Fehler | Stelle |
 |---|---|---|---|
 | 461 | wichtig | Zwei Helden mit demselben Startfeld: einer fehlt im Kampf, der Kampf kann endlos laufen | `FIG_init_heroes`, `seg039.c` |
 | 462 | alles | Lindwurm beginnt mit negativer Lebensenergie | `fill_enemy_sheet`, `seg039.c` |
 | 463 | wichtig | Kukrisdolch bei vollem Rucksack: Zugriff auf Inventarplatz -1 | `FIG_get_hero_weapon_attack_damage`, `seg041.c` |
+| 464 | alles | Kräuterplatz am Hjaldorval kommt nie vor, auf Oberorken–Felsteyn steht ein zweites Mal der Monolith (71) | `tevent_071`, `seg112.c` |
+| 465 | alles | „Der Kampf möge beginnen!“ vor dem Endkampf wird nie gezeigt | `tevent_144`, `seg116.c` |
 
 ## 461: Ein Held fehlt auf dem Kampffeld
 
@@ -43,15 +45,21 @@ Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md
 
 **Behebung:** Die Ersatzwaffe kommt dann direkt in die leere Hand.
 
-## Offen: Kräuterplatz am Hjaldorval kommt nie vor
+## 464: Kräuterplatz am Hjaldorval
 
-**Befund:** `tevent_unused_herb_swim` (`seg112.c`) ist ein fertiges Reiseereignis mit Texten in `FEATURE4.LTX` (29 bis 41) und eigenem Merker, aber niemand ruft es auf. Zugleich steht Ereignis 71, der Ork-Monolith am Thossel, zweimal in `g_tevents_tab`: auf dem Weg Thoss–Liskor und auf dem Weg Oberorken–Felsteyn, Meile 7, der nicht am Thossel liegt.
+**Befund:** `tevent_unused_herb_swim` (`seg112.c`) ist ein fertiges Reiseereignis mit Texten in `FEATURE4.LTX` (29 bis 41) und eigenem Merker, aber niemand ruft es auf. Zugleich steht Ereignis 71, der Ork-Monolith am Thossel, zweimal in `g_tevents_tab`: auf Thoss–Liskor und auf Oberorken–Felsteyn, Meile 7, wo der Hjaldorval fließt.
 
 **Vermutung:** Auf Oberorken–Felsteyn sollte der Kräuterplatz stehen. Dafür spricht: Im Quelltext liegt die Funktion genau zwischen Ereignis 71 und 72, und 72 folgt auf demselben Weg bei Meile 12. Belegt ist das nicht.
 
-**Mögliche Behebung:** neue Ereignisnummer für den Kräuterplatz, auf Oberorken–Felsteyn statt der 71 eintragen. Nicht umgesetzt.
+**Behebung:** `tevent_071` prüft den Weg und ruft auf Oberorken–Felsteyn den Kräuterplatz. Die Tabelle bleibt, denn der Port lädt sie aus der EXE. Bei uns zusätzlich: Auf der Karte des Originals gibt `seg094.c` dem Abenteuer dafür die eigene Nummer 146 (`fix_0464_ereignis`). Im Skript ist das `bei reiseereignis 146` in `reise_067_077.abt`, Texte aus `FEATURE4.LTX` (`TRV_load_textfile`). Die C-Schicksalsklinge macht aus 146 wieder 71 auf diesem Weg.
 
-**Kein Fehler:** `tevent_144_unused` (`seg116.c`) zeigt nur „Der Kampf möge beginnen!“ vor dem Endkampf. Der Kampf läuft auch ohne den Satz.
+**Gefunden** hat es der Hinweis „die Funktion … wird nie aufgerufen“ von `abenteuer/pruefen.mjs`.
+
+## 465: Satz vor dem Endkampf
+
+**Befund:** `tevent_144_unused` (`seg116.c`) zeigt nur „<DER KAMPF MÖGE BEGINNEN!>“ (`FEATURE8.LTX` 16), niemand ruft es auf. Garzlokh gibt eine halbe Stunde zur Vorbereitung, danach fehlt der Satz.
+
+**Behebung:** Aufruf direkt vor `final_intro()`, im Skript in `reise_130_144.abt` vor `abspann_einleitung`.
 
 ## Weitergabe als Pull Request
 
@@ -62,6 +70,8 @@ Am 14.12.2026 beim Hauptprojekt angelegt, Stand dort: offen.
 | 461 | https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/6 |
 | 462 | https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/7 |
 | 463 | https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/8 |
+| 464, 465 | https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/10 (am 15.12.2026) |
+| Bildschirm zu klein (Port) | https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/9 (am 15.12.2026) |
 
 In jedem PR steht ein Testpatch (`DSA_TESTKAMPF`, `DSA_TESTKUKRIS`), mit dem sich der Fehler im nativen Port zeigen lässt.
 
