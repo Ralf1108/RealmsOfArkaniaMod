@@ -404,6 +404,7 @@ void pruefung(const char *ordner)
 			for (i = 1; (o = skript_ort(i)); i++) printf("Aufbau: %s %s\n", o->kreuzung ? "kreuzung" : "ort", o->name);
 			for (i = 1; (n = skript_dungeonname(i)); i++) printf("Aufbau: dungeon %s\n", n);
 			for (i = 0; daten_kampf(i, &nummer); i++) printf("Aufbau: kampf %d\n", nummer);
+			{ const struct skript_gegenstand *g; for (i = SKRIPT_GEGENSTAND_ERSTER; (g = skript_gegenstand(i)); i++) printf("Aufbau: gegenstand %s %d\n", g->name + 13, i); }
 		}
 		for (i = 0; i < hinweis_n; i++) printf("Hinweis: %s\n", hinweise[i].text);
 		if (fehler_n) printf("%d Fehler, %d Hinweise\n", fehler_n, hinweis_n); else printf("In Ordnung, %d Hinweise\n", hinweis_n);

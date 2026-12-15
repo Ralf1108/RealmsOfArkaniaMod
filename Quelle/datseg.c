@@ -91,7 +91,7 @@ const signed int g_items_pluralwords[7] = {
 	-1
 }; // ds:0x029e
 
-signed char g_item_name_genders[254] = {
+signed char g_item_name_genders[ITEM_ID__PLATZ] = {
 	GRAMMAR_GENDER_FEMININE,  // ITEM_ID_NONE
 	GRAMMAR_GENDER_NEUTER,    // ITEM_ID_SCHWERT
 	GRAMMAR_GENDER_MASCULINE, // ITEM_ID_KNUEPPEL

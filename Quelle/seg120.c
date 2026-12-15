@@ -507,9 +507,13 @@ signed int init_memory(void)
 #if defined(__BORLANDC__)
 	g_itemsname		= (char**)schick_alloc(254 * sizeof(char*));
 #else
-	g_itemsname		= (char**)schick_alloc(255 * sizeof(char*));
+	g_itemsname		= (char**)schick_alloc((ITEM_ID__PLATZ + 1) * sizeof(char*));
 #endif
+#if defined(__BORLANDC__)
 	g_itemsdat 		= (struct item_stats*)schick_alloc(255 * sizeof(struct item_stats));
+#else
+	g_itemsdat 		= (struct item_stats*)schick_alloc((ITEM_ID__PLATZ + 1) * sizeof(struct item_stats));
+#endif
 	g_monnames_buffer	= (char*)schick_alloc(950);
 #if defined(__BORLANDC__)
 	g_monnames_index	= (char**)schick_alloc(77 * sizeof(char*));
@@ -628,7 +632,7 @@ void init_game_state(void)
 
 	clear_menu_icons();
 
-	for (i = 0; i < 254; i++) {
+	for (i = 0; i < ITEM_ID__PLATZ; i++) {
 		g_market_itemsaldo_table[i] = 0;
 	}
 

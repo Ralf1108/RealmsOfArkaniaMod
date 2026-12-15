@@ -739,6 +739,10 @@ void init_common_buffers(void)
 	handle = load_archive_file(ARCHIVE_FILE_ITEMS_DAT);
 	bytes = read_archive_file(handle, (uint8_t*)g_itemsdat, 255 * sizeof(struct item_stats));
 	close(handle);
+#if !defined(__BORLANDC__)
+	/* eigene Gegenstaende des Abenteuers hinter denen des Spiels */
+	abenteuer_gegenstaende();
+#endif
 
 	handle = load_archive_file(ARCHIVE_FILE_ANIS_TAB);
 	read_archive_file(handle, (uint8_t*)&g_buffer_anis_tab, 148);

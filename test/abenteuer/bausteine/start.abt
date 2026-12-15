@@ -8,9 +8,29 @@ merker umgekehrt
 merker beginn_tag
 merker beginn_stunde
 merker dauer
+merker benutzt
 
 bei neues_spiel
   beginn_tag = heute()
+  gib gegenstände.feuerauge
+  gib gegenstände.scherbe
+
+# eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
+gegenstand feuerauge "Feuerauge"
+  wie gegenstände.kristall
+  gewicht 3
+  preis 9000
+  artikel das
+  benutzbar
+
+# ohne benutzbar: das Spiel sagt selbst, dass es nicht geht, mit eigenem Namen und Artikel
+gegenstand scherbe "Scherbe"
+  wie gegenstände.kristall
+  artikel die
+
+bei gegenstand_benutzt gegenstände.feuerauge
+  benutzt = benutzt + 1
+  ausgabe "Das Feuerauge glüht in der Hand."
 
 ort dorf "Hausen", 226, 172
   plan "dorf"

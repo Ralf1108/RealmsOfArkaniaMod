@@ -142,6 +142,7 @@ void abenteuer_ordner(const char *pfad);
 int abenteuer_datei(const char *name, uint32_t *laenge);
 void abenteuer_kaempfe(int liste);
 uint8_t *abenteuer_bilderplatz(uint32_t laenge);
+void abenteuer_gegenstaende(void);	/* nach dem Laden von ITEMS.DAT: eigene Gegenstaende ab 254 einrichten */
 void ressourcen_karte(const char *pfad);
 const char *ressourcen_karte_pfad(void);	/* eigene Landkarte aus ressourcen.json, NULL = die des Spiels */
 int abenteuer_eigene_karte(uint8_t *karte);	/* 1 = Bild und Farben in karte (wie KARTE.DAT) ersetzt */

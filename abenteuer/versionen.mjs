@@ -2,7 +2,7 @@
 // Damit merkt die Prüfung eine vergessene Erhöhung von version und Merker, deren Wert eine neue Version verliert. Beschreibung: docs/dsa-script/abenteuer-bauen.md
 import fs from 'node:fs'; import path from 'node:path';
 const ascii = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
-const ARTEN = { merker: 'Merker', inhalt: 'Inhalte', einmal: 'Einmal-Stellen', ort: 'Orte', kreuzung: 'Kreuzungen', dungeon: 'Dungeons', kampf: 'Kämpfe' };
+const ARTEN = { merker: 'Merker', inhalt: 'Inhalte', einmal: 'Einmal-Stellen', ort: 'Orte', kreuzung: 'Kreuzungen', dungeon: 'Dungeons', kampf: 'Kämpfe', gegenstand: 'eigene Gegenstände' };
 
 /* Zeilen "art name [plätze]" aus dem Spiel -> { merker: { name: plätze }, ort: [namen], ... } */
 function stand(zeilen) {
@@ -10,7 +10,7 @@ function stand(zeilen) {
   for (const z of zeilen) {
     const [art, name, n] = z.split(' ');
     if (art === 'version') S.version = +name;
-    else if (art === 'merker' || art === 'inhalt') (S[art] ??= {})[name] = +n;
+    else if (art === 'merker' || art === 'inhalt' || art === 'gegenstand') (S[art] ??= {})[name] = +n;
     else if (art in ARTEN) (S[art] ??= []).push(art === 'kampf' ? +name : name);
   }
   return S;
@@ -66,6 +66,7 @@ export function versionen(ordner, zeilen, festhalten) {
     for (const k of ['ort', 'kreuzung', 'dungeon']) for (const n of (vorher[k] ?? []).filter(n => !(neu[k] ?? []).includes(n) && fort(k, n))) hinweise.push(`${vz}${ARTEN[k].slice(0, -1).replace('Ort', 'der Ort').replace('Kreuzung', 'die Kreuzung').replace('Dungeon', 'der Dungeon')} ${n} aus Version ${letzte} fehlt. Wer dort steht, beginnt am Anfang des Abenteuers. Gewollt: entfällt "${n}"`);
     for (const n of (vorher.einmal ?? []).filter(n => !(neu.einmal ?? []).includes(n) && fort('einmal', n))) hinweise.push(`${vz}stelle … einmal ${n} aus Version ${letzte} fehlt. Verschoben? Dann läuft sie in alten Spielständen noch einmal. Gewollt: entfällt "${n}"`);
     for (const n of Object.keys(vorher.inhalt ?? {}).filter(n => !(n in (neu.inhalt ?? {})) && fort('inhalt', n))) hinweise.push(`${vz}der Inhalt ${n} aus Version ${letzte} fehlt. Umbenannt? Dann ist die Truhe in alten Spielständen wieder voll. Gewollt: entfällt "${n}"`);
+    for (const [n, nr] of Object.entries(vorher.gegenstand ?? {})) if ((neu.gegenstand ?? {})[n] !== nr) hinweise.push(`${wo(ordner, new RegExp(`^gegenstand\\s+${n}\\b`))}der Gegenstand ${n} hatte in Version ${letzte} die Nummer ${nr}, jetzt ${(neu.gegenstand ?? {})[n] ?? 'keine'}. Helden in alten Spielständen tragen dann etwas anderes. Neue Gegenstände nur hinten anfügen und keinen entfernen`);
     for (const n of (vorher.kampf ?? []).filter(n => !(neu.kampf ?? []).includes(n) && fort('kampf', n))) hinweise.push(`${vz}Kampf ${n} aus Version ${letzte} fehlt. Die Nummer nie für einen anderen Kampf wiederverwenden: In alten Spielständen gilt sonst seine Aufstellung, also wer schon tot ist. Gewollt: entfällt "kampf ${n}"`);
   }
   let meldung = '';

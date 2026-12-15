@@ -951,7 +951,7 @@ extern uint32_t g_cd_skipmagic;
 
 extern signed int g_items_noplural[23];					// ds:0x0270; seg096
 extern const signed int g_items_pluralwords[7];				// ds:0x029e; seg106, seg107
-extern signed char g_item_name_genders[254];				// ds:0x02ac; seg096
+extern signed char g_item_name_genders[ITEM_ID__PLATZ];				// ds:0x02ac; seg096
 extern const signed int* g_forbidden_item_ids_table[12];		// ds:0x0638; seg048, seg056, seg105
 extern struct ranged_weapon_stats g_ranged_weapon_stats_table[RANGED_WEAPON_STATS_ID__END + 1];	// ds:0x0668; seg041
 extern struct weapon_stats g_weapon_stats_table[WEAPON_STATS_ID__END + 1];	// ds:0x06b0; seg033, seg041, seg105
@@ -1871,7 +1871,7 @@ extern uint32_t g_cd_audio_duration_bak;	// ds:0xbc38; seg001
 /* seg002 */
 extern char **g_itemsname;	// ds:0xe22f; seg026, seg120
 extern struct item_stats *g_itemsdat;	// ds:0xe22b; seg002, seg027, seg105, seg107, seg120
-extern signed char g_market_itemsaldo_table[254];	// ds:0xe12d; seg056, seg057, seg120
+extern signed char g_market_itemsaldo_table[ITEM_ID__PLATZ];	// ds:0xe12d; seg056, seg057, seg120
 extern char **g_monnames_index;	// ds:0xe129; seg026, seg120
 extern struct monster *g_monster_dat_buf;	// ds:0xe125; seg032, seg039
 extern struct struct_memslot_ani *g_memslots_anis;	// ds:0xe121; seg027, seg120

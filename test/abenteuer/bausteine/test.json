@@ -5,6 +5,11 @@
       {"hinein": [10, 3], "antworte": {"VON HAUSEN": "WALDRAND", "KRÄUTERSUCHE": "RHENAYA", "WIE VIELE STUNDEN": "2", "VORRÄTE": "HJALDIS"}, "pruefe": {"umgekehrt": 1, "dauer": 23, "ort": 1}},
       {"warte": 48},
       {"hinein": [10, 3], "antworte": {"VON HAUSEN": "WALDRAND", "VON WALDRAND": "HAUSEN"}, "erwarte": "TAG 3", "pruefe": {"ort": 1}}
+    ],
+    "eigener Gegenstand": [
+      {"benutze": "gegenstände.feuerauge", "erwarte": "FEUERAUGE GLÜHT", "pruefe": {"benutzt": 1}},
+      {"benutze": "gegenstände.feuerauge", "pruefe": {"benutzt": 2}},
+      {"benutze": "gegenstände.scherbe", "erwarte": "EINE SCHERBE", "pruefe": {"benutzt": 2}}
     ]
   }
 }

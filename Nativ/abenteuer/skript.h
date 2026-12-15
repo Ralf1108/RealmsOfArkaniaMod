@@ -60,6 +60,11 @@ struct skript_stelle { int weg, meile; };						/* Nummer ab 0, Ereignis weg_stel
 struct skript_gebaeude { int ort; char *name; struct skript_quelle q; };		/* Nummer ab 0 = Schluessel des Ereignisses gebaeude */
 const struct skript_gebaeude *skript_gebaeude(int nr);
 const struct skript_ort *skript_ort(int nr);
+/* eigene Gegenstaende: Nummern ab 254, hinter denen des Spiels. Alles Uebrige uebernehmen sie vom Gegenstand bei wie */
+#define SKRIPT_GEGENSTAND_ERSTER 254
+#define SKRIPT_EIGENE_GEGENSTAENDE 64
+struct skript_gegenstand { char *name, *titel; int32_t wie, gewicht, preis, artikel, benutzbar; struct skript_quelle q; };	/* gewicht in Unzen, preis in Hellern, -1 = wie beim Vorbild. artikel 0 der, 1 die, 2 das */
+const struct skript_gegenstand *skript_gegenstand(int nr);	/* nr ab SKRIPT_GEGENSTAND_ERSTER, NULL = keiner */
 const struct skript_landweg *skript_landweg(int nr);
 const struct skript_stelle *skript_stelle(int nr);
 const char *skript_dungeondatei(int dungeon);

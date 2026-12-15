@@ -402,6 +402,10 @@ EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der D
 	if (was == 4) timewarp(HOURS(wert));
 	if (was == 5) kampf_ausgang = wert;
 	if (was == 6) proben = wert;
+	if (was == 7) {	/* der erste Held mit diesem Gegenstand benutzt ihn */
+		const signed int held = get_first_hero_with_item(wert);
+		if (held >= 0) use_item(inv_slot_of_item(get_hero(held), wert), held); else js_antwort("NIEMAND HAT DEN GEGENSTAND", NULL);
+	}
 	laeuft = spielt = 0;
 }
 EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return skript_lies(name); }

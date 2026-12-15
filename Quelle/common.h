@@ -2176,6 +2176,12 @@ enum {
 	ITEM_ID_20_KLETTERHAKEN                   = 253, /* 20 climbing hooks */
 	ITEM_ID__END                              = 254
 };
+#if defined(__BORLANDC__)
+#define ITEM_ID__PLATZ 254
+#else
+/* Platz fuer Gegenstaende: dahinter die eigenen eines Abenteuers (SKRIPT_EIGENE_GEGENSTAENDE in Nativ/abenteuer/skript.h) */
+#define ITEM_ID__PLATZ (254 + 64)
+#endif
 
 enum {
 	ITEM_SPRITE_ID_SCHWERT                  =   0,

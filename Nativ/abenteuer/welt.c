@@ -186,3 +186,25 @@ void welt_karte(uint8_t *karte)
 	abenteuer_eigene_karte(karte);	/* aus ressourcen.json, sonst bleibt die des Spiels */
 	for (i = 1; (o = skript_ort(i)); i++) for (a = 0; a < (o->kreuzung ? 1 : 4); a++) karte[(o->y + a / 2) * 320 + o->x + a % 2] = ROT;
 }
+
+/* Eigene Gegenstaende: Werte, Bild und Art vom Vorbild (wie), dazu Name, Gewicht, Preis und Artikel aus dem Skript.
+ * Benutzen geht nur mit benutzbar, dann fragt use_item() (seg107.c) das Skript. Kein Haendler fuehrt sie (commonness 0) */
+void abenteuer_gegenstaende(void)
+{
+	const struct skript_gegenstand *g; int i;
+	for (i = SKRIPT_GEGENSTAND_ERSTER; i < ITEM_ID__PLATZ && (g = skript_gegenstand(i)); i++) {
+		struct item_stats *const s = &g_itemsdat[i];
+		*s = g_itemsdat[g->wie];
+		if (g->gewicht >= 0) s->weight = (int16_t)g->gewicht;
+		if (g->preis >= 0) {
+			if (g->preis <= 32767) { s->price_unit = 1; s->price = (int16_t)g->preis; }
+			else if (g->preis <= 327670) { s->price_unit = 10; s->price = (int16_t)(g->preis / 10); }
+			else { s->price_unit = 100; s->price = (int16_t)(g->preis / 100); }
+		}
+		if (g->benutzbar) { s->flags.usable = 1; s->flags.herb_potion = 0; }
+		else if (!s->flags.herb_potion) s->flags.usable = 0;	/* das Vorbild wuerde seine eigene Wirkung ausloesen */
+		s->commonness = 0;
+		g_itemsname[i] = g->titel;
+		g_item_name_genders[i] = (signed char)(g->artikel >= 0 ? g->artikel : g_item_name_genders[g->wie]);
+	}
+}

@@ -109,6 +109,12 @@ void use_item(const signed int inv_slot, const signed int hero_pos)
 
 				GUI_output(g_dtp2);
 
+#if !defined(__BORLANDC__)
+			} else if (g_used_item_id >= ITEM_ID__END && !g_used_item_desc->flags.herb_potion) {
+
+				/* eigener Gegenstand eines Abenteuers: das Skript entscheidet, bei gegenstand_benutzt */
+				g_abenteuer.gegenstand_benutzt(g_used_item_id);
+#endif
 			} else if (g_used_item_desc->flags.herb_potion && !is_in_int_array(g_used_item_id, g_weapon_poisons)) {
 
 				/* herbs and potions are consumed, weapon poisons go to item_apply_weapon_poison() */
