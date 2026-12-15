@@ -14,7 +14,7 @@ merker wirt_erzaehlt
 merker jelka_frei
 merker ankunft_tag                   # für die Frist von sieben Tagen
 
-inhalt muehlenkiste = gegenstand.weinflasche, gegenstand.schnapsflasche
+inhalt muehlenkiste = gegenstände.weinflasche, gegenstände.schnapsflasche
 
 bei neues_spiel
   ankunft_tag = heute()
@@ -31,22 +31,22 @@ funktion jelka_befreien(text)
   ausgabe "Jelka ist frei! Zitternd schließt sie sich euch an. Bringt sie zu ihrem Vater."
 
 funktion hauptmann_szene()
-  gesicht gesicht.mann_blond_grimmig
+  gesicht gesichter.mann_blond_grimmig
   wenn stunde() >= 20 oder stunde() < 6
     ausgabe "In der Kammer schnarcht der Räuberhauptmann. Neben ihm liegt Jelka, gefesselt."
     wenn janein("Euch an dem Schlafenden vorbeischleichen und Jelka losbinden?")
       h = erster_held()
-      wenn talentprobe(h, talent.schleichen, 0) > 0
+      wenn talentprobe(h, talente.schleichen, 0) > 0
         jelka_befreien("Lautlos löst ihr Jelkas Fesseln. Der Hauptmann schnarcht weiter.")
         zurück 0
       ausgabe "Eine Diele knarrt. Der Hauptmann fährt hoch!"
   sonst
     ausgabe "Der Räuberhauptmann sitzt wach neben der gefesselten Jelka. „Wer wagt es?“"
-    hat_wein = anzahl_gruppe(gegenstand.weinflasche) + anzahl_gruppe(gegenstand.schnapsflasche)
+    hat_wein = anzahl_gruppe(gegenstände.weinflasche) + anzahl_gruppe(gegenstände.schnapsflasche)
     wenn weinhinweis und hat_wein > 0
       wenn janein("Die Alte sagte, er liebe Wein. Ihm einen Becher anbieten?")
-        wenn nicht nimm_gruppe(gegenstand.weinflasche)
-          nimm_gruppe gegenstand.schnapsflasche
+        wenn nicht nimm_gruppe(gegenstände.weinflasche)
+          nimm_gruppe gegenstände.schnapsflasche
         jelka_befreien("Der Hauptmann trinkt gierig, noch einen und noch einen. Bald sinkt er schnarchend nieder, und ihr befreit Jelka ohne Kampf.")
         zurück 0
   wenn kampf(2) = 0
@@ -55,14 +55,14 @@ funktion hauptmann_szene()
 funktion alte_frau()
   wenn weinhinweis
     zurück
-  sprecher gesicht.alte_frau, "Alte Frau", "„Ihr geht zur Mühle? Über den Hauptmann weiß ich etwas. Was ist euch das wert?“"
+  sprecher gesichter.alte_frau, "Alte Frau", "„Ihr geht zur Mühle? Über den Hauptmann weiß ich etwas. Was ist euch das wert?“"
   a = frage_pflicht("Der Alten etwas geben?", "Proviant geben", "5 Silber zahlen", "Nein")
   wenn a = 1
-    weinhinweis = nimm_gruppe(gegenstand.proviantpaket)
+    weinhinweis = nimm_gruppe(gegenstände.proviantpaket)
   sonst wenn a = 2
     weinhinweis = bezahle(silber(5))
   wenn weinhinweis
-    sprecher gesicht.alte_frau, "Alte Frau", "„Dem Wein kann er nicht widerstehen. Der macht ihn weich wie Butter. Nehmt eine Flasche mit.“"
+    sprecher gesichter.alte_frau, "Alte Frau", "„Dem Wein kann er nicht widerstehen. Der macht ihn weich wie Butter. Nehmt eine Flasche mit.“"
   sonst
     ausgabe "Die Alte schweigt und wendet sich ab."
 
@@ -72,30 +72,30 @@ ort dorf "Schwarzbach", 226, 172
   gebäude "Zum Schwarzen Bach"
     wenn nicht wirt_erzaehlt
       wirt_erzaehlt = 1
-      sprecher gesicht.dicker_mann, "Wirt", "„Die Jelka, die Tochter vom Müller, ist seit drei Tagen weg. Man sagt, Räuber in der alten Mühle am Wald. Sprecht mit dem Müller.“"
+      sprecher gesichter.dicker_mann, "Wirt", "„Die Jelka, die Tochter vom Müller, ist seit drei Tagen weg. Man sagt, Räuber in der alten Mühle am Wald. Sprecht mit dem Müller.“"
     sonst
-      sprecher gesicht.dicker_mann, "Wirt", "„Noch immer keine Spur von Jelka.“"
+      sprecher gesichter.dicker_mann, "Wirt", "„Noch immer keine Spur von Jelka.“"
 
   gebäude "Haus des Müllers"
     wenn auftrag und jelka_frei
       wenn halstuch
-        sprecher gesicht.mann_vollbart, "Müller", "„Das Halstuch meiner Jelka! Ihr habt wirklich jeden Stein umgedreht.“"
-      sprecher gesicht.mann_vollbart, "Müller", "„Jelka! Den Göttern sei Dank!“"
+        sprecher gesichter.mann_vollbart, "Müller", "„Das Halstuch meiner Jelka! Ihr habt wirklich jeden Stein umgedreht.“"
+      sprecher gesichter.mann_vollbart, "Müller", "„Jelka! Den Göttern sei Dank!“"
       gib_geld dukaten(preis)
       ausgabe format("Der Müller zählt euch %d Dukaten auf den Tisch.", preis)
       ap_jeder 30
       abenteuer_ende "Schwarzbach feiert bis in die Nacht.\n\nIhr habt das Abenteuer bestanden!"
       zurück 1
     wenn auftrag
-      sprecher gesicht.mann_vollbart, "Müller", "„Bringt mir meine Tochter zurück!“"
+      sprecher gesichter.mann_vollbart, "Müller", "„Bringt mir meine Tochter zurück!“"
       zurück 1
-    gesicht gesicht.mann_vollbart
+    gesicht gesichter.mann_vollbart
     a = dialog_pflicht(mit_gesicht, "Müller", "„Findet meine Jelka, und ich zahle 10 Dukaten.“", "Annehmen", "Feilschen", "Ablehnen")
     wenn a = 3
       zurück 1
     wenn a = 2
       h = wähle_held_pflicht("Wer feilscht?")
-      wenn talentprobe(h, talent.feilschen, 0) > 0
+      wenn talentprobe(h, talente.feilschen, 0) > 0
         preis = 15
         ausgabe "Der Müller seufzt: „Na gut, 15 Dukaten.“"
       sonst
@@ -114,7 +114,7 @@ weg strasse
   länge 12
   stelle 6 einmal
     wenn janein("Ein umgestürzter Karren versperrt halb den Weg. Untersuchen?")
-      h = gruppenprobe(talent.sinnesschaerfe, 0)
+      h = gruppenprobe(talente.sinnesschaerfe, 0)
       wenn h >= 0
         halstuch = 1
         ausgabe format("%s entdeckt im Gras ein Halstuch. Das muss Jelka gehören!", name(h))
@@ -132,7 +132,7 @@ dungeon muehle "muehle"
 
   stelle 0,4,9 einmal
     h = erster_held()
-    wenn eigenschaftsprobe(h, eigenschaft.ge, 0) > 0
+    wenn eigenschaftsprobe(h, eigenschaften.ge, 0) > 0
       ausgabe "Ihr springt über eine Falltür."
     sonst
       ausgabe format("%s stürzt durch eine Falltür!", name(h))

@@ -24,4 +24,4 @@ dungeon keller "keller"
   eingang eingang, nord
   ausgang tor
   stelle hebel
-    kartenfeld_setze 2, 3, kartenart.gang
+    kartenfeld_setze 2, 3, kartenarten.gang

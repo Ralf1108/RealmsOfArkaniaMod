@@ -24,9 +24,9 @@ dungeon 12
     hier = feld(ebene, x, y)
     held = erster_held()
     wenn hier = feld(1, 6, 8) und hier != feld_davor und blick = ost und gs_dng12_watertrap_water_runs
-      wenn talentprobe(held, talent.sinnesschaerfe, 6) > 0
+      wenn talentprobe(held, talente.sinnesschaerfe, 6) > 0
         ausgabe text(21)
-        kartenfeld_setze 7, 8, kartenart.gang
+        kartenfeld_setze 7, 8, kartenarten.gang
         gs_dng12_watertrap_active = 0
         gs_dng12_watertrap_water_runs = 0
       sonst wenn janein(text(16))
@@ -53,7 +53,7 @@ dungeon 12
             solange y != 8
               y = y + wahl(y > 8, -1, 1)
               position_neu
-            kartenfeld_setze 7, 8, kartenart.gang
+            kartenfeld_setze 7, 8, kartenarten.gang
             gs_dng12_watertrap_active = 0
             gs_dng12_watertrap_water_runs = 0
             position_neu
@@ -110,14 +110,14 @@ dungeon 12
         ausgabe text(15)
     sonst wenn hier = feld(1, 3, 10) und hier != feld_davor
       wenn gs_dng12_watertrap_active
-        wenn kartenfeld(3, 11) = kartenart.tür_offen
+        wenn kartenfeld(3, 11) = kartenarten.tür_offen
           karte[11 * 16 + 3] = und_bits(karte[11 * 16 + 3], 15)
-          karte[11 * 16 + 3] = oder_bits(karte[11 * 16 + 3], kartenart.tür_zu * 16)
+          karte[11 * 16 + 3] = oder_bits(karte[11 * 16 + 3], kartenarten.tür_zu * 16)
     sonst wenn hier = feld(1, 3, 7) und hier != feld_davor
       wenn gs_dng12_watertrap_active
         wenn kartenfeld(3, 6) = 2
           karte[6 * 16 + 3] = und_bits(karte[6 * 16 + 3], 15)
-          karte[6 * 16 + 3] = oder_bits(karte[6 * 16 + 3], kartenart.tür_zu * 16)
+          karte[6 * 16 + 3] = oder_bits(karte[6 * 16 + 3], kartenarten.tür_zu * 16)
     sonst wenn hier = feld(1, 1, 8) und hier != feld_davor und blick = west
       wenn janein(text(16))
         ausgabe text(17)
@@ -134,9 +134,9 @@ dungeon 12
       wenn janein(text(24))
         wenn gs_dng12_obstacle_active
           wenn (g_dng12_obstacle_tries := g_dng12_obstacle_tries + 1) < 3
-            zeile = format(text(25), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.akkusativ))
+            zeile = format(text(25), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.akkusativ))
           sonst
-            zeile = format(text(31), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.akkusativ), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.nominativ))
+            zeile = format(text(31), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ))
           gs_dng12_obstacle_hp = gs_dng12_obstacle_hp - (4W6 + 2)
           wenn gs_dng12_obstacle_hp < 0
             gs_dng12_obstacle_active = 0
@@ -151,9 +151,9 @@ dungeon 12
         x = x_davor
         y = y_davor
     sonst wenn hier = feld(1, 14, 3) und hier != feld_davor und gs_dng12_speartrap_active
-      wenn talentprobe(held, talent.sinnesschaerfe, 2) > 0
+      wenn talentprobe(held, talente.sinnesschaerfe, 2) > 0
         wenn janein(text(28))
-          wenn talentprobe(held, talent.schloesser, 0) <= 0
+          wenn talentprobe(held, talente.schloesser, 0) <= 0
             zeile = format(text(29), name(held))
             schaden held, 3W6
           sonst

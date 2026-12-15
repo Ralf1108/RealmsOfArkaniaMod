@@ -7,7 +7,7 @@ variable daspota_kaempfe_haus[16] = 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 
 variable daspota_kaempfe_kampf[16] = 195, 196, 197, 198, 199, 201, 202, 203, 204, 205, 206, 208, 209, 210, 211, 212
 
 funktion enter_location_daspota()
-  wenn spielzustand = zustand.figquit
+  wenn spielzustand = zustände.figquit
     zurück 1
   stelle = 256 * x + y
   locations_tab_ptr = 0
@@ -15,7 +15,7 @@ funktion enter_location_daspota()
   wiederhole
     wenn ortsliste.feld[locations_tab_ptr] = stelle
       ortsnummer = ortsliste.nummer[locations_tab_ptr]
-      wenn ortsliste.art[locations_tab_ptr] != ortsart.wegweiser
+      wenn ortsliste.art[locations_tab_ptr] != ortsarten.wegweiser
         ortszeile text(ortsliste.text[locations_tab_ptr])
         wenn nicht gs_daspota_fightflags[ortsliste.text[locations_tab_ptr]]
           gespräch ortsliste.art[locations_tab_ptr], ortsliste.nummer[locations_tab_ptr] - 1
@@ -34,12 +34,12 @@ funktion enter_location_daspota()
           mausklick = 0
         bild_aus
         wenn ortsliste.text[locations_tab_ptr] = 6
-          kampf kampf.dasp6b
+          kampf kämpfe.dasp6b
         sonst wenn ortsliste.text[locations_tab_ptr] = 12
-          kampf kampf.dasp12b
+          kampf kämpfe.dasp12b
         ort_verlassen
       sonst
-        gs_town_loc_type_bak = ortsart.kein
+        gs_town_loc_type_bak = ortsarten.kein
         ortsart = ortsliste.art[locations_tab_ptr]
         ortstext = ortsliste.text[locations_tab_ptr]
       zurück 1
@@ -47,18 +47,18 @@ funktion enter_location_daspota()
   bis ortsliste.feld[locations_tab_ptr] = -1
   nahfelder
   wenn (feldart_wert := stadtfeld(sicht[1])) >= 2 und feldart_wert <= 5
-    gs_town_loc_type_bak = ortsart.kein
-    ortsart = ortsart.bürger
+    gs_town_loc_type_bak = ortsarten.kein
+    ortsart = ortsarten.bürger
     ortstext = 19
     zurück 1
 
 bei ort_betreten (stadt)
-  zurück wahl(stadt = ort.daspota, enter_location_daspota(), -1)
+  zurück wahl(stadt = orte.daspota, enter_location_daspota(), -1)
 
 bei sondergebäude
   haus = ortsnummer
-  wenn ort = ort.thorwal
-    lade_text2 wahl(haus < 41, datei.thorwal1_ltx, datei.thorwal2_ltx)
+  wenn ort = orte.thorwal
+    lade_text2 wahl(haus < 41, dateien.thorwal1_ltx, dateien.thorwal2_ltx)
     textbreite = 9
     wenn haus = 28
       THO_hetmann
@@ -100,8 +100,8 @@ bei sondergebäude
       THO_academy
     sonst wenn haus = 11 oder haus = 14 oder haus = 17 oder haus = 21
       THO_tav_inn_combi
-  sonst wenn ort = ort.phexcaer
-    lade_text2 wahl(haus <= 3, datei.phex2_ltx, datei.phex1_ltx)
+  sonst wenn ort = orte.phexcaer
+    lade_text2 wahl(haus <= 3, dateien.phex2_ltx, dateien.phex1_ltx)
     textbreite = 9
     wenn haus = 1
       PHX_phextempel
@@ -121,7 +121,7 @@ bei sondergebäude
       PHX_fuhrhaus
     sonst wenn haus = 27
       PHX_stadthaus
-  sonst wenn ort = ort.einsiedlersee
+  sonst wenn ort = orte.einsiedlersee
     wenn haus = 1
       bild_laden 8
       bild_zeigen 1
@@ -131,31 +131,31 @@ bei sondergebäude
 variable sk_auskunft_gespraech[30] = 6, 0, 6, 1, 7, 0, 7, 1, 7, 2, 8, 0, 8, 1, 10, 1, 9, 0, 10, 0, 12, 0, 11, 0, 11, 2, 8, 2, 9, 1
 
 bei auskunft (person)
-  wenn person >= 0 und person < person.anzahl
+  wenn person >= 0 und person < personen.anzahl
     gespräch sk_auskunft_gespraech[person * 2 + 0], sk_auskunft_gespraech[person * 2 + 1]
 
 funktion get_random_known_informer_name(informer_id_plus_1)
   für i von (zähler := 0) bis 14
-    wenn gs_informer_flags[i] != 0 und informer_id_plus_1 - 1 != i und i != person.olvir und i != person.treborn und i != person.unicorn
+    wenn gs_informer_flags[i] != 0 und informer_id_plus_1 - 1 != i und i != personen.olvir und i != personen.treborn und i != personen.unicorn
       zähler = zähler + 1
   wenn zähler = 0
     zurück get_random_unknown_informer_name(informer_id_plus_1)
   sonst
     wiederhole
-      i = zufall(person.anzahl)
-    bis i != person.olvir + 1 und i != person.treborn + 1 und i != person.unicorn + 1 und gs_informer_flags[i - 1] und i != informer_id_plus_1
+      i = zufall(personen.anzahl)
+    bis i != personen.olvir + 1 und i != personen.treborn + 1 und i != personen.unicorn + 1 und gs_informer_flags[i - 1] und i != informer_id_plus_1
     zurück spieltext(656 + 1 + i)
 
 funktion get_random_unknown_informer_name(informer_id_plus_1)
   für i von (zähler := 0) bis 14
-    wenn nicht gs_informer_flags[i] und informer_id_plus_1 - 1 != i und i != person.olvir und i != person.treborn und i != person.unicorn
+    wenn nicht gs_informer_flags[i] und informer_id_plus_1 - 1 != i und i != personen.olvir und i != personen.treborn und i != personen.unicorn
       zähler = zähler + 1
   wenn zähler = 0
     zurück get_random_known_informer_name(informer_id_plus_1)
   sonst
     wiederhole
-      i = zufall(person.anzahl)
-    bis i != person.olvir + 1 und i != person.treborn + 1 und i != person.unicorn + 1 und nicht gs_informer_flags[i - 1] und i != informer_id_plus_1
+      i = zufall(personen.anzahl)
+    bis i != personen.olvir + 1 und i != personen.treborn + 1 und i != personen.unicorn + 1 und nicht gs_informer_flags[i - 1] und i != informer_id_plus_1
     gs_informer_flags[i - 1] = 1
     zurück spieltext(656 + 1 + i)
 
@@ -163,19 +163,19 @@ bei gespräch_text (gespräch2, person2, nummer, vorlage)
   wenn gesprächsdatei = 11
     wenn gesprächsperson = 2
       wenn nummer = 12 oder nummer = 16 oder nummer = 17 oder nummer = 18 oder nummer = 20 oder nummer = 21 oder nummer = 22 oder nummer = 25 oder nummer = 26 oder nummer = 27 oder nummer = 28
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.nominativ), fürwort(held.geschlecht[einhorn_held], fall.genitiv))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.nominativ), fürwort(held.geschlecht[einhorn_held], fälle.genitiv))
       sonst wenn nummer = 19
         ergebnis = format(vorlage, name(einhorn_held), name(einhorn_held))
       sonst wenn nummer = 23
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.nominativ), fürwort(held.geschlecht[einhorn_held], fall.akkusativ))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.nominativ), fürwort(held.geschlecht[einhorn_held], fälle.akkusativ))
       sonst wenn nummer = 29
-        ergebnis = format(vorlage, name(einhorn_held), artikel(held.geschlecht[einhorn_held], fall.nominativ), fürwort(held.geschlecht[einhorn_held], fall.genitiv), fürwort(held.geschlecht[einhorn_held], fall.akkusativ))
+        ergebnis = format(vorlage, name(einhorn_held), artikel(held.geschlecht[einhorn_held], fälle.nominativ), fürwort(held.geschlecht[einhorn_held], fälle.genitiv), fürwort(held.geschlecht[einhorn_held], fälle.akkusativ))
       sonst wenn nummer = 30
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.genitiv), fürwort(held.geschlecht[einhorn_held], fall.akkusativ))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.genitiv), fürwort(held.geschlecht[einhorn_held], fälle.akkusativ))
       sonst wenn nummer = 31
-        ergebnis = format(vorlage, fürwort(held.geschlecht[einhorn_held], fall.dativ))
+        ergebnis = format(vorlage, fürwort(held.geschlecht[einhorn_held], fälle.dativ))
       sonst wenn nummer = 32
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.nominativ), name(einhorn_held))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.nominativ), name(einhorn_held))
       sonst
         ergebnis = vorlage
     sonst
@@ -189,21 +189,21 @@ bei gespräch_text (gespräch2, person2, nummer, vorlage)
       ergebnis = format(vorlage, spieltext(661))
     sonst wenn nummer = 29
       held = gs_tiomar_drinkmate
-      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fall.nominativ))
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fälle.nominativ))
     sonst
       ergebnis = vorlage
   sonst wenn gesprächsdatei = 7 und gesprächsperson = 2
     wenn nummer = 19
-      ergebnis = format(vorlage, get_random_known_informer_name(person.isleif + 1))
+      ergebnis = format(vorlage, get_random_known_informer_name(personen.isleif + 1))
     sonst wenn nummer = 20
-      ergebnis = format(vorlage, get_random_unknown_informer_name(person.isleif + 1))
+      ergebnis = format(vorlage, get_random_unknown_informer_name(personen.isleif + 1))
     sonst
       ergebnis = vorlage
   sonst wenn gesprächsdatei = 6 und gesprächsperson = 0
     wenn nummer = 35 oder nummer = 36
-      ergebnis = format(vorlage, get_random_unknown_informer_name(person.jurge + 1))
+      ergebnis = format(vorlage, get_random_unknown_informer_name(personen.jurge + 1))
     sonst wenn nummer = 34
-      ergebnis = format(vorlage, get_random_known_informer_name(person.jurge + 1))
+      ergebnis = format(vorlage, get_random_known_informer_name(personen.jurge + 1))
     sonst
       ergebnis = vorlage
   sonst wenn gesprächsdatei = 12
@@ -232,20 +232,20 @@ bei gespräch_text (gespräch2, person2, nummer, vorlage)
         ergebnis = vorlage
     sonst wenn gesprächsperson = 1
       wenn nicht nummer oder nummer = 3 oder nummer = 4
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.nominativ))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.nominativ))
       sonst wenn nummer = 5
-        ergebnis = format(vorlage, fürwort(held.geschlecht[einhorn_held], fall.nominativ), name(einhorn_held))
+        ergebnis = format(vorlage, fürwort(held.geschlecht[einhorn_held], fälle.nominativ), name(einhorn_held))
       sonst wenn nummer = 6
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fall.genitiv), name(einhorn_held))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.genitiv), name(einhorn_held))
       sonst wenn nummer = 8
         ergebnis = format(vorlage, name(einhorn_held), name(einhorn_held))
       sonst
         ergebnis = vorlage
   sonst wenn gesprächsdatei = 10 und gesprächsperson = 0
     wenn nummer = 18
-      ergebnis = format(vorlage, get_random_unknown_informer_name(person.olvir + 1))
+      ergebnis = format(vorlage, get_random_unknown_informer_name(personen.olvir + 1))
     sonst wenn nummer = 29
-      ergebnis = format(vorlage, get_random_known_informer_name(person.olvir + 1))
+      ergebnis = format(vorlage, get_random_known_informer_name(personen.olvir + 1))
     sonst
       ergebnis = vorlage
   sonst wenn gesprächsdatei = 17
@@ -253,17 +253,17 @@ bei gespräch_text (gespräch2, person2, nummer, vorlage)
     wenn nicht nummer oder nummer = 2 oder nummer = 25 oder nummer = 31 oder nummer = 32 oder nummer = 60 oder nummer = 78 oder nummer = 87
       ergebnis = format(vorlage, name(held))
     sonst wenn nummer = 13 oder nummer = 19 oder nummer = 88 oder nummer = 24
-      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.nominativ))
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ))
     sonst wenn nummer = 14 oder nummer = 15 oder nummer = 76
-      ergebnis = format(vorlage, name(ruinen_held), fürwort(held.geschlecht[ruinen_held], fall.nominativ))
+      ergebnis = format(vorlage, name(ruinen_held), fürwort(held.geschlecht[ruinen_held], fälle.nominativ))
     sonst wenn nummer = 26 oder nummer = 65
-      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.akkusativ), fürwort(held.geschlecht[held], fall.genitiv))
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.genitiv))
     sonst
       ergebnis = vorlage
   sonst wenn gesprächsdatei = 0
     wenn nummer = 40 oder nummer = 41 oder nummer = 43
       gesprächs_held = zufallsheld()
-      ergebnis = format(vorlage, name(gesprächs_held), fürwort(held.geschlecht[gesprächs_held], fall.nominativ), fürwort(held.geschlecht[gesprächs_held], fall.akkusativ))
+      ergebnis = format(vorlage, name(gesprächs_held), fürwort(held.geschlecht[gesprächs_held], fälle.nominativ), fürwort(held.geschlecht[gesprächs_held], fälle.akkusativ))
     sonst
       ergebnis = vorlage
   sonst
@@ -290,9 +290,9 @@ funktion daspota_gespraech(gespraech, person, zustand)
   wenn gespraech = 3 und person = 0
     wenn zustand >= 1 und zustand <= 3 und nicht gs_daspota_fightflags[1]
       kampf_ohne_beute = 1
-      wenn nicht kampf(kampf.dasp1a) und janein(text(22))
+      wenn nicht kampf(kämpfe.dasp1a) und janein(text(22))
         kampf_ohne_beute = 0
-        wenn nicht kampf(kampf.dasp1b)
+        wenn nicht kampf(kämpfe.dasp1b)
           gs_daspota_fightflags[1] = 1
       kampf_ohne_beute = 0
     zurück
@@ -333,9 +333,9 @@ bei gespräch_schritt (gespraech, person, zustand)
     TLK_eremit zustand
 
 bei seeereignis (art)
-  wenn art = see.krake
+  wenn art = seen.krake
     octopus_attack
-  sonst wenn art = see.piraten
+  sonst wenn art = seen.piraten
     pirates_attack
 
 # Beute im Haus, 0 = hier gibt es keine

@@ -12,9 +12,9 @@ merker obelisk_gelöst
 merker krug_leer
 merker sonnenscheibe
 
-inhalt vorratskiste = gegenstand.wasserschlauch, gegenstand.heiltrank, gegenstand.proviantpaket
-inhalt waffenkiste  = gegenstand.khunchomer, gegenstand.starker_heiltrank, gegenstand.silberschmuck_magisch
-inhalt königstruhe  = gegenstand.goldschmuck, gegenstand.goldener_schild
+inhalt vorratskiste = gegenstände.wasserschlauch, gegenstände.heiltrank, gegenstände.proviantpaket
+inhalt waffenkiste  = gegenstände.khunchomer, gegenstände.starker_heiltrank, gegenstände.silberschmuck_magisch
+inhalt königstruhe  = gegenstände.goldschmuck, gegenstände.goldener_schild
 
 bei neues_spiel
   dungeon_betreten grab
@@ -23,21 +23,21 @@ bei neues_spiel
 funktion wasser_geben()
   für jeden held
     für platz von 0 bis 22
-      wenn held.gepäck[held, platz] = gegenstand.wasserschlauch und nicht held.gepäck_leer[held, platz]
+      wenn held.gepäck[held, platz] = gegenstände.wasserschlauch und nicht held.gepäck_leer[held, platz]
         held.gepäck_halbleer[held, platz] = 0
         held.gepäck_leer[held, platz] = 1
         zurück 1
   zurück 0
 
 funktion harun_sagt(satz)
-  gesicht gesicht.alter_gelehrter
+  gesicht gesichter.alter_gelehrter
   dialog mit_gesicht, "Harun", satz
 
 # Wer geschickt ist, weicht aus. Ergebnis: 1 = jemand wurde getroffen
 funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
   getroffen = 0
   für jeden held
-    wenn eigenschaftsprobe(held, eigenschaft.ge, erschwernis) <= 0
+    wenn eigenschaftsprobe(held, eigenschaften.ge, erschwernis) <= 0
       ausgabe format(satz, name(held))
       schaden held, würfle(anzahl, seiten)
       getroffen = 1
@@ -62,7 +62,7 @@ funktion harun_treffen()
     zurück
   harun = 1
   wiederhole
-    gesicht gesicht.alter_gelehrter
+    gesicht gesichter.alter_gelehrter
     antwort = dialog(mit_gesicht, "Harun", "Ein alter Mann liegt im Sand, das Bein verbunden.\n„Menschen! Bei allen Sternen! Ich bin Harun, Gelehrter. Seit zwei Tagen sitze ich hier fest. Habt ihr Wasser?“", "Ihm Wasser geben", "„Was ist das für ein Ort?“", "Weitergehen")
     wenn antwort = 2
       harun_sagt "„Das Grab von Sahir, dem Sonnenkönig. Er ließ sich mit der goldenen Sonnenscheibe bestatten. Sie ist der Schlüssel zum Tor. Doch der Weg zu ihm ist verborgen.“"
@@ -74,7 +74,7 @@ funktion harun_treffen()
     zurück
   harun_sagt "Er trinkt gierig.\n„Danke. Hört gut zu: Der Obelisk im Osten stellt eine Frage. Denkt nicht an Könige. Denkt an das, was euch folgt, solange die Sonne scheint. Und nehmt dies, ich kann damit nicht mehr viel anfangen.“"
   harun = 2
-  gib gegenstand.khunchomer
+  gib gegenstände.khunchomer
   ap_jeder 5
 
 funktion obelisk()
@@ -84,7 +84,7 @@ funktion obelisk()
   antwort = frage("Als ihr vor den Obelisken tretet, glühen seine Zeichen auf:\n\n„Am Morgen groß, am Mittag klein, am Abend groß. In der Nacht bin ich überall und nirgends. Wer bin ich?“", "Der König", "Der Schatten", "Der Sand", "Schweigen")
   wenn antwort = 2
     obelisk_gelöst = 1
-    kartenfeld_setze 3, 3, kartenart.gang, 1      # die Wand gibt den Gang frei
+    kartenfeld_setze 3, 3, kartenarten.gang, 1      # die Wand gibt den Gang frei
     ausgabe "Die Zeichen leuchten golden. Weit im Westen knirscht Stein auf Stein. Dort muss sich etwas geöffnet haben."
     ap_jeder 10
   sonst wenn antwort = 1 oder antwort = 3
@@ -126,7 +126,7 @@ dungeon grab "grab"
   stelle krug
     wenn nicht krug_leer
       ausgabe "Hinter dem Obelisken steht ein Krug im Sand. Darin liegt, in Wachs versiegelt, ein Heiltrank."
-      krug_leer = gib(gegenstand.heiltrank)
+      krug_leer = gib(gegenstände.heiltrank)
 
   stelle sandfuge
     wenn nicht obelisk_gelöst
@@ -147,7 +147,7 @@ dungeon grab "grab"
     sonst wenn nummer = 24
       ausgabe "Drei Gerippe in zerfallenen Rüstungen lösen sich von der Wand. Ihre Kiefer klappern im Takt: „Nie-mand! Nie-mand! Nie-mand!“"
     sonst wenn nummer = 27
-      gesicht gesicht.totenkopf
+      gesicht gesichter.totenkopf
       dialog mit_gesicht, "Sahir", "Auf einem Thron aus Sandstein sitzt eine Gestalt in vergilbten Binden. Langsam hebt sie den Kopf.\n\n„Tausend Jahre Stille. Und nun ihr.“"
 
   truhe 0,10,11
@@ -160,7 +160,7 @@ dungeon grab "grab"
     geld 250
     öffnen
       held = erster_held()
-      wenn eigenschaftsprobe(held, eigenschaft.ge, 2) > 0
+      wenn eigenschaftsprobe(held, eigenschaften.ge, 2) > 0
         ausgabe format("Beim Öffnen klickt es leise. %s zieht die Hand gerade noch zurück.", name(held))
       sonst
         ausgabe format("Beim Öffnen klickt es leise. Eine Nadel schnellt hervor und trifft %s.", name(held))

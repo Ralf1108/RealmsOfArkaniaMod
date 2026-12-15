@@ -5,10 +5,10 @@ bei zeit_tick
     gs_dng07_poison_timer = gs_dng07_poison_timer - 1
     wenn gs_dng07_poison_timer % minuten(15) = 0
       für held von 0 bis 6
-        hier = held.gruppe[held] = gruppe und dungeon_nr = dungeon.ruine_des_schwarzmagiers
-        wenn held.typ[held] = typ.kein
+        hier = held.gruppe[held] = gruppe und dungeon_nr = dungeons.ruine_des_schwarzmagiers
+        wenn held.typ[held] = typen.kein
           weiter
-        wenn nicht hier und gs_groups_dungeon_id[held.gruppe[held]] != dungeon.ruine_des_schwarzmagiers
+        wenn nicht hier und gs_groups_dungeon_id[held.gruppe[held]] != dungeons.ruine_des_schwarzmagiers
           weiter
         ebene2 = wahl(hier, ebene, gs_groups_dng_level[held.gruppe[held]])
         wenn ebene2 = 1 oder ebene2 = 2
@@ -17,7 +17,7 @@ bei zeit_tick
     gs_dng12_watertrap_timer = gs_dng12_watertrap_timer - 1
 
 bei zeit_5min (n)
-  wenn dungeon_nr != dungeon.zwergenfeste
+  wenn dungeon_nr != dungeons.zwergenfeste
     zurück
   wenn n > 45
     n = 45
@@ -47,19 +47,19 @@ bei zeit_tag
   wenn gs_drug_timer
     gs_drug_timer = gs_drug_timer - 1
   wenn datum.jahr = 17 und datum.monat >= 10 und datum.tag >= 17
-    spielzustand = zustand.timeup
+    spielzustand = zustände.timeup
 
 bei zeit_monat
   wenn gs_got_main_quest
     gs_quested_months = gs_quested_months + 1
 
 bei kampf_merkmale (nummer)
-  wenn nummer = kampf.f144
-    zurück merkmal.zweikampf
-  sonst wenn nummer = kampf.lager_wildnis_1 oder nummer = kampf.lager_wildnis_2 oder nummer = kampf.lager_wildnis_3 oder nummer = kampf.lager_wildnis_4
-    zurück merkmal.lager_wildnis
-  sonst wenn nummer = kampf.lager_dungeon_1 oder nummer = kampf.lager_dungeon_2 oder nummer = kampf.lager_dungeon_3 oder nummer = kampf.lager_dungeon_4
-    zurück merkmal.lager_dungeon
+  wenn nummer = kämpfe.f144
+    zurück merkmale.zweikampf
+  sonst wenn nummer = kämpfe.lager_wildnis_1 oder nummer = kämpfe.lager_wildnis_2 oder nummer = kämpfe.lager_wildnis_3 oder nummer = kämpfe.lager_wildnis_4
+    zurück merkmale.lager_wildnis
+  sonst wenn nummer = kämpfe.lager_dungeon_1 oder nummer = kämpfe.lager_dungeon_2 oder nummer = kämpfe.lager_dungeon_3 oder nummer = kämpfe.lager_dungeon_4
+    zurück merkmale.lager_dungeon
 
 variable sk_lagerkampf_kampf[8] = 217, 218, 219, 232, 254, 255, 256, 257
 
@@ -67,56 +67,56 @@ bei lagerkampf (dungeon)
   zurück sk_lagerkampf_kampf[(dungeon != 0) * 4 + zufall(4) - 1]
 
 bei kampf_ausfall (nummer)
-  zurück wahl(gs_dng15_took_cursed_money und dungeon_nr = dungeon.hyggeliks_ruine, 3, -1)
+  zurück wahl(gs_dng15_took_cursed_money und dungeon_nr = dungeons.hyggeliks_ruine, 3, -1)
 
 bei kampf_runde
-  wenn kampf_nummer = kampf.dfin28 und kampfrunde >= 10
+  wenn kampf_nummer = kämpfe.dfin28 und kampfrunde >= 10
     kampf_läuft = 0
 
 bei kampf_gegner_neu (gegner)
-  wenn kampf_nummer = kampf.f084
+  wenn kampf_nummer = kämpfe.f084
     gegner.mr[gegner] = 5
-  sonst wenn kampf_nummer = kampf.f144 und gegner.art[gegner] != monster.orkchampion
+  sonst wenn kampf_nummer = kämpfe.f144 und gegner.art[gegner] != monster.orkchampion
     gegner.gefesselt[gegner] = 1
-  sonst wenn kampf_nummer = kampf.f126_08 und gegner.art[gegner] = monster.kultist_stufe_4
+  sonst wenn kampf_nummer = kämpfe.f126_08 und gegner.art[gegner] = monster.kultist_stufe_4
     gegner.furcht[gegner] = 1
 
 bei kampf_gegnerzug (gegner)
-  wenn kampf_nummer = kampf.f064
+  wenn kampf_nummer = kämpfe.f064
     wenn gegner.art[gegner] = monster.gorah und kampfrunde < 5
       gegner.bp[gegner] = 0
-  sonst wenn kampf_nummer = kampf.f099 und zufall_von(8, 12) <= kampfrunde
+  sonst wenn kampf_nummer = kämpfe.f099 und zufall_von(8, 12) <= kampfrunde
     gegner.furcht[gegner] = 1
-  sonst wenn kampf_nummer = kampf.f122 und gegner_zahl() <= 3
+  sonst wenn kampf_nummer = kämpfe.f122 und gegner_zahl() <= 3
     gegner.furcht[gegner] = 1
-  sonst wenn kampf_nummer = kampf.f144 und gegner.gefesselt[gegner]
+  sonst wenn kampf_nummer = kämpfe.f144 und gegner.gefesselt[gegner]
     gegner.bp[gegner] = 0
 
 bei kampf_gegner_tot (gegner)
-  wenn kampf_nummer = kampf.f126_08 und gegner.art[gegner] = monster.kultist_stufe_4
+  wenn kampf_nummer = kämpfe.f126_08 und gegner.art[gegner] = monster.kultist_stufe_4
     gs_dng09_cultist_flag = 0
-  sonst wenn kampf_nummer = kampf.f144 und gegner.art[gegner] = monster.orkchampion und nicht kampf_tumult
+  sonst wenn kampf_nummer = kämpfe.f144 und gegner.art[gegner] = monster.orkchampion und nicht kampf_tumult
     kampf_läuft = 0
-  sonst wenn kampf_nummer = kampf.f064 und gegner.art[gegner] = monster.gorah
+  sonst wenn kampf_nummer = kämpfe.f064 und gegner.art[gegner] = monster.gorah
     für i von 0 bis 19
-      wenn gegner.bild[i] != figur.heshthot
+      wenn gegner.bild[i] != figuren.heshthot
         gegner.furcht[i] = 1
 
 bei kampf_vorteil (held, gegner)
-  zurück gs_tevent071_orcstatue und held.typ[held] = typ.zwerg und gegner.bild[gegner] = figur.ork
+  zurück gs_tevent071_orcstatue und held.typ[held] = typen.zwerg und gegner.bild[gegner] = figuren.ork
 
 bei kampf_waffenbonus (held)
-  zurück wahl(held.gepäck[held, platz.rechte_hand] = gegenstand.das_schwert_grimring und kampf_nummer = kampf.f144, 5, 0)
+  zurück wahl(held.gepäck[held, plätze.rechte_hand] = gegenstände.das_schwert_grimring und kampf_nummer = kämpfe.f144, 5, 0)
 
 bei gegner_harmlos (monster)
   zurück monster = monster.heshthot_schwach
 
 funktion bogen_nehmen(held)
-  wenn kampfrunde != 0 oder held.gepäck[held, platz.rechte_hand] = gegenstand.langbogen oder platz_von(held, gegenstand.pfeil) = -1 oder platz_von(held, gegenstand.langbogen) = -1
+  wenn kampfrunde != 0 oder held.gepäck[held, plätze.rechte_hand] = gegenstände.langbogen oder platz_von(held, gegenstände.pfeil) = -1 oder platz_von(held, gegenstände.langbogen) = -1
     zurück
-  tauschen platz.rechte_hand, platz_von(held, gegenstand.langbogen), held
-  wenn held.gepäck[held, platz.linke_hand] != gegenstand.pfeil
-    tauschen platz.linke_hand, platz_von(held, gegenstand.pfeil), held
+  tauschen plätze.rechte_hand, platz_von(held, gegenstände.langbogen), held
+  wenn held.gepäck[held, plätze.linke_hand] != gegenstände.pfeil
+    tauschen plätze.linke_hand, platz_von(held, gegenstände.pfeil), held
   zurück 1
 
 bei nsc_kampfzug (held, platz)
@@ -124,7 +124,7 @@ bei nsc_kampfzug (held, platz)
   wenn held.nsc[held] = begleiter.nariell
     bogen_nehmen held
   sonst wenn held.nsc[held] = begleiter.harika
-    flieht = held.le[held] <= 12 und nicht bogen_nehmen(held) und waffe_fernkampf(held) = waffenbild.kein
+    flieht = held.le[held] <= 12 und nicht bogen_nehmen(held) und waffe_fernkampf(held) = waffenbilder.kein
   sonst wenn held.nsc[held] = begleiter.curian
     flieht = held.le[held] < 10 und held.ae[held] < 10
   sonst wenn held.nsc[held] = begleiter.ardora
@@ -134,33 +134,33 @@ bei nsc_kampfzug (held, platz)
   sonst wenn held.nsc[held] = begleiter.erwo
     flieht = held.le[held] < 15
   wenn flieht
-    held.aktion[held] = kampfaktion.flee
+    held.aktion[held] = kampfaktionen.flee
 
 bei stadt_merkmale (stadt)
-  wenn stadt = ort.thorwal oder stadt = ort.prem oder stadt = ort.phexcaer
-    zurück merkmal.wache + merkmal.breit
-  sonst wenn stadt = ort.oberorken
-    zurück merkmal.wache
+  wenn stadt = orte.thorwal oder stadt = orte.prem oder stadt = orte.phexcaer
+    zurück merkmale.wache + merkmale.breit
+  sonst wenn stadt = orte.oberorken
+    zurück merkmale.wache
 
 bei feldart (stadt, feld_x, feld_y)
   fall = oder_bits(stadt * 65536, stadtort(feld_x, feld_y))
-  wenn fall = oder_bits(ort.thorwal * 65536, stadtort(4, 13))
-    zurück stadtfeld.schwarzer_finger
-  sonst wenn fall = oder_bits(ort.thorwal * 65536, stadtort(5, 2)) oder fall = oder_bits(ort.guddasunden * 65536, stadtort(1, 14))
-    zurück stadtfeld.wegweiser
-  sonst wenn fall = oder_bits(ort.thorwal * 65536, stadtort(5, 1)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(5, 4)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(3, 6)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(13, 8)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(20, 11)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(5, 5)) oder fall = oder_bits(ort.thorwal * 65536, stadtort(3, 10)) oder fall = oder_bits(ort.prem * 65536, stadtort(28, 9))
-    zurück stadtfeld.herberge_taverne
+  wenn fall = oder_bits(orte.thorwal * 65536, stadtort(4, 13))
+    zurück stadtfelder.schwarzer_finger
+  sonst wenn fall = oder_bits(orte.thorwal * 65536, stadtort(5, 2)) oder fall = oder_bits(orte.guddasunden * 65536, stadtort(1, 14))
+    zurück stadtfelder.wegweiser
+  sonst wenn fall = oder_bits(orte.thorwal * 65536, stadtort(5, 1)) oder fall = oder_bits(orte.thorwal * 65536, stadtort(5, 4)) oder fall = oder_bits(orte.thorwal * 65536, stadtort(3, 6)) oder fall = oder_bits(orte.thorwal * 65536, stadtort(13, 8)) oder fall = oder_bits(orte.thorwal * 65536, stadtort(20, 11)) oder fall = oder_bits(orte.thorwal * 65536, stadtort(5, 5)) oder fall = oder_bits(orte.thorwal * 65536, stadtort(3, 10)) oder fall = oder_bits(orte.prem * 65536, stadtort(28, 9))
+    zurück stadtfelder.herberge_taverne
   zurück -1
 
 bei wunder_bonus (gott)
-  zurück wahl(ort = ort.clanegh, 2, 0)
+  zurück wahl(ort = orte.clanegh, 2, 0)
 
 bei schmied_anfang (schmied2)
   zurück wahl(schmied2 = 17, 27, wahl(schmied2 = 1 und gs_dng14_cellarexit_flag, 28, -1))
 
 bei schmied_schritt (zustand)
   wenn zustand = 30
-    dungeon_betreten dungeon.zwingfeste
+    dungeon_betreten dungeons.zwingfeste
     ebene = 3
     x = 11
     x_davor = 11
@@ -179,45 +179,45 @@ variable sk_nsc_abschied_w[5]
 bei nsc_abschied (nsc)
   wenn nsc = begleiter.nariell
     wenn gs_npc_months >= 2
-      begleiter_weg gesicht.kriegerin, 31, datei.npcs + 0, spieltext(753), text(9)
+      begleiter_weg gesichter.kriegerin, 31, dateien.npcs + 0, spieltext(753), text(9)
   sonst wenn nsc = begleiter.harika
     wenn gs_npc_months >= 2
-      wenn gs_npc_months >= 99 oder ort = ort.thorwal oder ort = ort.phexcaer oder ort = ort.prem oder ort = ort.oberorken
-        begleiter_weg gesicht.piratin, 31, datei.npcs + 1, spieltext(754), text(19)
+      wenn gs_npc_months >= 99 oder ort = orte.thorwal oder ort = orte.phexcaer oder ort = orte.prem oder ort = orte.oberorken
+        begleiter_weg gesichter.piratin, 31, dateien.npcs + 1, spieltext(754), text(19)
         für held_i von 0 bis 5
           wenn held.typ[held_i] und held.gruppe[held_i] = gruppe und nicht held.tot[held_i]
             ta_rise_bak = held.steigerungen[held_i]
             attempt = 0
-            solange attempt < 3 und held.talent[held_i, talent.schleichen] < 18
+            solange attempt < 3 und held.talent[held_i, talente.schleichen] < 18
               held.steigerungen[held_i] = held.steigerungen[held_i] - 1
-              wurf = wahl(held.talent[held_i, talent.schleichen] >= 11, zufall_von(3, 18), zufall_von(2, 12))
+              wurf = wahl(held.talent[held_i, talente.schleichen] >= 11, zufall_von(3, 18), zufall_von(2, 12))
               sk_nsc_abschied_w[0] = 1
-              sk_nsc_abschied_w[1] = talent.schleichen
-              sk_nsc_abschied_w[2] = held.talent[held_i, talent.schleichen]
+              sk_nsc_abschied_w[1] = talente.schleichen
+              sk_nsc_abschied_w[2] = held.talent[held_i, talente.schleichen]
               sk_nsc_abschied_w[3] = wurf
-              sk_nsc_abschied_w[4] = held.talent[held_i, talent.schleichen] < wurf
+              sk_nsc_abschied_w[4] = held.talent[held_i, talente.schleichen] < wurf
               probenlog 8, held_i, sk_nsc_abschied_w[0], sk_nsc_abschied_w[1], sk_nsc_abschied_w[2], sk_nsc_abschied_w[3], sk_nsc_abschied_w[4]
-              wenn held.talent[held_i, talent.schleichen] < wurf
-                held.talent[held_i, talent.schleichen] = held.talent[held_i, talent.schleichen] + 1
+              wenn held.talent[held_i, talente.schleichen] < wurf
+                held.talent[held_i, talente.schleichen] = held.talent[held_i, talente.schleichen] + 1
                 abbruch
               attempt = attempt + 1
             held.steigerungen[held_i] = ta_rise_bak
   sonst wenn nsc = begleiter.curian
     wenn gs_npc_months >= 6
-      begleiter_weg gesicht.frau_stirnband, 64, datei.npcs + 2, spieltext(755), text(29)
+      begleiter_weg gesichter.frau_stirnband, 64, dateien.npcs + 2, spieltext(755), text(29)
   sonst wenn nsc = begleiter.ardora
     wenn gs_npc_months >= 1
-      begleiter_weg gesicht.gardistin, 31, datei.npcs + 3, spieltext(756), text(43)
+      begleiter_weg gesichter.gardistin, 31, dateien.npcs + 3, spieltext(756), text(43)
   sonst wenn nsc = begleiter.garsvik
     wenn gs_npc_months >= 2
-      begleiter_weg gesicht.thorwaler_mit_helm, 31, datei.npcs + 4, spieltext(757), text(53)
+      begleiter_weg gesichter.thorwaler_mit_helm, 31, dateien.npcs + 4, spieltext(757), text(53)
   sonst wenn nsc = begleiter.erwo
     wenn gs_npc_months >= 2
-      begleiter_weg gesicht.dicker_mann, 31, datei.npcs + 5, spieltext(758), text(63)
+      begleiter_weg gesichter.dicker_mann, 31, dateien.npcs + 5, spieltext(758), text(63)
 
 funktion npc_nariell()
-  lade_text datei.nsc_ltx
-  gesicht gesicht.kriegerin
+  lade_text dateien.nsc_ltx
+  gesicht gesichter.kriegerin
   antwort = dialog_pflicht(mit_gesicht, spieltext(753), text(0), text(1), text(2), text(3))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(753), text(4)
@@ -226,12 +226,12 @@ funktion npc_nariell()
       antwort = dialog(mit_gesicht, spieltext(753), wahl(antwort = 2, text(5), text(6)), text(7), text(8))
     bis antwort != -1
     wenn antwort = 2
-      begleiter_dazu datei.npcs + 0
-  lade_gespräch datei.tavern_tlk
+      begleiter_dazu dateien.npcs + 0
+  lade_gespräch dateien.tavern_tlk
 
 funktion npc_harika()
-  lade_text datei.nsc_ltx
-  gesicht gesicht.piratin
+  lade_text dateien.nsc_ltx
+  gesicht gesichter.piratin
   antwort = dialog_pflicht(mit_gesicht, spieltext(754), text(10), text(11), text(12), text(13))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(754), text(14)
@@ -244,7 +244,7 @@ funktion npc_harika()
     wenn antwort = 2
       münzen = münzen - 2000
       setze_geld münzen
-      begleiter_dazu datei.npcs + 1
+      begleiter_dazu dateien.npcs + 1
   sonst
     münzen = geld()
     antwort = wahl(münzen >= 1500, 2, 1)
@@ -254,12 +254,12 @@ funktion npc_harika()
     wenn antwort = 2
       münzen = münzen - 1500
       setze_geld münzen
-      begleiter_dazu datei.npcs + 1
-  lade_gespräch datei.tavern_tlk
+      begleiter_dazu dateien.npcs + 1
+  lade_gespräch dateien.tavern_tlk
 
 funktion npc_curian()
-  lade_text datei.nsc_ltx
-  gesicht gesicht.frau_stirnband
+  lade_text dateien.nsc_ltx
+  gesicht gesichter.frau_stirnband
   antwort = dialog_pflicht(mit_gesicht, spieltext(755), text(20), text(21), text(22), text(23))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(755), text(24)
@@ -268,12 +268,12 @@ funktion npc_curian()
       antwort = dialog(mit_gesicht, spieltext(755), wahl(antwort = 2, text(25), text(26)), text(27), text(28))
     bis antwort != -1
     wenn antwort = 2
-      begleiter_dazu datei.npcs + 2
-  lade_gespräch datei.tavern_tlk
+      begleiter_dazu dateien.npcs + 2
+  lade_gespräch dateien.tavern_tlk
 
 funktion npc_ardora()
-  lade_text datei.nsc_ltx
-  gesicht gesicht.gardistin
+  lade_text dateien.nsc_ltx
+  gesicht gesichter.gardistin
   antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(30), text(31), text(32), text(33))
   wenn antwort = 1
     antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(34), text(35), text(36))
@@ -282,7 +282,7 @@ funktion npc_ardora()
     sonst
       antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(39), text(40), text(41))
       wenn antwort = 1
-        begleiter_dazu datei.npcs + 3
+        begleiter_dazu dateien.npcs + 3
       sonst
         dialog mit_gesicht, spieltext(756), text(42)
   sonst
@@ -290,14 +290,14 @@ funktion npc_ardora()
       dialog mit_gesicht, spieltext(756), text(38)
     antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(39), text(40), text(41))
     wenn antwort = 1
-      begleiter_dazu datei.npcs + 3
+      begleiter_dazu dateien.npcs + 3
     sonst
       dialog mit_gesicht, spieltext(756), text(42)
-  lade_gespräch datei.tavern_tlk
+  lade_gespräch dateien.tavern_tlk
 
 funktion npc_garsvik()
-  lade_text datei.nsc_ltx
-  gesicht gesicht.thorwaler_mit_helm
+  lade_text dateien.nsc_ltx
+  gesicht gesichter.thorwaler_mit_helm
   antwort = dialog_pflicht(mit_gesicht, spieltext(757), text(44), text(45), text(46), text(47))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(757), text(48)
@@ -306,12 +306,12 @@ funktion npc_garsvik()
       antwort = dialog(mit_gesicht, spieltext(757), wahl(antwort = 2, text(49), text(50)), text(51), text(52))
     bis antwort != -1
     wenn antwort = 2
-      begleiter_dazu datei.npcs + 4
-  lade_gespräch datei.tavern_tlk
+      begleiter_dazu dateien.npcs + 4
+  lade_gespräch dateien.tavern_tlk
 
 funktion npc_erwo()
-  lade_text datei.nsc_ltx
-  gesicht gesicht.dicker_mann
+  lade_text dateien.nsc_ltx
+  gesicht gesichter.dicker_mann
   antwort = dialog_pflicht(mit_gesicht, spieltext(758), text(54), text(55), text(56), text(57))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(758), text(58)
@@ -320,15 +320,15 @@ funktion npc_erwo()
       antwort = dialog(mit_gesicht, spieltext(758), wahl(antwort = 2, text(59), text(60)), text(61), text(62))
     bis antwort != -1
     wenn antwort = 2
-      begleiter_dazu datei.npcs + 5
-  lade_gespräch datei.tavern_tlk
+      begleiter_dazu dateien.npcs + 5
+  lade_gespräch dateien.tavern_tlk
 
 bei dungeon_betreten (dungeon)
-  wenn dungeon = dungeon.verlassene_mine
+  wenn dungeon = dungeons.verlassene_mine
     gs_dng13_collapsecount = 0
     gs_dng13_herocount = helden_zahl()
-  sonst wenn dungeon = dungeon.zwingfeste
-    ortsart = ortsart.kein
+  sonst wenn dungeon = dungeons.zwingfeste
+    ortsart = ortsarten.kein
 
 bei dungeon_verlassen
   gs_deathtrap = 0
@@ -345,22 +345,22 @@ bei dungeon_untergang
 
 bei tür (feld_x, feld_y)
   stelle = feld(ebene, feld_x, feld_y)
-  wenn dungeon_nr = dungeon.hyggeliks_ruine und stelle = feld(1, 9, 3) und gs_dng15_door_nailed
+  wenn dungeon_nr = dungeons.hyggeliks_ruine und stelle = feld(1, 9, 3) und gs_dng15_door_nailed
     ausgabe text(18)
-    zurück tür.erledigt
-  wenn dungeon_nr = dungeon.piratenhoehle und stelle = feld(0, 12, 7)
+    zurück türen.erledigt
+  wenn dungeon_nr = dungeons.piratenhoehle und stelle = feld(0, 12, 7)
     wenn gs_dng11_lever_flag != 4
-      zurück tür.gesperrt
-    wenn besitzer(gegenstand.eisenschluessel_1) != -1
+      zurück türen.gesperrt
+    wenn besitzer(gegenstände.eisenschluessel_1) != -1
       karte_gruppe[feld_y * 16 + feld_x] = oder_bits(karte_gruppe[feld_y * 16 + feld_x], 2)
-  wenn dungeon_nr = dungeon.daspotaschatz und stelle = feld(0, 11, 1) und und_bits(gs_dng06_pitdoor_flag, 1)
-    zurück tür.gesperrt
-  wenn dungeon_nr = dungeon.zwergenfeste und gs_dng12_watertrap_water_runs
-    zurück tür.gesperrt
+  wenn dungeon_nr = dungeons.daspotaschatz und stelle = feld(0, 11, 1) und und_bits(gs_dng06_pitdoor_flag, 1)
+    zurück türen.gesperrt
+  wenn dungeon_nr = dungeons.zwergenfeste und gs_dng12_watertrap_water_runs
+    zurück türen.gesperrt
 
 funktion vor_spiegel()
   stelle = feld(ebene, x, y)
-  zurück dungeon_nr = dungeon.hyggeliks_ruine und (stelle = feld(1, 8, 1) oder stelle = feld(1, 8, 5))
+  zurück dungeon_nr = dungeons.hyggeliks_ruine und (stelle = feld(1, 8, 1) oder stelle = feld(1, 8, 5))
 
 bei gruppen_vereinen
   wenn nicht vor_spiegel()
@@ -377,20 +377,20 @@ bei hebel
     DNG15_riddle
 
 bei gegenstand_abgelegt (ding)
-  wenn (ding = gegenstand.dreizack oder ding = gegenstand.netz) und dungeon_nr = dungeon.piratenhoehle und x = 9 und y = 9
+  wenn (ding = gegenstände.dreizack oder ding = gegenstände.netz) und dungeon_nr = dungeons.piratenhoehle und x = 9 und y = 9
     gs_dng11_swafnir_sacrifice = 1
-  wenn gefällt_ingerimm(ding) und dungeon_nr = dungeon.zwergenfeste und x = 2 und y = 14 und ebene = 1
+  wenn gefällt_ingerimm(ding) und dungeon_nr = dungeons.zwergenfeste und x = 2 und y = 14 und ebene = 1
     gs_dng12_ingerimm_sacrifice = 1
 
 funktion schuldbuch_lesen()
   wenn gs_debtbook_read_flag
     gs_debtbook_read_flag = 0
     ap_jeder 15
-    auskunft_bekannt person.hjore
+    auskunft_bekannt personen.hjore
   ausgabe spieltext(642)
 
 funktion orkdokument_lesen()
-  wenn talentprobe(nutzer, talent.sprachen, 4) > 0 oder gs_orcdocument_read_flag
+  wenn talentprobe(nutzer, talente.sprachen, 4) > 0 oder gs_orcdocument_read_flag
     wenn nicht gs_orcdocument_read_flag
       ap_verteilt 20
       gs_orcdocument_read_flag = 1
@@ -399,41 +399,41 @@ funktion orkdokument_lesen()
     ausgabe spieltext(643)
 
 funktion beutel_oeffnen()
-  wenn dungeon_nr = dungeon.ruine_des_schwarzmagiers und ebene = 0
-    karte[3 * 16 + 10] = kartenart.gang + 1
+  wenn dungeon_nr = dungeons.ruine_des_schwarzmagiers und ebene = 0
+    karte[3 * 16 + 10] = kartenarten.gang + 1
   ausgabe spieltext(775)
-  nimm nutzer, platz_von(nutzer, gegenstand.beutel), 1
+  nimm nutzer, platz_von(nutzer, gegenstände.beutel), 1
 
 bei gegenstand_benutzt (ding)
-  wenn ding = gegenstand.schuldbuch
+  wenn ding = gegenstände.schuldbuch
     schuldbuch_lesen
-  sonst wenn ding = gegenstand.orkdokument
+  sonst wenn ding = gegenstände.orkdokument
     orkdokument_lesen
-  sonst wenn ding = gegenstand.beutel
+  sonst wenn ding = gegenstände.beutel
     beutel_oeffnen
 
 bei weg_gesperrt (landweg)
-  zurück nicht jahreszeit() und (landweg = landweg.ottarje_orvil oder landweg = landweg.felsteyn_orkanger oder landweg = landweg.rybon_thoss oder landweg = landweg.skjal_orvil oder landweg = landweg.skelelle_phexcaer)
+  zurück nicht jahreszeit() und (landweg = landwege.ottarje_orvil oder landweg = landwege.felsteyn_orkanger oder landweg = landwege.rybon_thoss oder landweg = landwege.skjal_orvil oder landweg = landwege.skelelle_phexcaer)
 
 bei weg_vorstrecke (landweg, loeschen)
-  wenn landweg != landweg.crosslink
+  wenn landweg != landwege.crosslink
     zurück
   wenn nicht und_bits(reise_abzweig, 1)
-    wenn ort = ort.peilinen
-      weg_zeichnen landweg.peilinen_rovamund, 9, 0, loeschen
+    wenn ort = orte.peilinen
+      weg_zeichnen landwege.peilinen_rovamund, 9, 0, loeschen
     sonst
-      weg_zeichnen landweg.peilinen_rovamund, 17, 1, loeschen
-  sonst wenn ort = ort.kravik
-    weg_zeichnen landweg.kravik_skelelle, 8, 0, loeschen
+      weg_zeichnen landwege.peilinen_rovamund, 17, 1, loeschen
+  sonst wenn ort = orte.kravik
+    weg_zeichnen landwege.kravik_skelelle, 8, 0, loeschen
   sonst
-    weg_zeichnen landweg.kravik_skelelle, 17, 1, loeschen
+    weg_zeichnen landwege.kravik_skelelle, 17, 1, loeschen
 
 bei weg_umkehr (landweg)
-  zurück landweg != landweg.crosslink
+  zurück landweg != landwege.crosslink
 
 bei weg_abzweig
   wenn reise_abzweig
-    reise landweg.crosslink, und_bits(reise_abzweig, 1)
+    reise landwege.crosslink, und_bits(reise_abzweig, 1)
 
 variable sk_reise_tag_w[4]
 
@@ -452,7 +452,7 @@ bei reise_tag
 bei reise_treffen
   wenn nicht gs_journey_olvir_treborn_flag oder gs_travel_distance_per_18_hours < gs_journey_olvir_treborn_position
     zurück
-  ortsnummer = wahl(zufall(100) <= 50, person.olvir + 1, person.treborn + 1)
+  ortsnummer = wahl(zufall(100) <= 50, personen.olvir + 1, personen.treborn + 1)
   feld_x = bild_x
   feld_y = bild_y
   bild_y = 0
@@ -464,11 +464,11 @@ bei reise_treffen
   zurück 1
 
 bei hafen_nummer (von2, nach)
-  wenn nach = ort.hjalsingor und von2 = ort.overthorn
+  wenn nach = orte.hjalsingor und von2 = orte.overthorn
     zurück 1
 
 bei hafen_betreten
-  wenn gs_quested_months > 2 und nicht gs_treasure_maps[6] und gs_informer_flags[person.swafnild] und zufall(100) <= gs_quested_months + 4
+  wenn gs_quested_months > 2 und nicht gs_treasure_maps[6] und gs_informer_flags[personen.swafnild] und zufall(100) <= gs_quested_months + 4
     gespräch 12, 0
     wenn g_swafnild_traveled
       g_swafnild_traveled = 0
@@ -504,13 +504,13 @@ funktion prolog_ghostship()
   bild_laden 17
   hauptbild
   bild_zeigen 1
-  lade_text datei.dngs_dtx + 1
+  lade_text dateien.dngs_dtx + 1
   ausgabe text(18)
   ausgabe text(19)
   antwort = frage_pflicht(text(20), text(21), text(22))
   wenn antwort = 1
     neu_zeichnen = 0
-    gs_travel_detour = dungeon.totenschiff
+    gs_travel_detour = dungeons.totenschiff
   sonst
     neu_zeichnen = 1
   bild_aus
@@ -541,7 +541,7 @@ bei schatzkarte
   wenn anzahl = 0 und nicht gs_treasure_maps[9]
     ausgabe spieltext(609)
     zurück
-  teilebild datei.skarte_nvf, karte_zeigen, karte_x, karte_y, 10
+  teilebild dateien.skarte_nvf, karte_zeigen, karte_x, karte_y, 10
   wenn karte_einhorn_doppelt
     kartenhinweis spieltext(808)
     karte_einhorn_doppelt = 0
@@ -558,17 +558,17 @@ funktion wartet(nsc, stadt, haus, kneipe)
   zurück ort = stadt und kneipe = haus und und_bits(gs_npc_timers[nsc], 255) = 0
 
 funktion sk_nsc_treffen(kneipe)
-  wenn wartet(begleiter.nariell, ort.clanegh, 48, kneipe)
+  wenn wartet(begleiter.nariell, orte.clanegh, 48, kneipe)
     npc_nariell
-  sonst wenn wartet(begleiter.harika, ort.phexcaer, 40, kneipe)
+  sonst wenn wartet(begleiter.harika, orte.phexcaer, 40, kneipe)
     npc_harika
-  sonst wenn wartet(begleiter.curian, ort.overthorn, 60, kneipe)
+  sonst wenn wartet(begleiter.curian, orte.overthorn, 60, kneipe)
     npc_curian
-  sonst wenn wartet(begleiter.ardora, ort.thorwal, 6, kneipe) und gs_dng01_ardora_freed
+  sonst wenn wartet(begleiter.ardora, orte.thorwal, 6, kneipe) und gs_dng01_ardora_freed
     npc_ardora
-  sonst wenn wartet(begleiter.garsvik, ort.prem, 74, kneipe)
+  sonst wenn wartet(begleiter.garsvik, orte.prem, 74, kneipe)
     npc_garsvik
-  sonst wenn wartet(begleiter.erwo, ort.manrin, 87, kneipe)
+  sonst wenn wartet(begleiter.erwo, orte.manrin, 87, kneipe)
     npc_erwo
   sonst
     zurück 0

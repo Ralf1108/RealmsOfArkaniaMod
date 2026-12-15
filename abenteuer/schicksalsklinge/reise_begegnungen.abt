@@ -10,7 +10,7 @@ variable g_basepos_x_bak
 funktion pause_traveling(ani_id)
   ereignisbild = 1
   bild ani_id
-  lade_text2 datei.wild_ltx
+  lade_text2 dateien.wild_ltx
   g_basepos_x_bak = bild_x
   g_basepos_y_bak = bild_y
   g_textbox_width_bak = textbreite
@@ -37,25 +37,25 @@ funktion hunt_karen()
   pause_traveling 21
   antwort = frage_pflicht(text2(0), text2(1), text2(2))
   wenn antwort = 1
-    wenn besitzer(gegenstand.kurzbogen) != -1 oder besitzer(gegenstand.langbogen) != -1 oder besitzer(gegenstand.armbrust) != -1 oder besitzer(gegenstand.speer) != -1
+    wenn besitzer(gegenstände.kurzbogen) != -1 oder besitzer(gegenstände.langbogen) != -1 oder besitzer(gegenstände.armbrust) != -1 oder besitzer(gegenstände.speer) != -1
       held = 0
       für i von (passed := 0) bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talent.schleichen, 2) > 0
+        wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, 2) > 0
           passed = passed + 1
         held = held + 1
       wenn helden_zahl() <= passed
         ausgabe text2(5)
         held = 0
         für i von (passed := 0) bis 6
-          wenn lebt_in_gruppe(held) und talentprobe(held, talent.schusswaffen, 0) > 0
+          wenn lebt_in_gruppe(held) und talentprobe(held, talente.schusswaffen, 0) > 0
             passed = passed + 1
           held = held + 1
         wenn (helden_zahl() + 1) / 2 <= passed
           ausgabe text2(8)
-          gib gegenstand.proviantpaket, 80
+          gib gegenstände.proviantpaket, 80
         sonst wenn passed
           ausgabe text2(7)
-          gib gegenstand.proviantpaket, 40
+          gib gegenstände.proviantpaket, 40
         sonst
           ausgabe text2(6)
       sonst
@@ -68,22 +68,22 @@ funktion hunt_wildboar()
   pause_traveling 25
   antwort = frage_pflicht(text2(10), text2(11), text2(12))
   wenn antwort = 1
-    wenn besitzer(gegenstand.kurzbogen) != -1 oder besitzer(gegenstand.langbogen) != -1 oder besitzer(gegenstand.armbrust) != -1 oder besitzer(gegenstand.speer) != -1
+    wenn besitzer(gegenstände.kurzbogen) != -1 oder besitzer(gegenstände.langbogen) != -1 oder besitzer(gegenstände.armbrust) != -1 oder besitzer(gegenstände.speer) != -1
       held = 0
       für i von (passed := 0) bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talent.schleichen, 0) > 0
+        wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, 0) > 0
           passed = passed + 1
         held = held + 1
       wenn helden_zahl() <= passed
         ausgabe text2(15)
         held = 0
         für i von (passed := 0) bis 6
-          wenn lebt_in_gruppe(held) und talentprobe(held, talent.schusswaffen, 0) > 0
+          wenn lebt_in_gruppe(held) und talentprobe(held, talente.schusswaffen, 0) > 0
             passed = passed + 1
           held = held + 1
         wenn (helden_zahl() + 1) / 2 <= passed
           ausgabe text2(17)
-          gib gegenstand.proviantpaket, 30
+          gib gegenstände.proviantpaket, 30
         sonst
           ausgabe text2(16)
       sonst
@@ -115,7 +115,7 @@ funktion hunt_viper()
   ausgabe text2(25)
   held_i = 0
   für i von (min_result := 0) bis 6
-    wenn lebt_in_gruppe(held_i) und (fix_result := eigenschaftsprobe(held_i, eigenschaft.ge, 0)) < min_result
+    wenn lebt_in_gruppe(held_i) und (fix_result := eigenschaftsprobe(held_i, eigenschaften.ge, 0)) < min_result
       min_result = fix_result
       choosen_hero = i
     held_i = held_i + 1
@@ -146,13 +146,13 @@ funktion octopus_attack()
     held = 0
     für i von 0 bis 6
       held = i
-      wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe und handlungsfähig(held) und nicht octopus_attack_overboard[i]
+      wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe und handlungsfähig(held) und nicht octopus_attack_overboard[i]
         any_hero_active = 1
         für nr von 0 bis 11
           octopus_attack_plog_w[nr] = 0
         octopus_attack_plog_w[0] = 21
         octopus_attack_plog_w[1] = plog_runde
-        wert = eigenschaftsprobe(held, eigenschaft.ge, 0)
+        wert = eigenschaftsprobe(held, eigenschaften.ge, 0)
         wenn wert <= 0 und wert != -99
           ap held, 5
           octopus_attack_plog_w[3] = 1
@@ -165,7 +165,7 @@ funktion octopus_attack()
           octopus_attack_plog_w[4] = zufall(6)
           schaden held, octopus_attack_plog_w[4]
           ausgabe format(text2(31), name(held))
-          wenn (octopus_attack_plog_w[5] := talentprobe(held, talent.schwimmen, 0)) <= 0
+          wenn (octopus_attack_plog_w[5] := talentprobe(held, talente.schwimmen, 0)) <= 0
             octopus_attack_plog_w[6] = zufall(6)
             schaden held, octopus_attack_plog_w[6]
             octopus_attack_plog_w[11] = 1
@@ -231,7 +231,7 @@ funktion pirates_attack()
   ausgabe text2(47)
   kampf_höchstens = zufall_von(3, 8)
   kampf_ohne_beute = 1
-  wenn kampf(kampf.s001) < 2
+  wenn kampf(kämpfe.s001) < 2
     bild_y = 0
     bild_x = 0
     statusfenster erster_held()
@@ -249,7 +249,7 @@ bei reise_kampf
   gs_show_travel_map = 0
   kampf_höchstens = zufall_von(5, 10)
   kampf_ohne_beute = 1
-  kampf kampf.wild8
+  kampf kämpfe.wild8
   gs_journey_fight_flag = 0
   gs_show_travel_map = 1
   bild_x = bild_x_davor
@@ -285,31 +285,31 @@ funktion journey_random_encounter(wert)
       wenn random_encounter_id = 0
         wenn nicht kein_kampf
           kampf_höchstens = zufall(6) + 1
-          kampf kampf.wild1
+          kampf kämpfe.wild1
       sonst wenn random_encounter_id = 1
         wenn nicht kein_kampf
           kampf_höchstens = zufall(3)
-          kampf kampf.wild2
+          kampf kämpfe.wild2
       sonst wenn random_encounter_id = 2
         hunt_karen
       sonst wenn random_encounter_id = 3
         wenn nicht kein_kampf
           kampf_höchstens = zufall(2)
-          kampf kampf.wild3
+          kampf kämpfe.wild3
       sonst wenn random_encounter_id = 4
         hunt_viper
       sonst wenn random_encounter_id = 5
         wenn nicht kein_kampf
           kampf_höchstens = zufall(6) + 1
-          kampf kampf.wild4
+          kampf kämpfe.wild4
       sonst wenn random_encounter_id = 6
         wenn nicht kein_kampf
           kampf_höchstens = zufall(3) + 3
-          kampf kampf.wild4
+          kampf kämpfe.wild4
       sonst wenn random_encounter_id = 7
         wenn nicht kein_kampf
           kampf_höchstens = zufall(2) + 1
-          kampf kampf.wild5
+          kampf kämpfe.wild5
       sonst wenn random_encounter_id = 8
         hunt_rhino
       sonst wenn random_encounter_id = 9
@@ -317,13 +317,13 @@ funktion journey_random_encounter(wert)
       sonst wenn random_encounter_id = 10
         wenn nicht kein_kampf
           kampf_höchstens = zufall(3)
-          kampf kampf.wild6
+          kampf kämpfe.wild6
       sonst wenn random_encounter_id = 11
         hunt_bison
       sonst wenn random_encounter_id = 12
         wenn nicht kein_kampf
           kampf_höchstens = zufall(3)
-          kampf kampf.wild7
+          kampf kämpfe.wild7
       sonst wenn random_encounter_id = 13
         hunt_cavebear
       kampf_ohne_beute = 0
@@ -337,7 +337,7 @@ funktion journey_random_encounter(wert)
   bild_x = bild_x_davor
   bild_y = bild_y_davor
   uhr_läuft = wallclock_update_bak
-  lade_text datei.maptext_ltx
+  lade_text dateien.maptext_ltx
 
 bei reise_begegnung (wert)
   journey_random_encounter wert
@@ -363,7 +363,7 @@ funktion TLK_way_to_ruin(zustand)
     zeit stunden(1)
   sonst wenn zustand = 6
     held = zufallsheld()
-    gesprächsschritt = wahl(talentprobe(held, talent.wildnisleben, 6) > 0, 8, 7)
+    gesprächsschritt = wahl(talentprobe(held, talente.wildnisleben, 6) > 0, 8, 7)
   sonst wenn zustand = 8
     zeit stunden(1)
     TRV_ford_test 0, 30
@@ -377,10 +377,10 @@ funktion TLK_way_to_ruin(zustand)
     bis g_tlk_ruin_hero_counter = 7
     gesprächsschritt = wahl(g_tlk_ruin_hero_counter = 7, 13, 10)
   sonst wenn zustand = 10
-    gesprächsschritt = wahl(talentprobe(ruinen_held, talent.schwimmen, 5) > 0, 11, 12)
+    gesprächsschritt = wahl(talentprobe(ruinen_held, talente.schwimmen, 5) > 0, 11, 12)
   sonst wenn zustand = 12
     schaden ruinen_held, zufall(4) + 1
-    krankheit ruinen_held, krankheit.dumpfschaedel, 25 - (held.eigenschaft[ruinen_held, eigenschaft.kk] + held.eigenschaft_zuschlag[ruinen_held, eigenschaft.kk])
+    krankheit ruinen_held, krankheiten.dumpfschaedel, 25 - (held.eigenschaft[ruinen_held, eigenschaften.kk] + held.eigenschaft_zuschlag[ruinen_held, eigenschaften.kk])
     verlieren ruinen_held, 10, spieltext(506)
   sonst wenn zustand = 13 oder zustand = 25 oder zustand = 34 oder zustand = 59 oder zustand = 62
     zeit minuten(30)
@@ -389,11 +389,11 @@ funktion TLK_way_to_ruin(zustand)
   sonst wenn zustand = 15 oder zustand = 16
     zeit minuten(20)
   sonst wenn zustand = 17
-    gesprächsschritt = wahl(talentprobe(held2, talent.orientierung, 5) > 0, 18, 19)
+    gesprächsschritt = wahl(talentprobe(held2, talente.orientierung, 5) > 0, 18, 19)
   sonst wenn zustand = 19
     zeit minuten(20)
     ruinen_held = zufallsheld()
-    gesprächsschritt = wahl(eigenschaftsprobe(ruinen_held, eigenschaft.ge, 2) > 0, 20, 21)
+    gesprächsschritt = wahl(eigenschaftsprobe(ruinen_held, eigenschaften.ge, 2) > 0, 20, 21)
   sonst wenn zustand = 20
     verlieren zufallsheld(), 5, spieltext(506)
   sonst wenn zustand = 21
@@ -411,23 +411,23 @@ funktion TLK_way_to_ruin(zustand)
   sonst wenn zustand = 28
     held = 0
     für i von (g_tlk_ruin_hero_counter := 0) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talent.orientierung, 0) > 0
+      wenn lebt_in_gruppe(held) und talentprobe(held, talente.orientierung, 0) > 0
         g_tlk_ruin_hero_counter = g_tlk_ruin_hero_counter + 1
       held = held + 1
     gesprächsschritt = wahl(helden_zahl() / 2 < g_tlk_ruin_hero_counter, 29, 30)
   sonst wenn zustand = 41
     ereignisbild = 1
-    bild bild.burg_dämmerung
+    bild bilder.burg_dämmerung
     zeit minuten(90)
     neu_zeichnen = 1
   sonst wenn zustand = 42 oder zustand = 60
     zeit minuten(150)
   sonst wenn zustand = 67 oder zustand = 44
-    gs_travel_detour = dungeon.hyggeliks_ruine
+    gs_travel_detour = dungeons.hyggeliks_ruine
   sonst wenn zustand = 48
     held = 0
     für i von (g_tlk_ruin_hero_counter := 0) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talent.orientierung, 0) > 0
+      wenn lebt_in_gruppe(held) und talentprobe(held, talente.orientierung, 0) > 0
         g_tlk_ruin_hero_counter = g_tlk_ruin_hero_counter + 1
       held = held + 1
     gesprächsschritt = wahl(helden_zahl() / 2 < g_tlk_ruin_hero_counter, 49, 50)

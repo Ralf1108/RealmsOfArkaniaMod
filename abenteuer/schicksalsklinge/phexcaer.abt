@@ -2,18 +2,18 @@
 
 # carriage station: no ride to the Einsiedlersee; asking for Alrik Derondan sets gs_alrik_derondan
 funktion PHX_fuhrhaus()
-  gesicht gesicht.frau_mit_stirnreif
+  gesicht gesichter.frau_mit_stirnreif
   antwort = dialog_pflicht(mit_gesicht, 0, text2(0), text2(1), text2(2), text2(3))
   wenn antwort = 1
-    dialog_kurz gesicht.ritter, text2(4)
+    dialog_kurz gesichter.ritter, text2(4)
   sonst wenn antwort = 2
     antwort = dialog_pflicht(mit_gesicht, 0, text2(5), text2(6), text2(7), text2(8))
-    dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(10), wahl(antwort = 2, text2(11), text2(12)))
+    dialog_kurz gesichter.ritter, wahl(antwort = 1, text2(10), wahl(antwort = 2, text2(11), text2(12)))
     wenn antwort = 3
       gs_alrik_derondan = 1
-    dialog_kurz gesicht.ritter, text2(13)
+    dialog_kurz gesichter.ritter, text2(13)
   sonst
-    dialog_kurz gesicht.ritter, text2(9)
+    dialog_kurz gesichter.ritter, text2(9)
 
 # stadthaus of Phexcaer: the town archive costs 10 D (without any further effect)
 funktion PHX_stadthaus()
@@ -41,7 +41,7 @@ funktion PHX_spielhaus()
     ausgabe text2(29)
     held = 0
     für stelle von (num_passed := (antwort := 0)) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talent.falschspiel, 3) > 0
+      wenn lebt_in_gruppe(held) und talentprobe(held, talente.falschspiel, 3) > 0
         num_passed = num_passed + 1
       held = held + 1
     stelle = zufall(20)
@@ -76,7 +76,7 @@ funktion PHX_spielhaus()
 funktion PHX_villa_gremob()
   ausgabe wahl(nicht gs_gremob_invited, text2(40), text2(39))
   wenn gs_gremob_invited
-    kampf kampf.phex24
+    kampf kämpfe.phex24
 
 # the brothel: a date (gs_harlot_date) or a night for free (+30 estimation of Rahja)
 funktion PHX_bordell()
@@ -89,9 +89,9 @@ funktion PHX_bordell()
     wenn antwort = 1 oder antwort = 2
       gs_harlot_date = 1
   sonst wenn antwort = 2
-    plog_alt = göttergunst[gott.rahja]
-    göttergunst[gott.rahja] = göttergunst[gott.rahja] + 30
-    gunstlog gott.rahja, plog_alt, 5
+    plog_alt = göttergunst[götter.rahja]
+    göttergunst[götter.rahja] = göttergunst[götter.rahja] + 30
+    gunstlog götter.rahja, plog_alt, 5
     zeit_bis stunden(7)
     eingabe text2(49), 0
   sonst wenn antwort = 3
@@ -112,7 +112,7 @@ funktion PHX_apotheke()
     wenn antwort = 3
       münzen = münzen - 1000
       setze_geld münzen
-      gib gegenstand.wirselkraut
+      gib gegenstände.wirselkraut
     sonst
       eingabe text2(69), 0
   sonst wenn antwort = 2
@@ -156,7 +156,7 @@ funktion PHX_apotheke()
       wenn antwort = 3
         münzen = münzen - 1000
         setze_geld münzen
-        gib gegenstand.wirselkraut
+        gib gegenstände.wirselkraut
       sonst
         eingabe text2(69), 0
   bild_aus
@@ -213,7 +213,7 @@ funktion PHX_drogentempel()
   bild_zeigen 0
   münzen = geld()
   wenn uhr >= stunden(15) und uhr <= stunden(19)
-    gesicht gesicht.kapuze_braun
+    gesicht gesichter.kapuze_braun
     nr_heroes = helden_zahl()
     wenn gs_drug_timer und nr_heroes * 2000 <= münzen
       dialog mit_gesicht, text2(15), text2(14)
@@ -237,11 +237,11 @@ funktion PHX_drogentempel()
           dialog mit_gesicht, text2(15), text2(8)
           gs_drug_timer = 10
   sonst
-    gesicht gesicht.kapuze_rot
+    gesicht gesichter.kapuze_rot
     nr_heroes = helden_zahl()
     wenn gs_gremob_invited
       dialog mit_gesicht, text2(16), text2(29)
-      kampf kampf.phex3
+      kampf kämpfe.phex3
     sonst wenn gs_drug_timer und nr_heroes * 2500 <= münzen
       dialog mit_gesicht, text2(16), text2(28)
       münzen = münzen - nr_heroes * 2500
@@ -271,7 +271,7 @@ funktion PHX_phextempel()
   wenn gs_ptemple_closed
     ausgabe text2(60)
   sonst
-    gesicht gesicht.frau_mit_kapuze
+    gesicht gesichter.frau_mit_kapuze
     ausgabe text2(33)
     antwort = dialog_pflicht(mit_gesicht, text2(32), text2(34), text2(35), text2(36), text2(37))
     wenn antwort = 1
@@ -283,7 +283,7 @@ funktion PHX_phextempel()
         ortsnummer = 59
         textbreite = 3
         loc_bak = ortsart
-        ortsart = ortsart.tempel
+        ortsart = ortsarten.tempel
         tempel
         ortsart = loc_bak
         textbreite = breite_davor
@@ -300,7 +300,7 @@ funktion PHX_phextempel()
         ortsnummer = 59
         textbreite = 3
         loc_bak = ortsart
-        ortsart = ortsart.tempel
+        ortsart = ortsarten.tempel
         tempel
         ortsart = loc_bak
         textbreite = breite_davor
@@ -315,15 +315,15 @@ funktion PHX_phextempel()
       ortsnummer = 59
       textbreite = 3
       loc_bak = ortsart
-      ortsart = ortsart.tempel
+      ortsart = ortsarten.tempel
       tempel
       ortsart = loc_bak
       textbreite = breite_davor
 
 funktion PHX_alrik_derondan()
   topic = 0
-  lade_text2 datei.phex2_ltx
-  gesicht gesicht.mann_mit_narbe
+  lade_text2 dateien.phex2_ltx
+  gesicht gesichter.mann_mit_narbe
   antwort = dialog_pflicht(mit_gesicht, text2(61), text2(62), text2(63), text2(64), text2(65))
   wenn antwort = 1
     antwort = dialog_pflicht(mit_gesicht, text2(61), text2(66), text2(67), text2(68), text2(69))
@@ -376,7 +376,7 @@ funktion PHX_alrik_derondan()
     sonst wenn antwort = 2
       dialog mit_gesicht, text2(61), text2(78)
     sonst
-      dialog mit_gesicht, text2(61), wahl(eigenschaftsprobe(erster_held(), eigenschaft.ch, 0) > 0, text2(92), text2(78))
+      dialog mit_gesicht, text2(61), wahl(eigenschaftsprobe(erster_held(), eigenschaften.ch, 0) > 0, text2(92), text2(78))
   gs_alrik_derondan = 0
-  lade_gespräch datei.tavern_tlk
+  lade_gespräch dateien.tavern_tlk
 

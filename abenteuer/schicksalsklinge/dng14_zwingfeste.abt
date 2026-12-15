@@ -6,8 +6,8 @@ funktion DNG14_dive(diver_pos, handicap, dest_x)
   für i von 0 bis 6
     held = i
     wenn i != diver_pos und lebt_in_gruppe(held)
-      wenn talentprobe(held, talent.schwimmen, handicap) <= 0
-        ausgabe format(text(42), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.nominativ))
+      wenn talentprobe(held, talente.schwimmen, handicap) <= 0
+        ausgabe format(text(42), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ))
         schaden held, 2W6
       sonst
         ausgabe format(text(43), name(held))
@@ -35,7 +35,7 @@ funktion DNG15_riddle()
         gs_dng15_lever_north = 1
       wenn gs_dng15_lever_south und gs_dng15_lever_north
         ausgabe text(32)
-        kartenfeld_setze 9, 3, kartenart.tür_offen, 0
+        kartenfeld_setze 9, 3, kartenarten.tür_offen, 0
         ap_jeder 10
       sonst
         ausgabe text(28)
@@ -60,24 +60,24 @@ dungeon 14
       fluchtfeld[nord] = feld(0, 3, 8, ost)
       fluchtfeld[west] = feld(0, 2, 14, süd)
       fluchtfeld[süd] = feld(0, 2, 14, süd)
-      kampf kampf.dtho03
+      kampf kämpfe.dtho03
     sonst wenn hier = feld(0, 2, 4) und hier != feld_davor und nicht gs_dng14_money_flag
       wenn janein(text(1))
         gs_dng14_money_flag = 1
         geld_gruppe = geld()
         geld_gruppe = geld_gruppe + 2210
         setze_geld geld_gruppe
-        plog_alt = göttergunst[gott.phex]
-        göttergunst[gott.phex] = -100
-        gunstlog gott.phex, plog_alt, 10
+        plog_alt = göttergunst[götter.phex]
+        göttergunst[götter.phex] = -100
+        gunstlog götter.phex, plog_alt, 10
         ausgabe text(2)
     sonst wenn hier = feld(0, 5, 3) und hier != feld_davor und nicht gs_dng14_alarm_flag
-      wenn talentprobe(held, talent.sinnesschaerfe, 6) <= 0
+      wenn talentprobe(held, talente.sinnesschaerfe, 6) <= 0
         ausgabe text(3)
         gs_dng14_alarm_flag = 1
     sonst wenn hier = feld(0, 6, 2) und hier != feld_davor und gs_dng14_alarm_flag
       flucht_nach feld(0, 5, 4, süd)
-      kampf kampf.dtho06
+      kampf kämpfe.dtho06
     sonst wenn hier = feld(0, 7, 6) und hier != feld_davor und blick = nord
       beute_menge gs_dng14_chest_pantry, text(4)
     sonst wenn hier = feld(0, 6, 11) und hier != feld_davor und blick = ost
@@ -87,43 +87,43 @@ dungeon 14
       fluchtfeld[ost] = feld(0, 11, 11, ost)
       fluchtfeld[west] = feld(0, 9, 14, süd)
       fluchtfeld[süd] = feld(0, 9, 14, süd)
-      kampf kampf.dtho09
+      kampf kämpfe.dtho09
     sonst wenn hier = feld(0, 11, 14) und hier != feld_davor und zufall(100) <= 10
       flucht_nach feld(0, 8, 14, west)
-      kampf kampf.dtho10
+      kampf kämpfe.dtho10
     sonst wenn hier = feld(0, 11, 14) und hier != feld_davor und blick = ost
       ausgabe text(6)
     sonst wenn hier = feld(0, 13, 7) und hier != feld_davor und gs_dng14_poisontrap != 0
       ausgabe text(10)
       ausgabe text(11)
       gs_dng14_poisontrap = 2
-      karte[7 * 16 + 12] = oder_bits(karte[7 * 16 + 12], kartenart.wand_beweglich * 16)
+      karte[7 * 16 + 12] = oder_bits(karte[7 * 16 + 12], kartenarten.wand_beweglich * 16)
     sonst wenn hier = feld(0, 13, 5) und hier != feld_davor
       gs_dng14_poisontrap = 0
     sonst wenn hier = feld(0, 11, 10) und hier != feld_davor und zufall(100) <= 10
       flucht_nach feld(0, 9, 11, west)
-      kampf kampf.dtho13
+      kampf kämpfe.dtho13
     sonst wenn hier = feld(0, 10, 3) und hier != feld_davor
       ausgabe text(12)
     sonst wenn hier = feld(0, 4, 11) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng14_secretdoor1 != 2
-      wenn gs_dng14_secretdoor1 != 0 oder talentprobe(held, talent.sinnesschaerfe, 4) > 0
+      wenn gs_dng14_secretdoor1 != 0 oder talentprobe(held, talente.sinnesschaerfe, 4) > 0
         gs_dng14_secretdoor1 = 1
         zeile = format(text(7), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(wahl((wert := talentprobe(held, talente.schloesser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fälle.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn wert > 0
-          kartenfeld_setze 5, 11, kartenart.gang
+          kartenfeld_setze 5, 11, kartenarten.gang
           gs_dng14_secretdoor1 = 2
           position_neu
         blick_davor = blick
     sonst wenn hier = feld(0, 11, 7) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng14_secretdoor2 != 2
-      wenn gs_dng14_secretdoor2 != 0 oder talentprobe(held, talent.sinnesschaerfe, 4) > 0
+      wenn gs_dng14_secretdoor2 != 0 oder talentprobe(held, talente.sinnesschaerfe, 4) > 0
         gs_dng14_secretdoor2 = 1
         zeile = format(text(7), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, 6)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(wahl((wert := talentprobe(held, talente.schloesser, 6)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fälle.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn wert > 0
-          kartenfeld_setze 12, 7, kartenart.gang
+          kartenfeld_setze 12, 7, kartenarten.gang
           gs_dng14_secretdoor2 = 2
           position_neu
         sonst
@@ -131,19 +131,19 @@ dungeon 14
         blick_davor = blick
     sonst wenn hier = feld(1, 1, 8) und hier != feld_davor und zufall(100) <= 30
       flucht_nach feld(1, 1, 6, nord)
-      kampf kampf.dtho18
+      kampf kämpfe.dtho18
     sonst wenn hier = feld(1, 1, 11) und hier != feld_davor und zufall(100) <= 5
       fluchtfeld[ost] = feld(1, 1, 9, nord)
       fluchtfeld[nord] = feld(1, 1, 9, nord)
       fluchtfeld[west] = feld(1, 1, 14, süd)
       fluchtfeld[süd] = feld(1, 1, 14, süd)
-      kampf kampf.dtho19
+      kampf kämpfe.dtho19
     sonst wenn hier = feld(1, 1, 14) und hier != feld_davor und zufall(100) <= 10
       fluchtfeld[nord] = feld(1, 1, 12, nord)
       fluchtfeld[süd] = feld(1, 5, 14, ost)
       fluchtfeld[ost] = feld(1, 5, 14, ost)
       fluchtfeld[west] = feld(1, 1, 14, nord)
-      kampf kampf.dtho20
+      kampf kämpfe.dtho20
     sonst wenn hier = feld(1, 13, 13) und hier != feld_davor
       wenn janein(text(13))
         ausgabe text(14)
@@ -155,7 +155,7 @@ dungeon 14
       fluchtfeld[ost] = feld(1, 11, 10, ost)
       fluchtfeld[west] = feld(1, 9, 14, süd)
       fluchtfeld[süd] = feld(1, 9, 14, süd)
-      wenn nicht kampf(wahl(zufall(100) <= 50, kampf.dtho21a, kampf.dtho21b))
+      wenn nicht kampf(wahl(zufall(100) <= 50, kämpfe.dtho21a, kämpfe.dtho21b))
         gs_dng14_lvl2_fight = 1
     sonst wenn hier = feld(1, 8, 9) und hier != feld_davor
       ausgabe text(15)
@@ -164,7 +164,7 @@ dungeon 14
       fluchtfeld[ost] = feld(1, 12, 6, ost)
       fluchtfeld[west] = feld(1, 10, 9, süd)
       fluchtfeld[süd] = feld(1, 10, 9, süd)
-      kampf kampf.dtho23
+      kampf kämpfe.dtho23
     sonst wenn (hier = feld(1, 8, 2) oder hier = feld(1, 8, 5)) und hier != feld_davor und blick = west
       ausgabe text(16)
     sonst wenn hier = feld(1, 12, 2) und hier != feld_davor und blick = ost
@@ -180,24 +180,24 @@ dungeon 14
       gs_dng14_ugdalf_done = 1
       gs_quest_ugdalf = 3
     sonst wenn hier = feld(1, 1, 9) und (hier != feld_davor oder blick != blick_davor) und blick = süd und gs_dng14_secretdoor3 != 2
-      wenn gs_dng14_secretdoor3 != 0 oder talentprobe(held, talent.sinnesschaerfe, 4) > 0
+      wenn gs_dng14_secretdoor3 != 0 oder talentprobe(held, talente.sinnesschaerfe, 4) > 0
         gs_dng14_secretdoor3 = 1
         zeile = format(text(7), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(wahl((wert := talentprobe(held, talente.schloesser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fälle.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn wert > 0
-          kartenfeld_setze 1, 10, kartenart.gang
+          kartenfeld_setze 1, 10, kartenarten.gang
           gs_dng14_secretdoor3 = 2
           position_neu
         blick_davor = blick
     sonst wenn hier = feld(1, 7, 10) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng14_secretdoor4 != 2
-      wenn gs_dng14_secretdoor4 != 0 oder talentprobe(held, talent.sinnesschaerfe, 8) > 0
+      wenn gs_dng14_secretdoor4 != 0 oder talentprobe(held, talente.sinnesschaerfe, 8) > 0
         gs_dng14_secretdoor4 = 1
         zeile = format(text(7), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, 7)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(wahl((wert := talentprobe(held, talente.schloesser, 7)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fälle.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn wert > 0
-          kartenfeld_setze 6, 10, kartenart.gang
+          kartenfeld_setze 6, 10, kartenarten.gang
           gs_dng14_secretdoor4 = 2
           position_neu
         blick_davor = blick
@@ -205,12 +205,12 @@ dungeon 14
       ausgabe text(20)
     sonst wenn hier = feld(2, 4, 13) und hier != feld_davor
       wenn janein(text(21))
-        wert = stapel_gruppe(gegenstand.seil)
-        wert = wert + stapel_gruppe(gegenstand.strickleiter)
+        wert = stapel_gruppe(gegenstände.seil)
+        wert = wert + stapel_gruppe(gegenstände.strickleiter)
         held = 0
         für held_nr von 0 bis 6
           held = held_nr
-          wenn lebt_in_gruppe(held) und held.typ[held] = typ.magier und held.stab[held] > 2
+          wenn lebt_in_gruppe(held) und held.typ[held] = typen.magier und held.stab[held] > 2
             wert = wert + 1
         wiederhole
           held_nr = frage_n(text(22), wahl(wert >= 5, 3, 2), text(23), text(24), text(25))
@@ -219,8 +219,8 @@ dungeon 14
           held = 0
           für held_nr von 0 bis 6
             held = held_nr
-            wenn lebt_in_gruppe(held) und talentprobe(held, talent.klettern, 0) <= 0
-              ausgabe format(text(26), name(held), fürwort(held.geschlecht[held], fall.akkusativ))
+            wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 0) <= 0
+              ausgabe format(text(26), name(held), fürwort(held.geschlecht[held], fälle.akkusativ))
               schaden held, zufall(6)
           y = y - 1
           ebene_tiefer
@@ -228,7 +228,7 @@ dungeon 14
           held = 0
           für held_nr von 0 bis 6
             held = held_nr
-            wenn lebt_in_gruppe(held) und talentprobe(held, talent.klettern, 4) <= 0
+            wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 4) <= 0
               ausgabe format(text(27), name(held))
               schaden held, 2W6 + 4
           y = y - 1
@@ -236,19 +236,19 @@ dungeon 14
     sonst wenn hier = feld(2, 2, 14) und hier != feld_davor und nicht gs_dng14_torches_flag
       wenn janein(text(28))
         gs_dng14_torches_flag = 1
-        gib gegenstand.fackel, 4
+        gib gegenstände.fackel, 4
     sonst wenn hier = feld(2, 3, 1) und hier != feld_davor und nicht gs_dng14_spooky_flag
       gs_dng14_spooky_flag = 1
       ausgabe text(29)
       held = 0
       für held_nr von 0 bis 6
         held = held_nr
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ta, 0) <= 0
-          eigenschaft_ändern held, eigenschaft.mu, -2, stunden(6)
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ta, 0) <= 0
+          eigenschaft_ändern held, eigenschaften.mu, -2, stunden(6)
     sonst wenn hier = feld(2, 1, 2) und hier != feld_davor und nicht gs_dng14_spear_flag
       wenn janein(text(30))
         gs_dng14_spear_flag = 1
-        gib gegenstand.speer
+        gib gegenstände.speer
     sonst wenn hier = feld(2, 9, 7) und hier != feld_davor
       wenn janein(text(31))
         zeit stunden(12)
@@ -256,21 +256,21 @@ dungeon 14
       x = x_davor
       y = y_davor
     sonst wenn hier = feld(2, 7, 7) und hier != feld_davor
-      dialog_kurz gesicht.skelett_an_der_wand, text(33)
+      dialog_kurz gesichter.skelett_an_der_wand, text(33)
     sonst wenn hier = feld(2, 13, 7) und hier != feld_davor
-      dialog_kurz gesicht.skelett_an_der_wand, text(34)
+      dialog_kurz gesichter.skelett_an_der_wand, text(34)
     sonst wenn hier = feld(2, 14, 5) und hier != feld_davor
       ausgabe text(36)
       schaden_gruppe 2W6
     sonst wenn hier = feld(2, 14, 3) und hier != feld_davor und blick = nord
       ausgabe text(37)
-    sonst wenn hier = feld(2, 14, 5) und (hier != feld_davor oder blick != blick_davor) und blick = nord und gs_dng14_secretdoor5 != 2 und (gs_dng14_secretdoor5 != 0 oder talentprobe(held, talent.sinnesschaerfe, 6) > 0)
+    sonst wenn hier = feld(2, 14, 5) und (hier != feld_davor oder blick != blick_davor) und blick = nord und gs_dng14_secretdoor5 != 2 und (gs_dng14_secretdoor5 != 0 oder talentprobe(held, talente.sinnesschaerfe, 6) > 0)
       gs_dng14_secretdoor5 = 1
       zeile = format(text(7), name(held))
-      zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, 4)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fall.nominativ))
+      zeile2 = format(wahl((wert := talentprobe(held, talente.schloesser, 4)) > 0, text(8), text(9)), fürwort(held.geschlecht[held], fälle.nominativ))
       ausgabe verbinde(zeile, zeile2)
       wenn wert > 0
-        kartenfeld_setze 14, 4, kartenart.gang
+        kartenfeld_setze 14, 4, kartenarten.gang
         gs_dng14_secretdoor5 = 2
         position_neu
       blick_davor = blick
@@ -278,23 +278,23 @@ dungeon 14
       ausgabe text(35)
     sonst wenn (hier = feld(3, 10, 10) und blick = ost oder hier = feld(3, 14, 10) und blick = west) und hier != feld_davor
       wenn janein(text(38))
-        wenn besitzer(gegenstand.seil) != -1 oder besitzer(gegenstand.strickleiter) != -1
+        wenn besitzer(gegenstände.seil) != -1 oder besitzer(gegenstände.strickleiter) != -1
           wenn (held_nr := wähle_held(text(39))) != -1
             held = held_nr
-            wenn talentprobe(held, talent.schwimmen, 8) <= 0
-              ausgabe format(text(40), name(held), fürwort(held.geschlecht[held], fall.nominativ))
+            wenn talentprobe(held, talente.schwimmen, 8) <= 0
+              ausgabe format(text(40), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
               schaden held, zufall(6)
               x = wahl(hier = feld(3, 10, 10), 9, 13)
               wenn held.tot[held]
                 ausgabe format(text(63), name(held))
                 statuszeile
             sonst
-              ausgabe format(text(41), name(held), fürwort(held.geschlecht[held], fall.nominativ))
+              ausgabe format(text(41), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
               DNG14_dive held_nr, 2, wahl(hier = feld(3, 10, 10), 13, 9)
         sonst
           DNG14_dive -1, 8, wahl(hier = feld(3, 10, 10), 13, 9)
     sonst wenn hier = feld(3, 6, 11) und hier != feld_davor
-      dialog_kurz gesicht.toter, text(44)
+      dialog_kurz gesichter.toter, text(44)
     sonst wenn (hier = feld(3, 4, 1) oder hier = feld(3, 12, 7) oder hier = feld(3, 1, 3) oder hier = feld(3, 6, 7)) und hier != feld_davor
       ausgabe text(45)
     sonst wenn hier = feld(3, 4, 13) und hier != feld_davor
@@ -302,7 +302,7 @@ dungeon 14
     sonst wenn hier = feld(3, 3, 3) und hier != feld_davor und nicht gs_dng14_hatchet_flag
       wenn janein(text(46))
         gs_dng14_hatchet_flag = 1
-        gib gegenstand.hacke
+        gib gegenstände.hacke
     sonst wenn hier = feld(3, 11, 13) und hier != feld_davor und blick = ost
       ausgabe text(48)
     sonst wenn hier = feld(3, 12, 12) und hier != feld_davor
@@ -311,7 +311,7 @@ dungeon 14
     sonst wenn hier = feld(3, 7, 3) und hier != feld_davor und nicht gs_dng14_ring_flag
       wenn janein(text(50))
         gs_dng14_ring_flag = 1
-        gib gegenstand.ring_blau
+        gib gegenstände.ring_blau
     sonst wenn hier = feld(3, 11, 1) und hier != feld_davor
       wenn janein(text(51))
         ausgabe text(52)
@@ -324,12 +324,12 @@ dungeon 14
         dungeon_verlassen
         x = 22
         y = 5
-        ortsart = ortsart.kein
+        ortsart = ortsarten.kein
         blick = süd
     sonst wenn hier = feld(4, 5, 13) und hier != feld_davor und nicht gs_dng14_orknase_flag
       wenn janein(text(57))
         gs_dng14_orknase_flag = 1
-        gib gegenstand.orknase
+        gib gegenstände.orknase
     sonst wenn hier = feld(4, 12, 9) und hier != feld_davor und blick = süd
       ausgabe text(58)
     sonst wenn hier = feld(4, 5, 9) und hier != feld_davor und blick = nord
@@ -341,7 +341,7 @@ dungeon 14
       dungeon_verlassen
       x = 2
       y = 13
-      ortsart = ortsart.kein
+      ortsart = ortsarten.kein
       blick = nord
     textbreite = breite_davor
     feld_davor = hier

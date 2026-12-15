@@ -240,7 +240,7 @@ static const char *im_befehl;	/* Befehl, dessen Angaben gerade gelesen werden */
 static int zahl_gelesen;	/* der letzte Wert war eine Zahl im Text */
 static void nutzung(const char *n)
 {
-	if (strncmp(n, "talent.", 7) && strncmp(n, "zauber.", 7) && strncmp(n, "eigenschaft.", 12)) return;
+	if (strncmp(n, "talente.", 8) && strncmp(n, "zauber.", 7) && strncmp(n, "eigenschaften.", 14)) return;
 	nutzungen = groesser(nutzungen, nutzung_n, sizeof(*nutzungen)); nutzungen[nutzung_n].name = n; nutzungen[nutzung_n].befehl = im_befehl; nutzungen[nutzung_n++].q = hier();
 }
 static int suche_name(const char *n, int32_t *w)
@@ -295,6 +295,20 @@ static void unbekannt(const char *n)
 	int i; const char *a;
 	if ((i = streu_suche(n, 0, 1)) >= 0) nicht_sichtbar(n, skript_merker_liste[i].intern, skript_merker_liste[i].ab, skript_merker_liste[i].bis);
 	if ((i = streu_suche(n, 1, 1)) >= 0) nicht_sichtbar(n, skript_befehle[i].intern, skript_befehle[i].ab, skript_befehle[i].bis);
+	{	/* bis 15.12.2026 hiessen die Gruppen fester Namen in der Einzahl: talent.klettern ist jetzt talente.klettern */
+		static const char *const alt[][2] = { { "gegenstand", "gegenstaende" }, { "talent", "talente" }, { "eigenschaft", "eigenschaften" }, { "krankheit", "krankheiten" },
+			{ "gott", "goetter" }, { "typ", "typen" }, { "platz", "plaetze" }, { "klang", "klaenge" }, { "fall", "faelle" }, { "kartenart", "kartenarten" },
+			{ "jahreszeit", "jahreszeiten" }, { "tuer", "tueren" }, { "gesicht", "gesichter" }, { "bild", "bilder" }, { "kampf", "kaempfe" }, { "ort", "orte" },
+			{ "dungeon", "dungeons" }, { "person", "personen" }, { "datei", "dateien" }, { "ortsart", "ortsarten" }, { "figur", "figuren" }, { "beugung", "beugungen" },
+			{ "geheimtuer", "geheimtueren" }, { "stadtfeld", "stadtfelder" }, { "landweg", "landwege" }, { "abzweig", "abzweige" }, { "richtung", "richtungen" },
+			{ "zustand", "zustaende" }, { "gebiet", "gebiete" }, { "waffenbild", "waffenbilder" }, { "kampfaktion", "kampfaktionen" }, { "see", "seen" }, { "merkmal", "merkmale" } };
+		const char *const punkt = strchr(n, '.'); char neu[96]; int32_t w;
+		for (i = 0; punkt && i < (int)(sizeof(alt) / sizeof(alt[0])); i++)
+			if ((size_t)(punkt - n) == strlen(alt[i][0]) && !strncmp(n, alt[i][0], punkt - n) && strlen(alt[i][1]) + strlen(punkt) < sizeof(neu)) {
+				sprintf(neu, "%s%s", alt[i][1], punkt);
+				if (suche_name(neu, &w)) fehler("%s heißt jetzt %s: Gruppen fester Namen stehen in der Mehrzahl", n, neu);
+			}
+	}
 	if ((a = aehnlich(n, 0))) fehler("unbekannt: %s. Meinst du %s?", n, a);
 	fehler("unbekannt: %s", n);
 }
@@ -350,7 +364,7 @@ static int art_passt(const char *befehl, char art, int32_t w, const char *name, 
 	if (!a->art) return 1;
 	if (l && name[l] && (strlen(a->vorsatz) != l || strncmp(a->vorsatz, name, l))) { snprintf(z, platz, "%s: hier gehört ein Name mit %s. hin, nicht %s", befehl, a->vorsatz, name); return 0; }
 	if (w >= a->von && w <= a->bis) return 1;
-	snprintf(z, platz, "%s: %s %d gibt es nicht, nur %d bis %d", befehl, a->vorsatz, (int)w, a->von, a->bis); return 0;
+	snprintf(z, platz, "%s: %d gibt es bei %s nicht, nur %d bis %d", befehl, (int)w, a->vorsatz, a->von, a->bis); return 0;
 }
 /* Passt eine feste Angabe zur Art im Muster? Was erst beim Spielen feststeht, prueft lauf() */
 static void angabe_pruefen(const char *name, char art, int32_t w)

@@ -5,10 +5,10 @@ variable g_travel_event_axes[6] = 8, 11, 33, 16, 135, 255
 
 # laedt FEATURE.LTX und die zum Ereignis gehoerende FEATUREn.LTX. 146 ist der Kraeuterplatz am Hjaldorval, seine Texte stehen bei 71
 funktion TRV_load_textfile(nummer)
-  lade_text datei.feature_ltx
+  lade_text dateien.feature_ltx
   wenn nummer = -1
     nummer = g_travel_event_id
-  lade_text2 wahl(nummer = 146, datei.feature4_ltx, wahl(nummer = 37 oder nummer = 47 oder nummer = 100, datei.feature9_ltx, wahl(nummer = 16, datei.feature8_ltx, wahl(nummer < 30, datei.feature1_ltx, wahl(nummer < 54, datei.feature2_ltx, wahl(nummer < 70, datei.feature3_ltx, wahl(nummer < 90, datei.feature4_ltx, wahl(nummer < 111, datei.feature5_ltx, wahl(nummer < 126, datei.feature6_ltx, wahl(nummer < 143, datei.feature7_ltx, datei.feature8_ltx))))))))))
+  lade_text2 wahl(nummer = 146, dateien.feature4_ltx, wahl(nummer = 37 oder nummer = 47 oder nummer = 100, dateien.feature9_ltx, wahl(nummer = 16, dateien.feature8_ltx, wahl(nummer < 30, dateien.feature1_ltx, wahl(nummer < 54, dateien.feature2_ltx, wahl(nummer < 70, dateien.feature3_ltx, wahl(nummer < 90, dateien.feature4_ltx, wahl(nummer < 111, dateien.feature5_ltx, wahl(nummer < 126, dateien.feature6_ltx, wahl(nummer < 143, dateien.feature7_ltx, dateien.feature8_ltx))))))))))
   g_travel_event_id = nummer
 
 # executes a fight and load a textfile
@@ -26,7 +26,7 @@ funktion TRV_found_herb_place(hunt_hint)
     TRV_inside_herb_place
 
 funktion TRV_inside_herb_place()
-  bild bild.hügel_tag
+  bild bilder.hügel_tag
   held_nr = wähle_held(spieltext(326))
   wenn held_nr != -1
     hours = eingabe(spieltext(327), 1)
@@ -51,10 +51,10 @@ funktion TRV_found_camp_place(bonus_type)
     sonst wenn bonus_type = 2
       kräuter_zuschlag = -3
     guter_lagerplatz = 1
-    ortsart = ortsart.wildnislager
+    ortsart = ortsarten.wildnislager
     ort_besuchen
-    guter_lagerplatz = ortsart.kein
-    ortsart = ortsart.kein
+    guter_lagerplatz = ortsarten.kein
+    ortsart = ortsarten.kein
     TRV_load_textfile -1
     kräuter_zuschlag = 0
     vorräte_zuschlag = 0
@@ -67,7 +67,7 @@ funktion TRV_found_replenish_place(herb_hint)
   zeile = format(text(16), text(zufall(5) + 11), wahl(herb_hint != 0, text(45), ""))
   antwort = frage_pflicht(zeile, text(21), text(22))
   wenn antwort = 1
-    bild bild.hügel_tag
+    bild bilder.hügel_tag
     für held_nr von 0 bis 6
       lager_wache[held_nr] = 0
       lager_magie[held_nr] = 0
@@ -79,19 +79,19 @@ funktion TRV_found_replenish_place(herb_hint)
 
 # Herberge am Weg: Frage nach Einkehr, dann do_location() mit LOCTYPE_INN
 funktion TRV_found_inn(inn_name_tx, inn_typeindex)
-  bild bild.herberge_abend
+  bild bilder.herberge_abend
   wenn janein(text(23))
     ortstext = inn_name_tx
     ortsnummer = inn_typeindex
-    ortsart = ortsart.herberge
+    ortsart = ortsarten.herberge
     ort_besuchen
-    ortsart = ortsart.kein
+    ortsart = ortsarten.kein
     TRV_load_textfile -1
   bild_ende
 
 # question if you want to rest in a hut
 funktion TRV_enter_hut_question()
-  bild bild.hütte_am_see
+  bild bilder.hütte_am_see
   antwort = janein(text(24))
   bild_ende
   zurück antwort
@@ -106,7 +106,7 @@ funktion TRV_follow_trail_question()
 funktion TRV_cross_a_ford(msg, time, handicap)
   fertig = 0
   ereignisbild = 1
-  bild bild.fluss
+  bild bilder.fluss
   wiederhole
     zeile = format(text(34), msg)
     antwort = frage_pflicht(zeile, text(35), text(36))
@@ -116,7 +116,7 @@ funktion TRV_cross_a_ford(msg, time, handicap)
     sonst
       antwort = janein(text(39))
       wenn antwort = 1
-        gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
+        gs_journey_direction = wahl(gs_journey_direction = richtungen.forward, richtungen.change_to_backward, richtungen.change_to_forward)
         fertig = 1
   bis fertig
   bild_aus
@@ -127,10 +127,10 @@ funktion TRV_cross_a_ford(msg, time, handicap)
 funktion TRV_ford_test(handicap, time)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
-      wenn eigenschaftsprobe(held, eigenschaft.ge, handicap) <= 0
+      wenn eigenschaftsprobe(held, eigenschaften.ge, handicap) <= 0
         zeit minuten(time)
         zeile = format(text(37), name(held))
-        krankheit held, krankheit.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaft.kk] + held.eigenschaft_zuschlag[held, eigenschaft.kk])
+        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.kk] + held.eigenschaft_zuschlag[held, eigenschaften.kk])
         verlieren held, 1, spieltext(506)
       sonst
         zeit minuten(10)
@@ -168,26 +168,26 @@ funktion TRV_ferry(msg, preis)
         zeit stunden(fertig)
         fertig = 1
     sonst wenn janein(text(33))
-      gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
+      gs_journey_direction = wahl(gs_journey_direction = richtungen.forward, richtungen.change_to_backward, richtungen.change_to_forward)
       fertig = 1
   bis fertig
   zurück 1
 
 bei reiseereignis 1
-  TRV_found_inn ort.daspota, 65
+  TRV_found_inn orte.daspota, 65
 
 bei reiseereignis 2
-  gesicht gesicht.jäger
+  gesicht gesichter.jäger
   antwort = dialog_pflicht(mit_gesicht, 0, text2(0), text2(1), text2(2), text2(3))
   wenn antwort = 1 oder antwort = 2
-    dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(4), text2(5))
+    dialog_kurz gesichter.ritter, wahl(antwort = 1, text2(4), text2(5))
     zeit minuten(15)
 
 bei reiseereignis 3
   TRV_ferry text(69), 5
 
 bei reiseereignis 4
-  wenn talentprobe(erster_held(), talent.faehrtensuchen, 2) > 0 und nicht gs_tevent004_flag oder gs_tevent004_flag
+  wenn talentprobe(erster_held(), talente.faehrtensuchen, 2) > 0 und nicht gs_tevent004_flag oder gs_tevent004_flag
     gs_tevent004_flag = 1
     wenn nicht TRV_follow_trail_question()
       TRV_hunt_generic 29, 6, -2, 4, 10, 8, 7, 5, 7, 80, 0
@@ -199,7 +199,7 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
   ausgabe text2(text_start)
   held = 0
   für i von (failed_sneaks_num := 0) bis 6
-    wenn lebt_in_gruppe(held) und talentprobe(held, talent.schleichen, handicap_sneak_1) <= 0
+    wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, handicap_sneak_1) <= 0
       failed_sneaks_num = failed_sneaks_num + 1
     held = held + 1
   wenn failed_sneaks_num
@@ -207,21 +207,21 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
   sonst
     i = wähle_held_pflicht(text2(text_start + 2))
     held = i
-    wenn talentprobe(held, talent.schleichen, handicap_sneak_2) <= 0
+    wenn talentprobe(held, talente.schleichen, handicap_sneak_2) <= 0
       antwort = frage_pflicht(text2(text_start + 1), text2(text_start + 7), text2(text_start + 8))
     sonst
       zeile = format(text2(text_start + 3), name(held))
       eingabe zeile, (failed_sneaks_num := 0)
-      wenn (i := talentprobe(held, talent.schusswaffen, handicap_ranged_weapon)) > 0
+      wenn (i := talentprobe(held, talente.schusswaffen, handicap_ranged_weapon)) > 0
         failed_sneaks_num = failed_sneaks_num + 1
-      wenn (shot2 := talentprobe(held, talent.schusswaffen, handicap_ranged_weapon)) > 0
+      wenn (shot2 := talentprobe(held, talente.schusswaffen, handicap_ranged_weapon)) > 0
         failed_sneaks_num = failed_sneaks_num + 1
       wenn failed_sneaks_num = 2 oder i = 99 oder shot2 = 99
         ausgabe format(text2(text_start + 4), name(held))
         ap_jeder ap_all1
         ap held, ap_hero
         zeit stunden(1)
-        gib gegenstand.proviantpaket, foods1
+        gib gegenstände.proviantpaket, foods1
         antwort = 0
       sonst
         zeile = format(text2(wahl(failed_sneaks_num = 1, text_start + 5, text_start + 6)), name(held))
@@ -229,7 +229,7 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
   wenn antwort = 2
     ap_jeder ap_all2
     wenn foods2 != 0
-      gib gegenstand.proviantpaket, foods2
+      gib gegenstände.proviantpaket, foods2
   sonst wenn antwort = 1
     ausgabe text2(text_start + 9)
     zeit stunden(2)
@@ -239,7 +239,7 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
   neu_zeichnen = 1
 
 bei reiseereignis 5
-  wenn talentprobe(erster_held(), talent.wildnisleben, 0) > 0 und nicht gs_tevent005_flag oder gs_tevent005_flag
+  wenn talentprobe(erster_held(), talente.wildnisleben, 0) > 0 und nicht gs_tevent005_flag oder gs_tevent005_flag
     TRV_found_camp_place 1
     gs_tevent005_flag = 1
 
@@ -248,25 +248,25 @@ bei reiseereignis 6
 
 bei reiseereignis 7
   season = jahreszeit()
-  wenn season = jahreszeit.herbst oder season = jahreszeit.frühling
+  wenn season = jahreszeiten.herbst oder season = jahreszeiten.frühling
     TRV_barrier 16
 
 # Bach ohne Bruecke: Umweg suchen (2 h) oder mit zwei Seilen/Strickleitern, Axt und Hammer eine Bruecke bauen
 funktion TRV_barrier(text_start)
   fertig = 0
-  gesicht gesicht.wasserfall
+  gesicht gesichter.wasserfall
   wiederhole
     antwort = dialog_pflicht(mit_gesicht, 0, text2(text_start + 0), text2(text_start + 1), text2(text_start + 2))
     wenn antwort = 1
       zeit stunden(2)
-      dialog_kurz gesicht.ritter, text2(text_start + 3)
+      dialog_kurz gesichter.ritter, text2(text_start + 3)
       fertig = 1
     sonst
       held = 0
       für i von (tools_num := 0) bis 6
-        wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
-          tools_num = tools_num + stapel_held(held, gegenstand.seil)
-          tools_num = tools_num + stapel_held(held, gegenstand.strickleiter)
+        wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
+          tools_num = tools_num + stapel_held(held, gegenstände.seil)
+          tools_num = tools_num + stapel_held(held, gegenstände.strickleiter)
         held = held + 1
       wenn tools_num >= 2
         i = 0
@@ -276,50 +276,50 @@ funktion TRV_barrier(text_start)
             tools_num = 0
           i = i + 1
         bis nicht tools_num oder g_travel_event_axes[i] = 255
-        wenn tools_num oder besitzer(gegenstand.hammer) = -1
-          dialog_kurz gesicht.ritter, text2(text_start + 4)
+        wenn tools_num oder besitzer(gegenstände.hammer) = -1
+          dialog_kurz gesichter.ritter, text2(text_start + 4)
         sonst
           held = 0
           für i von (tools_num := 0) bis 6
-            wenn held.typ[held] und held.gruppe[held] = gruppe und nicht held.tot[held] und talentprobe(held, talent.wildnisleben, 0) > 0
+            wenn held.typ[held] und held.gruppe[held] = gruppe und nicht held.tot[held] und talentprobe(held, talente.wildnisleben, 0) > 0
               tools_num = tools_num + 1
             held = held + 1
           ap_jeder 10
-          i = platz_von((held := besitzer(gegenstand.seil)), gegenstand.seil)
+          i = platz_von((held := besitzer(gegenstände.seil)), gegenstände.seil)
           wenn i = -1
-            i = platz_von((held := besitzer(gegenstand.strickleiter)), gegenstand.strickleiter)
+            i = platz_von((held := besitzer(gegenstände.strickleiter)), gegenstände.strickleiter)
           nimm held, i, 1
-          i = platz_von((held := besitzer(gegenstand.seil)), gegenstand.seil)
+          i = platz_von((held := besitzer(gegenstände.seil)), gegenstände.seil)
           wenn i = -1
-            i = platz_von((held := besitzer(gegenstand.strickleiter)), gegenstand.strickleiter)
+            i = platz_von((held := besitzer(gegenstände.strickleiter)), gegenstände.strickleiter)
           nimm held, i, 1
           wenn tools_num >= 3
-            dialog_kurz gesicht.ritter, text2(text_start + 6)
+            dialog_kurz gesichter.ritter, text2(text_start + 6)
           sonst
             held = wähle_held_pflicht(text2(text_start + 5))
-            ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht[held], fall.dativ), fürwort(held.geschlecht[held], fall.akkusativ))
-            dialog_kurz gesicht.ritter, ansage
-            krankheit held, krankheit.dumpfschaedel, 30
+            ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ))
+            dialog_kurz gesichter.ritter, ansage
+            krankheit held, krankheiten.dumpfschaedel, 30
             verlieren held, 30, spieltext(506)
           fertig = 1
       sonst
-        dialog_kurz gesicht.ritter, text2(text_start + 4)
+        dialog_kurz gesichter.ritter, text2(text_start + 4)
   bis fertig != 0
 
 bei reiseereignis 8
-  wenn talentprobe(erster_held(), talent.wildnisleben, 2) > 0 und nicht gs_tevent008_flag oder gs_tevent008_flag
+  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent008_flag oder gs_tevent008_flag
     TRV_found_replenish_place 0
     gs_tevent008_flag = 1
 
 bei reiseereignis 9
-  wenn talentprobe(erster_held(), talent.pflanzenkunde, 4) > 0 und nicht gs_tevent009_flag oder gs_tevent009_flag
-    kräuter_besonders = gegenstand.einbeere
+  wenn talentprobe(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent009_flag oder gs_tevent009_flag
+    kräuter_besonders = gegenstände.einbeere
     TRV_found_herb_place 0
     kräuter_besonders = -1
     gs_tevent009_flag = 1
 
 bei reiseereignis 10
-  TRV_found_inn ort.varnheim, 66
+  TRV_found_inn orte.varnheim, 66
 
 bei reiseereignis 12
   TRV_cross_a_ford text(53), 30, 0
@@ -356,5 +356,5 @@ bei reiseereignis (nummer)
   bild_y = bild_y_davor
   textbreite = breite_davor
   dialog_sperre = 0
-  lade_text datei.maptext_ltx
+  lade_text dateien.maptext_ltx
   uhr_läuft = 1

@@ -11,20 +11,20 @@ dungeon 2
         nichts
       sonst
         flucht_nach feld(0, 2, 6, nord)
-        kampf kampf.f046_01
+        kampf kämpfe.f046_01
     sonst wenn hier = feld(0, 3, 6) und hier != feld_davor und blick = süd
       ausgabe verbinde(text(4), wahl(zauberprobe_gruppe(zauber.odem_arcanum, 0) = 0, text(5), text(6)))
     sonst wenn hier = feld(0, 4, 10) und hier != feld_davor und blick = süd
       ausgabe text(7)
     sonst wenn (hier = feld(0, 7, 13) oder hier = feld(1, 6, 5) oder hier = feld(1, 4, 14)) und hier != feld_davor
-      wenn talentprobe((held := erster_held()), talent.sinnesschaerfe, 6) > 0
+      wenn talentprobe((held := erster_held()), talente.sinnesschaerfe, 6) > 0
         ausgabe text(8)
       sonst
-        ausgabe format(text(9), name(held), fürwort(held.geschlecht[held], fall.nominativ))
+        ausgabe format(text(9), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
         success_flag = 0
         solange held.le[held] > 10 und nicht success_flag
-          wenn eigenschaftsprobe(held, eigenschaft.kk, 4) <= 0
-            ausgabe format(text(10), name(held), fürwort(held.geschlecht[held], fall.nominativ))
+          wenn eigenschaftsprobe(held, eigenschaften.kk, 4) <= 0
+            ausgabe format(text(10), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
             schaden held, 1
           sonst
             success_flag = 1
@@ -43,18 +43,18 @@ dungeon 2
     sonst wenn (hier = feld(0, 10, 12) oder hier = feld(0, 10, 10)) und hier != feld_davor
       held = 0
       für i von (weight_sum := 0) bis 6
-        wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
+        wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
           weight_sum = weight_sum + gewicht(held)
         held = held + 1
       für i von 0 bis 5
         wenn gs_groups_x[i] = 10 und gs_groups_y[i] = 11 und gs_groups_dng_level[i] = ebene und gs_groups_dungeon_id[i] = dungeon_nr
           weight_sum = 0
       hero_weight = gewicht(schwerster_held())
-      karte[11 * 16 + 10] = wahl(hero_weight >= weight_sum, kartenart.gang * 16, kartenart.wand * 16)
-      klang klang.zauber
+      karte[11 * 16 + 10] = wahl(hero_weight >= weight_sum, kartenarten.gang * 16, kartenarten.wand * 16)
+      klang klänge.zauber
     sonst wenn (hier = feld(0, 10, 13) oder hier = feld(0, 10, 9)) und hier != feld_davor
-      kartenfeld_setze 10, 11, kartenart.gang, 0
-      klang klang.zauber
+      kartenfeld_setze 10, 11, kartenarten.gang, 0
+      klang klänge.zauber
     sonst wenn hier = feld(0, 7, 6) oder hier = feld(0, 8, 6) oder hier = feld(0, 8, 8)
       wenn gs_dng02_sphaerenriss_activated
         ausgabe text(41)
@@ -67,7 +67,7 @@ dungeon 2
         held = 0
         für i von (mod_slot := 0) bis 6
           wenn lebt_in_gruppe(held) und nicht held.sah_phantom[held]
-            eigenschaft_ändern held, eigenschaft.mu, -3, stunden(5)
+            eigenschaft_ändern held, eigenschaften.mu, -3, stunden(5)
             mod_slot = 1
             held.sah_phantom[held] = 1
           held = held + 1
@@ -78,28 +78,28 @@ dungeon 2
         gs_dng02_raven_destroyed = 1
         schaden_gruppe zufall(20)
         ausgabe text(14)
-        kartenfeld_setze 5, 2, kartenart.gang, 0
+        kartenfeld_setze 5, 2, kartenarten.gang, 0
     sonst wenn hier = feld(0, 11, 6) und hier != feld_davor
       held = 0
       für i von (weight_sum := 0) bis 6
-        wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
+        wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
           weight_sum = weight_sum + gewicht(held)
         held = held + 1
       wenn weight_sum >= 4000
-        wenn karte[8 * 16 + 11] != kartenart.gang * 16
+        wenn karte[8 * 16 + 11] != kartenarten.gang * 16
           ausgabe text(15)
-        kartenfeld_setze 11, 8, kartenart.gang, 0
+        kartenfeld_setze 11, 8, kartenarten.gang, 0
     sonst wenn (hier = feld(0, 10, 6) oder hier = feld(0, 11, 5)) und hier != feld_davor
       weight_sum = 0
       für i von 0 bis 5
         wenn gs_groups_x[i] = 11 und gs_groups_y[i] = 6 und gs_groups_dng_level[i] = ebene und gs_groups_dungeon_id[i] = dungeon_nr
           für held von 0 bis 6
-            wenn held.typ[held] != typ.kein und held.gruppe[held] = i
+            wenn held.typ[held] != typen.kein und held.gruppe[held] = i
               weight_sum = weight_sum + gewicht(held)
           abbruch
         sonst wenn gs_groups_x[i] = 11 und gs_groups_y[i] = 8 und gs_groups_dng_level[i] = ebene und gs_groups_dungeon_id[i] = dungeon_nr
           weight_sum = 5000
-      karte[8 * 16 + 11] = wahl(weight_sum >= 4000, kartenart.gang * 16, kartenart.wand * 16)
+      karte[8 * 16 + 11] = wahl(weight_sum >= 4000, kartenarten.gang * 16, kartenarten.wand * 16)
     sonst wenn hier = feld(1, 12, 5) und blick = nord und (hier != feld_davor oder blick != blick_davor)
       blick_davor = blick
       ausgabe text(16)
@@ -107,7 +107,7 @@ dungeon 2
       blick_davor = blick
       ausgabe text(17)
     sonst wenn hier = feld(1, 7, 1) und nicht gs_dng02_sphaerenriss_timer_activated
-      gesicht gesicht.bettler
+      gesicht gesichter.bettler
       dialog mit_gesicht, 0, text(18)
       gs_dng02_sphaerenriss_timer_hours = 7
       gs_dng02_sphaerenriss_timer_activated = 1
@@ -121,7 +121,7 @@ dungeon 2
       für held von 0 bis 6
         wenn lebt_in_gruppe(held) und held.mr[held] < 8
           held.versteinert[held] = 1
-          ausgabe format(text(42), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.nominativ), name(held))
+          ausgabe format(text(42), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ), name(held))
       gruppe_prüfen
     sonst wenn hier = feld(1, 13, 11) und hier != feld_davor
       i = frage_pflicht(text(26), text(27), text(28))
@@ -143,46 +143,46 @@ dungeon 2
           hier = feld(0, 13, 11)
     sonst wenn (hier = feld(0, 12, 11) oder hier = feld(0, 14, 11) oder hier = feld(0, 13, 10) oder hier = feld(0, 13, 12)) und hier != feld_davor
       flucht_nach feld(0, 12, 11, nord)
-      wenn nicht kampf(kampf.f046_31)
+      wenn nicht kampf(kämpfe.f046_31)
         ap_jeder 30
     sonst wenn hier = feld(1, 1, 1) und hier != feld_davor
       truhe_hier 0
     sonst wenn hier = feld(1, 9, 14) und hier != feld_davor und blick = ost
       ausgabe text(35)
-    sonst wenn hier = feld(0, 1, 8) und (hier != feld_davor oder blick != blick_davor) und blick = süd und gs_dng02_secret_door_status_1 != geheimtür.open
+    sonst wenn hier = feld(0, 1, 8) und (hier != feld_davor oder blick != blick_davor) und blick = süd und gs_dng02_secret_door_status_1 != geheimtüren.open
       held = erster_held()
-      wenn gs_dng02_secret_door_status_1 oder talentprobe(held, talent.sinnesschaerfe, 6) > 0
-        gs_dng02_secret_door_status_1 = geheimtür.discovered
+      wenn gs_dng02_secret_door_status_1 oder talentprobe(held, talente.sinnesschaerfe, 6) > 0
+        gs_dng02_secret_door_status_1 = geheimtüren.discovered
         zeile = format(text(37), name(held))
-        zeile2 = format(wahl((i := talentprobe(held, talent.schloesser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(wahl((i := talentprobe(held, talente.schloesser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht[held], fälle.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn i > 0
-          kartenfeld_setze 1, 9, kartenart.gang
-          gs_dng02_secret_door_status_1 = geheimtür.open
+          kartenfeld_setze 1, 9, kartenarten.gang
+          gs_dng02_secret_door_status_1 = geheimtüren.open
           position_neu
         blick_davor = blick
-    sonst wenn hier = feld(0, 4, 8) und (hier != feld_davor oder blick != blick_davor) und blick = süd und gs_dng02_secret_door_status_2 != geheimtür.open
+    sonst wenn hier = feld(0, 4, 8) und (hier != feld_davor oder blick != blick_davor) und blick = süd und gs_dng02_secret_door_status_2 != geheimtüren.open
       held = erster_held()
-      wenn gs_dng02_secret_door_status_2 oder talentprobe(held, talent.sinnesschaerfe, 2) > 0
-        gs_dng02_secret_door_status_2 = geheimtür.discovered
+      wenn gs_dng02_secret_door_status_2 oder talentprobe(held, talente.sinnesschaerfe, 2) > 0
+        gs_dng02_secret_door_status_2 = geheimtüren.discovered
         zeile = format(text(37), name(held))
-        zeile2 = format(wahl((i := talentprobe(held, talent.schloesser, 2)) > 0, text(39), text(38)), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(wahl((i := talentprobe(held, talente.schloesser, 2)) > 0, text(39), text(38)), fürwort(held.geschlecht[held], fälle.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn i > 0
-          kartenfeld_setze 4, 9, kartenart.gang, 0
-          gs_dng02_secret_door_status_2 = geheimtür.open
+          kartenfeld_setze 4, 9, kartenarten.gang, 0
+          gs_dng02_secret_door_status_2 = geheimtüren.open
           position_neu
         blick_davor = blick
-    sonst wenn (hier = feld(1, 4, 9) und blick = ost oder hier = feld(1, 6, 9) und blick = west) und (hier != feld_davor oder blick != blick_davor) und gs_dng02_secret_door_status_3 != geheimtür.open
+    sonst wenn (hier = feld(1, 4, 9) und blick = ost oder hier = feld(1, 6, 9) und blick = west) und (hier != feld_davor oder blick != blick_davor) und gs_dng02_secret_door_status_3 != geheimtüren.open
       held = erster_held()
-      wenn gs_dng02_secret_door_status_3 oder talentprobe(held, talent.sinnesschaerfe, 5) > 0
-        gs_dng02_secret_door_status_3 = geheimtür.discovered
+      wenn gs_dng02_secret_door_status_3 oder talentprobe(held, talente.sinnesschaerfe, 5) > 0
+        gs_dng02_secret_door_status_3 = geheimtüren.discovered
         zeile = format(text(37), name(held))
-        zeile2 = format(wahl((i := talentprobe(held, talent.schloesser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(wahl((i := talentprobe(held, talente.schloesser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht[held], fälle.nominativ))
         zeile = verbinde(zeile, zeile2)
         wenn i > 0
-          kartenfeld_setze 5, 9, kartenart.gang, 0
-          gs_dng02_secret_door_status_3 = geheimtür.open
+          kartenfeld_setze 5, 9, kartenarten.gang, 0
+          gs_dng02_secret_door_status_3 = geheimtüren.open
           position_neu
         i = zufall(6) + 4
         zeile2 = format(text(40), name(held), i)
@@ -194,7 +194,7 @@ dungeon 2
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.kein
+      ortsart = ortsarten.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(44), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(3)
@@ -202,13 +202,13 @@ dungeon 2
     feld_davor = hier
 
   kampftext (nummer)
-    wenn nummer = kampf.f046_13
+    wenn nummer = kämpfe.f046_13
       ausgabe text(32)
-    sonst wenn nummer = kampf.f046_22
+    sonst wenn nummer = kämpfe.f046_22
       ausgabe text(33)
-    sonst wenn nummer = kampf.f046_25
+    sonst wenn nummer = kämpfe.f046_25
       ausgabe text(34)
-    sonst wenn nummer = kampf.f046_28
+    sonst wenn nummer = kämpfe.f046_28
       ausgabe text(36)
 
   truhe 0,3,11
@@ -240,7 +240,7 @@ dungeon 2
         sonst
           gs_dng02_apparatus_destroyed = 1
           für held von 0 bis 6
-            wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
+            wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
               schaden held, zufall(6)
       sonst
         ausgabe spieltext(522)

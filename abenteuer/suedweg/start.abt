@@ -2,7 +2,7 @@
 # Der Stadtplan von Flomersheim steht in flomersheim.json.
 
 dsa_script 1.0
-nutzt intern                    # nur für den fertigen Stadtplan von Thorwal (plan ort.thorwal)
+nutzt intern                    # nur für den fertigen Stadtplan von Thorwal (plan orte.thorwal)
 abenteuer "Der Südweg"
 
 beginn thorwal, 24, 11, süd      # Ort, Feld, Blick: gleich vor dem Südtor
@@ -11,7 +11,7 @@ merker wagen_geplündert
 merker brunnen
 
 ort thorwal "Thorwal", 189, 152
-  plan ort.thorwal              # Stadtplan des Originals
+  plan orte.thorwal              # Stadtplan des Originals
 
 ort flomersheim "Flomersheim", 226, 172
   plan "flomersheim"
@@ -32,7 +32,7 @@ weg südweg
     wenn nicht wagen_geplündert
       wenn frage_pflicht("Ein Karren liegt im Graben, weit und breit ist niemand zu sehen.", "Durchsuchen", "Weitergehen") = 1
         wagen_geplündert = 1
-        gib gegenstand.seil
+        gib gegenstände.seil
         ausgabe "Unter der Plane findet ihr ein Seil."
 
 weg galgenweg
@@ -48,6 +48,6 @@ bei neues_spiel
   ausgabe "In Thorwal erzählt man sich, dass die Straße nach Süden jetzt an einen neuen Ort führt."
 
 bei weg_gesperrt küstenpfad
-  wenn jahreszeit() = jahreszeit.winter
+  wenn jahreszeit() = jahreszeiten.winter
     ausgabe "Der Küstenpfad ist verschneit."
     zurück 1

@@ -19,34 +19,34 @@ dungeon 1
     sonst wenn hier = feld(4, 7, 6)
       grube 6
     sonst wenn hier = feld(1, 13, 5) und hier != feld_davor und nicht gs_dng01_sabre_taken
-      wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugung.unbestimmt, beugung.einzahl), beugung.nominativ), gegenstand.saebel, beugung.gegenstand), beugung_fürwort(oder_bits(beugung.einzahl, beugung.akkusativ), gegenstand.saebel, beugung.gegenstand))) und gib(gegenstand.saebel)
+      wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugungen.unbestimmt, beugungen.einzahl), beugungen.nominativ), gegenstände.saebel, beugungen.gegenstand), beugung_fürwort(oder_bits(beugungen.einzahl, beugungen.akkusativ), gegenstände.saebel, beugungen.gegenstand))) und gib(gegenstände.saebel)
         gs_dng01_sabre_taken = 1
     sonst wenn hier = feld(3, 2, 9) und hier != feld_davor und nicht gs_dng01_crossbow_taken
-      wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugung.unbestimmt, beugung.einzahl), beugung.nominativ), gegenstand.armbrust, beugung.gegenstand), beugung_fürwort(oder_bits(beugung.einzahl, beugung.akkusativ), gegenstand.armbrust, beugung.gegenstand))) und gib(gegenstand.armbrust)
+      wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugungen.unbestimmt, beugungen.einzahl), beugungen.nominativ), gegenstände.armbrust, beugungen.gegenstand), beugung_fürwort(oder_bits(beugungen.einzahl, beugungen.akkusativ), gegenstände.armbrust, beugungen.gegenstand))) und gib(gegenstände.armbrust)
         gs_dng01_crossbow_taken = 1
     sonst wenn hier = feld(4, 2, 9) und hier != feld_davor und nicht gs_dng01_amulet_taken
-      wenn janein(text(7)) und gib(gegenstand.amulett_flim_flam)
+      wenn janein(text(7)) und gib(gegenstände.amulett_flim_flam)
         gs_dng01_amulet_taken = 1
-        plog_alt = göttergunst[gott.boron]
-        göttergunst[gott.boron] = göttergunst[gott.boron] - 100
-        gunstlog gott.boron, plog_alt, 6
+        plog_alt = göttergunst[götter.boron]
+        göttergunst[götter.boron] = göttergunst[götter.boron] - 100
+        gunstlog götter.boron, plog_alt, 6
     sonst wenn hier = feld(4, 13, 6) und hier != feld_davor
       truhe_hier 0
     sonst wenn sicht[1] = 2
       wenn tagesuhr(minuten(10))
         für held von 0 bis 6
-          wenn zufall(100) <= 10 und held.typ[held] != typ.kein und held.gruppe[held] = gruppe
+          wenn zufall(100) <= 10 und held.typ[held] != typen.kein und held.gruppe[held] = gruppe
             schaden held, 2
             ausgabe format(text(12), name(held))
     sonst wenn hier = feld(5, 1, 8) und nicht gs_dng01_ardora_freed
       textbreite = 7
-      gesicht gesicht.gardistin
+      gesicht gesichter.gardistin
       wenn dialog(mit_gesicht, spieltext(756), text(8), spieltext(2), spieltext(3)) = 1
         textbreite = 3
         dialog mit_gesicht, spieltext(756), text(9)
-        wenn held.typ[6] != typ.kein
-          begleiter_weg held.nsc[6] + 19, 31, held.nsc[6] + datei.nsc_ltx, 0, 0
-        begleiter_dazu datei.nsc_ltx + 4
+        wenn held.typ[6] != typen.kein
+          begleiter_weg held.nsc[6] + 19, 31, held.nsc[6] + dateien.nsc_ltx, 0, 0
+        begleiter_dazu dateien.nsc_ltx + 4
       sonst
         textbreite = 3
         dialog mit_gesicht, spieltext(756), text(10)
@@ -55,10 +55,10 @@ dungeon 1
     sonst wenn hier = feld(5, 14, 7) und hier != feld_davor
       wenn janein(text(11))
         wenn kletterzeug() != -1
-          wenn talentprobe(erster_held(), talent.klettern, 0) > 0
-            kartenfeld_setze x, y, kartenart.loch_in_decke, 0
+          wenn talentprobe(erster_held(), talente.klettern, 0) > 0
+            kartenfeld_setze x, y, kartenarten.loch_in_decke, 0
             ebene_höher
-            kartenfeld_setze x, y, kartenart.grube, 0
+            kartenfeld_setze x, y, kartenarten.grube, 0
             y = y + 1
         sonst
           ausgabe spieltext(529)
@@ -68,7 +68,7 @@ dungeon 1
         ort = gs_travel_destination_town_id
         x = gs_travel_destination_x
         y = gs_travel_destination_y
-        ortsart = ortsart.kein
+        ortsart = ortsarten.kein
         blick = und_bits(gs_travel_destination_viewdir + 2, 3)
         ausgabe text(15)
         wenn gs_quest_deadship_done = 1
@@ -93,7 +93,7 @@ dungeon 1
         gs_deathtrap_steps = 30
         gs_deathtrap = 1
         flucht_nach feld(1, 13, 10, west)
-        wenn nicht kampf(kampf.ship10_1)
+        wenn nicht kampf(kämpfe.ship10_1)
           ap_jeder 50
         gs_quest_deadship_done = 1
 
@@ -141,7 +141,7 @@ dungeon 1
       ausgabe text(3)
     beute
       wenn nicht gs_dng01_key_taken
-        gib gegenstand.goldschluessel
+        gib gegenstände.goldschluessel
         meldung_held text(14)
         gs_dng01_key_taken = 1
       sonst

@@ -14,11 +14,11 @@ const FAELLE = [
   R('zurück fak(5)', 120, 'funktion fak(n)\n  wenn n <= 1\n    zurück 1\n  zurück n * fak(n - 1)'), R('zurück spaeter(2, 3)', 6, 'funktion spaeter(a, b)\n  zurück a * b'),
   R('zurück endlos(1)', UTF('probe.abt, Zeile 2: zu viele verschachtelte Aufrufe'), 'funktion endlos(n)\n  zurück endlos(n)'),
   R('t[2] = t[0] + 5\nzurück t[2]', 8, 'variable t[4] = 3, 4'), R('zurück t[4]', UTF('probe.abt, Zeile 4: t hat keinen Platz 4'), 'variable t[4]\n'),
-  R('zurück z + w', 12, 'zahl z = 5\nvariable w = 7'), R('x = 300\nzurück x', 300), R('held.eigenschaft[2, eigenschaft.ge] = 77\nzurück held.eigenschaft[2, 4]', 77),
+  R('zurück z + w', 12, 'zahl z = 5\nvariable w = 7'), R('x = 300\nzurück x', 300), R('held.eigenschaft[2, eigenschaften.ge] = 77\nzurück held.eigenschaft[2, 4]', 77),
   R('held.tot[1] = 1\nzurück held.tot[1] + held.tot[0]', 1), R('m = 4\nzurück m', 4, 'merker m = gs_hermit_visited'),
   R('zurück format("%s hat %d von %3d%%", "Arbosh", 5, 10)', 'ARBOSH HAT 5 VON  10%'), R('zurück verbinde("a", "b", "c")', 'ABC'), R('zurück gleich("ja", verbinde("j", "a"))', 1),
   R('zurück "Größe"', 'GR\x99SSE'), R('t = "x"\nfür i von 1 bis 40000\n  t = format("Runde %d", i)\nzurück t', 'RUNDE 40000'),
-  R('zurück feld(2, 3, 4)', 2 << 12 | 3 << 8 | 4), R('zurück stunden(2) / minuten(1)', 120), R('zurück nord + 10 * west', 30), R('zurück gegenstand.silberhelm > 0', 1),
+  R('zurück feld(2, 3, 4)', 2 << 12 | 3 << 8 | 4), R('zurück stunden(2) / minuten(1)', 120), R('zurück nord + 10 * west', 30), R('zurück gegenstände.silberhelm > 0', 1),
   R('# Kommentar\n\nzurück feld(0, # in Klammern darf\n  1, 2)', 258), R('a = 1 / 0\nzurück 5', 'probe.abt, Zeile 3: durch 0 geteilt'),
   R('zurück "„Ja“, %3d%% Öl"', '<JA>, %3d%% \x99L'), R(`zurück "${'a'.repeat(421)}"`, UTF('probe.abt, Zeile 3: Text passt in kein Fenster: 421 Zeichen, höchstens 420')),
   R('m = m + 1\nl[2] = 9\nzurück m * 100 + l[2] + l[0]', 609, 'abenteuer "Probe"\nmerker m = 5\nmerker l[3]'), R('zurück m', UTF('probe.abt, Zeile 7: eigene Merker (m) gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"'), 'merker m'),
@@ -34,7 +34,7 @@ const FAELLE = [
 ];
 // Neue Regeln: Tippfehler, nur lesen, Zahlen, Schleifen, Version
 FAELLE.push(
-  R('schadne 1, 2', 'probe.abt, Zeile 3: unbekannt: schadne. Meinst du schaden?'), R('zurück gegenstand.sail', 'probe.abt, Zeile 3: unbekannt: gegenstand.sail. Meinst du gegenstand.seil?'),
+  R('schadne 1, 2', 'probe.abt, Zeile 3: unbekannt: schadne. Meinst du schaden?'), R('zurück gegenstände.sail', 'probe.abt, Zeile 3: unbekannt: gegenstaende.sail. Meinst du gegenstaende.seil?'),
   ['bei zeit_tga\n  zurück 1\n', 'probe.abt, Zeile 1: dieses Ereignis gibt es nicht: zeit_tga. Meinst du zeit_tag?'],
   R('zurück 010', 'probe.abt, Zeile 3: eine Zahl beginnt nicht mit 0'), R('zurück 70000 * 2', 140000), R('zurück 99999999999', UTF('probe.abt, Zeile 3: diese Zahl ist zu groß, höchstens 1073741823')),
   R('s = 0\nfür jeden held\n  s = s + 1\n  weiter\nzurück s', 6), R('m = 70000\nzurück m', 70000, 'abenteuer "Probe"\nmerker m'), R('solange 1\n  nichts', UTF('probe.abt, Zeile 4: diese Schleife hört nie auf')),
@@ -53,23 +53,23 @@ FAELLE.push(
   K('dsa_script 1.0', 'zurück probe_alt()', 1), K('dsa_script 1.1', 'zurück probe_alt()', 1), K('dsa_script 2.0', 'zurück probe_alt()', 2),
   // Inneres
   K('dsa_script 1.0', 'zurück gs_hermit_visited', UTF('probe.abt, Zeile 3: gs_hermit_visited gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0\nnutzt intern', 'gs_hermit_visited = 3\n  zurück gs_hermit_visited', 3),
-  K('dsa_script 1.0', 'hyggelik', UTF('probe.abt, Zeile 3: hyggelik gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0', 'zurück zustand.dead', UTF('probe.abt, Zeile 3: zustand.dead gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')),
+  K('dsa_script 1.0', 'hyggelik', UTF('probe.abt, Zeile 3: hyggelik gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0', 'zurück zustände.dead', UTF('probe.abt, Zeile 3: zustaende.dead gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')),
   K('dsa_script 1.0\nbei kneipe_folgen\n  nichts', 'nichts', UTF('probe.abt, Zeile 2: kneipe_folgen gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0', 'markt = 4\n  zurück markt', 4),
   // Ereignisse: Nummer und Angaben
   R('zurück 1', UTF('probe.abt, Zeile 1: bei kampf_vorteil: höchstens 2 Angaben'), 'bei kampf_vorteil (a, b, c)\n  zurück 1'), R('zurück 1', 'probe.abt, Zeile 1: bei zeit_stunde: hier gibt es keine Nummer', 'bei zeit_stunde 3\n  zurück 1'),
   // Umlaute und Bausteine
-  R('größe = 3\nzurueck groesse + sued', 5), R('zurück gegenstand.schlüssel_gelb = gegenstand.schluessel_gelb', 1), R('zurück lebt_in_gruppe(0) * 10 + lebt_in_gruppe(-1)', 10),
-  R('kartenfeld_setze 3, 4, kartenart.wand, 1\nkartenfeld_setze 3, 4, kartenart.grube\nzurück karte[4 * 16 + 3]', 0x61), R('kartenfeld_setze 3, 4, kartenart.wand\nzurück kartenfeld(3, 4)', 15), R('kartenfeld_setze 16, 0, kartenart.wand', 'probe.abt, Zeile 3: dieses Kartenfeld gibt es nicht'),
-  R('flucht_nach feld(1, 2, 3, ost)\nzurück fluchtfeld[0] = fluchtfeld[3] und fluchtfeld[2] = feld(1, 2, 3, ost)', 1), R('versetze_stadt ort.prem, 4, 5, west\nzurück ort * 1000 + x * 100 + y * 10 + blick', 39453),
+  R('größe = 3\nzurueck groesse + sued', 5), R('zurück gegenstände.schlüssel_gelb = gegenstände.schluessel_gelb', 1), R('zurück lebt_in_gruppe(0) * 10 + lebt_in_gruppe(-1)', 10),
+  R('kartenfeld_setze 3, 4, kartenarten.wand, 1\nkartenfeld_setze 3, 4, kartenarten.grube\nzurück karte[4 * 16 + 3]', 0x61), R('kartenfeld_setze 3, 4, kartenarten.wand\nzurück kartenfeld(3, 4)', 15), R('kartenfeld_setze 16, 0, kartenarten.wand', 'probe.abt, Zeile 3: dieses Kartenfeld gibt es nicht'),
+  R('flucht_nach feld(1, 2, 3, ost)\nzurück fluchtfeld[0] = fluchtfeld[3] und fluchtfeld[2] = feld(1, 2, 3, ost)', 1), R('versetze_stadt orte.prem, 4, 5, west\nzurück ort * 1000 + x * 100 + y * 10 + blick', 39453),
 );
 // Geld, Zeit, Abgeben und Proben der Gruppe
 FAELLE.push(
   R('zurück dukaten(2) + silber(3)', 230), R('zurück stunde() = uhr / stunden(1)', 1), R('a = heute()\nzeit tage(3)\nzurück heute() - a', 3),
   R('gib_geld 500 - geld()\na = bezahle(dukaten(6))\nb = geld()\nc = bezahle(dukaten(4))\nzurück a * 10000 + b * 10 + c * 5 + geld() / 100', 5006),
-  R('gib gegenstand.silberhelm\na = anzahl_gruppe(gegenstand.silberhelm)\nb = nimm_gruppe(gegenstand.silberhelm, a + 1)\nc = anzahl_gruppe(gegenstand.silberhelm) = a\nd = nimm_gruppe(gegenstand.silberhelm, a)\nzurück b * 1000 + c * 100 + d * 10 + anzahl_gruppe(gegenstand.silberhelm)', 110),
-  R('gib gegenstand.proviantpaket, 3\na = anzahl_gruppe(gegenstand.proviantpaket)\nb = nimm_gruppe(gegenstand.proviantpaket, 2)\nzurück b * 10 + a - anzahl_gruppe(gegenstand.proviantpaket)', 12),
-  R('h = bester_held(talent.schleichen)\ngut = 1\nfür jeden i\n  wenn held.talent[i, talent.schleichen] > held.talent[h, talent.schleichen]\n    gut = 0\nzurück gut', 1),
-  R('zurück gruppenprobe(talent.schleichen, 100) * 10 + gruppenprobe_eigenschaft(eigenschaft.ge, 100)', -11), R('a = gruppenprobe(talent.schleichen, -50)\nb = gruppenprobe_eigenschaft(eigenschaft.ge, -19)\nzurück a >= 0 und b >= 0', 1),
+  R('gib gegenstände.silberhelm\na = anzahl_gruppe(gegenstände.silberhelm)\nb = nimm_gruppe(gegenstände.silberhelm, a + 1)\nc = anzahl_gruppe(gegenstände.silberhelm) = a\nd = nimm_gruppe(gegenstände.silberhelm, a)\nzurück b * 1000 + c * 100 + d * 10 + anzahl_gruppe(gegenstände.silberhelm)', 110),
+  R('gib gegenstände.proviantpaket, 3\na = anzahl_gruppe(gegenstände.proviantpaket)\nb = nimm_gruppe(gegenstände.proviantpaket, 2)\nzurück b * 10 + a - anzahl_gruppe(gegenstände.proviantpaket)', 12),
+  R('h = bester_held(talente.schleichen)\ngut = 1\nfür jeden i\n  wenn held.talent[i, talente.schleichen] > held.talent[h, talente.schleichen]\n    gut = 0\nzurück gut', 1),
+  R('zurück gruppenprobe(talente.schleichen, 100) * 10 + gruppenprobe_eigenschaft(eigenschaften.ge, 100)', -11), R('a = gruppenprobe(talente.schleichen, -50)\nb = gruppenprobe_eigenschaft(eigenschaften.ge, -19)\nzurück a >= 0 und b >= 0', 1),
   R('umkehren\nzurück 1', 'probe.abt, Zeile 3: umkehren geht nur unterwegs auf einem Weg'), R('heute = 5\nzurück heute', 5), R('dukaten = 5\nzurück dukaten + dukaten(1)', 105),
 );
 // eigene Welt

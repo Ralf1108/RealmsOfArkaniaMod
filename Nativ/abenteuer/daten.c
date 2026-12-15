@@ -164,13 +164,13 @@ static int auswahl(const struct wert *k, const char *const *liste)	/* Platz in d
 }
 static const char *const richtung[] = { "nord", "ost", "sued", "west", NULL };
 static int blick(const struct wert *o, const char *n) { return auswahl(muss(o, n, TEXT), richtung); }
-static int benannt(const struct wert *k, const char *vorsatz)	/* Monster und Gegenstaende heissen wie im Skript */
+static int benannt(const struct wert *k, const char *vorsatz, const char *wort)	/* Monster und Gegenstaende heissen wie im Skript, vorsatz.name */
 {
 	char z[100]; int32_t w;
 
 	art(k, TEXT); snprintf(z, sizeof(z), "%s.%s", vorsatz, k->text); skript_ohne_umlaute(z);
-	if (!skript_fester_name(z, &w)) fehler(k->zeile, "%s \"%.60s\" gibt es nicht, alle Namen stehen in namen.md", vorsatz, k->text);
-	if (!w) fehler(k->zeile, "%s: hier fehlt ein Name", vorsatz);
+	if (!skript_fester_name(z, &w)) fehler(k->zeile, "%s \"%.60s\" gibt es nicht, alle Namen stehen in namen.md", wort, k->text);
+	if (!w) fehler(k->zeile, "%s: hier fehlt ein Name", wort);
 	return (int)w;
 }
 
@@ -240,7 +240,7 @@ static void ein_kampf(const struct wert *q)
 	l = muss(q, "gegner", LISTE); if (!l->anzahl || l->anzahl > 20) fehler(l->zeile, "gegner: 1 bis 20");
 	for (i = 0, k = l->kind; k; k = k->weiter, i++) {
 		if (k->art != TEXT) schluessel(k, "art x y blick runde");
-		f.enemies[i].monster_id = (int8_t)benannt(k->art == TEXT ? k : muss(k, "art", TEXT), "monster");
+		f.enemies[i].monster_id = (int8_t)benannt(k->art == TEXT ? k : muss(k, "art", TEXT), "monster", "monster");
 		brettfeld(k, &f.enemies[i].x, &f.enemies[i].y, &f.enemies[i].viewdir); f.enemies[i].round_appear = k->art == TEXT ? 0 : (int8_t)zahl(k, "runde", 0, 100, 0);
 		for (j = 0; j < i; j++) if (f.enemies[i].x >= 0 && f.enemies[j].x == f.enemies[i].x && f.enemies[j].y == f.enemies[i].y && f.enemies[j].round_appear == f.enemies[i].round_appear) fehler(k->zeile, "auf %d,%d steht schon ein Gegner", f.enemies[i].x, f.enemies[i].y);
 	}
@@ -253,7 +253,7 @@ static void ein_kampf(const struct wert *q)
 	}
 	if ((l = feld(q, "beute", LISTE))) {
 		if (l->anzahl > 30) fehler(l->zeile, "beute: höchstens 30 Gegenstände");
-		for (i = 0, k = l->kind; k; k = k->weiter) f.loot[i++] = (int16_t)benannt(k, "gegenstand");
+		for (i = 0, k = l->kind; k; k = k->weiter) f.loot[i++] = (int16_t)benannt(k, "gegenstaende", "gegenstand");
 	}
 	if ((l = feld(q, "geld", OBJEKT))) {
 		schluessel(l, "dukaten silber heller"); f.ducats = (int16_t)zahl(l, "dukaten", 0, 3000, 0); f.silver = (int16_t)zahl(l, "silber", 0, 30000, 0); f.heller = (int16_t)zahl(l, "heller", 0, 30000, 0);

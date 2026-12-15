@@ -9,6 +9,7 @@ N = Path(__file__).resolve().parents[1]; SRC = N / 'src'; DOCS = N.parent / 'doc
 
 def ascii_(s): return s.translate(str.maketrans({'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss'}))   # so vergleicht auch das Spiel
 ARTEN = {'gegenstand': 'g', 'talent': 't', 'eigenschaft': 'e', 'zauber': 'z', 'krankheit': 'k', 'blick': 'b', 'kartenart': 'K', 'klang': 's', 'gesicht': 'h', 'bild': 'a', 'fall': 'f'}   # Name der Angabe -> Art, siehe skript_angabearten
+VORSATZ = {'gegenstand': 'gegenstände', 'talent': 'talente', 'eigenschaft': 'eigenschaften', 'krankheit': 'krankheiten', 'kartenart': 'kartenarten', 'klang': 'klänge', 'gesicht': 'gesichter', 'bild': 'bilder', 'fall': 'fälle'}   # Angabe -> Vorsatz ihrer Namen, Gruppen stehen in der Mehrzahl
 def fassung(s): h, n = s.split('.'); return int(h) * 100 + int(n)
 
 class Eintrag:
@@ -76,7 +77,7 @@ def feste_namen(V, D):
                 d = deutsch(p.name, re.sub('_+', '_', n[len(p.rest):].lower()).strip('_'), D)
                 if d != '-': A[n] = (f'{p.name}.{d}', W[n], p.intern)
     A |= {c: (n, w, False) for c, n, w in (('NORTH', 'nord', 0), ('EAST', 'ost', 1), ('SOUTH', 'süd', 2), ('WEST', 'west', 3), ('1', 'mit_gesicht', 1), ('0', 'ohne_gesicht', 0))}
-    A |= {c: (n, int(re.search(rf'#define {c}\s+(\d+)', t)[1]), True) for c, n in (('KAMPF_ZWEIKAMPF', 'merkmal.zweikampf'), ('KAMPF_LAGER_WILDNIS', 'merkmal.lager_wildnis'), ('KAMPF_LAGER_DUNGEON', 'merkmal.lager_dungeon'), ('STADT_WACHE', 'merkmal.wache'), ('STADT_BREIT', 'merkmal.breit'))}
+    A |= {c: (n, int(re.search(rf'#define {c}\s+(\d+)', t)[1]), True) for c, n in (('KAMPF_ZWEIKAMPF', 'merkmale.zweikampf'), ('KAMPF_LAGER_WILDNIS', 'merkmale.lager_wildnis'), ('KAMPF_LAGER_DUNGEON', 'merkmale.lager_dungeon'), ('STADT_WACHE', 'merkmale.wache'), ('STADT_BREIT', 'merkmale.breit'))}
     A |= {f'{w} /* {n} */': (n, w, False) for n, w in NUMMERN.items()}
     gesehen = {}
     for c, (n, _, _) in A.items():
@@ -110,10 +111,10 @@ def beschreibung(R, A, GS, T):
         return Z
     def merker(L): return ['| Merker | Bedeutung |', '|---|---|'] + [f'| `{e.name}{"[i, j]" if e.m > 1 else "[i]" if e.n > 1 else ""}`{seit(e)} | {"nur lesen. " if e.lesen else ""}{e.text} |' for e in L]
     oeffentlich, innen = ([e for e in R['befehle'] if e.intern == i] for i in (False, True))
-    D = ['# Befehle und Merker', '', KOPF, '', 'Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](versionen.md). Einführung: [sprache.md](sprache.md), feste Namen wie `gegenstand.seil`: [namen.md](namen.md).', *befehle(oeffentlich)]
+    D = ['# Befehle und Merker', '', KOPF, '', 'Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](versionen.md). Einführung: [sprache.md](sprache.md), feste Namen wie `gegenstände.seil`: [namen.md](namen.md).', *befehle(oeffentlich)]
     D += ['', '## Merker', '', 'Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Setzen beim Laden als Fehler, dafür gibt es Befehle: `versetze`, `zeit`, `schaden`, `heilung`.', '', *merker([e for e in R['merker'] if not e.intern]), '', '## Fertige Truhenteile', '', ', '.join(f'`{e.name}`' for e in T), '']
     (DOCS / 'befehle.md').write_text('\n'.join(D), encoding='utf-8', newline='\n')
-    D = ['# Feste Namen', '', KOPF, '', 'Sie stehen für Nummern des Spiels: `gib gegenstand.seil` ist dasselbe wie `gib 121`.', '']; G = {}
+    D = ['# Feste Namen', '', KOPF, '', 'Sie stehen für Nummern des Spiels: `gib gegenstände.seil` ist dasselbe wie `gib 121`.', '']; G = {}
     for n, w, intern in A.values():
         if not intern: G.setdefault(n.partition('.')[0] if '.' in n else '', []).append((w, n))
     for g, L in G.items(): D += [f'## {g or "Ohne Vorsatz"}', '', ', '.join(f'`{n}` {w}' for w, n in sorted(L)), '']
@@ -157,7 +158,7 @@ def main():
     W = {}
     for n, w, _ in A.values(): W.setdefault(n.partition('.')[0], []).append(w)
     W['blick'] = [0, 3]
-    Z += ['/* Arten der Angaben: Buchstabe, Vorsatz der Namen, kleinster und groesster Wert */', 'const struct skript_angabeart skript_angabearten[] = {', *[f'\t{{ \'{b}\', "{ascii_(v)}", {min(W[v])}, {max(W[v])} }},' for v, b in ARTEN.items()], '\t{ 0 }', '};', '']
+    Z += ['/* Arten der Angaben: Buchstabe, Vorsatz der Namen, kleinster und groesster Wert */', 'const struct skript_angabeart skript_angabearten[] = {', *[f'\t{{ \'{b}\', "{ascii_(VORSATZ.get(v, v))}", {min(W[VORSATZ.get(v, v)])}, {max(W[VORSATZ.get(v, v)])} }},' for v, b in ARTEN.items()], '\t{ 0 }', '};', '']
     P = []
     for k, b in enumerate(B):
         if b.f[0] == '*': f = 'bf_' + b.f[1:]; Z.append(f'int32_t {f}(int n, const int32_t *w);')

@@ -2,7 +2,7 @@
 
 Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, nicht von Hand ändern. `ä` und `ae`, `ö` und `oe`, `ü` und `ue`, `ß` und `ss` sind in Namen gleich.
 
-Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](versionen.md). Einführung: [sprache.md](sprache.md), feste Namen wie `gegenstand.seil`: [namen.md](namen.md).
+Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](versionen.md). Einführung: [sprache.md](sprache.md), feste Namen wie `gegenstände.seil`: [namen.md](namen.md).
 
 ## Text und Fragen
 
@@ -19,7 +19,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `eingabe(frage, stellen)` | Zahl | fragt nach einer Zahl oder einem Text, Ergebnis -1 = abgebrochen |
 | `frage(frage, antworten ...)` | Zahl | Auswahl, Ergebnis ab 1, -1 = abgebrochen |
 | `frage_pflicht(frage, antworten ...)` | Zahl | wie frage, fragt aber, bis eine Antwort kommt |
-| `gesicht(gesicht)` |  | lädt ein Porträt für den nächsten Dialog, gesicht.* |
+| `gesicht(gesicht)` |  | lädt ein Porträt für den nächsten Dialog, gesichter.* |
 | `dialog(porträt, name, text, antworten ...)` | Zahl | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. porträt = mit_gesicht oder ohne_gesicht |
 | `dialog_pflicht(porträt, name, text, antworten ...)` | Zahl | wie dialog, fragt aber, bis eine Antwort kommt |
 | `dialog_kurz(gesicht, text)` |  | ein Satz mit Porträt ohne Antworten |
@@ -30,9 +30,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
-| `bild(bild)` |  | zeigt ein großes Bild des Spiels, bis bild_ende. bild.* |
+| `bild(bild)` |  | zeigt ein großes Bild des Spiels, bis bild_ende. bilder.* |
 | `bild_ende()` |  | beendet das große Bild |
-| `klang(klang)` |  | spielt ein Geräusch, klang.* |
+| `klang(klang)` |  | spielt ein Geräusch, klänge.* |
 | `warte(bilder)` |  | wartet oder bis eine Taste kommt |
 
 ## Zufall und Proben
@@ -119,7 +119,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `auf_karte(kreuzung)` |  | stellt die Gruppe auf die Landkarte an eine eigene Kreuzung, im Dungeon erst dungeon_verlassen |
 | `dungeon_betreten(dungeon)` |  | die Gruppe betritt einen Dungeon an seinem Eingang |
 | `grube(schaden)` |  | Fallgrube, bleibt auf der Karte |
-| `kartenfeld(x, y)` | Zahl | Art eines Felds auf der Karte der Ebene, kartenart.* |
+| `kartenfeld(x, y)` | Zahl | Art eines Felds auf der Karte der Ebene, kartenarten.* |
 | `kartenfeld_setze(x, y, kartenart [, zusatz])` |  | ändert ein Feld der Karte. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher |
 
 ## Zeit und Reise
@@ -131,7 +131,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `heute()` | Zahl | fortlaufende Nummer des Tages. Für Fristen: beim Auftrag in einem Merker festhalten und später abziehen |
 | `umkehren()` |  | auf einem Weg: die Gruppe geht zurück, woher sie kam |
 | `zeit_bis(uhrzeit)` |  | bis zu dieser Tageszeit |
-| `jahreszeit()` | Zahl | jahreszeit.* |
+| `jahreszeit()` | Zahl | jahreszeiten.* |
 
 ## Ende
 
@@ -170,7 +170,7 @@ Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Set
 | `datum.monat` | nur lesen. 1 = Praios |
 | `datum.jahr` | nur lesen. Jahre Hal |
 | `datum.wochentag` | nur lesen. Nummer des Wochentags |
-| `göttergunst[i]` | Ansehen bei den Göttern, gott.* |
+| `göttergunst[i]` | Ansehen bei den Göttern, götter.* |
 | `feld_davor` | nur lesen. Feld des letzten Schritts, siehe feld() |
 | `textbreite` | Breite der Textfenster |
 | `kampf_nummer` | nur lesen. Nummer des laufenden Kampfs |
@@ -178,7 +178,7 @@ Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Set
 | `kampfrunde` | nur lesen. Runde ab 0 |
 | `extra_beute` | 1 = Geld und Punkte der Truhe gibt es auch |
 | `nutzer` | nur lesen. Held, der den Gegenstand benutzt |
-| `held.typ[i]` | nur lesen. typ.*, 0 = Platz ist leer |
+| `held.typ[i]` | nur lesen. typen.*, 0 = Platz ist leer |
 | `held.geschlecht[i]` | nur lesen. 0 = männlich, 1 = weiblich |
 | `held.le[i]` | nur lesen. Lebenspunkte |
 | `held.le_max[i]` | höchste Lebenspunkte |
@@ -187,12 +187,12 @@ Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Set
 | `held.mr[i]` | Magieresistenz |
 | `held.hunger[i]` | 0 bis 100 |
 | `held.durst[i]` | 0 bis 100 |
-| `held.eigenschaft[i, j]` | jetziger Wert, Platz: held, eigenschaft.* |
-| `held.talent[i, j]` | Talentwert, Platz: held, talent.* |
+| `held.eigenschaft[i, j]` | jetziger Wert, Platz: held, eigenschaften.* |
+| `held.talent[i, j]` | Talentwert, Platz: held, talente.* |
 | `held.tot[i]` | nur lesen. 1 = tot |
 | `held.rs[i]` | nur lesen. Rüstungsschutz |
 | `held.be[i]` | nur lesen. Behinderung |
-| `held.gepäck[i, j]` | Gegenstand, 0 = leer. Platz: held, platz.* |
+| `held.gepäck[i, j]` | Gegenstand, 0 = leer. Platz: held, plätze.* |
 | `held.gepäck_anzahl[i, j]` | Stückzahl |
 | `held.gepäck_zerbrochen[i, j]` | 1 = zerbrochen |
 | `held.gepäck_leer[i, j]` | 1 = leer, zum Beispiel ein Wasserschlauch |

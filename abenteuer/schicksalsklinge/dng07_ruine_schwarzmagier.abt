@@ -38,24 +38,24 @@ dungeon 7
     hier = feld(ebene, x, y)
     held = erster_held()
     wenn hier = feld(0, 13, 2) und hier != feld_davor
-      wenn kartenfeld(13, 2) != kartenart.treppe_hinab
+      wenn kartenfeld(13, 2) != kartenarten.treppe_hinab
         i = frage_pflicht(text(8), text(9), text(10), text(11))
         wenn i = 1
           wenn (dietrich := dietrich_platz(held)) != -1
             wenn dietrich != -2
-              talentwurf = talentprobe(held, talent.schloesser, 7)
+              talentwurf = talentprobe(held, talente.schloesser, 7)
               wenn talentwurf = -99
                 meldung_held spieltext(533)
                 held.gepäck_zerbrochen[held, dietrich] = 1
                 flucht_nach hier
-                kampf kampf.f100_03
+                kampf kämpfe.f100_03
               sonst wenn talentwurf <= 0
                 meldung_held spieltext(532)
                 flucht_nach hier
-                kampf kampf.f100_03
+                kampf kämpfe.f100_03
               sonst
                 karte[32 + 13] = und_bits(karte[32 + 13], 15)
-                karte[32 + 13] = oder_bits(karte[32 + 13], kartenart.treppe_hinab * 16)
+                karte[32 + 13] = oder_bits(karte[32 + 13], kartenarten.treppe_hinab * 16)
                 ap held, 1
             sonst
               meldung_held spieltext(531)
@@ -63,19 +63,19 @@ dungeon 7
             meldung_held spieltext(530)
         sonst wenn i = 2
           held = wähle_held_pflicht(spieltext(317))
-          wenn held.typ[held] < typ.hexe
+          wenn held.typ[held] < typen.hexe
             ausgabe spieltext(330)
           sonst
             zauberwurf = zauberprobe(held, zauber.foramen_foraminor, 5)
             wenn zauberwurf > 0
               astral_verlust held, zauberkosten(zauber.foramen_foraminor, 0)
               karte[32 + 13] = und_bits(karte[32 + 13], 15)
-              karte[32 + 13] = oder_bits(karte[32 + 13], kartenart.treppe_hinab * 16)
+              karte[32 + 13] = oder_bits(karte[32 + 13], kartenarten.treppe_hinab * 16)
               ap held, 1
             sonst wenn zauberwurf != -99
               astral_verlust held, zauberkosten(zauber.foramen_foraminor, 1)
               flucht_nach hier
-              kampf kampf.f100_03
+              kampf kämpfe.f100_03
             sonst
               ausgabe format(spieltext(607), name(held))
         x = x_davor
@@ -94,24 +94,24 @@ dungeon 7
         gs_dng07_mu_elixir_flag = 1
         ausgabe text(2)
         wenn janein(text(3))
-          gib gegenstand.mu_elixier
+          gib gegenstände.mu_elixier
           gs_dng07_mu_elixir_flag = 2
         für held von 0 bis 6
           wenn lebt_in_gruppe(held)
-            held.eigenschaft[held, eigenschaft.mu] = held.eigenschaft[held, eigenschaft.mu] + 3
+            held.eigenschaft[held, eigenschaften.mu] = held.eigenschaft[held, eigenschaften.mu] + 3
             held.ermutigt[held] = 1
       sonst wenn janein(text(5))
-        gib gegenstand.mu_elixier
+        gib gegenstände.mu_elixier
         gs_dng07_mu_elixir_flag = 2
     sonst wenn (hier = feld(2, 3, 13) oder hier = feld(2, 2, 13)) und hier != feld_davor und nicht gs_dng07_flicker_flag
       gs_dng07_flicker_flag = 1
       ausgabe text(4)
     sonst wenn hier = feld(2, 1, 11) und hier != feld_davor und nicht gs_dng07_anti_mu_elixir_flag
       wenn janein(text(5))
-        gib gegenstand.mu_elixier_schlecht
+        gib gegenstände.mu_elixier_schlecht
         gs_dng07_anti_mu_elixir_flag = 1
     sonst wenn hier = feld(2, 10, 1) und hier != feld_davor
-      wenn nicht kampf(kampf.f100_13)
+      wenn nicht kampf(kämpfe.f100_13)
         wenn gs_treasure_maps[1] = 2
           karte_doppelt = 1
         gs_treasure_maps[1] = 1
@@ -131,14 +131,14 @@ dungeon 7
     sonst wenn hier = feld(0, 1, 14) und hier != feld_davor
       wenn janein(text(15))
         für held von 0 bis 6
-          wenn held.typ[held] != typ.kein und held.ermutigt[held]
-            held.eigenschaft[held, eigenschaft.mu] = held.eigenschaft[held, eigenschaft.mu] - 3
+          wenn held.typ[held] != typen.kein und held.ermutigt[held]
+            held.eigenschaft[held, eigenschaften.mu] = held.eigenschaft[held, eigenschaften.mu] - 3
             held.ermutigt[held] = 0
         dungeon_verlassen
         ort = gs_travel_destination_town_id
         x = gs_travel_destination_x
         y = gs_travel_destination_y
-        ortsart = ortsart.kein
+        ortsart = ortsarten.kein
         blick = und_bits(gs_travel_destination_viewdir + 2, 3)
         ausgabe format(text(14), spieltext(gs_journey_destination_town_id + 235))
         zeit stunden(3)

@@ -14,12 +14,12 @@ dungeon 5
         g_dng05_trash_flag = 1
         held = erster_held()
         ausgabe text(16)
-        eigenschaft_ändern held, eigenschaft.ch, -5, tage(1)
+        eigenschaft_ändern held, eigenschaften.ch, -5, tage(1)
         gib_geld 20
     sonst wenn hier = feld(0, 5, 12) und hier != feld_davor und nicht gs_dng05_proviant_flag
       wenn janein(text(2))
         ausgabe text(3)
-        gib gegenstand.proviantpaket, 10
+        gib gegenstände.proviantpaket, 10
         gs_dng05_proviant_flag = 1
     sonst wenn hier = feld(0, 9, 7) und hier != feld_davor und nicht gs_dng05_bats_flag
       wenn janein(text(4))
@@ -27,16 +27,16 @@ dungeon 5
         gs_dng05_bats_flag = 1
     sonst wenn hier = feld(0, 3, 9) und hier != feld_davor und nicht gs_dng05_god_flag
       wert = frage_pflicht(text(6), text(7), text(8))
-      plog_alt = göttergunst[gott.travia]
-      göttergunst[gott.travia] = göttergunst[gott.travia] + wahl(wert = 1, -15, 15)
-      gunstlog gott.travia, plog_alt, 7
+      plog_alt = göttergunst[götter.travia]
+      göttergunst[götter.travia] = göttergunst[götter.travia] + wahl(wert = 1, -15, 15)
+      gunstlog götter.travia, plog_alt, 7
       ausgabe text(9)
       gs_dng05_god_flag = 1
     sonst wenn hier = feld(0, 8, 5) und hier != feld_davor
       wenn zufall(100) < 30
         kampf_höchstens = wahl(zufall(100) < 10, 3, 2)
         flucht_nach feld(0, 8, 7, süd)
-        kampf kampf.f061_4b
+        kampf kämpfe.f061_4b
     sonst wenn hier = feld(0, 11, 1) und hier != feld_davor
       ausgabe text(11)
     sonst wenn hier = feld(0, 6, 1) und hier != feld_davor
@@ -44,20 +44,20 @@ dungeon 5
         held = erster_held()
         ausgabe format(text(13), name(held))
         schaden held, 1W3 + 2
-        krankheit held, krankheit.wundfieber, 65
+        krankheit held, krankheiten.wundfieber, 65
     sonst wenn hier = feld(0, 3, 14) und hier != feld_davor
       bild_laden 32
       bild_zeigen 1
       ausgabe text(14)
       bild_aus
       x = 5
-      gebiet_bereit = gebiet.kein
+      gebiet_bereit = gebiete.kein
     sonst wenn hier = feld(0, 6, 15) und hier != feld_davor
       dungeon_verlassen
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.kein
+      ortsart = ortsarten.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(17), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(2)

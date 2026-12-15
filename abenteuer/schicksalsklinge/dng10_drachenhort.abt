@@ -15,7 +15,7 @@ dungeon 10
     sonst wenn hier = feld(0, 5, 2) und hier != feld_davor
       truhe_hier 0
     sonst wenn hier = feld(0, 8, 1) und hier != feld_davor
-      wenn gs_dng10_lever_found oder talentprobe(held, talent.sinnesschaerfe, 7) > 0
+      wenn gs_dng10_lever_found oder talentprobe(held, talente.sinnesschaerfe, 7) > 0
         gs_dng10_lever_found = oder_bits(gs_dng10_lever_found, 1)
         wenn janein(wahl(nicht und_bits(gs_dng10_lever_found, 2), text(6), text(41)))
           gs_dng10_lever_found = oder_bits(gs_dng10_lever_found, 2)
@@ -28,12 +28,12 @@ dungeon 10
       antwort = 3W6 + 4
       zeile = format(text(9), name(held))
       wenn held.le[held] > antwort
-        zeile2 = format(text(10), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(text(10), fürwort(held.geschlecht[held], fälle.nominativ))
         zeile = verbinde(zeile, zeile2)
       ausgabe zeile
       schaden held, antwort
     sonst wenn hier = feld(0, 3, 10) und (hier != feld_davor oder blick != blick_davor) und blick = west
-      wenn gs_dng10_hole_state oder talentprobe(held, talent.sinnesschaerfe, 5) > 0
+      wenn gs_dng10_hole_state oder talentprobe(held, talente.sinnesschaerfe, 5) > 0
         wenn nicht gs_dng10_hole_state
           gs_dng10_hole_state = 1
         wenn gs_dng10_hole_state = 2 oder janein(text(6))
@@ -48,14 +48,14 @@ dungeon 10
             gs_dng10_hole_damage = gs_dng10_hole_damage + probe
             schaden held, probe
             wenn gs_dng10_hole_damage >= 7
-              karte[112 + 3] = kartenart.wand_einseitig * 16 + 15
+              karte[112 + 3] = kartenarten.wand_einseitig * 16 + 15
           blick_davor = blick
         feld_davor = hier
     sonst wenn hier = feld(0, 1, 8) und hier != feld_davor
       wenn nicht und_bits(gs_dng10_floorplate_found, 2)
-        wenn und_bits(gs_dng10_floorplate_found, 1) oder talentprobe(held, talent.sinnesschaerfe, 5) > 0
+        wenn und_bits(gs_dng10_floorplate_found, 1) oder talentprobe(held, talente.sinnesschaerfe, 5) > 0
           gs_dng10_floorplate_found = oder_bits(gs_dng10_floorplate_found, 1)
-          wenn janein(text(13)) und talentprobe(held, talent.schloesser, 7) > 0
+          wenn janein(text(13)) und talentprobe(held, talente.schloesser, 7) > 0
             gs_dng10_floorplate_found = oder_bits(gs_dng10_floorplate_found, 2)
         wenn nicht und_bits(gs_dng10_floorplate_found, 2)
           wenn gs_dng10_floorplate_loads
@@ -83,7 +83,7 @@ dungeon 10
       wenn janein(text(22))
         flucht_nach feld(0, 10, 13, nord)
         feld_davor = 0
-        wenn nicht kampf(kampf.f129_17)
+        wenn nicht kampf(kämpfe.f129_17)
           gs_dng10_heshtot = 1
       sonst
         ausgabe text(23)
@@ -98,7 +98,7 @@ dungeon 10
     sonst wenn hier = feld(1, 14, 2) und hier != feld_davor
       wenn janein(text(25))
         gs_dng10_mummy_lever = xor_bits(gs_dng10_mummy_lever, 1)
-        wenn besitzer(gegenstand.ring_grün) != -1
+        wenn besitzer(gegenstände.ring_grün) != -1
           ausgabe text(15)
         sonst
           ausgabe format(text(26), name(held))
@@ -109,15 +109,15 @@ dungeon 10
       fluchtfeld[süd] = feld(1, 12, 3, ost)
       fluchtfeld[ost] = feld(1, 12, 3, ost)
       kampf_ohne_beute = 1
-      kampf kampf.f129_21
+      kampf kämpfe.f129_21
     sonst wenn hier = feld(1, 1, 12) und hier != feld_davor und blick = süd
       ausgabe text(27)
     sonst wenn hier = feld(1, 9, 12) und hier != feld_davor und gs_dng10_dragon_quest
       flucht_nach feld(1, 9, 10, nord)
-      kampf kampf.f129_29
+      kampf kämpfe.f129_29
     sonst wenn hier = feld(2, 12, 12) und hier != feld_davor
       wenn nicht gs_dng10_dragon_quest
-        gesicht gesicht.drache
+        gesicht gesichter.drache
         antwort = dialog_pflicht(mit_gesicht, text(28), text(29), text(30), text(31))
         wenn antwort = 1
           gs_dng10_dragon_quest = 1
@@ -129,14 +129,14 @@ dungeon 10
         sonst
           held = 0
           für antwort von (probe := 0) bis 6
-            wenn lebt_in_gruppe(held) und talentprobe(held, talent.schleichen, held.rs[held] + 3) <= 0
+            wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, held.rs[held] + 3) <= 0
               probe = probe + 1
             held = held + 1
           wenn probe = 0 und nicht gs_dng10_hoard_plundered
             gs_dng10_hoard_plundered = 1
             dialog mit_gesicht, text(28), text(35)
-            gib gegenstand.heiltrank, 2
-            gib gegenstand.zaubertrank
+            gib gegenstände.heiltrank, 2
+            gib gegenstände.zaubertrank
             geld_gruppe = geld()
             geld_gruppe = geld_gruppe + 20000
             setze_geld geld_gruppe
@@ -148,19 +148,19 @@ dungeon 10
               dialog mit_gesicht, text(28), text(34)
               schaden_gruppe 5000
       sonst wenn gs_dng10_dragon_quest = 1
-        gesicht gesicht.drache
+        gesicht gesichter.drache
         y = 12
         x = 12
-        wenn (antwort := besitzer(gegenstand.platinschluessel)) != -1
+        wenn (antwort := besitzer(gegenstände.platinschluessel)) != -1
           held = antwort
-          probe = platz_von(held, gegenstand.platinschluessel)
+          probe = platz_von(held, gegenstände.platinschluessel)
           nimm held, probe, 1
           dialog mit_gesicht, text(28), text(36)
           dialog mit_gesicht, text(28), text(37)
-          gib gegenstand.heiltrank, 2
-          gib gegenstand.zaubertrank
-          gib gegenstand.wurfdolch_magisch
-          gib gegenstand.kristallkugel
+          gib gegenstände.heiltrank, 2
+          gib gegenstände.zaubertrank
+          gib gegenstände.wurfdolch_magisch
+          gib gegenstände.kristallkugel
           geld_gruppe = geld()
           geld_gruppe = geld_gruppe + 20000
           setze_geld geld_gruppe
@@ -175,7 +175,7 @@ dungeon 10
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.kein
+      ortsart = ortsarten.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(40), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(3)

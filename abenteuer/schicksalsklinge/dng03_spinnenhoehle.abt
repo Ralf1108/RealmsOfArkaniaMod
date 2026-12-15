@@ -30,9 +30,9 @@ dungeon 3
         für held von 0 bis 6
           wenn held.gruppe[held] != gruppe oder held.tot[held]
             nichts
-          sonst wenn held.typ[held] >= typ.hexe und held.ae[held] != 0
+          sonst wenn held.typ[held] >= typen.hexe und held.ae[held] != 0
             astral_verlust held, zufall(6)
-          sonst wenn held.typ[held] != typ.kein
+          sonst wenn held.typ[held] != typen.kein
             schaden held, zufall(6)
     sonst wenn hier = feld(0, 11, 6) und hier != feld_davor
       ausgabe text(4)
@@ -40,9 +40,9 @@ dungeon 3
       für held von 0 bis 6
         wenn held.gruppe[held] != gruppe oder held.tot[held]
           nichts
-        sonst wenn held.typ[held] >= typ.hexe und held.ae[held] != 0
+        sonst wenn held.typ[held] >= typen.hexe und held.ae[held] != 0
           astral_verlust held, zufall(6)
-        sonst wenn held.typ[held] != typ.kein
+        sonst wenn held.typ[held] != typen.kein
           schaden held, zufall(6)
     sonst wenn (hier = feld(0, 6, 10) oder hier = feld(0, 7, 9)) und (hier != feld_davor oder blick != blick_davor)
       wenn hier = feld(0, 6, 10) und blick = ost oder hier = feld(0, 7, 9) und blick = süd
@@ -52,8 +52,8 @@ dungeon 3
     sonst wenn (hier = feld(0, 10, 9) oder hier = feld(0, 9, 14)) und gs_dng03_lever_trap und hier != feld_davor
       ausgabe text(5)
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talent.klettern, 2) <= 0
-          ausgabe format(text(6), name(held), fürwort(held.geschlecht[held], fall.nominativ))
+        wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 2) <= 0
+          ausgabe format(text(6), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
           schaden held, 1W6 + 3
     sonst wenn hier = feld(0, 5, 14) und blick != blick_davor und blick = süd
       eingabe text(7), 15
@@ -63,9 +63,9 @@ dungeon 3
         für held von 0 bis 6
           wenn held.gruppe[held] != gruppe oder held.tot[held]
             nichts
-          sonst wenn held.typ[held] >= typ.hexe und held.ae[held] != 0
+          sonst wenn held.typ[held] >= typen.hexe und held.ae[held] != 0
             astral_verlust held, zufall(6)
-          sonst wenn held.typ[held] != typ.kein
+          sonst wenn held.typ[held] != typen.kein
             schaden held, zufall(6)
       sonst
         blick = west
@@ -79,28 +79,28 @@ dungeon 3
         ausgabe text(9)
     sonst wenn (hier = feld(1, 14, 13) oder hier = feld(1, 13, 4) oder hier = feld(1, 11, 2)) und hier != feld_davor
       j = 0
-      wenn talentprobe(erster_held(), talent.gefahrensinn, 4) <= 0
+      wenn talentprobe(erster_held(), talente.gefahrensinn, 4) <= 0
         j = j + 1
-      wenn (held := zweiter_held()) und lebt_in_gruppe(held) und talentprobe(held, talent.gefahrensinn, 4) <= 0
+      wenn (held := zweiter_held()) und lebt_in_gruppe(held) und talentprobe(held, talente.gefahrensinn, 4) <= 0
         j = j + 1
       held = erster_held()
-      wenn j != 0 oder eigenschaftsprobe(held, eigenschaft.ge, 2) <= 0
-        ausgabe format(text(13), name(held), fürwort(held.geschlecht[held], fall.dativ))
+      wenn j != 0 oder eigenschaftsprobe(held, eigenschaften.ge, 2) <= 0
+        ausgabe format(text(13), name(held), fürwort(held.geschlecht[held], fälle.dativ))
         schaden held, 2W6
         zeit minuten(20)
-        wenn held.gepäck[held, platz.körper] != gegenstand.kein
-          armor_rs = rüstung.rs[ware.werte[held.gepäck[held, platz.körper]]] - held.gepäck_rs_verlust[held, platz.körper]
+        wenn held.gepäck[held, plätze.körper] != gegenstände.kein
+          armor_rs = rüstung.rs[ware.werte[held.gepäck[held, plätze.körper]]] - held.gepäck_rs_verlust[held, plätze.körper]
           armor_malus = wahl(armor_rs > 3, 3, wahl(armor_rs > 0, armor_rs, 0))
-          held.gepäck_rs_verlust[held, platz.körper] = held.gepäck_rs_verlust[held, platz.körper] + armor_malus
+          held.gepäck_rs_verlust[held, plätze.körper] = held.gepäck_rs_verlust[held, plätze.körper] + armor_malus
           held.rs[held] = held.rs[held] - armor_malus
-      wenn (held := zweiter_held()) und (j = 2 oder lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 2) <= 0)
-        ausgabe format(text(13), name(held), fürwort(held.geschlecht[held], fall.dativ))
+      wenn (held := zweiter_held()) und (j = 2 oder lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 2) <= 0)
+        ausgabe format(text(13), name(held), fürwort(held.geschlecht[held], fälle.dativ))
         schaden held, 2W6
         zeit minuten(20)
-        wenn held.gepäck[held, platz.körper] != gegenstand.kein
-          armor_rs = rüstung.rs[ware.werte[held.gepäck[held, platz.körper]]] - held.gepäck_rs_verlust[held, platz.körper]
+        wenn held.gepäck[held, plätze.körper] != gegenstände.kein
+          armor_rs = rüstung.rs[ware.werte[held.gepäck[held, plätze.körper]]] - held.gepäck_rs_verlust[held, plätze.körper]
           armor_malus = wahl(armor_rs > 3, 3, wahl(armor_rs > 0, armor_rs, 0))
-          held.gepäck_rs_verlust[held, platz.körper] = held.gepäck_rs_verlust[held, platz.körper] + armor_malus
+          held.gepäck_rs_verlust[held, plätze.körper] = held.gepäck_rs_verlust[held, plätze.körper] + armor_malus
           held.rs[held] = held.rs[held] - armor_malus
     sonst wenn (hier = feld(1, 2, 10) oder hier = feld(1, 3, 13)) und hier != feld_davor
       fluchtfeld[west] = feld(1, 2, 8, nord)
@@ -119,7 +119,7 @@ dungeon 3
         gs_dng03_priest_fight_place = 16
       kampf wahl(gs_dng03_priest_fight_place = 16, 222, 223)
     sonst wenn hier = feld(1, 1, 12) und hier != feld_davor und nicht gs_dng03_sanctum_smashed
-      i = wahl(besitzer(gegenstand.kristall) != -1, 0, 1)
+      i = wahl(besitzer(gegenstände.kristall) != -1, 0, 1)
       wiederhole
         j = wahl(nicht i, frage(text(14), text(15), text(16), text(29)), frage(text(14), text(15), text(29)))
       bis j != -1
@@ -129,13 +129,13 @@ dungeon 3
       sonst wenn j = 2 und nicht i
         ausgabe text(17)
         flucht_nach feld(1, 5, 13, nord)
-        i = besitzer(gegenstand.kristall)
+        i = besitzer(gegenstände.kristall)
         wiederhole
           held = i
-          nimm held, platz_von(held, gegenstand.kristall), 1
-          i = besitzer(gegenstand.kristall)
+          nimm held, platz_von(held, gegenstände.kristall), 1
+          i = besitzer(gegenstände.kristall)
         bis i = -1
-        kampf kampf.f051_14c
+        kampf kämpfe.f051_14c
     sonst wenn hier = feld(1, 1, 1) und hier != feld_davor und nicht gs_dng03_spidereggs_burned
       j = frage_pflicht(text(19), text(20), text(21))
       wenn j = 1
@@ -155,16 +155,16 @@ dungeon 3
       für held von 0 bis 6
         wenn held.gruppe[held] != gruppe oder held.tot[held]
           nichts
-        sonst wenn held.typ[held] >= typ.hexe und held.ae[held]
+        sonst wenn held.typ[held] >= typen.hexe und held.ae[held]
           astral_verlust held, zufall(6)
-        sonst wenn held.typ[held] != typ.kein
+        sonst wenn held.typ[held] != typen.kein
           schaden held, zufall(6)
     sonst wenn hier = feld(1, 2, 1) und hier != feld_davor und janein(text(23)) oder hier = feld(0, 0, 8)
       dungeon_verlassen
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.kein
+      ortsart = ortsarten.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(30), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(3)
@@ -242,7 +242,7 @@ dungeon 3
           wenn lebt_in_gruppe(held)
             heroes_num = heroes_num + 1
             handicap = wahl(heroes_num < 2, 6, wahl(heroes_num < 4, 2, -2))
-            wenn eigenschaftsprobe(held, eigenschaft.ge, handicap) <= 0
+            wenn eigenschaftsprobe(held, eigenschaften.ge, handicap) <= 0
               test_failed_num = test_failed_num + 1
               ausgabe format(text(27), name(held))
               schaden held, 2W6 + 4
@@ -252,9 +252,9 @@ dungeon 3
           held = 0
           für i von 0 bis 6
             held = i
-            wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
+            wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
               verschwinden held, i, -2
-          wenn spielzustand = zustand.main
+          wenn spielzustand = zustände.main
             gruppe_wechseln 2
         sonst wenn test_failed_num = 0
           ausgabe text(25)
@@ -270,8 +270,8 @@ dungeon 3
     beute
       crystals = 0
       held = erster_held()
-      für i von platz.rucksack_1 bis 22
-        wenn held.gepäck[held, i] = gegenstand.kristall
+      für i von plätze.rucksack_1 bis 22
+        wenn held.gepäck[held, i] = gegenstände.kristall
           crystals = crystals + 1
       wenn crystals = 4
         beute gs_dng03_chest12_content

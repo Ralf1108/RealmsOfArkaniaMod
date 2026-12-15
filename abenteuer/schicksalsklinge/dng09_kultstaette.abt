@@ -23,7 +23,7 @@ dungeon 9
       ausgabe text(11)
       gs_dng09_bolttrap1_flag = gs_dng09_bolttrap1_flag - 1
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0
           schaden held, 2W6 + 4
           ausgabe format(text(12), name(held))
     sonst wenn hier = feld(0, 1, 8) und hier != feld_davor
@@ -36,14 +36,14 @@ dungeon 9
       gs_dng09_bolttrap2_flag = gs_dng09_bolttrap2_flag - 1
       ausgabe text(11)
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0
           schaden held, 2W6 + 4
           ausgabe format(text(12), name(held))
     sonst wenn hier = feld(0, 2, 2) und hier != feld_davor und gs_dng09_bolttrap3_flag
       gs_dng09_bolttrap3_flag = gs_dng09_bolttrap3_flag - 1
       ausgabe text(11)
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0
           schaden held, 2W6 + 4
           ausgabe format(text(12), name(held))
     sonst wenn hier = feld(0, 4, 3) und hier != feld_davor
@@ -52,7 +52,7 @@ dungeon 9
         gs_dng09_lever1_flag = xor_bits(gs_dng09_lever1_flag, 1)
     sonst wenn hier = feld(0, 8, 6) und hier != feld_davor
       für i von (l3 := 0) bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talent.gefahrensinn, 2) > 0
+        wenn lebt_in_gruppe(held) und talentprobe(held, talente.gefahrensinn, 2) > 0
           l3 = 1
         held = held + 1
       wenn l3 != 0
@@ -65,7 +65,7 @@ dungeon 9
     sonst wenn hier = feld(1, 13, 6) und hier != feld_davor und gs_dng09_cultist_flag und nicht gs_dng09_lever2_flag
       ausgabe text(11)
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0
           schaden held, 2W6 + 4
           ausgabe format(text(12), name(held))
     sonst wenn hier = feld(1, 14, 9) und hier != feld_davor
@@ -76,7 +76,7 @@ dungeon 9
       ausgabe text(11)
       gs_dng09_bolttrap4_flag = gs_dng09_bolttrap4_flag - 1
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, 4) <= 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0
           schaden held, 2W6 + 4
           ausgabe format(text(12), name(held))
     sonst wenn (hier = feld(1, 6, 7) oder hier = feld(1, 4, 1) oder hier = feld(1, 4, 3)) und hier != feld_davor
@@ -97,7 +97,7 @@ dungeon 9
         wenn (i := wähle_held(text(44))) != -1
           held = i
           ausgabe format(text(45), name(held))
-          karte[80 + 4] = und_bits(karte[80 + 4], kartenart.gang * 16 + 0 + 15)
+          karte[80 + 4] = und_bits(karte[80 + 4], kartenarten.gang * 16 + 0 + 15)
           karte[80 + 3] = oder_bits(karte[80 + 3], 240)
           wenn gruppen_größe[gruppe] > 1
             blick_davor = blick
@@ -119,7 +119,7 @@ dungeon 9
           l3 = 1
       wenn l3 = 0
         karte[80 + 4] = oder_bits(karte[80 + 4], 240)
-        kartenfeld_setze 3, 5, kartenart.gang
+        kartenfeld_setze 3, 5, kartenarten.gang
         gs_dng09_lever_fast = 0
     sonst wenn hier = feld(1, 5, 2) und hier != feld_davor und nicht gs_dng09_altar_flag
       bild_laden 26
@@ -135,32 +135,32 @@ dungeon 9
         gs_quest_nameless_done = 1
         i = frage_pflicht(text(47), text(48), text(49))
         wenn i = 1
-          gib gegenstand.schwarze_statuette
+          gib gegenstände.schwarze_statuette
         sonst
           ausgabe text(50)
       bild_aus
-      gebiet_bereit = gebiet.kein
+      gebiet_bereit = gebiete.kein
     sonst wenn hier = feld(1, 4, 2) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng09_secretdoor1 != 2
-      wenn gs_dng09_secretdoor1 oder talentprobe((held := erster_held()), talent.sinnesschaerfe, 6) > 0
+      wenn gs_dng09_secretdoor1 oder talentprobe((held := erster_held()), talente.sinnesschaerfe, 6) > 0
         gs_dng09_secretdoor1 = 1
         zeile = format(text(51), name(held))
-        zeile2 = format(wahl((l3 := talentprobe(held, talent.schloesser, 4)) > 0, text(52), text(54)), fürwort(held.geschlecht[held], fall.dativ), fürwort(held.geschlecht[held], fall.akkusativ), fürwort(held.geschlecht[held], fall.akkusativ))
+        zeile2 = format(wahl((l3 := talentprobe(held, talente.schloesser, 4)) > 0, text(52), text(54)), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.akkusativ))
         ausgabe verbinde(zeile, zeile2)
         wenn l3 > 0
-          kartenfeld_setze 3, 2, kartenart.gang
+          kartenfeld_setze 3, 2, kartenarten.gang
           gs_dng09_secretdoor1 = 2
           position_neu
         sonst
           schaden held, 2W6
         blick_davor = blick
     sonst wenn hier = feld(1, 5, 11) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng09_secretdoor2 != 2
-      wenn gs_dng09_secretdoor2 oder talentprobe((held := erster_held()), talent.sinnesschaerfe, 8) > 0
+      wenn gs_dng09_secretdoor2 oder talentprobe((held := erster_held()), talente.sinnesschaerfe, 8) > 0
         gs_dng09_secretdoor2 = 1
         zeile = format(text(51), name(held))
-        zeile2 = format(wahl((l3 := talentprobe(held, talent.schloesser, 6)) > 0, text(52), text(53)), fürwort(held.geschlecht[held], fall.dativ))
+        zeile2 = format(wahl((l3 := talentprobe(held, talente.schloesser, 6)) > 0, text(52), text(53)), fürwort(held.geschlecht[held], fälle.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn l3 > 0
-          kartenfeld_setze 6, 11, kartenart.gang
+          kartenfeld_setze 6, 11, kartenarten.gang
           gs_dng09_secretdoor2 = 2
           position_neu
         blick_davor = blick
@@ -169,7 +169,7 @@ dungeon 9
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.kein
+      ortsart = ortsarten.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(55), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(3)
@@ -178,7 +178,7 @@ dungeon 9
     feld_davor = hier
 
   kampftext (nummer)
-    wenn nummer = kampf.f126_08
+    wenn nummer = kämpfe.f126_08
       ausgabe text(13)
 
   truhe 0,12,8
@@ -202,7 +202,7 @@ dungeon 9
     öffnen dietrich
     falle
       flucht_nach feld(1, 10, 11, süd)
-      kampf kampf.f126_22
+      kampf kämpfe.f126_22
     beute
       wenn nicht gs_dng09_crystal_flag
         wenn janein(text(20))

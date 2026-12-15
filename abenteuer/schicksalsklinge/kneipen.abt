@@ -9,21 +9,21 @@ bei kneipe_gerücht
   max_gossip_texts = zufall(max_gossip_texts) - 1
   wurf = max_gossip_texts
   fall = ort - 1
-  wenn fall = ort.thorwal - 1
+  wenn fall = orte.thorwal - 1
     wenn wurf = 6
-      auskunft_bekannt person.eliane
+      auskunft_bekannt personen.eliane
     sonst wenn wurf = 7
-      auskunft_bekannt person.asgrimm
-  sonst wenn fall = ort.serske - 1
+      auskunft_bekannt personen.asgrimm
+  sonst wenn fall = orte.serske - 1
     wenn wurf = 1
       gs_tevent005_flag = 1
     sonst wenn wurf = 2
       gs_tevent004_flag = 1
     sonst wenn wurf = 9
-      auskunft_bekannt person.eliane
+      auskunft_bekannt personen.eliane
     sonst wenn wurf = 10
-      auskunft_bekannt person.asgrimm
-  sonst wenn fall = ort.breida - 1
+      auskunft_bekannt personen.asgrimm
+  sonst wenn fall = orte.breida - 1
     wenn wurf = 1
       gs_tevent005_flag = 1
     sonst wenn wurf = 3
@@ -32,12 +32,12 @@ bei kneipe_gerücht
       gs_tevent008_flag = 1
     sonst wenn wurf = 5
       gs_tevent009_flag = 1
-  sonst wenn fall = ort.peilinen - 1
+  sonst wenn fall = orte.peilinen - 1
     wenn wurf = 1
       gs_tevent009_flag = 1
     sonst wenn wurf = 3
       gs_tevent011_flag = 1
-  sonst wenn fall = ort.rovamund - 1
+  sonst wenn fall = orte.rovamund - 1
     wenn wurf = 1
       gs_tevent013_flag = 1
     sonst wenn wurf = 3
@@ -46,19 +46,19 @@ bei kneipe_gerücht
       gs_tevent119_flag = 1
     sonst wenn wurf = 5
       gs_tevent120_flag = 1
-  sonst wenn fall = ort.nordvest - 1
+  sonst wenn fall = orte.nordvest - 1
     wenn wurf = 1
       gs_tevent013_flag = 1
     sonst wenn wurf = 3
       gs_tevent017_flag = 1
-  sonst wenn fall = ort.kravik - 1
+  sonst wenn fall = orte.kravik - 1
     wenn wurf = 1
       gs_tevent017_flag = 1
     sonst wenn wurf = 2
       gs_tevent020_flag = 1
     sonst wenn wurf = 3
       gs_tevent021_flag = 1
-  sonst wenn fall = ort.skelellen - 1
+  sonst wenn fall = orte.skelellen - 1
     wenn wurf = 1
       gs_tevent021_flag = 1
     sonst wenn wurf = 2
@@ -68,7 +68,7 @@ bei kneipe_gerücht
     sonst wenn wurf = 4
       gs_tevent112_herb_flag = 1
       gs_tevent112_flag = 1
-  sonst wenn fall = ort.merske - 1
+  sonst wenn fall = orte.merske - 1
     wenn wurf = 1
       gs_tevent118_flag = 1
     sonst wenn wurf = 2
@@ -76,20 +76,20 @@ bei kneipe_gerücht
     sonst wenn wurf = 3
       gs_tevent120_flag = 1
     sonst wenn wurf = 11
-      auskunft_bekannt person.eliane
+      auskunft_bekannt personen.eliane
     sonst wenn wurf = 12
-      auskunft_bekannt person.asgrimm
-  sonst wenn fall = ort.tjoila - 1
+      auskunft_bekannt personen.asgrimm
+  sonst wenn fall = orte.tjoila - 1
     wenn wurf = 2
       gs_tevent008_flag = 1
     sonst wenn wurf = 7
-      auskunft_bekannt person.eliane
+      auskunft_bekannt personen.eliane
     sonst wenn wurf = 8
-      auskunft_bekannt person.asgrimm
-  sonst wenn fall = ort.rukian - 1 oder fall = ort.angbodirtal - 1
+      auskunft_bekannt personen.asgrimm
+  sonst wenn fall = orte.rukian - 1 oder fall = orte.angbodirtal - 1
     wenn wurf = 1
       gs_tevent022_flag = 1
-  sonst wenn fall = ort.auplog - 1
+  sonst wenn fall = orte.auplog - 1
     wenn wurf = 1
       gs_tevent025_flag = 1
       gs_tevent024_flag = 1
@@ -98,7 +98,7 @@ bei kneipe_gerücht
     sonst wenn wurf = 3
       gs_tevent040_flag = 1
       gs_teventu02_flag = 1
-  sonst wenn fall = ort.vilnheim - 1
+  sonst wenn fall = orte.vilnheim - 1
     wenn wurf = 1
       gs_tevent025_flag = 1
       gs_tevent024_flag = 1
@@ -111,7 +111,7 @@ bei kneipe_gerücht
       gs_tevent032_flag = 1
     sonst wenn wurf = 5
       gs_tevent034_flag = 1
-  sonst wenn fall = ort.bodon - 1
+  sonst wenn fall = orte.bodon - 1
     wenn wurf = 3
       gs_tevent025_flag = 1
       gs_tevent024_flag = 1
@@ -124,12 +124,12 @@ bei kneipe_gerücht
       gs_tevent032_flag = 1
     sonst wenn wurf = 7
       gs_tevent034_flag = 1
-  sonst wenn fall = ort.oberorken - 1
+  sonst wenn fall = orte.oberorken - 1
     wenn wurf = 2
       gs_tevent072_flag = 1
     sonst wenn wurf = 3
       gs_tevent083_flag = 1
-  sonst wenn fall = ort.phexcaer - 1
+  sonst wenn fall = orte.phexcaer - 1
     wenn wurf = 1
       gs_tevent034_flag = 1
     sonst wenn wurf = 2
@@ -145,7 +145,7 @@ bei kneipe_gerücht
       gs_teventu07_flag = 1
     sonst wenn wurf = 7
       gs_tevent116_flag = 1
-  sonst wenn fall = ort.felsteyn - 1
+  sonst wenn fall = orte.felsteyn - 1
     wenn wurf = 1
       gs_tevent072_flag = 1
     sonst wenn wurf = 2
@@ -154,31 +154,31 @@ bei kneipe_gerücht
       gs_tevent091_flag = 1
     sonst wenn wurf = 4
       gs_tevent093_flag = 1
-  sonst wenn fall = ort.orkanger - 1
+  sonst wenn fall = orte.orkanger - 1
     wenn wurf = 1
       nichts
     sonst wenn wurf = 2
       gs_tevent079_flag = 1
-  sonst wenn fall = ort.clanegh - 1
+  sonst wenn fall = orte.clanegh - 1
     wenn wurf = 1
       gs_tevent079_flag = 1
     sonst wenn wurf = 2
       gs_tevent081_flag = 1
-  sonst wenn fall = ort.thoss - 1
+  sonst wenn fall = orte.thoss - 1
     wenn wurf = 1
       gs_tevent070_herb_flag = 1
       gs_tevent070_flag = 1
       gs_tevent069_flag = 1
     sonst wenn wurf = 2
       gs_teventu08_flag = 1
-  sonst wenn fall = ort.ala - 1
+  sonst wenn fall = orte.ala - 1
     wenn wurf = 1
       gs_tevent066_flag = 1
     sonst wenn wurf = 2
       gs_tevent070_herb_flag = 1
       gs_tevent070_flag = 1
       gs_tevent069_flag = 1
-  sonst wenn fall = ort.orvil - 1
+  sonst wenn fall = orte.orvil - 1
     wenn wurf = 1
       gs_teventu03_flag = 1
       gs_tevent058_flag = 1
@@ -189,17 +189,17 @@ bei kneipe_gerücht
       gs_teventu10_flag = 1
     sonst wenn wurf = 4
       gs_teventu12_flag = 1
-  sonst wenn fall = ort.rovik - 1
+  sonst wenn fall = orte.rovik - 1
     wenn wurf = 1
       gs_teventu12_flag = 1
-  sonst wenn fall = ort.kord - 1
+  sonst wenn fall = orte.kord - 1
     wenn wurf = 1
       gs_teventu05_flag = 1
-  sonst wenn fall = ort.runinshaven - 1
+  sonst wenn fall = orte.runinshaven - 1
     wenn wurf = 1
       gs_teventu09_flag = 1
       gs_tevent128_flag = 1
-  sonst wenn fall = ort.ottarje - 1
+  sonst wenn fall = orte.ottarje - 1
     wenn wurf = 1
       gs_teventu04_flag = 1
     sonst wenn wurf = 2
@@ -212,7 +212,7 @@ bei kneipe_gerücht
     sonst wenn wurf = 5
       gs_tevent058_flag = 1
       gs_tevent058_flag = 1
-  sonst wenn fall = ort.skjal - 1
+  sonst wenn fall = orte.skjal - 1
     wenn wurf = 1
       gs_tevent053_flag = 1
       gs_tevent049_flag = 1
@@ -223,36 +223,36 @@ bei kneipe_gerücht
     sonst wenn wurf = 4
       gs_teventu11_flag = 1
       gs_teventu10_flag = 1
-  sonst wenn fall = ort.prem - 1
+  sonst wenn fall = orte.prem - 1
     wenn wurf = 2
       gs_teventu06_flag = 1
     sonst wenn wurf = 3
       gs_teventu05_flag = 1
-  sonst wenn fall = ort.rybon - 1
+  sonst wenn fall = orte.rybon - 1
     wenn wurf = 0
       gs_teventu08_flag = 1
-  sonst wenn fall = ort.varnheim - 1
+  sonst wenn fall = orte.varnheim - 1
     wenn wurf = 2
       gs_tevent040_flag = 1
     sonst wenn wurf = 3
       gs_tevent040_flag = 1
       gs_teventu02_flag = 1
     sonst wenn wurf = 9
-      auskunft_bekannt person.eliane
+      auskunft_bekannt personen.eliane
     sonst wenn wurf = 10
-      auskunft_bekannt person.asgrimm
-  sonst wenn fall = ort.vaermhag - 1
+      auskunft_bekannt personen.asgrimm
+  sonst wenn fall = orte.vaermhag - 1
     wenn wurf = 7
-      auskunft_bekannt person.eliane
+      auskunft_bekannt personen.eliane
     sonst wenn wurf = 8
-      auskunft_bekannt person.asgrimm
-  sonst wenn fall = ort.tyldon - 1
+      auskunft_bekannt personen.asgrimm
+  sonst wenn fall = orte.tyldon - 1
     wenn wurf = 1
       gs_tevent081_flag = 1
-  sonst wenn fall = ort.brendhil - 1
+  sonst wenn fall = orte.brendhil - 1
     wenn wurf = 1
       gs_teventu13_flag = 1
-  sonst wenn fall = ort.manrin - 1
+  sonst wenn fall = orte.manrin - 1
     wenn wurf = 1
       gs_teventu13_flag = 1
     sonst wenn wurf = 2
@@ -278,31 +278,31 @@ bei kneipe_auftrag
     gs_announce_day = datum.tag + 7
     wenn gs_announce_day > 30
       gs_announce_day = gs_announce_day - 30
-  sonst wenn ort = ort.thorwal und nicht gs_quest_deadship und ortsnummer = 6
+  sonst wenn ort = orte.thorwal und nicht gs_quest_deadship und ortsnummer = 6
     ausgabe text(209)
     relevant_info = 1
     gs_quest_deadship = 1
-  sonst wenn ort = ort.skjal und ortsnummer = 69 und gs_informer_flags[person.jurge] != 2 und gs_informer_flags[person.jurge] != 0 und nicht gs_jurge_awaits_letter
+  sonst wenn ort = orte.skjal und ortsnummer = 69 und gs_informer_flags[personen.jurge] != 2 und gs_informer_flags[personen.jurge] != 0 und nicht gs_jurge_awaits_letter
     wenn zufall(100) <= 30
       relevant_info = 1
       gs_current_informer = 1
-  sonst wenn ort = ort.vidsand und ortsnummer = 84 und gs_informer_flags[person.ragna] != 2 und gs_informer_flags[person.ragna] != 0
+  sonst wenn ort = orte.vidsand und ortsnummer = 84 und gs_informer_flags[personen.ragna] != 2 und gs_informer_flags[personen.ragna] != 0
     wenn zufall(100) <= 30
       relevant_info = 6
       gs_current_informer = 6
-  sonst wenn ort = ort.angbodirtal und (ortsnummer = 27 oder ortsnummer = 28) und gs_informer_flags[person.beorn] != 2 und gs_informer_flags[person.beorn] != 0
+  sonst wenn ort = orte.angbodirtal und (ortsnummer = 27 oder ortsnummer = 28) und gs_informer_flags[personen.beorn] != 2 und gs_informer_flags[personen.beorn] != 0
     wenn ortsnummer = 27 und zufall(100) <= 50 oder ortsnummer = 28 und zufall(100) <= 20
       relevant_info = 7
       gs_current_informer = 7
-  sonst wenn ort = ort.breida und (ortsnummer = 14 oder ortsnummer = 15) und gs_informer_flags[person.asgrimm] != 2 und gs_informer_flags[person.asgrimm] != 0 und gs_got_main_quest != 0
+  sonst wenn ort = orte.breida und (ortsnummer = 14 oder ortsnummer = 15) und gs_informer_flags[personen.asgrimm] != 2 und gs_informer_flags[personen.asgrimm] != 0 und gs_got_main_quest != 0
     wenn zufall(100) <= 50
       relevant_info = 8
       gs_current_informer = 8
-  sonst wenn ort = ort.hjalsingor und (ortsnummer = 61 oder ortsnummer = 62) und gs_informer_flags[person.algrid] != 2 und gs_informer_flags[person.algrid] != 0
+  sonst wenn ort = orte.hjalsingor und (ortsnummer = 61 oder ortsnummer = 62) und gs_informer_flags[personen.algrid] != 2 und gs_informer_flags[personen.algrid] != 0
     wenn ortsnummer = 61 und zufall(100) <= 50 oder ortsnummer = 62 und zufall(100) <= 20
       relevant_info = 14
       gs_current_informer = 14
-  sonst wenn ort = ort.phexcaer und gs_alrik_derondan
+  sonst wenn ort = orte.phexcaer und gs_alrik_derondan
     PHX_alrik_derondan
   zurück wahl(relevant_info, 1, 0)
 

@@ -1,5 +1,5 @@
 // Wie oft nennt ein Abenteuer Talente, Zauber und Eigenschaften? Teil von pruefen.mjs, Aufruf: pruefen.mjs --nutzung <Ordner>
-// Die Zeilen "Nutzung: talent.x datei zeile befehl" schreibt die Prüfung (skript_nutzung() in Nativ/abenteuer/skript.c).
+// Die Zeilen "Nutzung: talente.x datei zeile befehl" schreibt die Prüfung (skript_nutzung() in Nativ/abenteuer/skript.c).
 // Gezählt werden Stellen im Skript, nicht wie oft sie beim Spielen laufen. Ein Talent, das nur als Zahl oder in einer Variablen steht, fehlt.
 import fs from 'node:fs'; import path from 'node:path';
 
@@ -35,20 +35,20 @@ export const BASIS = {
 };
 
 export const GRUNDSPIEL = {
-  talent: Object.fromEntries(ALLE_TALENTE.map(t => [t, TALENTE[t] ?? ''])),
+  talente: Object.fromEntries(ALLE_TALENTE.map(t => [t, TALENTE[t] ?? ''])),
   zauber: Object.fromEntries(Object.entries(WO).map(([z, w]) => [z, [ZAUBER_EXTRA[z], w < 0 ? 'außerhalb des Kampfs' : w ? 'nur im Kampf' : 'im Kampf und außerhalb'].filter(Boolean).join(', ')])),
-  eigenschaft: Object.fromEntries(['mu', 'kl', 'ch', 'ff', 'ge', 'in', 'kk', 'ag', 'ha', 'ra', 'gg', 'ta', 'ng', 'jz'].map(e => [e, EIGENSCHAFTEN[e] ?? (['kl', 'ff', 'ge', 'in', 'kk'].includes(e) ? 'Talent- und Zauberproben' : '')])),
+  eigenschaften: Object.fromEntries(['mu', 'kl', 'ch', 'ff', 'ge', 'in', 'kk', 'ag', 'ha', 'ra', 'gg', 'ta', 'ng', 'jz'].map(e => [e, EIGENSCHAFTEN[e] ?? (['kl', 'ff', 'ge', 'in', 'kk'].includes(e) ? 'Talent- und Zauberproben' : '')])),
 };
 
-// zeilen: "talent.klettern datei.abt 12 talentprobe". Ergebnis: Daten für nutzung.json, Übersicht als Text, Hinweis, wenn nutzung.json veraltet ist
+// zeilen: "talente.klettern dateien.abt 12 talentprobe". Ergebnis: Daten für nutzung.json, Übersicht als Text, Hinweis, wenn nutzung.json veraltet ist
 export function nutzung(ordner, zeilen, schreiben) {
-  const daten = { erzeugt: 'node abenteuer/pruefen.mjs --nutzung, nicht von Hand ändern', stufen: STUFEN, talent: {}, zauber: {}, eigenschaft: {} };
+  const daten = { erzeugt: 'node abenteuer/pruefen.mjs --nutzung, nicht von Hand ändern', stufen: STUFEN, talente: {}, zauber: {}, eigenschaften: {} };
   for (const z of zeilen) {
-    const m = z.match(/^(talent|zauber|eigenschaft)\.(\S+) (.+) (\d+) (\S+)$/); if (!m) continue;
+    const m = z.match(/^(talente|zauber|eigenschaften)\.(\S+) (.+) (\d+) (\S+)$/); if (!m) continue;
     const e = daten[m[1]][m[2]] ??= { anzahl: 0, stufe: '', befehle: {}, stellen: [] };
     e.anzahl++; if (m[5] !== '-') e.befehle[m[5]] = (e.befehle[m[5]] ?? 0) + 1; e.stellen.push(`${m[3]}:${m[4]}`);
   }
-  for (const art of ['talent', 'zauber', 'eigenschaft']) {
+  for (const art of ['talente', 'zauber', 'eigenschaften']) {
     daten[art] = Object.fromEntries(Object.entries(daten[art]).sort((a, b) => b[1].anzahl - a[1].anzahl || a[0].localeCompare(b[0])));
     for (const e of Object.values(daten[art])) e.stufe = stufe(e.anzahl);
   }
@@ -56,19 +56,19 @@ export function nutzung(ordner, zeilen, schreiben) {
   if (schreiben) { fs.writeFileSync(datei, JSON.stringify(daten, null, 1) + '\n'); meldung = 'nutzung.json geschrieben'; }
   else if (fs.existsSync(datei)) {
     let alt = {}; try { alt = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch { }
-    const kurz = d => JSON.stringify(['talent', 'zauber', 'eigenschaft'].map(a => Object.entries(d[a] ?? {}).map(([n, e]) => [n, e.anzahl])));
+    const kurz = d => JSON.stringify(['talente', 'zauber', 'eigenschaften'].map(a => Object.entries(d[a] ?? {}).map(([n, e]) => [n, e.anzahl])));
     if (kurz(alt) !== kurz(daten)) hinweise.push('nutzung.json ist veraltet, neu schreiben: node abenteuer/pruefen.mjs --nutzung ' + path.basename(path.resolve(ordner)));
   }
   return { daten, hinweise, meldung, text: schreiben ? uebersicht(daten) : '' };
 }
 
-const NAMEN = { talent: 'Talente', zauber: 'Zauber', eigenschaft: 'Eigenschaften' };
+const NAMEN = { talente: 'Talente', zauber: 'Zauber', eigenschaften: 'Eigenschaften' };
 function uebersicht(daten) {
   const t = [`Stufen: ${STUFEN}. Gezählt sind Stellen im Skript.`];
-  for (const art of ['talent', 'zauber', 'eigenschaft']) {
+  for (const art of ['talente', 'zauber', 'eigenschaften']) {
     const alle = Object.keys(GRUNDSPIEL[art]), da = Object.entries(daten[art]);
     t.push('', `${NAMEN[art]}: ${da.length} von ${alle.length} im Abenteuer`);
-    for (const [n, e] of da) t.push(`  ${n.padEnd(30)} ${String(e.anzahl).padStart(3)}  ${e.stufe.padEnd(7)} ${[art === 'talent' && BASIS[n] && `Basis: ${BASIS[n].wo}, ${BASIS[n].wer}`, GRUNDSPIEL[art][n] && 'Grundspiel: ' + GRUNDSPIEL[art][n]].filter(Boolean).join('. ')}`.trimEnd());
+    for (const [n, e] of da) t.push(`  ${n.padEnd(30)} ${String(e.anzahl).padStart(3)}  ${e.stufe.padEnd(7)} ${[art === 'talente' && BASIS[n] && `Basis: ${BASIS[n].wo}, ${BASIS[n].wer}`, GRUNDSPIEL[art][n] && 'Grundspiel: ' + GRUNDSPIEL[art][n]].filter(Boolean).join('. ')}`.trimEnd());
     const nur = alle.filter(n => !daten[art][n] && GRUNDSPIEL[art][n] && GRUNDSPIEL[art][n] !== 'nur im Kampf');
     const nie = alle.filter(n => !daten[art][n] && !nur.includes(n));
     const gruppen = {}; for (const n of nur) (gruppen[GRUNDSPIEL[art][n]] ??= []).push(n);

@@ -5,7 +5,7 @@ funktion DNG13_unblock_passage(meldung, merker_wert)
   wenn nicht merker_wert
     wenn janein(meldung)
       has_items = 0
-      wenn besitzer(gegenstand.schaufel) != -1 und besitzer(gegenstand.hacke) != -1 und besitzer(gegenstand.brecheisen) != -1 und besitzer(gegenstand.wurfbeil) != -1
+      wenn besitzer(gegenstände.schaufel) != -1 und besitzer(gegenstände.hacke) != -1 und besitzer(gegenstände.brecheisen) != -1 und besitzer(gegenstände.wurfbeil) != -1
         has_items = 1
       zeit wahl(nicht has_items, stunden(6), stunden(2))
       ausgabe text(5)
@@ -22,7 +22,7 @@ funktion DNG13_collapsing_ceiling()
   für i von (fails := (tested := 0)) bis 6
     wenn lebt_in_gruppe(held)
       tested = tested + 1
-      wenn talentprobe(held, talent.schleichen, -4) <= 0
+      wenn talentprobe(held, talente.schleichen, -4) <= 0
         fails = fails + 1
     held = held + 1
   wenn fails > 1 oder fails = 1 und tested = 1
@@ -30,7 +30,7 @@ funktion DNG13_collapsing_ceiling()
     schaden_gruppe 1W6 + 4
     ausgabe text(20)
     has_items = 0
-    wenn besitzer(gegenstand.schaufel) != -1 und besitzer(gegenstand.hacke) != -1 und besitzer(gegenstand.brecheisen) != -1 und besitzer(gegenstand.wurfbeil) != -1
+    wenn besitzer(gegenstände.schaufel) != -1 und besitzer(gegenstände.hacke) != -1 und besitzer(gegenstände.brecheisen) != -1 und besitzer(gegenstände.wurfbeil) != -1
       has_items = 1
     zeit wahl(has_items, stunden(6), tage(1))
 
@@ -41,7 +41,7 @@ funktion DNG13_collapsing_ceiling_hard()
   für i von (fails := (tested := 0)) bis 6
     wenn lebt_in_gruppe(held)
       tested = tested + 1
-      wenn talentprobe(held, talent.schleichen, -1) <= 0
+      wenn talentprobe(held, talente.schleichen, -1) <= 0
         fails = fails + 1
     held = held + 1
   wenn fails > 1 oder fails = 1 und tested = 1
@@ -49,7 +49,7 @@ funktion DNG13_collapsing_ceiling_hard()
     schaden_gruppe 1W6 + 5
     ausgabe text(20)
     has_items = 0
-    wenn besitzer(gegenstand.schaufel) != -1 und besitzer(gegenstand.hacke) != -1 und besitzer(gegenstand.brecheisen) != -1 und besitzer(gegenstand.wurfbeil) != -1
+    wenn besitzer(gegenstände.schaufel) != -1 und besitzer(gegenstände.hacke) != -1 und besitzer(gegenstände.brecheisen) != -1 und besitzer(gegenstände.wurfbeil) != -1
       has_items = 1
     zeit wahl(has_items = 0, stunden(18), stunden(12))
 
@@ -69,11 +69,11 @@ dungeon 13
     wenn hier = feld(0, 9, 13) und hier != feld_davor und nicht gs_dng13_lantern_flag
       wenn janein(text(1))
         gs_dng13_lantern_flag = 1
-        gib gegenstand.laterne
+        gib gegenstände.laterne
     sonst wenn (hier = feld(0, 1, 12) oder hier = feld(0, 14, 6) oder hier = feld(0, 14, 13) oder hier = feld(0, 3, 1)) und hier != feld_davor
       ausgabe text(2)
     sonst wenn hier = feld(0, 2, 13) und hier != feld_davor
-      dialog_kurz gesicht.skelett_an_der_wand, text(3)
+      dialog_kurz gesichter.skelett_an_der_wand, text(3)
     sonst wenn hier = feld(0, 3, 12) und hier != feld_davor
       gs_dng13_passage1_flag = DNG13_unblock_passage(text(4), gs_dng13_passage1_flag)
     sonst wenn hier = feld(0, 4, 9) und (hier != feld_davor oder blick != blick_davor) und blick = west
@@ -121,7 +121,7 @@ dungeon 13
     feld_davor = hier
 
   kampftext (nummer)
-    wenn nummer = kampf.dpre10_1
+    wenn nummer = kämpfe.dpre10_1
       ausgabe text(13)
 
   truhe 0,11,5

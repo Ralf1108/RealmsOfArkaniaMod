@@ -4,15 +4,15 @@ funktion DNG08_search_bed()
   zähler = 0
   münzen = 0
   held = erster_held()
-  eigenschaft_ändern held, eigenschaft.ch, -2, stunden(6)
+  eigenschaft_ändern held, eigenschaften.ch, -2, stunden(6)
   wenn zufall(100) <= 10
-    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugung.unbestimmt, beugung.einzahl), beugung.akkusativ), gegenstand.schnapsflasche, beugung.gegenstand))
-    gib gegenstand.schnapsflasche
+    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugungen.unbestimmt, beugungen.einzahl), beugungen.akkusativ), gegenstände.schnapsflasche, beugungen.gegenstand))
+    gib gegenstände.schnapsflasche
     ausgabe zeile
     zähler = zähler + 1
   wenn zufall(100) <= 10
-    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugung.unbestimmt, beugung.einzahl), beugung.akkusativ), gegenstand.dolch, beugung.gegenstand))
-    gib gegenstand.dolch
+    zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugungen.unbestimmt, beugungen.einzahl), beugungen.akkusativ), gegenstände.dolch, beugungen.gegenstand))
+    gib gegenstände.dolch
     ausgabe zeile
     zähler = zähler + 1
   wenn zufall(100) <= 10
@@ -93,7 +93,7 @@ dungeon 8
             held.durst[held] = 0
             held.hunger[held] = 0
             heilung held, 2
-            eigenschaft_ändern i, eigenschaft.ch, -1, tage(1)
+            eigenschaft_ändern i, eigenschaften.ch, -1, tage(1)
     sonst wenn hier = feld(0, 8, 9) und hier != feld_davor und nicht gs_dng08_timer2
       wenn janein(text(5))
         ausgabe text(6)
@@ -105,7 +105,7 @@ dungeon 8
             held.durst[held] = 0
             held.hunger[held] = 0
             heilung held, 2
-            eigenschaft_ändern i, eigenschaft.ch, -1, tage(1)
+            eigenschaft_ändern i, eigenschaften.ch, -1, tage(1)
     sonst wenn hier = feld(0, 1, 1) und hier != feld_davor und nicht gs_dng08_ballista_done
       wenn janein(text(7))
         gs_dng08_ballista_done = 1
@@ -115,7 +115,7 @@ dungeon 8
         fluchtfeld[süd] = feld(0, 2, 7, süd)
         fluchtfeld[nord] = feld(0, 2, 7, süd)
         fluchtfeld[ost] = feld(0, 6, 3, ost)
-        kampf kampf.f108_3b
+        kampf kämpfe.f108_3b
     sonst wenn hier = feld(0, 1, 4) und hier != feld_davor und nicht gs_dng08_bundles_done
       wenn janein(text(9))
         gs_dng08_bundles_done = 1
@@ -125,7 +125,7 @@ dungeon 8
         fluchtfeld[süd] = feld(0, 2, 7, süd)
         fluchtfeld[nord] = feld(0, 2, 7, süd)
         fluchtfeld[ost] = feld(0, 6, 3, ost)
-        kampf kampf.f108_3b
+        kampf kämpfe.f108_3b
     sonst wenn hier = feld(0, 11, 14) und hier != feld_davor
       ausgabe text(12)
     sonst wenn hier = feld(0, 11, 11) und (hier != feld_davor oder blick != blick_davor) und blick = west
@@ -136,7 +136,7 @@ dungeon 8
         held = wähle_held_pflicht(text(18))
         ausgabe format(text(19), name(held))
         karte[208 + 8] = und_bits(karte[208 + 8], 15)
-        karte[208 + 8] = oder_bits(karte[208 + 8], kartenart.tür_offen * 16)
+        karte[208 + 8] = oder_bits(karte[208 + 8], kartenarten.tür_offen * 16)
         wenn gruppen_größe[gruppe] > 1
           blick_davor = blick
           wert = 0
@@ -155,34 +155,34 @@ dungeon 8
           wert = 1
       wenn wert = 0
         karte[208 + 8] = und_bits(karte[208 + 8], 15)
-        karte[208 + 8] = oder_bits(karte[208 + 8], kartenart.tür_zu * 16)
+        karte[208 + 8] = oder_bits(karte[208 + 8], kartenarten.tür_zu * 16)
     sonst wenn hier = feld(0, 10, 12) und hier != feld_davor
       ausgabe text(20)
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talent.klettern, 2) <= 0
-          ausgabe format(text(21), name(held), fürwort(held.geschlecht[held], fall.nominativ))
+        wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 2) <= 0
+          ausgabe format(text(21), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
           schaden held, 1W6 + 4
-    sonst wenn hier = feld(0, 5, 8) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng08_secret_door_status != geheimtür.open
-      wenn gs_dng08_secret_door_status oder talentprobe((held := erster_held()), talent.sinnesschaerfe, 1) > 0
-        gs_dng08_secret_door_status = geheimtür.discovered
+    sonst wenn hier = feld(0, 5, 8) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng08_secret_door_status != geheimtüren.open
+      wenn gs_dng08_secret_door_status oder talentprobe((held := erster_held()), talente.sinnesschaerfe, 1) > 0
+        gs_dng08_secret_door_status = geheimtüren.discovered
         zeile = format(text(29), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talent.schloesser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht[held], fall.nominativ))
+        zeile2 = format(wahl((wert := talentprobe(held, talente.schloesser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht[held], fälle.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn wert > 0
           karte[8 * 16 + 4] = 0
-          gs_dng08_secret_door_status = geheimtür.open
+          gs_dng08_secret_door_status = geheimtüren.open
           position_neu
         blick_davor = blick
     sonst wenn hier = feld(0, 5, 7) und hier != feld_davor
-      ausgabe format(text(22), wahl(talentprobe(held, talent.goetter_kulte, 4) <= 0, text(23), text(24)))
+      ausgabe format(text(22), wahl(talentprobe(held, talente.goetter_kulte, 4) <= 0, text(23), text(24)))
     sonst wenn hier = feld(0, 5, 9) und hier != feld_davor
-      ausgabe format(text(22), wahl(talentprobe(held, talent.goetter_kulte, 6) <= 0, text(23), text(25)))
+      ausgabe format(text(22), wahl(talentprobe(held, talente.goetter_kulte, 6) <= 0, text(23), text(25)))
     sonst wenn hier = feld(0, 0, 14) und hier != feld_davor
       dungeon_verlassen
       ort = gs_travel_destination_town_id
       x = gs_travel_destination_x
       y = gs_travel_destination_y
-      ortsart = ortsart.kein
+      ortsart = ortsarten.kein
       blick = und_bits(gs_travel_destination_viewdir + 2, 3)
       ausgabe format(text(33), spieltext(gs_journey_destination_town_id + 235))
       zeit stunden(3)
@@ -195,14 +195,14 @@ dungeon 8
       wenn nicht gs_dng08_chest0_looted
         gs_dng08_chest0_looted = 1
         ausgabe text(32)
-        gib gegenstand.proviantpaket, 40
+        gib gegenstände.proviantpaket, 40
 
   truhe 0,14,3
     schloss 4
     öffnen dietrich
     falle
       held = erster_held()
-      ausgabe format(text(11), name(held), fürwort(held.geschlecht[held], fall.genitiv))
+      ausgabe format(text(11), name(held), fürwort(held.geschlecht[held], fälle.genitiv))
       schaden held, 3W6
     beute
       beute_menge gs_dng08_chest1_content, text(34)
@@ -210,7 +210,7 @@ dungeon 8
   truhe 0,9,7
     öffnen
       wenn nicht gs_dng08_chest2_looted
-        wenn talentprobe(erster_held(), talent.sprachen, 2) > 0
+        wenn talentprobe(erster_held(), talente.sprachen, 2) > 0
           eingabe text(27), 10
           wenn gleich(eingabe_text(), "TAIRACH")
             truhe_beute
@@ -226,7 +226,7 @@ dungeon 8
     schloss 5
     öffnen
       held = erster_held()
-      wenn besitzer(gegenstand.bronzeschluessel) != -1 oder talentprobe(held, talent.schloesser, 5) > 0
+      wenn besitzer(gegenstände.bronzeschluessel) != -1 oder talentprobe(held, talente.schloesser, 5) > 0
         wenn nicht und_bits(gs_dng08_chest35_looted, 1)
           ausgabe text(28)
           gib_geld 8530
@@ -241,7 +241,7 @@ dungeon 8
     schloss 5
     öffnen
       held = erster_held()
-      wenn besitzer(gegenstand.bronzeschluessel) != -1 oder talentprobe(held, talent.schloesser, 5) > 0
+      wenn besitzer(gegenstände.bronzeschluessel) != -1 oder talentprobe(held, talente.schloesser, 5) > 0
         truhe_beute
       sonst
         truhe_falle
@@ -252,7 +252,7 @@ dungeon 8
     schloss 5
     öffnen
       held = erster_held()
-      wenn besitzer(gegenstand.bronzeschluessel) != -1 oder talentprobe(held, talent.schloesser, 5) > 0
+      wenn besitzer(gegenstände.bronzeschluessel) != -1 oder talentprobe(held, talente.schloesser, 5) > 0
         truhe_beute
       sonst
         truhe_falle

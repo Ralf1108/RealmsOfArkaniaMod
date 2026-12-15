@@ -13,7 +13,7 @@ bei neues_spiel
   ausgabe "Euer Weg führt in ein kleines Dorf. In einem Haus am Platz brennt noch Licht."
 
 funktion witwe(satz)
-  gesicht gesicht.alte_frau
+  gesicht gesichter.alte_frau
   dialog mit_gesicht, "Witwe Alruna", satz
 
 ort dorf "Birkenau", 200, 150
@@ -28,7 +28,7 @@ ort dorf "Birkenau", 200, 150
       ap_jeder 20
       abenteuer_ende "Die Witwe bewirtet euch, bis der Morgen graut.\n\nIhr habt das Abenteuer bestanden!"
     wenn nicht auftrag
-      gesicht gesicht.alte_frau
+      gesicht gesichter.alte_frau
       antwort = dialog_pflicht(mit_gesicht, "Witwe Alruna", "„In meinem Keller sind Spinnen, groß wie Hunde. Und irgendwo da unten liegt mein Ehering. Helft ihr mir?“", "„Natürlich.“", "„Ein andermal.“")
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
@@ -44,7 +44,7 @@ dungeon keller "keller"
 
   stelle spuren einmal
     held = erster_held()
-    wenn talentprobe(held, talent.faehrtensuchen, 0) > 0
+    wenn talentprobe(held, talente.faehrtensuchen, 0) > 0
       ausgabe format("%s kniet nieder. Klebrige Fäden, ganz frisch. Sie führen nach Westen.", name(held))
       ap_jeder 2
     sonst

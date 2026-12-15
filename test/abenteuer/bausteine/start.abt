@@ -24,7 +24,7 @@ weg strasse
     wenn nicht umgekehrt
       umgekehrt = 1
       beginn_stunde = stunde()
-      kräuter_suchen -5, gegenstand.belmart_blatt
+      kräuter_suchen -5, gegenstände.belmart_blatt
       dauer = stunde() - beginn_stunde
       vorräte_suchen -10
       dauer = dauer * 10 + stunde() - beginn_stunde

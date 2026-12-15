@@ -1,7 +1,7 @@
 {
  "erzeugt": "node abenteuer/pruefen.mjs --nutzung, nicht von Hand ändern",
  "stufen": "selten 1 bis 3, mittel 4 bis 15, oft ab 16",
- "talent": {
+ "talente": {
   "faehrtensuchen": {
    "anzahl": 1,
    "stufe": "selten",
@@ -14,5 +14,5 @@
   }
  },
  "zauber": {},
- "eigenschaft": {}
+ "eigenschaften": {}
 }
