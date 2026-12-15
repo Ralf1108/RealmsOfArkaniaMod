@@ -161,6 +161,10 @@ Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl 
 
 ## Was wir gelernt haben
 
+- **Lösung und Tests trennen:** `loesung.json` ist nur der kürzeste Weg zum Sieg, ohne Prüfungen, sein Ende prüft das Werkzeug selbst. Was dabei geschehen muss, steht in `test.json`. Speichern und Laden gehört in keine von beiden, das Werkzeug macht es nach jedem Schritt.
+- **Der Spielstand findet alles unter Name oder Nummer:** Deshalb hält `versionen.json` genau diese Namen fest, nicht Funktionen oder Texte. Eine wiederverwendete Kampfnummer ist gefährlicher als ein entfernter Kampf.
+- **`merker` und `variable`:** Merker stehen im Spielstand, Variablen nicht. In der Schicksalsklinge ist `variable g_...` Absicht, weil das Original diese Werte auch nicht speichert.
+
 - **`anzahl_gruppe` zählte Stapel, nicht Stücke:** Drei Proviantpakete auf einem Platz galten als eins, so rechnet das Original. Gefunden hat es erst der Test von `nimm_gruppe`. Jetzt zählen `anzahl_held` und `anzahl_gruppe` Stücke, die alte Zählung heißt `stapel_held` und `stapel_gruppe` und ist innen.
 - **Kampfprüfung kam zu spät:** Das Spiel liest die Liste der Kämpfe erst beim ersten Kampf. Eine Prüfung an dieser Stelle merkt beim Start nichts. Jetzt läuft sie gleich nach dem Laden.
 - **Wer sicher gehen will, baut den Fehler ein:** Aufgefallen ist das nur, weil ein absichtlich falsch gesetzter Gegner keine Meldung auslöste.

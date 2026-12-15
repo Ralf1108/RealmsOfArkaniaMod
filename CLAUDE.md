@@ -25,7 +25,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und die Schicksalsklinge dahinter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
 - `abenteuer/schicksalsklinge/*.abt`: die Schicksalsklinge als Skript. Der Standardbau (Stufe 2) enthält ihren C-Code nicht mehr, Stufe 0 und 1 nutzen nur ihn. Liste: `Nativ/tools/module.py`.
 - `abenteuer/sonnenkoenig/`: eigenständiges Abenteuer, ein Dungeon.
-- `abenteuer/vorlage/`: kleinstes vollständiges Abenteuer zum Kopieren, steht auch in `docs/dsa-script/abenteuer-bauen.md` (gleich halten).
+- `abenteuer/vorlage/`: kleinstes vollständiges Abenteuer zum Kopieren, steht auch in `docs/dsa-script/abenteuer-bauen.md` (gleich halten). Ihre `versionen.json` wird beim Kopieren nicht mitgenommen.
 - `abenteuer/muehle/`: Beispielabenteuer „Die Mühle am Schwarzbach“, Dorf bis Dungeon, vier Enden. Entwurf von einer KI.
 - `abenteuer/suedweg/`: Testabenteuer für die eigene Welt: Thorwal, neuer Weg, eigene Stadt Flomersheim.
 - DSA Script, Dateiformate und Schnittstelle: vor jeder Änderung [dsa-script.md](dsa-script.md) lesen.
@@ -42,6 +42,8 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
 - Alles Gelernte hier oder in `docs/` festhalten, dabei Geprüftes von Vermutetem trennen.
 
-## Stand 14.12.2026
+## Stand 15.12.2026
 
 Fünf Schritte und ihr Stand: [docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte). Alle fünf fertig: Das Basissystem baut ohne Abenteuercode und lädt die Schicksalsklinge wie jedes andere Abenteuer. Ungeprüft: Windows-, Linux- und Borland-Bau, Stufe 0 und 1.
+
+DSA Script, Stand 15.12.: Bausteine für Gruppe, Geld und Zeit, eigene Spielstände mit Version und `umstellung`, `versionen.json`, automatisches Durchspielen mit `loesung.json` und `test.json`, ein KI-Versuch (Mühle). Fassung 1.0 ist bewusst **nicht** festgeschrieben, wir prüfen noch. Die Schicksalsklinge bleibt nicht eigenständig und speichert wie das Original. Einzelheiten: [dsa-script.md](dsa-script.md).

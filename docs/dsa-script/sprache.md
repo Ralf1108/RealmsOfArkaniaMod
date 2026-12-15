@@ -42,8 +42,8 @@ dungeon grab "grab"                   # Karte in grab.json
 | `lade "thorwal"` | lädt `thorwal.abt` aus demselben Ordner |
 | `beginn ort, x, y, blick` | Anfang eines neuen Spiels auf einer Straße. Statt `x, y` geht auch eine [Marke](#marken) |
 | `beginn ort, x, y, blick, stunde, wochentag, tag, monat, jahr` | dazu die Zeit. Ohne sie 8 Uhr am ersten Tag des Originals |
-| `merker harun`, `merker preis = 5`, `merker tür[4] = 1, 2` | eigener Merker: eine Zahl, steht im Spielstand |
-| `variable tür = 0`, `variable liste[4] = 1, 2` | gilt bis zum Beenden des Spiels, wird **nicht** gespeichert. Darf auch Text sein |
+| `merker harun`, `merker preis = 5`, `merker tür[4] = 1, 2` | eigener Merker: eine Zahl, steht im Spielstand und ist nach dem Laden wieder da. Alles, was die Geschichte sich merken muss. Umbenennen braucht eine [Umstellung](abenteuer-bauen.md#neue-version-alte-spielstände) |
+| `variable tür = 0`, `variable liste[4] = 1, 2` | wird **nicht** gespeichert: Nach dem Laden eines Spielstands oder einem Neustart beginnt sie wieder mit ihrem Anfangswert. Für Tabellen und Zwischenstände einer Sitzung. Darf auch Text sein |
 | `zahl preis = 20` | fester Wert |
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
 | `inhalt kiste = gegenstand.seil, gegenstand.heiltrank` | Inhalt einer Truhe |
