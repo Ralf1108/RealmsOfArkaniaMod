@@ -1,0 +1,12 @@
+{
+  "abenteuer": "Das Grab des Sonnenkönigs",
+  "versionen": {
+    "1": {
+      "merker": {"harun": 1, "krug_leer": 1, "obelisk_geloest": 1, "sonnenscheibe": 1},
+      "inhalt": {"koenigstruhe": 2, "vorratskiste": 3, "waffenkiste": 3},
+      "einmal": ["grab.1404", "grab.709", "grab.70e"],
+      "dungeon": ["grab"],
+      "kampf": [23, 24, 27]
+    }
+  }
+}

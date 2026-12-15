@@ -1,0 +1,10 @@
+{
+  "abenteuer": "Der Südweg",
+  "versionen": {
+    "1": {
+      "merker": {"brunnen": 1, "wagen_gepluendert": 1},
+      "ort": ["flomersheim", "thorwal"],
+      "kreuzung": ["galgenberg"]
+    }
+  }
+}

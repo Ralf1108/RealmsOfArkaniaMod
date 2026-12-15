@@ -1,0 +1,14 @@
+{
+  "abenteuer": "Die Mühle am Schwarzbach",
+  "versionen": {
+    "1": {
+      "merker": {"ankunft_tag": 1, "auftrag": 1, "halstuch": 1, "jelka_frei": 1, "preis": 1, "weinhinweis": 1, "wirt_erzaehlt": 1},
+      "inhalt": {"muehlenkiste": 2},
+      "einmal": ["muehle.409", "strasse.6"],
+      "ort": ["dorf"],
+      "kreuzung": ["wald"],
+      "dungeon": ["muehle"],
+      "kampf": [1, 2]
+    }
+  }
+}

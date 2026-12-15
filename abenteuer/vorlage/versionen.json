@@ -1,0 +1,12 @@
+{
+  "abenteuer": "Der Keller der Witwe",
+  "versionen": {
+    "1": {
+      "merker": {"auftrag": 1, "ring_gefunden": 1},
+      "einmal": ["dorf.704", "keller.808"],
+      "ort": ["dorf"],
+      "dungeon": ["keller"],
+      "kampf": [1]
+    }
+  }
+}
