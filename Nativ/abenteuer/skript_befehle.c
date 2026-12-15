@@ -24,6 +24,7 @@
 #include "seg047.h"
 #include "seg075.h"
 #include "seg092.h"
+#include "seg095.h"
 #include "seg096.h"
 #include "seg097.h"
 #include "seg103.h"
@@ -146,6 +147,38 @@ B(eigenschaft_aendern)
 }
 B(lebt_in_gruppe) { const struct struct_hero *h; if (w[0] < 0 || w[0] > 6) return 0; h = get_hero(w[0]); return h->typus && h->group_id == gs_active_group_id && !h->flags.dead; }
 B(gib) { return give_new_item_to_group(w[0], 1, n > 1 ? w[1] : 1); }
+
+/* Eigene Begleiter: Platz 7, Datei und Nummer der Vorlage (ARCHIVE_FILE_NPCS + 0 bis 5). Beim ersten Mal kommen
+ * die eigenen Werte darueber. Geht er und kommt wieder, laedt add_npc() ihn so, wie er ging */
+static int ist_begleiter(const struct skript_begleiter *b) { const struct struct_hero *h = get_hero(6); return h->typus != HERO_TYPE_NONE && !strncmp(h->name, b->titel, 15); }
+B(begleiter_da) { const struct skript_begleiter *b = skript_begleiter(w[0]); return b && ist_begleiter(b); }
+B(begleiter_kommt)
+{
+	const struct skript_begleiter *b = skript_begleiter(w[0]); struct struct_hero *h = get_hero(6); int i;
+	if (!b) { skript_abbruch("diesen Begleiter gibt es nicht"); return 0; }
+	if (h->typus != HERO_TYPE_NONE) return 0;
+	load_in_head(b->gesicht);	/* add_npc() nimmt das Bild aus g_dtp2 */
+	add_npc(ARCHIVE_FILE_NPCS + b->vorlage);
+	if (strncmp(h->name, b->titel, 15)) {	/* zum ersten Mal: eigene Werte statt der Vorlage */
+		memset(h->name, 0, sizeof(h->name)); strncpy(h->name, b->titel, sizeof(h->name) - 1); memcpy(h->alias, h->name, sizeof(h->alias));	/* angezeigt wird alias */
+		if (b->geschlecht >= 0) { h->sex = (signed char)b->geschlecht; h->actor_sprite_id = (signed char)(h->sex ? (h->typus + 11 > 21 ? 21 : h->typus + 11) : (h->typus > 10 ? 10 : h->typus)); }
+		if (b->stufe >= 0) { h->level = (signed char)b->stufe; h->ap = 50L * (b->stufe - 1) * b->stufe; }	/* AP der Stufe (g_level_ap_tab), sonst steigt er gleich auf */
+		if (b->le >= 0) h->le_max = h->le = (signed short)b->le;
+		if (b->ae >= 0) h->ae_max = h->ae = (signed short)b->ae;
+		for (i = 0; i < 7; i++) if (b->eigenschaft[i] >= 0) h->attrib[i].normal = h->attrib[i].current = (signed char)b->eigenschaft[i];
+	}
+	g_refresh_status_line = 1; draw_status_line();
+	return 1;
+}
+B(begleiter_geht)
+{
+	const struct struct_hero *h = get_hero(6); int i; const struct skript_begleiter *b = NULL;
+	if (h->typus == HERO_TYPE_NONE) return 0;
+	for (i = 1; skript_begleiter(i); i++) if (ist_begleiter(skript_begleiter(i))) b = skript_begleiter(i);
+	if (!b) { skript_abbruch("der Begleiter auf Platz 7 ist kein eigener"); return 0; }
+	remove_npc(b->gesicht, 0, ARCHIVE_FILE_NPCS + b->vorlage, b->titel, TXT0(0));
+	return 0;
+}
 B(gib_held) { return give_new_item_to_hero(get_hero(w[0]), w[1], 1, n > 2 ? w[2] : 1); }
 /* Proben der ganzen Gruppe: der Reihe nach, bis es einem gelingt */
 static int bereit(int i) { struct struct_hero *const h = get_hero(i); return h->typus && h->group_id == gs_active_group_id && check_hero(h); }

@@ -118,6 +118,9 @@ eigenschaft_ändern = *eigenschaft_aendern hzzz > - | verändert eine Eigenschaf
 !dietrich_platz = hero_has_lockpicks h > z | Platz der Dietriche, -1 = keine, -2 = zerbrochen (held)
 kletterzeug = DNG_check_climb_tools > z | 1 = Gruppe hat Seil und Haken
 !begleiter_dazu = add_npc z > - | ein Begleiter schließt sich an (nummer)
+begleiter_kommt = *begleiter_kommt z > z | ein eigener Begleiter schließt sich an, 1 = ja, 0 = der Platz ist besetzt (begleiter)
+begleiter_geht = *begleiter_geht T > - | der eigene Begleiter verlässt die Gruppe, mit Abschiedstext (text)
+begleiter_da = *begleiter_da z > z | 1 = dieser eigene Begleiter ist in der Gruppe (begleiter)
 !begleiter_weg = remove_npc zzzTT > - | ein Begleiter geht (gesicht, tage, nummer, name, text)
 !gruppe_prüfen = check_group > - | prüft, ob noch jemand lebt
 
@@ -329,6 +332,7 @@ extra_beute = g_get_extra_loot | 1 = Geld und Punkte der Truhe gibt es auch
 -held.typ = get_hero(i)->typus 7 | typen.*, 0 = Platz ist leer
 !held.gruppe = get_hero(i)->group_id 7 |
 -held.geschlecht = get_hero(i)->sex 7 | 0 = männlich, 1 = weiblich
+-held.stufe = get_hero(i)->level 7 | Stufe
 -held.le = get_hero(i)->le 7 | Lebenspunkte
 held.le_max = get_hero(i)->le_max 7 | höchste Lebenspunkte
 held.ae = get_hero(i)->ae 7 | Astralpunkte

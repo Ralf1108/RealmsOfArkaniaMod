@@ -64,7 +64,11 @@ const struct skript_ort *skript_ort(int nr);
 #define SKRIPT_GEGENSTAND_ERSTER 254
 #define SKRIPT_EIGENE_GEGENSTAENDE 64
 struct skript_gegenstand { char *name, *titel; int32_t wie, gewicht, preis, artikel, benutzbar; struct skript_quelle q; };	/* gewicht in Unzen, preis in Hellern, -1 = wie beim Vorbild. artikel 0 der, 1 die, 2 das */
-const struct skript_gegenstand *skript_gegenstand(int nr);	/* nr ab SKRIPT_GEGENSTAND_ERSTER, NULL = keiner */
+const struct skript_gegenstand *skript_gegenstand(int nr);
+/* eigene Begleiter: Platz 7 der Gruppe, Vorlage ist einer der sechs Begleiter des Spiels, darueber eigene Werte. -1 = wie die Vorlage */
+#define SKRIPT_EIGENE_BEGLEITER 16
+struct skript_begleiter { char *name, *titel; int32_t vorlage, gesicht, geschlecht, stufe, le, ae, eigenschaft[7]; struct skript_quelle q; };
+const struct skript_begleiter *skript_begleiter(int nr);	/* nr ab 1, NULL = keiner */	/* nr ab SKRIPT_GEGENSTAND_ERSTER, NULL = keiner */
 const struct skript_landweg *skript_landweg(int nr);
 const struct skript_stelle *skript_stelle(int nr);
 const char *skript_dungeondatei(int dungeon);

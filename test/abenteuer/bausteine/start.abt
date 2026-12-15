@@ -9,11 +9,16 @@ merker beginn_tag
 merker beginn_stunde
 merker dauer
 merker benutzt
+merker dabei
+merker begleiter_le
+merker begleiter_mu
+merker begleiter_stufe
 
 bei neues_spiel
   beginn_tag = heute()
   gib gegenstände.feuerauge
   gib gegenstände.scherbe
+  gib gegenstände.pfeife
 
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
 gegenstand feuerauge "Feuerauge"
@@ -27,6 +32,32 @@ gegenstand feuerauge "Feuerauge"
 gegenstand scherbe "Scherbe"
   wie gegenstände.kristall
   artikel die
+
+# eigener Begleiter: Werte, Talente und Ausrüstung von der Vorlage, darüber eigene
+begleiter pokallos "Pokallos"
+  wie vorlagen.thorwaler
+  gesicht gesichter.zwerg
+  stufe 3
+  le 25
+  mu 14
+
+# die Pfeife ruft ihn und schickt ihn fort
+gegenstand pfeife "Pfeife"
+  wie gegenstände.kristall
+  benutzbar
+
+bei gegenstand_benutzt gegenstände.pfeife
+  wenn begleiter_da(begleiter.pokallos)
+    begleiter_geht "Ich gehe zurück in meine Schänke."
+  sonst
+    wenn begleiter_kommt(begleiter.pokallos)
+      ausgabe format("%s ist dabei.", name(6))
+  dabei = begleiter_da(begleiter.pokallos)
+  wenn dabei
+    begleiter_le = held.le_max[6]
+    begleiter_mu = held.eigenschaft[6, eigenschaften.mu]
+    begleiter_stufe = held.stufe[6]
+    ausgabe format("LE %d, MU %d, Stufe %d", begleiter_le, begleiter_mu, begleiter_stufe)
 
 bei gegenstand_benutzt gegenstände.feuerauge
   benutzt = benutzt + 1

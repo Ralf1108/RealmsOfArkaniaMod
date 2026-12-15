@@ -10,6 +10,12 @@
       {"benutze": "gegenstände.feuerauge", "erwarte": "FEUERAUGE GLÜHT", "pruefe": {"benutzt": 1}},
       {"benutze": "gegenstände.feuerauge", "pruefe": {"benutzt": 2}},
       {"benutze": "gegenstände.scherbe", "erwarte": "EINE SCHERBE", "pruefe": {"benutzt": 2}}
+    ],
+    "eigener Begleiter": [
+      {"benutze": "gegenstände.pfeife", "erwarte": "POKALLOS IST DABEI", "pruefe": {"dabei": 1, "begleiter_le": 25, "begleiter_mu": 14, "begleiter_stufe": 3}},
+      {"warte": 30},
+      {"benutze": "gegenstände.pfeife", "erwarte": "SCHÄNKE", "pruefe": {"dabei": 0}},
+      {"benutze": "gegenstände.pfeife", "erwarte": "POKALLOS IST DABEI", "pruefe": {"dabei": 1, "begleiter_le": 25}}
     ]
   }
 }
