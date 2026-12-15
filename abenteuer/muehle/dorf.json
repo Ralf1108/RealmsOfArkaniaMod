@@ -1,0 +1,28 @@
+{
+  "plan": [
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,M,,T,,,W,,,,,",
+    ",,,.....p....,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,"
+  ],
+  "marken": {"p": "platz"},
+  "gebäude": {
+    "M": {"art": "sonder", "nummer": 1, "name": "Haus des Müllers"},
+    "T": {"art": "kneipe", "name": "Zum Schwarzen Bach"},
+    "W": {"art": "wegweiser", "nummer": 1}
+  },
+  "haustür": ["Wir kaufen nichts!", "Niemand öffnet."],
+  "gerüchte": ["Die Müllerstochter ist seit drei Tagen fort.", "In der alten Mühle sollen Räuber hausen."]
+}
