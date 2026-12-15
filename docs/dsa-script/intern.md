@@ -57,6 +57,16 @@ Eigene Merker, Version, veränderte Karten und bestrittene Kämpfe stehen als Te
 
 Test: `pruefe.mjs --umstellung`.
 
+Die Schicksalsklinge hat kein `abenteuer "Titel"` und speichert wie das Original im GAM-Spielstand, damit dessen Spielstände weiter passen. Darum gilt dort:
+
+| Zeile | Bedeutung |
+|---|---|
+| `merker leiche_elf = gs_dng04_corpse2_flag` | kein neuer Merker, nur ein kürzerer Name für den gespeicherten Merker `gs_...` des Originals |
+| `variable g_dng05_trash_flag = 0` | ein Wert, den auch das Original nicht speichert (`g_...` statt `gs_...`). Nach dem Laden beginnt er wieder bei 0, genau wie dort |
+| eigener `merker name` ohne `= gs_...` | geht nicht, die Prüfung meldet es. Der GAM-Spielstand hat keinen Platz dafür |
+
+Eigene Spielstände, `versionen.json`, `umstellung`, `stelle … einmal` und `loesung.json` gibt es deshalb nur in eigenständigen Abenteuern.
+
 ## Innere Ereignisse
 
 Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteuer.h`.

@@ -8,6 +8,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
+| `entfällt(name)` |  | nur in umstellung: diesen Namen aus der alten Version braucht das Abenteuer nicht mehr, die Prüfung meldet seinen Verlust nicht |
 | `alter_wert(name [, platz])` | Zahl | nur in umstellung: Wert eines Merkers im alten Spielstand, auch wenn es ihn nicht mehr gibt, sonst 0 |
 | `format(vorlage, werte ...)` | Text | setzt Werte der Reihe nach in %s und %d ein |
 | `verbinde(texte ...)` | Text | hängt Texte aneinander |

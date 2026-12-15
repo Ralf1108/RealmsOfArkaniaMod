@@ -154,7 +154,7 @@ Ein Stand der Version 1 durchläuft `umstellung 2` und `umstellung 3`, einer der
 | Änderung am Abenteuer | Was zu tun ist |
 |---|---|
 | neuer Merker | nichts. Er beginnt mit seinem Anfangswert. Nur wenn er vom bisherigen Verlauf abhängt: `umstellung` |
-| Merker entfernt | nichts |
+| Merker entfernt | `entfällt "name"` in der Umstellung, sonst meldet die Prüfung den Verlust |
 | Merker umbenannt oder anders gezählt | `umstellung` mit `alter_wert("alter_name")` |
 | neuer Ort, Weg oder Dungeon, andere Reihenfolge | nichts |
 | Ort oder Dungeon umbenannt (der Name im Skript) | vermeiden. Das gilt als entfernt: Wer dort stand, beginnt wieder am Anfang, offene Türen sind zu |
@@ -173,7 +173,17 @@ Wird eine Version herausgegeben, also bekommen andere sie zum Spielen:
 node abenteuer/pruefen.mjs --version-festhalten abenteuer/mein_abenteuer
 ```
 
-Das schreibt nach `versionen.json`, was ein Spielstand dieser Version enthält: Merker mit Zahl der Plätze, Inhalte von Truhen, Stellen mit `einmal`, Orte, Kreuzungen, Dungeons und eigene Kämpfe. Funktionen, `variable`, `zahl` und Texte stehen nicht im Spielstand und darum auch nicht darin. Die Datei gehört ins Abenteuer und wird nicht von Hand geändert.
+Das schreibt nach `versionen.json`, was ein Spielstand dieser Version enthält. Die Datei gehört ins Abenteuer und wird nicht von Hand geändert. Funktionen, Bausteine, `variable`, `zahl`, Texte und Ereignisse stehen nicht darin: Sie sind Programm, kein Zustand, und passen nach jeder Änderung zu jedem alten Spielstand.
+
+Jeder Eintrag ist dabei, weil der Spielstand ihn **unter seinem Namen oder seiner Nummer** wiederfindet. Ändert sich Name oder Nummer, findet das Laden den alten Zustand nicht mehr oder hängt ihn an das Falsche:
+
+| Eintrag | Was der Spielstand sich merkt | Was ohne Umstellung passiert, wenn Name oder Nummer sich ändern |
+|---|---|---|
+| `merker` | den Wert, unter dem Namen. Dazu die Zahl der Plätze | Umbenannt: der Wert ist weg, der neue Merker beginnt mit seinem Anfangswert. Auftrag vergessen, Tür wieder zu |
+| `inhalt` | was in der Truhe noch liegt | Umbenannt: die Truhe ist wieder voll, die Beute gibt es zweimal |
+| `einmal` | dass die Stelle schon lief, unter Ort und Feld, zum Beispiel `muehle.409` (Dungeon `muehle`, Ebene 0, x 4, y 9) oder `strasse.6` (Weg, Meile 6) | Verschoben: sie läuft noch einmal, zum Beispiel eine Falle |
+| `ort`, `kreuzung`, `dungeon` | wo die Gruppe steht und was sie an der Karte geändert hat: offene Türen, Erkundetes | Umbenannt oder entfernt: wer dort stand, beginnt am Anfang des Abenteuers, Türen sind wieder zu |
+| `kampf` | nach einem Kampf, wer noch steht, unter seiner Nummer. So kommen besiegte Gegner nicht wieder | Entfernt: nichts Schlimmes. Gefährlich ist erst, **die Nummer für einen anderen Kampf wiederzuverwenden**: In alten Spielständen gilt dann die Aufstellung des alten Kampfs für den neuen, Gegner fehlen oder sind schon tot |
 
 Danach vergleicht jede Prüfung das Skript mit der letzten festgehaltenen Version:
 
@@ -183,7 +193,17 @@ Danach vergleicht jede Prüfung das Skript mit der letzten festgehaltenen Versio
 | kleinere Version als festgehalten | **Fehler** |
 | neue Version, ein Merker fehlt und kein `alter_wert` liest ihn | Hinweis: der Wert geht verloren. Fehlt einer und kam einer dazu: Vorschlag für die Umbenennung |
 | neue Version, neuer Merker ohne Zeile in `umstellung` | Hinweis: beginnt in alten Spielständen mit dem Anfangswert |
-| neue Version, Merker mit anderer Zahl der Plätze, fehlender Ort, Dungeon oder `einmal` | Hinweis |
+| neue Version, Merker mit anderer Zahl der Plätze, fehlender Inhalt, Ort, Kreuzung, Dungeon, `einmal` oder Kampf | Hinweis |
+
+Braucht das Abenteuer etwas aus der alten Version nicht mehr, sagt man das in der Umstellung. Dann meldet die Prüfung den Verlust nicht mehr:
+
+```
+umstellung 2
+  entfällt "schlüssel"                 # Merker aus Version 1, nicht mehr gebraucht
+  entfällt "kampf 7"                   # Kampf, den es nicht mehr gibt
+```
+
+`entfällt` nimmt den Namen so, wie der Hinweis ihn nennt. Im Spiel tut es nichts.
 
 Bis zum nächsten Festhalten darf man frei ändern. Hinweise sind keine Fehler: Ob ein neuer Merker in alten Ständen 0 sein darf, weiß nur der Autor.
 
