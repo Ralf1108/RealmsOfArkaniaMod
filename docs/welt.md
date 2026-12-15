@@ -23,7 +23,7 @@ Sprache und Stadtpläne: [dsa-script/welt.md](dsa-script/welt.md).
 | 1. Orte, Wege, Kreuzungen, `stelle` am Weg | `Nativ/abenteuer/welt.c` füllt `g_town_positions`, `g_land_routes`, `g_tevents_tab`, Wegweiser, Ortsnamen und Wegverlauf | **fertig** |
 | 2. Dungeons mit Namen, `stelle` im Dungeon | Dateiname aus dem Skript statt `F061`, Haken in `open_and_seek_dat()` | **fertig**, `stelle` im Dungeon übersetzt, nicht ausprobiert |
 | 3. Stadtplan aus JSON, `stelle` im Ort | `Nativ/abenteuer/daten.c` | **fertig** |
-| 4. Landkarte aus `.png`, Ausschnitt folgt der Gruppe | `load_map()`, Zeichnen in `seg093`, `seg094` | offen |
+| 4. Landkarte aus `.png`, Ausschnitt folgt der Gruppe | `welt_karte()` nach `load_map()`, Umwandlung in `ressourcen.c` | **eigene Karte fertig** (15.12., im Browser gesehen), Ausschnitt offen |
 | 5. Testabenteuer, automatisch durchgespielt | `abenteuer/suedweg/` | **fertig** |
 | 6. Thorwal-Namen nach `intern.md`, 1.0 festschreiben | `befehle.txt` | offen |
 

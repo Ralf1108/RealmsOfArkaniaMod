@@ -328,6 +328,7 @@ Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. `ressourcen.
 
 ```json
 {
+ "karte": "karte.png",
  "bilder": {"borontempel": "borontempel.png"},
  "gesichter": {"gubbruz": "gubbruz.png"}
 }
@@ -339,10 +340,12 @@ Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesic
 |---|---|---|---|
 | `bilder` | 208 x 135, ganz deckend | höchstens 32 beliebige | ab 37, hinter den 36 des Spiels |
 | `gesichter` | 32 x 32 | jede Farbe wird zur nächsten der 32 festen Porträtfarben des Spiels | ab 71, hinter den 71 des Spiels |
+| `karte` | 320 x 200, ganz deckend | höchstens 31 beliebige, die 32. ist die rote Reisespur des Spiels | ersetzt die Landkarte des Spiels |
 
 - **Namen:** Kleinbuchstaben, Ziffern und `_`. Einen Namen, den es im Spiel schon gibt, etwa `bilder.tempel`, meldet die Prüfung als Fehler. Je Gruppe gehen 100 eigene.
 - **Umwandeln:** `python abenteuer/bild.py ort <Bild> <Ausgabe.png>` schneidet jedes Bild mittig zu, verkleinert es und setzt es auf 32 Farben. `python abenteuer/bild.py portraet <Bild> <Ausgabe.png>` macht ein Porträt in den Farben des Spiels. Braucht `pip install pillow`.
 - **Prüfung:** Beim Start liest das Spiel jedes eingetragene PNG ganz. Falsche Größe, zu viele Farben oder ein unlesbares PNG sind Fehler mit Dateinamen. Ein PNG, das `ressourcen.json` nicht nennt, gibt einen Hinweis.
+- **Landkarte:** ein einziges Bild, kein Name. Das Spiel zeigt es überall, wo es die Landkarte zeigt: auf Reisen, an Kreuzungen und Wegweisern. Eigene Orte malt es als rote Punkte an ihre Lage aus dem Skript, die Reisespur ebenfalls rot. Namen der Orte, Flüsse und Gebirge malt man selbst ins Bild. Umwandeln: `python abenteuer/bild.py karte <Bild> <Ausgabe.png>`. Größer als der Bildschirm geht noch nicht.
 - **Ortsbilder bewegen sich nicht.** Die des Spiels haben bewegte Teile, etwa Flammen. Eigene sind ein einziges Standbild.
 - Das Spiel liest PNG mit `stb_image` (`Nativ/third_party/stb_image/`), umgewandelt wird beim Laden in `Nativ/abenteuer/ressourcen.c`.
 
@@ -387,7 +390,7 @@ Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türki
 
 | Teil | Stand |
 |---|---|
-| Landkarte | bisher immer die des Spiels, eine eigene ist geplant, siehe [welt.md](../welt.md) |
+| Landkarte | eigene als PNG, siehe oben. Größer als der Bildschirm, mit Ausschnitt, der der Gruppe folgt, geht noch nicht |
 | Startgruppe | kommt aus dem Spiel |
 | Musik | die 12 Stücke des Spiels. Das Skript wählt eines mit `musik musikstücke.kampf`, bis das Spiel beim nächsten Haus, Ort, Dungeon oder Kampf selbst wechselt. Eigene Stücke gehen noch nicht |
 | Aussehen der Städte | ein eigener Satz je Stadt geht, siehe oben. Mehr als vier Hausformen gibt es nicht |
