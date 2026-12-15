@@ -40,7 +40,8 @@ export function datentest(M) {
   }
   // Beispiele aus der Anleitung
   const t = fs.readFileSync(new URL('../../docs/dsa-script/daten.md', import.meta.url), 'utf8'); let beispiele = 0;
-  for (const [, json] of t.matchAll(/```json\r?\n(\{[^]*?)```/g)) { beispiele++; const art = /"ebenen"/.test(json) ? 'dungeon' : /"plan"/.test(json) ? 'stadt' : 'kaempfe', ist = rufe(art, json); if (ist) { schlecht++; console.log('daten.md: ' + ist); } }
+  for (const [, json] of t.matchAll(/```json\r?\n(\{[^]*?)```/g)) { if (!/"(ebenen|plan|kämpfe)"/.test(json)) continue;   // ressourcen.json prüft --pruefung
+    beispiele++; const art = /"ebenen"/.test(json) ? 'dungeon' : /"plan"/.test(json) ? 'stadt' : 'kaempfe', ist = rufe(art, json); if (ist) { schlecht++; console.log('daten.md: ' + ist); } }
   // Vergleich mit Dateien im Format des Spiels: --daten --bytes ORDNER
   const i = process.argv.indexOf('--bytes');
   if (i > 0) {

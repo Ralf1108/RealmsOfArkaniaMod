@@ -29,6 +29,9 @@
 #include "seg002.h"
 #include "seg004.h"
 #include "seg009.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+#endif
 #include "seg027.h"
 
 static uint8_t *g_pp20_buffers[9] = { 0 };			// ds:0x5e6a; uint8_t*
@@ -365,7 +368,12 @@ void load_ani(const signed int ani_id)
 		ems_handle = g_memslots_anis[i].ems_handle;
 		from_EMS((uint8_t*)g_buffer9_ptr, ems_handle, g_memslots_anis[i].length);
 #endif
-	} else {
+	}
+#if !defined(__BORLANDC__)
+	/* eigenes Bild aus ressourcen.json, Nummern hinter denen des Spiels */
+	else if (abenteuer_eigenes_ortsbild(ani_id, (uint8_t*)g_buffer9_ptr)) { }
+#endif
+	else {
 		/* load it from file */
 		ani_off = g_buffer_anis_tab[ani_id - 1];
 		ani_len = g_buffer_anis_tab[ani_id]- ani_off;

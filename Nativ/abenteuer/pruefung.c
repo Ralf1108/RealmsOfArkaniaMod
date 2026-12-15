@@ -332,13 +332,17 @@ static void dateien(const char *ordner)
 		const char *const n = e->d_name, *const p = strrchr(n, '.'); struct skript_quelle q; char z[64]; int da = 0; q.datei = n; q.zeile = 0;
 		if (!p || p == n) continue;
 		if (gleich(p, ".json")) {
-			const struct skript_ort *o; const char *u; da = !strcmp(n, "kaempfe.json") || !strcmp(n, "loesung.json") || !strcmp(n, "test.json") || !strcmp(n, "versionen.json") || !strcmp(n, "nutzung.json");
+			const struct skript_ort *o; const char *u; da = !strcmp(n, "kaempfe.json") || !strcmp(n, "ressourcen.json") || !strcmp(n, "loesung.json") || !strcmp(n, "test.json") || !strcmp(n, "versionen.json") || !strcmp(n, "nutzung.json");
 			for (i = 1; !da && (o = skript_ort(i)); i++) if (o->datei) { snprintf(z, sizeof(z), "%s.json", o->datei); da = !strcmp(z, n); }
 			for (i = 1; !da && (u = skript_dungeondatei(i)); i++) { snprintf(z, sizeof(z), "%s.json", u); da = !strcmp(z, n); }
 			if (!da) hinweis(q, "keine Zeile im Skript nennt diese Datei");
 		} else if (gleich(p, ".nvf")) {
 			for (i = 0; i <= ARCHIVE_FILE_OUTRO_XMI && !da; i++) if (g_fnames_v302de[i]) { if (!strcmp(g_fnames_v302de[i], n)) da = 2; else if (gleich(g_fnames_v302de[i], n)) da = 1; }
 			if (!da) hinweis(q, "im Spiel gibt es kein Bild mit diesem Namen, die Datei bleibt ungenutzt"); else if (da == 1) hinweis(q, "der Dateiname muss in Großbuchstaben stehen");
+		} else if (gleich(p, ".png")) {
+			const char *pfad; int32_t nr; int k;
+			for (k = 0; k < 2; k++) for (nr = k ? 71 : 37; !da && nr < (k ? 71 : 37) + SKRIPT_EIGENE_BILDER; nr++) if ((pfad = skript_ressource_pfad(k ? 'h' : 'a', nr, NULL)) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;
+			if (!da) hinweis(q, "ressourcen.json nennt dieses Bild nicht, es bleibt ungenutzt");
 		}
 	}
 	closedir(d);
@@ -349,6 +353,7 @@ void pruefung(const char *ordner)
 	const int pruefung_nur = getenv("DSA_PRUEFEN") != NULL; int i;
 
 	kaempfe(); dungeons(); welt(); aufrufe();
+	{ const char *m, *datei; struct skript_quelle q; q.zeile = 0; for (i = 0; (m = ressourcen_pruefen(i, &datei)); i++) if (*m) { q.datei = datei; fehler(q, "%s", m); } }
 	if (pruefung_nur) {
 		skript_ungenutztes(); dateien(ordner); skript_nutzung();
 		if (skript_titel()) {	/* fuer versionen.json, siehe abenteuer/pruefen.mjs */

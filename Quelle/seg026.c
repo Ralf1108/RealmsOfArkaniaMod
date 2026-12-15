@@ -1342,6 +1342,13 @@ void load_in_head(const signed int head)
 	signed int handle;
 
 	if (head >= 0) {
+#if !defined(__BORLANDC__)
+		/* eigenes Portraet aus ressourcen.json, Nummern hinter denen des Spiels */
+		if (abenteuer_eigenes_portraet(head, (uint8_t*)g_dtp2)) {
+			g_loaded_head_id = head;
+			return;
+		}
+#endif
 
 		handle = load_archive_file(ARCHIVE_FILE_IN_HEADS_NVF);
 

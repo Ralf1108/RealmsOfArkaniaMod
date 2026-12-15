@@ -28,6 +28,7 @@ static struct eintrag { int art, schluessel, start, parameter, lokale, datei, ze
 static struct { char *name; int eintrag, parameter, benutzt; } *funktionen; static int funktion_n;
 static struct { char *name; int merker, benutzt, gelesen, gesetzt; struct skript_quelle q; } *aliase; static int alias_n, alias_treffer;
 static struct { char *name; int32_t wert; } *konstanten; static int konstante_n;
+static struct { char name[80], pfad[4400]; int32_t wert; } *ressourcen; static int ressource_n;	/* eigene Bilder und Portraets aus ressourcen.json */
 static char **texte; static int text_n;				/* feste Texte */
 static char *dateien[256]; static int datei_n;
 static struct skript_truhe *truhen; static int truhe_n;
@@ -247,6 +248,7 @@ static int suche_name(const char *n, int32_t *w)
 {
 	int u = 0, o = skript_namen_anzahl - 1, i; name_gelesen = NULL;
 	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; return 1; }
+	for (i = 0; i < ressource_n; i++) if (!strcmp(ressourcen[i].name, n)) { *w = ressourcen[i].wert; name_gelesen = ressourcen[i].name; return 1; }
 	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; name_gelesen = skript_namen[m].name; nutzung(name_gelesen); return 1; } if (v < 0) o = m - 1; else u = m + 1; }
 	return 0;
 }
@@ -284,6 +286,7 @@ static const char *aehnlich(const char *n, int nur_merker)
 	for (i = 0; i < funktion_n; i++) NAHE(funktionen[i].name);
 	for (i = 0; worte[i]; i++) NAHE(worte[i]);
 	for (i = 0; i < konstante_n; i++) NAHE(konstanten[i].name);
+	for (i = 0; i < ressource_n; i++) NAHE(ressourcen[i].name);
 	for (i = 0; skript_befehle[i].name; i++) if (sichtbar(skript_befehle[i].intern, skript_befehle[i].ab, skript_befehle[i].bis)) NAHE(skript_befehle[i].name);
 	for (i = 0; i < merker_n; i++) if (sichtbar(skript_merker_liste[i].intern, skript_merker_liste[i].ab, skript_merker_liste[i].bis)) NAHE(skript_merker_liste[i].name);
 	for (i = 0; i < skript_namen_anzahl; i++) if (!skript_namen[i].intern || intern_frei) NAHE(skript_namen[i].name);
@@ -362,6 +365,7 @@ static int art_passt(const char *befehl, char art, int32_t w, const char *name, 
 	const struct skript_angabeart *a; const size_t l = name ? strcspn(name, ".") : 0;
 	for (a = skript_angabearten; a->art && a->art != art; a++) { }
 	if (!a->art) return 1;
+	if ((art == 'a' || art == 'h') && w > a->bis && skript_ressource_pfad(art, w, NULL)) return 1;	/* eigenes Bild aus ressourcen.json, hinter denen des Spiels */
 	if (l && name[l] && (strlen(a->vorsatz) != l || strncmp(a->vorsatz, name, l))) { snprintf(z, platz, "%s: hier gehört ein Name mit %s. hin, nicht %s", befehl, a->vorsatz, name); return 0; }
 	if (w >= a->von && w <= a->bis) return 1;
 	snprintf(z, platz, "%s: %d gibt es bei %s nicht, nur %d bis %d", befehl, (int)w, a->vorsatz, a->von, a->bis); return 0;
@@ -1116,6 +1120,7 @@ int skript_lade_ordner(const char *ordner)
 		if (gut && !(texte_[n] = dateiinhalt(ordner, name))) { snprintf(meldung, sizeof(meldung), "start.abt, Zeile %d: %s gibt es nicht", zl, name); gut = 0; }
 		if (gut) namen[n++] = kopie(name, (int)strlen(name));
 	}
+	if (gut) { const char *f = daten_ressourcen(ordner); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); gut = 0; } }
 	if (!gut) fprintf(stderr, "Skript: %s\n", meldung);
 	else {
 		quellordner = ordner;
@@ -1136,6 +1141,29 @@ int skript_lade_ordner(const char *ordner)
 	}
 	for (i = 0; i < n; i++) { free(namen[i]); free(texte_[i]); }
 	return gut ? n : -1;
+}
+
+/* ---------- eigene Bilder und Portraets: ressourcen.json, gelesen von daten.c ---------- */
+const char *skript_ressource(const char *gruppe, const char *name, const char *ordner, const char *datei)
+{
+	static char f[200]; const struct skript_angabeart *a; char n[80]; int32_t w; int i, zahl = 0;
+
+	for (a = skript_angabearten; a->art && strcmp(a->vorsatz, gruppe); a++) { }
+	if (!a->art || (a->art != 'a' && a->art != 'h')) return "nur \"bilder\" und \"gesichter\"";
+	snprintf(n, sizeof(n), "%s.%s", gruppe, name); skript_ohne_umlaute(n);
+	for (i = (int)strlen(gruppe) + 1; n[i]; i++) if (!islower((unsigned char)n[i]) && !isdigit((unsigned char)n[i]) && n[i] != '_') { snprintf(f, sizeof(f), "%s: nur Kleinbuchstaben, Ziffern und _", n); return f; }
+	if (skript_fester_name(n, &w)) { snprintf(f, sizeof(f), "%s gibt es schon im Spiel, bitte einen anderen Namen", n); return f; }
+	for (i = 0; i < ressource_n; i++) { if (!strcmp(ressourcen[i].name, n)) { snprintf(f, sizeof(f), "%s steht zweimal da", n); return f; } if (!strncmp(ressourcen[i].name, n, strlen(gruppe) + 1)) zahl++; }
+	if (zahl == SKRIPT_EIGENE_BILDER) { snprintf(f, sizeof(f), "höchstens %d eigene %s", SKRIPT_EIGENE_BILDER, gruppe); return f; }
+	ressourcen = groesser(ressourcen, ressource_n, sizeof(*ressourcen));
+	snprintf(ressourcen[ressource_n].name, sizeof(ressourcen[0].name), "%s", n); snprintf(ressourcen[ressource_n].pfad, sizeof(ressourcen[0].pfad), "%s/%s", ordner, datei);
+	ressourcen[ressource_n++].wert = a->bis + 1 + zahl; return NULL;
+}
+const char *skript_ressource_pfad(char art, int32_t nummer, const char **name)	/* NULL = kein eigenes */
+{
+	int i; const char *const v = art == 'a' ? "bilder." : "gesichter.";
+	for (i = 0; i < ressource_n; i++) if (ressourcen[i].wert == nummer && !strncmp(ressourcen[i].name, v, strlen(v))) { if (name) *name = ressourcen[i].name; return ressourcen[i].pfad; }
+	return NULL;
 }
 
 /* ---------- fuer pruefung.c ---------- */

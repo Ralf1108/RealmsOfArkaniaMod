@@ -126,6 +126,9 @@ struct skript_truhe {
 const struct skript_truhe *skript_truhe(int nr);			/* NULL = Ende */
 
 #define SKRIPT_TEXT 0x40000000						/* ab hier sind Werte Texte */
+#define SKRIPT_EIGENE_BILDER 100					/* je Gruppe in ressourcen.json */
+const char *skript_ressource(const char *gruppe, const char *name, const char *ordner, const char *datei);	/* aus ressourcen.json: Fehler oder NULL */
+const char *skript_ressource_pfad(char art, int32_t nummer, const char **name);	/* art 'a' Bild, 'h' Portraet: Datei des eigenen oder NULL */
 int32_t skript_text_neu(const char *s);					/* gilt bis zum Ende des Ereignisses */
 char *skript_text(int32_t wert);
 void skript_abbruch(const char *grund);					/* beendet das laufende Ereignis mit Meldung */

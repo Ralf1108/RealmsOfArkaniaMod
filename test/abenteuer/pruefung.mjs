@@ -5,6 +5,17 @@ const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } 
 const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
 const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch });
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
+// kleines PNG, farben = Zahl verschiedener Farben (Graustufen und Rot)
+import zlib from 'node:zlib';
+const png = (b, h, farben = 2) => {
+  const crc = d => { let c = ~0; for (const x of d) { c ^= x; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; };
+  const stueck = (art, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const t = Buffer.concat([Buffer.from(art), d]), c = Buffer.alloc(4); c.writeUInt32BE(crc(t)); return Buffer.concat([l, t, c]); };
+  const kopf = Buffer.alloc(13); kopf.writeUInt32BE(b, 0); kopf.writeUInt32BE(h, 4); kopf[8] = 8; kopf[9] = 2;
+  const roh = Buffer.alloc((b * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) { const i = y * (b * 3 + 1) + 1 + x * 3, f = (y * b + x) % farben; roh[i] = f * 7 % 256; roh[i + 1] = f; roh[i + 2] = 0; }
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), stueck('IHDR', kopf), stueck('IDAT', zlib.deflateSync(roh)), stueck('IEND', Buffer.alloc(0))]);
+};
+const eigen = (z, json, bilder) => nur(KOPF + 'bei zeit_tag\n  ' + z + '\n', { 'ressourcen.json': json, ...bilder });
+const R = '{"bilder": {"halle": "halle.png"}, "gesichter": {"wirt": "wirt.png"}}';
 const FAELLE = [
   // Einstieg und Fassung
   ['ohne start.abt', { neu: { 'x.abt': KOPF } }, F + 'start.abt fehlt. Dort beginnt jedes Abenteuer'],
@@ -22,6 +33,17 @@ const FAELLE = [
   ['kein Beginn', nur('dsa_script 1.0\nabenteuer "Probe"\n'), H + 'start.abt: wo das Abenteuer beginnt, steht nirgends'],
   ['Datei ohne Zeile', nur(KOPF, { 'wald.json': '{}' }), H + 'wald.json: keine Zeile im Skript nennt diese Datei'],
   ['Bild unbekannt', nur(KOPF, { 'MARBLSL.NVF': '' }), H + 'MARBLSL.NVF: im Spiel gibt es kein Bild mit diesem Namen'], ['Bild klein geschrieben', nur(KOPF, { 'marblesl.nvf': '' }), H + 'marblesl.nvf: der Dateiname muss in Großbuchstaben stehen'],
+  // eigene Bilder und Porträts: ressourcen.json
+  ['eigenes Bild', eigen('bild bilder.halle\n  gesicht gesichter.wirt\n  bild_ende', R, { 'halle.png': png(208, 135), 'wirt.png': png(32, 32, 40) }), GUT],
+  ['eigenes Bild zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(100, 100), 'wirt.png': png(32, 32) }), F + 'halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
+  ['eigenes Bild zu bunt', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(208, 135, 33), 'wirt.png': png(32, 32) }), F + 'halle.png: hat mehr als 32 Farben. Umwandeln mit: python abenteuer/bild.py ort <Datei>'],
+  ['eigenes Porträt zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(208, 135), 'wirt.png': png(64, 64) }), F + 'wirt.png: ist 64 x 64 groß, ein Porträt muss 32 x 32 sein'],
+  ['eigenes Bild kein PNG', eigen('bild bilder.halle', '{"bilder": {"halle": "halle.png"}}', { 'halle.png': 'kein Bild' }), F + 'halle.png: ist kein lesbares PNG'],
+  ['eigenes Bild fehlt', eigen('bild bilder.halle', '{"bilder": {"halle": "halle.png"}}', {}), F + 'ressourcen.json, Zeile 1: halle.png gibt es nicht'],
+  ['eigenes Bild heißt wie eins des Spiels', eigen('bild bilder.tempel', '{"bilder": {"tempel": "halle.png"}}', { 'halle.png': png(208, 135) }), F + 'ressourcen.json, Zeile 1: bilder.tempel gibt es schon im Spiel, bitte einen anderen Namen'],
+  ['eigene Klänge', eigen('nichts', '{"klänge": {"tür": "tuer.png"}}', {}), F + 'ressourcen.json, Zeile 1: "klaenge" gibt es hier nicht. Möglich: bilder gesichter'],
+  ['eigenes Bild nicht eingetragen', nur(KOPF, { 'halle.png': png(208, 135) }), H + 'halle.png: ressourcen.json nennt dieses Bild nicht, es bleibt ungenutzt'],
+  ['eigenes Bild Tippfehler', eigen('bild bilder.hale', '{"bilder": {"halle": "halle.png"}}', { 'halle.png': png(208, 135) }), F + 'start.abt, Zeile 6: unbekannt: bilder.hale. Meinst du bilder.halle?'],
   // feste Angaben
   ['Held', zeile('schaden 7, 1'), F + 'start.abt, Zeile 6: diesen Helden gibt es nicht'], ['Zahl statt Text', zeile('ausgabe 5'), F + 'start.abt, Zeile 6: hier wird ein Text gebraucht, keine Zahl'],
   ['Text statt Zahl', zeile('schaden 0, "viel"'), F + 'start.abt, Zeile 6: schaden: hier wird eine Zahl gebraucht, kein Text'], ['durch 0', zeile('geld_neu = 5 / 0'), F + 'start.abt, Zeile 6: durch 0 geteilt'],

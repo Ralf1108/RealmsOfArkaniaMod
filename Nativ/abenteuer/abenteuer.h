@@ -142,6 +142,10 @@ void abenteuer_ordner(const char *pfad);
 int abenteuer_datei(const char *name, uint32_t *laenge);
 void abenteuer_kaempfe(int liste);
 uint8_t *abenteuer_bilderplatz(uint32_t laenge);
+int abenteuer_eigenes_ortsbild(signed int nr, uint8_t *ziel);	/* ressourcen.json: 1 = ziel enthaelt das Bild wie ein Eintrag aus ANIS, 0 = eines des Spiels */
+int abenteuer_eigenes_portraet(signed int nr, uint8_t *ziel);	/* 1 = ziel enthaelt 1024 Bytes wie in IN_HEADS.NVF, 0 = eines des Spiels */
+int abenteuer_ortsbild_gibt_es(signed int nr);
+const char *ressourcen_pruefen(int i, const char **datei);	/* i ab 0: "" = gut, sonst Fehler. NULL = keine weiteren */
 int abenteuer_eigenstaendig(void);		/* 1 = baut nicht auf der Schicksalsklinge auf */
 int abenteuer_neu_beginnen(void);
 int abenteuer_startstand(void);

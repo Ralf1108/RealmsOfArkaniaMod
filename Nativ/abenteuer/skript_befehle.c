@@ -230,7 +230,7 @@ B(leiche)
 }
 
 /* ---------- Bild, Gruppe und Karte ---------- */
-B(bild) { load_ani(w[0]); draw_main_screen(); init_ani(0); return 0; }
+B(bild) { if (!abenteuer_ortsbild_gibt_es(w[0])) return 0; load_ani(w[0]); draw_main_screen(); init_ani(0); return 0; }
 B(bild_ende) { disable_ani(); g_request_refresh = 1; return 0; }
 B(musik)	/* nur die Musikstuecke, eine andere Datei aus einer Variablen bliebe still oder braeche ab */
 {

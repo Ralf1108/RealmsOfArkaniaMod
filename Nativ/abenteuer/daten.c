@@ -486,6 +486,26 @@ const char *daten_marken(const char *ordner, const char *name, const char *ort)
 	for (i = 0; i < marken_n; i++) skript_marke(ort, marken[i].name, marken[i].feld);
 	weg(w); free(t); return NULL;
 }
+/* ressourcen.json: {"bilder": {"sklavenmarkt": "sklavenmarkt.png"}, "gesichter": {...}}. Ob die Bilder taugen, prueft ressourcen.c */
+const char *daten_ressourcen(const char *ordner)
+{
+	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *g, *k; const char *f; FILE *da; char pfad[4400];
+
+	if (setjmp(sprung)) return meldung;
+	if (!(t = inhalt(ordner, "ressourcen"))) return NULL;
+	w = lies_json(t); schluessel(w, "bilder gesichter");
+	for (g = w->kind; g; g = g->weiter) if (strcmp(g->name, "notiz")) {
+		art(g, OBJEKT);
+		for (k = g->kind; k; k = k->weiter) if (strcmp(k->name, "notiz")) {
+			art(k, TEXT);
+			if (strpbrk(k->text, "/\\") || !strstr(k->text, ".png") || strcmp(k->text + strlen(k->text) - 4, ".png")) fehler(k->zeile, "%s: eine PNG-Datei im Ordner des Abenteuers, zum Beispiel \"%s.png\"", k->name, k->name);
+			snprintf(pfad, sizeof(pfad), "%s/%s", ordner, k->text);
+			if (!(da = fopen(pfad, "rb"))) fehler(k->zeile, "%s gibt es nicht", k->text); fclose(da);
+			if ((f = skript_ressource(g->name, k->name, ordner, k->text))) fehler(k->zeile, "%s", f);
+		}
+	}
+	weg(w); free(t); return NULL;
+}
 static void stirb(void) { fprintf(stderr, "Skript: %s\n", meldung); exit(1); }
 
 void daten_laden(const char *ordner)

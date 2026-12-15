@@ -53,6 +53,12 @@ Entertainment Software.
    - Lizenz:     Public Domain (Unlicense) / MIT License
    - Verwendung: Dekodierung der CD-Audio-Spuren MUSIC/Track02.OGG .. Track15.OGG.
 
+6a. stb_image (PNG-Leser in third_party/stb_image/)
+   - Projekt:    https://github.com/nothings/stb
+   - Autor:      Sean Barrett
+   - Lizenz:     Public Domain (Unlicense) / MIT License
+   - Verwendung: eigene Bilder und Portraets eines Abenteuers (ressourcen.json).
+
 6. Simple DirectMedia Layer (SDL2)
    - Projekt:    https://www.libsdl.org/
    - Autoren:    Sam Lantinga und Mitwirkende
