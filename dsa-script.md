@@ -47,8 +47,9 @@ Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfunden
 | `versionen.json` | schreibt `pruefen.mjs --version-festhalten`: Aufbau der Spielstände jeder herausgegebenen Version |
 | `nutzung.json` | schreibt `pruefen.mjs --nutzung`: wie oft Talente, Zauber und Eigenschaften vorkommen |
 | `*.NVF` | eigene Bilder, freiwillig. Regeln: [bilder.md](docs/dsa-script/bilder.md) |
+| `ressourcen.json`, `*.png` | eigene Ortsbilder und Porträts zusätzlich zu denen des Spiels: [daten.md](docs/dsa-script/daten.md#eigene-bilder-und-porträts) |
 
-Keine weiteren Text- oder Binärformate einführen. Binär sind nur Bilder. Die Formate des Originals (DAT, LTX, DNG, DDT, DTX, FIGHT.LST) baut das Spiel selbst im Speicher, in `Nativ/abenteuer/daten.c`.
+Keine weiteren Text- oder Binärformate einführen. Binär sind nur Bilder, eigene am besten als PNG. Die Formate des Originals (DAT, LTX, DNG, DDT, DTX, FIGHT.LST) baut das Spiel selbst im Speicher, in `Nativ/abenteuer/daten.c`.
 
 ## Die Prüfung
 
@@ -169,6 +170,7 @@ Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl 
 - **Gruppen fester Namen in der Mehrzahl:** `talente.klettern`, `gegenstände.seil`, `gesichter.ritter`, auch die inneren (`orte.thorwal`, `kämpfe.…`). Eine Gruppe ist eine Aufzählung, und der Befehl `gesicht` heißt so nicht mehr wie seine Gruppe. Die alte Einzahl meldet der Übersetzer mit dem neuen Namen (Tabelle in `unbekannt()` in `skript.c`). Meldungen zeigen die Gruppe in der Schreibweise ohne Umlaute (`gegenstaende.seil`), weil das Spiel Namen so vergleicht.
 - **Ohne Spielstand keine Helden:** Wer im eigenen Abenteuer beim Start im Lademenü „Keinen“ wählt oder abbricht, lief früher mit leerer Gruppe herum. Im Original ist das Absicht, dort stellt man die Gruppe im Tempel zusammen. Jetzt fragt das Spiel erneut (`load_game_state()` in `Quelle/seg026.c`, nur vor Spielbeginn).
 - **Musik:** `musik musikstücke.kampf` ruft `set_audio_track()` des Grundspiels, nur für die 12 Musikstücke (`bf_musik` in `skript_befehle.c` lässt andere Nummern aus Variablen still fallen). Das Grundspiel wechselt danach weiter selbst, beim Betreten von Haus, Stadt, Dungeon oder Kampf. Eine eigene Musik je Ort bräuchte eine neue Frage an das Abenteuer an diesen Stellen, eigene Musikdateien den Weg über gleichnamige Dateien im Abenteuerordner. Beides gibt es noch nicht.
+- **Ergänzen statt ersetzen:** Eigene Bilder und Porträts bekommen in `ressourcen.json` einen eigenen Namen und Nummern hinter denen des Spiels. Alle 36 Ortsbilder liegen in einer Datei (`ANIS`), Ersetzen über eine gleichnamige Datei hätte alle auf einmal getroffen. Das Spiel lädt ein eigenes Bild an genau den Stellen, wo es sonst seins lädt (`load_ani()` in `Quelle/seg027.c`, `load_in_head()` in `Quelle/seg026.c`), und baut daraus im Speicher dasselbe Format. Der Übersetzer kennt die Namen, weil er `ressourcen.json` vor den Skripten liest (`daten_ressourcen()`). Ausprobiert in Al'Anfa: Tempel des Boron und Porträt von Gubbruz, im Browser in PC- und Handygröße.
 - **Kein Namensraum für das Grundspiel:** `basis.talente.klettern` wäre länger und schützt vor nichts, eigene Namen dürfen feste ohnehin nicht verdecken. Ein Kürzel je Abenteuer (`muehle.dorf`) braucht es erst, wenn Abenteuer eigene Gegenstände bekommen oder eine Fortsetzung auf ein anderes zugreift.
 - **`merker` und `variable`:** Merker stehen im Spielstand, Variablen nicht. In der Schicksalsklinge ist `variable g_...` Absicht, weil das Original diese Werte auch nicht speichert.
 

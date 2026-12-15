@@ -7,6 +7,7 @@ Ein Abenteuer besteht aus drei Arten von Dateien, mehr gibt es nicht:
 | `start.abt`, weitere `*.abt` | was geschieht: Handlung, Gespräche, Truhen, Orte und Wege, siehe [sprache.md](sprache.md) | Text |
 | `*.json` | was da ist: Stadtpläne, Dungeonkarten, Kämpfe | JSON |
 | `*.NVF` | Bilder, freiwillig, siehe [bilder.md](bilder.md) | binär |
+| `ressourcen.json`, `*.png` | eigene Ortsbilder und Porträts, freiwillig, siehe [Eigene Bilder und Porträts](#eigene-bilder-und-porträts) | JSON, PNG |
 
 Alle liegen direkt im Ordner des Abenteuers. Es gibt keinen Übersetzungsschritt: Das Spiel liest JSON selbst und prüft es beim Start. Fehler nennt es mit Datei und Zeile, zum Beispiel `flomersheim.json, Zeile 26: K auf Feld 7,5: vor der Tür ist keine Straße`.
 
@@ -320,14 +321,39 @@ Die Reihenfolge der 58 Bilder. Drei Bilder bedeuten dasselbe in drei Entfernunge
 
 Die Maße müssen zu denen des Spiels passen. Sie stehen in der Liste `MASSE` in [abenteuer/sonnenkoenig/quelle/bilder.py](../../abenteuer/sonnenkoenig/quelle/bilder.py). Dieses Programm malt einen vollständigen Satz und taugt als Vorlage: `python abenteuer/sonnenkoenig/quelle/bilder.py abenteuer/sonnenkoenig`.
 
+## Eigene Bilder und Porträts
+
+Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. `ressourcen.json` gibt jedem PNG im Ordner des Abenteuers einen Namen:
+
+```json
+{
+ "bilder": {"borontempel": "borontempel.png"},
+ "gesichter": {"gubbruz": "gubbruz.png"}
+}
+```
+
+Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesicht gesichter.gubbruz`, ebenso bei `dialog_kurz` und überall, wo ein Porträt steht.
+
+| Gruppe | Größe | Farben | Nummern |
+|---|---|---|---|
+| `bilder` | 208 x 135, ganz deckend | höchstens 32 beliebige | ab 37, hinter den 36 des Spiels |
+| `gesichter` | 32 x 32 | jede Farbe wird zur nächsten der 32 festen Porträtfarben des Spiels | ab 71, hinter den 71 des Spiels |
+
+- **Namen:** Kleinbuchstaben, Ziffern und `_`. Einen Namen, den es im Spiel schon gibt, etwa `bilder.tempel`, meldet die Prüfung als Fehler. Je Gruppe gehen 100 eigene.
+- **Umwandeln:** `python abenteuer/bild.py ort <Bild> <Ausgabe.png>` schneidet jedes Bild mittig zu, verkleinert es und setzt es auf 32 Farben. `python abenteuer/bild.py portraet <Bild> <Ausgabe.png>` macht ein Porträt in den Farben des Spiels. Braucht `pip install pillow`.
+- **Prüfung:** Beim Start liest das Spiel jedes eingetragene PNG ganz. Falsche Größe, zu viele Farben oder ein unlesbares PNG sind Fehler mit Dateinamen. Ein PNG, das `ressourcen.json` nicht nennt, gibt einen Hinweis.
+- **Ortsbilder bewegen sich nicht.** Die des Spiels haben bewegte Teile, etwa Flammen. Eigene sind ein einziges Standbild.
+- Das Spiel liest PNG mit `stb_image` (`Nativ/third_party/stb_image/`), umgewandelt wird beim Laden in `Nativ/abenteuer/ressourcen.c`.
+
 ## Was sich noch nicht austauschen lässt
 
 | Teil | Stand |
 |---|---|
 | Landkarte | bisher immer die des Spiels, eine eigene ist geplant, siehe [welt.md](../welt.md) |
-| Startgruppe, Porträts | kommen aus dem Spiel |
+| Startgruppe | kommt aus dem Spiel |
 | Musik | die 12 Stücke des Spiels. Das Skript wählt eines mit `musik musikstücke.kampf`, bis das Spiel beim nächsten Haus, Ort, Dungeon oder Kampf selbst wechselt. Eigene Stücke gehen noch nicht |
-| Aussehen der Städte, Monster, Waren der Läden | fest im Basissystem |
+| Aussehen der Städte | ein Satz für alle Städte, die Häuser in vier Formen. Ein eigener Satz je Stadt ist geplant |
+| Monster, Waren der Läden | fest im Basissystem |
 | Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
 
 Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern. Was jedes Bild erfüllen muss: [bilder.md](bilder.md).
