@@ -10,6 +10,7 @@ Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des S
 | weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
 | `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
 | `*.NVF` | freiwillig: eigene Wandbilder, siehe [daten.md](daten.md#bilder) |
+| `loesung.json` | freiwillig: Lösungswege zum automatischen [Durchspielen](#durchspielen). Das Spiel liest sie nicht |
 
 Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles beim Start und nennt Fehler mit Datei und Zeile.
 
@@ -93,7 +94,8 @@ Von der Geschichte zum Abenteuer, in dieser Reihenfolge:
 3. Merker festlegen: Was muss sich das Spiel für später merken? Je Faden der Geschichte einer, mit Stufen 0, 1, 2.
 4. Handlung an `stelle`, `gebäude`, `ankunft`, `truhe` und `kampftext` hängen.
 5. Ende mit `abenteuer_ende`.
-6. Prüfen, Hinweise durchgehen, Lösungsweg automatisch durchspielen.
+6. Prüfen, Hinweise durchgehen.
+7. `loesung.json` mit einem Weg für jedes Ende schreiben und [durchspielen](#durchspielen).
 
 ## start.abt
 
@@ -179,11 +181,49 @@ node abenteuer/pruefen.mjs abenteuer/sonnenkoenig
 
 Prüft Skripte, Karten, Kämpfe und ihr Zusammenspiel, ohne zu spielen. Nach jeder Änderung aufrufen. Was es findet: [dsa-script.md](../../dsa-script.md#die-prüfung).
 
+### Durchspielen
+
 ```
-node test/abenteuer/pruefe.mjs --loesung --abenteuer abenteuer/sonnenkoenig
+node abenteuer/spielen.mjs abenteuer/mein_abenteuer
 ```
 
-Spielt den Lösungsweg aus `test/abenteuer/loesung.mjs` durch: läuft, öffnet Türen und Truhen, antwortet, speichert und lädt. Neues Abenteuer: dort einen Weg ergänzen.
+Die Prüfung sagt nicht, ob sich das Abenteuer lösen lässt. Das zeigt erst dieser Befehl: Er spielt die Wege aus `loesung.json` im Ordner des Abenteuers durch, ohne Fenster, und nennt die Skriptzeilen, zu denen kein Weg kam. **Wer das Abenteuer mit einer KI schreibt, lässt sie diese Datei gleich mitschreiben**, einen Weg für jedes Ende.
+
+```
+{
+  "wege": {
+    "gut": [
+      {"stadt": [6, 4]},
+      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH"}, "pruefe": {"auftrag": 1}},
+      {"geh": [0, 2, 1], "truhe": [1, 1], "erwarte": "GOLDRING"}
+    ],
+    "zu spät": [
+      {"warte": 200, "erwarte": "ZU SPÄT"}
+    ]
+  }
+}
+```
+
+Jeder Weg beginnt ein neues Spiel. Ein Schritt enthält eine oder mehrere dieser Angaben:
+
+| Angabe | Bedeutung |
+|---|---|
+| `"stadt": [x, y]` | in der Stadt dorthin laufen, nur über Straßen |
+| `"hinein": [x, y]` | das Haus oder den Wegweiser auf dem Nachbarfeld betreten. Ein Wegweiser führt auf die Reise, sie läuft bis zur Ankunft |
+| `"geh": [ebene, x, y]` | im Dungeon dorthin laufen, Türen öffnet die Gruppe selbst |
+| `"geh": …, "ebene": 1` | auf eine Treppe laufen, die auf Ebene 1 führt |
+| `"truhe": [x, y]` | die Truhe auf dem Nachbarfeld öffnen und alles nehmen |
+| `"warte": 12` | so viele Stunden vergehen |
+| `"antworte": {"Teil der Frage": "Teil der Antwort"}` | alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
+| `"proben": "gelingen"` | ab hier gelingt jede Talent- und Eigenschaftsprobe. Sonst `"misslingen"` oder `"würfeln"` |
+| `"kampf": "gewonnen"` | ab hier das Ergebnis jedes Kampfs. Sonst `"verloren"` oder `"geflohen"`. Ohne Angabe gewonnen |
+| `"erwarte": "TEXT"` | dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
+| `"pruefe": {"merker": 1}` | danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
+| `"speichern_laden": true` | speichert und lädt |
+
+Antworten für alle Schritte stehen einmal unter `"sonst"` neben `"wege"`. `--weg "gut"` spielt nur einen Weg, `--mit` zeigt jeden Text und jede Antwort.
+
+Kämpfe finden dabei nicht statt: Ob sie zu schwer sind, zeigt nur das echte Spiel. `kampftext` läuft deshalb nicht.
 
 ## Stolperstellen
 

@@ -106,6 +106,7 @@ static const char *S(const char *s) { return s ? s : "(null)"; }
 /* Loesungsweg (loesung.mjs): Antworten kommen aus JS, Kaempfe gelten als gewonnen */
 static int spielt, eingabe;
 EM_JS(int, js_antwort, (const char *kopf, const char *liste), { return Module.antwort(kopf, liste); });
+EM_JS(void, js_eingabe, (const char *kopf, char *ziel), { Module.eingabe(kopf, ziel); });
 static int antworten_lassen(const char *kopf, int n, va_list a)
 {
 	static char l[4096]; int i; l[0] = 0;
@@ -118,7 +119,7 @@ static int wild;
 signed int __wrap_GUI_input(char *s, const signed int digits)
 {
 	int r = 0, i, m = 1;
-	if (spielt) { js_antwort(S(s), g_text_input_buf); strcpy(g_text_input_buf, "TEST"); return 0; }
+	if (spielt) { js_eingabe(S(s), g_text_input_buf); return digits > 4 ? 0 : atoi(g_text_input_buf); }
 	if (!s || !*s) { logge("GUI_input(leer)"); return -1; }
 	if (digits) {
 		for (i = 0; i < digits && i < 4; i++) m *= 10;
@@ -148,11 +149,15 @@ signed int __wrap_GUI_dialogbox(unsigned char *bild, char *name, char *text, sig
 	return r;
 }
 void __wrap_GUI_dialog_na(const signed int kopf, char *t) { logge("GUI_dialog_na(%d,%s)", kopf, S(t)); }
+static int kampf_ausgang, proben;	/* Loesungsweg: 0 gewonnen, 1 verloren, 2 geflohen; Proben 1 = gelingen, -1 = misslingen, 0 = Wuerfel */
+signed int __real_test_talent(const struct struct_hero *, const signed int, signed char); signed int __real_test_attrib(const struct struct_hero *, const signed int, const signed int);
+signed int __wrap_test_talent(const struct struct_hero *h, const signed int t, signed char e) { const int r = __real_test_talent(h, t, e); return spielt && proben ? proben : r; }
+signed int __wrap_test_attrib(const struct struct_hero *h, const signed int t, const signed int e) { const int r = __real_test_attrib(h, t, e); return spielt && proben ? proben : r; }
 signed int __wrap_do_fight(const signed int id)
 {
 	int i, r = wuerfel(8); r = r < 5 ? 0 : r - 4;
 	if (id == 0) { logge("do_fight(0)"); return 0; }
-	if (spielt) { char t[30]; sprintf(t, "KAMPF %d", id); js_antwort(t, NULL); r = 0; }
+	if (spielt) { char t[30]; sprintf(t, "KAMPF %d", id); js_antwort(t, NULL); r = kampf_ausgang; }
 	logge("do_fight(%d)=%d lose=%d init=%d max=%d esc=%d,%d,%d,%d", id, r, g_fig_discard, g_fig_initiative, g_max_enemies,
 		g_fig_escape_position[0], g_fig_escape_position[1], g_fig_escape_position[2], g_fig_escape_position[3]);
 	for (i = 0; i < 4; i++) g_fig_escape_position[i] = 0;
@@ -163,6 +168,7 @@ static signed int held(const char *n, char *t, int abbruch)
 {
 	int r, k, frei[7], c = 0;
 	for (k = 0; k < 7; k++) if (get_hero(k)->typus && get_hero(k)->group_id == gs_active_group_id && !get_hero(k)->flags.dead) frei[c++] = k;
+	if (spielt && c) { char l[400] = "\x02\n"; for (k = 0; k < c; k++) { strcat(l, get_hero(frei[k])->alias); strcat(l, "\n"); } r = js_antwort(S(t), l); return r < 1 ? (abbruch ? -1 : frei[0]) : frei[r - 1]; }
 	r = (!c || (abbruch && !wuerfel(8))) ? (abbruch ? -1 : 0) : frei[wuerfel(c)];
 	logge("%s(%s)=%d", n, S(t), r);
 	return r;
@@ -393,10 +399,14 @@ EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der D
 	}
 	if (was == 1) save_game_state();
 	if (was == 2) load_game_state();
+	if (was == 4) timewarp(HOURS(wert));
+	if (was == 5) kampf_ausgang = wert;
+	if (was == 6) proben = wert;
 	laeuft = spielt = 0;
 }
 EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return skript_lies(name); }
 EMSCRIPTEN_KEEPALIVE uint8_t *spiel_karte(void) { return g_dng_map; }
+EMSCRIPTEN_KEEPALIVE int spiel_breite(void) { return g_map_size_x; }
 
 /* Pruefung der JSON-Dateien (daten.mjs) */
 EMSCRIPTEN_KEEPALIVE const char *daten(const char *art, const char *json) { return daten_probe(art, json); }

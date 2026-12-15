@@ -205,8 +205,8 @@ dungeon 14
       ausgabe text(20)
     sonst wenn hier = feld(2, 4, 13) und hier != feld_davor
       wenn janein(text(21))
-        wert = anzahl_gruppe(gegenstand.seil)
-        wert = wert + anzahl_gruppe(gegenstand.strickleiter)
+        wert = stapel_gruppe(gegenstand.seil)
+        wert = wert + stapel_gruppe(gegenstand.strickleiter)
         held = 0
         für held_nr von 0 bis 6
           held = held_nr

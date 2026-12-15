@@ -142,8 +142,8 @@ bei reiseereignis 60
         held = 0
         für i von (has_magic_rope := (nr_items := 0)) bis 6
           wenn lebt_in_gruppe(held)
-            nr_items = nr_items + anzahl_held(held, gegenstand.seil)
-            nr_items = nr_items + anzahl_held(held, gegenstand.strickleiter)
+            nr_items = nr_items + stapel_held(held, gegenstand.seil)
+            nr_items = nr_items + stapel_held(held, gegenstand.strickleiter)
             wenn held.stab[held] >= 3
               has_magic_rope = 1
           held = held + 1

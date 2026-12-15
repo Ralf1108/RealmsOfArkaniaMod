@@ -62,6 +62,16 @@ FAELLE.push(
   R('kartenfeld_setze 3, 4, kartenart.wand, 1\nkartenfeld_setze 3, 4, kartenart.grube\nzurück karte[4 * 16 + 3]', 0x61), R('kartenfeld_setze 3, 4, kartenart.wand\nzurück kartenfeld(3, 4)', 15), R('kartenfeld_setze 16, 0, 1', 'probe.abt, Zeile 3: dieses Kartenfeld gibt es nicht'),
   R('flucht_nach feld(1, 2, 3, ost)\nzurück fluchtfeld[0] = fluchtfeld[3] und fluchtfeld[2] = feld(1, 2, 3, ost)', 1), R('versetze_stadt ort.prem, 4, 5, west\nzurück ort * 1000 + x * 100 + y * 10 + blick', 39453),
 );
+// Geld, Zeit, Abgeben und Proben der Gruppe
+FAELLE.push(
+  R('zurück dukaten(2) + silber(3)', 230), R('zurück stunde() = uhr / stunden(1)', 1), R('a = heute()\nzeit tage(3)\nzurück heute() - a', 3),
+  R('gib_geld 500 - geld()\na = bezahle(dukaten(6))\nb = geld()\nc = bezahle(dukaten(4))\nzurück a * 10000 + b * 10 + c * 5 + geld() / 100', 5006),
+  R('gib gegenstand.silberhelm\na = anzahl_gruppe(gegenstand.silberhelm)\nb = nimm_gruppe(gegenstand.silberhelm, a + 1)\nc = anzahl_gruppe(gegenstand.silberhelm) = a\nd = nimm_gruppe(gegenstand.silberhelm, a)\nzurück b * 1000 + c * 100 + d * 10 + anzahl_gruppe(gegenstand.silberhelm)', 110),
+  R('gib gegenstand.proviantpaket, 3\na = anzahl_gruppe(gegenstand.proviantpaket)\nb = nimm_gruppe(gegenstand.proviantpaket, 2)\nzurück b * 10 + a - anzahl_gruppe(gegenstand.proviantpaket)', 12),
+  R('h = bester_held(talent.schleichen)\ngut = 1\nfür jeden i\n  wenn held.talent[i, talent.schleichen] > held.talent[h, talent.schleichen]\n    gut = 0\nzurück gut', 1),
+  R('zurück gruppenprobe(talent.schleichen, 100) * 10 + gruppenprobe_eigenschaft(eigenschaft.ge, 100)', -11), R('a = gruppenprobe(talent.schleichen, -50)\nb = gruppenprobe_eigenschaft(eigenschaft.ge, -19)\nzurück a >= 0 und b >= 0', 1),
+  R('umkehren\nzurück 1', 'probe.abt, Zeile 3: umkehren geht nur unterwegs auf einem Weg'), R('heute = 5\nzurück heute', 5), R('dukaten = 5\nzurück dukaten + dukaten(1)', 105),
+);
 // eigene Welt
 const WELT = 'abenteuer "Probe"\nort a "A-Dorf", 10, 20\n  plan "a"\nkreuzung k "Kreuz", 30, 40\n', W = (rest, soll) => [WELT + rest, UTF(soll)];
 FAELLE.push(

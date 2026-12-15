@@ -20,10 +20,14 @@
 #include "seg026.h"
 #include "seg027.h"
 #include "seg029.h"
+#include "seg051.h"
+#include "seg047.h"
 #include "seg075.h"
 #include "seg092.h"
 #include "seg096.h"
 #include "seg097.h"
+#include "seg103.h"
+#include "seg104.h"
 #include "seg105.h"
 
 #define B(name) int32_t bf_##name(int n, const int32_t *w)
@@ -116,6 +120,16 @@ B(betrag) { return w[0] < 0 ? -w[0] : w[0]; }
 B(stunden) { return HOURS(w[0]); }
 B(minuten) { return MINUTES(w[0]); }
 B(tage) { return DAYS(w[0]); }
+B(stunde) { return gs_day_timer / HOURS(1); }
+/* 365 Tage im Jahr: nach zwoelf Monaten zu 30 Tagen zaehlt das Spiel die Namenlosen Tage -5 bis -1 im Monat 13 */
+B(heute) { return gs_year * 365 + (gs_day_of_month < 0 ? 365 + gs_day_of_month : (gs_month - 1) * 30 + gs_day_of_month - 1); }
+B(umkehren)
+{
+	if (!gs_show_travel_map || !g_traveling) { skript_abbruch("umkehren geht nur unterwegs auf einem Weg"); return 0; }
+	if (gs_journey_direction == JOURNEY_DIRECTION_FORWARD) gs_journey_direction = JOURNEY_DIRECTION_CHANGE_TO_BACKWARD;
+	else if (gs_journey_direction == JOURNEY_DIRECTION_BACKWARD) gs_journey_direction = JOURNEY_DIRECTION_CHANGE_TO_FORWARD;
+	return 0;
+}
 B(feld) { return DNG_POS(w[0], w[1], w[2]) + (n > 3 ? w[3] << 4 : 0); }
 B(stadtort) { return TOWN_POS(w[0], w[1]); }
 B(und_bits) { return w[0] & w[1]; }
@@ -132,6 +146,42 @@ B(eigenschaft_aendern)
 B(lebt_in_gruppe) { const struct struct_hero *h; if (w[0] < 0 || w[0] > 6) return 0; h = get_hero(w[0]); return h->typus && h->group_id == gs_active_group_id && !h->flags.dead; }
 B(gib) { return give_new_item_to_group(w[0], 1, n > 1 ? w[1] : 1); }
 B(gib_held) { return give_new_item_to_hero(get_hero(w[0]), w[1], 1, n > 2 ? w[2] : 1); }
+/* Proben der ganzen Gruppe: der Reihe nach, bis es einem gelingt */
+static int bereit(int i) { struct struct_hero *const h = get_hero(i); return h->typus && h->group_id == gs_active_group_id && check_hero(h); }
+B(gruppenprobe) { int i; for (i = 0; i <= 6; i++) if (bereit(i) && test_talent(get_hero(i), w[0], (signed char)w[1]) > 0) return i; return -1; }
+B(gruppenprobe_eigenschaft) { int i; for (i = 0; i <= 6; i++) if (bereit(i) && test_attrib(get_hero(i), w[0], w[1]) > 0) return i; return -1; }
+B(bester_held) { int i, b = -1; for (i = 0; i <= 6; i++) if (bereit(i) && (b < 0 || get_hero(i)->talents[w[0]] > get_hero(b)->talents[w[0]])) b = i; return b; }
+static int traegt(int32_t i) { return bf_lebt_in_gruppe(1, &i); }
+static int stueck(int i, int k, int32_t ding) { const struct inventory *const p = &get_hero(i)->inventory[k]; return !ding || p->item_id != ding ? 0 : g_itemsdat[ding].flags.stackable ? p->quantity : 1; }
+B(anzahl_held) { int k, s = 0; for (k = 0; k < NR_HERO_INVENTORY_SLOTS; k++) s += stueck(w[0], k, w[1]); return s; }
+B(anzahl_gruppe) { int i, s = 0; for (i = 0; i <= 6; i++) if (traegt(i)) { const int32_t z[2] = { i, w[0] }; s += bf_anzahl_held(2, z); } return s; }
+/* Abgeben: erst zaehlen, dann nehmen. Was das Spiel nicht hergeben will, gilt als nicht da */
+B(nimm_gruppe)
+{
+	int rest = n > 1 ? w[1] : 1, i, k;
+	if (w[0] <= 0 || g_itemsdat[w[0]].flags.undroppable || bf_anzahl_gruppe(1, w) < rest) return 0;
+	for (i = 0; i <= 6; i++) for (k = 0; k < NR_HERO_INVENTORY_SLOTS && rest > 0; k++) if (traegt(i)) {
+		int m = stueck(i, k, w[0]); if (m > rest) m = rest;
+		if (m) { drop_item(get_hero(i), k, m); rest -= m; }
+	}
+	return 1;
+}
+B(bezahle) { if (w[0] < 0 || get_party_money() < w[0]) return 0; add_party_money(-w[0]); return 1; }
+B(dukaten) { return w[0] * 100; }
+B(silber) { return w[0] * 10; }
+/* Suchen unterwegs, wie an den Plaetzen am Wegrand des Originals */
+B(kraeuter_suchen)
+{
+	int held, dauer; const int schirm = g_special_screen;
+	g_talented_hero_pos = get_talented_hero_pos(TA_PFLANZENKUNDE); held = select_hero_ok(get_ttx(326)); if (held < 0) return 0;
+	dauer = GUI_input(get_ttx(327), 1); if (dauer <= 0) return 0;
+	g_special_screen = 1; g_gather_herbs_special = n > 1 ? w[1] : -1; gather_herbs(get_hero(held), dauer - 1, w[0]); g_gather_herbs_special = -1; g_special_screen = schirm; return 0;
+}
+B(vorraete_suchen)
+{
+	int i; for (i = 0; i <= 6; i++) g_wildcamp_replstatus[i] = g_wildcamp_herbstatus[i] = g_wildcamp_magicstatus[i] = g_wildcamp_guardstatus[i] = 0;
+	replenish_stocks(w[0], 0); return 0;
+}
 B(auskunft_bekannt) { update_informer_cond(w[0]); return 0; }
 
 /* ---------- Truhen ---------- */

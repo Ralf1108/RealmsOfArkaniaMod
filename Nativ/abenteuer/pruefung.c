@@ -205,7 +205,7 @@ static void eine_stadt(int nr, const struct skript_ort *o)
 }
 static void welt(void)
 {
-	const struct skript_ort *o; const struct skript_landweg *w; const struct skript_aufruf *a; const int32_t *const b = skript_beginn(); struct skript_quelle q; char da[53] = { 0 }; int i, j, art, f, neu = 1, anfang = 0;
+	const struct skript_ort *o; const struct skript_landweg *w; const struct skript_aufruf *a; const int32_t *const b = skript_beginn(); struct skript_quelle q; char da[53] = { 0 }; int i, j, art, f, neu = 1, anfang = 0, dungeon = 0;
 
 	for (i = 1; (o = skript_ort(i)); i++) if (!o->kreuzung) eine_stadt(i, o);
 	gebaeude();
@@ -222,10 +222,11 @@ static void welt(void)
 	for (i = 0; (a = skript_aufruf(i)); i++) if (!strcmp(a->befehl, "versetze_stadt") || !strcmp(a->befehl, "auf_karte")) { if (!(a->fest & 1)) return; if (skript_ort(a->wert[0])) { da[a->wert[0]] = 1; anfang = 1; } }	/* ohne feste Zahl laesst sich nichts sagen */
 	if (!anfang) return;
 	while (neu) for (neu = 0, i = 1; (w = skript_landweg(i)); i++) if (da[w->von] != da[w->nach]) { da[w->von] = da[w->nach] = 1; neu = 1; }
+	for (i = 0; (a = skript_aufruf(i)); i++) if (!strcmp(a->befehl, "dungeon_betreten")) dungeon = 1;	/* dann darf eine Kreuzung auch nur zum Dungeon fuehren */
 	for (i = 1; (o = skript_ort(i)); i++) {
 		int n = 0; for (j = 1; (w = skript_landweg(j)); j++) n += w->von == i || w->nach == i;
 		if (!da[i]) hinweis(o->q, "nach %s führt vom Beginn kein Weg", o->name);
-		else if (o->kreuzung && n == 1) hinweis(o->q, "an der Kreuzung %s gibt es nur einen Weg, dort geht es nicht weiter", o->name);
+		else if (o->kreuzung && n == 1 && !(dungeon && skript_hat_genau(EV_kreuzung_ankunft, i))) hinweis(o->q, "an der Kreuzung %s gibt es nur einen Weg, dort geht es nicht weiter", o->name);
 	}
 }
 
@@ -331,7 +332,7 @@ static void dateien(const char *ordner)
 		const char *const n = e->d_name, *const p = strrchr(n, '.'); struct skript_quelle q; char z[64]; int da = 0; q.datei = n; q.zeile = 0;
 		if (!p || p == n) continue;
 		if (gleich(p, ".json")) {
-			const struct skript_ort *o; const char *u; da = !strcmp(n, "kaempfe.json");
+			const struct skript_ort *o; const char *u; da = !strcmp(n, "kaempfe.json") || !strcmp(n, "loesung.json");
 			for (i = 1; !da && (o = skript_ort(i)); i++) if (o->datei) { snprintf(z, sizeof(z), "%s.json", o->datei); da = !strcmp(z, n); }
 			for (i = 1; !da && (u = skript_dungeondatei(i)); i++) { snprintf(z, sizeof(z), "%s.json", u); da = !strcmp(z, n); }
 			if (!da) hinweis(q, "keine Zeile im Skript nennt diese Datei");

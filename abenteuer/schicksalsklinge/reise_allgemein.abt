@@ -265,8 +265,8 @@ funktion TRV_barrier(text_start)
       held = 0
       für i von (tools_num := 0) bis 6
         wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
-          tools_num = tools_num + anzahl_held(held, gegenstand.seil)
-          tools_num = tools_num + anzahl_held(held, gegenstand.strickleiter)
+          tools_num = tools_num + stapel_held(held, gegenstand.seil)
+          tools_num = tools_num + stapel_held(held, gegenstand.strickleiter)
         held = held + 1
       wenn tools_num >= 2
         i = 0

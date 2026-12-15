@@ -1,0 +1,10 @@
+{
+  "wege": {
+    "umkehren": [
+      {"stadt": [10, 4]},
+      {"hinein": [10, 3], "antworte": {"VON HAUSEN": "WALDRAND", "KRÄUTERSUCHE": "RHENAYA", "WIE VIELE STUNDEN": "2", "VORRÄTE": "HJALDIS"}, "pruefe": {"umgekehrt": 1, "dauer": 23, "ort": 1}},
+      {"warte": 48},
+      {"hinein": [10, 3], "antworte": {"VON HAUSEN": "WALDRAND", "VON WALDRAND": "HAUSEN"}, "erwarte": "TAG 3", "pruefe": {"ort": 1}}
+    ]
+  }
+}

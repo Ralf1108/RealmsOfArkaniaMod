@@ -1,0 +1,33 @@
+# Testabenteuer für die Bausteine, die unterwegs wirken. Gespielt von: pruefe.mjs --loesung --abenteuer test/abenteuer/bausteine
+dsa_script 1.0
+abenteuer "Bausteine"
+
+beginn dorf, platz, nord
+
+merker umgekehrt
+merker beginn_tag
+merker beginn_stunde
+merker dauer
+
+bei neues_spiel
+  beginn_tag = heute()
+
+ort dorf "Hausen", 226, 172
+  plan "dorf"
+
+kreuzung wald "Waldrand", 238, 185
+
+weg strasse
+  von dorf nach wald
+  länge 12
+  stelle 6
+    wenn nicht umgekehrt
+      umgekehrt = 1
+      beginn_stunde = stunde()
+      kräuter_suchen -5, gegenstand.belmart_blatt
+      dauer = stunde() - beginn_stunde
+      vorräte_suchen -10
+      dauer = dauer * 10 + stunde() - beginn_stunde
+      umkehren
+    sonst
+      ausgabe format("Tag %d. Weiter geht es.", heute() - beginn_tag)

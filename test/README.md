@@ -25,7 +25,7 @@ node test/abenteuer/pruefe.mjs          # alle Fälle gegen referenz.tsv
 | `--pruefung` | das Werkzeug `abenteuer/pruefen.mjs`: zu jeder Regel ein Abenteuer, das sie verletzt (`pruefung.mjs`) |
 | `--umstellung` | alter Spielstand in neuer Version: Merker, Karten, verschobene Nummern, Ablehnung fremder Stände. Dazu `gebäude`, `einmal`, Marken, `ausgang` (`umstellung.mjs`, Abenteuer in `umstellung/`) |
 | `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |
-| `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt ein eigenes Abenteuer bis zum Ende durch (`loesung.mjs`), ebenso `abenteuer/suedweg` (Stadt und Reise). `--mit` zeigt jeden Text |
+| `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt die Wege aus `loesung.json` eines eigenen Abenteuers durch (`loesung.mjs`), dasselbe wie `abenteuer/spielen.mjs`. Ebenso `suedweg` (Stadt und Reise), `vorlage` und `test/abenteuer/bausteine` (Kräuter, Vorräte, Umkehren). `--mit` zeigt jeden Text |
 | `--gegen c --wild --saaten 60` | Skript gegen C in seltenen Lagen: volle Rucksäcke, geteilte Gruppe, seltene Merkerwerte, Lösungswörter |
 | `--zeilen` | nennt die Skriptzeilen, die kein Fall erreicht hat |
 | `--ohne-skript` | ohne `abenteuer/schicksalsklinge/`, also die C-Fassung |

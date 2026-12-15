@@ -44,6 +44,8 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `talentprobe(held, talent, erschwernis)` | Zahl | über 0 = gelungen, -99 = Patzer |
 | `eigenschaftsprobe(held, eigenschaft, erschwernis)` | Zahl | über 0 = gelungen, -99 = Patzer |
 | `zauberprobe(held, zauber, erschwernis)` | Zahl | über 0 = gelungen, -99 = Patzer |
+| `gruppenprobe(talent, erschwernis)` | Held | die Helden der Gruppe versuchen es der Reihe nach. Ergebnis: der erste, dem es gelingt, -1 = keinem |
+| `gruppenprobe_eigenschaft(eigenschaft, erschwernis)` | Held | wie gruppenprobe mit einer Eigenschaft |
 | `zauberkosten(zauber, halb)` | Zahl | Astralpunkte |
 
 ## Helden
@@ -51,6 +53,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
 | `erster_held()` | Held | erster handlungsfähiger Held |
+| `bester_held(talent)` | Held | handlungsfähiger Held mit dem höchsten Wert in diesem Talent |
 | `zufallsheld()` | Held | irgendein lebender Held der Gruppe |
 | `wähle_held(frage)` | Held | der Spieler wählt, -1 = abgebrochen |
 | `wähle_held_pflicht(frage)` | Held | der Spieler muss wählen |
@@ -77,13 +80,17 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `gib(gegenstand [, anzahl])` | Zahl | Gruppe erhält einen Gegenstand, 1 = angenommen |
 | `gib_held(held, gegenstand [, anzahl])` | Zahl | Held erhält einen Gegenstand |
 | `nimm(held, platz, anzahl)` | Zahl | entfernt einen Gegenstand aus dem Gepäck |
+| `nimm_gruppe(gegenstand [, anzahl])` | Zahl | nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist |
 | `platz_von(held, gegenstand)` | Zahl | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist |
 | `besitzer(gegenstand)` | Held | erster Held mit dem Gegenstand, -1 = keiner |
-| `anzahl_held(held, gegenstand)` | Zahl | wie viele der Held hat |
-| `anzahl_gruppe(gegenstand)` | Zahl | wie viele die Gruppe hat |
+| `anzahl_held(held, gegenstand)` | Zahl | wie viele Stück der Held hat |
+| `anzahl_gruppe(gegenstand)` | Zahl | wie viele Stück die Gruppe hat |
 | `gegenstandsname(gegenstand)` | Text | Name des Gegenstands |
 | `geld()` | Zahl | Geld der Gruppe in Hellern |
-| `gib_geld(heller)` |  | Geld der Gruppe erhöhen oder senken |
+| `gib_geld(heller)` |  | Geld der Gruppe erhöhen oder senken, siehe dukaten() |
+| `bezahle(heller)` | Zahl | zieht der Gruppe Geld ab. 1 = bezahlt, 0 = zu wenig Geld, dann bleibt alles wie es ist |
+| `kräuter_suchen(erschwernis [, gegenstand])` |  | fragt, wer wie lange Kräuter sucht, und lässt die Zeit vergehen. gegenstand = dieses Kraut wächst hier besonders gut |
+| `vorräte_suchen(erschwernis)` |  | fragt, wer Wasser und Wild sucht. Dauert eine Stunde |
 | `beute(inhalt)` |  | Truhe mit diesem Inhalt zeigen |
 | `beute_text(inhalt, text, text_leer)` |  | wie beute mit eigenem Text |
 | `truhe_beute()` |  | Beute der laufenden Truhe zeigen |
@@ -119,6 +126,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
 | `zeit(dauer)` |  | lässt Zeit vergehen, siehe stunden() |
+| `stunde()` | Zahl | jetzige Stunde, 0 bis 23 |
+| `heute()` | Zahl | fortlaufende Nummer des Tages. Für Fristen: beim Auftrag in einem Merker festhalten und später abziehen |
+| `umkehren()` |  | auf einem Weg: die Gruppe geht zurück, woher sie kam |
 | `zeit_bis(uhrzeit)` |  | bis zu dieser Tageszeit |
 | `jahreszeit()` | Zahl | jahreszeit.* |
 
@@ -136,6 +146,8 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `stunden(zahl)` | Zahl | Dauer in Zeitschritten |
 | `minuten(zahl)` | Zahl | Dauer in Zeitschritten |
 | `tage(zahl)` | Zahl | Dauer in Zeitschritten |
+| `dukaten(zahl)` | Zahl | Geld in Hellern: 1 Dukat = 10 Silber = 100 Heller |
+| `silber(zahl)` | Zahl | Geld in Hellern: 1 Silber = 10 Heller |
 | `feld(ebene, x, y [, blick])` | Zahl | Feldnummer im Dungeon |
 
 ## Merker
@@ -150,7 +162,7 @@ Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Set
 | `blick` | nur lesen. 0 Nord, 1 Ost, 2 Süd, 3 West |
 | `dungeon_nr` | nur lesen. 0 = in keinem Dungeon |
 | `ort` | nur lesen. 0 = in keinem Ort |
-| `uhr` | nur lesen. Tageszeit in Zeitschritten |
+| `uhr` | nur lesen. Tageszeit in Zeitschritten, zum Vergleich mit stunden(). Einfacher: stunde() |
 | `x_davor` | nur lesen. Spalte vor dem letzten Schritt |
 | `y_davor` | nur lesen. Zeile vor dem letzten Schritt |
 | `datum.tag` | nur lesen. 1 bis 30 |

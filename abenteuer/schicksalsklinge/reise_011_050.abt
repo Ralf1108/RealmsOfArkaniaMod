@@ -135,7 +135,7 @@ bei reiseereignis 29
         i = platz_von(held, gegenstand.proviantpaket)
         wenn i != -1
           nimm held, i, held.gepäck_anzahl[held, i]
-        i = anzahl_held(held, gegenstand.wasserschlauch)
+        i = stapel_held(held, gegenstand.wasserschlauch)
         wenn i
           nimm held, platz_von(held, gegenstand.wasserschlauch), i - 1
     zeit stunden(5)

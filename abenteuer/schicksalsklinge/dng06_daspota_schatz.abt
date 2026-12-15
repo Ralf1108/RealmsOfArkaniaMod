@@ -42,8 +42,8 @@ funktion DNG09_pitfall()
         gs_dng09_pit_flag = 1
   sonst wenn janein(text(33))
     wenn (i := kletterzeug()) != -1
-      l3 = anzahl_gruppe(gegenstand.seil)
-      l3 = l3 + anzahl_gruppe(gegenstand.strickleiter)
+      l3 = stapel_gruppe(gegenstand.seil)
+      l3 = l3 + stapel_gruppe(gegenstand.strickleiter)
       wenn l3 >= 2 oder l3 = 1 und i
         zeile = ""
         wenn i

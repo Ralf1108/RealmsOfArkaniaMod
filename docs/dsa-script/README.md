@@ -25,6 +25,8 @@ node abenteuer/pruefen.mjs abenteuer/mein_abenteuer
 
 Nach jeder Änderung laufen lassen, vor allem wenn eine KI das Abenteuer geschrieben hat. Das Werkzeug findet Fehler in Skripten, Karten, Wegen und Kämpfen, ohne dass jemand spielt, und nennt Datei und Zeile. Was es findet und was nicht: [dsa-script.md](../../dsa-script.md#die-prüfung).
 
+Danach durchspielen lassen, das zeigt, ob es lösbar ist: `node abenteuer/spielen.mjs abenteuer/mein_abenteuer`, siehe [Durchspielen](abenteuer-bauen.md#durchspielen).
+
 ## Kleines Beispiel
 
 ```

@@ -30,7 +30,7 @@ weg salzpfad
   über 230,178, 236,180                 # freiwillig: Punkte auf der Karte, sonst gerade Linie
   tempo -20                             # freiwillig: Prozent, hier langsamer
   begegnungen 10                        # freiwillig: Prozent je Tag
-  stelle 12                             # nach 12 Meilen, vom ersten Ort aus gezählt
+  stelle 12                             # nach 12 Meilen, vom ersten Ort aus gezählt, auf Hin- und Rückweg
     ausgabe "Ein Wagen liegt im Graben."
 
 dungeon grab "grab"                     # Karte in grab.json
@@ -48,7 +48,7 @@ bei weg_gesperrt salzpfad
 - `stelle` gilt bei jedem Betreten, mit `einmal` nur beim ersten Mal. Das geht im Ort, am Weg und im Dungeon.
 - Felder im Ort lassen sich in der Karte benennen: `stelle brunnen`, siehe [Marken](sprache.md#marken).
 - `gebäude` läuft, bevor sich das Haus öffnet. Danach geht es wie üblich weiter. Mit `zurück 1` bleibt die Gruppe stattdessen draußen. Für ein Gebäude der Art `sonder` ist das die einzige Handlung.
-- In einen Dungeon kommt die Gruppe mit `dungeon_betreten` aus einem `gebäude`, einer `stelle` oder einer `ankunft`. `ausgang` und `dungeon_verlassen` bringen sie zurück: vor das Haus, an die Kreuzung oder, wenn es unterwegs war, ans Ziel der Reise.
+- In einen Dungeon kommt die Gruppe mit `dungeon_betreten` aus einem `gebäude`, einer `stelle` oder einer `ankunft`. `ausgang` und `dungeon_verlassen` bringen sie zurück: vor das Haus, an die Kreuzung oder, wenn es unterwegs war, ans Ziel der Reise. An der Kreuzung läuft `ankunft` dann noch einmal. Was dort nur einmal geschehen soll, braucht einen Merker.
 - `auf_karte galgenberg` stellt die Gruppe an eine Kreuzung.
 - Die Landkarte (320 x 200 Punkte) ist bisher die des Spiels. Eigene Orte werden als rote Punkte eingezeichnet, die aufgemalten alten Orte bleiben sichtbar, haben aber keine Wirkung.
 

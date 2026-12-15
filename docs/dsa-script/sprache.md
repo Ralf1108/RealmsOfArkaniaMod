@@ -96,13 +96,30 @@ Dasselbe Ereignis darf mehrere Blöcke haben, zum Beispiel `bei zeit_tag` in zwe
 | `solange bedingung` | prüft vor jedem Durchlauf |
 | `wiederhole` … `bis bedingung` | prüft nach jedem Durchlauf |
 | `abbruch`, `weiter` | Schleife verlassen, nächster Durchlauf |
-| `name = wert` | setzt einen Merker oder legt einen Wert an, der bis zum Ende des Blocks `stelle`, `funktion` usw. gilt |
-| `zurück wert` | beendet den Block |
+| `name = wert` | setzt einen Merker oder legt einen Wert an, der bis zum Ende des Blocks `stelle`, `funktion` usw. gilt, auch nach der Schleife oder dem `wenn`, in dem er entstand |
+| `zurück wert` | beendet die Funktion oder den ganzen Block, auch mitten in einer Schleife. Ohne Wert ist das Ergebnis 0 |
 | `nichts` | tut nichts, für leere Blöcke |
 
 Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`. `(name := wert)` setzt mitten in einer Bedingung. `wahl(bedingung, dann, sonst)` wählt einen Wert, nur der passende Teil wird berechnet.
 
 Vertippt man sich links vom `=`, entsteht ein neuer Wert, den niemand liest. Das Prüfwerkzeug meldet das als Hinweis. Einige Merker des Spiels lassen sich nur lesen, zum Beispiel `x`. Zum Ändern gibt es Befehle, die Meldung nennt sie.
+
+## Geld, Zeit und Gruppe
+
+Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befehle benutzen:
+
+| Aufgabe | So |
+|---|---|
+| 15 Dukaten geben | `gib_geld dukaten(15)`. 1 Dukat = 10 Silber = 100 Heller, ohne `dukaten()` oder `silber()` zählt das Spiel in Hellern |
+| 5 Silber verlangen | `wenn bezahle(silber(5))` … `sonst` zu wenig Geld |
+| Gegenstand abgeben | `wenn nimm_gruppe(gegenstand.weinflasche)` … `sonst` niemand hat einen |
+| Irgendein Held schafft es | `held = gruppenprobe(talent.sinnesschaerfe, 0)`, dann `wenn held >= 0` |
+| Jeder Held muss es schaffen | `für jeden held` und darin `wenn talentprobe(held, talent.klettern, 2) <= 0` |
+| Der Beste versucht es | `talentprobe(bester_held(talent.feilschen), talent.feilschen, 0)` |
+| Nachts | `wenn stunde() >= 20 oder stunde() < 6` |
+| Frist von 7 Tagen | beim Auftrag `auftrag_tag = heute()`, dann `bei zeit_tag` prüfen: `wenn auftrag_tag und heute() - auftrag_tag > 7` |
+| Zeit vergeht | `zeit stunden(2)` |
+| Unterwegs umkehren | `umkehren` in der `stelle` eines Wegs |
 
 ## Truhen
 

@@ -180,6 +180,8 @@ Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteue
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
+| `stapel_held(held, gegenstand)` | Zahl | auf wie vielen Plätzen im Gepäck der Gegenstand liegt, gleich wie viele Stück |
+| `stapel_gruppe(gegenstand)` | Zahl | wie stapel_held für die ganze Gruppe |
 | `verlieren(held, prozent, meldung)` |  | Held verliert vielleicht etwas |
 | `tauschen(von, nach, held)` |  | verschiebt Gepäck |
 | `gefällt_ingerimm(gegenstand)` | Zahl | 1 = Waffe, die Ingerimm gefällt |

@@ -11,7 +11,11 @@ Einstieg für alle, die mit DSA Script arbeiten, ob Mensch oder KI. Hier steht, 
    node abenteuer/pruefen.mjs abenteuer/mein_abenteuer
    ```
 4. Hinweise durchgehen: Jeder ist entweder ein Versehen oder gewollt.
-5. Spielen, im Browser oder mit `--abenteuer ORDNER`.
+5. `loesung.json` schreiben, einen Weg je Ende, und [durchspielen lassen](docs/dsa-script/abenteuer-bauen.md#durchspielen):
+   ```
+   node abenteuer/spielen.mjs abenteuer/mein_abenteuer
+   ```
+6. Spielen, im Browser oder mit `--abenteuer ORDNER`.
 
 Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfundene meldet die Prüfung als `unbekannt` und nennt den ähnlichsten echten Namen.
 
@@ -22,6 +26,7 @@ Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfunden
 | `start.abt` | Pflicht. Fassung, Titel, Beginn. Lädt weitere Skripte mit `lade "name"` |
 | weitere `*.abt` | Teile der Handlung. Dürfen `dsa_script` wiederholen, dann muss die Fassung gleich sein |
 | `*.json` | Stadtpläne, Dungeonkarten, Kämpfe |
+| `loesung.json` | Lösungswege für `spielen.mjs`. Das Spiel liest sie nicht |
 | `*.NVF` | eigene Bilder, freiwillig. Regeln: [bilder.md](docs/dsa-script/bilder.md) |
 
 Keine weiteren Text- oder Binärformate einführen. Binär sind nur Bilder. Die Formate des Originals (DAT, LTX, DNG, DDT, DTX, FIGHT.LST) baut das Spiel selbst im Speicher, in `Nativ/abenteuer/daten.c`.
@@ -72,7 +77,7 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 ### Was sie nicht findet
 
 - Angaben, die erst beim Spielen entstehen, zum Beispiel `schaden held, 1` mit `held = -1`. Dann endet nur das laufende Ereignis, mit einer Meldung.
-- Rätsel ohne Lösung, zu schwere Kämpfe. Dafür gibt es den [Lösungsweg](docs/dsa-script/abenteuer-bauen.md#testen), der das Abenteuer automatisch durchspielt.
+- Rätsel ohne Lösung, zu schwere Kämpfe. Dafür gibt es den [Lösungsweg](docs/dsa-script/abenteuer-bauen.md#durchspielen), der das Abenteuer automatisch durchspielt.
 - Endlosschleifen. Im Spiel bricht eine nach 30 Millionen Anweisungen ohne Frage an den Spieler ab, mit Meldung.
 - Alle Fehler auf einmal, wenn einer außerhalb eines Blocks steht. Fehler in Blöcken nennt sie bis zu 40 zusammen. Fehler im Zusammenspiel kommen erst, wenn die Sprache stimmt.
 - Eine vergessene Erhöhung von `version`.
@@ -94,11 +99,48 @@ node test/abenteuer/pruefe.mjs --sprache
 node test/abenteuer/pruefe.mjs --daten
 node test/abenteuer/pruefe.mjs --pruefung
 node test/abenteuer/pruefe.mjs --umstellung
+node abenteuer/spielen.mjs test/abenteuer/bausteine     # ebenso vorlage, sonnenkoenig, suedweg
 node abenteuer/pruefen.mjs
 ```
 
+## Eignung für KI
+
+Versuch vom 15.12.2026: Ein Sprachmodell (Sonnet) bekam nur diese Anleitung und eine Geschichte von einer Seite (Dorf, Feilschen, Weg mit Fund, Kreuzung, zwei Ebenen, drei Lösungen, Frist, neue Version). Andere Abenteuer und den C-Code durfte es nicht lesen.
+
+| Frage | Ergebnis |
+|---|---|
+| Übersetzt es sich? | ja, im ersten Anlauf ohne Fehler, rund 170 Zeilen Skript und zwei Karten |
+| Ist es lösbar? | ja, automatisch durchgespielt: mit Wein, nachts geschlichen, zu spät gekommen |
+| Was fehlte? | Probe der Gruppe, Abgeben, Bezahlen, Stunde, Tage zählen. Gibt es jetzt |
+| Was musste es raten? | Dukaten in Hellern, Uhrzeit, wie weit `zurück` reicht, ob `ankunft` noch einmal läuft. Steht jetzt in der Anleitung |
+| Konnte es sich selbst prüfen? | nur die Form, nicht die Lösbarkeit. Dafür gibt es jetzt `loesung.json` |
+
+Einschränkung: ein Modell, eine Geschichte, ein Durchlauf. Nicht erprobt sind lange Abenteuer über mehrere Dateien und ein Versuch mit den neuen Bausteinen.
+
+Regeln, die daraus folgen: Einheiten nie als nackte Zahl verlangen (`dukaten(15)` statt 1500). Ein Befehl je Absicht (`bezahle` statt `geld` prüfen und abziehen). Was nur beim Spielen auffällt, muss sich ohne Spieler prüfen lassen.
+
+## Bausteine aus der Schicksalsklinge
+
+Ihre Skripte wurden am 15.12.2026 auf Wiederholungen durchgesehen.
+
+| Muster im Original | Stand |
+|---|---|
+| Schleife über sieben Plätze mit Prüfung auf lebend und Gruppe | `für jeden held` |
+| einer schafft die Probe | `gruppenprobe`, `gruppenprobe_eigenschaft`, `bester_held` |
+| Geld prüfen und abziehen (Fähre, Läden) | `bezahle` |
+| Gegenstand suchen und wegnehmen | `nimm_gruppe` |
+| Kräuterplatz, Jagdplatz | `kräuter_suchen`, `vorräte_suchen` |
+| Furt, Fähre, Hindernis: umkehren | `umkehren` |
+| „schon gesehen“-Merker je Stelle | `stelle … einmal` |
+| Rastplatz und Herberge am Weg | offen. Sie öffnen mitten in der Reise den Ort des Originals und laden seine Texte, das muss erst getrennt werden |
+| Begleiter mit eigenen Werten | offen, der größte Wunsch für die Zukunft. Die sechs des Originals sind fest eingebaut. Bis dahin ein Merker und Text |
+| Wasserfass, Leiche durchsuchen, Grube mit Seil | bleiben innen. `stelle … einmal` mit `beute_text` und `grube` reicht |
+
+Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl für Zufallszahl dem Original gleichen.
+
 ## Was wir gelernt haben
 
+- **`anzahl_gruppe` zählte Stapel, nicht Stücke:** Drei Proviantpakete auf einem Platz galten als eins, so rechnet das Original. Gefunden hat es erst der Test von `nimm_gruppe`. Jetzt zählen `anzahl_held` und `anzahl_gruppe` Stücke, die alte Zählung heißt `stapel_held` und `stapel_gruppe` und ist innen.
 - **Kampfprüfung kam zu spät:** Das Spiel liest die Liste der Kämpfe erst beim ersten Kampf. Eine Prüfung an dieser Stelle merkt beim Start nichts. Jetzt läuft sie gleich nach dem Laden.
 - **Wer sicher gehen will, baut den Fehler ein:** Aufgefallen ist das nur, weil ein absichtlich falsch gesetzter Gegner keine Meldung auslöste.
 - **Erreichbarkeit ist nur ein Hinweis:** Das Original versetzt die Gruppe oft aus dem Skript. In der Schicksalsklinge meldet die Prüfung deshalb 33 Truhen, zu denen zu Fuß kein Weg führt. Das ist eine Auskunft, kein Fehler, und hält das Spiel nicht auf.
@@ -114,6 +156,6 @@ node abenteuer/pruefen.mjs
 
 ## Geprüft und ungeprüft
 
-Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (73 Fälle) und 114 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
+Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (78 Fälle) und 126 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
 
 Ungeprüft: das Werkzeug unter Linux und macOS, die Prüfung im Windows- und Linux-Bau des Spiels.
