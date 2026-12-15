@@ -112,8 +112,18 @@ static int a_gebaeude(int ort, int art, int nummer)
 	if (erledigt) leave_location();
 	return erledigt;
 }
-static void a_weg_stelle(int nr) { skript_ereignis(EV_weg_stelle, nr, 0, NULL); }
-static void a_kreuzung_ankunft(int k) { skript_ereignis(EV_kreuzung_ankunft, k, 0, NULL); }
+/* Unterwegs und an Kreuzungen steht g_basepos fuer die Uhr und das Namensschild auf der Karte (set_town_marker_and_textbox,
+ * bis zu 80 Punkte daneben). Textfenster und Dialoge des Skripts gehoeren in die Mitte, wie bei TRV_event() der Schicksalsklinge.
+ * Hat das Skript die Lage selbst geaendert (Dungeon, Karte), bleibt sie so. */
+static void mittig(int ereignis, int nr)
+{
+	const signed int x = g_basepos_x, y = g_basepos_y;
+	g_basepos_x = g_basepos_y = 0;
+	skript_ereignis(ereignis, nr, 0, NULL);
+	if (!g_basepos_x && !g_basepos_y) { g_basepos_x = x; g_basepos_y = y; }
+}
+static void a_weg_stelle(int nr) { mittig(EV_weg_stelle, nr); }
+static void a_kreuzung_ankunft(int k) { mittig(EV_kreuzung_ankunft, k); }
 static int a_welt_merkmale(int ort) { return (skript_ereignis_da(EV_stadt_merkmale) ? skript_ereignis(EV_stadt_merkmale, ort, 0, NULL) ? skript_ergebnis() : 0 : 0) | (welt_breit(ort) ? STADT_BREIT : 0); }
 static void a_kampf_einleitung(int kampf) { const int32_t w[] = { kampf }; if (!skript_ereignis(EV_kampf_einleitung, gs_dungeon_id, 1, w)) basis.kampf_einleitung(kampf); }
 
@@ -196,7 +206,7 @@ static void a_reiseereignis(int a)
 	else if (skript_hat_genau(EV_reiseereignis, SKRIPT_ALLE)) skript_ereignis(EV_reiseereignis, SKRIPT_ALLE, 1, w);
 	else if (!skript_ereignis(EV_reiseereignis, a, 0, w)) basis.reiseereignis(a);
 }
-static void a_reise_begegnung(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_reise_begegnung, a, 0, w)) basis.reise_begegnung(a); }
+static void a_reise_begegnung(int a) { static const int32_t *w = NULL; if (welt_da() && skript_hat(EV_reise_begegnung, a)) mittig(EV_reise_begegnung, a); else if (!skript_ereignis(EV_reise_begegnung, a, 0, w)) basis.reise_begegnung(a); }
 static void a_reise_kampf(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_reise_kampf, SKRIPT_ALLE, 0, w)) basis.reise_kampf(); }
 static void a_seeereignis(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_seeereignis, a, 0, w)) basis.seeereignis(a); }
 
