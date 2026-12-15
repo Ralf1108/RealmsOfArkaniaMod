@@ -395,6 +395,7 @@ Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türki
 | Musik | die 12 Stücke des Spiels. Das Skript wählt eines mit `musik musikstücke.kampf`, bis das Spiel beim nächsten Haus, Ort, Dungeon oder Kampf selbst wechselt. Eigene Stücke gehen noch nicht |
 | Aussehen der Städte | ein eigener Satz je Stadt geht, siehe oben. Mehr als vier Hausformen gibt es nicht |
 | Gegenstände | eigene mit Name, Gewicht, Preis und Wirkung, Bild und Art von einem des Spiels, siehe [sprache.md](sprache.md#eigene-gegenstände). Eigene Bilder für Gegenstände gehen noch nicht |
+| Begleiter | eigene mit Name, Porträt, Stufe, LE, AE und Eigenschaften, alles Übrige von einem der sechs Begleiter des Spiels, siehe [sprache.md](sprache.md#eigene-begleiter) |
 | Monster, Waren der Läden | fest im Basissystem |
 | Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
 

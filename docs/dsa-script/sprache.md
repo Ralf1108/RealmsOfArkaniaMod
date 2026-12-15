@@ -49,6 +49,7 @@ dungeon grab "grab"                   # Karte in grab.json
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
 | `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe |
 | `gegenstand feuerauge "Feuerauge"` | Block: eigener Gegenstand, siehe [Eigene Gegenstände](#eigene-gegenstände) |
+| `begleiter pokallos "Pokallos"` | Block: eigener Begleiter, siehe [Eigene Begleiter](#eigene-begleiter) |
 | `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
 | `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md). Im `ort` dazu `bilder`: welcher Bildersatz gerade gilt, siehe [daten.md](daten.md#bildersatz-einer-stadt) |
 | `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
@@ -147,6 +148,37 @@ Im Skript heißt er dann `gegenstände.feuerauge`, wie die des Spiels: `gib`, `n
 - **Händler** führen eigene Gegenstände nicht. Verkaufen kann man sie zum Preis aus dem Skript.
 - **Truhen:** Eigene Gegenstände gehen noch nicht in `inhalt`. Verteilen mit `gib`.
 - **Nummern** ab 254, der Reihe nach, höchstens 64. Die Helden tragen sie unter dieser Nummer im Spielstand. Neue deshalb nur hinten anfügen und keinen entfernen, siehe [Neue Version](abenteuer-bauen.md#neue-version-alte-spielstände).
+
+## Eigene Begleiter
+
+```
+begleiter pokallos "Pokallos"          # Name im Skript, Name im Spiel (höchstens 15 Zeichen, unten in der Leiste passen 7)
+  wie vorlagen.thorwaler               # Pflicht: Werte, Talente, Zauber und Ausrüstung kommen von dieser Vorlage
+  gesicht gesichter.zwerg              # Pflicht: Porträt, auch ein eigenes aus ressourcen.json
+  geschlecht männlich                  # ohne die folgenden Zeilen wie die Vorlage
+  stufe 4
+  le 32
+  ae 0
+  mu 13
+  kk 16                                # ebenso kl, ch, ff, ge, in
+
+bei zeit_tag
+  wenn nicht begleiter_da(begleiter.pokallos)
+    wenn begleiter_kommt(begleiter.pokallos)
+      ausgabe "Pokallos schließt sich euch an."
+```
+
+| Befehl | Bedeutung |
+|---|---|
+| `begleiter_kommt(begleiter.pokallos)` | er schließt sich an, auf Platz 7 der Gruppe. 0 = der Platz ist schon besetzt |
+| `begleiter_geht "Lebt wohl!"` | der eigene Begleiter geht, mit diesem Abschied. Ohne Text geht er still |
+| `begleiter_da(begleiter.pokallos)` | 1 = er ist dabei |
+
+- **Vorlagen** sind die sechs Begleiter des Spiels: `vorlagen.jägerin`, `vorlagen.streunerin`, `vorlagen.magier`, `vorlagen.kriegerin`, `vorlagen.thorwaler`, `vorlagen.streuner`. Von ihr kommen alles, was das Skript nicht nennt, und die Ausrüstung. Zwei eigene Begleiter mit derselben Vorlage gehen nicht gleichzeitig, es gibt ohnehin nur Platz 7.
+- **Im Kampf** handelt ein Begleiter selbst, wie im Original. Seinen Namen kann der Spieler nicht ändern.
+- **Er bleibt**, bis das Skript ihn gehen lässt, auch über Monate. Geht er und kommt später wieder, ist er so, wie er ging: mit Wunden, Ausrüstung und Stufe.
+- **Stufe** setzt die Abenteuerpunkte passend, sonst stiege er gleich auf.
+- Den Platz 7 liest das Skript mit `held.le[6]`, `held.stufe[6]` und den anderen Merkern der Helden, den Namen mit `name(6)`.
 
 ## Truhen
 

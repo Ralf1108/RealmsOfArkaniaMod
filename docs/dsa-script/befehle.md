@@ -74,6 +74,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `krankheit(held, krankheit, prozent)` |  | Held wird vielleicht krank |
 | `eigenschaft_ändern(held, eigenschaft, änderung, dauer)` |  | verändert eine Eigenschaft auf Zeit |
 | `kletterzeug()` | Zahl | 1 = Gruppe hat Seil und Haken |
+| `begleiter_kommt(begleiter)` | Zahl | ein eigener Begleiter schließt sich an, 1 = ja, 0 = der Platz ist besetzt |
+| `begleiter_geht(text)` |  | der eigene Begleiter verlässt die Gruppe, mit Abschiedstext |
+| `begleiter_da(begleiter)` | Zahl | 1 = dieser eigene Begleiter ist in der Gruppe |
 
 ## Gegenstände, Geld, Truhen
 
@@ -181,6 +184,7 @@ Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Set
 | `nutzer` | nur lesen. Held, der den Gegenstand benutzt |
 | `held.typ[i]` | nur lesen. typen.*, 0 = Platz ist leer |
 | `held.geschlecht[i]` | nur lesen. 0 = männlich, 1 = weiblich |
+| `held.stufe[i]` | nur lesen. Stufe |
 | `held.le[i]` | nur lesen. Lebenspunkte |
 | `held.le_max[i]` | höchste Lebenspunkte |
 | `held.ae[i]` | Astralpunkte |
