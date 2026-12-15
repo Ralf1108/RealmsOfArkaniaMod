@@ -10,6 +10,8 @@ Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des S
 | weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
 | `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
 | `*.NVF` | freiwillig: eigene Wandbilder, siehe [daten.md](daten.md#bilder) |
+| `ressourcen.json`, `*.png` | freiwillig: eigene Ortsbilder und Porträts, siehe [daten.md](daten.md#eigene-bilder-und-porträts) |
+| Unterordner | freiwillig: je einer ist ein Bildersatz für Städte, siehe [daten.md](daten.md#bildersatz-einer-stadt). Ausnahme `quelle/`: Rohmaterial, kommt nicht ins Spiel |
 | `versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](#neue-version-alte-spielstände). Nicht von Hand ändern |
 | `nutzung.json` | schreibt das Werkzeug: wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt, siehe [Talente und Zauber zählen](#talente-und-zauber-zählen). Nicht von Hand ändern |
 | `loesung.json`, `test.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](#durchspielen). Das Spiel liest sie nicht |

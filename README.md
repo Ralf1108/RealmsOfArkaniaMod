@@ -7,7 +7,7 @@
 Wir trennen das Spiel in zwei Teile:
 
 - **Das Basisspiel:** Regeln, Kampf, Magie, Helden, Reisen, Oberfläche. Es kennt kein bestimmtes Abenteuer.
-- **Abenteuer als Module**, geschrieben in **DSA Script**, einer eigenen kleinen Skriptsprache. Ein Abenteuer ist ein Ordner mit Skripten (`.abt`), Karten und Kämpfen in JSON und eigenen Bildern. Dafür braucht es weder C noch einen Neubau des Spiels.
+- **Abenteuer als Module**, geschrieben in **DSA Script**, einer eigenen kleinen Skriptsprache. Ein Abenteuer ist ein Ordner mit Skripten (`.abt`), Karten und Kämpfen in JSON und eigenen Bildern als PNG. Dafür braucht es weder C noch einen Neubau des Spiels.
 
 Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur die Schicksalsklinge.
 
@@ -20,6 +20,7 @@ Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur 
 | Eigene Abenteuer | drei zum Erproben und eine Vorlage zum Kopieren ([`abenteuer/vorlage/`](abenteuer/vorlage/)): die Mühle am Schwarzbach ([`abenteuer/muehle/`](abenteuer/muehle/), Dorf, Weg und Dungeon, vier Enden, von einer KI entworfen), das Wüstengrab ([`abenteuer/sonnenkoenig/`](abenteuer/sonnenkoenig/), ein Dungeon) und der Südweg ([`abenteuer/suedweg/`](abenteuer/suedweg/), neuer Weg von Thorwal in die eigene Stadt Flomersheim) |
 | DSA Script | in Arbeit. Fassung 1.0 wird erst festgeschrieben, wenn eine eigene Welt samt eigener Landkarte möglich ist |
 | Prüfen und Testen | `pruefen.mjs` prüft ohne Spielen, `spielen.mjs` spielt Lösung und Tests automatisch durch, `versionen.json` sichert alte Spielstände ab. Siehe unten |
+| Bilder und Musik | eigene Ortsbilder und Porträts als PNG zusätzlich zu denen des Spiels (`ressourcen.json`), ein eigener Bildersatz je Stadt, der während des Spiels wechseln kann (eine Stadt brennt), die Wandbilder der Dungeons. Musik: das Skript wählt eines der 12 Stücke des Spiels |
 | Browser | das Spiel läuft auch als WebAssembly im Browser, am PC und auf dem Handy |
 | Offen | eigene, größere Landkarte. Ungeprüft: Bau unter Windows, Linux und Borland |
 
@@ -55,9 +56,25 @@ weg strasse
 | `node abenteuer/pruefen.mjs <Ordner>` | prüft Skripte, Karten, Kämpfe und ihr Zusammenspiel, ohne zu spielen. Meldet Tippfehler mit Vorschlag, nie gelesene Werte, unerreichbare Felder. Dieselbe Prüfung läuft beim Laden im Spiel |
 | `node abenteuer/spielen.mjs <Ordner>` | spielt das Abenteuer ohne Fenster durch: den kürzesten Weg zum Sieg aus `loesung.json` und benannte Tests aus `test.json`. Speichert und lädt nach jedem Schritt und nennt Skriptzeilen, die nie erreicht wurden |
 | `pruefen.mjs --nutzung` | zählt, wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt (selten, mittel, oft), und nennt dazu, wofür das Grundspiel sie braucht. Grundlage, um später auf der Heldenseite zu zeigen, ob sich Steigern lohnt |
+| `python abenteuer/bild.py ort\|portraet <Bild> <PNG>` | bringt ein beliebiges Bild auf Größe und Farben eines Ortsbilds (208 × 135, 32 Farben) oder Porträts (32 × 32, Farben des Spiels) |
+| `python abenteuer/stadtbilder.py auspacken\|einpacken` | packt die Stadtbilder des Spiels als PNG aus und die bearbeiteten wieder ein, für einen eigenen Bildersatz einer Stadt |
 | `pruefen.mjs --version-festhalten` | hält in `versionen.json` fest, was die Spielstände einer herausgegebenen Version enthalten. Danach meldet die Prüfung eine vergessene Erhöhung der Version und Merker, deren Wert alte Spielstände verlieren |
 
 Neue Versionen eines Abenteuers bringen alte Spielstände selbst auf den neuen Stand: Blöcke `umstellung` mit `alter_wert("alter_name")` und `entfällt "name"`.
+
+Eigene Bilder bekommen in `ressourcen.json` einen Namen und heißen im Skript wie die des Spiels:
+
+```
+bild bilder.borontempel               # eigenes Ortsbild, PNG im Ordner des Abenteuers
+gesicht gesichter.gubbruz             # eigenes Porträt für den nächsten Dialog
+musik musikstücke.kampf
+
+ort alanfa "Al'Anfa", 250, 190
+  plan "alanfa"                       # im Stadtplan: "bilder": "alanfa_bilder"
+  bilder                              # welcher Bildersatz gerade gilt
+    wenn brand
+      zurück "alanfa_brand"
+```
 
 **Geeignet für KI:** Ein Sprachmodell schrieb aus einer Geschichte von einer Seite und nur nach der Anleitung die Mühle am Schwarzbach. Sie lief beim ersten Prüflauf ohne Fehler und ließ sich automatisch durchspielen. Was es dabei raten musste, gibt es jetzt als Baustein oder steht in der Anleitung. Einschränkung: ein Versuch, ein Modell.
 

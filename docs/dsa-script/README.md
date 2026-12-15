@@ -8,8 +8,8 @@ DSA Script ist die Skriptsprache für Abenteuer. Stand: in Erprobung, Fassung 1.
 |---|---|
 | [sprache.md](sprache.md) | Aufbau der Sprache: Blöcke, Bedingungen, Schleifen, Variablen, Funktionen, Truhen. **Hier anfangen** |
 | [welt.md](welt.md) | Eigene Welt: Orte, Wege, Kreuzungen |
-| [daten.md](daten.md) | Alle Dateien eines Abenteuers: Stadtpläne, Dungeonkarten und Kämpfe in JSON, Bilder |
-| [bilder.md](bilder.md) | Bilder: Größen, Farbbereiche, Durchsichtigkeit, Grenzen, geplante PNG-Regeln |
+| [daten.md](daten.md) | Alle Dateien eines Abenteuers: Stadtpläne, Dungeonkarten und Kämpfe in JSON, eigene Bilder und Porträts (`ressourcen.json`), Bildersatz einer Stadt |
+| [bilder.md](bilder.md) | Bilder: Größen, Farbbereiche, Durchsichtigkeit, Grenzen, was als PNG geht |
 | [ereignisse.md](ereignisse.md) | Extension Points: wann das Spiel das Skript fragt und welche Antwort es erwartet |
 | [befehle.md](befehle.md) | Nachschlagen: alle Befehle und Merker |
 | [namen.md](namen.md) | Nachschlagen: feste Namen für Nummern des Spiels, zum Beispiel `gegenstände.seil` statt 121 |

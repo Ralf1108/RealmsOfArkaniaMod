@@ -2,7 +2,7 @@
 
 Was ein Bild erfüllen muss, damit das Spiel es richtig zeigt. Grundlage ist der Code des Originals und die Bilder in `SCHICK.DAT`. Alle Einzelheiten mit Fundstellen stehen in [bilder-original.md](../bilder-original.md).
 
-Stand 15.12.2026. **Geprüft** heißt: im Code gelesen und an den Originalbildern nachgezählt. **Ausprobiert** im Spiel sind bisher nur die Wandbilder der Dungeons.
+Stand 15.12.2026. **Geprüft** heißt: im Code gelesen und an den Originalbildern nachgezählt. **Ausprobiert** im Spiel sind die Wandbilder der Dungeons, eigene Ortsbilder und Porträts als PNG und ein Bildersatz je Stadt.
 
 ## Grundregeln
 
@@ -30,7 +30,9 @@ Ein Bild aus mehreren Teilen teilt sich den Bereich. Ein Vollbild (Abspann, Ende
 
 ## Bildplätze
 
-Ersetzen kann ein Abenteuer heute jede Bilddatei aus `SCHICK.DAT`. Dafür legt es eine gleichnamige Datei in seinen Ordner. Ausnahmen sind Heldenporträts, Intro und Heldenerschaffung. Die Datei gilt dann für das ganze Abenteuer: Eigene Bildersätze je Ort oder je Dungeon kennt das Spiel noch nicht, außer der Wahl `holz`, `marmor` oder `stein`.
+Ersetzen kann ein Abenteuer heute jede Bilddatei aus `SCHICK.DAT`. Dafür legt es eine gleichnamige Datei in seinen Ordner. Ausnahmen sind Heldenporträts, Intro und Heldenerschaffung. Die Datei gilt dann für das ganze Abenteuer. Je Ort geht ein eigener Satz nur für die Stadtbilder, siehe [Bildersatz einer Stadt](daten.md#bildersatz-einer-stadt). Bei Dungeons gibt es die Wahl `holz`, `marmor` oder `stein`.
+
+Ortsbilder und Porträts ersetzt man besser nicht, sondern ergänzt sie als PNG, siehe unten.
 
 | Datei | Inhalt | Größe | Farben | Durchsichtig |
 |---|---|---|---|---|
@@ -65,7 +67,7 @@ Die Dungeonwände dürfen größer sein als im Original, dafür hat das Basissys
 
 ## PNG
 
-**Geplant, noch nicht gebaut.** Statt der Formate des Originals soll ein Abenteuer PNG-Dateien mitbringen dürfen. Das Spiel wandelt sie beim Laden um. Die Regeln dafür stehen schon hier, damit Bilder von Anfang an passen:
+**Gebaut für Ortsbilder und Porträts**, zusätzlich zu denen des Spiels: [Eigene Bilder und Porträts](daten.md#eigene-bilder-und-porträts). Stadtbilder gehen über `abenteuer/stadtbilder.py` als PNG mit Farbtabelle, das Spiel liest dann NVF. Für alle übrigen Bildplätze ist PNG **geplant**. Die Regeln dafür stehen hier, damit Bilder von Anfang an passen:
 
 - Name wie der Bildplatz, mit `.png`, zum Beispiel `karte.png`. Bei mehreren Bildern nummeriert: `wand_00.png` bis `wand_57.png`.
 - Die Größe muss genau stimmen. Sonst meldet die Prüfung einen **Fehler** mit dem Sollmaß.

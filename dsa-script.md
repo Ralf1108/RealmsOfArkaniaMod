@@ -48,6 +48,7 @@ Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfunden
 | `nutzung.json` | schreibt `pruefen.mjs --nutzung`: wie oft Talente, Zauber und Eigenschaften vorkommen |
 | `*.NVF` | eigene Bilder, freiwillig. Regeln: [bilder.md](docs/dsa-script/bilder.md) |
 | `ressourcen.json`, `*.png` | eigene Ortsbilder und Porträts zusätzlich zu denen des Spiels: [daten.md](docs/dsa-script/daten.md#eigene-bilder-und-porträts) |
+| Unterordner | Bildersatz einer Stadt, außer `quelle/` (Rohmaterial, nicht im Spiel): [daten.md](docs/dsa-script/daten.md#bildersatz-einer-stadt) |
 
 Keine weiteren Text- oder Binärformate einführen. Binär sind nur Bilder, eigene am besten als PNG. Die Formate des Originals (DAT, LTX, DNG, DDT, DTX, FIGHT.LST) baut das Spiel selbst im Speicher, in `Nativ/abenteuer/daten.c`.
 

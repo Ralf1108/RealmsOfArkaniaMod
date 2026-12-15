@@ -50,6 +50,7 @@ bei weg_gesperrt salzpfad
 - `gebäude` läuft, bevor sich das Haus öffnet. Danach geht es wie üblich weiter. Mit `zurück 1` bleibt die Gruppe stattdessen draußen. Für ein Gebäude der Art `sonder` ist das die einzige Handlung.
 - In einen Dungeon kommt die Gruppe mit `dungeon_betreten` aus einem `gebäude`, einer `stelle` oder einer `ankunft`. `ausgang` und `dungeon_verlassen` bringen sie zurück: vor das Haus, an die Kreuzung oder, wenn es unterwegs war, ans Ziel der Reise. An der Kreuzung läuft `ankunft` dann noch einmal. Was dort nur einmal geschehen soll, braucht einen Merker.
 - `auf_karte galgenberg` stellt die Gruppe an eine Kreuzung.
+- `bilder` im Ort sagt, welcher Bildersatz gerade gilt, zum Beispiel nach einem Brand. Siehe [Bildersatz einer Stadt](daten.md#bildersatz-einer-stadt).
 - Die Landkarte (320 x 200 Punkte) ist bisher die des Spiels. Eigene Orte werden als rote Punkte eingezeichnet, die aufgemalten alten Orte bleiben sichtbar, haben aber keine Wirkung.
 
 ## Stadtplan
