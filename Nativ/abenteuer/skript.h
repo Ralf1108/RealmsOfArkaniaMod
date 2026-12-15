@@ -37,7 +37,8 @@ int skript_lade_text(const char *quelltext, const char *dateiname);	/* 0 = Fehle
 int skript_ordner(const char *ordner, char *ergaenzt, size_t platz);	/* Zahl der *.abt; ergaenzt = Name aus der Zeile ergaenzt "..." oder "" */
 int skript_lade_ordner(const char *ordner);				/* start.abt und was es mit lade nennt: Zahl der Dateien, 0 = kein Abenteuer, -1 = Fehler (dann gilt keine) */
 int skript_in_umstellung(void);
-void skript_aufbau(void);						/* nur Pruefwerkzeug: was im Spielstand steht, Zeilen "Aufbau: ..." */
+void skript_aufbau(void);
+void skript_nutzung(void);		/* Zeilen "Nutzung: talent.x datei zeile befehl" fuer abenteuer/pruefen.mjs */						/* nur Pruefwerkzeug: was im Spielstand steht, Zeilen "Aufbau: ..." */
 const char *skript_titel(void);						/* Zeile abenteuer "Titel", sonst NULL */
 void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen wie im Skript angegeben */
 int skript_version(void);						/* des Abenteuers, Zeile version */

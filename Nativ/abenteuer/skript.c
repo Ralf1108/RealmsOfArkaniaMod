@@ -234,11 +234,20 @@ static int suche_befehl(const char *n) { return streu_suche(n, 1, 0); }
 static int suche_funktion(const char *n) { int i; for (i = 0; i < funktion_n; i++) if (!strcmp(funktionen[i].name, n)) return i; return -1; }
 static void nicht_sichtbar(const char *n, int intern, int ab, int bis);
 static const char *name_gelesen;	/* der zuletzt gefundene feste Name des Spiels, NULL = ein eigener */
+/* Wo nennt das Abenteuer Talente, Zauber und Eigenschaften? Fuer abenteuer/pruefen.mjs --nutzung */
+static struct nutzung { const char *name, *befehl; struct skript_quelle q; } *nutzungen; static int nutzung_n;
+static const char *im_befehl;	/* Befehl, dessen Angaben gerade gelesen werden */
+static int zahl_gelesen;	/* der letzte Wert war eine Zahl im Text */
+static void nutzung(const char *n)
+{
+	if (strncmp(n, "talent.", 7) && strncmp(n, "zauber.", 7) && strncmp(n, "eigenschaft.", 12)) return;
+	nutzungen = groesser(nutzungen, nutzung_n, sizeof(*nutzungen)); nutzungen[nutzung_n].name = n; nutzungen[nutzung_n].befehl = im_befehl; nutzungen[nutzung_n++].q = hier();
+}
 static int suche_name(const char *n, int32_t *w)
 {
 	int u = 0, o = skript_namen_anzahl - 1, i; name_gelesen = NULL;
 	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; return 1; }
-	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; name_gelesen = skript_namen[m].name; return 1; } if (v < 0) o = m - 1; else u = m + 1; }
+	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; name_gelesen = skript_namen[m].name; nutzung(name_gelesen); return 1; } if (v < 0) o = m - 1; else u = m + 1; }
 	return 0;
 }
 /* Warum gibt es den Namen nicht? Innere und spaetere Namen nennen den Grund */
@@ -377,11 +386,12 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 			if (m < 0) fehler("%s: hier muss ein Merker stehen", name);
 			alias_zugriff(1, 1); lies(); platz(m); schreib(OP_PLATZ); schreib(m);
 		} else {
-			const int ab = code_n; int32_t w; name_gelesen = NULL; ausdruck();
+			const int ab = code_n; int32_t w; name_gelesen = NULL; zahl_gelesen = 0; ausdruck();
 			if (konstante(ab, &w)) {
 				char z[200];
 				if (muster && !intern_frei && n < (int)strlen(arten) && !art_passt(name, arten[n], w, name_gelesen, z, sizeof(z))) fehler("%s", z);
 				if (muster && w >= SKRIPT_TEXT && (n || strcmp(name, "format")) && (strstr(texte[w - SKRIPT_TEXT], "%s") || strstr(texte[w - SKRIPT_TEXT], "%d"))) pruefung_hinweis(hier(), "%s: %%s und %%d füllt nur format(...) aus, hier erscheinen sie so im Text", name);
+				if (muster && !intern_frei && n < (int)strlen(arten) && zahl_gelesen && !name_gelesen && strchr("tze", arten[n])) pruefung_hinweis(hier(), "%s: %s als Zahl. Besser mit Namen, etwa %s.name: Sonst fehlt es in der Zählung von pruefen.mjs --nutzung", name, arten[n] == 't' ? "Talent" : arten[n] == 'z' ? "Zauber" : "Eigenschaft", arten[n] == 't' ? "talent" : arten[n] == 'z' ? "zauber" : "eigenschaft");
 				if (n < 4) { a.fest |= 1 << n; a.wert[n] = w; }
 				if (muster && !(n && !strcmp(name, "format"))) angabe_pruefen(name, *muster == '*' ? muster[-1] : *muster, w);
 			}
@@ -396,7 +406,7 @@ static void aufruf(const char *name, int klammer)
 {
 	const int b = suche_befehl(name), f = b < 0 ? suche_funktion(name) : -1; int n;
 	if (b < 0 && f < 0) unbekannt(name);
-	n = parameter(b >= 0 ? skript_befehle[b].muster : NULL, b >= 0 ? skript_befehle[b].arten : "", klammer, name);
+	{ const char *const vor = im_befehl; im_befehl = b >= 0 ? skript_befehle[b].name : funktionen[f].name; n = parameter(b >= 0 ? skript_befehle[b].muster : NULL, b >= 0 ? skript_befehle[b].arten : "", klammer, name); im_befehl = vor; }
 	if (f >= 0 && n != funktionen[f].parameter) fehler("%s braucht %d Angaben, nicht %d", name, funktionen[f].parameter, n);
 	if (f >= 0) funktionen[f].benutzt = 1;
 	else {
@@ -419,7 +429,7 @@ static void setzen_pruefen(int m, const char *n)
 static void grundwert(void)
 {
 	char name[64]; int32_t w; int i;
-	if (tok == T_ZAHL) { schreib(OP_ZAHL); schreib(tok_zahl); lies(); return; }
+	if (tok == T_ZAHL) { schreib(OP_ZAHL); schreib(tok_zahl); lies(); zahl_gelesen = 1; return; }
 	if (tok == T_TEXT) { schreib(OP_ZAHL); schreib(fester_text(tok_text)); lies(); return; }
 	if (tok == T_WUERFEL) {
 		i = suche_befehl("wuerfle"); schreib(OP_ZAHL); schreib(tok_zahl); schreib(OP_ZAHL); schreib(tok_zahl2); schreib(OP_BEFEHL); schreib(i); schreib(2); lies(); return;
@@ -953,6 +963,10 @@ void skript_lesen(const char *t)
 }
 int skript_version(void) { return version; }
 /* Fuer das Pruefwerkzeug: was ein Spielstand dieses Abenteuers enthaelt, eine Zeile je Name. Vergleicht abenteuer/pruefen.mjs mit versionen.json */
+void skript_nutzung(void)
+{
+	int i; for (i = 0; i < nutzung_n; i++) printf("Nutzung: %s %s %d %s\n", nutzungen[i].name, nutzungen[i].q.datei, nutzungen[i].q.zeile, nutzungen[i].befehl ? nutzungen[i].befehl : "-");
+}
 void skript_aufbau(void)
 {
 	int i;
