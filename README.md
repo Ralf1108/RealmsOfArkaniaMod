@@ -17,7 +17,7 @@ Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur 
 |---|---|
 | Trennung | fertig: Das Basisspiel baut ohne Abenteuercode und lädt jedes Abenteuer gleich |
 | Die Schicksalsklinge als Skript | fertig: 33 Dateien, etwa 9.400 Zeilen in [`abenteuer/schicksalsklinge/`](abenteuer/schicksalsklinge/). Automatisch gegen den C-Code des Originals verglichen: gleiches Verhalten |
-| Eigene Abenteuer | zwei zum Erproben: das Wüstengrab ([`abenteuer/sonnenkoenig/`](abenteuer/sonnenkoenig/), ein Dungeon) und der Südweg ([`abenteuer/suedweg/`](abenteuer/suedweg/), neuer Weg von Thorwal in die eigene Stadt Flomersheim) |
+| Eigene Abenteuer | drei zum Erproben: die Mühle am Schwarzbach ([`abenteuer/muehle/`](abenteuer/muehle/), Dorf, Weg und Dungeon), das Wüstengrab ([`abenteuer/sonnenkoenig/`](abenteuer/sonnenkoenig/), ein Dungeon) und der Südweg ([`abenteuer/suedweg/`](abenteuer/suedweg/), neuer Weg von Thorwal in die eigene Stadt Flomersheim) |
 | DSA Script | in Arbeit. Fassung 1.0 wird erst festgeschrieben, wenn eine eigene Welt samt eigener Landkarte möglich ist |
 | Prüfwerkzeug | `node abenteuer/pruefen.mjs`: prüft ein Abenteuer, ohne dass jemand spielt. Dieselbe Prüfung läuft beim Laden im Spiel |
 | Browser | das Spiel läuft auch als WebAssembly im Browser, am PC und auf dem Handy |
