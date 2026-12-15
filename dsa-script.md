@@ -75,7 +75,7 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 |---|---|
 | Dateien | `start.abt` und alle genannten Dateien sind da, keine doppelt, überall dieselbe Fassung |
 | Sprache | Schreibweise, Einrückung, unbekannte Namen mit Vorschlag, Zahl der Angaben, Texte zu lang, unbekannte Zeichen, Merker, die sich nur lesen lassen |
-| Feste Angaben | Held 0 bis 6, Nummern von Gesicht, Bild, Klang, Gegenstand, Talent und so weiter, falscher Vorsatz (`talent.` statt `gegenstand.`), Talent, Zauber oder Eigenschaft als Zahl statt mit Namen, Text statt Zahl und umgekehrt, Platz einer Liste, Teilen durch 0, Platzhalter und Werte bei `format` |
+| Feste Angaben | Held 0 bis 6, Nummern von Gesicht, Bild, Klang, Gegenstand, Talent und so weiter, falscher Vorsatz (`talent.` statt `gegenstand.`), eine Zahl, wo es Namen gibt (Talent, Zauber, Porträt, Bild, Klang …), außer bei der Blickrichtung, Text statt Zahl und umgekehrt, Platz einer Liste, Teilen durch 0, Platzhalter und Werte bei `format` |
 | JSON | Schlüssel, Werte, Maße der Pläne, Grenzen wie 44 Türen |
 | Stadt | `gebäude` im Skript steht im Stadtplan, Gebäude an einer Straße, Wegweiser aus `weg` im Stadtplan, `stelle` und `beginn` auf einer Straße. Gilt auch für Stadtpläne des Originals |
 | Dungeon | Eingang, `stelle` und Treppenziel sind begehbar, `truhe` steht auf einer Truhe, Ebene vorhanden |

@@ -245,7 +245,7 @@ Je Eintrag stehen in `nutzung.json` die Zahl, die Stufe, die Befehle (`talentpro
 Grenzen:
 - Gezählt sind Stellen, nicht wie oft sie beim Spielen laufen. Eine Probe an einem viel besuchten Ort zählt einmal.
 - Die Stufen hängen von der Größe des Abenteuers ab. In einem kleinen Abenteuer ist fast alles selten.
-- Talente, Zauber und Eigenschaften als Zahl (`talentprobe(held, 10, 0)`) sind ein Fehler, nur Namen gehen. Kommt der Wert aus einer Variablen, zählt die Stelle, an der der Name steht, also etwa `t = talent.klettern`.
+- Talente, Zauber, Eigenschaften, Porträts, Bilder, Klänge und alles andere mit Namen als Zahl (`talentprobe(held, 10, 0)`, `gesicht 41`) sind ein Fehler, nur Namen gehen. Ausnahme: die Blickrichtung. Kommt der Wert aus einer Variablen, zählt die Stelle, an der der Name steht, also etwa `t = talent.klettern`.
 - Bei den Zaubern weiß die Übersicht aus der Zaubertabelle des Originals nur, ob sie im Kampf, außerhalb oder beides gehen. Ob einer außerhalb des Kampfs etwas bewirkt, ist nur für Foramen (Türen), Flim Flam (Licht) und Sanftmut (Tollwut) geprüft.
 
 Ändert sich das Skript, meldet die Prüfung `nutzung.json` als veraltet.
