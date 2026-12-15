@@ -271,6 +271,7 @@ Im Lager (Grundspiel, `Quelle/seg051.c`, nachgelesen):
 - **Kräuter suchen:** je Kraut ein W100 gegen seine Chance (Tarnele 45 %, Kairanhalm 1 %), dann eine Probe auf Pflanzenkunde. Erschwernis: Schwierigkeit des Krauts (4 bis 18) minus gesuchte Stunden plus Aufschlag des Orts. Längeres Suchen macht es leichter.
 - **Vorräte auffüllen:** Wasser mit Wildnisleben, Jagd mit Fährtensuchen. Efferds und Firuns Segen ersetzen die Probe.
 - **Wache:** keine Probe. Ein Überfall kommt ohne Wache in etwa 59 % der Nächte, mit Wache in etwa 9 %, unter Travias Segen nie. Das Spiel prüft nur, ob die erste Wache besetzt ist.
+- **Segen:** Wunder im Tempel (`Quelle/seg062.c`). Nötig sind mindestens 100 Ansehen beim Gott, jede Bitte kostet 10, ein gespendetes Silberstück bringt 1. Chance auf irgendein Wunder bei 100 bis 199 Ansehen: Efferd 11 %, davon die Hälfte Wasser finden für 3 Tage. Firun und Ifirn 10 %, davon 8 von 10 Jagdglück für 3 oder 7 Tage. Travia 19 %, aber nur 1 von 17 Wundern ist Schutz in der Nacht für 7 Tage. Die Tage laufen in Spielzeit ab.
 
 ### Durchspielen
 
