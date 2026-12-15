@@ -17,34 +17,53 @@ Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur 
 |---|---|
 | Trennung | fertig: Das Basisspiel baut ohne Abenteuercode und lädt jedes Abenteuer gleich |
 | Die Schicksalsklinge als Skript | fertig: 33 Dateien, etwa 9.400 Zeilen in [`abenteuer/schicksalsklinge/`](abenteuer/schicksalsklinge/). Automatisch gegen den C-Code des Originals verglichen: gleiches Verhalten |
-| Eigene Abenteuer | drei zum Erproben: die Mühle am Schwarzbach ([`abenteuer/muehle/`](abenteuer/muehle/), Dorf, Weg und Dungeon), das Wüstengrab ([`abenteuer/sonnenkoenig/`](abenteuer/sonnenkoenig/), ein Dungeon) und der Südweg ([`abenteuer/suedweg/`](abenteuer/suedweg/), neuer Weg von Thorwal in die eigene Stadt Flomersheim) |
+| Eigene Abenteuer | drei zum Erproben und eine Vorlage zum Kopieren ([`abenteuer/vorlage/`](abenteuer/vorlage/)): die Mühle am Schwarzbach ([`abenteuer/muehle/`](abenteuer/muehle/), Dorf, Weg und Dungeon, vier Enden, von einer KI entworfen), das Wüstengrab ([`abenteuer/sonnenkoenig/`](abenteuer/sonnenkoenig/), ein Dungeon) und der Südweg ([`abenteuer/suedweg/`](abenteuer/suedweg/), neuer Weg von Thorwal in die eigene Stadt Flomersheim) |
 | DSA Script | in Arbeit. Fassung 1.0 wird erst festgeschrieben, wenn eine eigene Welt samt eigener Landkarte möglich ist |
-| Prüfwerkzeug | `node abenteuer/pruefen.mjs`: prüft ein Abenteuer, ohne dass jemand spielt. Dieselbe Prüfung läuft beim Laden im Spiel |
+| Prüfen und Testen | `pruefen.mjs` prüft ohne Spielen, `spielen.mjs` spielt Lösung und Tests automatisch durch, `versionen.json` sichert alte Spielstände ab. Siehe unten |
 | Browser | das Spiel läuft auch als WebAssembly im Browser, am PC und auf dem Handy |
 | Offen | eigene, größere Landkarte. Ungeprüft: Bau unter Windows, Linux und Borland |
 
-Ein Ausschnitt aus dem Wüstengrab:
+Ein Ausschnitt aus der Mühle am Schwarzbach:
 
 ```
-dungeon grab "grab"
-  eingang 0,7,14, nord
+merker auftrag                        # steht im Spielstand
+merker preis = 10
 
-  schritt
-    hier = feld(ebene, x, y)
-    wenn hier = feld(0,7,15)
-      wenn sonnenscheibe
-        ende
-      sonst
-        ausgabe "Die Steinplatte rührt sich nicht. Die runde Vertiefung in ihrer Mitte zeigt eine Sonne mit zwölf Strahlen. Hier fehlt etwas."
+ort dorf "Schwarzbach", 226, 172
+  plan "dorf"
+  gebäude "Haus des Müllers"
+    wenn nicht auftrag
+      wenn janein("„Findet meine Jelka, und ich zahle 10 Dukaten. Feilschen?“")
+        wenn talentprobe(bester_held(talent.feilschen), talent.feilschen, 0) > 0
+          preis = 15
+      auftrag = 1
+      zurück 1
 
-  truhe 0,10,11
-    ap 2
+weg strasse
+  von dorf nach wald
+  länge 12
+  stelle 6 einmal
+    h = gruppenprobe(talent.sinnesschaerfe, 0)
+    wenn h >= 0
+      ausgabe format("%s entdeckt im Gras ein Halstuch.", name(h))
 ```
+
+## Ein Abenteuer schreiben und absichern
+
+| Werkzeug | Was es tut |
+|---|---|
+| `node abenteuer/pruefen.mjs <Ordner>` | prüft Skripte, Karten, Kämpfe und ihr Zusammenspiel, ohne zu spielen. Meldet Tippfehler mit Vorschlag, nie gelesene Werte, unerreichbare Felder. Dieselbe Prüfung läuft beim Laden im Spiel |
+| `node abenteuer/spielen.mjs <Ordner>` | spielt das Abenteuer ohne Fenster durch: den kürzesten Weg zum Sieg aus `loesung.json` und benannte Tests aus `test.json`. Speichert und lädt nach jedem Schritt und nennt Skriptzeilen, die nie erreicht wurden |
+| `pruefen.mjs --version-festhalten` | hält in `versionen.json` fest, was die Spielstände einer herausgegebenen Version enthalten. Danach meldet die Prüfung eine vergessene Erhöhung der Version und Merker, deren Wert alte Spielstände verlieren |
+
+Neue Versionen eines Abenteuers bringen alte Spielstände selbst auf den neuen Stand: Blöcke `umstellung` mit `alter_wert("alter_name")` und `entfällt "name"`.
+
+**Geeignet für KI:** Ein Sprachmodell schrieb aus einer Geschichte von einer Seite und nur nach der Anleitung die Mühle am Schwarzbach. Sie lief beim ersten Prüflauf ohne Fehler und ließ sich automatisch durchspielen. Was es dabei raten musste, gibt es jetzt als Baustein oder steht in der Anleitung. Einschränkung: ein Versuch, ein Modell.
 
 ## Lesen
 
 - [docs/dsa-script/](docs/dsa-script/README.md): die Sprache, alle Befehle und Ereignisse, ein Abenteuer bauen
-- [dsa-script.md](dsa-script.md): Arbeitsweise, Prüfung, Gelerntes
+- [dsa-script.md](dsa-script.md): Einstieg mit Übersicht aller Dateien der Anleitung, Arbeitsweise, Prüfung, Eignung für KI, Gelerntes
 - [docs/modularisierung.md](docs/modularisierung.md): Analyse und Stufenplan der Trennung
 - [docs/bauen-und-testen.md](docs/bauen-und-testen.md) und [test/README.md](test/README.md): bauen und automatisch testen
 - [docs/originalfehler.md](docs/originalfehler.md): Fehler des Originals, die dabei auffielen
