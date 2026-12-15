@@ -30,7 +30,23 @@ Lädt die Originaldateien, startet das Spiel bis in den Travia-Tempel, Bilder in
 
 ## Desktop-Bau
 
-`Nativ/bauen_port.py` und `Nativ/CMakeLists.txt` lassen auf Stufe 2 den Abenteuercode weg und legen `abenteuer/` neben das Programm. Ohne diesen Ordner startet das Spiel nicht. Hier ungeprüft, kein Compiler vorhanden.
+`Nativ/bauen_port.py` und `Nativ/CMakeLists.txt` lassen auf Stufe 2 den Abenteuercode weg und legen `abenteuer/` neben das Programm. Ohne diesen Ordner startet das Spiel nicht.
+
+**Windows, geprüft am 16.12.2026:** mit WinLibs GCC 16.2, 32 Bit (`winlibs-i686-posix-dwarf-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip` von github.com/brechtsanders/winlibs_mingw), ausgepackt nach `D:\Projects\RealmsOfArkaniaMod_build\deps\mingw32_neu\mingw32`. Visual Studio geht hier nicht, das Windows SDK fehlt.
+
+```bash
+export SCHICK_BUILD_DIR=D:/Projects/RealmsOfArkaniaMod_build/obj
+export SCHICK_MINGW_BIN=D:/Projects/RealmsOfArkaniaMod_build/deps/mingw32_neu/mingw32/bin
+python Nativ/bauen_port.py alles
+```
+
+- Ergebnis: `Nativ/build/SCHICK_PORT.EXE` mit `Nativ/build/abenteuer/`. Braucht nur DLLs von Windows, GCC-Bibliotheken sind fest eingebunden (`-static`).
+- Starten: `DSA_GAME_DIR` auf den GOG-Ordner, `DSA_SAVE_DIR` auf einen beschreibbaren Ordner, dann `SCHICK_PORT.EXE --abenteuer <Ordner>`. Geprüft: startet mit der Mühle, Intro läuft. Weiter gespielt hat niemand.
+- Die Pfade nur über die Umgebung setzen. `--build-dir` und `--mingw-bin` wirken nicht überall.
+- **Nie `--prep`**: Es ruft `prepare_sources.py` direkt auf und ändert unter Windows alle Zeilenenden in `Nativ/src/`. Danach `git checkout -- Nativ/src` und `python Nativ/tools/quellen_neu.py`.
+- GCC 16 ist strenger als Emscripten: `return;` in einer Funktion mit Rückgabewert und fehlende `#include` sind Fehler. Gefunden und behoben: `town_step()` in `seg066.c`, `toupper` in `seg002.c`.
+
+Linux und Borland: weiter ungeprüft.
 
 ## Spielcode ändern
 
