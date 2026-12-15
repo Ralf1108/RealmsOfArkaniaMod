@@ -54,6 +54,7 @@ weg strasse
 |---|---|
 | `node abenteuer/pruefen.mjs <Ordner>` | prüft Skripte, Karten, Kämpfe und ihr Zusammenspiel, ohne zu spielen. Meldet Tippfehler mit Vorschlag, nie gelesene Werte, unerreichbare Felder. Dieselbe Prüfung läuft beim Laden im Spiel |
 | `node abenteuer/spielen.mjs <Ordner>` | spielt das Abenteuer ohne Fenster durch: den kürzesten Weg zum Sieg aus `loesung.json` und benannte Tests aus `test.json`. Speichert und lädt nach jedem Schritt und nennt Skriptzeilen, die nie erreicht wurden |
+| `pruefen.mjs --nutzung` | zählt, wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt (selten, mittel, oft), und nennt dazu, wofür das Grundspiel sie braucht. Grundlage, um später auf der Heldenseite zu zeigen, ob sich Steigern lohnt |
 | `pruefen.mjs --version-festhalten` | hält in `versionen.json` fest, was die Spielstände einer herausgegebenen Version enthalten. Danach meldet die Prüfung eine vergessene Erhöhung der Version und Merker, deren Wert alte Spielstände verlieren |
 
 Neue Versionen eines Abenteuers bringen alte Spielstände selbst auf den neuen Stand: Blöcke `umstellung` mit `alter_wert("alter_name")` und `entfällt "name"`.

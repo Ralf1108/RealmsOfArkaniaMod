@@ -45,6 +45,7 @@ Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfunden
 | `*.json` | Stadtpläne, Dungeonkarten, Kämpfe |
 | `loesung.json`, `test.json` | Lösung und Tests für `spielen.mjs`. Das Spiel liest sie nicht |
 | `versionen.json` | schreibt `pruefen.mjs --version-festhalten`: Aufbau der Spielstände jeder herausgegebenen Version |
+| `nutzung.json` | schreibt `pruefen.mjs --nutzung`: wie oft Talente, Zauber und Eigenschaften vorkommen |
 | `*.NVF` | eigene Bilder, freiwillig. Regeln: [bilder.md](docs/dsa-script/bilder.md) |
 
 Keine weiteren Text- oder Binärformate einführen. Binär sind nur Bilder. Die Formate des Originals (DAT, LTX, DNG, DDT, DTX, FIGHT.LST) baut das Spiel selbst im Speicher, in `Nativ/abenteuer/daten.c`.
@@ -89,6 +90,7 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 - Gebäude `sonder` ohne Block `gebäude`, Abenteuer ohne Beginn.
 - Neue Version gegenüber `versionen.json`: Merker, deren Wert verloren geht, neue Merker ohne Umstellung, fehlende Orte und Dungeons. Bei gleicher Version und anderem Spielstand ist es ein Fehler, siehe [Version festhalten](docs/dsa-script/abenteuer-bauen.md#version-festhalten).
 - Funktion, Merker oder Datei wird nicht benutzt, Zeile wird nie erreicht.
+- Talent, Zauber oder Eigenschaft als Zahl statt mit Namen, `nutzung.json` veraltet.
 - Ein Wert wird gesetzt, aber nie gelesen (meist ein Tippfehler), ein Merker wird nie gesetzt.
 - `%s` oder `%d` in einem Text ohne `format`.
 - Zwei Felder lange Tiere (Hund, Wolf, Tiger, Löwe) mit dem hinteren Feld im Hindernis.
@@ -163,6 +165,7 @@ Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl 
 
 - **Lösung und Tests trennen:** `loesung.json` ist nur der kürzeste Weg zum Sieg, ohne Prüfungen, sein Ende prüft das Werkzeug selbst. Was dabei geschehen muss, steht in `test.json`. Speichern und Laden gehört in keine von beiden, das Werkzeug macht es nach jedem Schritt.
 - **Der Spielstand findet alles unter Name oder Nummer:** Deshalb hält `versionen.json` genau diese Namen fest, nicht Funktionen oder Texte. Eine wiederverwendete Kampfnummer ist gefährlicher als ein entfernter Kampf.
+- **Talente und Zauber zählen:** Der Übersetzer kennt jeden Namen wie `talent.klettern` ohnehin, darum zählt er nebenbei mit (`skript_nutzung()`). In der Schicksalsklinge stimmt die Zählung mit einer Textsuche überein: 20 Talente, 7 Zauber. Wildnisleben (44), Sinnesschärfe (33) und Orientierung (22) kommen am häufigsten vor, 17 Talente nach dieser Zählung nirgends, weder im Abenteuer noch im Grundspiel, darunter Reiten, Tanzen, Lügen und Menschenkenntnis. Ob das Grundspiel sie über Umwege nutzt, ist nicht geprüft.
 - **`merker` und `variable`:** Merker stehen im Spielstand, Variablen nicht. In der Schicksalsklinge ist `variable g_...` Absicht, weil das Original diese Werte auch nicht speichert.
 
 - **`anzahl_gruppe` zählte Stapel, nicht Stücke:** Drei Proviantpakete auf einem Platz galten als eins, so rechnet das Original. Gefunden hat es erst der Test von `nimm_gruppe`. Jetzt zählen `anzahl_held` und `anzahl_gruppe` Stücke, die alte Zählung heißt `stapel_held` und `stapel_gruppe` und ist innen.
@@ -181,6 +184,6 @@ Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl 
 
 ## Geprüft und ungeprüft
 
-Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (85 Fälle) und 126 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
+Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (89 Fälle) und 127 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
 
 Ungeprüft: das Werkzeug unter Linux und macOS, die Prüfung im Windows- und Linux-Bau des Spiels.

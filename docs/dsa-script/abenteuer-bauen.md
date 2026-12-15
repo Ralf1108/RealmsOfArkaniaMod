@@ -11,6 +11,7 @@ Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des S
 | `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
 | `*.NVF` | freiwillig: eigene Wandbilder, siehe [daten.md](daten.md#bilder) |
 | `versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](#neue-version-alte-spielstände). Nicht von Hand ändern |
+| `nutzung.json` | schreibt das Werkzeug: wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt, siehe [Talente und Zauber zählen](#talente-und-zauber-zählen). Nicht von Hand ändern |
 | `loesung.json`, `test.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](#durchspielen). Das Spiel liest sie nicht |
 
 Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles beim Start und nennt Fehler mit Datei und Zeile.
@@ -223,6 +224,31 @@ node abenteuer/pruefen.mjs abenteuer/sonnenkoenig
 ```
 
 Prüft Skripte, Karten, Kämpfe und ihr Zusammenspiel, ohne zu spielen. Nach jeder Änderung aufrufen. Was es findet: [dsa-script.md](../../dsa-script.md#die-prüfung).
+
+### Talente und Zauber zählen
+
+```
+node abenteuer/pruefen.mjs --nutzung abenteuer/muehle
+```
+
+Zählt, an wie vielen Stellen im Skript ein Talent, ein Zauber oder eine Eigenschaft vorkommt, schreibt das nach `nutzung.json` und zeigt eine Übersicht. Wofür: Spieler sollen später sehen, ob sich das Steigern lohnt. Die Heldenseite zeigt das noch nicht.
+
+| Stufe | Stellen |
+|---|---|
+| nie | 0 |
+| selten | 1 bis 3 |
+| mittel | 4 bis 15 |
+| oft | ab 16 |
+
+Je Eintrag stehen in `nutzung.json` die Zahl, die Stufe, die Befehle (`talentprobe`, `gruppenprobe`, `bester_held` …) und jede Stelle mit Datei und Zeile. Die Übersicht nennt dazu, wofür das Grundspiel selbst es braucht, etwa Feilschen beim Händler oder Schlösser an Türen und Truhen. Diese Liste steht fest in `abenteuer/nutzung.mjs`.
+
+Grenzen:
+- Gezählt sind Stellen, nicht wie oft sie beim Spielen laufen. Eine Probe an einem viel besuchten Ort zählt einmal.
+- Die Stufen hängen von der Größe des Abenteuers ab. In einem kleinen Abenteuer ist fast alles selten.
+- Ein Talent als Zahl (`talentprobe(held, 10, 0)`) oder nur in einer Variablen fehlt. Für Zahlen meldet die Prüfung einen Hinweis.
+- Bei den Zaubern weiß die Übersicht aus der Zaubertabelle des Originals nur, ob sie im Kampf, außerhalb oder beides gehen. Ob einer außerhalb des Kampfs etwas bewirkt, ist nur für Foramen (Türen), Flim Flam (Licht) und Sanftmut (Tollwut) geprüft.
+
+Ändert sich das Skript, meldet die Prüfung `nutzung.json` als veraltet.
 
 ### Durchspielen
 
