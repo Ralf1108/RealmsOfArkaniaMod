@@ -43,6 +43,17 @@
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
 #include "welt.h"
+#if FIX_0464
+/* Fix 464: Auf der Karte des Originals steht Ereignis 71 (Monolith am Thossel) auch auf Oberorken <-> Felsteyn. Dort ist es
+ * der Kraeuterplatz am Hjaldorval, das Abenteuer bekommt ihn als eigenes Ereignis 146 */
+static signed int fix_0464_ereignis(const signed int nr)
+{
+	return nr == 71 && !welt_da() && gs_travel_route_ptr == &g_land_routes[LROUTE_ID_OBERORKE_FELSTEYN - 1] ? 146 : nr;
+}
+#define REISEEREIGNIS(nr) g_abenteuer.reiseereignis(fix_0464_ereignis(nr))
+#else
+#define REISEEREIGNIS(nr) g_abenteuer.reiseereignis(nr)
+#endif
 #endif
 
 signed char g_traveling = 0; // ds:0xa842
@@ -615,7 +626,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 					{
 #if !FIX_0142
 #if !defined(__BORLANDC__)
-						g_abenteuer.reiseereignis(gs_journey_tevents[(last_tevent_id = gs_trv_i)].tevent_id);
+						REISEEREIGNIS(gs_journey_tevents[(last_tevent_id = gs_trv_i)].tevent_id);
 #else
 						TRV_event(gs_journey_tevents[(last_tevent_id = gs_trv_i)].tevent_id);
 #endif
@@ -624,7 +635,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 						/* Fix 142: Lage direkt nach dem Ereignis setzen, bei Richtungswechsel durch das Ereignis
 						 * stehen lassen (Bright-Eyes-Fix zu Original-Bug 50, 51, 52) */
 #if !defined(__BORLANDC__)
-						g_abenteuer.reiseereignis(gs_journey_tevents[gs_trv_i].tevent_id);
+						REISEEREIGNIS(gs_journey_tevents[gs_trv_i].tevent_id);
 #else
 						TRV_event(gs_journey_tevents[gs_trv_i].tevent_id);
 #endif

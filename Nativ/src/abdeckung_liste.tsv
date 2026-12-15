@@ -786,6 +786,7 @@
 787	seg092	use_key_on_chest
 788	seg092	loot_multi_chest
 789	seg093	do_travel_mode
+1207	seg094	fix_0464_ereignis
 790	seg094	prepare_map_marker
 791	seg094	set_town_marker_and_textbox
 792	seg094	trv_do_journey

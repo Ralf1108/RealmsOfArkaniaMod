@@ -776,7 +776,13 @@ static void sk_gespraech_schritt(int gespraech, int person, int zustand)
 }
 
 /* ---------- Reise ---------- */
-static void sk_reiseereignis(int nummer) { TRV_event(nummer); }
+static void sk_reiseereignis(int nummer)
+{
+#if FIX_0464
+	if (nummer == 146) { gs_travel_route_ptr = &g_land_routes[LROUTE_ID_OBERORKE_FELSTEYN - 1]; nummer = 71; }	/* Kraeuterplatz: kommt nur auf diesem Weg */
+#endif
+	TRV_event(nummer);
+}
 static void sk_reise_begegnung(int landweg) { journey_random_encounter(landweg); }
 
 static void sk_seeereignis(int art)
