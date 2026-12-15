@@ -57,8 +57,11 @@ const FAELLE = [
   ['umbenannt ohne Umstellung', V(start, 'version 1\n', 'version 2\n', 'ring_gefunden', 'ring_da'), H + 'start.abt, Zeile 5: der Merker ring_gefunden aus Version 1 fehlt, sein Wert geht in alten Spielständen verloren. Umbenannt? Dann in umstellung 2: ring_da = alter_wert("ring_gefunden")'],
   ['umbenannt mit Umstellung', V(start, 'version 1\n', 'version 2\numstellung 2\n  ring_da = alter_wert("RING_GEFUNDEN_ALT")\n', 'ring_gefunden', 'ring_da', 'RING_GEFUNDEN_ALT', 'ring_gefunden'), 'In Ordnung, 0 Hinweise'],
   // Zählung der Talente und Zauber (pruefen.mjs --nutzung)
-  ['Talent als Zahl', zeile('wenn talentprobe(0, 10, 0) > 0\n    nichts'), F + 'start.abt, Zeile 6: talentprobe: Talent als Zahl geht nicht, nur mit Namen'],
-  ['Zauber als Zahl', zeile('wenn zauberprobe(0, 5, 0) > 0\n    nichts'), F + 'start.abt, Zeile 6: zauberprobe: Zauber als Zahl geht nicht'],
+  ['Talent als Zahl', zeile('wenn talentprobe(0, 10, 0) > 0\n    nichts'), F + 'start.abt, Zeile 6: talentprobe: hier geht keine Zahl, nur ein Name wie talent.'],
+  ['Zauber als Zahl', zeile('wenn zauberprobe(0, 5, 0) > 0\n    nichts'), F + 'start.abt, Zeile 6: zauberprobe: hier geht keine Zahl, nur ein Name wie zauber.'],
+  ['Porträt als Zahl', zeile('gesicht 41'), F + 'start.abt, Zeile 6: gesicht: hier geht keine Zahl, nur ein Name wie gesicht.'],
+  ['Bild als Zahl', zeile('bild 3\n  bild_ende'), F + 'start.abt, Zeile 6: bild: hier geht keine Zahl, nur ein Name wie bild.'],
+  ['Klang mit Namen', zeile('klang klang.tür'), GUT],
   ['Talent aus Variable', zeile('t = talent.klettern\n  wenn talentprobe(0, t, 0) > 0\n    nichts'), GUT],
   ['Talent mit Namen', zeile('wenn talentprobe(0, talent.klettern, 0) > 0\n    nichts'), GUT],
   ['nutzung.json veraltet', V(start, 'talent.faehrtensuchen', 'talent.klettern'), H + 'nutzung.json ist veraltet, neu schreiben: node abenteuer/pruefen.mjs --nutzung'],

@@ -391,7 +391,10 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 				char z[200];
 				if (muster && !intern_frei && n < (int)strlen(arten) && !art_passt(name, arten[n], w, name_gelesen, z, sizeof(z))) fehler("%s", z);
 				if (muster && w >= SKRIPT_TEXT && (n || strcmp(name, "format")) && (strstr(texte[w - SKRIPT_TEXT], "%s") || strstr(texte[w - SKRIPT_TEXT], "%d"))) pruefung_hinweis(hier(), "%s: %%s und %%d füllt nur format(...) aus, hier erscheinen sie so im Text", name);
-				if (muster && n < (int)strlen(arten) && zahl_gelesen && !name_gelesen && strchr("tze", arten[n])) fehler("%s: %s als Zahl geht nicht, nur mit Namen wie %s. Alle Namen stehen in namen.md", name, arten[n] == 't' ? "Talent" : arten[n] == 'z' ? "Zauber" : "Eigenschaft", arten[n] == 't' ? "talent.klettern" : arten[n] == 'z' ? "zauber.odem_arcanum" : "eigenschaft.mu");	/* sonst fehlt es in pruefen.mjs --nutzung */
+				if (muster && n < (int)strlen(arten) && zahl_gelesen && !name_gelesen && arten[n] != 'b') {	/* Nummern mit Namen nur als Name, sonst fehlen sie in pruefen.mjs --nutzung und sind unlesbar */
+					const struct skript_angabeart *v; for (v = skript_angabearten; v->art && v->art != arten[n]; v++) { }
+					if (v->art) fehler("%s: hier geht keine Zahl, nur ein Name wie %s.name. Alle Namen stehen in namen.md", name, v->vorsatz);
+				}
 				if (n < 4) { a.fest |= 1 << n; a.wert[n] = w; }
 				if (muster && !(n && !strcmp(name, "format"))) angabe_pruefen(name, *muster == '*' ? muster[-1] : *muster, w);
 			}

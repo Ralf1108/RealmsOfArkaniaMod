@@ -59,7 +59,7 @@ FAELLE.push(
   R('zurück 1', UTF('probe.abt, Zeile 1: bei kampf_vorteil: höchstens 2 Angaben'), 'bei kampf_vorteil (a, b, c)\n  zurück 1'), R('zurück 1', 'probe.abt, Zeile 1: bei zeit_stunde: hier gibt es keine Nummer', 'bei zeit_stunde 3\n  zurück 1'),
   // Umlaute und Bausteine
   R('größe = 3\nzurueck groesse + sued', 5), R('zurück gegenstand.schlüssel_gelb = gegenstand.schluessel_gelb', 1), R('zurück lebt_in_gruppe(0) * 10 + lebt_in_gruppe(-1)', 10),
-  R('kartenfeld_setze 3, 4, kartenart.wand, 1\nkartenfeld_setze 3, 4, kartenart.grube\nzurück karte[4 * 16 + 3]', 0x61), R('kartenfeld_setze 3, 4, kartenart.wand\nzurück kartenfeld(3, 4)', 15), R('kartenfeld_setze 16, 0, 1', 'probe.abt, Zeile 3: dieses Kartenfeld gibt es nicht'),
+  R('kartenfeld_setze 3, 4, kartenart.wand, 1\nkartenfeld_setze 3, 4, kartenart.grube\nzurück karte[4 * 16 + 3]', 0x61), R('kartenfeld_setze 3, 4, kartenart.wand\nzurück kartenfeld(3, 4)', 15), R('kartenfeld_setze 16, 0, kartenart.wand', 'probe.abt, Zeile 3: dieses Kartenfeld gibt es nicht'),
   R('flucht_nach feld(1, 2, 3, ost)\nzurück fluchtfeld[0] = fluchtfeld[3] und fluchtfeld[2] = feld(1, 2, 3, ost)', 1), R('versetze_stadt ort.prem, 4, 5, west\nzurück ort * 1000 + x * 100 + y * 10 + blick', 39453),
 );
 // Geld, Zeit, Abgeben und Proben der Gruppe
