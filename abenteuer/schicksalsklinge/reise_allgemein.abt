@@ -3,12 +3,12 @@
 variable g_travel_event_id = -1
 variable g_travel_event_axes[6] = 8, 11, 33, 16, 135, 255
 
-# laedt FEATURE.LTX und die zum Ereignis gehoerende FEATUREn.LTX
+# laedt FEATURE.LTX und die zum Ereignis gehoerende FEATUREn.LTX. 146 ist der Kraeuterplatz am Hjaldorval, seine Texte stehen bei 71
 funktion TRV_load_textfile(nummer)
   lade_text datei.feature_ltx
   wenn nummer = -1
     nummer = g_travel_event_id
-  lade_text2 wahl(nummer = 37 oder nummer = 47 oder nummer = 100, datei.feature9_ltx, wahl(nummer = 16, datei.feature8_ltx, wahl(nummer < 30, datei.feature1_ltx, wahl(nummer < 54, datei.feature2_ltx, wahl(nummer < 70, datei.feature3_ltx, wahl(nummer < 90, datei.feature4_ltx, wahl(nummer < 111, datei.feature5_ltx, wahl(nummer < 126, datei.feature6_ltx, wahl(nummer < 143, datei.feature7_ltx, datei.feature8_ltx)))))))))
+  lade_text2 wahl(nummer = 146, datei.feature4_ltx, wahl(nummer = 37 oder nummer = 47 oder nummer = 100, datei.feature9_ltx, wahl(nummer = 16, datei.feature8_ltx, wahl(nummer < 30, datei.feature1_ltx, wahl(nummer < 54, datei.feature2_ltx, wahl(nummer < 70, datei.feature3_ltx, wahl(nummer < 90, datei.feature4_ltx, wahl(nummer < 111, datei.feature5_ltx, wahl(nummer < 126, datei.feature6_ltx, wahl(nummer < 143, datei.feature7_ltx, datei.feature8_ltx))))))))))
   g_travel_event_id = nummer
 
 # executes a fight and load a textfile

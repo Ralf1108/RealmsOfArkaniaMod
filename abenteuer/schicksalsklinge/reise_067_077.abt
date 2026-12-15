@@ -121,6 +121,10 @@ funktion TRV_swimm(handicap, percent)
         zeile = format(text2(20), name(held))
       ausgabe zeile
 
+# Kraeuterplatz am Hjaldorval, Oberorken <-> Felsteyn Meile 7. Im Original nie aufgerufen, dort steht der Monolith (71) zweimal
+bei reiseereignis 146
+  tevent_unused_herb_swim
+
 funktion tevent_unused_herb_swim()
   has_raft = 0
   held = erster_held()

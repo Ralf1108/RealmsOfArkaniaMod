@@ -254,6 +254,7 @@ bei reiseereignis 144
           dialog mit_gesicht, name(6), zeile
       bis grimring_hero_pos != 6
       haupt_held = grimring_hero_pos
+      tevent_144_unused
       abspann_einleitung
       wenn nicht TRV_fight_event(kampf.f144, 144)
         ausgabe text2(17)
@@ -266,6 +267,7 @@ bei reiseereignis 144
         spielzustand = zustand.dead
       haupt_held = -1
 
+# "<DER KAMPF MOEGE BEGINNEN!>": im Original nie aufgerufen
 funktion tevent_144_unused()
   ausgabe text2(16)
 

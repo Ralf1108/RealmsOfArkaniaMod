@@ -23,7 +23,7 @@ function* faelle() {
   const L_feld = function* () { for (const d of D) for (let p = 0; p < EBENEN[d] * 256; p++) yield [d, p]; };
   const L = {
     feld: L_feld, truhe: L_feld,
-    reise: () => bis(1, 145).map(i => [i, 0]), gebaeude: () => [...ort(1, bis(1, 48)), ...ort(GEB.phex, bis(1, 28)), ...ort(GEB.see, [1])],
+    reise: () => bis(1, 146).map(i => [i, 0]), gebaeude: () => [...ort(1, bis(1, 48)), ...ort(GEB.phex, bis(1, 28)), ...ort(GEB.see, [1])],
     auskunft: () => bis(1, 15).map(i => [i, 0]), gespraech: () => [[0, 0], [12, 1], [17, 0], [18, 0], [19, 0], [19, 1], [6, 0], [6, 1], [7, 0], [7, 1], [7, 2], [8, 0], [8, 1], [8, 2], [9, 0], [9, 1], [10, 0], [10, 1], [11, 0], [11, 2], [12, 0]],
     daspota: () => bis(0, 30).map(i => [i, 0]), kampftext: function* () { for (const d of D) for (let f = 1; f < 200; f++) yield [d, f]; },
     gegenstand: function* () { for (let i = 1; i < 254; i++) { yield [i, 0]; yield [i, 7]; } }, stunden: () => D.flatMap(d => [1, 5, 30].map(h => [d, h])),
