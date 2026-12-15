@@ -250,6 +250,23 @@ Grenzen:
 
 Ändert sich das Skript, meldet die Prüfung `nutzung.json` als veraltet.
 
+**Basistalente** braucht jede Gruppe, egal in welchem Abenteuer: beim Wandern über die Karte und in Dungeons. Sie stehen fest in `abenteuer/nutzung.mjs` (`BASIS`), die Übersicht markiert sie. Ausgewählt nach der Zählung in der Schicksalsklinge und danach, was das Grundspiel selbst prüft:
+
+| Talent | Wo | Wofür, Stellen in der Schicksalsklinge |
+|---|---|---|
+| Wildnisleben | Reise | Ereignisse unterwegs (44), Jagen und Vorräte im Lager |
+| Orientierung | Reise | sich nicht verirren (22), Karte in dunklen Dungeons |
+| Pflanzenkunde | Reise | Kräuter und Pflanzen unterwegs (16), Kräuter suchen im Lager |
+| Fährtensuchen | Reise | Spuren unterwegs (12), Jagen im Lager |
+| Sinnesschärfe | Reise und Dungeon | Geheimtüren und Verstecktes im Dungeon (22), Gefahren unterwegs (11), Taschendiebe in der Stadt |
+| Klettern | Reise und Dungeon | Felsen, Schluchten, Schächte (16) |
+| Schleichen | überall | Dungeon, Reise und Städte (21) |
+| Schlösser | Dungeon | Türen und Truhen (20) |
+| Gefahrensinn | Dungeon | Fallen (7), seltener, aber teuer, wenn es fehlt |
+| Heilkunde Wunden | Lager | nicht im Skript, aber im Lager das wichtigste Heiltalent |
+
+Fallen spürt in der Schicksalsklinge meist Gefahrensinn auf. Sinnesschärfe findet im Dungeon vor allem Geheimtüren.
+
 ### Durchspielen
 
 ```

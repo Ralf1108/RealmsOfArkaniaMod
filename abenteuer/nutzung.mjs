@@ -25,6 +25,13 @@ const ZAUBER_EXTRA = { foramen_foraminor: 'Türen im Dungeon', sanftmut: 'Tollwu
 const EIGENSCHAFTEN = { ch: 'Talent- und Zauberproben, Herberge und Händler', mu: 'Talent- und Zauberproben, Kampf' };   // ag bis jz: schlechte Eigenschaften, kein fester Eintrag
 const ALLE_TALENTE = [...Object.keys(TALENTE), 'abrichten', 'alte_sprachen', 'bekehren', 'betoeren', 'fahrzeuge', 'fesseln', 'gassenwissen', 'gefahrensinn', 'geographie', 'geschichte', 'goetter_kulte', 'klettern', 'koerperbeherrschung', 'kriegskunst', 'lesen', 'luegen', 'magiekunde', 'menschenkenntnis', 'reiten', 'schaetzen', 'schleichen', 'schwimmen', 'selbstbeherrschung', 'tanzen', 'tierkunde'];
 
+// Basistalente: braucht jede Gruppe beim Wandern über die Karte und in Dungeons, egal welches Abenteuer. Ausgewählt nach der Zählung in der Schicksalsklinge und dem Grundspiel
+export const BASIS = {
+  wildnisleben: 'Reise', orientierung: 'Reise', pflanzenkunde: 'Reise', faehrtensuchen: 'Reise',
+  sinnesschaerfe: 'Reise und Dungeon', klettern: 'Reise und Dungeon', schleichen: 'überall',
+  schloesser: 'Dungeon', gefahrensinn: 'Dungeon', heilen_wunden: 'Lager',
+};
+
 export const GRUNDSPIEL = {
   talent: Object.fromEntries(ALLE_TALENTE.map(t => [t, TALENTE[t] ?? ''])),
   zauber: Object.fromEntries(Object.entries(WO).map(([z, w]) => [z, [ZAUBER_EXTRA[z], w < 0 ? 'außerhalb des Kampfs' : w ? 'nur im Kampf' : 'im Kampf und außerhalb'].filter(Boolean).join(', ')])),
@@ -59,7 +66,7 @@ function uebersicht(daten) {
   for (const art of ['talent', 'zauber', 'eigenschaft']) {
     const alle = Object.keys(GRUNDSPIEL[art]), da = Object.entries(daten[art]);
     t.push('', `${NAMEN[art]}: ${da.length} von ${alle.length} im Abenteuer`);
-    for (const [n, e] of da) t.push(`  ${n.padEnd(30)} ${String(e.anzahl).padStart(3)}  ${e.stufe.padEnd(7)} ${GRUNDSPIEL[art][n] ? 'Grundspiel: ' + GRUNDSPIEL[art][n] : ''}`.trimEnd());
+    for (const [n, e] of da) t.push(`  ${n.padEnd(30)} ${String(e.anzahl).padStart(3)}  ${e.stufe.padEnd(7)} ${[art === 'talent' && BASIS[n] && 'Basis: ' + BASIS[n], GRUNDSPIEL[art][n] && 'Grundspiel: ' + GRUNDSPIEL[art][n]].filter(Boolean).join('. ')}`.trimEnd());
     const nur = alle.filter(n => !daten[art][n] && GRUNDSPIEL[art][n] && GRUNDSPIEL[art][n] !== 'nur im Kampf');
     const nie = alle.filter(n => !daten[art][n] && !nur.includes(n));
     const gruppen = {}; for (const n of nur) (gruppen[GRUNDSPIEL[art][n]] ??= []).push(n);
