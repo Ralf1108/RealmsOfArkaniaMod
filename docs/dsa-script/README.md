@@ -1,6 +1,6 @@
 # DSA Script
 
-DSA Script ist die Skriptsprache für Abenteuer. Stand: in Erprobung, Fassung 1.0 ist noch nicht festgeschrieben. Damit sind die Schicksalsklinge (`abenteuer/schicksalsklinge/`) und das Wüstengrab (`abenteuer/sonnenkoenig/`) geschrieben. Ein neues Abenteuer braucht kein C und keinen Neubau des Spiels.
+DSA Script ist die Skriptsprache für Abenteuer. Stand: Fassung 1.0 ist am 16.12.2026 festgeschrieben (`Nativ/abenteuer/schnittstelle_1.0.txt`, 899 Zusagen). Damit sind die Schicksalsklinge (`abenteuer/schicksalsklinge/`) und das Wüstengrab (`abenteuer/sonnenkoenig/`) geschrieben. Ein neues Abenteuer braucht kein C und keinen Neubau des Spiels.
 
 ## Was steht wo?
 

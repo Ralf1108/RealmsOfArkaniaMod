@@ -25,7 +25,7 @@ Sprache und Stadtpläne: [dsa-script/welt.md](dsa-script/welt.md).
 | 3. Stadtplan aus JSON, `stelle` im Ort | `Nativ/abenteuer/daten.c` | **fertig** |
 | 4. Landkarte aus `.png`, Ausschnitt folgt der Gruppe | `welt_karte()` nach `load_map()`, Umwandlung in `ressourcen.c` | **eigene Karte fertig** (15.12., im Browser gesehen), Ausschnitt offen |
 | 5. Testabenteuer, automatisch durchgespielt | `abenteuer/suedweg/` | **fertig** |
-| 6. Thorwal-Namen nach `intern.md`, 1.0 festschreiben | `befehle.txt` | offen |
+| 6. Thorwal-Namen nach `intern.md`, 1.0 festschreiben | `befehle.txt` | **fertig** (16.12.): öffentlich war schon nichts Thorwal-Eigenes mehr, 1.0 festgeschrieben |
 
 ## Im Code gelesen, nicht ausprobiert
 

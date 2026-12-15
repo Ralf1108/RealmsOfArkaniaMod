@@ -19,4 +19,4 @@ Die Zeile muss in `start.abt` stehen und gilt für alle Dateien des Abenteuers. 
 | Befehl fällt weg, heißt anders, braucht andere Angaben oder tut etwas anderes | 2.0 | laufen unverändert, solange das Spiel 1.x noch anbietet |
 | Fehler behoben | keine | verhalten sich richtig statt falsch |
 
-Zugesagt sind [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und die Sprache selbst ([sprache.md](sprache.md)). Die 1.0 ist noch nicht veröffentlicht. Bis dahin kann sie sich noch ändern.
+Zugesagt sind [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und die Sprache selbst ([sprache.md](sprache.md)). Die 1.0 ist seit 16.12.2026 festgeschrieben: `Nativ/abenteuer/schnittstelle_1.0.txt`. Was dort steht, ändert sich nicht mehr, Neues kommt als 1.1.

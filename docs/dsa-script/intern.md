@@ -31,7 +31,7 @@ Alles steht in `Nativ/abenteuer/befehle.txt`:
 
 Geprüft sind die Regeln mit zwei Probebefehlen, die es nur in den Tests gibt (`pruefe.mjs --sprache`). Nicht abgedeckt: Änderungen an der Sprache selbst, also an Wörtern wie `wenn` oder `truhe`. Dafür gibt es noch keinen Schalter, `skript.c` müsste dann die Fassung abfragen.
 
-**1.0 ist noch nicht festgeschrieben.** Erst kommen eigene Karten, Orte, Wege und Dungeons dazu ([welt.md](../welt.md)), danach `--festschreiben 1.0`.
+**1.0 ist festgeschrieben** (16.12.2026). Vorher geprüft: Die öffentlichen Befehle, Merker, Ereignisse und Namen setzen keine Orte, Wege, Personen oder Kämpfe Thorwals voraus. Was nur die Schicksalsklinge braucht (`orte.*`, `landwege.*`, `personen.*`, `kämpfe.*`, Begegnungen am Weg), ist innen. Neues kommt mit `@1.1`.
 
 ## Technik
 
