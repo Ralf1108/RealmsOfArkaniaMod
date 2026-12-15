@@ -1,3 +1,62 @@
+# Realms of Arkania Mod: Basisspiel und Abenteuer getrennt
+
+> **Dies ist ein Fork** von [MeowMuhMuhCow/schicksalsklinge](https://github.com/MeowMuhMuhCow/schicksalsklinge), dem rekonstruierten Quelltext von „Das Schwarze Auge 1: Die Schicksalsklinge“. Die Arbeit läuft im Branch `modularisierung`, `main` bleibt gleich dem Hauptprojekt. Unten folgt dessen README unverändert.
+
+## Worum es geht
+
+Wir trennen das Spiel in zwei Teile:
+
+- **Das Basisspiel:** Regeln, Kampf, Magie, Helden, Reisen, Oberfläche. Es kennt kein bestimmtes Abenteuer.
+- **Abenteuer als Module**, geschrieben in **DSA Script**, einer eigenen kleinen Skriptsprache. Ein Abenteuer ist ein Ordner mit Skripten (`.abt`), Karten und Kämpfen in JSON und eigenen Bildern. Dafür braucht es weder C noch einen Neubau des Spiels.
+
+Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur die Schicksalsklinge.
+
+## Stand (Dezember 2026)
+
+| Was | Stand |
+|---|---|
+| Trennung | fertig: Das Basisspiel baut ohne Abenteuercode und lädt jedes Abenteuer gleich |
+| Die Schicksalsklinge als Skript | fertig: 33 Dateien, etwa 9.400 Zeilen in [`abenteuer/schicksalsklinge/`](abenteuer/schicksalsklinge/). Automatisch gegen den C-Code des Originals verglichen: gleiches Verhalten |
+| Eigene Abenteuer | zwei zum Erproben: das Wüstengrab ([`abenteuer/sonnenkoenig/`](abenteuer/sonnenkoenig/), ein Dungeon) und der Südweg ([`abenteuer/suedweg/`](abenteuer/suedweg/), neuer Weg von Thorwal in die eigene Stadt Flomersheim) |
+| DSA Script | in Arbeit. Fassung 1.0 wird erst festgeschrieben, wenn eine eigene Welt samt eigener Landkarte möglich ist |
+| Prüfwerkzeug | `node abenteuer/pruefen.mjs`: prüft ein Abenteuer, ohne dass jemand spielt. Dieselbe Prüfung läuft beim Laden im Spiel |
+| Browser | das Spiel läuft auch als WebAssembly im Browser, am PC und auf dem Handy |
+| Offen | eigene, größere Landkarte. Ungeprüft: Bau unter Windows, Linux und Borland |
+
+Ein Ausschnitt aus dem Wüstengrab:
+
+```
+dungeon grab "grab"
+  eingang 0,7,14, nord
+
+  schritt
+    hier = feld(ebene, x, y)
+    wenn hier = feld(0,7,15)
+      wenn sonnenscheibe
+        ende
+      sonst
+        ausgabe "Die Steinplatte rührt sich nicht. Die runde Vertiefung in ihrer Mitte zeigt eine Sonne mit zwölf Strahlen. Hier fehlt etwas."
+
+  truhe 0,10,11
+    ap 2
+```
+
+## Lesen
+
+- [docs/dsa-script/](docs/dsa-script/README.md): die Sprache, alle Befehle und Ereignisse, ein Abenteuer bauen
+- [dsa-script.md](dsa-script.md): Arbeitsweise, Prüfung, Gelerntes
+- [docs/modularisierung.md](docs/modularisierung.md): Analyse und Stufenplan der Trennung
+- [docs/bauen-und-testen.md](docs/bauen-und-testen.md) und [test/README.md](test/README.md): bauen und automatisch testen
+- [docs/originalfehler.md](docs/originalfehler.md): Fehler des Originals, die dabei auffielen
+
+## Zurück an das Hauptprojekt
+
+Gefundene Fehler gehen als kleine Pull Requests an das Hauptprojekt: [#6](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/6), [#7](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/7), [#8](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/8) (Kampf), [#9](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/9) (Speicherfehler im Port), [#10](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/10) (zwei Reiseereignisse, die nie vorkamen).
+
+Spieldaten sind nicht enthalten. Zum Spielen braucht es eine eigene Kopie des Spiels, zum Beispiel von GOG.
+
+---
+
 # Die Schicksalsklinge – Quelltext im Attic-Stil
 
 ## 306 Fehler behoben – 34 Jahre nach Release
