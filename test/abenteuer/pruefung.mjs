@@ -109,6 +109,8 @@ const FAELLE = [
   ['Stadtbilder ohne Ordner', S(stadt, '"plan"', '"bilder": "satz", "plan"'), F + 'flomersheim.json: bilder: den Ordner satz gibt es nicht'],
   ['Stadtbilder falscher Name', S(stadt, '"plan"', '"bilder": "Satz 1", "plan"'), F + 'flomersheim.json, Zeile 2: bilder: der Name eines Unterordners, nur Kleinbuchstaben, Ziffern und _'],
   ['Stadtbilder zu wenige', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HOUSE1.NVF': Buffer.from([5, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 7]) } }, F + 'satz/HOUSE1.NVF: muss 20 Bilder haben wie im Spiel'],
+  ['Stadtbilder aus dem Skript', { ...S(start, '  plan "flomersheim"\n', '  plan "flomersheim"\n  bilder\n    wenn x = 3\n      zurück "satz"\n'), neu: { 'satz/HOUSE1.NVF': Buffer.from([5, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 7]) } }, F + 'satz/HOUSE1.NVF: muss 20 Bilder haben wie im Spiel'],
+  ['Stadtbilder zweimal', S(start, '  plan "flomersheim"\n', '  plan "flomersheim"\n  bilder\n    zurück ""\n  bilder\n    zurück ""\n'), F + 'start.abt, Zeile 20: bilder steht für diesen Ort schon da'],
   ['Stadtbilder fremde Datei', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HAUS.NVF': '' } }, H + 'satz/HAUS.NVF: keine Bilddatei einer Stadt, sie bleibt ungenutzt'],
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],

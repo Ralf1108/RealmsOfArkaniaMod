@@ -4,6 +4,7 @@
  * Fuellt die Tabellen, aus denen die Reise lebt (Ortslage, Landwege, Stellen unterwegs, Wegweiser), aus den Angaben des Skripts.
  * Die Reise selbst (seg093, seg094) bleibt, wie sie ist.
  */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -115,13 +116,42 @@ int welt_stadtbild(int index)
 	}
 	return 0;
 }
+static char aktuell[64]; static int geladen;	/* Unterordner der Bilder, die gerade gelten, "" = die des Spiels */
+const char *welt_stadtbilder(void) { return aktuell[0] ? aktuell : NULL; }
+/* Bei jedem Vorbereiten der Stadt: der Satz aus dem Stadtplan, oder was der Block bilder des Orts sagt */
+static int hat_block(int ort)	/* gemerkt, denn do_town fragt bei jedem Schritt */
+{
+	static signed char hat[256];	/* 0 = noch nicht gefragt, 1 = nein, 2 = ja */
+	if (ort < 0 || ort > 255) return 0;
+	if (!hat[ort]) hat[ort] = (signed char)(1 + skript_hat_genau(EV_ort_bilder, ort));
+	return hat[ort] == 2;
+}
+static void satz(char *neu, size_t platz)
+{
+	const struct skript_ort *const o = skript_ort(gs_town_id); const char *j = o ? daten_stadtbilder(o->datei) : NULL; int i;
+
+	snprintf(neu, platz, "%s", j ? j : "");
+	if (o && hat_block(gs_town_id) && skript_ereignis(EV_ort_bilder, gs_town_id, 0, NULL) && skript_ergebnis() >= SKRIPT_TEXT) {
+		snprintf(neu, platz, "%s", skript_ergebnis_text());	/* Texte stehen gross in der Schrift des Spiels */
+		for (i = 0; neu[i]; i++) neu[i] = (char)tolower((unsigned char)neu[i]);
+	}
+}
+/* In der Stadt bei jedem Schritt: hat ein Merker den Satz geaendert? Dann bereitet das Spiel die Stadt neu vor */
+int abenteuer_stadtbilder_anders(void)
+{
+	char neu[64];
+	if (!geladen || !hat_block(gs_town_id)) return 0;
+	satz(neu, sizeof(neu)); return strcmp(neu, aktuell) != 0;
+}
 int abenteuer_stadtbilder_wechsel(void)
 {
-	static char letzte[64] = "\x01"; const char *const j = welt_stadtbilder();
-	if (!strcmp(letzte, j ? j : "")) return 0;
-	snprintf(letzte, sizeof(letzte), "%s", j ? j : ""); return 1;
+	char neu[64];
+
+	satz(neu, sizeof(neu));
+	if (geladen && !strcmp(aktuell, neu)) return 0;
+	snprintf(aktuell, sizeof(aktuell), "%s", neu); geladen = 1;
+	return 1;
 }
-const char *welt_stadtbilder(void) { const struct skript_ort *o = gs_dungeon_id ? NULL : skript_ort(gs_town_id); return o ? daten_stadtbilder(o->datei) : NULL; }
 
 const char *welt_dateiname(int index)
 {

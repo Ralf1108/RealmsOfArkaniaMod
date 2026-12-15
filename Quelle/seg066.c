@@ -809,6 +809,10 @@ static void himmel_schalter(void)
  */
 void do_town(void)
 {
+#if !defined(__BORLANDC__)
+	/* eigener Bildersatz: ein Merker hat ihn gewechselt, die Stadt neu vorbereiten */
+	if ((g_area_prepared == AREA_TYPE_TOWN) && abenteuer_stadtbilder_anders()) g_area_prepared = AREA_TYPE_NONE;
+#endif
 	if ((g_town_loaded_town_id != gs_town_id) || (g_area_prepared != AREA_TYPE_TOWN))
 	{
 #if FIX_HIMMEL

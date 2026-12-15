@@ -813,8 +813,10 @@ static void ort_block(int kreuzung)
 				int i, t; struct skript_gebaeude *g; if (tok != T_TEXT) fehler("gebäude: hier fehlt der Name des Gebäudes in Anführungszeichen, wie im Stadtplan");
 				t = fester_text(tok_text) - SKRIPT_TEXT; for (i = 0; i < gebaeude_n; i++) if (gebaeude[i].ort == nr && !strcmp(gebaeude[i].name, texte[t])) fehler("dieses Gebäude steht schon in Zeile %d", gebaeude[i].q.zeile);
 				if (gebaeude_n == 255) fehler("höchstens 255 Gebäude"); g = &gebaeude[gebaeude_n++]; g->ort = nr; g->name = texte[t]; g->q = hier(); lies(); eintrag_block(eintrag_neu(EV_gebaeude, gebaeude_n - 1, 0));
+			} else if (!kreuzung && nimm("bilder")) {	/* welcher Bildersatz gerade gilt: zurueck "ordner", "" = die des Spiels, ohne zurueck der aus dem Stadtplan */
+				if (skript_hat_genau(EV_ort_bilder, nr)) fehler("bilder steht für diesen Ort schon da"); eintrag_block(eintrag_neu(EV_ort_bilder, nr, 0));
 			} else if (kreuzung && nimm("ankunft")) eintrag_block(eintrag_neu(EV_kreuzung_ankunft, nr, 0));
-			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft, nicht %s" : "in einem Ort gibt es nur plan, stelle und gebäude, nicht %s", tok_text);
+			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft, nicht %s" : "in einem Ort gibt es nur plan, stelle, gebäude und bilder, nicht %s", tok_text);
 		}
 		blockende();
 	}
