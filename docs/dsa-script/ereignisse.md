@@ -6,16 +6,16 @@ Das sind die Extension Points. An jeder dieser Stellen ruft das Basissystem den 
 dsa_script 1.0
 abenteuer "Der Pass"
 
-bei gegenstand_benutzt gegenstand.kristallkugel    # gilt nur für diesen Gegenstand
+bei gegenstand_benutzt gegenstände.kristallkugel    # gilt nur für diesen Gegenstand
   ausgabe "In der Kugel wallt Nebel."
 
 bei gegenstand_benutzt (was)                       # gilt für alle übrigen, die Nummer ist die erste Angabe
   ausgabe "Damit könnt ihr hier nichts anfangen."
 
 bei tür (x, y)
-  wenn x = 7 und y = 3 und besitzer(gegenstand.goldener_schlüssel) = -1
+  wenn x = 7 und y = 3 und besitzer(gegenstände.goldener_schlüssel) = -1
     ausgabe "Die Tür ist verschlossen."
-    zurück tür.erledigt
+    zurück türen.erledigt
 ```
 
 - **Nummer:** danach sucht sich das Spiel den Block aus. „–“ heißt, es gibt nur einen Block ohne Nummer.
@@ -45,7 +45,7 @@ Stellen, Truhen und Kampftexte stehen im Block `dungeon`, siehe [sprache.md](spr
 | `dungeon_verlassen` | – | – | beim Verlassen | nichts |
 | `hebel_da` | – | – | 1 = auf diesem Feld gibt es ein Hebelsymbol | 0 |
 | `hebel` | – | – | Hebelsymbol angeklickt | nichts |
-| `tür` | – | x, y | vor dem Öffnen und Schließen: `tür.frei`, `tür.gesperrt` oder `tür.erledigt` (das Skript hat geantwortet) | 0 |
+| `tür` | – | x, y | vor dem Öffnen und Schließen: `türen.frei`, `türen.gesperrt` oder `türen.erledigt` (das Skript hat geantwortet) | 0 |
 | `gegenstand_abgelegt` | Gegenstand | – | ein Gegenstand wurde abgelegt | nichts |
 | `gegenstand_benutzt` | Gegenstand | – | Schriftstücke und Sonderstücke ohne allgemeine Regel | nichts |
 

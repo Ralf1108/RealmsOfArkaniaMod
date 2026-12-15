@@ -15,7 +15,7 @@ dungeon grab "grab"                   # Karte in grab.json
   eingang 0,7,14, nord
   stelle 0,5,11                       # Ebene, x, y: jedes Mal, wenn die Gruppe das Feld betritt
     wenn nicht helm_weg und janein("Im Staub liegt ein Helm. Mitnehmen?")
-      helm_weg = gib(gegenstand.silberhelm)
+      helm_weg = gib(gegenstände.silberhelm)
   stelle 0,7,9 einmal                 # nur beim ersten Mal, das Spiel merkt es sich
     ausgabe "Es riecht nach Harz."
 ```
@@ -28,8 +28,9 @@ dungeon grab "grab"                   # Karte in grab.json
 - Werte kommen nur mit `format` in einen Text: `ausgabe format("%s hat %d Dukaten.", name(held), 5)`. `%s` nimmt einen Text, `%d` eine Zahl.
 - In Namen sind `ä` und `ae`, `ö` und `oe`, `ü` und `ue`, `ß` und `ss` gleich: `würfle` = `wuerfle`.
 - `2W6` würfelt. `=` vergleicht in Bedingungen, am Zeilenanfang setzt es.
-- Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(gegenstand.seil)`).
+- Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(gegenstände.seil)`).
 - Eine Zahl beginnt nicht mit 0, also `7` statt `07`.
+- Feste Namen des Spiels stehen in Gruppen, und die Gruppe steht in der Mehrzahl: `talente.klettern`, `gegenstände.seil`, `gesichter.ritter`. So heißt der Befehl `gesicht` nie wie die Gruppe. Bei `zauber` und `monster` sind Einzahl und Mehrzahl gleich. Alle Gruppen: [namen.md](namen.md). Die alte Einzahl (`talent.klettern`, bis 15.12.2026) meldet der Übersetzer mit dem neuen Namen.
 
 ## Außerhalb von Blöcken
 
@@ -46,7 +47,7 @@ dungeon grab "grab"                   # Karte in grab.json
 | `variable tür = 0`, `variable liste[4] = 1, 2` | wird **nicht** gespeichert: Nach dem Laden eines Spielstands oder einem Neustart beginnt sie wieder mit ihrem Anfangswert. Für Tabellen und Zwischenstände einer Sitzung. Darf auch Text sein |
 | `zahl preis = 20` | fester Wert |
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
-| `inhalt kiste = gegenstand.seil, gegenstand.heiltrank` | Inhalt einer Truhe |
+| `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe |
 | `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
 | `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md) |
 | `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
@@ -112,10 +113,10 @@ Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befe
 |---|---|
 | 15 Dukaten geben | `gib_geld dukaten(15)`. 1 Dukat = 10 Silber = 100 Heller, ohne `dukaten()` oder `silber()` zählt das Spiel in Hellern |
 | 5 Silber verlangen | `wenn bezahle(silber(5))` … `sonst` zu wenig Geld |
-| Gegenstand abgeben | `wenn nimm_gruppe(gegenstand.weinflasche)` … `sonst` niemand hat einen |
-| Irgendein Held schafft es | `held = gruppenprobe(talent.sinnesschaerfe, 0)`, dann `wenn held >= 0` |
-| Jeder Held muss es schaffen | `für jeden held` und darin `wenn talentprobe(held, talent.klettern, 2) <= 0` |
-| Der Beste versucht es | `talentprobe(bester_held(talent.feilschen), talent.feilschen, 0)` |
+| Gegenstand abgeben | `wenn nimm_gruppe(gegenstände.weinflasche)` … `sonst` niemand hat einen |
+| Irgendein Held schafft es | `held = gruppenprobe(talente.sinnesschaerfe, 0)`, dann `wenn held >= 0` |
+| Jeder Held muss es schaffen | `für jeden held` und darin `wenn talentprobe(held, talente.klettern, 2) <= 0` |
+| Der Beste versucht es | `talentprobe(bester_held(talente.feilschen), talente.feilschen, 0)` |
 | Nachts | `wenn stunde() >= 20 oder stunde() < 6` |
 | Frist von 7 Tagen | beim Auftrag `auftrag_tag = heute()`, dann `bei zeit_tag` prüfen: `wenn auftrag_tag und heute() - auftrag_tag > 7` |
 | Zeit vergeht | `zeit stunden(2)` |
@@ -127,7 +128,7 @@ Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befe
 dsa_script 1.0
 abenteuer "Die Kiste"
 
-inhalt kiste = gegenstand.seil, gegenstand.heiltrank
+inhalt kiste = gegenstände.seil, gegenstände.heiltrank
 
 bei neues_spiel
   dungeon_betreten keller

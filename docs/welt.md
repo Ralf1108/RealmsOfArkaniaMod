@@ -8,11 +8,11 @@ Stand 14.12.2026: Orte, Wege, Kreuzungen, Städte und Dungeons mit Namen laufen,
 |---|---|
 | Regeln, Kampf, Talente, Zauber | Landkarte, auch größer als der Bildschirm |
 | Heldenbogen und übrige Oberfläche | Orte mit Stadtplan |
-| Standardgegenstände (`gegenstand.*`), Monster | Wege, Kreuzungen und was unterwegs geschieht |
+| Standardgegenstände (`gegenstände.*`), Monster | Wege, Kreuzungen und was unterwegs geschieht |
 | Tempel, Händler, Schmied, Herberge, Kneipe | Dungeons: Karte, Truhen, Kämpfe |
 | | Handlung, Gespräche, Texte |
 
-Öffentlich ist nur, was in der linken Spalte steht, dazu die Bausteine für die rechte. `ort.*`, `landweg.*`, Reiseereignisse und Dungeonnummern der Schicksalsklinge werden intern.
+Öffentlich ist nur, was in der linken Spalte steht, dazu die Bausteine für die rechte. `orte.*`, `landwege.*`, Reiseereignisse und Dungeonnummern der Schicksalsklinge werden intern.
 
 Sprache und Stadtpläne: [dsa-script/welt.md](dsa-script/welt.md).
 

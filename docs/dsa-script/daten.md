@@ -242,7 +242,7 @@ Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skrip
 | `kampfplatz` | **Pflicht.** 1 bis 251, Gelände des Spiels, siehe [Aufstellung](#aufstellung) |
 | `gegner` | **Pflicht.** 1 bis 20. Nur der Name aus `monster.*` in [namen.md](namen.md), ohne `monster.`, oder ein Objekt: `art`, dazu freiwillig der Platz `x`, `y`, `blick` und `runde` (kommt erst in dieser Runde) |
 | `helden` | freiwillig: genau 7 Plätze, sechs Helden und ein Begleiter |
-| `beute` | bis zu 30 Namen aus `gegenstand.*`, ohne `gegenstand.` |
+| `beute` | bis zu 30 Namen aus `gegenstände.*`, ohne `gegenstände.` |
 | `geld` | `dukaten`, `silber`, `heller` |
 
 Nur im Dungeon, alle vier zusammen. Fehlt `feld`, beginnt den Kampf nur das Skript:

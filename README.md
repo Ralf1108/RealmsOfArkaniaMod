@@ -34,7 +34,7 @@ ort dorf "Schwarzbach", 226, 172
   gebäude "Haus des Müllers"
     wenn nicht auftrag
       wenn janein("„Findet meine Jelka, und ich zahle 10 Dukaten. Feilschen?“")
-        wenn talentprobe(bester_held(talent.feilschen), talent.feilschen, 0) > 0
+        wenn talentprobe(bester_held(talente.feilschen), talente.feilschen, 0) > 0
           preis = 15
       auftrag = 1
       zurück 1
@@ -43,7 +43,7 @@ weg strasse
   von dorf nach wald
   länge 12
   stelle 6 einmal
-    h = gruppenprobe(talent.sinnesschaerfe, 0)
+    h = gruppenprobe(talente.sinnesschaerfe, 0)
     wenn h >= 0
       ausgabe format("%s entdeckt im Gras ein Halstuch.", name(h))
 ```

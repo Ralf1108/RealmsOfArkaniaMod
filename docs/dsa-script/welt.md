@@ -40,7 +40,7 @@ dungeon grab "grab"                     # Karte in grab.json
     ausgabe "Der Boden knirscht."
 
 bei weg_gesperrt salzpfad
-  wenn jahreszeit() = jahreszeit.winter
+  wenn jahreszeit() = jahreszeiten.winter
     ausgabe "Der Pfad ist verschneit."
     zurück 1
 ```

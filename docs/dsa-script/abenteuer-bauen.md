@@ -38,7 +38,7 @@ bei neues_spiel
   ausgabe "Euer Weg führt in ein kleines Dorf. In einem Haus am Platz brennt noch Licht."
 
 funktion witwe(satz)
-  gesicht gesicht.alte_frau
+  gesicht gesichter.alte_frau
   dialog mit_gesicht, "Witwe Alruna", satz
 
 ort dorf "Birkenau", 200, 150
@@ -53,7 +53,7 @@ ort dorf "Birkenau", 200, 150
       ap_jeder 20
       abenteuer_ende "Die Witwe bewirtet euch, bis der Morgen graut.\n\nIhr habt das Abenteuer bestanden!"
     wenn nicht auftrag
-      gesicht gesicht.alte_frau
+      gesicht gesichter.alte_frau
       antwort = dialog_pflicht(mit_gesicht, "Witwe Alruna", "„In meinem Keller sind Spinnen, groß wie Hunde. Und irgendwo da unten liegt mein Ehering. Helft ihr mir?“", "„Natürlich.“", "„Ein andermal.“")
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
@@ -69,7 +69,7 @@ dungeon keller "keller"
 
   stelle spuren einmal
     held = erster_held()
-    wenn talentprobe(held, talent.faehrtensuchen, 0) > 0
+    wenn talentprobe(held, talente.faehrtensuchen, 0) > 0
       ausgabe format("%s kniet nieder. Klebrige Fäden, ganz frisch. Sie führen nach Westen.", name(held))
       ap_jeder 2
     sonst
@@ -245,7 +245,7 @@ Je Eintrag stehen in `nutzung.json` die Zahl, die Stufe, die Befehle (`talentpro
 Grenzen:
 - Gezählt sind Stellen, nicht wie oft sie beim Spielen laufen. Eine Probe an einem viel besuchten Ort zählt einmal.
 - Die Stufen hängen von der Größe des Abenteuers ab. In einem kleinen Abenteuer ist fast alles selten.
-- Talente, Zauber, Eigenschaften, Porträts, Bilder, Klänge und alles andere mit Namen als Zahl (`talentprobe(held, 10, 0)`, `gesicht 41`) sind ein Fehler, nur Namen gehen. Ausnahme: die Blickrichtung. Kommt der Wert aus einer Variablen, zählt die Stelle, an der der Name steht, also etwa `t = talent.klettern`.
+- Talente, Zauber, Eigenschaften, Porträts, Bilder, Klänge und alles andere mit Namen als Zahl (`talentprobe(held, 10, 0)`, `gesicht 41`) sind ein Fehler, nur Namen gehen. Ausnahme: die Blickrichtung. Kommt der Wert aus einer Variablen, zählt die Stelle, an der der Name steht, also etwa `t = talente.klettern`.
 - Bei den Zaubern weiß die Übersicht aus der Zaubertabelle des Originals nur, ob sie im Kampf, außerhalb oder beides gehen. Ob einer außerhalb des Kampfs etwas bewirkt, ist nur für Foramen (Türen), Flim Flam (Licht) und Sanftmut (Tollwut) geprüft.
 
 Ändert sich das Skript, meldet die Prüfung `nutzung.json` als veraltet.

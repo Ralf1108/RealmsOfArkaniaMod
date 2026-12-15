@@ -12,7 +12,7 @@ DSA Script ist die Skriptsprache für Abenteuer. Stand: in Erprobung, Fassung 1.
 | [bilder.md](bilder.md) | Bilder: Größen, Farbbereiche, Durchsichtigkeit, Grenzen, geplante PNG-Regeln |
 | [ereignisse.md](ereignisse.md) | Extension Points: wann das Spiel das Skript fragt und welche Antwort es erwartet |
 | [befehle.md](befehle.md) | Nachschlagen: alle Befehle und Merker |
-| [namen.md](namen.md) | Nachschlagen: feste Namen für Nummern des Spiels, zum Beispiel `gegenstand.seil` statt 121 |
+| [namen.md](namen.md) | Nachschlagen: feste Namen für Nummern des Spiels, zum Beispiel `gegenstände.seil` statt 121 |
 | [dsa-script.md](../../dsa-script.md) | Arbeitsweise, Prüfwerkzeug, Gelerntes |
 | [abenteuer-bauen.md](abenteuer-bauen.md) | Ordner, **Vorlage zum Kopieren**, Starten, Testen, neue Versionen und alte Spielstände |
 | [versionen.md](versionen.md) | Fassung der Schnittstelle: was zugesagt ist und wie sie sich ändern darf |
@@ -36,7 +36,7 @@ abenteuer "Die Probe"                 # eigenes Abenteuer mit eigenen Spielstän
 merker gewarnt                        # steht im Spielstand, beginnt mit 0
 
 funktion stolperfalle(held)           # eigener Befehl
-  wenn eigenschaftsprobe(held, eigenschaft.ge, 2) <= 0
+  wenn eigenschaftsprobe(held, eigenschaften.ge, 2) <= 0
     ausgabe format("%s stolpert!", name(held))
     schaden held, 1W6
 
