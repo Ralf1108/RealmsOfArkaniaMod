@@ -26,7 +26,7 @@ funktion TRV_found_herb_place(hunt_hint)
     TRV_inside_herb_place
 
 funktion TRV_inside_herb_place()
-  bild 1
+  bild bild.hügel_tag
   held_nr = wähle_held(spieltext(326))
   wenn held_nr != -1
     hours = eingabe(spieltext(327), 1)
@@ -67,7 +67,7 @@ funktion TRV_found_replenish_place(herb_hint)
   zeile = format(text(16), text(zufall(5) + 11), wahl(herb_hint != 0, text(45), ""))
   antwort = frage_pflicht(zeile, text(21), text(22))
   wenn antwort = 1
-    bild 1
+    bild bild.hügel_tag
     für held_nr von 0 bis 6
       lager_wache[held_nr] = 0
       lager_magie[held_nr] = 0
@@ -79,7 +79,7 @@ funktion TRV_found_replenish_place(herb_hint)
 
 # Herberge am Weg: Frage nach Einkehr, dann do_location() mit LOCTYPE_INN
 funktion TRV_found_inn(inn_name_tx, inn_typeindex)
-  bild 12
+  bild bild.herberge_abend
   wenn janein(text(23))
     ortstext = inn_name_tx
     ortsnummer = inn_typeindex
@@ -91,7 +91,7 @@ funktion TRV_found_inn(inn_name_tx, inn_typeindex)
 
 # question if you want to rest in a hut
 funktion TRV_enter_hut_question()
-  bild 8
+  bild bild.hütte_am_see
   antwort = janein(text(24))
   bild_ende
   zurück antwort
@@ -106,7 +106,7 @@ funktion TRV_follow_trail_question()
 funktion TRV_cross_a_ford(msg, time, handicap)
   fertig = 0
   ereignisbild = 1
-  bild 7
+  bild bild.fluss
   wiederhole
     zeile = format(text(34), msg)
     antwort = frage_pflicht(zeile, text(35), text(36))
@@ -177,10 +177,10 @@ bei reiseereignis 1
   TRV_found_inn ort.daspota, 65
 
 bei reiseereignis 2
-  gesicht 10
+  gesicht gesicht.jäger
   antwort = dialog_pflicht(mit_gesicht, 0, text2(0), text2(1), text2(2), text2(3))
   wenn antwort = 1 oder antwort = 2
-    dialog_kurz 0, wahl(antwort = 1, text2(4), text2(5))
+    dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(4), text2(5))
     zeit minuten(15)
 
 bei reiseereignis 3
@@ -254,12 +254,12 @@ bei reiseereignis 7
 # Bach ohne Bruecke: Umweg suchen (2 h) oder mit zwei Seilen/Strickleitern, Axt und Hammer eine Bruecke bauen
 funktion TRV_barrier(text_start)
   fertig = 0
-  gesicht 54
+  gesicht gesicht.wasserfall
   wiederhole
     antwort = dialog_pflicht(mit_gesicht, 0, text2(text_start + 0), text2(text_start + 1), text2(text_start + 2))
     wenn antwort = 1
       zeit stunden(2)
-      dialog_kurz 0, text2(text_start + 3)
+      dialog_kurz gesicht.ritter, text2(text_start + 3)
       fertig = 1
     sonst
       held = 0
@@ -277,7 +277,7 @@ funktion TRV_barrier(text_start)
           i = i + 1
         bis nicht tools_num oder g_travel_event_axes[i] = 255
         wenn tools_num oder besitzer(gegenstand.hammer) = -1
-          dialog_kurz 0, text2(text_start + 4)
+          dialog_kurz gesicht.ritter, text2(text_start + 4)
         sonst
           held = 0
           für i von (tools_num := 0) bis 6
@@ -294,16 +294,16 @@ funktion TRV_barrier(text_start)
             i = platz_von((held := besitzer(gegenstand.strickleiter)), gegenstand.strickleiter)
           nimm held, i, 1
           wenn tools_num >= 3
-            dialog_kurz 0, text2(text_start + 6)
+            dialog_kurz gesicht.ritter, text2(text_start + 6)
           sonst
             held = wähle_held_pflicht(text2(text_start + 5))
             ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht[held], fall.dativ), fürwort(held.geschlecht[held], fall.akkusativ))
-            dialog_kurz 0, ansage
+            dialog_kurz gesicht.ritter, ansage
             krankheit held, krankheit.dumpfschaedel, 30
             verlieren held, 30, spieltext(506)
           fertig = 1
       sonst
-        dialog_kurz 0, text2(text_start + 4)
+        dialog_kurz gesicht.ritter, text2(text_start + 4)
   bis fertig != 0
 
 bei reiseereignis 8

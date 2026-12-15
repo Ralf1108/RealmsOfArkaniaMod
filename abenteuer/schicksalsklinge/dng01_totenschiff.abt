@@ -40,7 +40,7 @@ dungeon 1
             ausgabe format(text(12), name(held))
     sonst wenn hier = feld(5, 1, 8) und nicht gs_dng01_ardora_freed
       textbreite = 7
-      gesicht 21
+      gesicht gesicht.gardistin
       wenn dialog(mit_gesicht, spieltext(756), text(8), spieltext(2), spieltext(3)) = 1
         textbreite = 3
         dialog mit_gesicht, spieltext(756), text(9)

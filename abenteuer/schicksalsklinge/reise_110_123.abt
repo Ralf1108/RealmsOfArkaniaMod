@@ -24,7 +24,7 @@ bei reiseereignis 111
   wenn talentprobe(erster_held(), talent.faehrtensuchen, 1) > 0 und nicht gs_tevent111_flag oder gs_tevent111_flag = 1
     gs_tevent111_flag = 1
     ereignisbild = 1
-    bild 33
+    bild bild.nashorn
     ausgabe text2(0)
     held = 0
     für i von (zähler := 0) bis 6
@@ -155,7 +155,7 @@ bei reiseereignis 114
             verlieren held, 50, spieltext(506)
       wenn nicht gs_tevent114_olimone_flag
         ausgabe text2(24)
-        gesicht 12
+        gesicht gesicht.frau_mit_kapuze
         dialog mit_gesicht, text(52), text2(25)
         dialog mit_gesicht, text(52), text2(26)
         gib gegenstand.rezept_fuer_starken_heiltrank
@@ -214,14 +214,14 @@ bei reiseereignis 122
       wenn nicht TRV_fight_event(kampf.f122, 122)
         gs_tevent122_flag = 1
         ap_jeder 10
-        gesicht 4
+        gesicht gesicht.mann_mit_pelzkappe
         dialog mit_gesicht, text(68), text2(37)
         dialog mit_gesicht, text(68), text2(63)
     sonst
       ap_verlust 20
 
 bei reiseereignis 123
-  gesicht 54
+  gesicht gesicht.wasserfall
   wiederhole
     fertig = 0
     antwort = dialog_pflicht(mit_gesicht, 0, text2(38), text2(39), text2(40), text2(41))
@@ -231,10 +231,10 @@ bei reiseereignis 123
         wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ha, 0) > 0
           zähler = zähler + 1
           ansage = format(text2(42), name(held))
-          dialog_kurz 0, ansage
+          dialog_kurz gesicht.ritter, ansage
         held = held + 1
       wenn nicht zähler
-        dialog_kurz 0, text2(43)
+        dialog_kurz gesicht.ritter, text2(43)
         fertig = 1
     sonst wenn antwort = 2
       gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
@@ -249,22 +249,22 @@ bei reiseereignis 123
             talentwurf = talentprobe(held, talent.klettern, 0)
             wenn attrib_result = 99 und talentwurf = -1
               ansage = format(text2(48), name(held))
-              dialog_kurz 0, ansage
+              dialog_kurz gesicht.ritter, ansage
               verschwinden held, i, -1
               zähler = zähler + 1
             sonst wenn attrib_result > 0 oder talentwurf <= 0
               ansage = format(text2(42), name(held))
-              dialog_kurz 0, ansage
+              dialog_kurz gesicht.ritter, ansage
               zähler = zähler + 1
           held = held + 1
         wenn nicht zähler
-          dialog_kurz 0, text2(43)
+          dialog_kurz gesicht.ritter, text2(43)
           fertig = 1
       sonst wenn antwort = 2
         held = wähle_held_pflicht(spieltext(317))
         wenn zauberprobe(held, zauber.mu_steigern, 0) > 0
           astral_verlust held, zauberkosten(zauber.mu_steigern, 0)
-          dialog_kurz 0, text2(43)
+          dialog_kurz gesicht.ritter, text2(43)
           fertig = 1
         sonst
           astral_verlust held, zauberkosten(zauber.mu_steigern, 1)
@@ -272,7 +272,7 @@ bei reiseereignis 123
           für i von (zähler := 0) bis 6
             wenn lebt_in_gruppe(held)
               ansage = format(text2(42), name(held))
-              dialog_kurz 0, ansage
+              dialog_kurz gesicht.ritter, ansage
             held = held + 1
       sonst
         held = 0
@@ -281,16 +281,16 @@ bei reiseereignis 123
             attrib_result = eigenschaftsprobe(held, eigenschaft.ha, 2)
             wenn attrib_result = 99
               ansage = format(text2(48), name(held))
-              dialog_kurz 0, ansage
+              dialog_kurz gesicht.ritter, ansage
               verschwinden held, i, -1
               zähler = zähler + 1
             sonst wenn attrib_result > 0
               ansage = format(text2(42), name(held))
-              dialog_kurz 0, ansage
+              dialog_kurz gesicht.ritter, ansage
               zähler = zähler + 1
           held = held + 1
         wenn nicht zähler
-          dialog_kurz 0, text2(43)
+          dialog_kurz gesicht.ritter, text2(43)
           fertig = 1
   bis fertig != 0
 

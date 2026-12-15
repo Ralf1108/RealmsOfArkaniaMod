@@ -179,11 +179,11 @@ variable sk_nsc_abschied_w[5]
 bei nsc_abschied (nsc)
   wenn nsc = begleiter.nariell
     wenn gs_npc_months >= 2
-      begleiter_weg 20, 31, datei.npcs + 0, spieltext(753), text(9)
+      begleiter_weg gesicht.kriegerin, 31, datei.npcs + 0, spieltext(753), text(9)
   sonst wenn nsc = begleiter.harika
     wenn gs_npc_months >= 2
       wenn gs_npc_months >= 99 oder ort = ort.thorwal oder ort = ort.phexcaer oder ort = ort.prem oder ort = ort.oberorken
-        begleiter_weg 22, 31, datei.npcs + 1, spieltext(754), text(19)
+        begleiter_weg gesicht.piratin, 31, datei.npcs + 1, spieltext(754), text(19)
         für held_i von 0 bis 5
           wenn held.typ[held_i] und held.gruppe[held_i] = gruppe und nicht held.tot[held_i]
             ta_rise_bak = held.steigerungen[held_i]
@@ -204,20 +204,20 @@ bei nsc_abschied (nsc)
             held.steigerungen[held_i] = ta_rise_bak
   sonst wenn nsc = begleiter.curian
     wenn gs_npc_months >= 6
-      begleiter_weg 25, 64, datei.npcs + 2, spieltext(755), text(29)
+      begleiter_weg gesicht.frau_stirnband, 64, datei.npcs + 2, spieltext(755), text(29)
   sonst wenn nsc = begleiter.ardora
     wenn gs_npc_months >= 1
-      begleiter_weg 21, 31, datei.npcs + 3, spieltext(756), text(43)
+      begleiter_weg gesicht.gardistin, 31, datei.npcs + 3, spieltext(756), text(43)
   sonst wenn nsc = begleiter.garsvik
     wenn gs_npc_months >= 2
-      begleiter_weg 23, 31, datei.npcs + 4, spieltext(757), text(53)
+      begleiter_weg gesicht.thorwaler_mit_helm, 31, datei.npcs + 4, spieltext(757), text(53)
   sonst wenn nsc = begleiter.erwo
     wenn gs_npc_months >= 2
-      begleiter_weg 24, 31, datei.npcs + 5, spieltext(758), text(63)
+      begleiter_weg gesicht.dicker_mann, 31, datei.npcs + 5, spieltext(758), text(63)
 
 funktion npc_nariell()
   lade_text datei.nsc_ltx
-  gesicht 20
+  gesicht gesicht.kriegerin
   antwort = dialog_pflicht(mit_gesicht, spieltext(753), text(0), text(1), text(2), text(3))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(753), text(4)
@@ -231,7 +231,7 @@ funktion npc_nariell()
 
 funktion npc_harika()
   lade_text datei.nsc_ltx
-  gesicht 22
+  gesicht gesicht.piratin
   antwort = dialog_pflicht(mit_gesicht, spieltext(754), text(10), text(11), text(12), text(13))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(754), text(14)
@@ -259,7 +259,7 @@ funktion npc_harika()
 
 funktion npc_curian()
   lade_text datei.nsc_ltx
-  gesicht 25
+  gesicht gesicht.frau_stirnband
   antwort = dialog_pflicht(mit_gesicht, spieltext(755), text(20), text(21), text(22), text(23))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(755), text(24)
@@ -273,7 +273,7 @@ funktion npc_curian()
 
 funktion npc_ardora()
   lade_text datei.nsc_ltx
-  gesicht 21
+  gesicht gesicht.gardistin
   antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(30), text(31), text(32), text(33))
   wenn antwort = 1
     antwort = dialog_pflicht(mit_gesicht, spieltext(756), text(34), text(35), text(36))
@@ -297,7 +297,7 @@ funktion npc_ardora()
 
 funktion npc_garsvik()
   lade_text datei.nsc_ltx
-  gesicht 23
+  gesicht gesicht.thorwaler_mit_helm
   antwort = dialog_pflicht(mit_gesicht, spieltext(757), text(44), text(45), text(46), text(47))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(757), text(48)
@@ -311,7 +311,7 @@ funktion npc_garsvik()
 
 funktion npc_erwo()
   lade_text datei.nsc_ltx
-  gesicht 24
+  gesicht gesicht.dicker_mann
   antwort = dialog_pflicht(mit_gesicht, spieltext(758), text(54), text(55), text(56), text(57))
   wenn antwort = 1
     dialog mit_gesicht, spieltext(758), text(58)

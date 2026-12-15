@@ -2,39 +2,39 @@
 
 bei reiseereignis 16
   wenn nicht gs_tevent016_flag
-    gesicht 46
+    gesicht gesicht.floß_in_seenot
     antwort = dialog_pflicht(mit_gesicht, 0, text2(19), text2(20), text2(21))
     wenn antwort = 1
-      dialog_kurz 0, text2(22)
+      dialog_kurz gesicht.ritter, text2(22)
     sonst
       antwort = dialog_pflicht(mit_gesicht, 0, text2(23), text2(24), text2(25))
       wenn antwort = 1
-        dialog_kurz 0, text2(26)
+        dialog_kurz gesicht.ritter, text2(26)
       sonst
         antwort = dialog_pflicht(mit_gesicht, 0, text2(27), text2(28), text2(29))
         wenn antwort = 2
-          dialog_kurz 0, text2(30)
+          dialog_kurz gesicht.ritter, text2(30)
         sonst
-          dialog_kurz 0, text2(31)
+          dialog_kurz gesicht.ritter, text2(31)
           held = beste_körperkraft()
           wenn eigenschaftsprobe(held, eigenschaft.kk, 3) > 0
-            dialog_kurz 0, text2(32)
-            dialog_kurz 0, text2(36)
+            dialog_kurz gesicht.ritter, text2(32)
+            dialog_kurz gesicht.ritter, text2(36)
             ap_jeder 5
           sonst
-            dialog_kurz 0, text2(33)
+            dialog_kurz gesicht.ritter, text2(33)
             held = zufallsheld()
             wenn eigenschaftsprobe(held, eigenschaft.ge, 0) > 0
               zeit minuten(15)
               ansage = format(text2(35), name(held), fürwort(held.geschlecht[held], fall.nominativ))
-              dialog_kurz 0, ansage
-              dialog_kurz 0, text2(36)
+              dialog_kurz gesicht.ritter, ansage
+              dialog_kurz gesicht.ritter, text2(36)
             sonst
               ansage = format(text2(34), name(held), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.akkusativ), fürwort(held.geschlecht[held], fall.dativ), fürwort(held.geschlecht[held], fall.akkusativ))
-              dialog_kurz 0, ansage
+              dialog_kurz gesicht.ritter, ansage
               zeit stunden(1)
               ansage = format(text2(37), name(held), fürwort(held.geschlecht[held], fall.genitiv))
-              dialog_kurz 0, ansage
+              dialog_kurz gesicht.ritter, ansage
               ap held, 5
               verlieren held, 10, spieltext(506)
               krankheit held, krankheit.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaft.kk] + held.eigenschaft_zuschlag[held, eigenschaft.kk])
@@ -65,7 +65,7 @@ bei reiseereignis 93
 bei reiseereignis 94
   wenn gs_daspota_treasure_hint != 0
     ausgabe text2(3)
-    gesicht 53
+    gesicht gesicht.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(4), text2(5), text2(6))
     wenn antwort = 1
       gs_travel_detour = dungeon.daspotaschatz
@@ -165,10 +165,10 @@ bei reiseereignis 126
       gs_travel_detour = dungeon.kultstaette_des_namenlosen
 
 bei reiseereignis 127
-  gesicht 14
+  gesicht gesicht.mann_vollbart
   antwort = dialog_pflicht(mit_gesicht, 0, text2(6), text2(7), text2(8), text2(9))
   wenn antwort = 1 oder antwort = 2
-    dialog_kurz 0, wahl(antwort = 1, text2(10), text2(11))
+    dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(10), text2(11))
     zeit minuten(30)
 
 bei reiseereignis 128
@@ -184,12 +184,12 @@ bei reiseereignis 129
   wenn talentprobe(erster_held(), talent.sinnesschaerfe, 4) > 0 und nicht gs_tevent129_flag
     gs_tevent129_flag = 1
     ausgabe text2(12)
-    gesicht 53
+    gesicht gesicht.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(13), text2(14), text2(15))
     wenn antwort = 1
       gs_travel_detour = dungeon.drachenhort
   sonst wenn gs_tevent129_flag
-    gesicht 53
+    gesicht gesicht.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(16), text2(17), text2(18))
     wenn antwort = 1
       gs_travel_detour = dungeon.drachenhort
@@ -208,19 +208,19 @@ bei reiseereignis 47
       sonst
         ran_off_or_dest = 1
     wenn antwort = 2
-      gesicht 42
+      gesicht gesicht.frau_mit_stirnreif
       antwort = dialog_pflicht(mit_gesicht, 0, wahl(nicht ran_off_or_dest, text2(15), text2(11)), text2(12), text2(13))
       wenn antwort = 1
-        dialog_kurz 0, text2(14)
+        dialog_kurz gesicht.ritter, text2(14)
       sonst
         ran_off_or_dest = zufall(2) - 1
         wenn nicht ran_off_or_dest
           antwort = dialog_pflicht(mit_gesicht, 0, text2(16), text2(17), text2(18), text2(19))
           wenn antwort = 3
-            dialog_kurz 0, text2(20)
+            dialog_kurz gesicht.ritter, text2(20)
           sonst
-            dialog_kurz 0, wahl(antwort = 1, text2(23), text2(24))
-            dialog_kurz 0, text2(25)
+            dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(23), text2(24))
+            dialog_kurz gesicht.ritter, text2(25)
             wenn antwort = 1
               ort = ort.ljasdahl
               x = 7
@@ -233,10 +233,10 @@ bei reiseereignis 47
         sonst
           antwort = dialog_pflicht(mit_gesicht, 0, text2(21), text2(22), text2(19))
           wenn antwort = 2
-            dialog_kurz 0, text2(20)
+            dialog_kurz gesicht.ritter, text2(20)
           sonst
-            dialog_kurz 0, text2(23)
-            dialog_kurz 0, text2(25)
+            dialog_kurz gesicht.ritter, text2(23)
+            dialog_kurz gesicht.ritter, text2(25)
             ort = ort.varnheim
             x = 4
             y = 10
@@ -248,7 +248,7 @@ bei reiseereignis 100
     wenn wert = 1
       ausgabe text2(56)
       ereignisbild = 1
-      bild 11
+      bild bild.burg_dämmerung
       ausgabe text2(57)
       wert = frage_pflicht(text2(58), text2(59), text2(60))
       wenn wert = 1

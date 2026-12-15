@@ -162,17 +162,17 @@ bei reiseereignis 72
 
 bei reiseereignis 73
   wenn nicht gs_tevent073_flag
-    gesicht 55
+    gesicht gesicht.toter
     antwort = dialog_pflicht(mit_gesicht, 0, text2(42), text2(43), text2(44))
     wenn antwort = 1
-      dialog_kurz 0, text2(45)
+      dialog_kurz gesicht.ritter, text2(45)
       beute_menge gs_tevent073_corpse, text2(105)
       gs_tevent073_flag = 1
 
 bei reiseereignis 74
   wenn nicht gs_tevent074_flag
     gs_tevent074_flag = 1
-    gesicht 49
+    gesicht gesicht.wache_hält_auf
     antwort = dialog_pflicht(mit_gesicht, text(49), text2(46), text2(47), text2(48), text2(49))
     wenn antwort = 1
       gs_tevent074_fight_result = TRV_fight_event(kampf.f074, 74)
@@ -249,12 +249,12 @@ bei reiseereignis 76
   wenn nicht gs_tevent076_flag
     wenn talentprobe(erster_held(), talent.sinnesschaerfe, 5) > 0
       gs_tevent076_flag = 1
-      dialog_kurz 53, text2(63)
+      dialog_kurz gesicht.höhle, text2(63)
       antwort = dialog_pflicht(mit_gesicht, 0, text2(64), text2(65), text2(66))
       wenn antwort = 1
         gs_travel_detour = dungeon.goblinhoehle
   sonst
-    gesicht 53
+    gesicht gesicht.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(67), text2(68), text2(69))
     wenn antwort = 1
       gs_travel_detour = dungeon.goblinhoehle
@@ -262,7 +262,7 @@ bei reiseereignis 76
 bei reiseereignis 77
   wenn nicht gs_tevent077_flag
     gs_tevent077_flag = 1
-    gesicht 4
+    gesicht gesicht.mann_mit_pelzkappe
     antwort = dialog_pflicht(mit_gesicht, text(50), text2(70), text2(71), text2(72), text2(73))
     wenn antwort = 1
       gs_tevent077_fight_result = TRV_fight_event(186, 77)

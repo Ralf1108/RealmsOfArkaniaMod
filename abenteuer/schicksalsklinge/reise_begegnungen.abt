@@ -417,7 +417,7 @@ funktion TLK_way_to_ruin(zustand)
     gesprächsschritt = wahl(helden_zahl() / 2 < g_tlk_ruin_hero_counter, 29, 30)
   sonst wenn zustand = 41
     ereignisbild = 1
-    bild 11
+    bild bild.burg_dämmerung
     zeit minuten(90)
     neu_zeichnen = 1
   sonst wenn zustand = 42 oder zustand = 60

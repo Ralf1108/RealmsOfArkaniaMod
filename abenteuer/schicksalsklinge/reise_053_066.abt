@@ -11,7 +11,7 @@ bei reiseereignis 54
 bei reiseereignis 55
   season = jahreszeit()
   wenn season = jahreszeit.frühling oder season = jahreszeit.herbst
-    gesicht 52
+    gesicht gesicht.waldweg
     dialog mit_gesicht, 0, text2(0)
     zeit stunden(3)
 
@@ -86,29 +86,29 @@ bei reiseereignis 59
     ortsart = ortsart.kein
     gs_camp_incident = -1
     TRV_load_textfile -1
-    gesicht 10
+    gesicht gesicht.jäger
     antwort = dialog_pflicht(mit_gesicht, 0, text2(9), text2(10), text2(11))
     wenn antwort = 1
       wenn besitzer(gegenstand.schnapsflasche) != -1 oder besitzer(gegenstand.weinflasche) != -1
         antwort = dialog_pflicht(mit_gesicht, 0, text2(12), text2(13), text2(14), text2(15))
         wenn antwort = 1
-          dialog_kurz 0, text2(16)
+          dialog_kurz gesicht.ritter, text2(16)
         sonst wenn antwort = 2
-          dialog_kurz 0, text2(17)
+          dialog_kurz gesicht.ritter, text2(17)
         sonst wenn eigenschaftsprobe(erster_held(), eigenschaft.ch, 0) > 0
-          dialog_kurz 0, text2(17)
+          dialog_kurz gesicht.ritter, text2(17)
         sonst
-          dialog_kurz 0, text2(16)
+          dialog_kurz gesicht.ritter, text2(16)
       sonst
         dialog mit_gesicht, 0, text2(12), text2(18)
-        dialog_kurz 0, text2(17)
+        dialog_kurz gesicht.ritter, text2(17)
     ortsart = ortsart.wildnislager
     ort_besuchen
     ortsart = ortsart.kein
 
 bei reiseereignis 60
   fertig = 0
-  gesicht 57
+  gesicht gesicht.schlucht
   wiederhole
     antwort = dialog_pflicht(mit_gesicht, 0, text2(19), text2(20), text2(21))
     wenn antwort = 1
@@ -155,17 +155,17 @@ bei reiseereignis 60
               antwort = platz_von((held := besitzer(gegenstand.strickleiter)), gegenstand.strickleiter)
             nimm held, antwort, 1
           zeit stunden(1)
-          dialog_kurz 0, text2(32)
+          dialog_kurz gesicht.ritter, text2(32)
           fertig = 1
         sonst wenn nr_items = 2 und has_magic_rope != 0
           schaden_gruppe 3
           zeit stunden(1)
-          dialog_kurz 0, text2(31)
+          dialog_kurz gesicht.ritter, text2(31)
           fertig = 1
         sonst
-          dialog_kurz 0, text2(30)
+          dialog_kurz gesicht.ritter, text2(30)
           zeit stunden(2)
-          dialog_kurz 0, text2(33)
+          dialog_kurz gesicht.ritter, text2(33)
       sonst
         zeit stunden(2)
   bis fertig != 0
@@ -177,12 +177,12 @@ bei reiseereignis 61
     wenn nicht TRV_follow_trail_question()
       ausgabe text2(34)
       ausgabe text2(35)
-      gesicht 53
+      gesicht gesicht.höhle
       antwort = dialog_pflicht(mit_gesicht, 0, text2(36), text2(37), text2(38))
       wenn antwort = 1
         gs_travel_detour = dungeon.wolfshoehle
   sonst wenn gs_tevent061_flag != 0
-    gesicht 53
+    gesicht gesicht.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(39), text2(40), text2(41))
     wenn antwort = 1
       gs_travel_detour = dungeon.wolfshoehle
@@ -281,11 +281,11 @@ funktion tevent_064_chest()
   beute_menge gs_tevent064_chest, text2(74)
 
 bei reiseereignis 65
-  gesicht 56
+  gesicht gesicht.reiter
   antwort = dialog_pflicht(mit_gesicht, 0, text2(75), text2(76), text2(77), text2(78))
   wenn antwort = 1 oder antwort = 2
     zeit minuten(15)
-    dialog_kurz 0, wahl(antwort = 1, text2(79), text2(80))
+    dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(79), text2(80))
     wenn antwort = 2
       auskunft_bekannt person.umbrik
 

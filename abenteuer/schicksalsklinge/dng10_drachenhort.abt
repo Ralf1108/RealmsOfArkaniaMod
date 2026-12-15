@@ -117,7 +117,7 @@ dungeon 10
       kampf kampf.f129_29
     sonst wenn hier = feld(2, 12, 12) und hier != feld_davor
       wenn nicht gs_dng10_dragon_quest
-        gesicht 58
+        gesicht gesicht.drache
         antwort = dialog_pflicht(mit_gesicht, text(28), text(29), text(30), text(31))
         wenn antwort = 1
           gs_dng10_dragon_quest = 1
@@ -148,7 +148,7 @@ dungeon 10
               dialog mit_gesicht, text(28), text(34)
               schaden_gruppe 5000
       sonst wenn gs_dng10_dragon_quest = 1
-        gesicht 58
+        gesicht gesicht.drache
         y = 12
         x = 12
         wenn (antwort := besitzer(gegenstand.platinschluessel)) != -1

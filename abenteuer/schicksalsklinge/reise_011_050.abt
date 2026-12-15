@@ -50,7 +50,7 @@ bei reiseereignis 13
 
 bei reiseereignis 14
   wenn nicht gs_tevent014_flag
-    gesicht 55
+    gesicht gesicht.toter
     antwort = dialog_pflicht(mit_gesicht, 0, text2(43), text2(44), text2(45))
     wenn antwort = 1
       truhe_wähle 0, feld(0, 0, 1)
@@ -118,16 +118,16 @@ bei reiseereignis 28
     gs_tevent028_flag = 1
 
 bei reiseereignis 29
-  gesicht 51
+  gesicht gesicht.schädelpfahl
   wenn (gs_journey_destination_town_id = ort.phexcaer) = (gs_journey_direction = richtung.forward)
-    dialog_kurz 0, text2(74)
-  dialog_kurz 0, text2(75)
+    dialog_kurz gesicht.ritter, text2(74)
+  dialog_kurz gesicht.ritter, text2(75)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
       krankheit held, krankheit.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaft.kk] + held.eigenschaft_zuschlag[held, eigenschaft.kk])
   wenn talentprobe(erster_held(), talent.orientierung, 3) > 0
     zeit stunden(3)
-    dialog_kurz 0, text2(76)
+    dialog_kurz gesicht.ritter, text2(76)
   sonst
     für held von 0 bis 6
       wenn lebt_in_gruppe(held)
@@ -139,7 +139,7 @@ bei reiseereignis 29
         wenn i
           nimm held, platz_von(held, gegenstand.wasserschlauch), i - 1
     zeit stunden(5)
-    dialog_kurz 0, text2(77)
+    dialog_kurz gesicht.ritter, text2(77)
 
 bei reiseereignis 30
   wenn talentprobe(erster_held(), talent.wildnisleben, 0) > 0 und nicht gs_tevent030_flag oder gs_tevent030_flag
@@ -150,7 +150,7 @@ bei reiseereignis 31
   wenn gs_find_hyggelik
     search_ruin1
   sonst wenn nicht gs_tevent031_flag
-    gesicht 49
+    gesicht gesicht.wache_hält_auf
     antwort = dialog_pflicht(mit_gesicht, 0, text2(0), text2(1), text2(2))
     wenn antwort = 2
       wenn talentprobe(erster_held(), talent.kriegskunst, 7) <= 0
@@ -172,11 +172,11 @@ bei reiseereignis 32
       TRV_found_camp_place 0
 
 bei reiseereignis 33
-  gesicht 9
+  gesicht gesicht.mann_blond_schnauzbart
   antwort = dialog_pflicht(mit_gesicht, 0, text2(3), text2(4), text2(5), text2(6))
   wenn antwort = 1 oder antwort = 2
     zeit minuten(15)
-    dialog_kurz 0, wahl(antwort = 1, text2(7), text2(8))
+    dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(7), text2(8))
 
 bei reiseereignis 34
   wenn talentprobe(erster_held(), talent.wildnisleben, 2) > 0 und nicht gs_tevent034_flag oder gs_tevent034_flag
@@ -236,7 +236,7 @@ bei reiseereignis 43
 bei reiseereignis 44
   wenn nicht gs_daspota_treasure_hint
     gs_daspota_treasure_hint = 1
-    gesicht 1
+    gesicht gesicht.lachende_thorwalerin
     held = erster_held()
     ansage = format(text2(33), name(held), fürwort(held.geschlecht[held], fall.dativ))
     antwort = dialog_pflicht(mit_gesicht, 0, ansage, text2(34), text2(35))
@@ -249,16 +249,16 @@ bei reiseereignis 44
 
 bei reiseereignis 45
   wenn gs_journey_destination_town_id = ort.daspota
-    gesicht 11
+    gesicht gesicht.alter_seemann
     antwort = dialog_pflicht(mit_gesicht, 0, text2(36), text2(37), text2(38), text2(39))
     wenn antwort = 1 oder antwort = 2
       zeit minuten(15)
-      dialog_kurz 0, wahl(antwort = 1, text2(40), text2(41))
+      dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(40), text2(41))
 
 bei reiseereignis 46
   enter_inn = 0
   ereignisbild = 1
-  bild 12
+  bild bild.herberge_abend
   antwort = frage_pflicht(text2(42), text2(43), text2(44))
   wenn antwort = 1
     gs_camp_incident = 1

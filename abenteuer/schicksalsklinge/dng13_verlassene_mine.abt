@@ -73,7 +73,7 @@ dungeon 13
     sonst wenn (hier = feld(0, 1, 12) oder hier = feld(0, 14, 6) oder hier = feld(0, 14, 13) oder hier = feld(0, 3, 1)) und hier != feld_davor
       ausgabe text(2)
     sonst wenn hier = feld(0, 2, 13) und hier != feld_davor
-      dialog_kurz 60, text(3)
+      dialog_kurz gesicht.skelett_an_der_wand, text(3)
     sonst wenn hier = feld(0, 3, 12) und hier != feld_davor
       gs_dng13_passage1_flag = DNG13_unblock_passage(text(4), gs_dng13_passage1_flag)
     sonst wenn hier = feld(0, 4, 9) und (hier != feld_davor oder blick != blick_davor) und blick = west

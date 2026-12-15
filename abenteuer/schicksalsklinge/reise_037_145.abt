@@ -4,7 +4,7 @@ bei reiseereignis 37
   fertig = 0
   wenn nicht gs_tevent037_flag
     ereignisbild = 1
-    bild 28
+    bild bild.löwe_geflügelt
     antwort = frage_pflicht(text2(26), text2(27), text2(28))
     wenn antwort = 1
       zeit minuten(15)
@@ -77,22 +77,22 @@ bei reiseereignis 38
 bei reiseereignis 78
   wenn nicht jahreszeit()
     antwort = frage_pflicht(text2(78), text2(79), text2(80))
-    gesicht 57
+    gesicht gesicht.schlucht
     wenn antwort = 1
       wenn besitzer(gegenstand.schaufel) != -1
         wert = 5
       sonst
         wert = 8
       zeit stunden(wert)
-      dialog_kurz 0, text2(81)
+      dialog_kurz gesicht.ritter, text2(81)
       schaden_gruppe wert / 2
       schlafgüte = -6
       ortsart = ortsart.wildnislager
       ort_besuchen
       ortsart = ortsart.kein
       TRV_load_textfile -1
-      gesicht 57
-      dialog_kurz 0, text2(84)
+      gesicht gesicht.schlucht
+      dialog_kurz gesicht.ritter, text2(84)
     sonst
       days = 0
       found_path = 0
@@ -100,11 +100,11 @@ bei reiseereignis 78
         wenn talentprobe(erster_held(), talent.orientierung, 8) > 0
           zeit stunden(5)
           schaden_gruppe 2
-          dialog_kurz 0, wahl(antwort = 2, text2(82), text2(85))
+          dialog_kurz gesicht.ritter, wahl(antwort = 2, text2(82), text2(85))
           found_path = 1
         sonst
           zeit stunden(8)
-          dialog_kurz 0, text2(83)
+          dialog_kurz gesicht.ritter, text2(83)
           schaden_gruppe 4
           schlafgüte = -6
           ortsart = ortsart.wildnislager
@@ -112,10 +112,10 @@ bei reiseereignis 78
           ortsart = ortsart.kein
           TRV_load_textfile -1
           antwort = 1
-        gesicht 57
+        gesicht gesicht.schlucht
       bis found_path != 0 oder (days := days + 1) >= 6
       wenn found_path = 0
-        dialog_kurz 0, text2(86)
+        dialog_kurz gesicht.ritter, text2(86)
         zeit stunden(8)
         held = 0
         für wert von 0 bis 6
@@ -135,24 +135,24 @@ bei reiseereignis 51
     wenn nicht TRV_follow_trail_question()
       ausgabe text2(65)
       ausgabe text2(66)
-      gesicht 53
+      gesicht gesicht.höhle
       antwort = dialog_pflicht(mit_gesicht, 0, text2(67), text2(68), text2(69))
       wenn antwort = 1
         gs_travel_detour = dungeon.spinnenhoehle
   sonst wenn gs_tevent051_flag != 0
-    gesicht 53
+    gesicht gesicht.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(70), text2(71), text2(72))
     wenn antwort = 1
       gs_travel_detour = dungeon.spinnenhoehle
 
 bei reiseereignis 52
   fertig = 0
-  gesicht 52
+  gesicht gesicht.waldweg
   wiederhole
     antwort = dialog_pflicht(mit_gesicht, 0, text2(73), text2(74), text2(75))
     wenn antwort = 1
       zeit stunden(1)
-      dialog_kurz 0, text2(76)
+      dialog_kurz gesicht.ritter, text2(76)
       fertig = 1
     sonst
       i = 0
@@ -162,9 +162,9 @@ bei reiseereignis 52
       bis fertig oder g_travel_event_axes[(i := i + 1)] = 255
       wenn fertig
         zeit stunden(3)
-        dialog_kurz 0, text2(77)
+        dialog_kurz gesicht.ritter, text2(77)
       sonst
-        dialog_kurz 0, text2(78)
+        dialog_kurz gesicht.ritter, text2(78)
   bis fertig
 
 bei reiseereignis 120
@@ -200,10 +200,10 @@ bei reiseereignis 124
       ausgabe text2(54)
 
 bei reiseereignis 125
-  gesicht 17
+  gesicht gesicht.mann_augenklappe
   antwort = dialog_pflicht(mit_gesicht, 0, text2(57), text2(58), text2(59), text2(60))
   wenn antwort = 1 oder antwort = 2
-    dialog_kurz 0, wahl(antwort = 1, text2(61), text2(62))
+    dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(61), text2(62))
     zeit minuten(30)
 
 bei reiseereignis 145

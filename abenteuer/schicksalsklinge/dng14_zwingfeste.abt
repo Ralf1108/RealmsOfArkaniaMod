@@ -256,9 +256,9 @@ dungeon 14
       x = x_davor
       y = y_davor
     sonst wenn hier = feld(2, 7, 7) und hier != feld_davor
-      dialog_kurz 60, text(33)
+      dialog_kurz gesicht.skelett_an_der_wand, text(33)
     sonst wenn hier = feld(2, 13, 7) und hier != feld_davor
-      dialog_kurz 60, text(34)
+      dialog_kurz gesicht.skelett_an_der_wand, text(34)
     sonst wenn hier = feld(2, 14, 5) und hier != feld_davor
       ausgabe text(36)
       schaden_gruppe 2W6
@@ -294,7 +294,7 @@ dungeon 14
         sonst
           DNG14_dive -1, 8, wahl(hier = feld(3, 10, 10), 13, 9)
     sonst wenn hier = feld(3, 6, 11) und hier != feld_davor
-      dialog_kurz 55, text(44)
+      dialog_kurz gesicht.toter, text(44)
     sonst wenn (hier = feld(3, 4, 1) oder hier = feld(3, 12, 7) oder hier = feld(3, 1, 3) oder hier = feld(3, 6, 7)) und hier != feld_davor
       ausgabe text(45)
     sonst wenn hier = feld(3, 4, 13) und hier != feld_davor

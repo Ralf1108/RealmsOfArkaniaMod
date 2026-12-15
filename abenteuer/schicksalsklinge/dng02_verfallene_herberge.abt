@@ -51,10 +51,10 @@ dungeon 2
           weight_sum = 0
       hero_weight = gewicht(schwerster_held())
       karte[11 * 16 + 10] = wahl(hero_weight >= weight_sum, kartenart.gang * 16, kartenart.wand * 16)
-      klang 305
+      klang klang.zauber
     sonst wenn (hier = feld(0, 10, 13) oder hier = feld(0, 10, 9)) und hier != feld_davor
       kartenfeld_setze 10, 11, kartenart.gang, 0
-      klang 305
+      klang klang.zauber
     sonst wenn hier = feld(0, 7, 6) oder hier = feld(0, 8, 6) oder hier = feld(0, 8, 8)
       wenn gs_dng02_sphaerenriss_activated
         ausgabe text(41)
@@ -107,7 +107,7 @@ dungeon 2
       blick_davor = blick
       ausgabe text(17)
     sonst wenn hier = feld(1, 7, 1) und nicht gs_dng02_sphaerenriss_timer_activated
-      gesicht 43
+      gesicht gesicht.bettler
       dialog mit_gesicht, 0, text(18)
       gs_dng02_sphaerenriss_timer_hours = 7
       gs_dng02_sphaerenriss_timer_activated = 1

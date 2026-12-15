@@ -11,14 +11,14 @@ bei reiseereignis 130
     ortsart = ortsart.kein
     TRV_load_textfile -1
     gs_camp_incident = -1
-    gesicht 10
+    gesicht gesicht.jäger
     antwort = dialog_pflicht(mit_gesicht, 0, text2(19), text2(20), text2(21))
     wenn antwort = 1
       antwort = dialog_pflicht(mit_gesicht, 0, text2(22), text2(23), text2(24), text2(25))
       wenn antwort = 1 oder antwort = 2
-        dialog_kurz 0, wahl(antwort = 1, text2(26), text2(27))
+        dialog_kurz gesicht.ritter, wahl(antwort = 1, text2(26), text2(27))
       sonst
-        dialog_kurz 0, wahl(eigenschaftsprobe(erster_held(), eigenschaft.ch, 0) > 0, text2(27), text2(26))
+        dialog_kurz gesicht.ritter, wahl(eigenschaftsprobe(erster_held(), eigenschaft.ch, 0) > 0, text2(27), text2(26))
     ortsart = ortsart.wildnislager
     ort_besuchen
     ortsart = ortsart.kein
@@ -72,7 +72,7 @@ bei reiseereignis 134
     gs_tevent134_flag = 1
 
 bei reiseereignis 135
-  bild 1
+  bild bild.hügel_tag
   ausgabe text2(41)
   antwort = frage_pflicht(text2(42), text2(43), text2(44))
   wenn antwort = 1
@@ -95,9 +95,9 @@ bei reiseereignis 135
               wenn talentprobe(held, talent.klettern, 1) > 0
                 ausgabe text2(50)
                 ausgabe format(text2(54), name(held), fürwort(held.geschlecht[held], fall.dativ))
-                gesicht 45
+                gesicht gesicht.perle
                 ansage = format(text2(55), fürwort(held.geschlecht[held], fall.nominativ), fürwort(held.geschlecht[held], fall.nominativ))
-                dialog_kurz 0, ansage
+                dialog_kurz gesicht.ritter, ansage
                 für wert2 von (anzahl := 0) bis 8
                   wenn gs_treasure_maps[wert2] != 0
                     anzahl = anzahl + 1
@@ -105,13 +105,13 @@ bei reiseereignis 135
                   ansage = format(text2(56), name(held), text2(57))
                 sonst
                   ansage = format(text2(56), name(held), text(zufall_von(54, 67)))
-                dialog_kurz 0, ansage
+                dialog_kurz gesicht.ritter, ansage
                 wenn nicht und_bits(held.belohnung[held], 2)
                   held.belohnung[held] = oder_bits(held.belohnung[held], 2)
                   held.eigenschaft_grund[held, eigenschaft.in] = held.eigenschaft_grund[held, eigenschaft.in] + 1
                   held.eigenschaft[held, eigenschaft.in] = held.eigenschaft[held, eigenschaft.in] + 1
                 ansage = format(text2(58), name(held), fürwort(held.geschlecht[held], fall.akkusativ))
-                dialog_kurz 0, ansage
+                dialog_kurz gesicht.ritter, ansage
                 wert = 0
                 fertig = 1
       wenn wert
@@ -233,7 +233,7 @@ bei reiseereignis 144
       zähler_licht 100
       right_time_flag = 1
     wenn right_time_flag
-      gesicht 44
+      gesicht gesicht.ork
       # entfällt
       held = grimring_hero_pos
       ausgabe format(text2(10), name(held))

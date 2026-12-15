@@ -167,7 +167,7 @@ funktion INF_ragna_beorn_algrid(person, zustand)
       titel = name(6)
       gesprächstitel_setze titel
       gesicht_von 6
-      begleiter_weg 24, 31, 231, spieltext(758), 0
+      begleiter_weg gesicht.dicker_mann, 31, 231, spieltext(758), 0
       neu_zeichnen = 1
     sonst wenn zustand = 7 oder zustand = 8 oder zustand = 9 oder zustand = 10
       zeit minuten(30)

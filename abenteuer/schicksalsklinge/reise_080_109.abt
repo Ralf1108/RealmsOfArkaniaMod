@@ -41,7 +41,7 @@ bei reiseereignis 83
 
 bei reiseereignis 84
   wenn nicht gs_tevent084_flag
-    gesicht 44
+    gesicht gesicht.ork
     antwort = dialog_pflicht(mit_gesicht, 0, text2(97), text2(98), text2(99))
     wenn antwort = 1
       wenn nicht kampf(kampf.f084)
@@ -64,17 +64,17 @@ bei reiseereignis 85
       TRV_found_camp_place 0
 
 bei reiseereignis 86
-  gesicht 58
+  gesicht gesicht.drache
   antwort = dialog_pflicht(mit_gesicht, 0, text2(100), text2(101), text2(102))
   wenn antwort = 1
     für held von 0 bis 6
       wenn held.typ[held] != typ.kein und held.gruppe[held] = gruppe
         schaden held, 2
-    dialog_kurz 0, text2(103)
+    dialog_kurz gesicht.ritter, text2(103)
     wenn nicht gs_tevent086_flag
       ap_jeder (gs_tevent086_flag := 15)
   sonst
-    dialog_kurz 0, text2(104)
+    dialog_kurz gesicht.ritter, text2(104)
     wenn nicht gs_tevent086_flag
       ap_jeder (gs_tevent086_flag := 5)
 
@@ -202,9 +202,9 @@ bei reiseereignis 103
 
 bei reiseereignis 104
   fertig = 0
-  gesicht 57
+  gesicht gesicht.schlucht
   wiederhole
-    dialog_kurz 0, text2(54)
+    dialog_kurz gesicht.ritter, text2(54)
     held = 0
     für i von (antwort := (nr_heroes := 0)) bis 6
       wenn lebt_in_gruppe(held)
@@ -212,11 +212,11 @@ bei reiseereignis 104
         wenn eigenschaftsprobe(held, eigenschaft.ha, 0) > 0
           zeit minuten(30)
           ansage = format(text2(55), name(held))
-          dialog_kurz 0, ansage
+          dialog_kurz gesicht.ritter, ansage
           antwort = antwort + 1
       held = held + 1
     wenn nicht antwort
-      dialog_kurz 0, text2(63)
+      dialog_kurz gesicht.ritter, text2(63)
       fertig = 1
     sonst wenn antwort = nr_heroes
       antwort = dialog_pflicht(mit_gesicht, 0, text2(56), text2(57), text2(58))
@@ -225,7 +225,7 @@ bei reiseereignis 104
         ort_besuchen
         ortsart = ortsart.kein
         TRV_load_textfile -1
-        gesicht 57
+        gesicht gesicht.schlucht
       sonst
         gs_journey_direction = wahl(gs_journey_direction = richtung.forward, richtung.change_to_backward, richtung.change_to_forward)
         fertig = 1
@@ -235,7 +235,7 @@ bei reiseereignis 104
         antwort = dialog_pflicht(mit_gesicht, 0, wahl(nr_heroes = 0, text2(59), text2(87)), text2(60), text2(61), text2(62))
         wenn antwort = 1
           zeit stunden(2)
-          dialog_kurz 0, text2(63)
+          dialog_kurz gesicht.ritter, text2(63)
           fertig = 1
         sonst wenn antwort = 2
           held = wähle_held_pflicht(spieltext(317))
@@ -255,7 +255,7 @@ bei reiseereignis 104
             zeit minuten(30)
         sonst
           zeit stunden(4)
-          dialog_kurz 0, text2(63)
+          dialog_kurz gesicht.ritter, text2(63)
           fertig = 1
       bis fertig
   bis fertig
@@ -272,7 +272,7 @@ bei reiseereignis 106
     TRV_found_camp_place 1
 
 bei reiseereignis 107
-  bild 1
+  bild bild.hügel_tag
   antwort = frage_pflicht(text2(64), text2(65), text2(66))
   wenn antwort = 1
     für held von 0 bis 6
@@ -296,12 +296,12 @@ bei reiseereignis 107
 bei reiseereignis 108
   wenn talentprobe(erster_held(), talent.sinnesschaerfe, 3) > 0 und nicht gs_tevent108_flag
     gs_tevent108_flag = 1
-    dialog_kurz 53, text2(72)
+    dialog_kurz gesicht.höhle, text2(72)
     antwort = dialog_pflicht(mit_gesicht, 0, text2(73), text2(74), text2(75))
     wenn antwort = 1
       gs_travel_detour = dungeon.orkbehausung
   sonst wenn gs_tevent108_flag
-    gesicht 53
+    gesicht gesicht.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(76), text2(77), text2(78))
     wenn antwort = 1
       gs_travel_detour = dungeon.orkbehausung

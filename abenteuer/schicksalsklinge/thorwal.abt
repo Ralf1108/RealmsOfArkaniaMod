@@ -43,7 +43,7 @@ funktion THO_bank()
     eingabe text2(77), 0
     wenn nicht gs_debt_days
       gs_debt_days = 7
-  gesicht 16
+  gesicht gesicht.mann_dicke_brauen
   wiederhole
     zeile2 = format(text2(72), gs_bank_deposit)
     antwort = dialog_pflicht(mit_gesicht, text2(81), zeile2, text2(73), text2(74), text2(80))
@@ -107,7 +107,7 @@ funktion THO_arsenal()
   sonst wenn gs_merchant_kicked_flags[ortsnummer]
     händler_gespräch
   sonst wenn gs_arsenal_money
-    gesicht 13
+    gesicht gesicht.alter_mann_vollbart
     options = wahl(besitzer(gegenstand.schreiben_von_jadra) != -1 oder besitzer(gegenstand.empfehlungsschreiben_hetmann) != -1, 2, 1)
     wiederhole
       antwort = dialog_n(mit_gesicht, 0, text2(0), options, text2(2), text2(1))
@@ -118,7 +118,7 @@ funktion THO_arsenal()
           gs_arsenal_money = 10
       ansage = format(text2(3), gs_arsenal_money)
       gs_arsenal_money = gs_arsenal_money * 100
-      dialog_kurz 0, ansage
+      dialog_kurz gesicht.ritter, ansage
       geld_gruppe = geld()
       setze_geld gs_arsenal_money
       ortsnummer = händler.thorwal_zeughaus
@@ -130,7 +130,7 @@ funktion THO_arsenal()
       textbreite = breite_davor
       setze_geld geld_gruppe
     sonst
-      dialog_kurz 0, text2(4)
+      dialog_kurz gesicht.ritter, text2(4)
       gs_need_letter = 1
   sonst
     ausgabe "OFFENSICHTLICH GESCHLOSSEN!"
@@ -179,7 +179,7 @@ funktion THO_ugdalf()
       dialog mit_gesicht, 0, text2(27)
     sonst wenn antwort = 2
       dialog mit_gesicht, 0, text2(28)
-      gesicht 14
+      gesicht gesicht.mann_vollbart
       dramosch_says text2(29)
       antwort = dialog_pflicht(mit_gesicht, text2(48), text2(30), text2(31), text2(32))
       wenn antwort = 1
@@ -331,12 +331,12 @@ funktion academy_get_equal_item(preis)
 
 # the Ottaskin of the hetleute: audience with hetman Tronde (main quest, letter of recommendation)
 funktion THO_hetmann()
-  gesicht 66
+  gesicht gesicht.krieger_mit_kettenhaube
   wenn nicht gs_got_letter_het und gs_got_main_quest und (gs_jurge_awaits_letter oder gs_need_letter)
     für i von (map_parts := 0) bis 8
       wenn gs_treasure_maps[i] != 0
         map_parts = map_parts + 1
-    gesicht 61
+    gesicht gesicht.jüngling
     dialog mit_gesicht, text2(85), text(82)
     dialog mit_gesicht, text2(85), text(83)
     dialog mit_gesicht, text2(85), wahl(gs_min_map_parts <= map_parts, text(84), text(85))
@@ -361,7 +361,7 @@ funktion THO_hetmann()
     sonst
       dialog mit_gesicht, 0, text2(7)
       gs_subvention = gs_subvention + 1
-    gesicht 61
+    gesicht gesicht.jüngling
     dialog mit_gesicht, text2(85), text2(8)
     gs_heard_announce = 3
     dialog mit_gesicht, text2(85), text2(9)
