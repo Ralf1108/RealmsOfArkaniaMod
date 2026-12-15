@@ -12,7 +12,6 @@
       {"hinein": [4, 4], "erwarte": "ZUM MÜDEN WANDERER"},
       {"stadt": [7, 4]},
       {"hinein": [7, 5], "erwarte": "ALRIK WAGENKNECHT"},
-      {"speichern_laden": true, "pruefe": {"ort": 2, "wagen_geplündert": 1, "brunnen": 1}},
       {"stadt": [8, 11]},
       {"hinein": [8, 12], "antworte": {"WOHIN WILLST DU DEINE GRUPPE VON FLOMERSHEIM": "GALGENBERG", "WOHIN WILLST DU DEINE GRUPPE VON GALGENBERG": "THORWAL", "UMKEHREN ODER": ["UMKEHREN", "WEITERREISEN"]}, "erwarte": "LEERER GALGEN", "pruefe": {"ort": 1, "x": 30, "y": 8}},
       {"hinein": [31, 8], "antworte": {"VON THORWAL": "GALGENBERG", "VON GALGENBERG": "FLOMERSHEIM"}, "erwarte": "LEERER GALGEN", "pruefe": {"ort": 2, "x": 8, "y": 11}},

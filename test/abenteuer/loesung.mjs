@@ -2,7 +2,7 @@
 // Laufen, Türen, Treppen, Truhen, Speichern und Laden macht das Spiel selbst. Nur Bedienung kommt von hier, Kämpfe gelten als gewonnen.
 import fs from 'node:fs';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const SCHRITT = ['geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'antworte', 'proben', 'kampf', 'erwarte', 'pruefe', 'speichern_laden'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2 };
+const SCHRITT = ['geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'antworte', 'proben', 'kampf', 'erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2 };
 
 /* Zeilen mit Anweisungen, die kein Weg erreicht hat. Angaben wie eingang oder plan zählen nicht */
 const ANGABE = /^(sonst$|stelle |gebäude |gebaeude |truhe |eingang |ausgang |plan |von |länge |laenge |kampftext\b|ankunft|schritt$|bilder |abblenden|schloss |öffnen\b|oeffnen\b|falle\b|beute$|inhalt |proviant |geld \d|ap \d+$|wiederhole$|nichts$|bis |abbruch$|weiter$)/;
@@ -20,7 +20,7 @@ export async function loesung(lade, skriptzeilen, laufzeitfehler, ordner) {
   let L; try { L = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch (e) { return console.log(`loesung.json: ${e.message}`); }
   if (!L.wege || !Object.keys(L.wege).length) return console.log('loesung.json: "wege" fehlt');
   const falsch = []; for (const [w, S] of Object.entries(L.wege)) S.forEach((s, i) => {
-    for (const k of Object.keys(s)) if (!SCHRITT.includes(k)) falsch.push(`Weg ${w}, Schritt ${i + 1}: ${k} gibt es nicht. Möglich: ${SCHRITT.join(', ')}`);
+    for (const k of Object.keys(s)) if (k === 'speichern_laden') falsch.push(`Weg ${w}, Schritt ${i + 1}: speichern_laden entfällt, das geschieht nach jedem Schritt von selbst`); else if (!SCHRITT.includes(k)) falsch.push(`Weg ${w}, Schritt ${i + 1}: ${k} gibt es nicht. Möglich: ${SCHRITT.join(', ')}`);
     if (s.proben && !(s.proben in PROBEN)) falsch.push(`Weg ${w}, Schritt ${i + 1}: proben: ${Object.keys(PROBEN).join(', ')}`); if (s.kampf && !(s.kampf in KAMPF)) falsch.push(`Weg ${w}, Schritt ${i + 1}: kampf: ${Object.keys(KAMPF).join(', ')}`); });
   if (falsch.length) return console.log(falsch.join('\n'));
   const welcher = process.argv.indexOf('--weg'), nur = welcher > 0 ? process.argv[welcher + 1] : null; let schlecht = 0, n = 0, schritte = 0;
@@ -60,6 +60,15 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner) {
     if (!von.has(zy * 16 + zx)) return null; const p = []; for (let k = zy * 16 + zx; von.get(k); k = von.get(k)[1] * 16 + von.get(k)[0]) p.unshift(von.get(k)[2]); return p;
   }
   let text = '';
+  /* Nach jedem Schritt speichern und laden: Ort, Karte und alle eigenen Merker müssen danach gleich sein */
+  const MERKER = fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).flatMap(f => [...fs.readFileSync(`${ordner}/${f}`, 'utf8').matchAll(/^merker\s+([^\s=\[]+)\s*(?:=\s*[-\w.]+\s*)?(?:#.*)?$/gm)].map(m => m[1]));
+  const zustand = () => ({ ort: [wert('ort'), wert('dungeon_nr'), ...wo(), wert('blick')], karte: [...M.HEAPU8.slice(M._spiel_karte(), M._spiel_karte() + 512)], merker: MERKER.map(m => wert(m)) });
+  const speichern_laden = () => {
+    const vor = zustand(); M._spiel_tun(1, 0); M._spiel_tun(2, 0); const nach = zustand();
+    if (String(vor.ort) !== String(nach.ort)) throw new Error(`nach Speichern und Laden: Ort, Dungeon, Ebene, x, y, Blick sind ${nach.ort} statt ${vor.ort}`);
+    const k = vor.karte.findIndex((v, i) => v !== nach.karte[i]); if (k >= 0) throw new Error(`nach Speichern und Laden ist die Karte anders: Feld ${k % 16},${k >> 4 & 15}`);
+    MERKER.forEach((m, i) => { if (vor.merker[i] !== nach.merker[i]) throw new Error(`nach Speichern und Laden ist ${m} ${nach.merker[i]} statt ${vor.merker[i]}`); });
+  };
   const geh = ([e, x, y], sonstEbene) => {
     for (let n = 0; n < 300; n++) {
       const [a, b, c] = wo(); if (b === x && c === y && a === e || sonstEbene !== undefined && a === sonstEbene || !wert('dungeon_nr')) { M._spiel_tun(0, 0); return; }
@@ -98,12 +107,10 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner) {
       if (s.hinein) hinein(...s.hinein);
       if (s.ebene !== undefined && wo()[0] !== s.ebene) throw new Error('Treppe führt nicht nach Ebene ' + s.ebene);
       if (s.truhe) { const [, x, y] = wo(); drehe(RICHTUNG.findIndex(([a, b]) => x + a === s.truhe[0] && y + b === s.truhe[1])); M._spiel_tun(0, 0); M._spiel_tun(0, SYMBOL7); }
-      if (s.speichern_laden) { const ort = wo(), gesamt = M.HEAPU8.slice(M._spiel_karte(), M._spiel_karte() + 256); M._spiel_tun(1, 0);
-        M._spiel_tun(2, 0); M._spiel_tun(wert('dungeon_nr') ? 0 : 3, 0);
-        if (String(wo()) !== String(ort)) throw new Error(`nach dem Laden auf ${wo()} statt ${ort}`); gesamt.forEach((v, k) => { if (M.HEAPU8[M._spiel_karte() + k] !== v) throw new Error('Karte nach dem Laden anders: Feld ' + k); }); }
       const neu = log.slice(ab).join('\n');
       if (s.erwarte && !s.erwarte.split('|').some(t => neu.includes(t))) throw new Error(`Text fehlt: ${s.erwarte}\n  gelesen: ${neu}`);
       for (const [m, w] of Object.entries(s.pruefe ?? {})) if (wert(m) !== w) throw new Error(`${m} ist ${wert(m)} statt ${w}`);
+      if (i < SCHRITTE.length - 1) speichern_laden();   // nach dem letzten ist das Spiel meist schon zu Ende
     } catch (e) { fehler++; console.log(`Weg ${name}, Schritt ${i + 1} ${t}\n  ${e instanceof WebAssembly.RuntimeError || !e.message ? e.abbruch ? 'Das Spiel kommt nicht weiter, vermutlich eine Endlosschleife' : e.stack ?? e : e.message}\n  Ort ${wo()} Blick ${wert('blick')}`); break; }
   }
   if (process.argv.includes('--laut')) console.log(log.join('\n'));

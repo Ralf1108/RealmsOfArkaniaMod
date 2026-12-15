@@ -219,7 +219,8 @@ Jeder Weg beginnt ein neues Spiel. Ein Schritt enthält eine oder mehrere dieser
 | `"kampf": "gewonnen"` | ab hier das Ergebnis jedes Kampfs. Sonst `"verloren"` oder `"geflohen"`. Ohne Angabe gewonnen |
 | `"erwarte": "TEXT"` | dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
 | `"pruefe": {"merker": 1}` | danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
-| `"speichern_laden": true` | speichert und lädt |
+
+Nach jedem Schritt speichert und lädt das Werkzeug von selbst. Danach müssen Ort, Karte und alle eigenen Merker gleich sein, sonst meldet es einen Fehler. Das gehört nicht in die Lösung.
 
 Antworten für alle Schritte stehen einmal unter `"sonst"` neben `"wege"`. `--weg "gut"` spielt nur einen Weg, `--mit` zeigt jeden Text und jede Antwort.
 

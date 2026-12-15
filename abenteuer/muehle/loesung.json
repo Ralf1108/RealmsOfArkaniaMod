@@ -8,7 +8,6 @@
       {"stadt": [10, 4]}, {"hinein": [10, 3], "antworte": {"WOHIN": "WEGKREUZUNG", "KARREN": "JA", "DER ALTEN ETWAS": "PROVIANT", "DIE ALTE MÜHLE": "JA"}, "erwarte": "HALSTUCH", "pruefe": {"halstuch": 1, "weinhinweis": 1, "dungeon_nr": 1}},
       {"geh": [0, 4, 5], "erwarte": "KAMPF 1"},
       {"geh": [0, 5, 2], "truhe": [6, 2], "erwarte": "WEINFLASCHE"},
-      {"speichern_laden": true, "pruefe": {"halstuch": 1, "weinhinweis": 1, "preis": 15}},
       {"geh": [0, 1, 2], "ebene": 1},
       {"geh": [1, 5, 2], "erwarte": "OHNE KAMPF", "pruefe": {"jelka_frei": 1}},
       {"geh": [1, 1, 2], "ebene": 0},
