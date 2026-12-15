@@ -49,7 +49,7 @@ dungeon grab "grab"                   # Karte in grab.json
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
 | `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe |
 | `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
-| `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md) |
+| `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md). Im `ort` dazu `bilder`: welcher Bildersatz gerade gilt, siehe [daten.md](daten.md#bildersatz-einer-stadt) |
 | `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
 | `bei ereignis [nummer] [(angaben)]` | Block: jede andere Stelle, an der das Spiel das Abenteuer fragt |
 

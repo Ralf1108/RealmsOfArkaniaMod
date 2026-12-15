@@ -348,7 +348,23 @@ Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesic
 
 ## Bildersatz einer Stadt
 
-Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Was dort fehlt, kommt aus dem Spiel. Andere Städte behalten ihre Bilder.
+Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Was dort fehlt, kommt aus dem Spiel. Andere Städte behalten ihre Bilder. Jeder Unterordner des Abenteuers außer `quelle/` gilt als Bildersatz und wird geprüft.
+
+**Wechsel während des Spiels:** Der Block `bilder` beim Ort im Skript sagt, welcher Satz gerade gilt:
+
+```
+merker brand
+
+ort alanfa "Al'Anfa", 250, 190
+  plan "alanfa"
+  bilder
+    wenn brand
+      zurück "alanfa_brand"
+  stelle 3,12
+    brand = 1
+```
+
+`zurück "ordner"` nimmt diesen Satz, `zurück ""` die Bilder des Spiels, ohne `zurück` gilt der aus dem Stadtplan. Das Spiel fragt den Block bei jedem Schritt in der Stadt. Ändert sich die Antwort, lädt es die Bilder sofort neu, die Gruppe sieht den Wechsel ohne die Stadt zu verlassen. Weil die Antwort an Merkern hängt, gilt sie nach dem Laden eines Spielstands wieder. Ob es den genannten Ordner gibt, prüft erst das Spiel: Fehlt er, zeigt es die Bilder des Spiels.
 
 | Datei | Inhalt | Bilder |
 |---|---|---|
@@ -365,7 +381,7 @@ Zahl und Größe der Bilder müssen bleiben wie im Spiel, denn wo das Spiel sie 
 
 Ausgepackte Bilder sind Originaldaten. Ein Satz, der auf ihnen beruht, darf nicht veröffentlicht werden. Für ein Abenteuer zum Weitergeben braucht es selbst gemalte Bilder in denselben Maßen.
 
-Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türkises Wasser, violetter Himmel. Gesehen im Browser beim Betreten der Stadt. Ungeprüft: der Wechsel zurück in eine Stadt mit den Bildern des Spiels und der Morgen nach einer Nacht in der Stadt.
+Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türkises Wasser, violetter Himmel. Im Browser gesehen: die Ankunft, der Wechsel zu einem verrußten Satz mitten in der Stadt durch einen Merker und die Rückkehr nach Kuslik mit den Bildern des Spiels. Ungeprüft: der Morgen nach einer Nacht in der Stadt.
 
 ## Was sich noch nicht austauschen lässt
 
