@@ -187,6 +187,7 @@ Jeder Eintrag ist dabei, weil der Spielstand ihn **unter seinem Namen oder seine
 | `einmal` | dass die Stelle schon lief, unter Ort und Feld, zum Beispiel `muehle.409` (Dungeon `muehle`, Ebene 0, x 4, y 9) oder `strasse.6` (Weg, Meile 6) | Verschoben: sie läuft noch einmal, zum Beispiel eine Falle |
 | `ort`, `kreuzung`, `dungeon` | wo die Gruppe steht und was sie an der Karte geändert hat: offene Türen, Erkundetes | Umbenannt oder entfernt: wer dort stand, beginnt am Anfang des Abenteuers, Türen sind wieder zu |
 | `kampf` | nach einem Kampf, wer noch steht, unter seiner Nummer. So kommen besiegte Gegner nicht wieder | Entfernt: nichts Schlimmes. Gefährlich ist erst, **die Nummer für einen anderen Kampf wiederzuverwenden**: In alten Spielständen gilt dann die Aufstellung des alten Kampfs für den neuen, Gegner fehlen oder sind schon tot |
+| `gegenstand` | eigene Gegenstände tragen die Helden unter ihrer Nummer, die ergibt sich aus der Reihenfolge im Skript | Entfernt oder umgestellt: Helden tragen in alten Spielständen einen anderen Gegenstand. Neue Gegenstände nur hinten anfügen |
 
 Danach vergleicht jede Prüfung das Skript mit der letzten festgehaltenen Version:
 
@@ -325,6 +326,7 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"proben": "gelingen"` | ab hier gelingt jede Talent- und Eigenschaftsprobe. Sonst `"misslingen"` oder `"würfeln"` (Anfang) |
 | `"kampf": "gewonnen"` | ab hier das Ergebnis jedes Kampfs (Anfang). Sonst `"verloren"` oder `"geflohen"` |
 | `"warte": 12` | so viele Stunden vergehen |
+| `"benutze": "gegenstände.feuerauge"` | der erste Held, der ihn trägt, benutzt den Gegenstand |
 | `"geh": [ebene, x, y]` | im Dungeon dorthin laufen, den Weg sucht das Werkzeug. Türen öffnet die Gruppe selbst |
 | `"geh": …, "ebene": 1` | auf eine Treppe laufen, die auf Ebene 1 führt |
 | `"stadt": [x, y]` | in der Stadt dorthin laufen, nur über Straßen |

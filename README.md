@@ -20,9 +20,10 @@ Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur 
 | Eigene Abenteuer | drei zum Erproben und eine Vorlage zum Kopieren ([`abenteuer/vorlage/`](abenteuer/vorlage/)): die Mühle am Schwarzbach ([`abenteuer/muehle/`](abenteuer/muehle/), Dorf, Weg und Dungeon, vier Enden, von einer KI entworfen), das Wüstengrab ([`abenteuer/sonnenkoenig/`](abenteuer/sonnenkoenig/), ein Dungeon) und der Südweg ([`abenteuer/suedweg/`](abenteuer/suedweg/), neuer Weg von Thorwal in die eigene Stadt Flomersheim) |
 | DSA Script | in Arbeit. Fassung 1.0 wird erst festgeschrieben, wenn eine eigene Welt samt eigener Landkarte möglich ist |
 | Prüfen und Testen | `pruefen.mjs` prüft ohne Spielen, `spielen.mjs` spielt Lösung und Tests automatisch durch, `versionen.json` sichert alte Spielstände ab. Siehe unten |
+| Eigene Gegenstände | mit Name, Gewicht, Preis und Wirkung im Skript, Bild und Art von einem Gegenstand des Spiels |
 | Bilder und Musik | eigene Landkarte, Ortsbilder und Porträts als PNG zusätzlich zu denen des Spiels (`ressourcen.json`), ein eigener Bildersatz je Stadt, der während des Spiels wechseln kann (eine Stadt brennt), die Wandbilder der Dungeons. Musik: das Skript wählt eines der 12 Stücke des Spiels |
 | Browser | das Spiel läuft auch als WebAssembly im Browser, am PC und auf dem Handy |
-| Offen | Landkarte größer als der Bildschirm, eigene Gegenstände, Monster und Begleiter. Ungeprüft: Bau unter Windows, Linux und Borland |
+| Offen | Landkarte größer als der Bildschirm, eigene Monster und Begleiter, eigene Gegenstände in Truhen. Ungeprüft: Bau unter Windows, Linux und Borland |
 
 Ein Ausschnitt aus der Mühle am Schwarzbach:
 

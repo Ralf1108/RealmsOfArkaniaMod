@@ -48,6 +48,7 @@ dungeon grab "grab"                   # Karte in grab.json
 | `zahl preis = 20` | fester Wert |
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
 | `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe |
+| `gegenstand feuerauge "Feuerauge"` | Block: eigener Gegenstand, siehe [Eigene Gegenstände](#eigene-gegenstände) |
 | `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
 | `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md). Im `ort` dazu `bilder`: welcher Bildersatz gerade gilt, siehe [daten.md](daten.md#bildersatz-einer-stadt) |
 | `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
@@ -121,6 +122,31 @@ Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befe
 | Frist von 7 Tagen | beim Auftrag `auftrag_tag = heute()`, dann `bei zeit_tag` prüfen: `wenn auftrag_tag und heute() - auftrag_tag > 7` |
 | Zeit vergeht | `zeit stunden(2)` |
 | Unterwegs umkehren | `umkehren` in der `stelle` eines Wegs |
+
+## Eigene Gegenstände
+
+```
+gegenstand feuerauge "Feuerauge"       # Name im Skript, Name im Spiel (höchstens 25 Zeichen)
+  wie gegenstände.kristall             # Pflicht: Bild, Art und Werte kommen von diesem Gegenstand des Spiels
+  gewicht 3                            # Unzen, ohne die Zeile wie beim Vorbild
+  preis 9000                           # Heller, ebenso
+  artikel das                          # der, die oder das, ebenso
+  benutzbar                            # Benutzen fragt das Skript
+
+bei neues_spiel
+  gib gegenstände.feuerauge
+
+bei gegenstand_benutzt gegenstände.feuerauge
+  ausgabe "Das Feuerauge glüht in der Hand."
+```
+
+Im Skript heißt er dann `gegenstände.feuerauge`, wie die des Spiels: `gib`, `nimm`, `besitzer`, `bei gegenstand_benutzt` und alle anderen Befehle mit Gegenständen.
+
+- **Vom Vorbild** kommen Bild, Art und Werte: Wie eine Waffe trifft, wie eine Rüstung schützt, ob er sich stapeln lässt. Ein Schwert als Vorbild gibt eine Waffe mit eigenem Namen.
+- **Benutzen:** Ohne `benutzbar` sagt das Spiel „… kann nicht benutzt werden“, auch wenn das Vorbild eine Wirkung hat. Mit `benutzbar` läuft der Block `bei gegenstand_benutzt`. Kräuter und Tränke als Vorbild wirken wie dieses.
+- **Händler** führen eigene Gegenstände nicht. Verkaufen kann man sie zum Preis aus dem Skript.
+- **Truhen:** Eigene Gegenstände gehen noch nicht in `inhalt`. Verteilen mit `gib`.
+- **Nummern** ab 254, der Reihe nach, höchstens 64. Die Helden tragen sie unter dieser Nummer im Spielstand. Neue deshalb nur hinten anfügen und keinen entfernen, siehe [Neue Version](abenteuer-bauen.md#neue-version-alte-spielstände).
 
 ## Truhen
 
