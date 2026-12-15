@@ -83,12 +83,12 @@
 #include "seg121.h"
 
 #if !defined(__BORLANDC__)
+#include <ctype.h>
 #if defined(_WIN32)
 #include <direct.h>
 #include <io.h>
 #define MKDIR_PORT_S2(p) _mkdir(p)
 #else
-#include <ctype.h>
 #include <sys/stat.h>
 #define MKDIR_PORT_S2(p) mkdir(p, 0755)
 #endif

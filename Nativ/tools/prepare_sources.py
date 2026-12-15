@@ -590,7 +590,7 @@ static inline uint32_t readds(uint8_t *p)
     s2_txt = replace_once(
         s2_txt,
         '#include "seg120.h"\n#include "seg121.h"',
-        '#include "seg120.h"\n#include "seg121.h"\n\n#if !defined(__BORLANDC__)\n#if defined(_WIN32)\n#include <direct.h>\n#include <io.h>\n#define MKDIR_PORT_S2(p) _mkdir(p)\n#else\n#include <ctype.h>\n#include <sys/stat.h>\n#define MKDIR_PORT_S2(p) mkdir(p, 0755)\n#endif\n#include "dsa_platform.h"\n#include "vgalib.h"\nstatic int g_skip_copy_protection = \n#if defined(SKIP_COPY_PROTECTION)\n    SKIP_COPY_PROTECTION;\n#else\n    1;\n#endif\n#endif',
+        '#include "seg120.h"\n#include "seg121.h"\n\n#if !defined(__BORLANDC__)\n#include <ctype.h>\n#if defined(_WIN32)\n#include <direct.h>\n#include <io.h>\n#define MKDIR_PORT_S2(p) _mkdir(p)\n#else\n#include <sys/stat.h>\n#define MKDIR_PORT_S2(p) mkdir(p, 0755)\n#endif\n#include "dsa_platform.h"\n#include "vgalib.h"\nstatic int g_skip_copy_protection = \n#if defined(SKIP_COPY_PROTECTION)\n    SKIP_COPY_PROTECTION;\n#else\n    1;\n#endif\n#endif',
         "seg002.c:includes",
     )
     s2_txt = replace_once(

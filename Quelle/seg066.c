@@ -1864,7 +1864,7 @@ signed int town_step(void)
 		gs_x_bak = gs_x;
 		gs_y_bak = gs_y;
 		g_abenteuer.ort_stelle(town_id, gs_x, gs_y);
-		if (gs_town_id != town_id || gs_dungeon_id || gs_show_travel_map || g_game_state != GAME_STATE_MAIN) return;
+		if (gs_town_id != town_id || gs_dungeon_id || gs_show_travel_map || g_game_state != GAME_STATE_MAIN) return 0;
 	}
 #endif
 	gs_x_bak = gs_x;
@@ -1966,7 +1966,7 @@ signed int town_step(void)
 		if (!i) {
 			options = enter_location(gs_town_id);
 #if !defined(__BORLANDC__)
-			if (options == 2) return;	/* das Abenteuer hat es erledigt, die Gruppe kann schon woanders sein */
+			if (options == 2) return 0;	/* das Abenteuer hat es erledigt, die Gruppe kann schon woanders sein */
 #endif
 		}
 

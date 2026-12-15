@@ -73,8 +73,12 @@ STUFEN = {
 def run_cmd_win(cmd_str: str, cwd: Path = WIN_BUILD_DIR) -> tuple[int, str]:
     env = os.environ.copy()
     home_local_bin = str(Path.home() / ".local" / "bin")
-    env["PATH"] = f"{home_local_bin}:{MINGW_BIN_WSL}:{env.get('PATH', '')}"
-    env["WSLENV"] = "PATH/l"
+    if os.name == "nt":
+        # Windows-Python mit Git-Bash: PATH bleibt im Windows-Format, sonst findet bash gcc.exe nicht
+        env["PATH"] = os.pathsep.join([str(Path(MINGW_BIN_WSL)), env.get("PATH", "")])
+    else:
+        env["PATH"] = f"{home_local_bin}:{MINGW_BIN_WSL}:{env.get('PATH', '')}"
+        env["WSLENV"] = "PATH/l"
     res = subprocess.run(
         ["bash", "-c", cmd_str],
         cwd=str(cwd),
@@ -435,7 +439,7 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
     rsp_file.write_text("\n".join(rsp_items) + "\n", encoding="utf-8")
 
     link_cmd = (
-        f"g++.exe -m32 -mwindows -o {exe_name} @{rsp_file.name} -lgdi32 -luser32 -lwinmm"
+        f"g++.exe -m32 -mwindows -static-libgcc -static-libstdc++ -o {exe_name} @{rsp_file.name} -static -lgdi32 -luser32 -lwinmm"
     )
     rc, out = run_cmd_win(link_cmd)
     if rc != 0:
