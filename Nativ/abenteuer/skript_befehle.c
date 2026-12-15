@@ -232,6 +232,16 @@ B(leiche)
 /* ---------- Bild, Gruppe und Karte ---------- */
 B(bild) { load_ani(w[0]); draw_main_screen(); init_ani(0); return 0; }
 B(bild_ende) { disable_ani(); g_request_refresh = 1; return 0; }
+B(musik)	/* nur die Musikstuecke, eine andere Datei aus einer Variablen bliebe still oder braeche ab */
+{
+	switch (w[0]) {
+	case ARCHIVE_FILE_THORWAL_XMI: case ARCHIVE_FILE_SUMMARY_XMI: case ARCHIVE_FILE_TEMPLE_XMI: case ARCHIVE_FILE_TERMS_XMI:
+	case ARCHIVE_FILE_SMITH_XMI: case ARCHIVE_FILE_INN_XMI: case ARCHIVE_FILE_HEALER_XMI: case ARCHIVE_FILE_CAMP_XMI:
+	case ARCHIVE_FILE_VICTORY_XMI: case ARCHIVE_FILE_DUNGEON_XMI: case ARCHIVE_FILE_COMBAT_XMI: case ARCHIVE_FILE_OUTRO_XMI:
+		set_audio_track(w[0]); break;
+	}
+	return 0;
+}
 B(versetze) { gs_x = w[0]; gs_y = w[1]; gs_viewdir = w[2]; DNG_update_pos(); return 0; }
 /* Woher kam die Gruppe? h[0]: 1 = Stadt, 2 = Kreuzung, 3 = unterwegs. h[1] Ort, dann Feld und Blick davor. Auf der Landkarte betritt sie ihn erst, wenn die Reise so weit ist */
 B(dungeon_betreten)

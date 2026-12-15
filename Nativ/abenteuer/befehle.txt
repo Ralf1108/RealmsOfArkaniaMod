@@ -59,6 +59,7 @@ bild_ende = *bild_ende > - | beendet das große Bild
 !teilebild = *teilebild zmmmz > - | schwarzer Bildschirm, darauf alle Teile aus einer NVF-Datei, deren Platz in sichtbar nicht 0 ist (datei, sichtbar, x, y, anzahl)
 !teilebild_ende = *teilebild_ende > - | wartet kurz und stellt den Bildschirm wieder her
 klang = play_voc z > - | spielt ein Geräusch, klänge.* (klang)
+musik = *musik z > - | wechselt die Musik, musikstücke.*. Betritt die Gruppe danach ein Haus, eine Stadt, einen Dungeon oder einen Kampf, wählt das Spiel wieder selbst (musikstück)
 warte = vsync_or_key z > - | wartet oder bis eine Taste kommt (bilder)
 !maus_aus = call_mouse_bg > - | Mauszeiger verstecken
 !maus_an = call_mouse > - | Mauszeiger zeigen
@@ -520,6 +521,18 @@ bilder.nashorn = 33
 bilder.tor_im_fels = 34
 bilder.schlägerei = 35
 bilder.am_lagerfeuer = 36
+musikstücke.stadt = 142
+musikstücke.heldenbogen = 143
+musikstücke.tempel = 144
+musikstücke.handel = 145
+musikstücke.schmied = 146
+musikstücke.herberge = 147
+musikstücke.heiler = 148
+musikstücke.lager = 149
+musikstücke.sieg = 150
+musikstücke.dungeon = 212
+musikstücke.kampf = 213
+musikstücke.abspann = 307
 
 [truhen]
 # öffnen und falle in einem truhe-Block: fertige Teile

@@ -64,6 +64,8 @@ const FAELLE = [
   ['alter Name in der Einzahl', zeile('wenn talentprobe(0, talent.klettern, 0) > 0\n    nichts'), F + 'start.abt, Zeile 6: talent.klettern heißt jetzt talente.klettern: Gruppen fester Namen stehen in der Mehrzahl'],
   ['alter innerer Name in der Einzahl', zeile('gib gegenstand.seil'), F + 'start.abt, Zeile 6: gegenstand.seil heißt jetzt gegenstaende.seil: Gruppen fester Namen stehen in der Mehrzahl'],
   ['Klang mit Namen', zeile('klang klänge.tür'), GUT],
+  ['Musik mit Namen', zeile('musik musikstücke.kampf'), GUT],
+  ['Musik als Zahl', zeile('musik 213'), F + 'start.abt, Zeile 6: musik: hier geht keine Zahl, nur ein Name wie musikstuecke.name. Alle Namen stehen in namen.md'],
   ['Talent aus Variable', zeile('t = talente.klettern\n  wenn talentprobe(0, t, 0) > 0\n    nichts'), GUT],
   ['Talent mit Namen', zeile('wenn talentprobe(0, talente.klettern, 0) > 0\n    nichts'), GUT],
   ['nutzung.json veraltet', V(start, 'talente.faehrtensuchen', 'talente.klettern'), H + 'nutzung.json ist veraltet, neu schreiben: node abenteuer/pruefen.mjs --nutzung'],

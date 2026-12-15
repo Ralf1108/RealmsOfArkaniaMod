@@ -71,3 +71,7 @@ Sie stehen für Nummern des Spiels: `gib gegenstände.seil` ist dasselbe wie `gi
 ## bilder
 
 `bilder.hügel_tag` 1, `bilder.heerlager_abendrot` 2, `bilder.tempel` 3, `bilder.heiler` 4, `bilder.schmied` 5, `bilder.hafen` 6, `bilder.fluss` 7, `bilder.hütte_am_see` 8, `bilder.auf_see` 9, `bilder.stube` 10, `bilder.burg_dämmerung` 11, `bilder.herberge_abend` 12, `bilder.stammtisch` 13, `bilder.krämer` 14, `bilder.waffenhändler` 15, `bilder.markt` 16, `bilder.geisterschiff_mond` 17, `bilder.schiff_im_strudel` 18, `bilder.gehöft` 19, `bilder.wirt` 20, `bilder.hirsche` 21, `bilder.kräuterhändlerin` 22, `bilder.feilscher` 23, `bilder.bordell` 24, `bilder.wildschweine` 25, `bilder.boronstempel` 26, `bilder.schenke_voll` 27, `bilder.löwe_geflügelt` 28, `bilder.auerochsen` 29, `bilder.schlange` 30, `bilder.krake` 31, `bilder.bär` 32, `bilder.nashorn` 33, `bilder.tor_im_fels` 34, `bilder.schlägerei` 35, `bilder.am_lagerfeuer` 36
+
+## musikstücke
+
+`musikstücke.stadt` 142, `musikstücke.heldenbogen` 143, `musikstücke.tempel` 144, `musikstücke.handel` 145, `musikstücke.schmied` 146, `musikstücke.herberge` 147, `musikstücke.heiler` 148, `musikstücke.lager` 149, `musikstücke.sieg` 150, `musikstücke.dungeon` 212, `musikstücke.kampf` 213, `musikstücke.abspann` 307
