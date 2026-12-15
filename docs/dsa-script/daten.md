@@ -325,7 +325,8 @@ Die Maße müssen zu denen des Spiels passen. Sie stehen in der Liste `MASSE` in
 | Teil | Stand |
 |---|---|
 | Landkarte | bisher immer die des Spiels, eine eigene ist geplant, siehe [welt.md](../welt.md) |
-| Startgruppe, Musik, Porträts | kommen aus dem Spiel |
+| Startgruppe, Porträts | kommen aus dem Spiel |
+| Musik | die 12 Stücke des Spiels. Das Skript wählt eines mit `musik musikstücke.kampf`, bis das Spiel beim nächsten Haus, Ort, Dungeon oder Kampf selbst wechselt. Eigene Stücke gehen noch nicht |
 | Aussehen der Städte, Monster, Waren der Läden | fest im Basissystem |
 | Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
 
