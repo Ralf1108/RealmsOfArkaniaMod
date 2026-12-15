@@ -22,7 +22,7 @@ Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfunden
 | `start.abt` | Pflicht. Fassung, Titel, Beginn. Lädt weitere Skripte mit `lade "name"` |
 | weitere `*.abt` | Teile der Handlung. Dürfen `dsa_script` wiederholen, dann muss die Fassung gleich sein |
 | `*.json` | Stadtpläne, Dungeonkarten, Kämpfe |
-| `*.NVF` | eigene Wandbilder, freiwillig |
+| `*.NVF` | eigene Bilder, freiwillig. Regeln: [bilder.md](docs/dsa-script/bilder.md) |
 
 Keine weiteren Text- oder Binärformate einführen. Binär sind nur Bilder. Die Formate des Originals (DAT, LTX, DNG, DDT, DTX, FIGHT.LST) baut das Spiel selbst im Speicher, in `Nativ/abenteuer/daten.c`.
 
@@ -101,6 +101,8 @@ node abenteuer/pruefen.mjs
 - **Truhen und Säulen betritt man nicht:** Das Spiel lässt die Gruppe davor stehen. Eine `stelle` dort läuft nie.
 - **Hinweise finden auch Fehler des Originals:** „die Funktion … wird nie aufgerufen“ führte zu zwei Ereignissen, die im Original nie vorkommen (Fehler 464 und 465 in [docs/originalfehler.md](docs/originalfehler.md)). Seitdem ruft das Skript beide auf, `bei reiseereignis 146` ist der Kräuterplatz am Hjaldorval.
 - **Ein Testabbruch nach harmloser Änderung kann ein alter Speicherfehler sein:** Mehr Speicher beim Laden ließ 251 Kampftests abbrechen. Ursache war ein Byte hinter dem Bildschirm im Port. Vorgehen: [docs/bauen-und-testen.md](docs/bauen-und-testen.md#speicherfehler-finden).
+- **Bilder haben feste Farbbereiche:** Die 256 Farbnummern sind zwischen Szene, Porträts, Gegenständen, Kampf, 3D-Ansicht und Oberfläche aufgeteilt. Ein Bild mit Nummern außerhalb seines Bereichs zeigt falsche Farben. Gemessen wurde das an allen Bildern in `SCHICK.DAT`, nicht nur aus dem Code gelesen. Liste: [bilder.md](docs/dsa-script/bilder.md).
+- **Feste Puffer statt geprüfter Größen:** Mehrere Bilddateien müssen genau so groß oder kleiner sein als im Original, das Spiel merkt einen Überlauf nicht. Darum soll die Prüfung bei PNG jede Abweichung als Fehler melden.
 - **Zwei Arten von Richtungen:** Im Kampf zählt das Spiel anders als auf der Karte. In JSON stehen deshalb überall die Wörter `nord`, `ost`, `süd`, `west`.
 
 ## Geprüft und ungeprüft

@@ -6,7 +6,7 @@ Ein Abenteuer besteht aus drei Arten von Dateien, mehr gibt es nicht:
 |---|---|---|
 | `start.abt`, weitere `*.abt` | was geschieht: Handlung, Gespräche, Truhen, Orte und Wege, siehe [sprache.md](sprache.md) | Text |
 | `*.json` | was da ist: Stadtpläne, Dungeonkarten, Kämpfe | JSON |
-| `*.NVF` | Bilder, freiwillig | binär |
+| `*.NVF` | Bilder, freiwillig, siehe [bilder.md](bilder.md) | binär |
 
 Alle liegen direkt im Ordner des Abenteuers. Es gibt keinen Übersetzungsschritt: Das Spiel liest JSON selbst und prüft es beim Start. Fehler nennt es mit Datei und Zeile, zum Beispiel `flomersheim.json, Zeile 26: K auf Feld 7,5: vor der Tür ist keine Straße`.
 
@@ -294,7 +294,7 @@ Die Maße müssen zu denen des Spiels passen. Sie stehen in der Liste `MASSE` in
 | Aussehen der Städte, Monster, Waren der Läden | fest im Basissystem |
 | Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
 
-Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern.
+Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern. Was jedes Bild erfüllen muss: [bilder.md](bilder.md).
 
 ## Prüfen ohne zu spielen
 

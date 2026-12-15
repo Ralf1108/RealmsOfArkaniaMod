@@ -13,6 +13,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
 | Eigene Welt statt Thorwal: Stand, offen ist die eigene Landkarte | [docs/welt.md](docs/welt.md) |
 | **DSA Script**: Abenteuer schreiben und prüfen, Regeln für die Sprache, Gelerntes. Alles Neue dazu dort festhalten, nicht hier | [dsa-script.md](dsa-script.md) |
+| Alle Bilder des Originals: Format, Größe, Palette, Durchsichtigkeit, Puffer | [docs/bilder-original.md](docs/bilder-original.md) |
 | Gefundene Fehler des Originals, für den Upstream | [docs/originalfehler.md](docs/originalfehler.md) |
 | Automatische Tests | [test/README.md](test/README.md) |
 | Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
