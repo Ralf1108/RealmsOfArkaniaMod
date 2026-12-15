@@ -10,7 +10,7 @@ Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des S
 | weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
 | `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
 | `*.NVF` | freiwillig: eigene Wandbilder, siehe [daten.md](daten.md#bilder) |
-| `loesung.json` | freiwillig: Lösungswege zum automatischen [Durchspielen](#durchspielen). Das Spiel liest sie nicht |
+| `loesung.json`, `test.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](#durchspielen). Das Spiel liest sie nicht |
 
 Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles beim Start und nennt Fehler mit Datei und Zeile.
 
@@ -95,7 +95,7 @@ Von der Geschichte zum Abenteuer, in dieser Reihenfolge:
 4. Handlung an `stelle`, `gebäude`, `ankunft`, `truhe` und `kampftext` hängen.
 5. Ende mit `abenteuer_ende`.
 6. Prüfen, Hinweise durchgehen.
-7. `loesung.json` mit einem Weg für jedes Ende schreiben und [durchspielen](#durchspielen).
+7. `loesung.json` (kürzester Weg zum Sieg) und `test.json` (andere Enden, Nebenwege) schreiben und [durchspielen](#durchspielen).
 
 ## start.abt
 
@@ -187,15 +187,33 @@ Prüft Skripte, Karten, Kämpfe und ihr Zusammenspiel, ohne zu spielen. Nach jed
 node abenteuer/spielen.mjs abenteuer/mein_abenteuer
 ```
 
-Die Prüfung sagt nicht, ob sich das Abenteuer lösen lässt. Das zeigt erst dieser Befehl: Er spielt die Wege aus `loesung.json` im Ordner des Abenteuers durch, ohne Fenster, und nennt die Skriptzeilen, zu denen kein Weg kam. **Wer das Abenteuer mit einer KI schreibt, lässt sie diese Datei gleich mitschreiben**, einen Weg für jedes Ende.
+Die Prüfung sagt nicht, ob sich das Abenteuer lösen lässt. Das zeigt dieser Befehl: Er spielt ohne Fenster die Lösung und alle Tests aus dem Ordner des Abenteuers und nennt am Ende die Skriptzeilen, zu denen keiner kam. Kein Raten, keine KI: Das Werkzeug führt die Angaben genau so aus, wie sie dastehen. **Wer das Abenteuer mit einer KI schreibt, lässt sie beide Dateien gleich mitschreiben.**
+
+| Datei | Inhalt |
+|---|---|
+| `loesung.json` | der kürzeste Weg zum Sieg, nur Handlungen. Nach dem letzten Schritt muss `abenteuer_ende` gelaufen sein, das prüft das Werkzeug selbst |
+| `test.json` | benannte Tests: andere Enden, Nebenwege, Fallen. Dazu, was dabei geschehen muss |
+
+Beide sind freiwillig, das Spiel liest sie nicht, und in die Browser-Fassung kommen sie nicht mit.
 
 ```
 {
-  "wege": {
-    "gut": [
+  "schritte": [
+    {"stadt": [6, 4]},
+    {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH"}},
+    {"geh": [0, 2, 1], "truhe": [1, 1]},
+    {"geh": [0, 8, 10]},
+    {"hinein": [6, 3]}
+  ]
+}
+```
+
+```
+{
+  "tests": {
+    "Auftrag ablehnen": [
       {"stadt": [6, 4]},
-      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH"}, "pruefe": {"auftrag": 1}},
-      {"geh": [0, 2, 1], "truhe": [1, 1], "erwarte": "GOLDRING"}
+      {"hinein": [6, 3], "antworte": {"EHERING": "EIN ANDERMAL"}, "pruefe": {"auftrag": 0, "dungeon_nr": 0}}
     ],
     "zu spät": [
       {"warte": 200, "erwarte": "ZU SPÄT"}
@@ -204,27 +222,29 @@ Die Prüfung sagt nicht, ob sich das Abenteuer lösen lässt. Das zeigt erst die
 }
 ```
 
-Jeder Weg beginnt ein neues Spiel. Ein Schritt enthält eine oder mehrere dieser Angaben:
+Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine oder mehrere dieser Angaben, in dieser Reihenfolge ausgeführt:
 
 | Angabe | Bedeutung |
 |---|---|
+| `"proben": "gelingen"` | ab hier gelingt jede Talent- und Eigenschaftsprobe. Sonst `"misslingen"` oder `"würfeln"` (Anfang) |
+| `"kampf": "gewonnen"` | ab hier das Ergebnis jedes Kampfs (Anfang). Sonst `"verloren"` oder `"geflohen"` |
+| `"warte": 12` | so viele Stunden vergehen |
+| `"geh": [ebene, x, y]` | im Dungeon dorthin laufen, den Weg sucht das Werkzeug. Türen öffnet die Gruppe selbst |
+| `"geh": …, "ebene": 1` | auf eine Treppe laufen, die auf Ebene 1 führt |
 | `"stadt": [x, y]` | in der Stadt dorthin laufen, nur über Straßen |
 | `"hinein": [x, y]` | das Haus oder den Wegweiser auf dem Nachbarfeld betreten. Ein Wegweiser führt auf die Reise, sie läuft bis zur Ankunft |
-| `"geh": [ebene, x, y]` | im Dungeon dorthin laufen, Türen öffnet die Gruppe selbst |
-| `"geh": …, "ebene": 1` | auf eine Treppe laufen, die auf Ebene 1 führt |
 | `"truhe": [x, y]` | die Truhe auf dem Nachbarfeld öffnen und alles nehmen |
-| `"warte": 12` | so viele Stunden vergehen |
-| `"antworte": {"Teil der Frage": "Teil der Antwort"}` | alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
-| `"proben": "gelingen"` | ab hier gelingt jede Talent- und Eigenschaftsprobe. Sonst `"misslingen"` oder `"würfeln"` |
-| `"kampf": "gewonnen"` | ab hier das Ergebnis jedes Kampfs. Sonst `"verloren"` oder `"geflohen"`. Ohne Angabe gewonnen |
-| `"erwarte": "TEXT"` | dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
-| `"pruefe": {"merker": 1}` | danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
+| `"antworte": {"Teil der Frage": "Teil der Antwort"}` | gilt für diesen Schritt, alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
+| `"erwarte": "TEXT"` | nur in `test.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
+| `"pruefe": {"merker": 1}` | nur in `test.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
 
-Nach jedem Schritt speichert und lädt das Werkzeug von selbst. Danach müssen Ort, Karte und alle eigenen Merker gleich sein, sonst meldet es einen Fehler. Das gehört nicht in die Lösung.
+Antworten für alle Schritte stehen einmal unter `"sonst"` neben `"schritte"` oder `"tests"`. Eine Frage, auf die keine Antwort passt, beendet den Lauf mit einer Meldung.
 
-Antworten für alle Schritte stehen einmal unter `"sonst"` neben `"wege"`. `--weg "gut"` spielt nur einen Weg, `--mit` zeigt jeden Text und jede Antwort.
+Nach jedem Schritt speichert und lädt das Werkzeug von selbst. Danach müssen Ort, Karte und alle eigenen Merker gleich sein, sonst meldet es einen Fehler.
 
-Kämpfe finden dabei nicht statt: Ob sie zu schwer sind, zeigt nur das echte Spiel. `kampftext` läuft deshalb nicht.
+`--test "Name"` spielt nur einen Test, die Lösung heißt `Lösung`. `--mit` zeigt jeden Text und jede Antwort.
+
+Kämpfe finden dabei nicht statt, sie enden wie unter `kampf` angegeben. Ob sie zu schwer sind, zeigt nur das echte Spiel. `kampftext` läuft deshalb nicht.
 
 ## Stolperstellen
 

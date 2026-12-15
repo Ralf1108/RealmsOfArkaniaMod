@@ -28,7 +28,7 @@ Diese Datei ist der Einstieg, die Einzelthemen liegen in `docs/dsa-script/`:
    node abenteuer/pruefen.mjs abenteuer/mein_abenteuer
    ```
 4. Hinweise durchgehen: Jeder ist entweder ein Versehen oder gewollt.
-5. `loesung.json` schreiben, einen Weg je Ende, und [durchspielen lassen](docs/dsa-script/abenteuer-bauen.md#durchspielen):
+5. `loesung.json` (kürzester Weg zum Sieg) und `test.json` (andere Enden, Nebenwege, was dabei geschehen muss) schreiben und [durchspielen lassen](docs/dsa-script/abenteuer-bauen.md#durchspielen):
    ```
    node abenteuer/spielen.mjs abenteuer/mein_abenteuer
    ```
@@ -43,7 +43,7 @@ Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfunden
 | `start.abt` | Pflicht. Fassung, Titel, Beginn. Lädt weitere Skripte mit `lade "name"` |
 | weitere `*.abt` | Teile der Handlung. Dürfen `dsa_script` wiederholen, dann muss die Fassung gleich sein |
 | `*.json` | Stadtpläne, Dungeonkarten, Kämpfe |
-| `loesung.json` | Lösungswege für `spielen.mjs`. Das Spiel liest sie nicht |
+| `loesung.json`, `test.json` | Lösung und Tests für `spielen.mjs`. Das Spiel liest sie nicht |
 | `*.NVF` | eigene Bilder, freiwillig. Regeln: [bilder.md](docs/dsa-script/bilder.md) |
 
 Keine weiteren Text- oder Binärformate einführen. Binär sind nur Bilder. Die Formate des Originals (DAT, LTX, DNG, DDT, DTX, FIGHT.LST) baut das Spiel selbst im Speicher, in `Nativ/abenteuer/daten.c`.
@@ -131,7 +131,7 @@ Versuch vom 15.12.2026: Ein Sprachmodell (Sonnet) bekam nur diese Anleitung und 
 | Was war falsch? | ein Fehler in der Handlung: Die alte Frau verriet ihren Hinweis, bevor man bezahlte. So etwas findet kein Werkzeug, nur Lesen oder Spielen |
 | Was fehlte? | Probe der Gruppe, Abgeben, Bezahlen, Stunde, Tage zählen. Gibt es jetzt |
 | Was musste es raten? | Dukaten in Hellern, Uhrzeit, wie weit `zurück` reicht, ob `ankunft` noch einmal läuft. Steht jetzt in der Anleitung |
-| Konnte es sich selbst prüfen? | nur die Form, nicht die Lösbarkeit. Dafür gibt es jetzt `loesung.json` |
+| Konnte es sich selbst prüfen? | nur die Form, nicht die Lösbarkeit. Dafür gibt es jetzt `loesung.json` und `test.json` |
 
 Das Abenteuer liegt in `abenteuer/muehle/`, umgestellt auf die neuen Bausteine und in der Handlung korrigiert.
 
