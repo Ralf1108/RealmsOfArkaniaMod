@@ -2,10 +2,27 @@
 
 Einstieg für alle, die mit DSA Script arbeiten, ob Mensch oder KI. Hier steht, was wir beim Bau gelernt und entschieden haben. Die Sprache selbst beschreibt [docs/dsa-script/](docs/dsa-script/README.md).
 
+## Alle Dateien der Anleitung
+
+Diese Datei ist der Einstieg, die Einzelthemen liegen in `docs/dsa-script/`:
+
+| Datei | Thema |
+|---|---|
+| [README.md](docs/dsa-script/README.md) | Überblick und kleines Beispiel |
+| [sprache.md](docs/dsa-script/sprache.md) | die Sprache: Blöcke, Bedingungen, Geld, Zeit, Truhen |
+| [welt.md](docs/dsa-script/welt.md) | Orte, Wege, Kreuzungen |
+| [daten.md](docs/dsa-script/daten.md) | Stadtpläne, Dungeonkarten und Kämpfe in JSON |
+| [abenteuer-bauen.md](docs/dsa-script/abenteuer-bauen.md) | Ordner, Vorlage, neue Versionen, Prüfen, Durchspielen |
+| [ereignisse.md](docs/dsa-script/ereignisse.md) | wann das Spiel das Skript fragt |
+| [befehle.md](docs/dsa-script/befehle.md), [namen.md](docs/dsa-script/namen.md) | Nachschlagen: Befehle, Merker, feste Namen |
+| [bilder.md](docs/dsa-script/bilder.md) | Bilder: Größen, Farben, Grenzen |
+| [versionen.md](docs/dsa-script/versionen.md) | Fassungen der Schnittstelle |
+| [intern.md](docs/dsa-script/intern.md) | nur für Arbeit am Spiel und an der Schicksalsklinge |
+
 ## Ein Abenteuer schreiben
 
 1. Lesen: [sprache.md](docs/dsa-script/sprache.md), [welt.md](docs/dsa-script/welt.md), [daten.md](docs/dsa-script/daten.md). Nachschlagen: [befehle.md](docs/dsa-script/befehle.md), [ereignisse.md](docs/dsa-script/ereignisse.md), [namen.md](docs/dsa-script/namen.md).
-2. Ordner in `abenteuer/` anlegen, Einstieg ist `start.abt`. Am schnellsten mit der [Vorlage](docs/dsa-script/abenteuer-bauen.md#vorlage) `abenteuer/vorlage/`. Vorbilder: `abenteuer/sonnenkoenig/` (Dungeon), `abenteuer/suedweg/` (Stadt und Wege).
+2. Ordner in `abenteuer/` anlegen, Einstieg ist `start.abt`. Am schnellsten mit der [Vorlage](docs/dsa-script/abenteuer-bauen.md#vorlage) `abenteuer/vorlage/`. Vorbilder: `abenteuer/muehle/` (Dorf, Weg, Kreuzung, Dungeon, mehrere Lösungen, Frist), `abenteuer/sonnenkoenig/` (Dungeon), `abenteuer/suedweg/` (Stadt und Wege).
 3. Prüfen, bis keine Fehler mehr kommen:
    ```
    node abenteuer/pruefen.mjs abenteuer/mein_abenteuer
@@ -99,7 +116,7 @@ node test/abenteuer/pruefe.mjs --sprache
 node test/abenteuer/pruefe.mjs --daten
 node test/abenteuer/pruefe.mjs --pruefung
 node test/abenteuer/pruefe.mjs --umstellung
-node abenteuer/spielen.mjs test/abenteuer/bausteine     # ebenso vorlage, sonnenkoenig, suedweg
+node abenteuer/spielen.mjs test/abenteuer/bausteine     # ebenso muehle, vorlage, sonnenkoenig, suedweg
 node abenteuer/pruefen.mjs
 ```
 
@@ -111,9 +128,12 @@ Versuch vom 15.12.2026: Ein Sprachmodell (Sonnet) bekam nur diese Anleitung und 
 |---|---|
 | Übersetzt es sich? | ja, im ersten Anlauf ohne Fehler, rund 170 Zeilen Skript und zwei Karten |
 | Ist es lösbar? | ja, automatisch durchgespielt: mit Wein, nachts geschlichen, zu spät gekommen |
+| Was war falsch? | ein Fehler in der Handlung: Die alte Frau verriet ihren Hinweis, bevor man bezahlte. So etwas findet kein Werkzeug, nur Lesen oder Spielen |
 | Was fehlte? | Probe der Gruppe, Abgeben, Bezahlen, Stunde, Tage zählen. Gibt es jetzt |
 | Was musste es raten? | Dukaten in Hellern, Uhrzeit, wie weit `zurück` reicht, ob `ankunft` noch einmal läuft. Steht jetzt in der Anleitung |
 | Konnte es sich selbst prüfen? | nur die Form, nicht die Lösbarkeit. Dafür gibt es jetzt `loesung.json` |
+
+Das Abenteuer liegt in `abenteuer/muehle/`, umgestellt auf die neuen Bausteine und in der Handlung korrigiert.
 
 Einschränkung: ein Modell, eine Geschichte, ein Durchlauf. Nicht erprobt sind lange Abenteuer über mehrere Dateien und ein Versuch mit den neuen Bausteinen.
 
