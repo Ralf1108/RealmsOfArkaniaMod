@@ -8,6 +8,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
+| `alter_wert(name [, platz])` | Zahl | nur in umstellung: Wert eines Merkers im alten Spielstand, auch wenn es ihn nicht mehr gibt, sonst 0 |
 | `format(vorlage, werte ...)` | Text | setzt Werte der Reihe nach in %s und %d ein |
 | `verbinde(texte ...)` | Text | hängt Texte aneinander |
 | `gleich(a, b)` | Zahl | 1 = beide Texte sind gleich |
@@ -17,9 +18,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `eingabe(frage, stellen)` | Zahl | fragt nach einer Zahl oder einem Text, Ergebnis -1 = abgebrochen |
 | `frage(frage, antworten ...)` | Zahl | Auswahl, Ergebnis ab 1, -1 = abgebrochen |
 | `frage_pflicht(frage, antworten ...)` | Zahl | wie frage, fragt aber, bis eine Antwort kommt |
-| `gesicht(nummer)` |  | lädt ein Porträt für den nächsten Dialog |
-| `dialog(bild, name, text, antworten ...)` | Zahl | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. bild = mit_gesicht oder ohne_gesicht |
-| `dialog_pflicht(bild, name, text, antworten ...)` | Zahl | wie dialog, fragt aber, bis eine Antwort kommt |
+| `gesicht(gesicht)` |  | lädt ein Porträt für den nächsten Dialog, gesicht.* |
+| `dialog(porträt, name, text, antworten ...)` | Zahl | Gespräch mit Porträt und Antworten, ohne Antworten nur Text. porträt = mit_gesicht oder ohne_gesicht |
+| `dialog_pflicht(porträt, name, text, antworten ...)` | Zahl | wie dialog, fragt aber, bis eine Antwort kommt |
 | `dialog_kurz(gesicht, text)` |  | ein Satz mit Porträt ohne Antworten |
 | `fürwort(geschlecht, fall)` | Text | ER, SIE, IHN ... |
 | `gesicht_von(held)` |  | nimmt das Porträt eines Helden für den nächsten Dialog |
@@ -28,9 +29,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
-| `bild(nummer)` |  | zeigt ein großes Bild des Spiels, bis bild_ende |
+| `bild(bild)` |  | zeigt ein großes Bild des Spiels, bis bild_ende. bild.* |
 | `bild_ende()` |  | beendet das große Bild |
-| `klang(nummer)` |  | spielt ein Geräusch, klang.* |
+| `klang(klang)` |  | spielt ein Geräusch, klang.* |
 | `warte(bilder)` |  | wartet oder bis eine Taste kommt |
 
 ## Zufall und Proben
@@ -106,12 +107,12 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `flucht_nach(feld)` |  | wohin eine Flucht aus dem nächsten Kampf führt, in jede Richtung |
 | `ebene_tiefer()` |  | eine Ebene hinab |
 | `ebene_höher()` |  | eine Ebene hinauf |
-| `dungeon_verlassen()` |  | die Gruppe verlässt den Dungeon |
+| `dungeon_verlassen()` |  | die Gruppe verlässt den Dungeon und steht wieder dort, wo sie ihn betrat. Vom Weg aus betreten: am Ziel der Reise |
 | `auf_karte(kreuzung)` |  | stellt die Gruppe auf die Landkarte an eine eigene Kreuzung, im Dungeon erst dungeon_verlassen |
 | `dungeon_betreten(dungeon)` |  | die Gruppe betritt einen Dungeon an seinem Eingang |
 | `grube(schaden)` |  | Fallgrube, bleibt auf der Karte |
 | `kartenfeld(x, y)` | Zahl | Art eines Felds auf der Karte der Ebene, kartenart.* |
-| `kartenfeld_setze(x, y, art [, zusatz])` |  | ändert ein Feld der Karte. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher |
+| `kartenfeld_setze(x, y, kartenart [, zusatz])` |  | ändert ein Feld der Karte. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher |
 
 ## Zeit und Reise
 
@@ -120,6 +121,12 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `zeit(dauer)` |  | lässt Zeit vergehen, siehe stunden() |
 | `zeit_bis(uhrzeit)` |  | bis zu dieser Tageszeit |
 | `jahreszeit()` | Zahl | jahreszeit.* |
+
+## Ende
+
+| Befehl | Ergebnis | Wirkung |
+|---|---|---|
+| `abenteuer_ende( [, text])` |  | das Abenteuer ist zu Ende: zeigt den Text, danach fragt das Spiel „Neu beginnen“ oder „Spielstand laden“ |
 
 ## Rechnen
 
@@ -133,34 +140,34 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 
 ## Merker
 
-Lesen und setzen wie eine Variable.
+Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Setzen beim Laden als Fehler, dafür gibt es Befehle: `versetze`, `zeit`, `schaden`, `heilung`.
 
 | Merker | Bedeutung |
 |---|---|
-| `x` | Spalte der Gruppe, 0 = Westen |
-| `y` | Zeile der Gruppe, 0 = Norden |
-| `ebene` | Dungeonebene ab 0 |
-| `blick` | 0 Nord, 1 Ost, 2 Süd, 3 West |
-| `dungeon_nr` | 0 = in keinem Dungeon |
-| `ort` | 0 = in keinem Ort |
-| `uhr` | Tageszeit in Zeitschritten |
-| `x_davor` | Spalte vor dem letzten Schritt |
-| `y_davor` | Zeile vor dem letzten Schritt |
-| `datum.tag` | 1 bis 30 |
-| `datum.monat` | 1 = Praios |
-| `datum.jahr` | Jahre Hal |
-| `datum.wochentag` | Nummer des Wochentags |
+| `x` | nur lesen. Spalte der Gruppe, 0 = Westen |
+| `y` | nur lesen. Zeile der Gruppe, 0 = Norden |
+| `ebene` | nur lesen. Dungeonebene ab 0 |
+| `blick` | nur lesen. 0 Nord, 1 Ost, 2 Süd, 3 West |
+| `dungeon_nr` | nur lesen. 0 = in keinem Dungeon |
+| `ort` | nur lesen. 0 = in keinem Ort |
+| `uhr` | nur lesen. Tageszeit in Zeitschritten |
+| `x_davor` | nur lesen. Spalte vor dem letzten Schritt |
+| `y_davor` | nur lesen. Zeile vor dem letzten Schritt |
+| `datum.tag` | nur lesen. 1 bis 30 |
+| `datum.monat` | nur lesen. 1 = Praios |
+| `datum.jahr` | nur lesen. Jahre Hal |
+| `datum.wochentag` | nur lesen. Nummer des Wochentags |
 | `göttergunst[i]` | Ansehen bei den Göttern, gott.* |
-| `feld_davor` | Feld des letzten Schritts, siehe feld() |
+| `feld_davor` | nur lesen. Feld des letzten Schritts, siehe feld() |
 | `textbreite` | Breite der Textfenster |
-| `kampf_nummer` | Nummer des laufenden Kampfs |
+| `kampf_nummer` | nur lesen. Nummer des laufenden Kampfs |
 | `kampf_läuft` | 0 setzen beendet den Kampf |
-| `kampfrunde` | Runde ab 0 |
+| `kampfrunde` | nur lesen. Runde ab 0 |
 | `extra_beute` | 1 = Geld und Punkte der Truhe gibt es auch |
-| `nutzer` | Held, der den Gegenstand benutzt |
-| `held.typ[i]` | typ.*, 0 = Platz ist leer |
-| `held.geschlecht[i]` | 0 = männlich, 1 = weiblich |
-| `held.le[i]` | Lebenspunkte |
+| `nutzer` | nur lesen. Held, der den Gegenstand benutzt |
+| `held.typ[i]` | nur lesen. typ.*, 0 = Platz ist leer |
+| `held.geschlecht[i]` | nur lesen. 0 = männlich, 1 = weiblich |
+| `held.le[i]` | nur lesen. Lebenspunkte |
 | `held.le_max[i]` | höchste Lebenspunkte |
 | `held.ae[i]` | Astralpunkte |
 | `held.ae_max[i]` | höchste Astralpunkte |
@@ -169,20 +176,20 @@ Lesen und setzen wie eine Variable.
 | `held.durst[i]` | 0 bis 100 |
 | `held.eigenschaft[i, j]` | jetziger Wert, Platz: held, eigenschaft.* |
 | `held.talent[i, j]` | Talentwert, Platz: held, talent.* |
-| `held.tot[i]` | 1 = tot |
-| `held.rs[i]` | Rüstungsschutz |
-| `held.be[i]` | Behinderung |
+| `held.tot[i]` | nur lesen. 1 = tot |
+| `held.rs[i]` | nur lesen. Rüstungsschutz |
+| `held.be[i]` | nur lesen. Behinderung |
 | `held.gepäck[i, j]` | Gegenstand, 0 = leer. Platz: held, platz.* |
 | `held.gepäck_anzahl[i, j]` | Stückzahl |
 | `held.gepäck_zerbrochen[i, j]` | 1 = zerbrochen |
 | `held.gepäck_leer[i, j]` | 1 = leer, zum Beispiel ein Wasserschlauch |
 | `held.gepäck_halbleer[i, j]` | 1 = halb leer |
-| `gegner.art[i]` | monster.* |
+| `gegner.art[i]` | nur lesen. monster.* |
 | `gegner.mr[i]` | Magieresistenz |
 | `gegner.bp[i]` | Bewegungspunkte |
 | `gegner.furcht[i]` | 1 = flieht |
 | `gegner.gefesselt[i]` | 1 = gefesselt |
-| `gegner.tot[i]` | 1 = tot |
+| `gegner.tot[i]` | nur lesen. 1 = tot |
 
 ## Fertige Truhenteile
 

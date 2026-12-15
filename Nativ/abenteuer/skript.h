@@ -15,7 +15,7 @@
 
 /* Ereignisse: "bei <name> [schluessel] [(angaben)]". Namen gleich den Punkten in abenteuer.h. */
 #define SKRIPT_EREIGNISSE(E) \
-	E(neues_spiel) E(ort_stelle) E(kreuzung_ankunft) E(dungeon_stelle) E(dungeon_schritt) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
+	E(neues_spiel) E(umstellung) E(ort_stelle) E(gebaeude) E(weg_stelle) E(kreuzung_ankunft) E(dungeon_stelle) E(dungeon_schritt) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
 	E(zeit_tick) E(zeit_5min) E(zeit_stunde) E(zeit_tag) E(zeit_monat) \
 	E(hebel_da) E(hebel) E(dungeon_betreten) E(dungeon_verlassen) E(dungeon_untergang) E(tuer) E(gruppen_vereinen) E(gegenstand_abgelegt) E(gegenstand_benutzt) \
 	E(kampf_merkmale) E(kampf_ausfall) E(lagerkampf) E(kampf_runde) E(kampf_gegner_neu) E(kampf_gegnerzug) E(kampf_gegner_tot) E(kampf_vorteil) E(kampf_waffenbonus) E(gegner_harmlos) E(nsc_kampfzug) \
@@ -38,22 +38,29 @@ int skript_ordner(const char *ordner, char *ergaenzt, size_t platz);	/* Zahl der
 int skript_lade_ordner(const char *ordner);				/* start.abt und was es mit lade nennt: Zahl der Dateien, 0 = kein Abenteuer, -1 = Fehler (dann gilt keine) */
 const char *skript_titel(void);						/* Zeile abenteuer "Titel", sonst NULL */
 void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen wie im Skript angegeben */
-#define SKRIPT_GESPEICHERT 349						/* Bytes fuer eigene Merker im Spielstand */
-void skript_sichern(uint8_t *ziel);
-void skript_lesen(const uint8_t *quelle);
+int skript_version(void);						/* des Abenteuers, Zeile version */
+void skript_umstellen(int von, const char *alt);		/* Bloecke umstellung von + 1 bis heute, alt = der gespeicherte Text */
+int32_t skript_alter_wert(const char *name, int platz);
+int skript_sichern(char *ziel, int platz);				/* eigene Merker als Text, je Zeile Name und Werte. Ergebnis: Laenge */
+void skript_lesen(const char *quelle);					/* unbekannte Namen zaehlen nicht, fehlende behalten ihren Anfangswert */
+int32_t *skript_herkunft(void);						/* 5 Werte im Spielstand: woher die Gruppe den Dungeon betrat, siehe skript_befehle.c. NULL = kein eigenstaendiges Abenteuer */
 struct skript_quelle { const char *datei; int zeile; };			/* Stelle im Skript, fuer Meldungen */
 struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; struct skript_quelle q; };	/* x, y, blick, ebene */
 const int32_t *skript_beginn(void);					/* 13 Werte der Zeile beginn oder NULL */
+void skript_marke(const char *ort, const char *name, int32_t feld);	/* daten.c: Marke in einer Karte, heisst im Skript ort.name */
 struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */
 const struct skript_weg *skript_weg(int nr);				/* NULL = Ende */
 /* eigene Welt, Nummern ab 1, NULL = gibt es nicht */
 struct skript_ort { char *name, *titel, *datei; int x, y, plan, kreuzung; struct skript_quelle q; };		/* datei = eigener Stadtplan, sonst plan = Nummer im Original */
 struct skript_landweg { char *name; int von, von_platz, nach, nach_platz, laenge, tempo, begegnungen, punkte; int16_t *punkt; struct skript_quelle q; };	/* Platz = Nummer des Wegweisers im Ort */
-struct skript_stelle { int weg, meile; };						/* Nummer ab 0, Ereignis reiseereignis mit Nummer + 1 */
+struct skript_stelle { int weg, meile; };						/* Nummer ab 0, Ereignis weg_stelle mit Nummer + 1 */
+struct skript_gebaeude { int ort; char *name; struct skript_quelle q; };		/* Nummer ab 0 = Schluessel des Ereignisses gebaeude */
+const struct skript_gebaeude *skript_gebaeude(int nr);
 const struct skript_ort *skript_ort(int nr);
 const struct skript_landweg *skript_landweg(int nr);
 const struct skript_stelle *skript_stelle(int nr);
 const char *skript_dungeondatei(int dungeon);
+const char *skript_dungeonname(int d);					/* so heisst er im Skript */
 int skript_dungeon_stellen(int dungeon);					/* 1 = der Dungeon hat Stellen */
 const struct skript_dungeon *skript_dungeon(int dungeon);		/* NULL = kein Eingang angegeben */
 const char *skript_meldung(void);					/* letzter Fehler "Datei, Zeile n: ..." oder "" */
@@ -62,6 +69,9 @@ int skript_hat_genau(int ereignis, int schluessel);	/* ohne Rueckfall auf das Er
 int skript_ereignis(int ereignis, int schluessel, int anzahl, const int32_t *werte);	/* 1 = das Skript hat geantwortet */
 int skript_ereignis_da(int ereignis);					/* 1 = irgendein Schluessel */
 const char *skript_ergebnis_text(void);
+int skript_laufend(void);						/* das aeusserste laufende Ereignis, EV_... */
+void skript_bedient(void);						/* der Spieler war dran: die Grenze fuer Endlosschleifen beginnt neu */
+void skript_ende(void);							/* beendet das laufende Ereignis ohne Meldung */
 int32_t skript_ergebnis(void);						/* Wert von "zurueck" im letzten Ereignis */
 
 /* ---------- fuer daten.c ---------- */
@@ -81,6 +91,7 @@ struct skript_merker {
 	const char *name; void *p; int anzahl; signed char groesse, vorzeichen; int zweite;	/* zweite = Laenge der zweiten Zaehlung oder 1 */
 	int32_t (*lies)(int i, int j); void (*setze)(int i, int j, int32_t w);			/* statt p */
 	signed char intern; short ab, bis;							/* intern = nur mit "nutzt intern"; ab, bis = Fassungen, 101 = 1.1, bis 0 = weiterhin */
+	signed char lesen;								/* 1 = setzen nur mit "nutzt intern" */
 };
 extern const struct skript_merker skript_merker_liste[];		/* Ende: name == NULL */
 const struct skript_merker *skript_merker(int nr);
@@ -88,14 +99,17 @@ int32_t skript_merker_wert(int32_t wert, int i);			/* Angabe der Art m: Wert i P
 void skript_merker_setze(int32_t wert, int i, int32_t neu);
 uint8_t *skript_merker_zeiger(int32_t wert);				/* Angabe der Art m */
 
-struct skript_befehl { const char *name, *muster; int32_t (*f)(int anzahl, const int32_t *w); signed char intern; short ab, bis; };	/* Muster: siehe befehle.txt */
+struct skript_befehl { const char *name, *muster; int32_t (*f)(int anzahl, const int32_t *w); signed char intern; short ab, bis; const char *arten; };	/* Muster und Arten: siehe befehle.txt */
 extern const struct skript_befehl skript_befehle[];			/* Ende: name == NULL */
+
+struct skript_angabeart { char art; const char *vorsatz; int von, bis; };	/* Nummern mit Namen: gegenstand, talent ... */
+extern const struct skript_angabeart skript_angabearten[];		/* Ende: art == 0 */
 
 struct skript_name { const char *name; int32_t wert; signed char intern; };
 extern const struct skript_name skript_namen[];				/* sortiert */
 extern const int skript_namen_anzahl;
 
-struct skript_ereignisart { signed char nummer, angaben, intern; short ab, bis; };	/* nummer = es gibt Bloecke je Nummer */
+struct skript_ereignisart { signed char nummer, angaben, intern; short ab, bis; signed char ergebnis, sonst; };	/* nummer = es gibt Bloecke je Nummer; ergebnis = das Spiel erwartet eins, sonst = ohne zurueck */
 extern const struct skript_ereignisart skript_ereignisarten[EV_ZAHL];
 
 struct skript_truhenteil { const char *name; void (*f)(void); };

@@ -20,6 +20,9 @@ Alles steht in `Nativ/abenteuer/befehle.txt`:
 | `name @1.1 = ...` | gibt es ab 1.1 |
 | `name @1.0-1.4 = ...` | gibt es nur bis 1.4. Danach darf derselbe Name etwas anderes bedeuten |
 | `!name = ...` | gehört zum Inneren |
+| `-name = ...` | Merker, den nur `nutzt intern` ändern darf |
+| `... > 0` bei einem Ereignis | das Spiel erwartet ein Ergebnis, die Zahl gilt ohne `zurück` |
+| `name.x = 5` unter `[nummern]` | Name für eine Nummer, die im C-Code keinen hat, zum Beispiel `gesicht.ork` |
 
 1. Zeile eintragen. Braucht der Befehl mehr als eine Funktion des Spiels, kommt der Code nach `skript_befehle.c`.
 2. Neue Fassung in `skript.c` in die Liste `fassungen` eintragen.
@@ -39,6 +42,21 @@ Geprüft sind die Regeln mit zwei Probebefehlen, die es nur in den Tests gibt (`
 
 Beim Ereignis `reiseereignis` gilt: Gibt es einen Block ohne Nummer, läuft immer nur der und startet das einzelne mit dem Befehl `reiseereignis`.
 
+Zeilen, die es nur mit `nutzt intern` gibt: `wegweiser ort.prem, 3 [, wege]` und `hafen ort.prem, 4 [, wege]` (Nummer im Ort und Nummern der Wege. Ohne Wege gilt die nächste Liste der Spieldatei, deshalb dann alle in der Reihenfolge des Originals), `dungeon 4` ohne Karte, `plan ort.thorwal` (Stadtplan des Originals) und `beginn` mit allen 13 Werten: `stadt, ortsart, nummer, x, y, x_davor, y_davor, blick, stunde, wochentag, tag, monat, jahr`.
+
+## Spielstand
+
+Eigene Merker, Version, veränderte Karten und bestrittene Kämpfe stehen als Textdatei `PHEX2.LTX` im Spielstand, Aufbau: Kommentar in `Nativ/abenteuer/paket.c`. `alter_wert` liest daraus. Beim Laden gilt:
+
+1. `abenteuer_passt()` liest nur den Kopf und lehnt fremde und neuere Stände ab, bevor etwas überschrieben ist.
+2. Merker kommen über ihren Namen zurück. `stelle ... einmal` hat einen versteckten Merker `*ort.feld`.
+3. Orte und Dungeons sind im Spiel Nummern. Sie werden über den Namen auf die heutige Nummer gebracht.
+4. Eigene Karten entstehen neu aus den heutigen Dateien. Darauf kommt, was der Spieler verändert hat (offene Tür, erkundetes Feld), außer die neue Version hat genau dieses Feld geändert.
+5. Eigene Kämpfe ebenso: Schon bestrittene bleiben, wie sie sind.
+6. Die Blöcke `umstellung` laufen. Steht die Gruppe danach in einer Wand oder an einem Ort, den es nicht mehr gibt, kommt sie zum Eingang des Dungeons oder an den Beginn.
+
+Test: `pruefe.mjs --umstellung`.
+
 ## Innere Ereignisse
 
 Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteuer.h`.
@@ -57,6 +75,9 @@ Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteue
 | `nsc_kampfzug` | – | held, platz | Zug eines Begleiters | nichts |
 | `auskunft` | Person ab 0 | – | Haus eines Informanten | nichts |
 | `stadt_merkmale` | Stadt | – | Summe aus `merkmal.wache` (Stadtgarde), `merkmal.breit` (Karte 32 Felder breit) | 0 |
+| `ort_betreten` | Stadt | – | jedes Ortsfeld, vor allem anderen: 0 oder 1 = das Skript hat es behandelt, auch Häuser öffnen sich dann nicht, -1 = wie üblich. Öffentlich: `stelle`, `gebäude` | -1 |
+| `sondergebäude` | Nummer im Stadtplan | – | Sondergebäude betreten. Öffentlich: `gebäude` | nichts |
+| `reiseereignis` | Ereignis | – | Ereignis auf dem Weg. Öffentlich: `stelle` im `weg` | nichts |
 | `feldart` | Stadt | x, y | `stadtfeld.*`, Farbe auf der Stadtkarte, -1 = nach Ortsliste | -1 |
 | `wunder_bonus` | Gott | – | Zuschlag auf Wunder im Tempel | 0 |
 | `schmied_zu` | Schmied | – | 1 = geschlossen | 0 |
@@ -95,7 +116,7 @@ Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteue
 | `meldung_held(vorlage)` |  | Textfenster, setzt den ersten handlungsfähigen Helden für %s ein |
 | `ortszeile(text)` |  | Text in die Zeile unter dem Bild |
 | `frage_n(frage, anzahl, antworten ...)` | Zahl | wie frage, zeigt nur die ersten antworten |
-| `dialog_n(bild, name, text, anzahl, antworten ...)` | Zahl | wie dialog, zeigt nur die ersten antworten |
+| `dialog_n(porträt, name, text, anzahl, antworten ...)` | Zahl | wie dialog, zeigt nur die ersten antworten |
 | `gespräch(datei, person)` |  | startet ein Gespräch |
 | `artikel(geschlecht, fall)` | Text | DER, DIE, DAS ... |
 | `beugung(form, nummer, art)` | Text | Name eines Gegenstands mit Artikel |
@@ -215,6 +236,7 @@ Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteue
 | `auskunft()` |  |  |
 | `zauber_analüs()` | Text | Zauber Analüs auf einen Gegenstand |
 | `gebiet_laden(art)` |  |  |
+| `dungeon_aus()` |  | verlässt den Dungeon, ohne die Gruppe irgendwohin zu stellen |
 | `reiseereignis(nummer)` | Zahl | startet den Block bei reiseereignis mit dieser Nummer, 0 = gibt es nicht |
 | `stadtfeld(wert)` | Zahl | Art eines Stadtfelds |
 
@@ -342,6 +364,8 @@ Dazu kommen alle 552 gespeicherten Merker des Spiels unter ihrem Namen `gs_...` 
 
 **waffenbild:** `waffenbild.kein` -1, `waffenbild.melee_knife` 0, `waffenbild.melee_blunt` 1, `waffenbild.melee_blade` 2, `waffenbild.ranged_missile` 3, `waffenbild.ranged_throw` 4, `waffenbild.ranged_spear` 5
 
+**ortsart:** `ortsart.kein` 0, `ortsart.tempel` 2, `ortsart.taverne` 3, `ortsart.heiler` 4, `ortsart.händler` 5, `ortsart.wildnislager` 6, `ortsart.herberge` 7, `ortsart.schmied` 8, `ortsart.markt` 9, `ortsart.bürger` 10, `ortsart.hafen` 11, `ortsart.wegweiser` 12, `ortsart.auskunft` 13, `ortsart.dungeoneingang` 14, `ortsart.haus` 16, `ortsart.sondergebäude` 17, `ortsart.dungeonlager` 18
+
 **händler:** `händler.markt` 90, `händler.treborn_kolberg` 91, `händler.thorwal_zeughaus` 92, `händler.straßenhändler` 93
 
 **zustand:** `zustand.main` 0, `zustand.dead` 1, `zustand.unknown` 2, `zustand.quit` 3, `zustand.timeup` 4, `zustand.outro` 5, `zustand.figquit` 7, `zustand.victory` 99
@@ -352,11 +376,15 @@ Dazu kommen alle 552 gespeicherten Merker des Spiels unter ihrem Namen `gs_...` 
 
 **gebiet:** `gebiet.kein` -1, `gebiet.dungeon` 0, `gebiet.stadt` 1
 
+**ort:** `ort.kein` 0, `ort.thorwal` 1, `ort.serske` 2, `ort.breida` 3, `ort.peilinen` 4, `ort.rovamund` 5, `ort.nordvest` 6, `ort.kravik` 7, `ort.skelellen` 8, `ort.merske` 9, `ort.efferdun` 10, `ort.tjoila` 11, `ort.rukian` 12, `ort.angbodirtal` 13, `ort.auplog` 14, `ort.vilnheim` 15, `ort.bodon` 16, `ort.oberorken` 17, `ort.phexcaer` 18, `ort.groenvelden` 19, `ort.felsteyn` 20, `ort.einsiedlersee` 21, `ort.orkanger` 22, `ort.clanegh` 23, `ort.liskor` 24, `ort.thoss` 25, `ort.tjanset` 26, `ort.ala` 27, `ort.orvil` 28, `ort.overthorn` 29, `ort.rovik` 30, `ort.hjalsingor` 31, `ort.guddasunden` 32, `ort.kord` 33, `ort.treban` 34, `ort.aryn` 35, `ort.runinshaven` 36, `ort.ottarje` 37, `ort.skjal` 38, `ort.prem` 39, `ort.daspota` 40, `ort.rybon` 41, `ort.ljasdahl` 42, `ort.varnheim` 43, `ort.vaermhag` 44, `ort.tyldon` 45, `ort.vidsand` 46, `ort.brendhil` 47, `ort.manrin` 48, `ort.faehrstation_tjoila` 49, `ort.faehre_angbodirtal` 50, `ort.hjallander_hof` 51, `ort.leuchtturm_runin` 52
+
 **stadtfeld:** `stadtfeld.straße` 0, `stadtfeld.tempel` 1, `stadtfeld.haus_1` 2, `stadtfeld.haus_2` 3, `stadtfeld.haus_3` 4, `stadtfeld.haus_4` 5, `stadtfeld.wasser` 6, `stadtfeld.gras` 7, `stadtfeld.wegweiser` 8, `stadtfeld.herberge_taverne` 9, `stadtfeld.händler` 10, `stadtfeld.schmied` 11, `stadtfeld.heiler` 12, `stadtfeld.schwarzer_finger` 13
 
 **dungeon:** `dungeon.kein` 0, `dungeon.totenschiff` 1, `dungeon.verfallene_herberge` 2, `dungeon.spinnenhoehle` 3, `dungeon.wolfshoehle` 4, `dungeon.goblinhoehle` 5, `dungeon.daspotaschatz` 6, `dungeon.ruine_des_schwarzmagiers` 7, `dungeon.orkbehausung` 8, `dungeon.kultstaette_des_namenlosen` 9, `dungeon.drachenhort` 10, `dungeon.piratenhoehle` 11, `dungeon.zwergenfeste` 12, `dungeon.verlassene_mine` 13, `dungeon.zwingfeste` 14, `dungeon.hyggeliks_ruine` 15
 
 **geheimtür:** `geheimtür.hidden` 0, `geheimtür.discovered` 1, `geheimtür.open` 2
+
+**landweg:** `landweg.thorwal_vaermhag` 1, `landweg.vaermhag_varnheim` 2, `landweg.varnheim_daspota` 3, `landweg.thorwal_serske` 4, `landweg.serske_merske` 5, `landweg.merske_efferdun` 6, `landweg.serske_breida` 7, `landweg.f_tjoila_tjoila` 8, `landweg.tjoila_breida` 9, `landweg.breida_peilinen` 10, `landweg.peilinen_rovamund` 11, `landweg.rovamund_nordvest` 12, `landweg.nordvest_kravik` 13, `landweg.kravik_skelelle` 14, `landweg.thorwal_f_tjoila` 15, `landweg.f_tjoila_rukian` 16, `landweg.rukian_f_angbod` 17, `landweg.f_angbod_auplog` 18, `landweg.f_angbod_angbodir` 19, `landweg.auplog_vilnheim` 20, `landweg.vilnheim_bodon` 21, `landweg.vilnheim_phexcaer` 22, `landweg.phexcaer_groenvel` 23, `landweg.phexcaer_einsiedl` 24, `landweg.varnheim_auplog` 25, `landweg.daspota_rybon` 26, `landweg.daspota_ottarje` 27, `landweg.ottarje_skjal` 28, `landweg.skjal_prem` 29, `landweg.prem_kord` 30, `landweg.ottarje_orvil` 31, `landweg.orvil_ala` 32, `landweg.ala_tjanset` 33, `landweg.tjanset_liskor` 34, `landweg.liskor_clanegh` 35, `landweg.ala_thoss` 36, `landweg.thoss_liskor` 37, `landweg.tjanset_thoss` 38, `landweg.vilnheim_oberorke` 39, `landweg.oberorke_felsteyn` 40, `landweg.felsteyn_orkanger` 41, `landweg.orkanger_clanegh` 42, `landweg.clanegh_tyldon` 43, `landweg.tyldon_vidsand` 44, `landweg.oberorke_einsiedl` 45, `landweg.felsteyn_einsiedl` 46, `landweg.rybon_thoss` 47, `landweg.skjal_orvil` 48, `landweg.skelelle_phexcaer` 49, `landweg.merske_rovamund` 50, `landweg.orvil_rovik` 51, `landweg.ljasdahl_circular` 52, `landweg.ljasdahl_hjalla_h` 53, `landweg.runinsha_l_runin_1` 54, `landweg.runinsha_l_runin_middle` 55, `landweg.brendhil_manrin` 56, `landweg.einsiedl_circular` 57, `landweg.l_runin_runinsha_2` 58, `landweg.crosslink` 59
 
 **richtung:** `richtung.change_to_forward` -1, `richtung.forward` 0, `richtung.change_to_backward` 1, `richtung.backward` 2
 

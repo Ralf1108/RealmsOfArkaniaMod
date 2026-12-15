@@ -685,6 +685,12 @@ signed int load_game_state(void)
 			return retval;
 		}
 
+#if !defined(__BORLANDC__)
+		if (!neu && !abenteuer_passt(handle_sg)) {
+			close(handle_sg);
+			return -1;
+		}
+#endif
 		call_mouse_bg();
 
 		/* something ani related */
@@ -764,6 +770,9 @@ signed int load_game_state(void)
 			}
 		}
 
+#if !defined(__BORLANDC__)
+		abenteuer_lesen();
+#endif
 		/* clear the heroes */
 		hero_i = get_hero(0);
 		for (i = 0; i <= 6; i++, hero_i++) {
@@ -858,6 +867,9 @@ signed int load_game_state(void)
 		if (neu) abenteuer_anfang();
 #endif
 		load_area_description(2);
+#if !defined(__BORLANDC__)
+		if (!neu) abenteuer_geladen();
+#endif
 
 		g_update_statusline = sl_bak;
 		g_ani_enabled = ani_bak;

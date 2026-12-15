@@ -1,5 +1,7 @@
 # Fassungen der Schnittstelle
 
+Hier geht es um die Sprache, also `dsa_script 1.0`. Die Version des einzelnen Abenteuers ist etwas anderes: [Neue Version, alte Spielstände](abenteuer-bauen.md#neue-version-alte-spielstände).
+
 Jedes Abenteuer sagt, womit es arbeitet:
 
 ```

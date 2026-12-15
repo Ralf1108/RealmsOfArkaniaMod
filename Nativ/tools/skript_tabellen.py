@@ -8,17 +8,19 @@ from pathlib import Path
 N = Path(__file__).resolve().parents[1]; SRC = N / 'src'; DOCS = N.parent / 'docs/dsa-script'
 
 def ascii_(s): return s.translate(str.maketrans({'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss'}))   # so vergleicht auch das Spiel
+ARTEN = {'gegenstand': 'g', 'talent': 't', 'eigenschaft': 'e', 'zauber': 'z', 'krankheit': 'k', 'blick': 'b', 'kartenart': 'K', 'klang': 's', 'gesicht': 'h', 'bild': 'a', 'fall': 'f'}   # Name der Angabe -> Art, siehe skript_angabearten
 def fassung(s): h, n = s.split('.'); return int(h) * 100 + int(n)
 
 class Eintrag:
-    """Zeile aus befehle.txt: [!]name [@ab[-bis]] = rest | text"""
+    """Zeile aus befehle.txt: [!|-]name [@ab[-bis]] = rest | text.  ! = intern, - = nur lesen"""
     def __init__(s, nr, zeile):
-        kopf, _, s.text = zeile.partition('|'); s.text = s.text.strip(); m = re.fullmatch(r'(!?)(\S+)(?:\s+@(\d+\.\d+)(?:-(\d+\.\d+))?)?\s*=\s*(.*?)\s*', kopf)
+        kopf, _, s.text = zeile.partition('|'); s.text = s.text.strip(); m = re.fullmatch(r'([!-]?)(\S+)(?:\s+@(\d+\.\d+)(?:-(\d+\.\d+))?)?\s*=\s*(.*?)\s*', kopf)
         if not m: raise SystemExit(f'befehle.txt:{nr}: {zeile}')
-        s.intern = bool(m[1]); s.name = m[2]; s.ab = fassung(m[3] or '1.0'); s.bis = fassung(m[4]) if m[4] else 0; s.rest = m[5]; s.gruppe = ''
+        s.intern = m[1] == '!'; s.lesen = m[1] == '-'; s.name = m[2]; s.ab = fassung(m[3] or '1.0'); s.bis = fassung(m[4]) if m[4] else 0; s.rest = m[5]; s.gruppe = ''
     def gilt(s, v): return not s.intern and s.ab <= v and (not s.bis or v <= s.bis)
     def c(s): return f'{int(s.intern)}, {s.ab}, {s.bis}'
 
+NUMMERN = {}   # Abschnitt [nummern]
 def lies_befehle():
     R = {k: [] for k in ('befehle', 'merker', 'namen', 'truhen', 'ereignisse')}; D = {}; teil = 'befehle'; gruppe = ''
     for nr, z in enumerate((N / 'abenteuer/befehle.txt').read_text(encoding='utf-8').splitlines(), 1):
@@ -27,13 +29,16 @@ def lies_befehle():
         if not z or z.startswith('#'): continue
         if z[0] == '[': teil = z.strip('[]'); continue
         if teil == 'deutsch': k, v = (x.strip() for x in z.split('=')); D[k] = v; continue
+        if teil == 'nummern': k, v = (x.strip() for x in z.split('=')); NUMMERN[k] = int(v); continue
         e = Eintrag(nr, z); e.gruppe = gruppe
         if teil == 'befehle':
             m = re.fullmatch(r'(\*?\w+)\s*(\S*)\s*>\s*([-zhit])', e.rest)
             if not m: raise SystemExit(f'befehle.txt:{nr}: {z}')
-            e.f, e.muster, e.erg = m.groups()
+            e.f, e.muster, e.erg = m.groups(); w = re.search(r'\(([^()]*)\)$', e.text); w = [x.split()[0] for x in w[1].split(', ')] if w else []; n = len(re.sub('[?*]', '', e.muster))
+            if not e.intern and len(w) != n and not (len(w) == n + 1 and e.muster[-1] == '*'): raise SystemExit(f'befehle.txt:{nr}: {n} Angaben, aber {len(w)} Namen: {z}')
+            e.arten = ''.join(ARTEN.get(x, '-') for x in w[:n])
         elif teil == 'merker': m = re.fullmatch(r'(\S+?)(?:\s+(\d+))?(?:\s+(\d+))?', e.rest); e.f, e.n, e.m = m[1], int(m[2] or 1), int(m[3] or 1)
-        elif teil == 'ereignisse': w = e.rest.split(); e.nummer = '' if w[0] == '-' else w[0]; e.angaben = w[1:]
+        elif teil == 'ereignisse': e.rest, _, e.sonst = (x.strip() for x in e.rest.partition('>')); w = e.rest.split(); e.nummer = '' if w[0] == '-' else w[0]; e.angaben = w[1:]
         R[teil].append(e)
     for a in ('befehle', 'merker'):   # derselbe Name nur in getrennten Fassungen
         for i, x in enumerate(R[a]):
@@ -72,6 +77,7 @@ def feste_namen(V, D):
                 if d != '-': A[n] = (f'{p.name}.{d}', W[n], p.intern)
     A |= {c: (n, w, False) for c, n, w in (('NORTH', 'nord', 0), ('EAST', 'ost', 1), ('SOUTH', 'süd', 2), ('WEST', 'west', 3), ('1', 'mit_gesicht', 1), ('0', 'ohne_gesicht', 0))}
     A |= {c: (n, int(re.search(rf'#define {c}\s+(\d+)', t)[1]), True) for c, n in (('KAMPF_ZWEIKAMPF', 'merkmal.zweikampf'), ('KAMPF_LAGER_WILDNIS', 'merkmal.lager_wildnis'), ('KAMPF_LAGER_DUNGEON', 'merkmal.lager_dungeon'), ('STADT_WACHE', 'merkmal.wache'), ('STADT_BREIT', 'merkmal.breit'))}
+    A |= {f'{w} /* {n} */': (n, w, False) for n, w in NUMMERN.items()}
     gesehen = {}
     for c, (n, _, _) in A.items():
         if gesehen.setdefault(ascii_(n), c) != c: raise SystemExit(f'{n} steht für {gesehen[ascii_(n)]} und {c}')
@@ -82,8 +88,8 @@ def feste_namen(V, D):
 def schnittstelle(R, A, v):
     """Alles Öffentliche der Fassung v, eine Zeile je Zusage"""
     Z = [f'befehl {e.name} {e.muster or "-"} > {e.erg}' for e in R['befehle'] if e.gilt(v)]
-    Z += [f'merker {e.name} {e.n} {e.m}' for e in R['merker'] if e.gilt(v)]
-    Z += [f'ereignis {e.name} {e.nummer or "-"} {" ".join(e.angaben)}'.rstrip() for e in R['ereignisse'] if e.gilt(v)]
+    Z += [f'merker {e.name} {e.n} {e.m}{" lesen" if e.lesen else ""}' for e in R['merker'] if e.gilt(v)]
+    Z += [f'ereignis {e.name} {e.nummer or "-"} {" ".join(e.angaben)}{" > " + e.sonst if e.sonst else ""}'.rstrip() for e in R['ereignisse'] if e.gilt(v)]
     Z += [f'truhenteil {e.name}' for e in R['truhen'] if e.gilt(v)]
     return [ascii_(z) for z in Z + [f'name {n} = {w}' for n, w, intern in A.values() if not intern]]
 
@@ -102,10 +108,10 @@ def beschreibung(R, A, GS, T):
             if e.gruppe != g: Z += ['', f'## {e.gruppe}', '', '| Befehl | Ergebnis | Wirkung |', '|---|---|---|']; g = e.gruppe
             m = re.match(r'(.*?)\s*\(([^()]*)\)$', e.text); w = m[2] if m else ''; i = e.muster.find('?'); w = w if i < 0 or ' ...' in w else ', '.join(w.split(', ')[:i]) + ' [, ' + ', '.join(w.split(', ')[i:]) + ']'; Z.append(f'| `{e.name}({w})`{seit(e)} | {dict(zip("-zhit", ("", "Zahl", "Held", "Held", "Text")))[e.erg]} | {m[1] if m else e.text} |')
         return Z
-    def merker(L): return ['| Merker | Bedeutung |', '|---|---|'] + [f'| `{e.name}{"[i, j]" if e.m > 1 else "[i]" if e.n > 1 else ""}`{seit(e)} | {e.text} |' for e in L]
+    def merker(L): return ['| Merker | Bedeutung |', '|---|---|'] + [f'| `{e.name}{"[i, j]" if e.m > 1 else "[i]" if e.n > 1 else ""}`{seit(e)} | {"nur lesen. " if e.lesen else ""}{e.text} |' for e in L]
     oeffentlich, innen = ([e for e in R['befehle'] if e.intern == i] for i in (False, True))
     D = ['# Befehle und Merker', '', KOPF, '', 'Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](versionen.md). Einführung: [sprache.md](sprache.md), feste Namen wie `gegenstand.seil`: [namen.md](namen.md).', *befehle(oeffentlich)]
-    D += ['', '## Merker', '', 'Lesen und setzen wie eine Variable.', '', *merker([e for e in R['merker'] if not e.intern]), '', '## Fertige Truhenteile', '', ', '.join(f'`{e.name}`' for e in T), '']
+    D += ['', '## Merker', '', 'Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Setzen beim Laden als Fehler, dafür gibt es Befehle: `versetze`, `zeit`, `schaden`, `heilung`.', '', *merker([e for e in R['merker'] if not e.intern]), '', '## Fertige Truhenteile', '', ', '.join(f'`{e.name}`' for e in T), '']
     (DOCS / 'befehle.md').write_text('\n'.join(D), encoding='utf-8', newline='\n')
     D = ['# Feste Namen', '', KOPF, '', 'Sie stehen für Nummern des Spiels: `gib gegenstand.seil` ist dasselbe wie `gib 121`.', '']; G = {}
     for n, w, intern in A.values():
@@ -143,21 +149,25 @@ def main():
         zeiger = e.f[0] == '*'; c = e.f.lstrip('*')
         if zeiger: Z.append(f'static int32_t l{k}(int i, int j) {{ return HP({c}); }} static void s{k}(int i, int j, int32_t w) {{ *(struct struct_hero **)&{c} = H(w); }}')
         else: Z.append(f'static int32_t l{k}(int i, int j) {{ return {c}; }} static void s{k}(int i, int j, int32_t w) {{ {c} = w; }}')
-        L.append(f'\t{{ "{ascii_(e.name)}", NULL, {e.n * e.m}, 0, 0, {e.m}, l{k}, s{k}, {e.c()} }},')
+        L.append(f'\t{{ "{ascii_(e.name)}", NULL, {e.n * e.m}, 0, 0, {e.m}, l{k}, s{k}, {e.c()}, {int(e.lesen)} }},')
     for v, (g, s, dim) in GS.items(): L.append(f'\t{{ "{v}", (void *){v if dim else "&" + v}, sizeof({v}) / {g}, {g}, {s}, 1, NULL, NULL, 1, 100, 0 }},')
     Z += ['', '/* am Ende intern, ab, bis: siehe skript.h */', 'const struct skript_merker skript_merker_liste[] = {', *L, '\t{ NULL }', '};', '', 'const struct skript_name skript_namen[] = {']
     Z += [f'\t{{ "{n}", {c}, {i} }},' for n, c, i in sorted(((ascii_(n), c, int(i)) for c, (n, _, i) in A.items()), key=lambda z: z[0].encode())]
     Z += ['};', 'const int skript_namen_anzahl = sizeof(skript_namen) / sizeof(skript_namen[0]);', '', 'const struct skript_truhenteil skript_truhenteile[] = {', *[f'\t{{ "{ascii_(e.name)}", (void (*)(void)){e.rest} }},' for e in T], '\t{ NULL }', '};', '']
+    W = {}
+    for n, w, _ in A.values(): W.setdefault(n.partition('.')[0], []).append(w)
+    W['blick'] = [0, 3]
+    Z += ['/* Arten der Angaben: Buchstabe, Vorsatz der Namen, kleinster und groesster Wert */', 'const struct skript_angabeart skript_angabearten[] = {', *[f'\t{{ \'{b}\', "{ascii_(v)}", {min(W[v])}, {max(W[v])} }},' for v, b in ARTEN.items()], '\t{ 0 }', '};', '']
     P = []
     for k, b in enumerate(B):
         if b.f[0] == '*': f = 'bf_' + b.f[1:]; Z.append(f'int32_t {f}(int n, const int32_t *w);')
         else:
             f = f'b{k}'; arg = [{'z': 'w[%d]', 'h': 'get_hero(w[%d])', 'H': 'H(w[%d])', 't': 'skript_text(w[%d])', 'T': 'T(w[%d])', 'm': 'skript_merker_zeiger(w[%d])'}[x] % i for i, x in enumerate(b.muster)]
             ruf = f'{b.f}({", ".join(arg)})'; Z.append(f'static int32_t {f}(int n, const int32_t *w) {{ ' + {'-': f'{ruf}; return 0;', 'z': f'return {ruf};', 'i': f'return {ruf};', 'h': f'return HP({ruf});', 't': f'return skript_text_neu((char *){ruf});'}[b.erg] + ' }')
-        P.append(f'\t{{ "{ascii_(b.name)}", "{b.muster}", {f}, {b.c()} }},')
+        P.append(f'\t{{ "{ascii_(b.name)}", "{b.muster}", {f}, {b.c()}, "{b.arten}" }},')
     PROBE = ['#ifdef SKRIPT_PRUEFUNG\t/* nur Tests: ein Befehl, den es erst ab 1.1 gibt, und einer, der in 2.0 etwas anderes tut */', 'static int32_t p1(int n, const int32_t *w) { return 1; } static int32_t p2(int n, const int32_t *w) { return 2; }', '#endif']
-    Z += ['', *PROBE, '', 'const struct skript_befehl skript_befehle[] = {', *P, '#ifdef SKRIPT_PRUEFUNG', '\t{ "probe_neu", "", p1, 0, 101, 0 }, { "probe_alt", "", p1, 0, 100, 101 }, { "probe_alt", "", p2, 0, 200, 0 },', '#endif', '\t{ NULL }', '};', '']
-    Z += ['/* Nummer ja/nein, Zahl der Angaben, intern, ab, bis */', 'const struct skript_ereignisart skript_ereignisarten[EV_ZAHL] = {', *[f'\t[EV_{ascii_(e.name)}] = {{ {int(bool(e.nummer))}, {len(e.angaben)}, {e.c()} }},' for e in E], '};', '']
+    Z += ['', *PROBE, '', 'const struct skript_befehl skript_befehle[] = {', *P, '#ifdef SKRIPT_PRUEFUNG', '\t{ "probe_neu", "", p1, 0, 101, 0, "" }, { "probe_alt", "", p1, 0, 100, 101, "" }, { "probe_alt", "", p2, 0, 200, 0, "" },', '#endif', '\t{ NULL }', '};', '']
+    Z += ['/* Nummer ja/nein, Zahl der Angaben, intern, ab, bis, erwartet ein Ergebnis, Ergebnis ohne zurueck */', 'const struct skript_ereignisart skript_ereignisarten[EV_ZAHL] = {', *[f'\t[EV_{ascii_(e.name)}] = {{ {int(bool(e.nummer))}, {len(e.angaben)}, {e.c()}, {int(bool(e.sonst))}, {e.sonst or 0} }},' for e in E], '};', '']
     (N / 'abenteuer/skript_tabellen.c').write_text('\n'.join(Z), encoding='utf-8', newline='\n')
     beschreibung(R, A, GS, T)
     print(f'{len(B)} Befehle, {len(M)} + {len(GS)} Merker, {len(E)} Ereignisse, {len(A)} Namen; intern: {sum(b.intern for b in B)} Befehle, {sum(m.intern for m in M)} + {len(GS)} Merker, {sum(e.intern for e in E)} Ereignisse')

@@ -1,0 +1,64 @@
+# Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
+# Lösung: im Haus der Witwe den Auftrag annehmen, im Keller die Spinnen besiegen, den Ring aus der Truhe holen, zurück zur Witwe.
+dsa_script 1.0
+abenteuer "Der Keller der Witwe"
+version 1
+
+beginn dorf, platz, nord
+
+merker auftrag                        # 0 = noch nicht gefragt, 1 = angenommen
+merker ring_gefunden
+
+bei neues_spiel
+  ausgabe "Euer Weg führt in ein kleines Dorf. In einem Haus am Platz brennt noch Licht."
+
+funktion witwe(satz)
+  gesicht gesicht.alte_frau
+  dialog mit_gesicht, "Witwe Alruna", satz
+
+ort dorf "Birkenau", 200, 150
+  plan "dorf"
+
+  stelle brunnen einmal
+    ausgabe "Am Brunnen hört ihr zwei Mägde flüstern: „Bei der Witwe Alruna rumort es nachts im Keller.“"
+
+  gebäude "Haus der Witwe"
+    wenn ring_gefunden
+      witwe "„Mein Ring! Dass ich den noch einmal sehe.“"
+      ap_jeder 20
+      abenteuer_ende "Die Witwe bewirtet euch, bis der Morgen graut.\n\nIhr habt das Abenteuer bestanden!"
+    wenn nicht auftrag
+      gesicht gesicht.alte_frau
+      antwort = dialog_pflicht(mit_gesicht, "Witwe Alruna", "„In meinem Keller sind Spinnen, groß wie Hunde. Und irgendwo da unten liegt mein Ehering. Helft ihr mir?“", "„Natürlich.“", "„Ein andermal.“")
+      wenn antwort = 2
+        zurück 1                      # die Gruppe bleibt draußen
+      auftrag = 1
+    wenn janein("Die Kellertür steht offen. Hinabsteigen?")
+      dungeon_betreten keller
+    zurück 1
+
+dungeon keller "keller"
+  eingang eingang, nord
+  bilder stein
+  ausgang treppe                      # zurück vor das Haus
+
+  stelle spuren einmal
+    held = erster_held()
+    wenn talentprobe(held, talent.faehrtensuchen, 0) > 0
+      ausgabe format("%s kniet nieder. Klebrige Fäden, ganz frisch. Sie führen nach Westen.", name(held))
+      ap_jeder 2
+    sonst
+      ausgabe "Es knirscht unter euren Füßen, mehr könnt ihr nicht erkennen."
+
+  kampftext (kampf)
+    ausgabe "Aus der Dunkelheit glitzern viele Augen. Die Spinnen greifen an!"
+
+  truhe kiste
+    ap 5
+    geld 100
+    beute
+      wenn nicht ring_gefunden
+        ring_gefunden = 1
+        ausgabe "Zwischen Lumpen und alten Netzen glänzt ein schmaler Goldring."
+      sonst
+        ausgabe "Hier ist nichts mehr zu holen."

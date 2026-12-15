@@ -805,6 +805,12 @@ signed int load_game_state(void)
 			return retval;
 		}
 
+#if !defined(__BORLANDC__)
+		if (!neu && !abenteuer_passt(handle_sg)) {
+			close(handle_sg);
+			return -1;
+		}
+#endif
 		call_mouse_bg();
 
 		/* something ani related */
@@ -878,7 +884,6 @@ signed int load_game_state(void)
 			if (status_buf != NULL) {
 				_read(handle_sg, status_buf, status_length);
 				status_from_dos(status_buf);
-				abenteuer_lesen(status_buf);
 				free(status_buf);
 			}
 		}
@@ -912,6 +917,9 @@ signed int load_game_state(void)
 			}
 		}
 
+#if !defined(__BORLANDC__)
+		abenteuer_lesen();
+#endif
 		/* clear the heroes */
 		hero_i = get_hero(0);
 		for (i = 0; i <= 6; i++, hero_i++) {
@@ -1039,6 +1047,9 @@ signed int load_game_state(void)
 		if (neu) abenteuer_anfang();
 #endif
 		load_area_description(2);
+#if !defined(__BORLANDC__)
+		if (!neu) abenteuer_geladen();
+#endif
 
 		g_update_statusline = sl_bak;
 		g_ani_enabled = ani_bak;
@@ -1262,7 +1273,7 @@ signed int save_game_state(void)
 			uint8_t *status_buf = (uint8_t*)calloc(STATUS_DOS_LENGTH, 1);
 			if (status_buf != NULL) {
 				status_to_dos(status_buf);
-				abenteuer_sichern(status_buf);
+				abenteuer_sichern();
 				filepos += write(handle_sg, status_buf, status_length);
 				free(status_buf);
 			}

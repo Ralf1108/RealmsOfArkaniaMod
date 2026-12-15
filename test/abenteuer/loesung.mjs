@@ -20,28 +20,37 @@ const WEGE = {
     { hinein: [8, 12], antworte: { 'VON FLOMERSHEIM': 'ZURÜCK' }, pruefe: { ort: 2 } },
     { stadt: [6, 3] }, { hinein: [6, 2], antworte: { WOHIN: 'THORWAL' }, pruefe: { ort: 1, x: 25, y: 12 } },
   ],
+  vorlage: [
+    { pruefe: { ort: 1, x: 9, y: 5 } }, { stadt: [7, 4], erwarte: 'ZWEI MÄGDE' }, { stadt: [6, 4] },
+    { hinein: [6, 3], antworte: { EHERING: 'EIN ANDERMAL' }, pruefe: { auftrag: 0, dungeon_nr: 0, x: 6, y: 4 } },
+    { hinein: [6, 3], antworte: { EHERING: 'NATÜRLICH' }, erwarte: 'KELLERTÜR', pruefe: { auftrag: 1, dungeon_nr: 1 } },
+    { geh: [0, 8, 8], erwarte: 'NETZE|FÄDEN|KNIRSCHT' }, { geh: [0, 5, 2], erwarte: 'KAMPF 1' }, { geh: [0, 2, 1], truhe: [1, 1], erwarte: 'GOLDRING', pruefe: { ring_gefunden: 1 } },
+    { speichern_laden: true, pruefe: { ring_gefunden: 1 } },
+    { geh: [0, 8, 10], pruefe: { dungeon_nr: 0, ort: 1, x: 6, y: 4 } },
+    { hinein: [6, 3], erwarte: 'ABENTEUER BESTANDEN' },
+  ],
   sonnenkoenig: [
     { erwarte: 'SEIT DREI TAGEN' },
-    { geh: [0, 3, 7], antworte: { 'FEINE LÖCHER': 'GEDUCKT', 'ALTER MANN': 'WASSER GEBEN' }, erwarte: 'ER TRINKT GIERIG', pruefe: { harun: 2, pfeile_vorbei: 1 } },
+    { geh: [0, 3, 7], antworte: { 'FEINE LÖCHER': 'GEDUCKT', 'ALTER MANN': 'WASSER GEBEN' }, erwarte: 'ER TRINKT GIERIG', pruefe: { harun: 2 } },
     { geh: [0, 10, 12], truhe: [10, 11], erwarte: 'GRABRÄUBER' },
     { geh: [0, 7, 14] }, { geh: [0, 7, 15], erwarte: 'RÜHRT SICH NICHT' },
     { geh: [0, 3, 7], erwarte: 'VERGESST DAS NICHT' },
     { geh: [0, 12, 7], erwarte: 'KAMPF 23' },
     { geh: [0, 3, 4], erwarte: 'FEINER SAND' },
-    { speichern_laden: true, pruefe: { harun: 2, pfeile_vorbei: 1, obelisk_gelöst: 0 } },
+    { speichern_laden: true, pruefe: { harun: 2, obelisk_gelöst: 0 } },
     { geh: [0, 13, 2], antworte: { 'VOR DEN OBELISKEN': 'DER KÖNIG' }, erwarte: 'FLAMMEN ROT', pruefe: { obelisk_gelöst: 0 } },
     { geh: [0, 14, 1], erwarte: 'EIN KRUG', pruefe: { krug_leer: 1 } },
     { geh: [0, 13, 2], antworte: { 'VOR DEN OBELISKEN': 'DER SCHATTEN' }, erwarte: 'LEUCHTEN GOLDEN', pruefe: { obelisk_gelöst: 1 } },
     { geh: [0, 8, 2], truhe: [8, 1], erwarte: 'SEIDE' },
     { geh: [0, 3, 1], erwarte: 'KAMPF 24' },
     { geh: [0, 1, 1], ebene: 1 },
-    { geh: [1, 4, 4], erwarte: 'KÄFER', pruefe: { käfer_vorbei: 1 } },
-    { speichern_laden: true, pruefe: { obelisk_gelöst: 1, käfer_vorbei: 1, sonnenscheibe: 0 } },
+    { geh: [1, 4, 4], erwarte: 'KÄFER' },
+    { speichern_laden: true, pruefe: { obelisk_gelöst: 1, sonnenscheibe: 0 } },
     { geh: [1, 10, 6], erwarte: 'KAMPF 27' },
     { geh: [1, 11, 7], truhe: [11, 8], erwarte: 'SONNENSCHEIBE', pruefe: { sonnenscheibe: 1 } },
     { geh: [1, 1, 1], ebene: 0 },
     { geh: [0, 3, 7], erwarte: 'GEHT VORAUS' },
-    { geh: [0, 7, 15], erwarte: 'ABENTEUER BESTANDEN', pruefe: { dungeon_nr: 0, ort: 1, x: 9, y: 8 } },
+    { geh: [0, 7, 15], erwarte: 'ABENTEUER BESTANDEN' },
   ],
 };
 
@@ -113,7 +122,7 @@ export async function loesung(lade, name, skriptzeilen, laufzeitfehler, ordner) 
         M._spiel_tun(2, 0); M._spiel_tun(wert('dungeon_nr') ? 0 : 3, 0);
         if (String(wo()) !== String(ort)) throw new Error(`nach dem Laden auf ${wo()} statt ${ort}`); gesamt.forEach((v, k) => { if (M.HEAPU8[M._spiel_karte() + k] !== v) throw new Error('Karte nach dem Laden anders: Feld ' + k); }); }
       const neu = log.slice(ab).join('\n');
-      if (s.erwarte && !neu.includes(s.erwarte)) throw new Error(`Text fehlt: ${s.erwarte}\n  gelesen: ${neu}`);
+      if (s.erwarte && !s.erwarte.split('|').some(t => neu.includes(t))) throw new Error(`Text fehlt: ${s.erwarte}\n  gelesen: ${neu}`);
       for (const [m, w] of Object.entries(s.pruefe ?? {})) if (wert(m) !== w) throw new Error(`${m} ist ${wert(m)} statt ${w}`);
     } catch (e) { fehler++; console.log(`Schritt ${i + 1} ${t}\n  ${e.stack ?? e}\n  Ort ${wo()} Blick ${wert('blick')}`); break; }
   }

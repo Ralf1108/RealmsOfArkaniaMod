@@ -11,6 +11,7 @@
 
 #include "skript.h"
 #include "pruefung.h"
+#include "daten.h"
 
 /* ==================== Gemeinsames ==================== */
 enum { OP_ZAHL, OP_LOKAL, OP_SETZE_LOKAL, OP_MERKER, OP_SETZE_MERKER, OP_WEG, OP_NICHT, OP_MINUS,
@@ -22,9 +23,10 @@ enum { OP_ZAHL, OP_LOKAL, OP_SETZE_LOKAL, OP_MERKER, OP_SETZE_MERKER, OP_WEG, OP
 #define TIEFE 32
 
 static int32_t *code; static int code_n, code_max;
-static struct eintrag { int art, schluessel, start, parameter, lokale, datei, zeile; } *eintraege; static int eintrag_n, eintrag_max;
+/* naechster = Nummer + 1 des naechsten Blocks zum selben Ereignis, folge = steht hinter einem anderen, einmal = Nummer + 1 der eigenen Variablen, die sich das merkt */
+static struct eintrag { int art, schluessel, start, parameter, lokale, datei, zeile, naechster, folge, einmal, streng; } *eintraege; static int eintrag_n, eintrag_max;
 static struct { char *name; int eintrag, parameter, benutzt; } *funktionen; static int funktion_n;
-static struct { char *name; int merker, benutzt; struct skript_quelle q; } *aliase; static int alias_n;
+static struct { char *name; int merker, benutzt, gelesen, gesetzt; struct skript_quelle q; } *aliase; static int alias_n, alias_treffer;
 static struct { char *name; int32_t wert; } *konstanten; static int konstante_n;
 static char **texte; static int text_n;				/* feste Texte */
 static char *dateien[256]; static int datei_n;
@@ -44,11 +46,14 @@ const int32_t *skript_beginn(void) { return beginn_da ? beginn : NULL; }
 static struct skript_ort orte[53]; static int ort_n;
 static struct skript_landweg landwege[60]; static int landweg_n;
 static struct skript_stelle stellen[256]; static int stelle_n;
-static struct { char *datei; int stellen; } eigene_dungeons[16]; static int eigener_dungeon_n;	/* ab 1 */
+static struct skript_gebaeude gebaeude[256]; static int gebaeude_n;
+const struct skript_gebaeude *skript_gebaeude(int nr) { return nr < gebaeude_n ? &gebaeude[nr] : NULL; }
+static struct { char *datei, *name; int stellen; } eigene_dungeons[16]; static int eigener_dungeon_n;	/* ab 1 */
 const struct skript_ort *skript_ort(int nr) { return nr >= 1 && nr <= ort_n ? &orte[nr] : NULL; }
 const struct skript_landweg *skript_landweg(int nr) { return nr >= 1 && nr <= landweg_n ? &landwege[nr] : NULL; }
 const struct skript_stelle *skript_stelle(int nr) { return nr < stelle_n ? &stellen[nr] : NULL; }
 const char *skript_dungeondatei(int d) { return d >= 1 && d <= eigener_dungeon_n ? eigene_dungeons[d].datei : NULL; }
+const char *skript_dungeonname(int d) { return d >= 1 && d <= eigener_dungeon_n ? eigene_dungeons[d].name : NULL; }
 int skript_dungeon_stellen(int d) { return d >= 1 && d < 16 && eigene_dungeons[d].stellen; }
 const struct skript_weg *skript_weg(int nr) { return nr < weg_n ? &wege[nr] : NULL; }
 static struct skript_aufruf *rufe; static int ruf_n; static struct skript_quelle beginn_q;
@@ -97,12 +102,15 @@ static const char *q;			/* Lesestelle */
 static int lesezeile, zeile, tiefe_n, tiefen[64], wartend, zeilenanfang, klammern;
 static int tok, tok_zahl, tok_zahl2; static char tok_text[2000];
 static jmp_buf fehlersprung;
-static struct { char name[64]; } lokale[MAX_LOKAL]; static int lokal_n, lokal_max;
+static struct { char name[64]; int gelesen, zeile; } lokale[MAX_LOKAL]; static int lokal_n, lokal_max;
+static int version, version_da;	/* des Abenteuers, ohne Zeile version 1 */
+static int fehler_datei, fehler_zeile, datei_erste;	/* Stelle des letzten Fehlers, Datei ab 0 */
 static int schleife_ende, schleife_anfang;	/* Ketten noch offener Spruenge, -1 = keine Schleife */
 
 static void fehler(const char *muster, ...)
 {
 	va_list a; int n = snprintf(meldung, sizeof(meldung), "%s, Zeile %d: ", dateien[datei_n - 1], zeile);
+	fehler_datei = datei_n - 1 - datei_erste; fehler_zeile = zeile;
 	va_start(a, muster); vsnprintf(meldung + n, sizeof(meldung) - (size_t)n, muster, a); va_end(a);
 	longjmp(fehlersprung, 1);
 }
@@ -183,7 +191,10 @@ static void lies(void)
 	if (!*q) { tok = T_ENDE; return; }
 	if (*q == '\n') { q++; lesezeile++; zeilenanfang = 1; tok = T_ZEILE; return; }
 	if (isdigit((unsigned char)*q)) {
-		char *e; tok_zahl = (int)strtol(q, &e, 0); q = e; tok = T_ZAHL;
+		char *e; long long z;
+		if (*q == '0' && isdigit((unsigned char)q[1])) fehler("eine Zahl beginnt nicht mit 0");
+		z = strtoll(q, &e, 0); if (z >= SKRIPT_TEXT) fehler("diese Zahl ist zu groß, höchstens %d", SKRIPT_TEXT - 1);
+		tok_zahl = (int)z; q = e; tok = T_ZAHL;
 		if ((*q == 'W' || *q == 'w') && isdigit((unsigned char)q[1])) { tok_zahl2 = (int)strtol(q + 1, &e, 10); q = e; tok = T_WUERFEL; }
 		if (namenszeichen((unsigned char)*q)) fehler("Zahl nicht verstanden");
 		return;
@@ -215,17 +226,19 @@ static void zeilenende(void) { if (tok == T_ENDE) return; if (tok != T_ZEILE) fe
 static int schreib(int32_t w) { if (code_n == code_max) code = groesser(code, (code_max = code_max * 2 + 1024), sizeof(*code)); code[code_n] = w; return code_n++; }
 static int sprung(int op, int ziel) { schreib(op); return schreib(ziel); }
 
-static int suche_alias(const char *n) { int i; for (i = 0; i < alias_n; i++) if (!strcmp(aliase[i].name, n)) { aliase[i].benutzt = 1; return aliase[i].merker; } return streu_suche(n, 0, 0); }
-static void alias_neu(char *n, int merker) { aliase = groesser(aliase, alias_n, sizeof(*aliase)); aliase[alias_n].name = n; aliase[alias_n].merker = merker; aliase[alias_n].benutzt = 0; aliase[alias_n++].q = hier(); }
+static int suche_alias(const char *n) { int i; for (i = 0; i < alias_n; i++) if (!strcmp(aliase[i].name, n)) { aliase[i].benutzt = 1; return aliase[alias_treffer = i].merker; } alias_treffer = -1; return streu_suche(n, 0, 0); }
+static void alias_zugriff(int lesen, int setzen) { if (alias_treffer >= 0) { aliase[alias_treffer].gelesen |= lesen; aliase[alias_treffer].gesetzt |= setzen; } }	/* gleich nach suche_alias() */
+static void alias_neu(char *n, int merker) { aliase = groesser(aliase, alias_n, sizeof(*aliase)); aliase[alias_n].name = n; aliase[alias_n].merker = merker; aliase[alias_n].benutzt = aliase[alias_n].gelesen = aliase[alias_n].gesetzt = 0; aliase[alias_n++].q = hier(); }
 static int suche_lokal(const char *n) { int i; for (i = lokal_n - 1; i >= 0; i--) if (!strcmp(lokale[i].name, n)) return i; return -1; }
 static int suche_befehl(const char *n) { return streu_suche(n, 1, 0); }
 static int suche_funktion(const char *n) { int i; for (i = 0; i < funktion_n; i++) if (!strcmp(funktionen[i].name, n)) return i; return -1; }
 static void nicht_sichtbar(const char *n, int intern, int ab, int bis);
+static const char *name_gelesen;	/* der zuletzt gefundene feste Name des Spiels, NULL = ein eigener */
 static int suche_name(const char *n, int32_t *w)
 {
-	int u = 0, o = skript_namen_anzahl - 1, i;
+	int u = 0, o = skript_namen_anzahl - 1, i; name_gelesen = NULL;
 	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; return 1; }
-	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; return 1; } if (v < 0) o = m - 1; else u = m + 1; }
+	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; name_gelesen = skript_namen[m].name; return 1; } if (v < 0) o = m - 1; else u = m + 1; }
 	return 0;
 }
 /* Warum gibt es den Namen nicht? Innere und spaetere Namen nennen den Grund */
@@ -235,17 +248,51 @@ static void nicht_sichtbar(const char *n, int intern, int ab, int bis)
 	if (ab > fassung) fehler("%s gibt es erst ab dsa_script %d.%d", n, ab / 100, ab % 100);
 	fehler("%s gibt es nur bis dsa_script %d.%d", n, bis / 100, bis % 100);
 }
+/* Tippfehler: der aehnlichste bekannte Name, NULL = keiner aehnlich genug */
+static int abstand(const char *a, const char *b, int grenze)	/* Zahl der Aenderungen von a nach b, vertauschte Nachbarn zaehlen einmal */
+{
+	int z[3][66], i, j; const int la = (int)strlen(a), lb = (int)strlen(b);
+	if (abs(la - lb) > grenze || la > 64 || lb > 64) return 99;
+	for (j = 0; j <= lb; j++) z[0][j] = j;
+	for (i = 1; i <= la; i++) {
+		int *const n = z[i % 3], *const v = z[(i + 2) % 3], *const vv = z[(i + 1) % 3]; n[0] = i;
+		for (j = 1; j <= lb; j++) {
+			int k = v[j - 1] + (a[i - 1] != b[j - 1]); if (v[j] + 1 < k) k = v[j] + 1; if (n[j - 1] + 1 < k) k = n[j - 1] + 1;
+			if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] && vv[j - 2] + 1 < k) k = vv[j - 2] + 1;
+			n[j] = k;
+		}
+	}
+	return z[la % 3][lb];
+}
+static const char *aehnlich(const char *n, int nur_merker)
+{
+	static const char *const worte[] = { "wenn", "sonst", "solange", "fuer", "wiederhole", "bis", "abbruch", "weiter", "zurueck", "nichts", "wahl", "wahr", "falsch", NULL };
+	const int l = (int)strlen(n), grenze = l < 4 ? 0 : l < 6 ? 1 : 2; const char *b = NULL; int gut = grenze + 1, i, k;
+#define NAHE(x) do { const char *const s = (x); if (strcmp(s, n) && (k = abstand(n, s, grenze)) < gut) { gut = k; b = s; } } while (0)
+	for (i = 0; i < alias_n; i++) NAHE(aliase[i].name);
+	for (i = 0; i < lokal_n; i++) if (lokale[i].name[0] != ' ') NAHE(lokale[i].name);
+	if (nur_merker) return b;
+	for (i = 0; i < funktion_n; i++) NAHE(funktionen[i].name);
+	for (i = 0; worte[i]; i++) NAHE(worte[i]);
+	for (i = 0; i < konstante_n; i++) NAHE(konstanten[i].name);
+	for (i = 0; skript_befehle[i].name; i++) if (sichtbar(skript_befehle[i].intern, skript_befehle[i].ab, skript_befehle[i].bis)) NAHE(skript_befehle[i].name);
+	for (i = 0; i < merker_n; i++) if (sichtbar(skript_merker_liste[i].intern, skript_merker_liste[i].ab, skript_merker_liste[i].bis)) NAHE(skript_merker_liste[i].name);
+	for (i = 0; i < skript_namen_anzahl; i++) if (!skript_namen[i].intern || intern_frei) NAHE(skript_namen[i].name);
+#undef NAHE
+	return b;
+}
 static void unbekannt(const char *n)
 {
-	int i;
+	int i; const char *a;
 	if ((i = streu_suche(n, 0, 1)) >= 0) nicht_sichtbar(n, skript_merker_liste[i].intern, skript_merker_liste[i].ab, skript_merker_liste[i].bis);
 	if ((i = streu_suche(n, 1, 1)) >= 0) nicht_sichtbar(n, skript_befehle[i].intern, skript_befehle[i].ab, skript_befehle[i].bis);
+	if ((a = aehnlich(n, 0))) fehler("unbekannt: %s. Meinst du %s?", n, a);
 	fehler("unbekannt: %s", n);
 }
 static int neu_lokal(const char *n)
 {
 	if (lokal_n >= MAX_LOKAL) fehler("zu viele eigene Werte in einem Block, höchstens %d", MAX_LOKAL);
-	strcpy(lokale[lokal_n].name, n); if (lokal_n + 1 > lokal_max) lokal_max = lokal_n + 1; return lokal_n++;
+	strcpy(lokale[lokal_n].name, n); lokale[lokal_n].gelesen = 0; lokale[lokal_n].zeile = zeile; if (lokal_n + 1 > lokal_max) lokal_max = lokal_n + 1; return lokal_n++;
 }
 /* Die Schrift des Spiels hat nur Grossbuchstaben. %s, %d usw. bleiben stehen. */
 static int fester_text(const char *v)
@@ -286,6 +333,16 @@ static void einzahl(const char *wofuer, int32_t *w)	/* feste Zahl ausserhalb von
 	lies();
 }
 
+/* Passt die Nummer zur Art der Angabe? 0 = nein, Meldung in z. name = der feste Name, aus dem sie kommt, oder NULL */
+static int art_passt(const char *befehl, char art, int32_t w, const char *name, char *z, size_t platz)
+{
+	const struct skript_angabeart *a; const size_t l = name ? strcspn(name, ".") : 0;
+	for (a = skript_angabearten; a->art && a->art != art; a++) { }
+	if (!a->art) return 1;
+	if (l && name[l] && (strlen(a->vorsatz) != l || strncmp(a->vorsatz, name, l))) { snprintf(z, platz, "%s: hier gehört ein Name mit %s. hin, nicht %s", befehl, a->vorsatz, name); return 0; }
+	if (w >= a->von && w <= a->bis) return 1;
+	snprintf(z, platz, "%s: %s %d gibt es nicht, nur %d bis %d", befehl, a->vorsatz, (int)w, a->von, a->bis); return 0;
+}
 /* Passt eine feste Angabe zur Art im Muster? Was erst beim Spielen feststeht, prueft lauf() */
 static void angabe_pruefen(const char *name, char art, int32_t w)
 {
@@ -305,20 +362,26 @@ static void vorlage_pruefen(const struct skript_aufruf *a, int n)	/* format: so 
 	if (k != n - 1) fehler("format: die Vorlage hat %d Platzhalter, dahinter stehen %d Werte", k, n - 1);
 }
 /* Parameter eines Befehls oder einer Funktion, klammer = in Klammern */
+static void variable_neu(char *name, int groesse, int anzahl, int sichern, int mit_namen);
+static void nur_eigenstaendig(const char *was);
 static struct skript_aufruf gelesen;	/* feste Angaben des letzten parameter() */
-static int parameter(const char *muster, int klammer, const char *name)
+static int parameter(const char *muster, const char *arten, int klammer, const char *name)
 {
 	int n = 0, freiwillig = 0; struct skript_aufruf a; memset(&a, 0, sizeof(a)); a.q = hier();
 	if (!(klammer ? ist(")") : tok == T_ZEILE || tok == T_ENDE)) do {
 		if (muster && *muster == '?') { freiwillig = 1; muster++; }
 		if (muster && !*muster) fehler("%s: zu viele Angaben", name);
+		if (muster && ((!strncmp(name, "frage", 5) && n > 20) || ((!strcmp(name, "dialog") || !strcmp(name, "dialog_pflicht")) && n > 22))) fehler("%s: höchstens 20 Antworten", name);
 		if (muster && *muster == 'm') {
 			const int m = tok == T_NAME ? suche_alias(tok_text) : -1;
 			if (m < 0) fehler("%s: hier muss ein Merker stehen", name);
-			lies(); platz(m); schreib(OP_PLATZ); schreib(m);
+			alias_zugriff(1, 1); lies(); platz(m); schreib(OP_PLATZ); schreib(m);
 		} else {
-			const int ab = code_n; int32_t w; ausdruck();
+			const int ab = code_n; int32_t w; name_gelesen = NULL; ausdruck();
 			if (konstante(ab, &w)) {
+				char z[200];
+				if (muster && !intern_frei && n < (int)strlen(arten) && !art_passt(name, arten[n], w, name_gelesen, z, sizeof(z))) fehler("%s", z);
+				if (muster && w >= SKRIPT_TEXT && (n || strcmp(name, "format")) && (strstr(texte[w - SKRIPT_TEXT], "%s") || strstr(texte[w - SKRIPT_TEXT], "%d"))) pruefung_hinweis(hier(), "%s: %%s und %%d füllt nur format(...) aus, hier erscheinen sie so im Text", name);
 				if (n < 4) { a.fest |= 1 << n; a.wert[n] = w; }
 				if (muster && !(n && !strcmp(name, "format"))) angabe_pruefen(name, *muster == '*' ? muster[-1] : *muster, w);
 			}
@@ -333,7 +396,7 @@ static void aufruf(const char *name, int klammer)
 {
 	const int b = suche_befehl(name), f = b < 0 ? suche_funktion(name) : -1; int n;
 	if (b < 0 && f < 0) unbekannt(name);
-	n = parameter(b >= 0 ? skript_befehle[b].muster : NULL, klammer, name);
+	n = parameter(b >= 0 ? skript_befehle[b].muster : NULL, b >= 0 ? skript_befehle[b].arten : "", klammer, name);
 	if (f >= 0 && n != funktionen[f].parameter) fehler("%s braucht %d Angaben, nicht %d", name, funktionen[f].parameter, n);
 	if (f >= 0) funktionen[f].benutzt = 1;
 	else {
@@ -341,6 +404,16 @@ static void aufruf(const char *name, int klammer)
 		rufe = groesser(rufe, ruf_n, sizeof(*rufe)); rufe[ruf_n++] = gelesen;
 	}
 	schreib(b >= 0 ? OP_BEFEHL : OP_FUNKTION); schreib(b >= 0 ? b : funktionen[f].eintrag); schreib(n);
+}
+
+/* Vor dem Setzen eines Merkers: darf das Abenteuer ihn aendern? Gleich nach suche_alias() */
+static void setzen_pruefen(int m, const char *n)
+{
+	static const struct { const char *name, *statt; } rat[] = { { "x", "versetze" }, { "y", "versetze" }, { "blick", "versetze" }, { "ebene", "ebene_tiefer oder ebene_höher" }, { "ort", "versetze_stadt" }, { "dungeon_nr", "dungeon_betreten oder dungeon_verlassen" },
+		{ "uhr", "zeit oder zeit_bis" }, { "held.le", "schaden oder heilung" }, { "held.tot", "schaden" }, { NULL } }; int i;
+	alias_zugriff(0, 1); if (intern_frei || !skript_merker(m)->lesen) return;
+	for (i = 0; rat[i].name; i++) if (!strcmp(rat[i].name, skript_merker(m)->name)) fehler("%s lässt sich nur lesen. Ändern: %s", n, rat[i].statt);
+	fehler("%s lässt sich nur lesen. Für eigene Werte nimm einen anderen Namen", n);
 }
 
 static void grundwert(void)
@@ -362,13 +435,15 @@ static void grundwert(void)
 	if (nimm("(")) { aufruf(name, 1); brauche(")"); return; }
 	if (nimm(":=")) {	/* Zuweisung mitten im Ausdruck */
 		const int m = suche_lokal(name) < 0 ? suche_alias(name) : -1;
-		if (m >= 0) { schreib(OP_ZAHL); schreib(0); ausdruck(); schreib(OP_SETZE_LIES); schreib(m); return; }
+		if (m >= 0) { setzen_pruefen(m, name); alias_zugriff(1, 1); schreib(OP_ZAHL); schreib(0); ausdruck(); schreib(OP_SETZE_LIES); schreib(m); return; }
 		ausdruck(); if ((i = suche_lokal(name)) < 0) i = neu_lokal(name);
+		lokale[i].gelesen = 1;
 		schreib(OP_DOPPELT); schreib(OP_SETZE_LOKAL); schreib(i); return;
 	}
-	if ((i = suche_lokal(name)) >= 0) { schreib(OP_LOKAL); schreib(i); return; }
+	if ((i = suche_lokal(name)) >= 0) { lokale[i].gelesen = 1; schreib(OP_LOKAL); schreib(i); return; }
 	if ((i = suche_alias(name)) >= 0) {
-		platz(i); if (nimm(":=")) { ausdruck(); schreib(OP_SETZE_LIES); } else schreib(OP_MERKER); schreib(i); return;
+		const int treffer = alias_treffer; alias_zugriff(1, 0);
+		platz(i); if (nimm(":=")) { alias_treffer = treffer; setzen_pruefen(i, name); ausdruck(); schreib(OP_SETZE_LIES); } else schreib(OP_MERKER); schreib(i); return;
 	}
 	if (suche_name(name, &w)) { schreib(OP_ZAHL); schreib(w); return; }
 	if (suche_befehl(name) >= 0 || suche_funktion(name) >= 0) fehler("%s braucht Klammern: %s(...)", name, name);
@@ -388,6 +463,7 @@ static void und_kette(void) { verneinung(); while (nimm("und")) { const int s = 
 static void ausdruck(void) { und_kette(); while (nimm("oder")) { const int s = sprung(OP_ODER, 0); und_kette(); schreib(OP_WAHR); code[s] = code_n; } }
 
 static void block(void);
+static int block_sonst;	/* Ergebnis eines Blocks ohne zurueck */
 static void loese(int kette, int ziel) { while (kette > 0) { const int n = code[kette]; code[kette] = ziel; kette = n; } }
 
 static void anweisung(void)
@@ -406,16 +482,22 @@ static void anweisung(void)
 		loese(ende, code_n); return;
 	}
 	if (ist("solange") || ist("fuer")) {
-		const int fuer = ist("fuer"), ende_alt = schleife_ende, anfang_alt = schleife_anfang; int anfang, s, v = 0, grenze = 0;
+		const int fuer = ist("fuer"), ende_alt = schleife_ende, anfang_alt = schleife_anfang; int anfang, s, v = 0, grenze = 0, jeden = 0;
 		lies();
-		if (fuer) {
+		if (fuer && nimm("jeden")) {	/* jeder lebende Held der aktiven Gruppe */
+			if (tok != T_NAME) fehler("für jeden: hier fehlt ein Name, zum Beispiel für jeden held");
+			jeden = 1; v = neu_lokal(tok_text); lies(); schreib(OP_ZAHL); schreib(0); schreib(OP_SETZE_LOKAL); schreib(v);
+			anfang = code_n; schreib(OP_LOKAL); schreib(v); schreib(OP_ZAHL); schreib(6); schreib(OP_KLEINERGLEICH);
+		} else if (fuer) {
 			if (tok != T_NAME) fehler("für: hier fehlt ein Name");
 			strcpy(name, tok_text); lies(); brauche("von"); ausdruck(); v = neu_lokal(name); schreib(OP_SETZE_LOKAL); schreib(v);
 			brauche("bis"); ausdruck(); grenze = neu_lokal(" "); schreib(OP_SETZE_LOKAL); schreib(grenze);
 			anfang = code_n; schreib(OP_LOKAL); schreib(v); schreib(OP_LOKAL); schreib(grenze); schreib(OP_KLEINERGLEICH);
 		} else { anfang = code_n; ausdruck(); }
-		s = sprung(OP_SPRUNG_FALSCH, 0); schleife_ende = schleife_anfang = 0; block();
-		loese(schleife_anfang, code_n);
+		if (fuer) lokale[v].gelesen = 1;
+		s = sprung(OP_SPRUNG_FALSCH, 0); schleife_ende = schleife_anfang = 0;
+		if (jeden) { schreib(OP_LOKAL); schreib(v); schreib(OP_BEFEHL); schreib(suche_befehl("lebt_in_gruppe")); schreib(1); schleife_anfang = sprung(OP_SPRUNG_FALSCH, 0); }
+		block(); loese(schleife_anfang, code_n);
 		if (fuer) { schreib(OP_LOKAL); schreib(v); schreib(OP_ZAHL); schreib(1); schreib(OP_PLUS); schreib(OP_SETZE_LOKAL); schreib(v); }
 		sprung(OP_SPRUNG, anfang); code[s] = code_n; loese(schleife_ende, code_n);
 		schleife_ende = ende_alt; schleife_anfang = anfang_alt; if (fuer) strcpy(lokale[v].name, " "); return;
@@ -429,13 +511,13 @@ static void anweisung(void)
 	}
 	if (nimm("abbruch")) { if (schleife_ende < 0) fehler("abbruch geht nur in einer Schleife"); schleife_ende = sprung(OP_SPRUNG, schleife_ende); zeilenende(); return; }
 	if (nimm("weiter")) { if (schleife_ende < 0) fehler("weiter geht nur in einer Schleife"); schleife_anfang = sprung(OP_SPRUNG, schleife_anfang); zeilenende(); return; }
-	if (nimm("zurueck")) { if (tok == T_ZEILE || tok == T_ENDE) { schreib(OP_ZAHL); schreib(0); } else ausdruck(); schreib(OP_ZURUECK); zeilenende(); return; }
+	if (nimm("zurueck")) { if (tok == T_ZEILE || tok == T_ENDE) { schreib(OP_ZAHL); schreib(block_sonst); } else ausdruck(); schreib(OP_ZURUECK); zeilenende(); return; }
 	if (nimm("nichts")) { zeilenende(); return; }
 	if (ist("sonst")) fehler("sonst ohne wenn");
 	strcpy(name, tok_text); lies();
 	if (ist("=") || ist("[")) {
 		if ((i = suche_alias(name)) >= 0 && suche_lokal(name) < 0) {
-			platz(i); brauche("="); ausdruck(); schreib(OP_SETZE_MERKER); schreib(i);
+			setzen_pruefen(i, name); platz(i); brauche("="); ausdruck(); schreib(OP_SETZE_MERKER); schreib(i);
 		} else {
 			int32_t w; brauche("=");
 			if (suche_name(name, &w)) fehler("%s ist ein fester Name", name);
@@ -467,19 +549,30 @@ static void ereignis_merken(int e) { unsigned int h = ereignis_h(eintraege[e].ar
 static void ereignisse_ordnen(void)
 {
 	int i; free(ereignis_streu); ereignis_max = eintrag_n * 2 + 64; ereignis_streu = calloc((size_t)ereignis_max, sizeof(int)); memset(ereignis_zahl, 0, sizeof(ereignis_zahl));
-	for (i = 0; i < eintrag_n; i++) if (eintraege[i].art < EV_ZAHL) { ereignis_merken(i); ereignis_zahl[eintraege[i].art]++; }
+	for (i = 0; i < eintrag_n; i++) if (eintraege[i].art < EV_ZAHL && !eintraege[i].folge) { ereignis_merken(i); ereignis_zahl[eintraege[i].art]++; }
 }
-static int eintrag_neu(int art, int schluessel)
+static int eintrag_neu(int art, int schluessel, int mehrfach)	/* mehrfach = weitere Bloecke sind erlaubt, sie laufen der Reihe nach */
 {
-	int i;
-	if (art != EV_FUNKTION) for (i = 0; i < eintrag_n; i++) if (eintraege[i].art == art && eintraege[i].schluessel == schluessel) { if (i < eintrag_alt) { eintraege[i].art = EV_ERSETZT; continue; } fehler("dieses Ereignis gibt es schon in %s", dateien[eintraege[i].datei]); }
+	int i, davor = -1;
+	if (art != EV_FUNKTION) for (i = 0; i < eintrag_n; i++) if (eintraege[i].art == art && eintraege[i].schluessel == schluessel) {
+		if (i < eintrag_alt) { eintraege[i].art = EV_ERSETZT; continue; }
+		if (!mehrfach) fehler("das gibt es schon in %s, Zeile %d", dateien[eintraege[i].datei], eintraege[i].zeile);
+		davor = i;
+	}
+	if (davor >= 0) eintraege[davor].naechster = eintrag_n + 1;
 	eintraege = groesser(eintraege, eintrag_n, sizeof(*eintraege)); memset(&eintraege[eintrag_n], 0, sizeof(*eintraege));
-	eintraege[eintrag_n].art = art; eintraege[eintrag_n].schluessel = schluessel; eintraege[eintrag_n].datei = datei_n - 1; eintraege[eintrag_n].zeile = zeile; return eintrag_n++;
+	eintraege[eintrag_n].art = art; eintraege[eintrag_n].schluessel = schluessel; eintraege[eintrag_n].datei = datei_n - 1; eintraege[eintrag_n].zeile = zeile; eintraege[eintrag_n].folge = davor >= 0; return eintrag_n++;
 }
 static void eintrag_block(int e)
 {
+	int i;
 	eintraege[e].start = code_n; eintraege[e].datei = datei_n - 1; lokal_max = lokal_n; schleife_ende = schleife_anfang = -1;
-	block(); schreib(OP_ZAHL); schreib(0); schreib(OP_ZURUECK);
+	eintraege[e].streng = !intern_frei; block_sonst = eintraege[e].art < EV_ZAHL ? skript_ereignisarten[eintraege[e].art].sonst : 0;
+	block(); schreib(OP_ZAHL); schreib(block_sonst); schreib(OP_ZURUECK);
+	for (i = eintraege[e].parameter; i < lokal_n; i++) if (!lokale[i].gelesen && lokale[i].name[0] != ' ') {
+		struct skript_quelle s = hier(); const char *const a = aehnlich(lokale[i].name, 1); s.zeile = lokale[i].zeile;
+		if (a) pruefung_hinweis(s, "%s bekommt einen Wert, den niemand liest. Meinst du %s?", lokale[i].name, a); else pruefung_hinweis(s, "%s bekommt einen Wert, den niemand liest", lokale[i].name);
+	}
 	eintraege[e].lokale = lokal_max; lokal_n = 0;
 }
 static int namensliste(void)	/* (a, b, c) */
@@ -488,9 +581,35 @@ static int namensliste(void)	/* (a, b, c) */
 	if (!ist(")")) do { if (tok != T_NAME) fehler("hier fehlt ein Name"); neu_lokal(tok_text); lies(); } while (nimm(","));
 	brauche(")"); return lokal_n;
 }
-static int32_t feld_lesen(void)
+/* Marken: Namen fuer Felder. Sie stehen in der JSON-Datei der Karte und heissen im Skript grab.harun, im Block des Dungeons oder Orts nur harun */
+static const char *quellordner;		/* NULL = der Text kommt nicht aus einem Ordner */
+static void marken_lesen(const char *ort, const char *json)	/* ein Fehler in der Karte beendet das Laden gleich, sonst fehlen nur lauter Marken */
 {
-	int32_t e, x, y; einzahl("Feld", &e); brauche(","); einzahl("Feld", &x); brauche(","); einzahl("Feld", &y);
+	const char *const f = quellordner ? daten_marken(quellordner, json, ort) : NULL; if (!f) return;
+	snprintf(meldung, sizeof(meldung), "%s", f); fehler_datei = -1; longjmp(fehlersprung, 1);
+}
+static int marke(const char *ort, int32_t *w)	/* 1 = hier stand eine */
+{
+	char n[140]; int32_t v; const size_t l = strlen(ort); if (tok != T_NAME || !l) return 0;
+	snprintf(n, sizeof(n), "%s.%s", ort, tok_text); if (suche_name(n, w)) { lies(); return 1; }
+	if (!strncmp(tok_text, ort, l) && tok_text[l] == '.' && suche_name(tok_text, w)) { lies(); return 1; }
+	if (!suche_name(tok_text, &v)) fehler("die Karte von %s hat keine Marke %s", ort, tok_text);
+	return 0;
+}
+static const char *eigenname(int32_t nr, int dungeon)	/* Name eines eigenen Orts oder Dungeons, sonst "" */
+{
+	if (!dungeon) return nr >= 1 && nr <= ort_n ? orte[nr].name : "";
+	return nr >= 1 && nr <= eigener_dungeon_n ? eigene_dungeons[nr].name : "";
+}
+static void einmal(int e, const char *ort, int32_t feld)	/* Zeile "stelle ... einmal": ein versteckter Merker sagt, dass sie schon dran war */
+{
+	char n[100]; if (!nimm("einmal")) return;
+	nur_eigenstaendig("einmal"); snprintf(n, sizeof(n), "*%s.%x", ort, (unsigned)feld); variable_neu(kopie(n, (int)strlen(n)), 1, 1, 1, 0); eintraege[e].einmal = eigen_n;
+}
+static int32_t feld_lesen(const char *ort)
+{
+	int32_t e, x, y; if (marke(ort, &e)) return e;
+	einzahl("Feld", &e); brauche(","); einzahl("Feld", &x); brauche(","); einzahl("Feld", &y);
 	if (e < 0 || e > 15 || x < 0 || x > 15 || y < 0 || y > 15) fehler("Feld gibt es nicht");
 	return e << 12 | x << 8 | y;
 }
@@ -502,20 +621,21 @@ static void (*truhenteil(void))(void)
 	for (i = 0; skript_truhenteile[i].name; i++) if (!strcmp(skript_truhenteile[i].name, tok_text)) { lies(); zeilenende(); return skript_truhenteile[i].f; }
 	fehler("diesen Truhenteil gibt es nicht: %s", tok_text); return NULL;
 }
+static int32_t zahl_von_bis(const char *was, int32_t von, int32_t bis) { int32_t w; einzahl(was, &w); if (w < von || w > bis) fehler("%s: %d bis %d", was, (int)von, (int)bis); zeilenende(); return w; }
 static void truhe_block(int d)
 {
-	struct skript_truhe t; int32_t w; const int f = feld_lesen(); const int k = d << 16 | f;
+	struct skript_truhe t; int32_t w; const int f = feld_lesen(eigenname(d, 1)); const int k = d << 16 | f;
 	memset(&t, 0, sizeof(t)); t.dungeon = d; t.feld = f; t.inhalt = -1; t.q = hier();
 	blockanfang();
 	while (tok != T_AUS && tok != T_ENDE) {
-		if (nimm("oeffnen")) { if (tok == T_ZEILE) { t.oeffnen_skript = 1; eintrag_block(eintrag_neu(EV_truhe_oeffnen, k)); } else t.oeffnen = truhenteil(); }
-		else if (nimm("falle")) { if (tok == T_ZEILE) { t.falle_skript = 1; eintrag_block(eintrag_neu(EV_truhe_falle, k)); } else t.falle = truhenteil(); }
-		else if (nimm("beute")) { t.beute_skript = 1; eintrag_block(eintrag_neu(EV_truhe_beute, k)); }
-		else if (nimm("inhalt")) { if (tok != T_NAME || (t.inhalt = suche_alias(tok_text)) < 0) fehler("inhalt: hier muss ein Merker stehen"); lies(); zeilenende(); }
-		else if (nimm("schloss")) { einzahl("schloss", &w); t.schloss = w; zeilenende(); }
-		else if (nimm("ap")) { einzahl("ap", &w); t.ap = w; zeilenende(); }
-		else if (nimm("geld")) { einzahl("geld", &w); t.geld = w; zeilenende(); }
-		else if (nimm("proviant")) { einzahl("proviant", &w); t.proviant = w; zeilenende(); }
+		if (nimm("oeffnen")) { if (tok == T_ZEILE) { t.oeffnen_skript = 1; eintrag_block(eintrag_neu(EV_truhe_oeffnen, k, 0)); } else t.oeffnen = truhenteil(); }
+		else if (nimm("falle")) { if (tok == T_ZEILE) { t.falle_skript = 1; eintrag_block(eintrag_neu(EV_truhe_falle, k, 0)); } else t.falle = truhenteil(); }
+		else if (nimm("beute")) { t.beute_skript = 1; eintrag_block(eintrag_neu(EV_truhe_beute, k, 0)); }
+		else if (nimm("inhalt")) { if (tok != T_NAME || (t.inhalt = suche_alias(tok_text)) < 0) fehler("inhalt: hier muss der Name einer Zeile inhalt stehen"); alias_zugriff(1, 1); lies(); zeilenende(); }
+		else if (nimm("schloss")) t.schloss = zahl_von_bis("schloss", -100, 255);
+		else if (nimm("ap")) t.ap = zahl_von_bis("ap", 0, 30000);
+		else if (nimm("geld")) t.geld = zahl_von_bis("geld", 0, 1000000);
+		else if (nimm("proviant")) t.proviant = zahl_von_bis("proviant", 0, 1000);
 		else fehler("in einer Truhe gibt es nur öffnen, falle, beute, inhalt, schloss, ap, geld und proviant");
 	}
 	blockende(); for (w = 0; w < truhe_alt; w++) if (truhen[w].dungeon == d && truhen[w].feld == f) { truhen[w] = t; return; }
@@ -524,31 +644,37 @@ static void truhe_block(int d)
 static void dungeon_block(void)
 {
 	int32_t d, w; struct skript_dungeon k = { 0 }; int eingang = 0; einzahl("dungeon", &d);
-	if (tok == T_TEXT) lies(); else if (eigener_dungeon_n) fehler("dungeon: hier fehlt die Datei, zum Beispiel dungeon grab \"grab\"");
+	if (tok == T_TEXT) lies(); else if (eigener_dungeon_n || (titel && !intern_frei)) fehler("dungeon: hier fehlt die Datei, zum Beispiel dungeon grab \"grab\"");
 	blockanfang(); k.dungeon = d; k.bilder = 2;
 	while (tok != T_AUS && tok != T_ENDE) {
-		if (nimm("schritt")) eintrag_block(eintrag_neu(EV_dungeon_schritt, d));
-		else if (nimm("kampftext")) { const int e = eintrag_neu(EV_kampf_einleitung, d); eintraege[e].parameter = namensliste(); eintrag_block(e); }
+		if (nimm("schritt")) eintrag_block(eintrag_neu(EV_dungeon_schritt, d, 0));
+		else if (nimm("kampftext")) { const int e = eintrag_neu(EV_kampf_einleitung, d, 0); eintraege[e].parameter = namensliste(); eintrag_block(e); }
 		else if (nimm("truhe")) truhe_block(d);
-		else if (nimm("stelle")) { const int f = feld_lesen(); if (d < 1 || d > 15) fehler("dungeon: 1 bis 15"); eigene_dungeons[d].stellen = 1; eintrag_block(eintrag_neu(EV_dungeon_stelle, d << 16 | f)); }
+		else if (nimm("stelle")) {
+			int f, e; if (d < 1 || d > 15) fehler("dungeon: 1 bis 15");
+			f = feld_lesen(eigenname(d, 1)); e = eintrag_neu(EV_dungeon_stelle, d << 16 | f, 0); eigene_dungeons[d].stellen = 1; einmal(e, eigenname(d, 1), f); eintrag_block(e);
+		} else if (nimm("ausgang")) {	/* wie eine stelle, in der nur dungeon_verlassen steht */
+			int f, e; nur_eigenstaendig("ausgang"); f = feld_lesen(eigenname(d, 1)); e = eintrag_neu(EV_dungeon_stelle, d << 16 | f, 0); eigene_dungeons[d].stellen = 1;
+			eintraege[e].start = code_n; schreib(OP_ZEILE); schreib(zeile); schreib(OP_BEFEHL); schreib(suche_befehl("dungeon_verlassen")); schreib(0); schreib(OP_ZURUECK); zeilenende();
+		}
 		else if (nimm("eingang")) {
-			const int f = feld_lesen(); brauche(","); einzahl("blick", &w); if (w < 0 || w > 3) fehler("eingang: Blick ist nord, ost, süd oder west");
+			const int f = feld_lesen(eigenname(d, 1)); brauche(","); einzahl("blick", &w); if (w < 0 || w > 3) fehler("eingang: Blick ist nord, ost, süd oder west");
 			eingang = 1; k.q = hier(); k.eingang[0] = f >> 8 & 15; k.eingang[1] = f & 15; k.eingang[2] = w; k.eingang[3] = f >> 12; zeilenende();
 		} else if (nimm("bilder")) {
 			static const char *const art[] = { "holz", "marmor", "stein" }; int i;
 			for (i = 0; i < 3 && !ist(art[i]); i++) { }
 			if (i == 3) fehler("bilder: holz, marmor oder stein"); k.bilder = i; lies(); zeilenende();
 		} else if (nimm("abblenden")) { k.abblenden = 1; zeilenende(); }
-		else fehler("in einem Dungeon gibt es nur eingang, bilder, abblenden, schritt, stelle, truhe und kampftext, nicht %s", tok_text);
+		else fehler("in einem Dungeon gibt es nur eingang, ausgang, bilder, abblenden, schritt, stelle, truhe und kampftext, nicht %s", tok_text);
 	}
 	blockende(); if (eingang) { dungeons = groesser(dungeons, dungeon_n, sizeof(*dungeons)); dungeons[dungeon_n++] = k; }
 }
-static void variable_neu(char *name, int groesse, int anzahl, int sichern)
+static void variable_neu(char *name, int groesse, int anzahl, int sichern, int mit_namen)	/* sichern: 0 nein, 1 Merker, 2 Inhalt einer Truhe. mit_namen 0 = das Skript sieht sie nicht */
 {
 	struct skript_merker m; memset(&m, 0, sizeof(m)); m.name = name; m.p = calloc((size_t)anzahl, (size_t)groesse); m.anzahl = anzahl; m.groesse = (signed char)groesse; m.vorzeichen = groesse > 1; m.zweite = 1;
 	eigen_zusatz = groesser(eigen_zusatz, eigen_n, sizeof(*eigen_zusatz)); eigen_zusatz[eigen_n].anfang = NULL; eigen_zusatz[eigen_n].bytes = groesse * anzahl; eigen_zusatz[eigen_n].sichern = sichern;
 	eigene = groesser(eigene, eigen_n, sizeof(*eigene)); eigene[eigen_n++] = m;
-	alias_neu(name, merker_n + eigen_n - 1);
+	if (mit_namen) alias_neu(name, merker_n + eigen_n - 1);
 }
 static char *neuer_name(const char *wofuer)
 {
@@ -566,11 +692,11 @@ static void kopfzeilen(int n, char **namen, char **inhalte)
 	static const char wie[] = "Schreib dsa_script 1.0"; int i, f = 0, hier;
 	fassung = 0; intern_frei = 0;
 	for (i = 0; i < n; i++) {
-		static const char *const nur[] = { "nutzt", "abenteuer", "ergänzt", "ergaenzt", "lade" }; int j;
+		static const char *const nur[] = { "nutzt", "abenteuer", "version", "ergänzt", "ergaenzt", "lade" }; int j;
 		const char *p = inhalte[i]; dateien[datei_n] = namen[i]; datei_n++;	/* nur fuer die Meldung */
 		if (!strncmp(p, "\xef\xbb\xbf", 3)) p += 3;
 		for (zeile = 1, hier = 0; ; zeile++) {
-			if (i) for (j = 0; j < 5; j++) { const char *v = p; if (wort(&v, nur[j])) fehler("%s steht nur in start.abt und gilt für alle Dateien", nur[j]); }
+			if (i) for (j = 0; j < 6; j++) { const char *v = p; if (wort(&v, nur[j])) fehler("%s steht nur in start.abt und gilt für alle Dateien", nur[j]); }
 			if (wort(&p, "dsa_script")) {
 				int h, m, l = 0, k;
 				if (sscanf(p, "%d.%d%n", &h, &m, &l) < 2 || !l || h < 0 || h > 99 || m < 0 || m > 99 || !zeilenrest_leer(p + l)) fehler("Fassung nicht verstanden. %s", wie);
@@ -606,10 +732,11 @@ static char *dateiname(const char *wofuer)
 /* vor allem anderen: die Namen, damit sie ueberall gelten, egal in welcher Datei sie stehen */
 static void weltnamen(void)
 {
-	int tiefe = 0;
+	int tiefe = 0, im_ort = 0;
 	while (tok != T_ENDE) {
 		const int kreuzung = ist("kreuzung");
-		if (tok == T_EIN) tiefe++; else if (tok == T_AUS) tiefe--;
+		if (tok == T_EIN) tiefe++; else if (tok == T_AUS && !--tiefe) im_ort = 0;
+		if (tiefe == 1 && im_ort && nimm("plan")) { if (tok == T_TEXT) marken_lesen(orte[ort_n].name, tok_text); continue; }
 		if (tiefe || tok != T_NAME) { lies(); continue; }
 		if (ist("dsa_script") || ist("nutzt")) { zeile_weg(); continue; }
 		if (nimm("ort") || nimm("kreuzung")) {
@@ -619,7 +746,7 @@ static void weltnamen(void)
 			{ const int t = fester_text(tok_text); o.titel = texte[t - SKRIPT_TEXT]; } lies();
 			brauche(","); einzahl("x", &w); o.x = w; brauche(","); einzahl("y", &w); o.y = w;
 			if (o.x < 0 || o.x > 318 || o.y < 0 || o.y > 198) fehler("%s liegt nicht auf der Karte (0 bis 318, 0 bis 198)", o.name);
-			orte[++ort_n] = o; eigener_name(o.name, ort_n);
+			orte[++ort_n] = o; eigener_name(o.name, ort_n); im_ort = !kreuzung;
 		} else if (nimm("weg")) {
 			if (landweg_n == 59) fehler("höchstens 59 Wege");
 			memset(&landwege[++landweg_n], 0, sizeof(landwege[0])); landwege[landweg_n].q = hier(); landwege[landweg_n].name = neuer_name("weg"); eigener_name(landwege[landweg_n].name, landweg_n);
@@ -627,11 +754,16 @@ static void weltnamen(void)
 			char *n; if (tok != T_NAME) { lies(); continue; }
 			n = kopie(tok_text, (int)strlen(tok_text)); lies(); if (tok != T_TEXT) continue;	/* vorhandener Name */
 			if (eigener_dungeon_n == 15) fehler("höchstens 15 Dungeons");
-			eigene_dungeons[++eigener_dungeon_n].datei = dateiname(n); eigener_name(n, eigener_dungeon_n);
+			eigene_dungeons[++eigener_dungeon_n].datei = dateiname(n); eigene_dungeons[eigener_dungeon_n].name = n; eigener_name(n, eigener_dungeon_n); im_ort = 0; marken_lesen(n, eigene_dungeons[eigener_dungeon_n].datei);
 		} else lies();
 	}
 }
 static void nur_eigenstaendig(const char *was) { if (!titel) fehler("%s gibt es nur in eigenständigen Abenteuern, siehe abenteuer \"Titel\"", was); }
+static int stadtfeld(int32_t ort)	/* Marke oder x, y. Ergebnis x << 8 | y */
+{
+	int32_t x, y; if (marke(eigenname(ort, 0), &x)) return x;
+	einzahl("x", &x); brauche(","); einzahl("y", &y); if (x < 0 || x > 31 || y < 0 || y > 15) fehler("dieses Feld gibt es nicht"); return x << 8 | y;
+}
 static void ort_block(int kreuzung)
 {
 	int32_t nr; struct skript_ort *o;
@@ -645,10 +777,13 @@ static void ort_block(int kreuzung)
 			if (!kreuzung && nimm("plan")) {
 				int32_t w; if (tok == T_TEXT) o->datei = dateiname("plan"); else { einzahl("plan", &w); if (w < 1 || w > 52) fehler("plan: diesen Ort gibt es im Original nicht"); o->plan = w; } zeilenende();
 			} else if (!kreuzung && nimm("stelle")) {
-				int32_t x, y; einzahl("x", &x); brauche(","); einzahl("y", &y); if (x < 0 || x > 31 || y < 0 || y > 15) fehler("stelle: dieses Feld gibt es nicht");
-				eintrag_block(eintrag_neu(EV_ort_stelle, nr << 16 | x << 8 | y));
-			} else if (kreuzung && nimm("ankunft")) eintrag_block(eintrag_neu(EV_kreuzung_ankunft, nr));
-			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft, nicht %s" : "in einem Ort gibt es nur plan und stelle, nicht %s", tok_text);
+				const int f = stadtfeld(nr), e = eintrag_neu(EV_ort_stelle, nr << 16 | f, 0); einmal(e, o->name, f); eintrag_block(e);
+			} else if (!kreuzung && nimm("gebaeude")) {	/* genannt mit dem Namen aus dem Stadtplan */
+				int i, t; struct skript_gebaeude *g; if (tok != T_TEXT) fehler("gebäude: hier fehlt der Name des Gebäudes in Anführungszeichen, wie im Stadtplan");
+				t = fester_text(tok_text) - SKRIPT_TEXT; for (i = 0; i < gebaeude_n; i++) if (gebaeude[i].ort == nr && !strcmp(gebaeude[i].name, texte[t])) fehler("dieses Gebäude steht schon in Zeile %d", gebaeude[i].q.zeile);
+				if (gebaeude_n == 255) fehler("höchstens 255 Gebäude"); g = &gebaeude[gebaeude_n++]; g->ort = nr; g->name = texte[t]; g->q = hier(); lies(); eintrag_block(eintrag_neu(EV_gebaeude, gebaeude_n - 1, 0));
+			} else if (kreuzung && nimm("ankunft")) eintrag_block(eintrag_neu(EV_kreuzung_ankunft, nr, 0));
+			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft, nicht %s" : "in einem Ort gibt es nur plan, stelle und gebäude, nicht %s", tok_text);
 		}
 		blockende();
 	}
@@ -675,7 +810,7 @@ static void weg_block(void)
 		} else if (nimm("stelle")) {
 			int i, k = 0; einzahl("stelle", &w); if (!l->laenge) fehler("länge muss vor stelle stehen"); if (w < 1 || w >= l->laenge) fehler("stelle: 1 bis %d Meilen", l->laenge - 1);
 			for (i = 0; i < stelle_n; i++) k += stellen[i].weg == nr; if (k == 15) fehler("höchstens 15 Stellen an einem Weg"); if (stelle_n == 150) fehler("höchstens 150 Stellen an allen Wegen");
-			stellen[stelle_n].weg = nr; stellen[stelle_n++].meile = w; eintrag_block(eintrag_neu(EV_reiseereignis, stelle_n));
+			stellen[stelle_n].weg = nr; stellen[stelle_n++].meile = w; k = eintrag_neu(EV_weg_stelle, stelle_n, 0); einmal(k, l->name, w); eintrag_block(k);
 		} else fehler("in einem Weg gibt es nur von ... nach, länge, über, tempo, begegnungen und stelle, nicht %s", tok_text);
 	}
 	if (!l->von || !l->laenge) fehler("der Weg %s braucht von ... nach und länge", l->name);
@@ -692,12 +827,12 @@ static void vereinbarungen(void)
 			char *n = neuer_name("merker"); int m; int32_t w = 1; int i = 0;
 			if (nimm("[")) { einzahl(n, &w); brauche("]"); if (w < 1 || w > 128) fehler("merker: zwischen 1 und 128 Plätzen"); i = -1; }
 			if (!ist("=") || i < 0) {	/* eigener Merker, steht im Spielstand */
-				variable_neu(n, 2, w, 1); i = 0;
-				if (nimm("=")) do { int32_t v; if (i >= w) fehler("%s: zu viele Werte", n); einzahl(n, &v); ((int16_t *)eigene[eigen_n - 1].p)[i++] = (int16_t)v; } while (nimm(","));
+				variable_neu(n, 4, w, 1, 1); i = 0;
+				if (nimm("=")) do { if (i >= w) fehler("%s: zu viele Werte", n); einzahl(n, (int32_t *)eigene[eigen_n - 1].p + i++); } while (nimm(","));
 				zeilenende(); continue;
 			}
 			lies();
-			if (tok == T_ZAHL || ist("-")) { int32_t v; einzahl(n, &v); variable_neu(n, 2, 1, 1); *(int16_t *)eigene[eigen_n - 1].p = (int16_t)v; zeilenende(); continue; }
+			if (tok == T_ZAHL || ist("-")) { int32_t v; einzahl(n, &v); variable_neu(n, 4, 1, 1, 1); *(int32_t *)eigene[eigen_n - 1].p = v; zeilenende(); continue; }
 			if (tok != T_NAME || (m = streu_suche(tok_text, 0, 0)) < 0) unbekannt(tok_text);
 			alias_neu(n, m); lies(); zeilenende();
 		} else if (nimm("zahl")) {
@@ -706,18 +841,26 @@ static void vereinbarungen(void)
 		} else if (nimm("variable")) {
 			char *n = neuer_name("variable"); int32_t w = 1; int i = 0;
 			if (nimm("[")) { einzahl(n, &w); brauche("]"); if (w < 1 || w > 4096) fehler("variable: zwischen 1 und 4096 Plätzen"); }
-			variable_neu(n, 4, w, 0);
+			variable_neu(n, 4, w, 0, 1);
 			if (nimm("=")) do { if (i >= w) fehler("%s: zu viele Werte", n); einzahl(n, (int32_t *)eigene[eigen_n - 1].p + i++); } while (nimm(","));
 			zeilenende();
 		} else if (nimm("inhalt")) {	/* Gegenstaende einer eigenen Truhe */
 			char *n = neuer_name("inhalt"); uint8_t b[64]; int32_t w; int i = 0; brauche("=");
-			do { if (i >= 63) fehler("%s: zu viele Gegenstände", n); einzahl(n, &w); b[i++] = (uint8_t)w; } while (nimm(","));
-			b[i++] = 0xff; variable_neu(n, 1, i, 2); memcpy(eigene[eigen_n - 1].p, b, (size_t)i); zeilenende();
+			do { if (i >= 63) fehler("%s: zu viele Gegenstände", n); { char z[200]; name_gelesen = NULL; einzahl(n, &w); if (w < 1) fehler("%s: hier fehlt ein Gegenstand", n); if (!art_passt("inhalt", 'g', w, name_gelesen, z, sizeof(z))) fehler("%s", z); } b[i++] = (uint8_t)w; } while (nimm(","));
+			b[i++] = 0xff; variable_neu(n, 1, i, 2, 1); memcpy(eigene[eigen_n - 1].p, b, (size_t)i); zeilenende();
 		} else if (nimm("beginn")) {	/* Stadt, Ortsart, Nummer, x, y, x und y davor, Blick, Stunde, Wochentag, Tag, Monat, Jahr */
-			static const int32_t ueblich[8] = { 0, 8, 4, 1, 1, 15 }; int i; beginn_q = hier();
-			for (i = 0; i < 4; i++) { if (i) brauche(","); einzahl("beginn", &beginn[i]); }
-			if (nimm(",")) for (; i < 13; i++) { if (i > 4) brauche(","); einzahl("beginn", &beginn[i]); }
-			else { const int32_t x = beginn[1], y = beginn[2], b = beginn[3]; beginn[1] = beginn[2] = 0; beginn[3] = beginn[5] = x; beginn[4] = beginn[6] = y; beginn[7] = b; memcpy(beginn + 8, ueblich + 1, 5 * sizeof(*beginn)); }	/* Ort, x, y, Blick */
+			/* Ort, Feld, Blick [, Stunde, Wochentag, Tag, Monat, Jahr]. Alle 13 Werte nur mit nutzt intern */
+			static const struct { const char *was; int32_t von, bis, sonst; } teil[5] = { { "Stunde", 0, 23, 8 }, { "Wochentag", 0, 6, 4 }, { "Tag", 1, 30, 1 }, { "Monat", 1, 12, 1 }, { "Jahr", 0, 99, 15 } }; int32_t w[13]; int i, n = 0; beginn_q = hier();
+			einzahl("beginn", &w[n++]); brauche(",");
+			if (marke(eigenname(w[0], 0), &w[1])) { w[2] = w[1] & 255; w[1] >>= 8; n = 3; } else { einzahl("x", &w[n++]); brauche(","); einzahl("y", &w[n++]); }
+			brauche(","); einzahl("Blick", &w[n++]); while (n < 13 && nimm(",")) einzahl("beginn", &w[n++]);
+			if (n == 13 && intern_frei) memcpy(beginn, w, sizeof(beginn));
+			else {
+				if (n != 4 && n != 9) fehler("beginn: Ort, x, y, Blick, dahinter wer will Stunde, Wochentag, Tag, Monat, Jahr");
+				if (w[3] < 0 || w[3] > 3) fehler("beginn: der Blick ist nord, ost, süd oder west");
+				memset(beginn, 0, sizeof(beginn)); beginn[0] = w[0]; beginn[3] = beginn[5] = w[1]; beginn[4] = beginn[6] = w[2]; beginn[7] = w[3];
+				for (i = 0; i < 5; i++) { beginn[8 + i] = n == 9 ? w[4 + i] : teil[i].sonst; if (beginn[8 + i] < teil[i].von || beginn[8 + i] > teil[i].bis) fehler("beginn: %s %d bis %d", teil[i].was, (int)teil[i].von, (int)teil[i].bis); }
+			}
 			beginn_da = 1; zeilenende();
 		} else if (ist("wegweiser") || ist("hafen")) {	/* Ort, Nummer im Ort, Wege (ohne: die Liste der Spieldatei) */
 			struct skript_weg g; uint8_t b[32]; int32_t w; int i = 0; g.hafen = ist("hafen"); g.wege = NULL; lies();
@@ -731,12 +874,14 @@ static void vereinbarungen(void)
 		} else if (nimm("abenteuer")) {
 			if (tok != T_TEXT) fehler("abenteuer: hier fehlt der Titel in Anführungszeichen");
 			if (titel) fehler("abenteuer gibt es schon"); { const int t = fester_text(tok_text); titel = texte[t - SKRIPT_TEXT]; } lies(); zeilenende();
+		} else if (nimm("version")) {
+			int32_t v; nur_eigenstaendig("version"); if (version_da++) fehler("version steht schon im Abenteuer"); einzahl("version", &v); if (v < 1 || v > 9999) fehler("version: 1 bis 9999"); version = v; zeilenende(); continue;
 		} else if (nimm("funktion")) {
 			int n; if (tok != T_NAME) fehler("funktion: hier fehlt ein Name");
 			strcpy(name, tok_text); if (suche_befehl(name) >= 0 || suche_funktion(name) >= 0) fehler("%s gibt es schon", name);
 			lies(); if (!ist("(")) fehler("hier fehlt \"(\""); n = namensliste(); lokal_n = 0;
 			funktionen = groesser(funktionen, funktion_n, sizeof(*funktionen)); funktionen[funktion_n].name = kopie(name, (int)strlen(name)); funktionen[funktion_n].parameter = n; funktionen[funktion_n].benutzt = 0;
-			funktionen[funktion_n].eintrag = eintrag_neu(EV_FUNKTION, funktion_n); eintraege[eintrag_n - 1].parameter = n; funktion_n++;
+			funktionen[funktion_n].eintrag = eintrag_neu(EV_FUNKTION, funktion_n, 1); eintraege[eintrag_n - 1].parameter = n; funktion_n++;
 		} else if (tok == T_EIN) { int t = 0; do { if (tok == T_EIN) t++; if (tok == T_AUS) t--; lies(); } while (t && tok != T_ENDE); } else lies();
 	}
 }
@@ -746,44 +891,94 @@ static void ereignisse(void)
 		if (nimm("ort")) { ort_block(0); continue; }
 		if (nimm("kreuzung")) { ort_block(1); continue; }
 		if (nimm("weg")) { weg_block(); continue; }
+		if ((ist("wegweiser") || ist("hafen")) && titel && !intern_frei) fehler("%s gehört zum Inneren des Spiels. Eigene Wege entstehen mit ort und weg", tok_text);
 		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
-		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("version") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		else if (nimm("umstellung")) {
+			int32_t v; nur_eigenstaendig("umstellung"); einzahl("umstellung", &v); if (v < 2) fehler("umstellung: ab 2, denn die erste Version des Abenteuers ist 1");
+			if (v > version) fehler("umstellung %d: das Abenteuer hat erst version %d", (int)v, version);
+			eintrag_block(eintrag_neu(EV_umstellung, v, 0));
+		}
 		else if (nimm("funktion")) { const int e = funktionen[suche_funktion(tok_text)].eintrag; lies(); namensliste(); eintrag_block(e); }
 		else if (nimm("dungeon")) dungeon_block();
 		else if (nimm("bei")) {
 			int a, e; int32_t k = SKRIPT_ALLE;
 			for (a = 0; a < EV_ZAHL && strcmp(tok_text, skript_ereignisnamen[a]); a++) { }
-			if (tok != T_NAME || a >= EV_ZAHL || !skript_ereignisarten[a].ab) fehler("dieses Ereignis gibt es nicht: %s", tok_text);
+			if (tok != T_NAME || a >= EV_ZAHL || !skript_ereignisarten[a].ab) {
+				static const char *const innen[] = { "gebaeude", "stelle", "ankunft", "schritt", "kampftext", "truhe", NULL }; const char *b = NULL; int i, v, gut = 3;
+				for (i = 0; innen[i]; i++) if (ist(innen[i])) fehler("%s steht ohne bei im Block des Orts, Wegs oder Dungeons", tok_text);
+				for (i = 0; i < EV_ZAHL; i++) if (skript_ereignisarten[i].ab && !skript_ereignisarten[i].intern && (v = abstand(tok_text, skript_ereignisnamen[i], 2)) < gut) { gut = v; b = skript_ereignisnamen[i]; }
+				if (b) fehler("dieses Ereignis gibt es nicht: %s. Meinst du %s?", tok_text, b);
+				fehler("dieses Ereignis gibt es nicht: %s", tok_text);
+			}
 			{
 				const struct skript_ereignisart *const s = &skript_ereignisarten[a]; int n;
 				if (!sichtbar(s->intern, s->ab, s->bis)) nicht_sichtbar(tok_text, s->intern, s->ab, s->bis);
 				lies(); if (tok == T_ZAHL || tok == T_NAME || ist("-")) { if (!s->nummer) fehler("bei %s: hier gibt es keine Nummer", skript_ereignisnamen[a]); einzahl("bei", &k); }
 				n = s->angaben + (s->nummer && k == SKRIPT_ALLE);
-				e = eintrag_neu(a, k); if ((eintraege[e].parameter = namensliste()) > n) fehler("bei %s: höchstens %d Angaben", skript_ereignisnamen[a], n); eintrag_block(e);
+				e = eintrag_neu(a, k, 1); if ((eintraege[e].parameter = namensliste()) > n) fehler("bei %s: höchstens %d Angaben", skript_ereignisnamen[a], n); eintrag_block(e);
 			}
 		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, lade, beginn, ort, kreuzung, weg, wegweiser, hafen, merker, zahl, variable, inhalt, funktion, dungeon und bei");
 	}
 }
 
-/* ---------- eigene Merker im Spielstand: 4 Bytes Kennung, dann die Werte der Reihe nach ---------- */
-static uint32_t kennung(int *laenge)	/* aendern sich Namen, Zahl oder Reihenfolge, passt ein alter Spielstand nicht mehr */
-{
-	uint32_t h = 2166136261u; int i; *laenge = 4;
-	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern) { h = (h ^ name_streu(eigene[i].name)) * 16777619u; h = (h ^ (uint32_t)eigen_zusatz[i].bytes) * 16777619u; *laenge += eigen_zusatz[i].bytes; }
-	return h;
-}
+/* ---------- eigene Merker im Spielstand ----------
+ * Text: je Zeile Name und Werte. Ueber die Namen passt ein alter Spielstand auch dann, wenn das Abenteuer inzwischen mehr oder andere Merker hat.
+ * Zeilen mit * am Anfang: "*herkunft" und "*<ort>.<feld>" fuer einmal, dazu die von paket.c (Kopf, Karten, Kaempfe). */
+#define GESPEICHERT 4000	/* Werte. Der Spielstand kann eine Datei von hoechstens 64 KB */
 static void anfang_merken(void) { int i; for (i = 0; i < eigen_n; i++) if (!eigen_zusatz[i].anfang) eigen_zusatz[i].anfang = memcpy(malloc((size_t)eigen_zusatz[i].bytes), eigene[i].p, (size_t)eigen_zusatz[i].bytes); }
 void skript_anfangswerte(void) { int i; for (i = 0; i < eigen_n; i++) memcpy(eigene[i].p, eigen_zusatz[i].anfang, (size_t)eigen_zusatz[i].bytes); }
-void skript_sichern(uint8_t *z)
+int skript_sichern(char *z, int platz)
 {
-	int i, l; const uint32_t k = kennung(&l); memcpy(z, &k, 4); z += 4;
-	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern) { memcpy(z, eigene[i].p, (size_t)eigen_zusatz[i].bytes); z += eigen_zusatz[i].bytes; }
+	int i, k, n = 0; z[0] = 0;
+	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern && n < platz - 110 - 12 * eigene[i].anzahl) {
+		n += sprintf(z + n, "%s", eigene[i].name);
+		for (k = 0; k < eigene[i].anzahl; k++) n += sprintf(z + n, " %d", eigene[i].groesse == 1 ? ((const uint8_t *)eigene[i].p)[k] : (int)((const int32_t *)eigene[i].p)[k]);
+		z[n++] = '\n'; z[n] = 0;
+	}
+	return n;
 }
-void skript_lesen(const uint8_t *z)
+void skript_lesen(const char *t)
 {
-	int i, l; const uint32_t k = kennung(&l); skript_anfangswerte();
-	if (memcmp(z, &k, 4)) return;	/* Startstand oder Spielstand einer anderen Fassung */
-	for (z += 4, i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern) { memcpy(eigene[i].p, z, (size_t)eigen_zusatz[i].bytes); z += eigen_zusatz[i].bytes; }
+	skript_anfangswerte();
+	while (*t) {
+		const size_t l = strcspn(t, " \n"), ganz = strcspn(t, "\n"); int i, k; const char *p = t + l; char *e;
+		for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern && strlen(eigene[i].name) == l && !strncmp(eigene[i].name, t, l)) {
+			const int n = eigene[i].anzahl - (eigen_zusatz[i].sichern == 2);	/* das Endezeichen eines Inhalts bleibt */
+			for (k = 0; k < n && *p == ' '; k++, p = e) { const long v = strtol(p, &e, 10); if (eigene[i].groesse == 1) ((uint8_t *)eigene[i].p)[k] = (uint8_t)v; else ((int32_t *)eigene[i].p)[k] = (int32_t)v; }
+			break;
+		}
+		t += ganz; if (*t) t++;
+	}
+}
+int skript_version(void) { return version; }
+static const char *alter_text;
+int32_t skript_alter_wert(const char *name, int platz)
+{
+	char n[100]; const char *t = alter_text, *p; size_t l;
+	if (!t) { skript_abbruch("alter_wert gibt es nur in umstellung"); return 0; }
+	for (l = 0; *name && l < sizeof(n) - 2; name++) {	/* Texte stehen schon in der Schrift des Spiels, Namen im Spielstand klein und ohne Umlaute */
+		const unsigned char c = (unsigned char)*name; const char *const u = c == 0x8e || c == 0x84 ? "ae" : c == 0x99 || c == 0x94 ? "oe" : c == 0x9a || c == 0x81 ? "ue" : c == 0xe1 ? "ss" : NULL;
+		if (u) { n[l++] = u[0]; n[l++] = u[1]; } else n[l++] = (char)tolower(c);
+	}
+	n[l] = 0;
+	for (; t && *t; t = strchr(t, '\n'), t = t ? t + 1 : NULL) if (!strncmp(t, n, l) && t[l] == ' ') {
+		for (p = t + l; platz > 0 && *p == ' '; platz--) p += 1 + strcspn(p + 1, " \n");
+		return *p == ' ' && !platz ? (int32_t)strtol(p, NULL, 10) : 0;
+	}
+	return 0;
+}
+void skript_umstellen(int von, const char *alt)
+{
+	alter_text = alt; for (von++; von <= version; von++) skript_ereignis(EV_umstellung, von, 0, NULL);
+	alter_text = NULL;
+}
+static int herkunft_nr = -1;
+int32_t *skript_herkunft(void) { return herkunft_nr < 0 ? NULL : (int32_t *)eigene[herkunft_nr].p; }
+void skript_marke(const char *ort, const char *name, int32_t feld)	/* Aufruf waehrend marken_lesen() */
+{
+	char n[140]; int32_t w; snprintf(n, sizeof(n), "%s.%s", ort, name); ohne_umlaute(n); if (suche_name(n, &w)) return;	/* doppelt: das meldet daten.c */
+	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = kopie(n, (int)strlen(n)); konstanten[konstante_n++].wert = feld;
 }
 
 /* Alle Texte zusammen uebersetzen; bei einem Fehler gilt keiner davon */
@@ -791,15 +986,19 @@ static int lade_alle(int n, char **namen, char **inhalte)
 {
 	const int fassung0 = fassung, intern0 = intern_frei, c0 = code_n, e0 = eintrag_n, f0 = funktion_n, a0 = alias_n, k0 = konstante_n, t0 = truhe_n, v0 = eigen_n, g0 = dungeon_n; char *const titel0 = titel; volatile int i; int d0, l;
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
-	streu_suche("", 0, 1); meldung[0] = 0; d0 = datei_n; funktion_alt = f0; alias_alt = a0; ruf_n = 0; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
+	streu_suche("", 0, 1); meldung[0] = 0; d0 = datei_erste = datei_n; funktion_alt = f0; alias_alt = a0; ruf_n = 0; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
 	if (setjmp(fehlersprung)) { fassung = fassung0; intern_frei = intern0; datei_n = d0; code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
-	ort_n = landweg_n = stelle_n = eigener_dungeon_n = 0; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
+	version = 1; version_da = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
 	kopfzeilen(n, namen, inhalte);
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); weltnamen(); }
 	datei_n = d0;
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); vereinbarungen(); }
 	for (i = 0; i < n; i++) { datei_n = d0 + i + 1; datei_beginnen(inhalte[i]); ereignisse(); }
-	if (titel) { kennung(&l); if (l > SKRIPT_GESPEICHERT) fehler("zu viele Merker und Inhalte: %d Bytes, höchstens %d", l, SKRIPT_GESPEICHERT); }
+	if (titel) {
+		int k; herkunft_nr = eigen_n; variable_neu(kopie("*herkunft", 9), 4, 5, 1, 0);
+		for (l = k = 0; k < eigen_n; k++) if (eigen_zusatz[k].sichern) l += eigene[k].anzahl;
+		if (l > GESPEICHERT) fehler("zu viele Merker und Inhalte: %d Werte, höchstens %d", l, GESPEICHERT);
+	}
 	else for (l = v0; l < eigen_n; l++) if (eigen_zusatz[l].sichern == 1) fehler("eigene Merker (%s) gibt es nur in eigenständigen Abenteuern, siehe abenteuer \"Titel\"", eigene[l].name);
 	anfang_merken(); ereignisse_ordnen(); return 1;
 }
@@ -822,6 +1021,30 @@ static int kopfzeile(const char **p, const char *w, char *ziel, size_t platz, in
 		if (wort(&v, w) && *v == '"') { snprintf(ziel, platz, "%.*s", (int)strcspn(v + 1, "\"\r\n"), v + 1); return 1; }
 	}
 	return 0;
+}
+/* Fuer das Pruefwerkzeug: die fehlerhafte Zeile unschaedlich machen und weiter uebersetzen, damit es alle Fehler auf einmal nennt.
+ * 0 = geht nicht, weil die Zeile ausserhalb eines Blocks steht (dann fehlen Namen) oder ueber mehrere Zeilen laeuft. ganz = einfach leeren */
+static int zeile_ausblenden(char **text, int nr, int ganz)
+{
+	char *t = *text, *a, *e, *neu, *z; const char *p, *statt = "nichts"; char k[80]; int i, klammer = 0, tief, weg = 0;
+	for (i = 1; i < nr && t && (t = strchr(t, '\n')); i++) t++;
+	if (!t || (*t != ' ' && *t != '\t')) return 0;
+	e = t + strcspn(t, "\n"); a = t + strspn(t, " \t"); tief = (int)(a - t);
+	for (p = a; p < e && *p != '#'; p++) { if (*p == '"') { for (p++; p < e && *p != '"'; p++) if (*p == '\\') p++; } else klammer += *p == '(' || *p == '[' ? 1 : *p == ')' || *p == ']' ? -1 : 0; }
+	if (klammer > 0) return 0;
+	if (ganz) statt = "";
+	else if (!strncmp(a, "wenn ", 5)) statt = "wenn 1"; else if (!strncmp(a, "sonst wenn ", 11)) statt = "sonst wenn 1"; else if (!strncmp(a, "solange ", 8)) statt = "solange 0"; else if (!strncmp(a, "bis ", 4)) statt = "bis 1";
+	else {
+		const char *n = e;	/* ein Block darunter geht mit */
+		while (*n == '\n') { const char *const v = n + 1; const int l = (int)strspn(v, " \t"); if (v[l] && v[l] != '\n' && v[l] != '\r' && v[l] != '#' && l <= tief) break; n = v + strcspn(v, "\n"); weg = (int)(n - e); }
+		for (p = a; p < e && namenszeichen((unsigned char)*p); p++) { }
+		i = (int)(p - a); while (*p == ' ') p++;
+		if (*p == '=' && i && i < 60) { snprintf(k, sizeof(k), "%.*s = 0", i, a); statt = k; }
+	}
+	neu = malloc((size_t)(a - *text) + strlen(statt) + strlen(e) + 1); if (!neu) abort();
+	memcpy(neu, *text, (size_t)(a - *text)); strcpy(neu + (a - *text), statt); z = neu + strlen(neu);
+	for (i = 0; i < weg; i++) if (e[i] == '\n') *z++ = '\n';	/* Zeilen bleiben gezaehlt */
+	strcpy(z, e + weg); free(*text); *text = neu; return 1;
 }
 static int ist_skript(const char *n) { const size_t l = strlen(n); return l > 4 && (!strcmp(n + l - 4, ".abt") || !strcmp(n + l - 4, ".ABT")); }
 int skript_ordner(const char *ordner, char *ergaenzt, size_t platz)
@@ -850,7 +1073,20 @@ int skript_lade_ordner(const char *ordner)
 		if (gut && !(texte_[n] = dateiinhalt(ordner, name))) { snprintf(meldung, sizeof(meldung), "start.abt, Zeile %d: %s gibt es nicht", zl, name); gut = 0; }
 		if (gut) namen[n++] = kopie(name, (int)strlen(name));
 	}
-	gut = gut && lade_alle(n, namen, texte_); if (!gut) fprintf(stderr, "Skript: %s\n", meldung);
+	if (!gut) fprintf(stderr, "Skript: %s\n", meldung);
+	else {
+		quellordner = ordner;
+		if (!(gut = lade_alle(n, namen, texte_))) {
+			int runde, d = -1, davor = -1; fprintf(stderr, "Skript: %s\n", meldung);
+			for (runde = 0; getenv("DSA_PRUEFEN") && runde < 40; runde++) {
+				const int wieder = fehler_datei == d && fehler_zeile == davor; d = fehler_datei; davor = fehler_zeile;
+				if (d < 0 || d >= n || !zeile_ausblenden(&texte_[d], davor, wieder)) { fprintf(stderr, "Skript: danach wurde nicht weiter geprüft\n"); break; }
+				if (lade_alle(n, namen, texte_)) break;
+				if (fehler_datei != d || fehler_zeile != davor) fprintf(stderr, "Skript: %s\n", meldung);
+			}
+		}
+		quellordner = NULL;
+	}
 	if (gut && (d = opendir(ordner))) {	/* vergessen? */
 		while ((e = readdir(d))) if (ist_skript(e->d_name)) { for (i = 0; i < n && strcmp(namen[i], e->d_name); i++) { } if (i == n) { struct skript_quelle s; s.datei = e->d_name; s.zeile = 0; pruefung_hinweis(s, "wird nicht geladen, in start.abt fehlt lade \"%.*s\"", (int)strlen(e->d_name) - 4, e->d_name); } }
 		closedir(d);
@@ -871,7 +1107,13 @@ void skript_ungenutztes(void)
 {
 	int i;
 	for (i = funktion_alt; i < funktion_n; i++) if (!funktionen[i].benutzt) { const struct eintrag *const e = &eintraege[funktionen[i].eintrag]; struct skript_quelle s; s.datei = dateien[e->datei]; s.zeile = e->zeile; pruefung_hinweis(s, "die Funktion %s wird nie aufgerufen", funktionen[i].name); }
-	for (i = alias_alt; i < alias_n; i++) if (!aliase[i].benutzt) pruefung_hinweis(aliase[i].q, "%s wird nie benutzt", aliase[i].name);
+	for (i = alias_alt; i < alias_n; i++) {
+		const struct skript_quelle s = aliase[i].q; const char *const n = aliase[i].name; const int e = aliase[i].merker - merker_n;
+		if (!aliase[i].benutzt) pruefung_hinweis(s, "%s wird nie benutzt", n);
+		else if (e < 0 || eigen_zusatz[e].sichern == 2) continue;
+		else if (!aliase[i].gelesen) pruefung_hinweis(s, "%s bekommt einen Wert, den niemand liest", n);
+		else if (!aliase[i].gesetzt && eigen_zusatz[e].sichern == 1) pruefung_hinweis(s, "der Merker %s bekommt nie einen Wert, er bleibt immer wie am Anfang", n);
+	}
 }
 
 /* ==================== Ausfuehrung ==================== */
@@ -885,7 +1127,11 @@ int32_t skript_lies(const char *name) { char z[64]; int m; snprintf(z, sizeof(z)
 #endif
 static int32_t stapel[STAPEL]; static int sp, tiefe;
 static char arena[65536]; static int arena_n;		/* Texte eines Ereignisses */
-static int32_t ergebnis; static int abgebrochen, laufzeile, laufdatei, ereignis_tiefe;
+static int32_t ergebnis; static int abgebrochen, laufzeile, laufdatei, ereignis_tiefe, laufend; static long schritte;
+#define SCHRITTE_MAX 30000000L	/* so viele Anweisungen ohne eine Frage an den Spieler sind eine Endlosschleife */
+int skript_laufend(void) { return laufend; }
+void skript_bedient(void) { schritte = 0; }
+void skript_ende(void) { abgebrochen = 1; }
 
 int32_t skript_ergebnis(void) { return ergebnis; }
 static char ergebnis_text[4096];	/* der Textspeicher wird am Ende des Ereignisses geleert */
@@ -943,6 +1189,7 @@ static void merker_setze(int m, int32_t i, int32_t w)
 	const struct skript_merker *k = skript_merker(m); uint8_t *p = (uint8_t *)k->p + i * k->groesse;
 	if (i < 0 || i >= k->anzahl) { platz_fehlt(k, i); return; }
 	if (k->setze) { k->setze(i / k->zweite, i % k->zweite, w); return; }
+	if (w >= SKRIPT_TEXT && m >= merker_n && eigen_zusatz[m - merker_n].sichern) { skript_abbruch("ein merker kann keinen Text behalten, nur eine variable"); return; }
 	if (k->groesse == 1) *p = (uint8_t)w; else if (k->groesse == 2) { const uint16_t v = (uint16_t)w; memcpy(p, &v, 2); } else memcpy(p, &w, 4);
 }
 void skript_merker_setze(int32_t w, int i, int32_t neu) { merker_setze(w & 4095, (w >> 12) + i, neu); }
@@ -959,6 +1206,7 @@ static int32_t lauf(int e, int anzahl)
 #define ZWEI(x) b = RUNTER(); a = RUNTER(); HOCH(x); break
 	while (!abgebrochen) {
 		if (sp > STAPEL - 16) { skript_abbruch("Ausdruck ist zu lang"); break; }
+		if (++schritte > SCHRITTE_MAX) { skript_abbruch("diese Schleife hört nie auf"); break; }
 		switch (code[pc++]) {
 			case OP_ZEILE: laufzeile = code[pc++]; SKRIPT_ZEILE break;
 			case OP_ZAHL: HOCH(code[pc]); pc++; break;
@@ -993,7 +1241,8 @@ static int32_t lauf(int e, int anzahl)
 				for (i = 0; i < n && *m; m++) {
 					if (*m == '?') continue;
 					if (*m == '*') break;
-					if (*m == 'h' && (stapel[sp - n + i] < 0 || stapel[sp - n + i] > 6)) skript_abbruch("diesen Helden gibt es nicht");
+					if (*m == 'h' && (stapel[sp - n + i] < 0 || stapel[sp - n + i] > 6)) { skript_abbruch("diesen Helden gibt es nicht"); break; }
+					if (eintraege[e].streng && k->arten[i] != '-') { char z[200]; if (!art_passt(k->name, k->arten[i], stapel[sp - n + i], NULL, z, sizeof(z))) { skript_abbruch(z); break; } }
 					i++;
 				}
 				a = 0; if (!abgebrochen) a = k->f(n, &stapel[sp - n]);
@@ -1017,11 +1266,21 @@ int skript_hat_genau(int art, int schluessel) { int i; for (i = 0; i < eintrag_n
 int skript_hat(int art, int schluessel) { return suche_ereignis(art, schluessel) >= 0; }
 int skript_ereignis(int art, int schluessel, int anzahl, const int32_t *w)
 {
-	const int e = suche_ereignis(art, schluessel), arena_alt = arena_n, zeile_alt = laufzeile; int i, v;
+	const struct skript_ereignisart *const k = &skript_ereignisarten[art]; int e = suche_ereignis(art, schluessel), i, v; int32_t breite_alt = 0;
+	const int arena_alt = arena_n, zeile_alt = laufzeile, breite = e >= 0 && titel && !ereignis_tiefe ? streu_suche("textbreite", 0, 1) : -1;
 	if (e < 0) return 0;
+	if (!ereignis_tiefe) { laufend = art; schritte = 0; }
+	if (breite >= 0) breite_alt = merker_lies(breite, 0);
 	ereignis_tiefe++; v = schluessel != SKRIPT_ALLE && eintraege[e].schluessel == SKRIPT_ALLE;	/* Block ohne Nummer: sie ist die erste Angabe */
-	for (i = 0; i < eintraege[e].parameter; i++) stapel[sp + i] = v && !i ? schluessel : i - v < anzahl ? w[i - v] : 0;
-	sp += eintraege[e].parameter; ergebnis = lauf(e, eintraege[e].parameter); ereignis_tiefe--;
+	for (ergebnis = k->sonst; e >= 0 && !abgebrochen; e = eintraege[e].naechster - 1) {
+		if (eintraege[e].einmal) { uint8_t *const da = eigene[eintraege[e].einmal - 1].p; if (*da) continue; *da = 1; }
+		for (i = 0; i < eintraege[e].parameter; i++) stapel[sp + i] = v && !i ? schluessel : i - v < anzahl ? w[i - v] : 0;
+		sp += eintraege[e].parameter; ergebnis = lauf(e, eintraege[e].parameter);
+		if (k->ergebnis && ergebnis != k->sonst) break;	/* der erste Block, der etwas anderes sagt, gilt */
+	}
+	if (abgebrochen) ergebnis = k->sonst;
+	ereignis_tiefe--;
+	if (breite >= 0) merker_setze(breite, 0, breite_alt);
 	ergebnis_text[0] = 0; if (ergebnis >= SKRIPT_TEXT) snprintf(ergebnis_text, sizeof(ergebnis_text), "%s", skript_text(ergebnis));
 	arena_n = ereignis_tiefe ? arena_alt : 0; laufzeile = zeile_alt; if (!ereignis_tiefe) abgebrochen = 0;
 	return 1;

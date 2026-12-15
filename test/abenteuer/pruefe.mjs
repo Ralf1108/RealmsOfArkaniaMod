@@ -6,6 +6,7 @@
 //   node pruefe.mjs --leer              Basissystem mit leerem Abenteuer (bauen.py --leer --ziel leer): nichts darf abstuerzen
 //   node pruefe.mjs --loesung --abenteuer ../../abenteuer/sonnenkoenig    Abenteuer bis zum Ende spielen (loesung.mjs)
 //   node pruefe.mjs --pruefung              abenteuer/pruefen.mjs: Einstieg und was nur zusammen stimmt
+//   node pruefe.mjs --umstellung            alter Spielstand in neuer Version eines Abenteuers, Gebäude und Dungeonausgang (umstellung.mjs)
 //   node pruefe.mjs --zeige ART A B S   Protokoll eines Falls ausgeben
 //   Auswahl: --art feld,reise  --nur 4  --saaten 8  --ziel NAME
 import fs from 'node:fs'; import os from 'node:os'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -49,7 +50,8 @@ const SAAT = { feld: 3, truhe: 16, reise: 24, gebaeude: 24, auskunft: 48, gespra
 const ZIEL = arg('ziel', 'spiel');
 const erreicht = new Set(), skriptzeilen = new Set(), laufzeitfehler = new Set();
 const SKRIPTE = hat('ergaenzung') ? HIER + '/ergaenzung' : arg('abenteuer', HIER + '/../../abenteuer/schicksalsklinge');
-async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript')) {
+async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript'), SKRIPTE_ = SKRIPTE) {
+  const SKRIPTE = SKRIPTE_;
   const { default: Fabrik } = await import(pathToFileURL(`${HIER}/build/${ziel}/spiel.mjs`));
   let zeilen = [], bereit = false, kaputt; const gesehen = new Set(), latin = new TextDecoder('latin1');
   const M = await Fabrik({ print: s => hat('laut') && console.log(s), printErr: s => { if (s.startsWith('Skript:') && !bereit) kaputt ??= s; else if (s.startsWith('Skript:')) laufzeitfehler.add(s); if (hat('laut')) console.error(s); },
@@ -103,6 +105,7 @@ if (hat('ergaenzung')) {   // ersetzt Eingang und Schritt der Wolfshöhle, alles
 }
 else if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
 else if (hat('pruefung')) { const { pruefung } = await import('./pruefung.mjs'); pruefung(); }
+else if (hat('umstellung')) { const { umstellung } = await import('./umstellung.mjs'); await umstellung(v => lade(ZIEL, true, `${HIER}/umstellung/${v}`), laufzeitfehler); }
 else if (hat('daten')) { const { datentest } = await import('./daten.mjs'); datentest((await lade(ZIEL)).M); }
 else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(() => lade(ZIEL), path.basename(SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }
 else if (hat('zeige')) {

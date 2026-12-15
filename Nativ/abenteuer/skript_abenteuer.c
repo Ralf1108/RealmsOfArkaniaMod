@@ -14,6 +14,8 @@
 #include "welt.h"
 #include "skript_abenteuer.h"
 #include "seg002.h"
+#include "seg007.h"
+#include "seg025.h"
 #include "seg092.h"
 
 const char *const skript_ereignisnamen[EV_ZAHL] = {
@@ -86,17 +88,31 @@ static const struct dungeon_daten *a_dungeon(int d)
 	return &w;
 }
 static struct struct_chest *a_truhen(int d) { return d > 0 && d < DUNGEONS && truhen[d] ? truhen[d] : basis.truhen(d); }
-/* erst der Block schritt, dann die Stelle; eine Stelle gilt nur beim Betreten des Felds */
+/* erst der Block schritt, dann die Stelle; eine Stelle gilt nur beim Betreten des Felds.
+ * In eigenstaendigen Abenteuern ist feld_davor immer gepflegt und beim Betreten des Dungeons -1 */
 static void a_dungeon_schritt(void)
 {
 	const int d = gs_dungeon_id, hier = DNG_POS(gs_dungeon_level, gs_x, gs_y), neu = hier != gs_dng_pos_bak;
 
 	if (!skript_ereignis(EV_dungeon_schritt, d, 0, NULL)) basis.dungeon_schritt();
-	if (!skript_dungeon_stellen(d)) return;
+	if (!skript_dungeon_stellen(d) && !skript_titel()) return;
 	if (neu && gs_dungeon_id == d && hier == DNG_POS(gs_dungeon_level, gs_x, gs_y)) skript_ereignis(EV_dungeon_stelle, d << 16 | hier, 0, NULL);
 	if (gs_dungeon_id == d) gs_dng_pos_bak = DNG_POS(gs_dungeon_level, gs_x, gs_y);
 }
 static void a_ort_stelle(int ort, int x, int y) { skript_ereignis(EV_ort_stelle, ort << 16 | x << 8 | y, 0, NULL); }
+/* Ein Gebaeude heisst im Skript wie im Stadtplan. Danach geht es weiter wie ueblich, oder die Gruppe steht wieder auf der Strasse */
+static int a_gebaeude(int ort, int art, int nummer)
+{
+	const struct skript_gebaeude *g; int i, erledigt; const int x = gs_x, y = gs_y; const char *const name = art == LOCTYPE_SIGNPOST || art == LOCTYPE_MARKET ? NULL : get_tx(gs_town_locdata);
+
+	for (i = 0; (g = skript_gebaeude(i)) && !(name && g->ort == ort && !strcmp(g->name, name)); i++) { }
+	if (!g) return 0;
+	skript_ereignis(EV_gebaeude, i, 0, NULL); erledigt = skript_ergebnis() != 0;
+	if (gs_dungeon_id || gs_town_id != ort || gs_show_travel_map || g_game_state != GAME_STATE_MAIN || gs_x != x || gs_y != y) return 1;
+	if (erledigt) leave_location();
+	return erledigt;
+}
+static void a_weg_stelle(int nr) { skript_ereignis(EV_weg_stelle, nr, 0, NULL); }
 static void a_kreuzung_ankunft(int k) { skript_ereignis(EV_kreuzung_ankunft, k, 0, NULL); }
 static int a_welt_merkmale(int ort) { return (skript_ereignis_da(EV_stadt_merkmale) ? skript_ereignis(EV_stadt_merkmale, ort, 0, NULL) ? skript_ergebnis() : 0 : 0) | (welt_breit(ort) ? STADT_BREIT : 0); }
 static void a_kampf_einleitung(int kampf) { const int32_t w[] = { kampf }; if (!skript_ereignis(EV_kampf_einleitung, gs_dungeon_id, 1, w)) basis.kampf_einleitung(kampf); }
@@ -127,7 +143,7 @@ static void a_zeit_tag(void) { static const int32_t *w = NULL; if (!skript_ereig
 static void a_zeit_monat(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_zeit_monat, SKRIPT_ALLE, 0, w)) basis.zeit_monat(); }
 static int a_hebel_da(void) { static const int32_t *w = NULL; return skript_ereignis(EV_hebel_da, SKRIPT_ALLE, 0, w) ? skript_ergebnis() : basis.hebel_da(); }
 static void a_hebel(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_hebel, SKRIPT_ALLE, 0, w)) basis.hebel(); }
-static void a_dungeon_betreten(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_dungeon_betreten, a, 0, w)) basis.dungeon_betreten(a); }
+static void a_dungeon_betreten(int a) { if (skript_titel()) gs_dng_pos_bak = -1; static const int32_t *w = NULL; if (!skript_ereignis(EV_dungeon_betreten, a, 0, w)) basis.dungeon_betreten(a); }
 static void a_dungeon_verlassen(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_dungeon_verlassen, SKRIPT_ALLE, 0, w)) basis.dungeon_verlassen(); }
 static int a_dungeon_untergang(void) { static const int32_t *w = NULL; return skript_ereignis(EV_dungeon_untergang, SKRIPT_ALLE, 0, w) ? skript_ergebnis() : basis.dungeon_untergang(); }
 static int a_tuer(int a, int b) { const int32_t w[] = { a, b }; return skript_ereignis(EV_tuer, SKRIPT_ALLE, 2, w) ? skript_ergebnis() : basis.tuer(a, b); }
@@ -156,7 +172,7 @@ static void a_schmied_schritt(int a) { static const int32_t *w = NULL; if (!skri
 static int a_feilschen_bonus(void) { static const int32_t *w = NULL; return skript_ereignis(EV_feilschen_bonus, SKRIPT_ALLE, 0, w) ? skript_ergebnis() : basis.feilschen_bonus(); }
 static void a_schatzkarte(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_schatzkarte, SKRIPT_ALLE, 0, w)) basis.schatzkarte(); }
 static int a_ort_betreten(int a) { static const int32_t *w = NULL; return skript_ereignis(EV_ort_betreten, a, 0, w) ? skript_ergebnis() : basis.ort_betreten(a); }
-static void a_sondergebaeude(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_sondergebaeude, SKRIPT_ALLE, 0, w)) basis.sondergebaeude(); }
+static void a_sondergebaeude(void) { static const int32_t *w = NULL; if (!skript_ereignis(EV_sondergebaeude, gs_town_typeindex, 0, w)) basis.sondergebaeude(); }
 static void a_auskunft(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_auskunft, a, 0, w)) basis.auskunft(a); }
 static void a_gespraech_schritt(int a, int b, int c) { const int32_t w[] = { b, c }; if (!skript_ereignis(EV_gespraech_schritt, a, 2, w)) basis.gespraech_schritt(a, b, c); }
 static int a_kneipe_geruecht(void) { static const int32_t *w = NULL; return skript_ereignis(EV_kneipe_geruecht, SKRIPT_ALLE, 0, w) ? skript_ergebnis() : basis.kneipe_geruecht(); }
@@ -176,7 +192,8 @@ static int a_seereise_treffen(void) { static const int32_t *w = NULL; return skr
 static void a_reiseereignis(int a)
 {
 	const int32_t w[] = { a };
-	if (skript_hat_genau(EV_reiseereignis, SKRIPT_ALLE)) skript_ereignis(EV_reiseereignis, SKRIPT_ALLE, 1, w);
+	if (skript_stelle(a - 1)) a_weg_stelle(a);	/* eigene Welt: alle Ereignisse am Weg sind Stellen */
+	else if (skript_hat_genau(EV_reiseereignis, SKRIPT_ALLE)) skript_ereignis(EV_reiseereignis, SKRIPT_ALLE, 1, w);
 	else if (!skript_ereignis(EV_reiseereignis, a, 0, w)) basis.reiseereignis(a);
 }
 static void a_reise_begegnung(int a) { static const int32_t *w = NULL; if (!skript_ereignis(EV_reise_begegnung, a, 0, w)) basis.reise_begegnung(a); }
@@ -215,7 +232,10 @@ int abenteuer_skript_laden(const char *ordner, const struct abenteuer *b)
 	E(dungeon_schritt)
 	E(ort_stelle)
 	E(kreuzung_ankunft)
-	if (skript_ereignis_da(EV_dungeon_stelle)) a.dungeon_schritt = a_dungeon_schritt;
+	E(gebaeude)
+	if (skript_ereignis_da(EV_dungeon_stelle) || skript_titel()) a.dungeon_schritt = a_dungeon_schritt;
+	if (skript_titel()) a.dungeon_betreten = a_dungeon_betreten;
+	if (skript_ereignis_da(EV_weg_stelle)) a.reiseereignis = a_reiseereignis;
 	E(kampf_einleitung)
 	E(kneipe_zechkumpan)
 	E(gespraech_text)

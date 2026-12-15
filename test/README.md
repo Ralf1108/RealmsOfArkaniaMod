@@ -23,6 +23,7 @@ node test/abenteuer/pruefe.mjs          # alle Fälle gegen referenz.tsv
 | `--ergaenzung` | lädt `ergaenzung/` über die Schicksalsklinge: Ersetztes ist neu, alles andere gleich |
 | `--daten` | JSON-Dateien: Fehlermeldungen und die Beispiele aus `daten.md` (`daten.mjs`) |
 | `--pruefung` | das Werkzeug `abenteuer/pruefen.mjs`: zu jeder Regel ein Abenteuer, das sie verletzt (`pruefung.mjs`) |
+| `--umstellung` | alter Spielstand in neuer Version: Merker, Karten, verschobene Nummern, Ablehnung fremder Stände. Dazu `gebäude`, `einmal`, Marken, `ausgang` (`umstellung.mjs`, Abenteuer in `umstellung/`) |
 | `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |
 | `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt ein eigenes Abenteuer bis zum Ende durch (`loesung.mjs`), ebenso `abenteuer/suedweg` (Stadt und Reise). `--mit` zeigt jeden Text |
 | `--gegen c --wild --saaten 60` | Skript gegen C in seltenen Lagen: volle Rucksäcke, geteilte Gruppe, seltene Merkerwerte, Lösungswörter |

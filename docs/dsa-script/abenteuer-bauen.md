@@ -13,6 +13,88 @@ Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des S
 
 Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles beim Start und nennt Fehler mit Datei und Zeile.
 
+## Vorlage
+
+Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Beide Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt.
+
+`start.abt`, dazu gehören `dorf.json` und `keller.json`:
+
+```
+# Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
+# Lösung: im Haus der Witwe den Auftrag annehmen, im Keller die Spinnen besiegen, den Ring aus der Truhe holen, zurück zur Witwe.
+dsa_script 1.0
+abenteuer "Der Keller der Witwe"
+version 1
+
+beginn dorf, platz, nord
+
+merker auftrag                        # 0 = noch nicht gefragt, 1 = angenommen
+merker ring_gefunden
+
+bei neues_spiel
+  ausgabe "Euer Weg führt in ein kleines Dorf. In einem Haus am Platz brennt noch Licht."
+
+funktion witwe(satz)
+  gesicht gesicht.alte_frau
+  dialog mit_gesicht, "Witwe Alruna", satz
+
+ort dorf "Birkenau", 200, 150
+  plan "dorf"
+
+  stelle brunnen einmal
+    ausgabe "Am Brunnen hört ihr zwei Mägde flüstern: „Bei der Witwe Alruna rumort es nachts im Keller.“"
+
+  gebäude "Haus der Witwe"
+    wenn ring_gefunden
+      witwe "„Mein Ring! Dass ich den noch einmal sehe.“"
+      ap_jeder 20
+      abenteuer_ende "Die Witwe bewirtet euch, bis der Morgen graut.\n\nIhr habt das Abenteuer bestanden!"
+    wenn nicht auftrag
+      gesicht gesicht.alte_frau
+      antwort = dialog_pflicht(mit_gesicht, "Witwe Alruna", "„In meinem Keller sind Spinnen, groß wie Hunde. Und irgendwo da unten liegt mein Ehering. Helft ihr mir?“", "„Natürlich.“", "„Ein andermal.“")
+      wenn antwort = 2
+        zurück 1                      # die Gruppe bleibt draußen
+      auftrag = 1
+    wenn janein("Die Kellertür steht offen. Hinabsteigen?")
+      dungeon_betreten keller
+    zurück 1
+
+dungeon keller "keller"
+  eingang eingang, nord
+  bilder stein
+  ausgang treppe                      # zurück vor das Haus
+
+  stelle spuren einmal
+    held = erster_held()
+    wenn talentprobe(held, talent.faehrtensuchen, 0) > 0
+      ausgabe format("%s kniet nieder. Klebrige Fäden, ganz frisch. Sie führen nach Westen.", name(held))
+      ap_jeder 2
+    sonst
+      ausgabe "Es knirscht unter euren Füßen, mehr könnt ihr nicht erkennen."
+
+  kampftext (kampf)
+    ausgabe "Aus der Dunkelheit glitzern viele Augen. Die Spinnen greifen an!"
+
+  truhe kiste
+    ap 5
+    geld 100
+    beute
+      wenn nicht ring_gefunden
+        ring_gefunden = 1
+        ausgabe "Zwischen Lumpen und alten Netzen glänzt ein schmaler Goldring."
+      sonst
+        ausgabe "Hier ist nichts mehr zu holen."
+```
+
+Von der Geschichte zum Abenteuer, in dieser Reihenfolge:
+
+1. Orte und Dungeons der Geschichte auflisten, je einen kurzen Namen vergeben.
+2. Karten zeichnen (JSON), Felder mit Bedeutung als [Marken](daten.md#marken) benennen.
+3. Merker festlegen: Was muss sich das Spiel für später merken? Je Faden der Geschichte einer, mit Stufen 0, 1, 2.
+4. Handlung an `stelle`, `gebäude`, `ankunft`, `truhe` und `kampftext` hängen.
+5. Ende mit `abenteuer_ende`.
+6. Prüfen, Hinweise durchgehen, Lösungsweg automatisch durchspielen.
+
 ## start.abt
 
 ```
@@ -23,7 +105,7 @@ lade "thorwal"          # thorwal.abt
 lade "flomersheim"      # flomersheim.abt
 ```
 
-- Fassung, `nutzt`, Titel, `ergänzt` und `lade` stehen hier und gelten für alle Dateien.
+- Fassung, `nutzt`, Titel, `version`, `ergänzt` und `lade` stehen hier und gelten für alle Dateien.
 - Andere Dateien dürfen `dsa_script` wiederholen. Eine abweichende Fassung ist ein Fehler, das Abenteuer lädt dann nicht.
 - Namen aus einer Datei gelten in allen. Die Reihenfolge ist egal.
 - Liegt eine `.abt` im Ordner, die niemand lädt, meldet das Prüfwerkzeug einen Hinweis. Fehlt eine genannte, startet das Spiel nicht.
@@ -40,6 +122,47 @@ Mit der Zeile `abenteuer "Titel"` im Skript ist das Abenteuer eigenständig:
 - `merker name` legt eigene Merker an, die im Spielstand stehen.
 
 Einzelne Teile der Schicksalsklinge lassen sich auch ändern, statt ein neues Abenteuer zu bauen: [intern.md](intern.md).
+
+## Neue Version, alte Spielstände
+
+Wer ein Abenteuer ändert, das schon jemand spielt, erhöht seine Version. Im Spielstand stehen das Abenteuer, seine Version und jeder Merker mit Namen und Wert. Beim Laden bringt das Spiel einen alten Stand auf den heutigen:
+
+```
+dsa_script 1.0
+abenteuer "Der Südweg"
+version 3
+
+merker tor_offen                      # hieß bis Version 1 schlüssel
+merker ruf
+
+umstellung 2                          # von 1 auf 2
+  tor_offen = alter_wert("schlüssel")
+
+umstellung 3                          # von 2 auf 3: ruf ist neu
+  wenn tor_offen
+    ruf = 5
+
+bei neues_spiel
+  ausgabe format("%d %d", tor_offen, ruf)
+```
+
+Ein Stand der Version 1 durchläuft `umstellung 2` und `umstellung 3`, einer der Version 2 nur die letzte. In einem Block ist alles erlaubt, auch `ausgabe` und `versetze_stadt`.
+
+| Änderung am Abenteuer | Was zu tun ist |
+|---|---|
+| neuer Merker | nichts. Er beginnt mit seinem Anfangswert. Nur wenn er vom bisherigen Verlauf abhängt: `umstellung` |
+| Merker entfernt | nichts |
+| Merker umbenannt oder anders gezählt | `umstellung` mit `alter_wert("alter_name")` |
+| neuer Ort, Weg oder Dungeon, andere Reihenfolge | nichts |
+| Ort oder Dungeon umbenannt (der Name im Skript) | vermeiden. Das gilt als entfernt: Wer dort stand, beginnt wieder am Anfang, offene Türen sind zu |
+| Karte geändert | nichts. Offene Türen und Erkundetes bleiben, wo sich nichts geändert hat. Steht die Gruppe nun in einer Wand, kommt sie zum Eingang |
+| Feld mit `einmal` verschoben | die Stelle läuft noch einmal |
+| Kampf geändert | nichts. Wer ihn schon gewonnen hat, muss ihn nicht noch einmal bestreiten |
+| nur Texte geändert | nichts, auch die Version kann bleiben |
+
+Fremde Spielstände und solche einer neueren Version lehnt das Spiel mit einer Meldung ab. Erkannt wird das Abenteuer an seinem Ordnernamen.
+
+Eine vergessene Erhöhung der Version kann die Prüfung nicht bemerken: Sie kennt die früheren Fassungen nicht.
 
 ## Starten
 
@@ -66,7 +189,7 @@ Spielt den Lösungsweg aus `test/abenteuer/loesung.mjs` durch: läuft, öffnet T
 
 - Ein Text passt bis 420 Zeichen in ein Fenster, mehr meldet das Spiel beim Laden als Fehler.
 - Die Schrift hat nur Großbuchstaben. Klein geschriebene Texte wandelt das Spiel selbst um, „ und “ werden zu seinen Anführungszeichen.
-- Eigene Merker und `inhalt` haben zusammen 349 Bytes Platz (Merker 2 je Wert, Inhalt 1 je Gegenstand). Ändern sich Namen, Zahl oder Reihenfolge, beginnen sie beim Laden alter Spielstände wieder mit den Anfangswerten.
+- Eigene Merker, `inhalt` und `einmal` haben zusammen Platz für 4000 Werte. Ein Merker ist eine ganze Zahl, kein Text.
 - Höchstens 15 Dungeons und 52 Orte, alle mit eigenen Namen, siehe [welt.md](welt.md).
 - Wandbilder: 58 Stück in den Maßen des ersetzten Satzes (`bilder.py`, Liste `MASSE`). Sie dürfen größer sein als die des Spiels.
 - Die Startgruppe hat schon Ausrüstung dabei, zum Beispiel volle Wasserschläuche.

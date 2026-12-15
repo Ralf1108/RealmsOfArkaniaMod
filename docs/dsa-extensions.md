@@ -1,5 +1,7 @@
 # DSA-Extensions: Basisspiel plus eigene Abenteuer
 
+> **Historisch.** So fing es an, Formate und Schreibweisen hier gelten nicht mehr. Maßgeblich ist [dsa-script.md](../dsa-script.md) mit [docs/dsa-script/](dsa-script/README.md).
+
 Übergabe für eine neue Session, Stand 14.12.2026. Fasst die Idee, die bisherigen Befunde und die nötigen Arbeiten zusammen.
 
 **Kennzeichnung:** *geprüft* = im Code gelesen oder im Browser gelaufen. *Vorschlag* = noch nicht entschieden. *Annahme* = nicht geprüft.

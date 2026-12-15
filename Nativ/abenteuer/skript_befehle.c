@@ -16,6 +16,7 @@
 #include "seg003.h"
 #include "seg004.h"
 #include "seg007.h"
+#include "seg025.h"
 #include "seg026.h"
 #include "seg027.h"
 #include "seg029.h"
@@ -45,6 +46,7 @@ B(reiseereignis) { if (!skript_hat_genau(EV_reiseereignis, w[0])) return 0; skri
 B(gegenstandsname) { return skript_text_neu(w[0] >= 0 && w[0] < 254 ? GUI_name_inflect(INFLECT_GENDER_UNSPECIFIED | INFLECT_SINGULAR | INFLECT_1ST_CASE, g_itemsname[w[0]]) : ""); }
 
 static char puffer[4096];
+B(alter_wert) { return skript_alter_wert(TXT(0), n > 1 ? w[1] : 0); }
 B(format)	/* nur %s, %d, %i, %u, %c, %% mit Breite; alles andere bleibt stehen */
 {
 	const char *v = TXT(0); int i = 1, k = 0;
@@ -63,14 +65,36 @@ B(format)	/* nur %s, %d, %i, %u, %c, %% mit Breite; alles andere bleibt stehen *
 }
 B(verbinde) { int i; puffer[0] = 0; for (i = 0; i < n; i++) strncat(puffer, TXT(i), sizeof(puffer) - strlen(puffer) - 1); return skript_text_neu(puffer); }
 
+/* Fenster: in der Breite des Abenteuers (textbreite), aber breiter, wenn der Text sonst nicht auf den Bildschirm passt. In eigenstaendigen
+ * Abenteuern schon dann, wenn er hoeher als zehn Zeilen wuerde oder eine Antwort umbraeche */
+static int zeilen(const char *t, int breite)
+{
+	static char k[4200]; int l; const int davor = g_textline_maxlen;
+	if (!t || !*t) return 0;
+	snprintf(k, sizeof(k), "%s", t); g_textline_maxlen = breite * 32 + 32 - 8; l = GUI_count_lines(k); g_textline_maxlen = davor; return l;	/* GUI_count_lines() setzt Umbrueche in den Text */
+}
+static int fensterbreite(const char *text, int n, const int32_t *antworten_)	/* Ergebnis: die bisherige Breite */
+{
+	const int davor = g_textbox_width, eigen = abenteuer_eigenstaendig(); int i;
+	for (; g_textbox_width < 9; g_textbox_width++) {
+		const int z = zeilen(text, g_textbox_width); int lang = 0;
+		for (i = 0; eigen && antworten_ && i < n && !lang; i++) lang = zeilen(skript_text(antworten_[i]), g_textbox_width - 1) > 1;
+		if (z + n <= 22 && !lang && !(eigen && z > 10 && g_textbox_width < 7)) break;
+	}
+	skript_bedient(); return davor;
+}
+B(ausgabe) { const int b = fensterbreite(TXT0(0), 0, NULL); GUI_output(TXT0(0)); g_textbox_width = b; return 0; }
+B(janein) { const int b = fensterbreite(TXT(0), 2, NULL), r = GUI_bool(TXT(0)); g_textbox_width = b; return r; }
+B(eingabe) { const int b = fensterbreite(TXT(0), 1, NULL), r = GUI_input(TXT(0), w[1]); g_textbox_width = b; return r; }
+
 static char *antwort[20];
 static int antworten(int n, const int32_t *w) { int i; for (i = 0; i < 20; i++) antwort[i] = i < n ? TXT(i) : ""; return n > 20 ? 20 : n; }
 #define ANTWORTEN antwort[0], antwort[1], antwort[2], antwort[3], antwort[4], antwort[5], antwort[6], antwort[7], antwort[8], antwort[9], \
 	antwort[10], antwort[11], antwort[12], antwort[13], antwort[14], antwort[15], antwort[16], antwort[17], antwort[18], antwort[19]
-B(frage) { const int k = antworten(n - 1, w + 1); return GUI_radio(TXT0(0), k, ANTWORTEN); }
+B(frage) { const int k = antworten(n - 1, w + 1), b = fensterbreite(TXT0(0), k, w + 1), r = GUI_radio(TXT0(0), k, ANTWORTEN); g_textbox_width = b; return r; }
 B(frage_pflicht) { int32_t a; do a = bf_frage(n, w); while (a == -1); return a; }
 B(frage_n) { antworten(n - 2, w + 2); return GUI_radio(TXT0(0), w[1], ANTWORTEN); }
-B(dialog) { const int k = antworten(n - 3, w + 3); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), k, ANTWORTEN); }
+B(dialog) { const int k = antworten(n - 3, w + 3); skript_bedient(); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), k, ANTWORTEN); }
 B(dialog_pflicht) { int32_t a; do a = bf_dialog(n, w); while (a == -1); return a; }
 B(dialog_n) { antworten(n - 4, w + 4); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), w[3], ANTWORTEN); }
 
@@ -158,14 +182,36 @@ B(leiche)
 B(bild) { load_ani(w[0]); draw_main_screen(); init_ani(0); return 0; }
 B(bild_ende) { disable_ani(); g_request_refresh = 1; return 0; }
 B(versetze) { gs_x = w[0]; gs_y = w[1]; gs_viewdir = w[2]; DNG_update_pos(); return 0; }
-/* auf der Landkarte erst, wenn die Reise so weit ist */
-B(dungeon_betreten) { if (gs_show_travel_map) gs_travel_detour = w[0]; else DNG_enter_dungeon(w[0]); return 0; }
+/* Woher kam die Gruppe? h[0]: 1 = Stadt, 2 = Kreuzung, 3 = unterwegs. h[1] Ort, dann Feld und Blick davor. Auf der Landkarte betritt sie ihn erst, wenn die Reise so weit ist */
+B(dungeon_betreten)
+{
+	int32_t *const h = skript_herkunft(); const int haus = skript_laufend() == EV_gebaeude;
+	if (h && !gs_dungeon_id) {
+		h[0] = skript_laufend() == EV_kreuzung_ankunft ? 2 : gs_show_travel_map ? 3 : 1; h[1] = gs_town_id;
+		h[2] = haus ? gs_x_bak : gs_x; h[3] = haus ? gs_y_bak : gs_y; h[4] = haus ? REVERSE_VIEWDIR(gs_viewdir) : gs_viewdir;
+	}
+	if (gs_show_travel_map) gs_travel_detour = w[0]; else DNG_enter_dungeon(w[0]);
+	return 0;
+}
 B(auf_karte)
 {
 	if (!skript_ort(w[0])) { skript_abbruch("auf_karte: das ist kein eigener Ort"); return 0; }
 	gs_town_typeindex = w[0]; gs_current_signpost_typeindex = 1; gs_town_id = gs_town_loc_type = 0; gs_show_travel_map = 1; return 0;
 }
 B(versetze_stadt) { gs_town_id = w[0]; gs_x = w[1]; gs_y = w[2]; gs_viewdir = w[3]; gs_town_loc_type = LOCTYPE_NONE; g_fading_state = 3; return 0; }
+static void in_die_stadt(int ort, int x, int y, int blick) { const int32_t z[4] = { ort, x, y, blick & 3 }; bf_versetze_stadt(4, z); gs_x_bak = gs_x; gs_y_bak = gs_y; }	/* dort gilt keine Stelle noch einmal */
+B(dungeon_verlassen)
+{
+	int32_t *const h = skript_herkunft(); const int art = h ? h[0] : 0, zurueck = gs_journey_direction == JOURNEY_DIRECTION_BACKWARD; int32_t ziel;
+	if (h && !gs_dungeon_id) return 0;
+	leave_dungeon(); if (!art) return 0;
+	h[0] = 0; ziel = art != 3 || zurueck ? h[1] : gs_journey_destination_town_id;
+	if (art == 2 || (art == 3 && skript_ort(ziel) && skript_ort(ziel)->kreuzung)) return bf_auf_karte(1, &ziel);
+	if (art == 1 || zurueck) in_die_stadt(ziel, h[2], h[3], h[4] + (art == 3 ? 2 : 0));
+	else in_die_stadt(gs_travel_destination_town_id, gs_travel_destination_x, gs_travel_destination_y, gs_travel_destination_viewdir + 2);
+	return 0;
+}
+B(abenteuer_ende) { if (n && w[0]) bf_ausgabe(1, w); g_game_state = GAME_STATE_OUTRO; skript_ende(); return 0; }
 B(flucht_nach) { int i; for (i = 0; i < 4; i++) g_fig_escape_position[i] = w[0]; return 0; }
 static uint8_t *kartenplatz(int32_t x, int32_t y) { if (x < 0 || x > 15 || y < 0 || y > 15) { skript_abbruch("dieses Kartenfeld gibt es nicht"); return NULL; } return &g_dng_map[y * 16 + x]; }
 B(kartenfeld) { const uint8_t *p = kartenplatz(w[0], w[1]); return p ? *p >> 4 : 0; }

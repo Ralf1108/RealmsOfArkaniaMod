@@ -1,0 +1,32 @@
+{
+  "plan": [
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,a.b,,,,,,,,,",
+    ",,,,,.W,,,,,,,,,",
+    ",,c,H..1.K,,,,,,",
+    ",,,......p.a,,,,",
+    ",,,,b..T,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,"
+  ],
+  "marken": {"p": "platz", "1": "brunnen"},
+  "gebäude": {
+    "W": {"art": "sonder", "nummer": 1, "name": "Haus der Witwe"},
+    "H": {"art": "herberge", "name": "Zur alten Birke"},
+    "K": {"art": "krämer", "name": "Krämerladen"},
+    "T": {"art": "kneipe", "name": "Zum trockenen Krug"}
+  },
+  "haustür": ["Wir kaufen nichts!", "Niemand öffnet."],
+  "gerüchte": [
+    "Die Witwe Alruna hat ihren Ehering verloren.",
+    "Spinnen im Keller? Da hilft nur Feuer, sag ich."
+  ]
+}

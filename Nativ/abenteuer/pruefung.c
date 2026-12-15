@@ -148,6 +148,28 @@ static int wegweiser_da(int ort, int platz)
 	for (i = 0; i < s->orte; i++) if (s->o[i * 6 + 2] == LOCTYPE_SIGNPOST && s->o[i * 6 + 3] == platz) return 1;
 	return 0;
 }
+static const char *stadttext(int ort, int nr)	/* Texte der Stadt, "" = gibt es nicht */
+{
+	static uint8_t b[13000]; static int welche = -1, n; int i;
+	if (welche != ort) { n = lies(ARCHIVE_FILE_CITY_LTX + ort, b, sizeof(b) - 1); if (n < 0) n = 0; b[n] = 0; welche = ort; }
+	for (i = 0; i < n && nr > 0; i++) nr -= !b[i];
+	return i < n ? (const char *)b + i : "";
+}
+static const char *lesbar(const char *s)	/* Zeichensatz des Spiels nach UTF-8 */
+{
+	static char z[200]; int n = 0;
+	for (; *s && n < 190; s++) { const unsigned char c = (unsigned char)*s; const char *const u = c == 0x8e ? "Ä" : c == 0x99 ? "Ö" : c == 0x9a ? "Ü" : NULL; if (u) { z[n++] = u[0]; z[n++] = u[1]; } else z[n++] = (char)c; }
+	z[n] = 0; return z;
+}
+static void gebaeude(void)	/* die im Skript genannten muss es im Stadtplan geben */
+{
+	const struct skript_gebaeude *g; int i, j;
+	for (i = 0; (g = skript_gebaeude(i)); i++) if (staedte[g->ort].da) {
+		const struct stadt *const s = &staedte[g->ort];
+		for (j = 0; j < s->orte; j++) { const uint8_t *const p = s->o + j * 6; if (p[2] != LOCTYPE_SIGNPOST && p[2] != LOCTYPE_MARKET && !strcmp(stadttext(g->ort, wort(p + 4)), g->name)) break; }
+		if (j == s->orte) fehler(g->q, "gebäude: im Stadtplan von %s heißt keins %s", skript_ort(g->ort)->name, lesbar(g->name));
+	}
+}
 static void eine_stadt(int nr, const struct skript_ort *o)
 {
 	struct stadt *const s = &staedte[nr]; const struct skript_landweg *w; static uint8_t b[512 + 64 + 900]; static uint16_t stapel[600]; char da[512] = { 0 }; int n = lies(ARCHIVE_FILE_CITY_DAT - 1 + nr, b, sizeof(b)), karte, i, j, k = 0;
@@ -165,9 +187,15 @@ static void eine_stadt(int nr, const struct skript_ort *o)
 				for (j = 0; j < i; j++) if (s->o[j * 6 + 2] == LOCTYPE_SIGNPOST && s->o[j * 6 + 3] == p[3]) hinweis(stadtdatei(o), "den Wegweiser %d gibt es mehrfach, angekommen wird nur bei einem", p[3]);
 			}
 			if (zx < s->breit && zy < 16 && !da[zy * s->breit + zx] && !k) { da[zy * s->breit + zx] = 1; stapel[k++] = (uint16_t)(zy * s->breit + zx); }
-		} else if (p[2] == LOCTYPE_SPECIAL && o->datei && !skript_ereignis_da(EV_sondergebaeude)) hinweis(stadtdatei(o), "im Gebäude %d (sonder) geschieht nichts, im Skript fehlt bei sondergebäude", p[3]);
+		} else if (p[2] == LOCTYPE_SPECIAL && o->datei && !skript_ereignis_da(EV_sondergebaeude)) {
+			const struct skript_gebaeude *h; const char *const name = stadttext(nr, wort(p + 4));
+			for (j = 0; (h = skript_gebaeude(j)) && !(h->ort == nr && !strcmp(h->name, name)); j++) { }
+			if (!h) hinweis(stadtdatei(o), "im Gebäude %s (sonder) geschieht nichts, im Ort %s fehlt gebäude \"...\"", lesbar(name), o->name);
+		}
 	}
 	if (!o->datei) return;
+	if (!k && skript_beginn() && skript_beginn()[0] == nr && strasse(nr, (int)skript_beginn()[5], (int)skript_beginn()[6])) { const int f = (int)(skript_beginn()[6] * s->breit + skript_beginn()[5]); da[f] = 1; stapel[k++] = (uint16_t)f; }	/* ein Dorf ohne Wegweiser */
+	if (!k) return;
 	while (k) { const int f = stapel[--k], x = f % s->breit, y = f / s->breit; for (j = 0; j < 4; j++) if (strasse(nr, x + dx[j], y + dy[j]) && !da[(y + dy[j]) * s->breit + x + dx[j]]) { da[(y + dy[j]) * s->breit + x + dx[j]] = 1; stapel[k++] = (uint16_t)((y + dy[j]) * s->breit + x + dx[j]); } }
 	for (i = 0; i < s->orte; i++) {
 		const int x = s->o[i * 6 + 1], y = s->o[i * 6] & 15; int offen = da[y * s->breit + x];
@@ -180,6 +208,7 @@ static void welt(void)
 	const struct skript_ort *o; const struct skript_landweg *w; const struct skript_aufruf *a; const int32_t *const b = skript_beginn(); struct skript_quelle q; char da[53] = { 0 }; int i, j, art, f, neu = 1, anfang = 0;
 
 	for (i = 1; (o = skript_ort(i)); i++) if (!o->kreuzung) eine_stadt(i, o);
+	gebaeude();
 	for (i = 1; (w = skript_landweg(i)); i++) for (j = 0; j < 2; j++) {
 		const int ort = j ? w->nach : w->von, platz = j ? w->nach_platz : w->von_platz;
 		if (staedte[ort].da && !wegweiser_da(ort, platz)) fehler(w->q, "der Weg %s nennt den Wegweiser %d von %s, im Stadtplan gibt es ihn nicht", w->name, platz, skript_ort(ort)->name);
@@ -201,21 +230,57 @@ static void welt(void)
 }
 
 /* ==================== Kaempfe ==================== */
+static struct scenario platz; static struct monster m[80]; static int monster;
+#define FREI(x, y) ((x) >= 0 && (x) < 24 && (y) >= 0 && (y) < 24 && !platz.board[(y) * 25 + (x)])
+static const int hx[4] = { -1, 0, 1, 0 }, hy[4] = { 0, 1, 0, -1 };	/* hinteres Feld je Blick im Kampf: ost, nord, west, sued der Spieltabelle */
+static int zwei_felder(int id) { int s; for (s = 0; s < 4 && id < monster && g_double_size_actor_sprite_id_table[s] != -1; s++) if (m[id].actor_sprite_id == g_double_size_actor_sprite_id_table[s]) return 1; return 0; }
+
+/* Nennt die JSON-Datei keine Plaetze, gelten die eines Kampfs im Original auf demselben Kampfplatz. Reichen sie nicht, die freien Felder daneben */
+static char belegt[24][24];
+static int passt(int x, int y, int b, int lang) { return FREI(x, y) && !belegt[y][x] && (!lang || (FREI(x + hx[b], y + hy[b]) && !belegt[y + hy[b]][x + hx[b]])); }
+static void belege(int x, int y, int b, int lang) { if (FREI(x, y)) belegt[y][x] = 1; if (lang && FREI(x + hx[b], y + hy[b])) belegt[y + hy[b]][x + hx[b]] = 1; }
+static int aufstellen(struct fight *f, int nummer, struct skript_quelle q)
+{
+	static uint8_t liste[257 * sizeof(struct fight) + 512]; static int bytes; const int n = (int)((bytes ? bytes : (bytes = lies(ARCHIVE_FILE_FIGHT_LST, liste, sizeof(liste)))) - 2) / (int)sizeof(struct fight);
+	const struct fight *const o = (const struct fight *)(liste + 2); int i, j, k, gut = 0;
+
+	memset(belegt, 0, sizeof(belegt));
+	for (i = 0; i < 20; i++) if (f->enemies[i].monster_id && f->enemies[i].x >= 0) belege(f->enemies[i].x, f->enemies[i].y, f->enemies[i].viewdir & 3, zwei_felder(f->enemies[i].monster_id));
+	if (f->heroes[0].x < 0) {
+		for (k = 0; k < n && !gut; k++) if (o[k].scenario_id == f->scenario_id) for (gut = 1, i = 0; i < 7 && gut; i++) {
+			if (!passt(o[k].heroes[i].x, o[k].heroes[i].y, 0, 0)) gut = 0;
+			for (j = 0; j < i; j++) if (o[k].heroes[j].x == o[k].heroes[i].x && o[k].heroes[j].y == o[k].heroes[i].y) gut = 0;
+		}
+		if (!gut) { fehler(q, "Kampf %d: helden fehlt, und für den Kampfplatz %d kennt das Spiel keine passende Aufstellung. Nimm einen anderen Kampfplatz oder nenne 7 Plätze", nummer, f->scenario_id); return 0; }
+		memcpy(f->heroes, o[k - 1].heroes, sizeof(f->heroes)); for (i = 0; i < 7; i++) f->heroes[i].round_appear = 0;
+	}
+	for (i = 0; i < 7; i++) belege(f->heroes[i].x, f->heroes[i].y, 0, 0);
+	for (i = 0; i < 20; i++) if (f->enemies[i].monster_id && f->enemies[i].x < 0) {
+		struct fight_enemy *const e = &f->enemies[i]; const int lang = zwei_felder(e->monster_id); int weit;
+		for (weit = 0; weit < 8 && e->x < 0; weit++) for (k = 0; k < n && e->x < 0; k++) if (o[k].scenario_id == f->scenario_id) for (j = 0; j < 20 && e->x < 0; j++) if (o[k].enemies[j].monster_id) {
+			const int b = o[k].enemies[j].viewdir & 3; int dx_, dy_;
+			for (dy_ = -weit; dy_ <= weit && e->x < 0; dy_++) for (dx_ = -weit; dx_ <= weit && e->x < 0; dx_++) if (passt(o[k].enemies[j].x + dx_, o[k].enemies[j].y + dy_, b, lang)) { e->x = (int8_t)(o[k].enemies[j].x + dx_); e->y = (int8_t)(o[k].enemies[j].y + dy_); e->viewdir = (int8_t)b; }
+		}
+		if (e->x < 0) { fehler(q, "Kampf %d: für Gegner %d ist auf dem Kampfplatz %d kein Platz bekannt. Nenne x, y und blick", nummer, i + 1, f->scenario_id); return 0; }
+		belege(e->x, e->y, e->viewdir & 3, lang);
+	}
+	return 1;
+}
+
 static void kaempfe(void)
 {
-	static struct scenario platz; struct scenario *const davor = g_scenario_buf; static struct monster m[80]; static uint8_t roh[80 * sizeof(struct monster) + 2]; const uint8_t *k; int i, j, n, nummer, monster = 0;
+	struct scenario *const davor = g_scenario_buf; static uint8_t roh[80 * sizeof(struct monster) + 2]; const uint8_t *k; int i, j, n, nummer;
 
 	if (!daten_kampf(0, &nummer)) return;
 	if ((n = lies(ARCHIVE_FILE_MONSTER_DAT, roh, sizeof(roh))) > 0) { monster = n / (int)sizeof(struct monster); if (monster > 80) monster = 80; memcpy(m, roh, (size_t)monster * sizeof(struct monster)); }
 	for (i = 0; (k = daten_kampf(i, &nummer)); i++) {
 		const struct fight *const f = (const struct fight *)k; const char *datei; const int zeile = daten_kampf_zeile(nummer, &datei); struct skript_quelle q; q.datei = datei; q.zeile = zeile;
 		g_scenario_buf = &platz; load_scenario(f->scenario_id); g_scenario_buf = davor;
-#define FREI(x, y) ((x) >= 0 && (x) < 24 && (y) >= 0 && (y) < 24 && !platz.board[(y) * 25 + (x)])
+		if (!aufstellen(daten_kampf_aufstellen(i), nummer, q)) continue;
 		for (j = 0; j < 20; j++) if (f->enemies[j].monster_id) {
-			static const int hx[4] = { -1, 0, 1, 0 }, hy[4] = { 0, 1, 0, -1 };	/* Blick im Kampf: ost, nord, west, sued der Spieltabelle */
-			const int x = f->enemies[j].x, y = f->enemies[j].y, id = f->enemies[j].monster_id; int s;
+			const int x = f->enemies[j].x, y = f->enemies[j].y, id = f->enemies[j].monster_id;
 			if (!FREI(x, y)) { fehler(q, "Kampf %d: Gegner %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", nummer, j + 1, x, y, f->scenario_id); continue; }
-			for (s = 0; s < 4 && id < monster && g_double_size_actor_sprite_id_table[s] != -1; s++) if (m[id].actor_sprite_id == g_double_size_actor_sprite_id_table[s]) {
+			if (zwei_felder(id)) {
 				const int b = f->enemies[j].viewdir & 3, sx = x + hx[b], sy = y + hy[b]; int l;
 				if (!FREI(sx, sy)) hinweis(q, "Kampf %d: Gegner %d ist zwei Felder lang, sein hinteres Feld %d,%d ist nicht frei", nummer, j + 1, sx, sy);
 				for (l = 0; l < 20; l++) if (l != j && f->enemies[l].monster_id && f->enemies[l].round_appear == f->enemies[j].round_appear && f->enemies[l].x == sx && f->enemies[l].y == sy) hinweis(q, "Kampf %d: Gegner %d ist zwei Felder lang, auf seinem hinteren Feld %d,%d steht Gegner %d", nummer, j + 1, sx, sy, l + 1);

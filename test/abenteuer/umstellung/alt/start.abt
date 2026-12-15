@@ -1,0 +1,27 @@
+# Test für Spielstände: die erste Version. Die zweite steht in ../neu
+dsa_script 1.0
+abenteuer "Die Umstellung"
+
+beginn dorf, platz, nord
+
+merker schlüssel
+merker gold = 5
+merker weggefallen
+merker liste[3] = 1, 2, 3
+
+ort dorf "Dorf", 100, 100
+  plan "dorf"
+  gebäude "Der alte Keller"
+    dungeon_betreten keller
+    zurück 1
+  stelle 6,5 einmal
+    schlüssel = schlüssel + 70000
+    liste[1] = 22
+    gold = gold + weggefallen + liste[0]
+    weggefallen = 9
+
+dungeon keller "keller"
+  eingang eingang, nord
+  ausgang tor
+  stelle hebel
+    kartenfeld_setze 2, 3, kartenart.gang

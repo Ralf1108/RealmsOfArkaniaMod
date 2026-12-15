@@ -21,8 +21,8 @@ const FAELLE = [
   // Dungeon
   ['dungeon', GRAB, '"feld": [0, 8, 3]', '"feld": [0, 8, 4]', 'auf Feld 0,8,4 steht in der Karte keine Tür (D)'], ['dungeon', GRAB, '"ziel": [1, 2, 1]', '"ziel": [1, 0, 0]', 'ziel: dort ist eine Wand'],
   ['dungeon', GRAB, '"ziel": [1, 2, 1]', '"ziel": [0, 2, 1]', 'eine Treppe führt genau eine Ebene höher oder tiefer'], ['dungeon', GRAB, '"ziel": [1, 2, 1]', '"ziel": [2, 2, 1]', 'ziel: das Feld 2,2,1 gibt es nicht'],
-  ['dungeon', GRAB, '{"notiz": "sieht aus wie eine Treppe, das Skript entscheidet", "feld": [0, 7, 15], "bild": "nord"}', '', 'eine Treppe braucht genau einen Eintrag in treppen oder tore'],
-  ['dungeon', GRAB, '#v..####C###.B.#', '#v..D'.padEnd(16, 'D'), 'höchstens 44 Türen', 'viele'],
+  ['dungeon', GRAB, '{"notiz": "sieht aus wie eine Treppe, das Skript entscheidet", "feld": "tor", "bild": "nord"}', '', 'eine Treppe braucht genau einen Eintrag in treppen oder tore'],
+  ['dungeon', GRAB, '#v..####C###.Bk#', '#v..D'.padEnd(14, 'D') + 'kD', 'höchstens 44 Türen', 'viele'],
   // Kampf
   ['dungeon', GRAB, '"steppenhund", "x": 9', '"steppenhunt", "x": 9', 'monster "steppenhunt" gibt es nicht, alle Namen stehen in namen.md'], ['dungeon', GRAB, '["heiltrank"]', '["heiltrunk"]', 'gegenstand "heiltrunk" gibt es nicht'],
   ['dungeon', GRAB, '"x": 10, "y": 14', '"x": 9, "y": 12', 'auf 9,12 steht schon ein Gegner'], ['dungeon', GRAB, '"x": 11, "y": 3', '"x": 24, "y": 3', 'x: 0 bis 23'], ['dungeon', GRAB, '"nummer": 24', '"nummer": 23', 'Kampf 23 gibt es schon in probe.json'],

@@ -8,62 +8,101 @@ abenteuer "Der Silberhelm"
 
 merker helm_weg
 
-dungeon 4
-  schritt
-    wenn feld(ebene, x, y) = feld(0,5,11) und nicht helm_weg
-      wenn janein("Im Staub liegt ein Helm. Mitnehmen?") und gib(gegenstand.silberhelm)
-        helm_weg = 1
-```
+bei neues_spiel
+  dungeon_betreten grab
 
-Nach jedem Schritt im Dungeon 4 läuft `schritt`. Auf Feld 5,11 der Ebene 0 fragt das Spiel, ob die Gruppe den Helm nimmt.
+dungeon grab "grab"                   # Karte in grab.json
+  eingang 0,7,14, nord
+  stelle 0,5,11                       # Ebene, x, y: jedes Mal, wenn die Gruppe das Feld betritt
+    wenn nicht helm_weg und janein("Im Staub liegt ein Helm. Mitnehmen?")
+      helm_weg = gib(gegenstand.silberhelm)
+  stelle 0,7,9 einmal                 # nur beim ersten Mal, das Spiel merkt es sich
+    ausgabe "Es riecht nach Harz."
+```
 
 ## Regeln
 
-- Blöcke entstehen durch Einrücken, wie in Python. `#` beginnt einen Kommentar.
+- Blöcke entstehen durch Einrücken mit Leerzeichen, wie in Python. `#` beginnt einen Kommentar.
 - Werte sind ganze Zahlen oder Texte. Ein Held ist eine Zahl: sein Platz 0 bis 6, -1 = keiner. Wahr ist alles außer 0.
-- Texte stehen in `"..."`, `\n` trennt Zeilen. Die Schrift kennt nur Großbuchstaben, das Spiel wandelt beim Laden um. Höchstens 420 Zeichen. Möglich sind Zeichen, die das Spiel kennt, also auch Umlaute.
+- Texte stehen in `"..."`, `\n` trennt Zeilen. Wörtliche Rede steht in `„...“`. Die Schrift kennt nur Großbuchstaben, das Spiel wandelt beim Laden um. Höchstens 420 Zeichen. Möglich sind Zeichen, die das Spiel kennt, also auch Umlaute.
+- Werte kommen nur mit `format` in einen Text: `ausgabe format("%s hat %d Dukaten.", name(held), 5)`. `%s` nimmt einen Text, `%d` eine Zahl.
 - In Namen sind `ä` und `ae`, `ö` und `oe`, `ü` und `ue`, `ß` und `ss` gleich: `würfle` = `wuerfle`.
 - `2W6` würfelt. `=` vergleicht in Bedingungen, am Zeilenanfang setzt es.
-- Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(5)`).
+- Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(gegenstand.seil)`).
+- Eine Zahl beginnt nicht mit 0, also `7` statt `07`.
 
 ## Außerhalb von Blöcken
 
 | Zeile | Bedeutung |
 |---|---|
-| `dsa_script 1.0` | **Pflicht**, einmal je Abenteuer: mit welcher Fassung der Schnittstelle es arbeitet, siehe [versionen.md](versionen.md) |
+| `dsa_script 1.0` | **Pflicht**: mit welcher Fassung der Sprache das Abenteuer arbeitet, siehe [versionen.md](versionen.md) |
+| `abenteuer "Titel"` | **Pflicht** für ein neues Abenteuer |
+| `version 2` | Version des Abenteuers, ohne die Zeile 1. Siehe [Neue Version](abenteuer-bauen.md#neue-version-alte-spielstände) |
+| `umstellung 2` | Block: bringt Spielstände der Version 1 auf Version 2 |
 | `lade "thorwal"` | lädt `thorwal.abt` aus demselben Ordner |
-| `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
-| `abenteuer "Titel"` | macht das Abenteuer eigenständig, siehe [abenteuer-bauen.md](abenteuer-bauen.md) |
-| `ort`, `kreuzung`, `weg` | eigene Welt, siehe [welt.md](welt.md) |
-| `beginn ort, x, y, blick` | kurze Form: auf der Straße, mit Datum und Uhrzeit des Originals |
-| `beginn stadt, ortsart, nummer, x, y, x_davor, y_davor, blick, stunde, wochentag, tag, monat, jahr` | Anfangslage eines neuen Spiels |
-| `wegweiser ort.prem, 3 [, wege]`, `hafen ort.prem, 4 [, wege]` | Nummer im Ort und Nummern der Wege. Ohne Wege gilt die nächste Liste der Spieldatei, deshalb dann alle in der Reihenfolge des Originals. `wegweiser` oder `hafen` im Skript ersetzen die ganze Liste |
-| `merker harun`, `merker tuer[4] = 1, 2` | eigener Merker, steht im Spielstand (nur eigenständige Abenteuer, -32768 bis 32767) |
+| `beginn ort, x, y, blick` | Anfang eines neuen Spiels auf einer Straße. Statt `x, y` geht auch eine [Marke](#marken) |
+| `beginn ort, x, y, blick, stunde, wochentag, tag, monat, jahr` | dazu die Zeit. Ohne sie 8 Uhr am ersten Tag des Originals |
+| `merker harun`, `merker preis = 5`, `merker tür[4] = 1, 2` | eigener Merker: eine Zahl, steht im Spielstand |
+| `variable tür = 0`, `variable liste[4] = 1, 2` | gilt bis zum Beenden des Spiels, wird **nicht** gespeichert. Darf auch Text sein |
 | `zahl preis = 20` | fester Wert |
-| `variable tuer = 0`, `variable liste[4] = 1, 2` | eigene Variable, gilt bis zum Beenden des Spiels, wird **nicht** gespeichert |
-| `inhalt kiste = gegenstand.seil, 5` | Inhalt einer eigenen Truhe |
-| `funktion name(a, b)` | eigener Befehl, Ergebnis mit `zurück` |
-| `dungeon grab "grab"` | eigener Dungeon mit Namen und Dateiname. Block mit `eingang ebene,x,y, blick`, `bilder holz/marmor/stein`, `abblenden`, `schritt`, `kampftext (kampf)` `truhe ebene,x,y` und `stelle ebene,x,y` |
-| `bei ereignis [nummer] [(angaben)]` | jede andere Stelle, an der das Spiel das Abenteuer fragt |
+| `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
+| `inhalt kiste = gegenstand.seil, gegenstand.heiltrank` | Inhalt einer Truhe |
+| `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
+| `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md) |
+| `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
+| `bei ereignis [nummer] [(angaben)]` | Block: jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
-`nutzt`, `abenteuer`, `ergänzt` und `lade` stehen nur in `start.abt` und gelten für alle Dateien. `dsa_script` muss dort stehen. Weitere Dateien dürfen die Zeile wiederholen, dann muss die Fassung gleich sein.
+`nutzt`, `abenteuer`, `version`, `ergänzt` und `lade` stehen nur in `start.abt` und gelten für alle Dateien. `dsa_script` muss dort stehen. Weitere Dateien dürfen die Zeile wiederholen, dann muss die Fassung gleich sein.
 
-Die Reihenfolge ist egal, auch über Dateien hinweg. Die Ereignisse für `bei` stehen mit Angaben und Ergebnis in [ereignisse.md](ereignisse.md). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.
+Die Reihenfolge ist egal, auch über Dateien hinweg.
+
+## Dungeon
+
+| Zeile im Block `dungeon` | Bedeutung |
+|---|---|
+| `eingang ebene,x,y, blick` | **Pflicht.** Hier steht die Gruppe nach `dungeon_betreten` |
+| `stelle ebene,x,y` | Block: beim Betreten des Felds, jedes Mal |
+| `stelle ebene,x,y einmal` | Block: nur beim ersten Mal |
+| `ausgang ebene,x,y` | wer das Feld betritt, verlässt den Dungeon und steht wieder dort, wo er ihn betrat |
+| `truhe ebene,x,y` | Block, siehe [Truhen](#truhen) |
+| `kampftext (kampf)` | Block: vor jedem Kampf in diesem Dungeon, `kampf` ist seine Nummer |
+| `schritt` | Block: nach jedem Schritt, auf jedem Feld. Meist reicht `stelle` |
+| `bilder holz`, `marmor`, `stein` | Aussehen der Wände |
+| `abblenden` | Bild beim Betreten langsam aufblenden |
+
+## Marken
+
+Statt Feldnummern abzuzählen, gibt man dem Feld in der Karte einen Namen ([daten.md](daten.md#marken)) und benutzt ihn im Skript:
+
+| Schreibweise | Wo |
+|---|---|
+| `stelle harun`, `eingang tor, nord`, `truhe kiste` | im Block des eigenen Dungeons oder Orts |
+| `beginn dorf, platz, nord` | Marke des genannten Orts |
+| `grab.harun` | überall, als Zahl: so viel wie `feld(0,3,7)`. In einem Ort so viel wie `x * 256 + y` |
+
+## Ereignisse
+
+Angaben und Ergebnis jedes Ereignisses stehen in [ereignisse.md](ereignisse.md). Steht eine Nummer dabei, gilt der Block nur dafür. Ohne Nummer gilt er für alle übrigen und bekommt die Nummer als erste Angabe.
+
+Dasselbe Ereignis darf mehrere Blöcke haben, zum Beispiel `bei zeit_tag` in zwei Dateien. Sie laufen der Reihe nach. Erwartet das Spiel ein Ergebnis, gilt der erste Block, der etwas anderes liefert als „Ohne Block“. `stelle`, `truhe`, `gebäude`, `schritt` und `kampftext` gibt es je Platz nur einmal.
 
 ## In Blöcken
 
 | Anweisung | Bedeutung |
 |---|---|
 | `wenn` … `sonst wenn` … `sonst` | Bedingung |
+| `für jeden held` | Schleife über alle lebenden Helden der Gruppe. Der Name ist frei wählbar |
 | `für i von 0 bis 6` | Schleife, beide Grenzen gehören dazu |
 | `solange bedingung` | prüft vor jedem Durchlauf |
 | `wiederhole` … `bis bedingung` | prüft nach jedem Durchlauf |
 | `abbruch`, `weiter` | Schleife verlassen, nächster Durchlauf |
-| `name = wert` | setzt einen Merker oder legt einen Wert an, der bis zum Ende des Blocks `schritt`, `funktion` usw. gilt |
+| `name = wert` | setzt einen Merker oder legt einen Wert an, der bis zum Ende des Blocks `stelle`, `funktion` usw. gilt |
 | `zurück wert` | beendet den Block |
 | `nichts` | tut nichts, für leere Blöcke |
 
 Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`. `(name := wert)` setzt mitten in einer Bedingung. `wahl(bedingung, dann, sonst)` wählt einen Wert, nur der passende Teil wird berechnet.
+
+Vertippt man sich links vom `=`, entsteht ein neuer Wert, den niemand liest. Das Prüfwerkzeug meldet das als Hinweis. Einige Merker des Spiels lassen sich nur lesen, zum Beispiel `x`. Zum Ändern gibt es Befehle, die Meldung nennt sie.
 
 ## Truhen
 
@@ -73,8 +112,12 @@ abenteuer "Die Kiste"
 
 inhalt kiste = gegenstand.seil, gegenstand.heiltrank
 
-dungeon 4
-  truhe 1,5,8
+bei neues_spiel
+  dungeon_betreten keller
+
+dungeon keller "keller"
+  eingang 0,3,14, nord
+  truhe 1,6,1
     schloss 3
     öffnen dietrich
     falle gift
@@ -82,4 +125,4 @@ dungeon 4
     geld 500
 ```
 
-Alle Angaben sind freiwillig: `schloss` (Erschwernis oder Schlüssel), `ap`, `geld`, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
+Alle Angaben sind freiwillig: `schloss` (Erschwernis -100 bis 100 oder `schlüssel.*`), `ap`, `geld` in Hellern, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.

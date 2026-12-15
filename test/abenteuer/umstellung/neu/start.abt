@@ -1,0 +1,46 @@
+# Test für Spielstände: die dritte Version desselben Abenteuers. Das Feld, auf dem der Hebel war, ist jetzt eine Wand
+dsa_script 1.0
+abenteuer "Die Umstellung"
+version 3
+
+beginn dorf, platz, nord
+
+merker tor_offen                      # hieß bis Version 1 schlüssel
+merker kupfer                         # bis Version 2 gold
+merker liste[4] = 1, 2, 3, 4
+merker besuche = 7
+
+umstellung 2
+  tor_offen = alter_wert("schlüssel")
+
+umstellung 3
+  kupfer = alter_wert("gold") * 100 + alter_wert("liste", 1) + alter_wert("gibt_es_nicht")
+  tor_offen = tor_offen + 1
+
+ort neuort "Neuort", 120, 100        # davor eingefügt: alle Nummern verschieben sich
+  plan "neuort"
+
+weg pfad
+  von dorf nach neuort
+  länge 5
+
+ort dorf "Dorf", 100, 100
+  plan "dorf"
+  gebäude "Der alte Keller"
+    dungeon_betreten keller
+    zurück 1
+  stelle 6,5 einmal
+    besuche = besuche + liste[3]
+    ausgabe format("%d %d", kupfer, tor_offen)
+
+dungeon grube "grube"
+  eingang eingang, nord
+  ausgang tor
+  stelle hebel
+    nichts
+
+dungeon keller "keller"
+  eingang eingang, nord
+  ausgang tor
+  stelle hebel
+    nichts

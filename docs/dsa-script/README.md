@@ -1,6 +1,6 @@
 # DSA Script
 
-DSA Script ist die Skriptsprache für Abenteuer. Damit sind die Schicksalsklinge (`abenteuer/schicksalsklinge/`) und das Wüstengrab (`abenteuer/sonnenkoenig/`) geschrieben. Ein neues Abenteuer braucht kein C und keinen Neubau des Spiels.
+DSA Script ist die Skriptsprache für Abenteuer. Stand: in Erprobung, Fassung 1.0 ist noch nicht festgeschrieben. Damit sind die Schicksalsklinge (`abenteuer/schicksalsklinge/`) und das Wüstengrab (`abenteuer/sonnenkoenig/`) geschrieben. Ein neues Abenteuer braucht kein C und keinen Neubau des Spiels.
 
 ## Was steht wo?
 
@@ -14,7 +14,7 @@ DSA Script ist die Skriptsprache für Abenteuer. Damit sind die Schicksalsklinge
 | [befehle.md](befehle.md) | Nachschlagen: alle Befehle und Merker |
 | [namen.md](namen.md) | Nachschlagen: feste Namen für Nummern des Spiels, zum Beispiel `gegenstand.seil` statt 121 |
 | [dsa-script.md](../../dsa-script.md) | Arbeitsweise, Prüfwerkzeug, Gelerntes |
-| [abenteuer-bauen.md](abenteuer-bauen.md) | Ordner, Karten, Starten, Testen |
+| [abenteuer-bauen.md](abenteuer-bauen.md) | Ordner, **Vorlage zum Kopieren**, Starten, Testen, neue Versionen und alte Spielstände |
 | [versionen.md](versionen.md) | Fassung der Schnittstelle: was zugesagt ist und wie sie sich ändern darf |
 
 ## Immer prüfen
@@ -38,15 +38,16 @@ funktion stolperfalle(held)           # eigener Befehl
     ausgabe format("%s stolpert!", name(held))
     schaden held, 1W6
 
-dungeon 4                             # Platz 4 von 15
+bei neues_spiel                       # hier beginnt die Geschichte
+  dungeon_betreten grab
+
+dungeon grab "grab"                   # Karte in grab.json
   eingang 0,7,14, nord
-  schritt                             # läuft nach jedem Schritt
-    hier = feld(ebene, x, y)
-    wenn hier = feld(0,7,12) und hier != feld_davor
-      antwort = frage_pflicht("Ein Seil spannt sich über den Gang.", "Darübersteigen", "Weiterlaufen")
-      wenn antwort = 2
-        stolperfalle erster_held()
-    feld_davor = hier
+  ausgang 0,7,15
+  stelle 0,7,12                       # beim Betreten dieses Felds
+    antwort = frage_pflicht("Ein Seil spannt sich über den Gang.", "Darübersteigen", "Weiterlaufen")
+    wenn antwort = 2
+      stolperfalle erster_held()
 
 bei zeit_tag                          # Extension Point: jeden Tag nach Mitternacht
   wenn nicht gewarnt

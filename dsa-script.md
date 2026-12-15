@@ -5,7 +5,7 @@ Einstieg für alle, die mit DSA Script arbeiten, ob Mensch oder KI. Hier steht, 
 ## Ein Abenteuer schreiben
 
 1. Lesen: [sprache.md](docs/dsa-script/sprache.md), [welt.md](docs/dsa-script/welt.md), [daten.md](docs/dsa-script/daten.md). Nachschlagen: [befehle.md](docs/dsa-script/befehle.md), [ereignisse.md](docs/dsa-script/ereignisse.md), [namen.md](docs/dsa-script/namen.md).
-2. Ordner in `abenteuer/` anlegen, Einstieg ist `start.abt`. Vorbilder: `abenteuer/sonnenkoenig/` (Dungeon), `abenteuer/suedweg/` (Stadt und Wege).
+2. Ordner in `abenteuer/` anlegen, Einstieg ist `start.abt`. Am schnellsten mit der [Vorlage](docs/dsa-script/abenteuer-bauen.md#vorlage) `abenteuer/vorlage/`. Vorbilder: `abenteuer/sonnenkoenig/` (Dungeon), `abenteuer/suedweg/` (Stadt und Wege).
 3. Prüfen, bis keine Fehler mehr kommen:
    ```
    node abenteuer/pruefen.mjs abenteuer/mein_abenteuer
@@ -13,7 +13,7 @@ Einstieg für alle, die mit DSA Script arbeiten, ob Mensch oder KI. Hier steht, 
 4. Hinweise durchgehen: Jeder ist entweder ein Versehen oder gewollt.
 5. Spielen, im Browser oder mit `--abenteuer ORDNER`.
 
-Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfundene meldet die Prüfung als `unbekannt`.
+Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfundene meldet die Prüfung als `unbekannt` und nennt den ähnlichsten echten Namen.
 
 ## Dateien eines Abenteuers
 
@@ -50,12 +50,12 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 | Bereich | Was geprüft wird |
 |---|---|
 | Dateien | `start.abt` und alle genannten Dateien sind da, keine doppelt, überall dieselbe Fassung |
-| Sprache | Schreibweise, Einrückung, unbekannte Namen, Zahl der Angaben, Texte zu lang, unbekannte Zeichen |
-| Feste Angaben | Held 0 bis 6, Text statt Zahl und umgekehrt, Platz einer Liste, Teilen durch 0, Platzhalter und Werte bei `format` |
+| Sprache | Schreibweise, Einrückung, unbekannte Namen mit Vorschlag, Zahl der Angaben, Texte zu lang, unbekannte Zeichen, Merker, die sich nur lesen lassen |
+| Feste Angaben | Held 0 bis 6, Nummern von Gesicht, Bild, Klang, Gegenstand, Talent und so weiter, falscher Vorsatz (`talent.` statt `gegenstand.`), Text statt Zahl und umgekehrt, Platz einer Liste, Teilen durch 0, Platzhalter und Werte bei `format` |
 | JSON | Schlüssel, Werte, Maße der Pläne, Grenzen wie 44 Türen |
-| Stadt | Gebäude an einer Straße, Wegweiser aus `weg` im Stadtplan, `stelle` und `beginn` auf einer Straße. Gilt auch für Stadtpläne des Originals |
+| Stadt | `gebäude` im Skript steht im Stadtplan, Gebäude an einer Straße, Wegweiser aus `weg` im Stadtplan, `stelle` und `beginn` auf einer Straße. Gilt auch für Stadtpläne des Originals |
 | Dungeon | Eingang, `stelle` und Treppenziel sind begehbar, `truhe` steht auf einer Truhe, Ebene vorhanden |
-| Kampf | niemand steht im Hindernis, auf einem anderen oder neben dem Brett |
+| Kampf | der Kampfplatz ist bekannt oder die Plätze sind genannt, niemand steht im Hindernis, auf einem anderen oder neben dem Brett |
 | Aufrufe | `kampf`, `dungeon_betreten`, `versetze`, `versetze_stadt`, `auf_karte` und `kartenfeld` mit festen Zahlen zeigen auf etwas Vorhandenes |
 
 ### Hinweise
@@ -63,16 +63,19 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 - Erreichbarkeit: Die Prüfung läuft die Karte vom Eingang aus in Gedanken ab, Feld für Feld und über Treppen. Was sie so nicht erreicht, meldet sie: Tür, Treppe, Truhe, `stelle`, Kampf. Türen und öffnende Wände (`G`) gelten als offen. Es bleibt ein Hinweis, weil das Skript die Gruppe auch mit `versetze` dorthin bringen kann.
 - Ort ohne Verbindung zum Beginn, Kreuzung mit nur einem Weg, Wegweiser ohne Weg, Gebäude ohne Straße zum Wegweiser.
 - Truhe ohne Eintrag im Skript, Kampf, den niemand beginnt, Kampf aus dem Original.
-- Gebäude `sonder` ohne `bei sondergebäude`, Abenteuer ohne Beginn.
+- Gebäude `sonder` ohne Block `gebäude`, Abenteuer ohne Beginn.
 - Funktion, Merker oder Datei wird nicht benutzt, Zeile wird nie erreicht.
+- Ein Wert wird gesetzt, aber nie gelesen (meist ein Tippfehler), ein Merker wird nie gesetzt.
+- `%s` oder `%d` in einem Text ohne `format`.
 - Zwei Felder lange Tiere (Hund, Wolf, Tiger, Löwe) mit dem hinteren Feld im Hindernis.
 
 ### Was sie nicht findet
 
 - Angaben, die erst beim Spielen entstehen, zum Beispiel `schaden held, 1` mit `held = -1`. Dann endet nur das laufende Ereignis, mit einer Meldung.
-- Rätsel ohne Lösung, Endlosschleifen, zu schwere Kämpfe. Dafür gibt es den [Lösungsweg](docs/dsa-script/abenteuer-bauen.md#testen), der das Abenteuer automatisch durchspielt.
-- Nummern von `bild`, `gesicht` und `klang`, die es nicht gibt.
-- Mehrere Fehler im Skript auf einmal: Nach dem ersten Schreibfehler hört die Prüfung auf. Fehler im Zusammenspiel kommen dagegen alle zusammen.
+- Rätsel ohne Lösung, zu schwere Kämpfe. Dafür gibt es den [Lösungsweg](docs/dsa-script/abenteuer-bauen.md#testen), der das Abenteuer automatisch durchspielt.
+- Endlosschleifen. Im Spiel bricht eine nach 30 Millionen Anweisungen ohne Frage an den Spieler ab, mit Meldung.
+- Alle Fehler auf einmal, wenn einer außerhalb eines Blocks steht. Fehler in Blöcken nennt sie bis zu 40 zusammen. Fehler im Zusammenspiel kommen erst, wenn die Sprache stimmt.
+- Eine vergessene Erhöhung von `version`.
 
 ## Für die Arbeit an der Sprache
 
@@ -90,6 +93,7 @@ python test/abenteuer/bauen.py
 node test/abenteuer/pruefe.mjs --sprache
 node test/abenteuer/pruefe.mjs --daten
 node test/abenteuer/pruefe.mjs --pruefung
+node test/abenteuer/pruefe.mjs --umstellung
 node abenteuer/pruefen.mjs
 ```
 
@@ -103,10 +107,13 @@ node abenteuer/pruefen.mjs
 - **Ein Testabbruch nach harmloser Änderung kann ein alter Speicherfehler sein:** Mehr Speicher beim Laden ließ 251 Kampftests abbrechen. Ursache war ein Byte hinter dem Bildschirm im Port. Vorgehen: [docs/bauen-und-testen.md](docs/bauen-und-testen.md#speicherfehler-finden).
 - **Bilder haben feste Farbbereiche:** Die 256 Farbnummern sind zwischen Szene, Porträts, Gegenständen, Kampf, 3D-Ansicht und Oberfläche aufgeteilt. Ein Bild mit Nummern außerhalb seines Bereichs zeigt falsche Farben. Gemessen wurde das an allen Bildern in `SCHICK.DAT`, nicht nur aus dem Code gelesen. Liste: [bilder.md](docs/dsa-script/bilder.md).
 - **Feste Puffer statt geprüfter Größen:** Mehrere Bilddateien müssen genau so groß oder kleiner sein als im Original, das Spiel merkt einen Überlauf nicht. Darum soll die Prüfung bei PNG jede Abweichung als Fehler melden.
+- **Stille Fehler sind die schlimmsten:** `schlüssel_da = 1` mit Tippfehler legte früher ohne Meldung einen neuen Wert an. Für eine KI, die nicht selbst spielt, ist das unauffindbar. Deshalb gibt es lieber einen Hinweis zu viel.
+- **Nummern altern, Namen nicht:** Orte, Dungeons und Merker stehen im Spielstand mit Namen. Mit Nummern stand die Gruppe nach dem Einfügen eines Orts in der falschen Stadt.
+- **Texte sind schon umgewandelt:** Ein Text im Skript liegt im Speicher in der Schrift des Spiels, also groß und mit anderen Umlauten. Wer ihn mit einem Namen vergleicht (`alter_wert`, `gebäude`), muss umrechnen.
 - **Zwei Arten von Richtungen:** Im Kampf zählt das Spiel anders als auf der Karte. In JSON stehen deshalb überall die Wörter `nord`, `ost`, `süd`, `west`.
 
 ## Geprüft und ungeprüft
 
-Geprüft am 15.12.2026: jede Regel oben mit einem falschen Abenteuer (61 Fälle), alle drei Abenteuer ohne Fehler.
+Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (73 Fälle) und 114 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
 
 Ungeprüft: das Werkzeug unter Linux und macOS, die Prüfung im Windows- und Linux-Bau des Spiels.

@@ -36,29 +36,17 @@ Sie stehen für Nummern des Spiels: `gib gegenstand.seil` ist dasselbe wie `gib 
 
 `platz.kopf` 0, `platz.arme` 1, `platz.körper` 2, `platz.rechte_hand` 3, `platz.linke_hand` 4, `platz.beine` 5, `platz.füße` 6, `platz.rucksack_1` 7, `platz.rucksack_2` 8, `platz.rucksack_3` 9, `platz.rucksack_4` 10, `platz.rucksack_5` 11, `platz.rucksack_6` 12, `platz.rucksack_7` 13, `platz.rucksack_8` 14, `platz.rucksack_9` 15, `platz.rucksack_10` 16, `platz.rucksack_11` 17, `platz.rucksack_12` 18, `platz.rucksack_13` 19, `platz.rucksack_14` 20, `platz.rucksack_15` 21, `platz.rucksack_16` 22, `platz.auge` 23, `platz.mund` 24
 
-## ortsart
-
-`ortsart.kein` 0, `ortsart.tempel` 2, `ortsart.taverne` 3, `ortsart.heiler` 4, `ortsart.händler` 5, `ortsart.wildnislager` 6, `ortsart.herberge` 7, `ortsart.schmied` 8, `ortsart.markt` 9, `ortsart.bürger` 10, `ortsart.hafen` 11, `ortsart.wegweiser` 12, `ortsart.auskunft` 13, `ortsart.dungeoneingang` 14, `ortsart.haus` 16, `ortsart.sondergebäude` 17, `ortsart.dungeonlager` 18
-
 ## gott
 
 `gott.praios` 1, `gott.rondra` 2, `gott.efferd` 3, `gott.travia` 4, `gott.boron` 5, `gott.hesinde` 6, `gott.firun` 7, `gott.tsa` 8, `gott.phex` 9, `gott.peraine` 10, `gott.ingerimm` 11, `gott.rahja` 12, `gott.swafnir` 13, `gott.ifirn` 14
-
-## ort
-
-`ort.kein` 0, `ort.thorwal` 1, `ort.serske` 2, `ort.breida` 3, `ort.peilinen` 4, `ort.rovamund` 5, `ort.nordvest` 6, `ort.kravik` 7, `ort.skelellen` 8, `ort.merske` 9, `ort.efferdun` 10, `ort.tjoila` 11, `ort.rukian` 12, `ort.angbodirtal` 13, `ort.auplog` 14, `ort.vilnheim` 15, `ort.bodon` 16, `ort.oberorken` 17, `ort.phexcaer` 18, `ort.groenvelden` 19, `ort.felsteyn` 20, `ort.einsiedlersee` 21, `ort.orkanger` 22, `ort.clanegh` 23, `ort.liskor` 24, `ort.thoss` 25, `ort.tjanset` 26, `ort.ala` 27, `ort.orvil` 28, `ort.overthorn` 29, `ort.rovik` 30, `ort.hjalsingor` 31, `ort.guddasunden` 32, `ort.kord` 33, `ort.treban` 34, `ort.aryn` 35, `ort.runinshaven` 36, `ort.ottarje` 37, `ort.skjal` 38, `ort.prem` 39, `ort.daspota` 40, `ort.rybon` 41, `ort.ljasdahl` 42, `ort.varnheim` 43, `ort.vaermhag` 44, `ort.tyldon` 45, `ort.vidsand` 46, `ort.brendhil` 47, `ort.manrin` 48, `ort.faehrstation_tjoila` 49, `ort.faehre_angbodirtal` 50, `ort.hjallander_hof` 51, `ort.leuchtturm_runin` 52
 
 ## kartenart
 
 `kartenart.gang` 0, `kartenart.tür_zu` 1, `kartenart.tür_offen` 2, `kartenart.treppe_hinab` 3, `kartenart.treppe_hinauf` 4, `kartenart.loch_in_decke` 5, `kartenart.grube` 6, `kartenart.hindernis` 7, `kartenart.truhe` 8, `kartenart.tür_zerschlagen` 9, `kartenart.wand_beweglich` 10, `kartenart.wand_einseitig` 11, `kartenart.scheinwand` 12, `kartenart.wand` 15
 
-## landweg
-
-`landweg.thorwal_vaermhag` 1, `landweg.vaermhag_varnheim` 2, `landweg.varnheim_daspota` 3, `landweg.thorwal_serske` 4, `landweg.serske_merske` 5, `landweg.merske_efferdun` 6, `landweg.serske_breida` 7, `landweg.f_tjoila_tjoila` 8, `landweg.tjoila_breida` 9, `landweg.breida_peilinen` 10, `landweg.peilinen_rovamund` 11, `landweg.rovamund_nordvest` 12, `landweg.nordvest_kravik` 13, `landweg.kravik_skelelle` 14, `landweg.thorwal_f_tjoila` 15, `landweg.f_tjoila_rukian` 16, `landweg.rukian_f_angbod` 17, `landweg.f_angbod_auplog` 18, `landweg.f_angbod_angbodir` 19, `landweg.auplog_vilnheim` 20, `landweg.vilnheim_bodon` 21, `landweg.vilnheim_phexcaer` 22, `landweg.phexcaer_groenvel` 23, `landweg.phexcaer_einsiedl` 24, `landweg.varnheim_auplog` 25, `landweg.daspota_rybon` 26, `landweg.daspota_ottarje` 27, `landweg.ottarje_skjal` 28, `landweg.skjal_prem` 29, `landweg.prem_kord` 30, `landweg.ottarje_orvil` 31, `landweg.orvil_ala` 32, `landweg.ala_tjanset` 33, `landweg.tjanset_liskor` 34, `landweg.liskor_clanegh` 35, `landweg.ala_thoss` 36, `landweg.thoss_liskor` 37, `landweg.tjanset_thoss` 38, `landweg.vilnheim_oberorke` 39, `landweg.oberorke_felsteyn` 40, `landweg.felsteyn_orkanger` 41, `landweg.orkanger_clanegh` 42, `landweg.clanegh_tyldon` 43, `landweg.tyldon_vidsand` 44, `landweg.oberorke_einsiedl` 45, `landweg.felsteyn_einsiedl` 46, `landweg.rybon_thoss` 47, `landweg.skjal_orvil` 48, `landweg.skelelle_phexcaer` 49, `landweg.merske_rovamund` 50, `landweg.orvil_rovik` 51, `landweg.ljasdahl_circular` 52, `landweg.ljasdahl_hjalla_h` 53, `landweg.runinsha_l_runin_1` 54, `landweg.runinsha_l_runin_middle` 55, `landweg.brendhil_manrin` 56, `landweg.einsiedl_circular` 57, `landweg.l_runin_runinsha_2` 58, `landweg.crosslink` 59
-
 ## klang
 
-`klang.1` 289, `klang.2` 290, `klang.3` 291, `klang.4` 292, `klang.5` 293, `klang.6` 294, `klang.7` 295, `klang.8` 296, `klang.9` 297, `klang.10` 298, `klang.11` 299, `klang.12` 300, `klang.13` 301, `klang.14` 302, `klang.15` 303, `klang.16` 304, `klang.17` 305, `klang.18` 306
+`klang.klick` 289, `klang.rülpsen` 290, `klang.fenster` 291, `klang.4` 292, `klang.5` 293, `klang.6` 294, `klang.7` 295, `klang.8` 296, `klang.9` 297, `klang.10` 298, `klang.dietrich` 299, `klang.12` 300, `klang.truhe` 301, `klang.tür_einschlagen` 302, `klang.tür` 303, `klang.teleport` 304, `klang.zauber` 305, `klang.sturz` 306
 
 ## gegenstand
 
@@ -75,3 +63,11 @@ Sie stehen für Nummern des Spiels: `gib gegenstand.seil` ist dasselbe wie `gib 
 ## Ohne Vorsatz
 
 `nord` 0, `ohne_gesicht` 0, `mit_gesicht` 1, `ost` 1, `süd` 2, `west` 3
+
+## gesicht
+
+`gesicht.ritter` 0, `gesicht.lachende_thorwalerin` 1, `gesicht.soldat` 2, `gesicht.mann_mit_narbe` 3, `gesicht.mann_mit_pelzkappe` 4, `gesicht.kapuze_grau` 5, `gesicht.kapuze_braun` 6, `gesicht.kapuze_glühende_augen` 7, `gesicht.kapuze_rot` 8, `gesicht.mann_blond_schnauzbart` 9, `gesicht.jäger` 10, `gesicht.alter_seemann` 11, `gesicht.frau_mit_kapuze` 12, `gesicht.alter_mann_vollbart` 13, `gesicht.mann_vollbart` 14, `gesicht.alter_gelehrter` 15, `gesicht.mann_dicke_brauen` 16, `gesicht.mann_augenklappe` 17, `gesicht.matrose` 18, `gesicht.mann_rotbart` 19, `gesicht.kriegerin` 20, `gesicht.gardistin` 21, `gesicht.piratin` 22, `gesicht.thorwaler_mit_helm` 23, `gesicht.dicker_mann` 24, `gesicht.frau_stirnband` 25, `gesicht.mann_blond_grimmig` 26, `gesicht.alte_frau` 27, `gesicht.frau_streng` 28, `gesicht.mann_grauer_schnauzbart` 29, `gesicht.alter_mann_hager` 30, `gesicht.frau_blond` 31, `gesicht.krieger_blond` 32, `gesicht.junger_mann` 33, `gesicht.frau_blaue_haare` 34, `gesicht.mann_blond` 35, `gesicht.frau_rote_haare` 36, `gesicht.mann_schnauzbart` 37, `gesicht.einhorn` 38, `gesicht.elfe` 39, `gesicht.söldner` 40, `gesicht.totenkopf` 41, `gesicht.frau_mit_stirnreif` 42, `gesicht.bettler` 43, `gesicht.ork` 44, `gesicht.perle` 45, `gesicht.floß_in_seenot` 46, `gesicht.felsnase` 47, `gesicht.erscheinung` 48, `gesicht.wache_hält_auf` 49, `gesicht.berg` 50, `gesicht.schädelpfahl` 51, `gesicht.waldweg` 52, `gesicht.höhle` 53, `gesicht.wasserfall` 54, `gesicht.toter` 55, `gesicht.reiter` 56, `gesicht.schlucht` 57, `gesicht.drache` 58, `gesicht.mauer_mit_durchgang` 59, `gesicht.skelett_an_der_wand` 60, `gesicht.jüngling` 61, `gesicht.zombie` 62, `gesicht.irrer_alter` 63, `gesicht.zwerg` 64, `gesicht.frau_schwarze_haare` 65, `gesicht.krieger_mit_kettenhaube` 66, `gesicht.mann_blauäugig` 67, `gesicht.alter_mann_weiße_haare` 68, `gesicht.bauer_mit_hut` 69, `gesicht.im_türspalt` 70
+
+## bild
+
+`bild.hügel_tag` 1, `bild.heerlager_abendrot` 2, `bild.tempel` 3, `bild.heiler` 4, `bild.schmied` 5, `bild.hafen` 6, `bild.fluss` 7, `bild.hütte_am_see` 8, `bild.auf_see` 9, `bild.stube` 10, `bild.burg_dämmerung` 11, `bild.herberge_abend` 12, `bild.stammtisch` 13, `bild.krämer` 14, `bild.waffenhändler` 15, `bild.markt` 16, `bild.geisterschiff_mond` 17, `bild.schiff_im_strudel` 18, `bild.gehöft` 19, `bild.wirt` 20, `bild.hirsche` 21, `bild.kräuterhändlerin` 22, `bild.feilscher` 23, `bild.bordell` 24, `bild.wildschweine` 25, `bild.boronstempel` 26, `bild.schenke_voll` 27, `bild.löwe_geflügelt` 28, `bild.auerochsen` 29, `bild.schlange` 30, `bild.krake` 31, `bild.bär` 32, `bild.nashorn` 33, `bild.tor_im_fels` 34, `bild.schlägerei` 35, `bild.am_lagerfeuer` 36

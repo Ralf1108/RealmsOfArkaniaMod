@@ -6,13 +6,11 @@ Das sind die Extension Points. An jeder dieser Stellen ruft das Basissystem den 
 dsa_script 1.0
 abenteuer "Der Pass"
 
-zahl passweg = 34                     # Nummer eines Landwegs, Name frei gewählt
+bei gegenstand_benutzt gegenstand.kristallkugel    # gilt nur für diesen Gegenstand
+  ausgabe "In der Kugel wallt Nebel."
 
-bei weg_gesperrt passweg              # gilt nur für diesen Landweg
-  zurück 1
-
-bei weg_gesperrt (landweg)            # gilt für alle übrigen, die Nummer ist die erste Angabe
-  zurück jahreszeit() = jahreszeit.winter
+bei gegenstand_benutzt (was)                       # gilt für alle übrigen, die Nummer ist die erste Angabe
+  ausgabe "Damit könnt ihr hier nichts anfangen."
 
 bei tür (x, y)
   wenn x = 7 und y = 3 und besitzer(gegenstand.goldener_schlüssel) = -1
@@ -23,6 +21,7 @@ bei tür (x, y)
 - **Nummer:** danach sucht sich das Spiel den Block aus. „–“ heißt, es gibt nur einen Block ohne Nummer.
 - **Angaben:** stehen in Klammern in dieser Reihenfolge, die Namen sind frei wählbar. Fehlt im Block die Nummer, kommt sie als erste Angabe davor.
 - **Ergebnis:** mit `zurück`. Wo „–“ steht, erwartet das Spiel keins.
+- **Mehrere Blöcke** zum selben Ereignis laufen der Reihe nach, siehe [sprache.md](sprache.md#ereignisse).
 - Zu viele Angaben oder eine Nummer, wo es keine gibt, meldet das Spiel beim Laden.
 
 Fassungen: [versionen.md](versionen.md). Sprache: [sprache.md](sprache.md), Befehle: [befehle.md](befehle.md).
@@ -38,7 +37,7 @@ Fassungen: [versionen.md](versionen.md). Sprache: [sprache.md](sprache.md), Befe
 
 ## Dungeon
 
-Schritte, Truhen und Kampftexte stehen im Block `dungeon`, siehe [sprache.md](sprache.md).
+Stellen, Truhen und Kampftexte stehen im Block `dungeon`, siehe [sprache.md](sprache.md).
 
 | Ereignis | Nummer | Angaben | Wann, Ergebnis | Ohne Block |
 |---|---|---|---|---|
@@ -62,12 +61,7 @@ Schritte, Truhen und Kampftexte stehen im Block `dungeon`, siehe [sprache.md](sp
 
 ## Orte
 
-Felder in der Stadt, Kreuzungen und Stellen am Weg stehen im Block des Orts oder Wegs, siehe [welt.md](welt.md).
-
-| Ereignis | Nummer | Angaben | Wann, Ergebnis | Ohne Block |
-|---|---|---|---|---|
-| `ort_betreten` | Stadt | – | Ortsfeld betreten: 0 oder 1 = das Skript hat es behandelt, -1 = wie üblich | -1 |
-| `sondergebäude` | – | – | Sondergebäude betreten | nichts |
+Felder, Gebäude, Kreuzungen und Stellen am Weg stehen im Block des Orts oder Wegs, siehe [welt.md](welt.md).
 
 ## Reise
 
@@ -75,5 +69,4 @@ Felder in der Stadt, Kreuzungen und Stellen am Weg stehen im Block des Orts oder
 |---|---|---|---|---|
 | `weg_gesperrt` | Weg | – | 1 = gesperrt. Den Grund nennt das Skript mit `ausgabe` | 0 |
 | `reise_tag` | – | – | morgens: was passiert heute | nichts |
-| `reiseereignis` | Ereignis | – | Ereignis auf dem Weg | nichts |
 | `reise_begegnung` | Landweg | – | zufällige Begegnung | nichts |

@@ -3,6 +3,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const WURZEL = path.join(import.meta.dirname, '../..'), KOPF = 'dsa_script 1.0\nabenteuer "Probe"\nbei neues_spiel\n  nichts\n', GUT = 'In Ordnung, 0 Hinweise', H = 'Hinweis: ', F = 'Fehler: ';
 const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } }), zeile = (z, kopf = '') => nur(KOPF + kopf + 'bei zeit_tag\n  ' + z + '\n');   // z steht in Zeile 6, mit Kopfzeile in 7
 const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
+const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch });
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
 const FAELLE = [
   // Einstieg und Fassung
@@ -25,15 +26,24 @@ const FAELLE = [
   ['Held', zeile('schaden 7, 1'), F + 'start.abt, Zeile 6: diesen Helden gibt es nicht'], ['Zahl statt Text', zeile('ausgabe 5'), F + 'start.abt, Zeile 6: hier wird ein Text gebraucht, keine Zahl'],
   ['Text statt Zahl', zeile('schaden 0, "viel"'), F + 'start.abt, Zeile 6: schaden: hier wird eine Zahl gebraucht, kein Text'], ['durch 0', zeile('geld_neu = 5 / 0'), F + 'start.abt, Zeile 6: durch 0 geteilt'],
   ['kein Platz', zeile('liste[3] = 1', 'variable liste[3]\n'), F + 'start.abt, Zeile 7: liste hat keinen Platz 3'], ['Platz unter 0', zeile('ausgabe format("%d", liste[-1])', 'variable liste[3]\n'), F + 'start.abt, Zeile 7: liste hat keinen Platz -1'],
-  ['letzter Platz', zeile('liste[2] = 1', 'variable liste[3]\n'), GUT],
+  ['letzter Platz', zeile('ausgabe format("%d", liste[2])', 'variable liste[3]\n'), GUT],
   ['Platzhalter zu viel', zeile('ausgabe format("%s hat %d", name(0))'), F + 'start.abt, Zeile 6: format: die Vorlage hat 2 Platzhalter, dahinter stehen 1 Werte'], ['Platzhalter falsche Art', zeile('ausgabe format("%s", 5)'), F + 'start.abt, Zeile 6: hier wird ein Text gebraucht, keine Zahl'],
   ['Prozentzeichen', zeile('ausgabe format("%d%% von %s", 5, name(0))'), GUT], ['Platzhalter unbekannt', zeile('ausgabe format("%x", 5)'), F + 'start.abt, Zeile 6: format: %x gibt es nicht'],
   ['nie erreicht', zeile('zurück 1\n  ausgabe "nie"'), H + 'start.abt, Zeile 7: diese Zeile wird nie erreicht'], ['zurück im Zweig', zeile('wenn x = 1\n    zurück 1\n  ausgabe "doch"'), GUT],
   ['Funktion ungenutzt', nur(KOPF + 'funktion probe()\n  nichts\n'), H + 'start.abt, Zeile 5: die Funktion probe wird nie aufgerufen'], ['Merker ungenutzt', nur(KOPF + 'merker tür_offen\n'), H + 'start.abt, Zeile 5: tuer_offen wird nie benutzt'],
+  // Tippfehler und stille Fehler
+  ['lokaler Tippfehler', nur(KOPF + 'merker tür\nbei zeit_tag\n  wenn nicht tür\n    tüür = 1\n'), H + 'start.abt, Zeile 8: tueuer bekommt einen Wert, den niemand liest. Meinst du tuer?'],
+  ['Merker nie gesetzt', zeile('wenn offen\n    nichts', 'merker offen\n'), H + 'start.abt, Zeile 5: der Merker offen bekommt nie einen Wert'], ['Merker nie gelesen', zeile('offen = 1', 'merker offen\n'), H + 'start.abt, Zeile 5: offen bekommt einen Wert, den niemand liest'],
+  ['nur lesen', zeile('x = 3'), F + 'start.abt, Zeile 6: x lässt sich nur lesen. Ändern: versetze'], ['falscher Vorsatz', zeile('gib talent.klettern'), F + 'start.abt, Zeile 6: gib: hier gehört ein Name mit gegenstand. hin, nicht talent.klettern'],
+  ['Porträt fehlt', zeile('gesicht 71'), F + 'start.abt, Zeile 6: gesicht: gesicht 71 gibt es nicht, nur 0 bis 70'], ['Platzhalter ohne format', zeile('ausgabe "Es sind %d."'), H + 'start.abt, Zeile 6: ausgabe: %s und %d füllt nur format(...) aus'],
+  ['zwei Fehler', zeile('unsinn 5\n  schadne 1, 2'), F + 'start.abt, Zeile 7: unbekannt: schadne. Meinst du schaden?'],
+  // Marken und Gebäude
+  ['Marke fehlt', G(start, '  stelle krug\n', '  stelle kruk\n'), F + 'start.abt, Zeile 126: die Karte von grab hat keine Marke kruk'], ['Marke nicht im Plan', G(grab, '"k": "krug"', '"k": "krug", "z": "zelt"'), F + 'grab.json, Zeile 48: marken: z steht nicht im Plan'],
+  ['Gebäude fehlt', S(start, '  stelle 8,4 ', '  gebäude "Rehkeuhle"\n    nichts\n  stelle 8,4 '), F + 'start.abt, Zeile 18: gebäude: im Stadtplan von flomersheim heißt keins REHKEUHLE'], ['Gebäude', S(start, '  stelle 8,4 ', '  gebäude "Rehkeule"\n    nichts\n  stelle 8,4 '), GUT],
   // Aufrufe
   ['Dungeon fehlt', zeile('dungeon_betreten 16'), F + 'start.abt, Zeile 6: dungeon_betreten: diesen Dungeon gibt es nicht'], ['Kartenfeld', zeile('kartenfeld_setze 16, 3, kartenart.gang'), F + 'start.abt, Zeile 6: kartenfeld_setze: dieses Feld gibt es nicht'],
   ['Kampf zu hoch', zeile('kampf 300'), F + 'start.abt, Zeile 6: kampf: es gibt nur die Nummern 1 bis 257'], ['Kampf des Originals', zeile('kampf 30'), H + 'start.abt, Zeile 6: kampf: den Kampf 30 beschreibt keine JSON-Datei'],
-  ['Blick', zeile('versetze 3, 3, 4'), F + 'start.abt, Zeile 6: versetze: der Blick ist'],
+  ['Blick', zeile('versetze 3, 3, 4'), F + 'start.abt, Zeile 6: versetze: blick 4 gibt es nicht, nur 0 bis 3'],
   // Stadt und Wege
   ['Südweg', S(start), GUT], ['Wegweiser fehlt', S(start, 'nach flomersheim 1', 'nach flomersheim 3'), F + 'start.abt, Zeile 27: der Weg suedweg nennt den Wegweiser 3 von flomersheim, im Stadtplan gibt es ihn nicht'],
   ['Wegweiser von Thorwal fehlt', S(start, 'von thorwal 2 nach', 'von thorwal 9 nach'), F + 'start.abt, Zeile 27: der Weg suedweg nennt den Wegweiser 9 von thorwal'], ['Wegweiser ohne Weg', S(start, 'nach flomersheim 1', 'nach flomersheim 3'), H + 'flomersheim.json: Wegweiser 1: hier beginnt und endet kein Weg'],
@@ -41,16 +51,18 @@ const FAELLE = [
   ['Beginn auf der Straße', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 8, 4, süd'), GUT], ['Ort abgeschnitten', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n\nkreuzung galgenberg'), H + 'start.abt, Zeile 23: nach insel führt vom Beginn kein Weg'],
   ['Sackgasse', S(start, 'von galgenberg nach thorwal 1', 'von flomersheim 2 nach thorwal 1'), H + 'start.abt, Zeile 23: an der Kreuzung galgenberg gibt es nur einen Weg'],
   ['Straße unterbrochen', S(stadt, '"~~~~,,,,.,,,,,,,"', '"~~~~,,,,,,,,,,,,"'), H + 'flomersheim.json: Feld 8,12: vom ersten Wegweiser führt keine Straße zu diesem Gebäude'],
-  ['sonder ohne Skript', S(stadt, '"art": "schmied", ', '"art": "sonder", "nummer": 5, '), H + 'flomersheim.json: im Gebäude 5 (sonder) geschieht nichts'], ['Kreuzung', S(start, 'bei neues_spiel\n', 'bei neues_spiel\n  auf_karte flomersheim\n'), F + 'start.abt, Zeile 48: auf_karte: das ist keine eigene Kreuzung'],
+  ['sonder ohne Skript', S(stadt, '"art": "schmied", ', '"art": "sonder", "nummer": 5, '), H + 'flomersheim.json: im Gebäude GRIMMO, SOHN DES GAROX (sonder) geschieht nichts, im Ort flomersheim fehlt gebäude'], ['Kreuzung', S(start, 'bei neues_spiel\n', 'bei neues_spiel\n  auf_karte flomersheim\n'), F + 'start.abt, Zeile 48: auf_karte: das ist keine eigene Kreuzung'],
   ['versetze_stadt ins Haus', S(start, 'bei neues_spiel\n', 'bei neues_spiel\n  versetze_stadt flomersheim, 4, 3, nord\n'), F + 'start.abt, Zeile 48: versetze_stadt: auf Feld 4,3 von flomersheim ist keine Straße'],
   // Dungeon
-  ['Sonnenkönig', G(start), GUT], ['Eingang in der Wand', G(start, 'eingang 0,7,14, nord', 'eingang 0,0,0, nord'), 'eingang: auf Feld 0,0,0 kann niemand stehen'], ['Ebene fehlt', G(start, 'eingang 0,7,14, nord', 'eingang 2,7,14, nord'), 'eingang: Ebene 2 gibt es nicht, der Dungeon hat 2'],
-  ['ohne Eingang', G(start, '  eingang 0,7,14, nord\n', ''), F + 'grab.json: der Dungeon braucht im Skript einen eingang'], ['Truhe daneben', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), 'truhe: auf Feld 0,9,11 steht in der Karte keine Truhe (C)'],
+  ['Sonnenkönig', G(start), GUT], ['Eingang in der Wand', G(start, 'eingang eingang, nord', 'eingang 0,0,0, nord'), 'eingang: auf Feld 0,0,0 kann niemand stehen'], ['Ebene fehlt', G(start, 'eingang eingang, nord', 'eingang 2,7,14, nord'), 'eingang: Ebene 2 gibt es nicht, der Dungeon hat 2'],
+  ['ohne Eingang', G(start, '  eingang eingang, nord\n', ''), F + 'grab.json: der Dungeon braucht im Skript einen eingang'], ['Truhe daneben', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), 'truhe: auf Feld 0,9,11 steht in der Karte keine Truhe (C)'],
   ['Truhe ohne Skript', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), H + 'grab.json: Ebene 0, Feld 10,11: zu dieser Truhe steht nichts im Skript'], ['stelle auf der Säule', G(start, '  bilder marmor\n', '  bilder marmor\n  stelle 0,13,1\n    nichts\n'), 'stelle: das Feld 0,13,1 kann niemand betreten'],
-  ['Weg versperrt', G(grab, '"#######.########",\n      "#######.########",\n      "#####.#.##C#####"', '"#######.########",\n      "################",\n      "#####.#.##C#####"'), H + 'grab.json, Zeile'],
+  ['Weg versperrt', G(grab, '"#######.########",\n      "#####g#.##C#####"', '"################",\n      "#####g#.##C#####"'), H + 'grab.json, Zeile'],
   ['Treppe auf die Säule', G(grab, '"ziel": [1, 2, 1]', '"ziel": [1, 6, 3]'), F + 'grab.json: Treppe auf Feld 0,1,1: am Ziel 1,6,3 kann niemand stehen'],
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
+  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 31: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
+  ['zwanzig Wölfe', V('keller.json', '["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('grimwolf_stufe_1'))), GUT],
   ['Kampf ungenutzt', { ...G(start), neu: { 'kaempfe.json': fs.readFileSync(path.join(WURZEL, 'docs/dsa-script/daten.md'), 'utf8').match(/```json\n(\{\s*"kämpfe"[\s\S]*?)```/)[1].replace('"nummer": 24', '"nummer": 25') } }, H + 'kaempfe.json, Zeile 3: Kampf 25 hat kein feld, und das Skript beginnt ihn nie'],
 ];
 export function pruefung() {

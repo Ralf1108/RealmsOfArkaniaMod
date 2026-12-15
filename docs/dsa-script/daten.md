@@ -28,6 +28,22 @@ Welche JSON-Datei wozu gehört, steht im Skript:
 - Richtungen heißen `nord`, `ost`, `süd`, `west`.
 - Texte: höchstens 420 Zeichen, das Spiel zeigt sie in Großbuchstaben. Es kennt Ä Ö Ü ß é á „ “ – ’ und die Zeichen einer einfachen Tastatur. `\n` beginnt eine neue Zeile.
 
+## Marken
+
+Eine Marke gibt einem Feld der Karte einen Namen. In den Plan kommt ein kleiner Buchstabe oder eine Ziffer, unter `marken` steht, was er bedeutet. Das geht in Dungeons und Städten gleich:
+
+```
+  "marken": {
+    "h": "harun",
+    "k": {"name": "kiste", "feld": "C"}
+  }
+```
+
+- Jede Marke ist genau ein Feld. Nicht möglich sind in Dungeons `v`, in Städten `a` bis `d`, denn sie haben schon eine Bedeutung.
+- Unter der Marke liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `feld`, im Beispiel eine Truhe.
+- Namen: kleine Buchstaben, Ziffern und `_`.
+- Im Skript heißt das Feld dann `stelle harun`, siehe [sprache.md](sprache.md#marken). In der JSON-Datei steht der Name überall, wo sonst `[ebene, x, y]` steht: `{"feld": "kiste", ...}`.
+
 ## Stadt
 
 ```json
@@ -68,6 +84,7 @@ Welche JSON-Datei wozu gehört, steht im Skript:
 |---|---|
 | `plan` | **Pflicht.** Die Karte, Zeichen siehe unten |
 | `gebäude` | je Großbuchstabe im Plan ein Eintrag. Steht ein Buchstabe auf mehreren Feldern, ist es dasselbe Gebäude |
+| `marken` | Namen für Felder, siehe [Marken](#marken) |
 | `haustür` | genau zwei Antworten an gewöhnlichen Wohnhäusern: jemand ist da, niemand ist da |
 | `gerüchte` | 1 bis 10 Sätze, die man in der Kneipe hört |
 
@@ -84,7 +101,7 @@ Der Name der Stadt steht im Skript bei `ort`, nicht hier.
 | Schlüssel eines Gebäudes | Bedeutung |
 |---|---|
 | `art` | **Pflicht**, siehe nächste Tabelle |
-| `name` | Aufschrift, **Pflicht** außer bei `markt` und `wegweiser` |
+| `name` | Aufschrift, **Pflicht** außer bei `markt` und `wegweiser`. Mit diesem Namen spricht das Skript das Haus an: `gebäude "Rehkeule"` |
 | `haus` | Aussehen 1 bis 4, sonst 1. Tempel haben ihr eigenes |
 | `tür` | Richtung der Tür. Ohne Angabe nimmt das Spiel die erste Straße in der Reihenfolge süd, ost, west, nord |
 | `gott` | nur `tempel`, **Pflicht** |
@@ -97,9 +114,9 @@ Der Name der Stadt steht im Skript bei `ort`, nicht hier.
 | `tempel` | `gott`: praios, rondra, efferd, travia, boron, hesinde, firun, phex, peraine, ingerimm, rahja, swafnir, ifirn | einer je Gott |
 | `markt` | Marktplatz, begehbar wie Straße | – |
 | `wegweiser` | Ausgang und Ankunft. Wohin es geht, steht im Skript beim [weg](welt.md) | – |
-| `sonder` | eigenes Gebäude, das Skript behandelt es in `bei sondergebäude` | – |
+| `sonder` | eigenes Gebäude. Was darin geschieht, steht im Skript beim Ort unter `gebäude "Name"` | – |
 
-Geprüft wird: Jedes Gebäude grenzt an eine Straße, mindestens ein Wegweiser, höchstens 149 Felder mit Gebäuden, zusammen höchstens 5.400 Zeichen Text.
+Geprüft wird: Jedes Gebäude grenzt an eine Straße, höchstens 149 Felder mit Gebäuden, zusammen höchstens 5.400 Zeichen Text.
 
 ## Dungeon
 
@@ -161,8 +178,9 @@ Geprüft wird: Jedes Gebäude grenzt an eine Straße, mindestens ein Wegweiser, 
 |---|---|
 | `name` | **Pflicht.** Anzeige im Spiel |
 | `ebenen` | **Pflicht.** 1 bis 15 Karten, Ebene 0 ist die oberste |
+| `marken` | Namen für Felder, siehe [Marken](#marken) |
 | `treppen` | für jedes `v` und `^`, das auf eine andere Ebene führt |
-| `tore` | für jedes `v` und `^`, das nur wie eine Treppe aussieht, zum Beispiel der Ausgang. Was beim Betreten geschieht, bestimmt `stelle` oder `schritt` im Skript |
+| `tore` | für jedes `v` und `^`, das nur wie eine Treppe aussieht, zum Beispiel der Ausgang. Was beim Betreten geschieht, bestimmt `ausgang` oder `stelle` im Skript |
 | `türen` | verschlossene Türen. Jede Tür ohne Eintrag ist nicht verschlossen |
 | `kämpfe` | siehe [Kämpfe](#kämpfe) |
 
@@ -176,7 +194,7 @@ Geprüft wird: Jedes Gebäude grenzt an eine Straße, mindestens ein Wegweiser, 
 | `C` | Truhe, ihr Inhalt steht im Skript bei `truhe` |
 | `G` | sieht aus wie eine Wand, das Skript kann sie öffnen |
 
-Ein Feld ist immer `[ebene, x, y]`.
+Ein Feld ist immer `[ebene, x, y]` oder der Name einer Marke.
 
 | Schlüssel | Bedeutung |
 |---|---|
@@ -221,9 +239,9 @@ Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skrip
 | Schlüssel | Bedeutung |
 |---|---|
 | `nummer` | **Pflicht.** 1 bis 257, im Abenteuer nur einmal. Das Skript nennt sie bei `kampf` und `kampftext` |
-| `kampfplatz` | **Pflicht.** 1 bis 251, Gelände des Spiels |
-| `gegner` | **Pflicht.** 1 bis 20. `art` ist ein Name aus `monster.*` in [namen.md](namen.md), ohne `monster.`. `runde`: kommt erst in dieser Runde, sonst von Anfang an |
-| `helden` | **Pflicht.** genau 7 Plätze, sechs Helden und ein Begleiter |
+| `kampfplatz` | **Pflicht.** 1 bis 251, Gelände des Spiels, siehe [Aufstellung](#aufstellung) |
+| `gegner` | **Pflicht.** 1 bis 20. Nur der Name aus `monster.*` in [namen.md](namen.md), ohne `monster.`, oder ein Objekt: `art`, dazu freiwillig der Platz `x`, `y`, `blick` und `runde` (kommt erst in dieser Runde) |
+| `helden` | freiwillig: genau 7 Plätze, sechs Helden und ein Begleiter |
 | `beute` | bis zu 30 Namen aus `gegenstand.*`, ohne `gegenstand.` |
 | `geld` | `dukaten`, `silber`, `heller` |
 
@@ -235,7 +253,24 @@ Nur im Dungeon, alle vier zusammen. Fehlt `feld`, beginnt den Kampf nur das Skri
 | `flucht`, `fluchtblick` | **Pflicht.** dort steht die Gruppe nach einer Flucht |
 | `ap` | **Pflicht.** Abenteuerpunkte für den Sieg |
 
-Das Brett hat 24 x 24 Felder, x und y gehen von 0 bis 23. Wo Platz ist, zeigt:
+### Aufstellung
+
+Am einfachsten ohne Plätze:
+
+```
+{"nummer": 24, "kampfplatz": 203, "gegner": ["skelett_stufe_1", "skelett_stufe_1", "zombie"]}
+```
+
+Dann stehen Helden und Gegner wie in einem Kampf des Originals auf demselben Kampfplatz. Sind es mehr Gegner als dort, kommen sie auf freie Felder daneben. Das geht bei 196 der 251 Kampfplätze, zum Beispiel:
+
+| Gelände | Kampfplatz (so viele Gegner hat das Original dort) |
+|---|---|
+| Dungeon | 203 (4), 101 (6), 127 (6), 79 (8), 189 (8), 110 (10), 120 (10), 169 (10) |
+| Land | 36 (3), 215 (4), 210 (5), 206 (7), 207 (8), 40 (10), 209 (13), 208 (15) |
+| Stadt | 220 (6), 224 (10), 223 (12), 225 (12) |
+| Schiff | 12 (2), 33 (5), 248 (8) |
+
+Wer selbst aufstellt: Das Brett hat 24 x 24 Felder, x und y gehen von 0 bis 23. Wo Platz ist, zeigt:
 
 ```
 python Nativ/tools/kampfplatz.py          alle Plätze mit Art: Dungeon, Land, Stadt, Schiff

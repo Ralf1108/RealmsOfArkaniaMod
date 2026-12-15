@@ -93,6 +93,7 @@ struct abenteuer {
 	int (*feilschen_bonus)(void);
 	void (*schatzkarte)(void);				/* Optionen: Karte ansehen */
 	void (*ort_stelle)(int stadt, int x, int y);		/* neues Feld auf der Strasse */
+	int (*gebaeude)(int stadt, int art, int nummer);	/* vor dem Betreten, gs_town_locdata = Textnummer: 1 = das Abenteuer hat alles erledigt */
 	void (*kreuzung_ankunft)(int kreuzung);			/* auf der Landkarte; gs_travel_detour = Dungeon, der jetzt folgt */
 	int (*ort_betreten)(int stadt);				/* eigene Behandlung des Ortsfelds: 0/1 = Ergebnis von enter_location(), -1 = wie ueblich */
 	void (*sondergebaeude)(void);				/* LOCTYPE_SPECIAL: gs_town_id, gs_town_typeindex */
@@ -145,8 +146,10 @@ int abenteuer_eigenstaendig(void);		/* 1 = baut nicht auf der Schicksalsklinge a
 int abenteuer_neu_beginnen(void);
 int abenteuer_startstand(void);
 void abenteuer_anfang(void);
-void abenteuer_sichern(uint8_t *status);	/* eigene Merker in den und aus dem Statusblock des Spielstands */
-void abenteuer_lesen(const uint8_t *status);
+void abenteuer_sichern(void);			/* eigene Merker als Datei nach TEMP, bevor der Spielstand sie einsammelt */
+void abenteuer_lesen(void);			/* und zurueck, nachdem er sie ausgepackt hat */
+int abenteuer_passt(int stand);			/* offener Spielstand: 1 = gehoert zu diesem Abenteuer und ist nicht neuer, sonst Meldung. Vor dem Laden fragen */
+void abenteuer_geladen(void);			/* nach dem Laden: Umstellung auf die heutige Version des Abenteuers */
 
 extern const struct abenteuer abenteuer_leer;
 extern const struct abenteuer abenteuer_schicksalsklinge;

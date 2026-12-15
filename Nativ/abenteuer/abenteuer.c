@@ -39,6 +39,7 @@ static int null_h(const struct struct_hero *h) { return 0; }
 static int null_hg(const struct struct_hero *h, const struct enemy_sheet *g) { return 0; }
 static int eins_i(int a) { return 1; }
 static int minus_eins_iii(int a, int b, int c) { return -1; }
+static int null_iii(int a, int b, int c) { return 0; }
 static const struct dungeon_daten *dungeon_ueblich(int dungeon)
 {
 	static const struct dungeon_daten d = { 1, 1, SOUTH, 0, DUNGEON_STEIN };
@@ -103,6 +104,7 @@ const struct abenteuer abenteuer_leer = {
 	.hebel = nichts,
 	.kampf_einleitung = nichts_i,
 	.ort_stelle = nichts_iii,
+	.gebaeude = null_iii,
 	.kreuzung_ankunft = nichts_i,
 	.ort_betreten = minus_eins_i,
 	.sondergebaeude = nichts,

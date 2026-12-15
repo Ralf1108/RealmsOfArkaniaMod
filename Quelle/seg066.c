@@ -494,6 +494,9 @@ signed int enter_location(const signed int town_id)
 				g_location_market_flag = 1;
 			}
 
+#if !defined(__BORLANDC__)
+			if (g_abenteuer.gebaeude(town_id, locations_tab_ptr->loctype, locations_tab_ptr->typeindex)) return 2;
+#endif
 			return 1;
 		}
 
@@ -1958,6 +1961,9 @@ signed int town_step(void)
 
 		if (!i) {
 			options = enter_location(gs_town_id);
+#if !defined(__BORLANDC__)
+			if (options == 2) return;	/* das Abenteuer hat es erledigt, die Gruppe kann schon woanders sein */
+#endif
 		}
 
 		/* random city event? */

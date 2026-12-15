@@ -1,50 +1,43 @@
-# Das Grab des Sonnenkönigs. Karte, Türen und Kämpfe stehen in grab.json.
+# Das Grab des Sonnenkönigs. Karte, Marken (eingang, harun ...), Türen und Kämpfe stehen in grab.json.
 # Lösung: Vorratskiste (Wasser), geduckt durch die Pfeile, Harun im Westen Wasser geben, Obelisk im Nordosten (der Schatten),
 # durch den neuen Gang im Nordwesten die Treppe hinab, Sahir besiegen, Sonnenscheibe aus der Truhe, zurück zum Tor.
 
 dsa_script 1.0
 abenteuer "Das Grab des Sonnenkönigs"
+version 1
 
 # stehen im Spielstand
-merker einleitung
-merker pfeile_vorbei
 merker harun              # 1 = getroffen, 2 = hat Wasser bekommen
 merker obelisk_gelöst
 merker krug_leer
-merker käfer_vorbei
 merker sonnenscheibe
 
 inhalt vorratskiste = gegenstand.wasserschlauch, gegenstand.heiltrank, gegenstand.proviantpaket
 inhalt waffenkiste  = gegenstand.khunchomer, gegenstand.starker_heiltrank, gegenstand.silberschmuck_magisch
 inhalt königstruhe  = gegenstand.goldschmuck, gegenstand.goldener_schild
 
-zahl gesicht_harun = 15
-zahl gesicht_sahir = 41
-
 bei neues_spiel
   dungeon_betreten grab
-  feld_davor = -1
 
 # Leert den ersten Wasserschlauch, in dem noch etwas ist. Ergebnis: 0 = niemand hat Wasser
 funktion wasser_geben()
-  für held von 0 bis 6
-    wenn lebt_in_gruppe(held)
-      für platz von 0 bis 22
-        wenn held.gepäck[held, platz] = gegenstand.wasserschlauch und nicht held.gepäck_leer[held, platz]
-          held.gepäck_halbleer[held, platz] = 0
-          held.gepäck_leer[held, platz] = 1
-          zurück 1
+  für jeden held
+    für platz von 0 bis 22
+      wenn held.gepäck[held, platz] = gegenstand.wasserschlauch und nicht held.gepäck_leer[held, platz]
+        held.gepäck_halbleer[held, platz] = 0
+        held.gepäck_leer[held, platz] = 1
+        zurück 1
   zurück 0
 
 funktion harun_sagt(satz)
-  gesicht gesicht_harun
+  gesicht gesicht.alter_gelehrter
   dialog mit_gesicht, "Harun", satz
 
 # Wer geschickt ist, weicht aus. Ergebnis: 1 = jemand wurde getroffen
 funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
   getroffen = 0
-  für held von 0 bis 6
-    wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaft.ge, erschwernis) <= 0
+  für jeden held
+    wenn eigenschaftsprobe(held, eigenschaft.ge, erschwernis) <= 0
       ausgabe format(satz, name(held))
       schaden held, würfle(anzahl, seiten)
       getroffen = 1
@@ -52,7 +45,6 @@ funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
 
 funktion pfeilfalle()
   antwort = frage_pflicht("Feine Löcher ziehen sich in Brusthöhe durch beide Wände. Der Boden davor ist von Kratzern übersät.", "Geduckt hindurchkriechen", "So schnell wie möglich rennen")
-  pfeile_vorbei = 1
   getroffen = 0
   wenn antwort = 2
     getroffen = alle_weichen_aus(3, "%s wird von einem Bronzepfeil getroffen!", 1, 6)
@@ -70,7 +62,7 @@ funktion harun_treffen()
     zurück
   harun = 1
   wiederhole
-    gesicht gesicht_harun
+    gesicht gesicht.alter_gelehrter
     antwort = dialog(mit_gesicht, "Harun", "Ein alter Mann liegt im Sand, das Bein verbunden.\n„Menschen! Bei allen Sternen! Ich bin Harun, Gelehrter. Seit zwei Tagen sitze ich hier fest. Habt ihr Wasser?“", "Ihm Wasser geben", "„Was ist das für ein Ort?“", "Weitergehen")
     wenn antwort = 2
       harun_sagt "„Das Grab von Sahir, dem Sonnenkönig. Er ließ sich mit der goldenen Sonnenscheibe bestatten. Sie ist der Schlüssel zum Tor. Doch der Weg zu ihm ist verborgen.“"
@@ -102,55 +94,52 @@ funktion obelisk()
 funktion ende()
   ausgabe "Die Sonnenscheibe gleitet in die Vertiefung. Zwölf Strahlen aus Licht laufen über den Stein, und die Platte hebt sich. Draußen ist der Sturm vorbei."
   harun_sagt "Harun stützt sich auf eure Schultern und lacht.\n„Einen König habt ihr zur Ruhe gebracht, und keiner wird es mir glauben!“\n\nMit der nächsten Karawane beginnt die lange Reise zurück nach Thorwal."
-  ausgabe "Ihr habt das Abenteuer bestanden!\n\nJeder Held erhält 50 Abenteuerpunkte."
   ap_jeder 50
-  dungeon_verlassen
-  versetze_stadt ort.thorwal, 9, 8, süd         # vor dem Travia-Tempel
-  zeit stunden(2)
+  abenteuer_ende "Ihr habt das Abenteuer bestanden!\n\nJeder Held erhält 50 Abenteuerpunkte."
 
 dungeon grab "grab"
-  eingang 0,7,14, nord
+  eingang eingang, nord
   bilder marmor
 
-  schritt
-    hier = feld(ebene, x, y)
-    wenn hier = feld_davor
-      zurück
-    feld_davor = hier           # zuerst, damit sich kein Ereignis selbst wiederholt
-    breite_davor = textbreite
-    textbreite = 7
+  stelle eingang einmal
+    ausgabe "Seit drei Tagen zieht ihr mit einer Karawane durch die Wüste, als der Himmel sich gelb färbt. Ein Sandsturm! Blind vor Staub verliert ihr die anderen und stolpert durch ein halb verschüttetes Tor."
+    ausgabe "Hinter euch donnert eine Steinplatte herab. Der Sturm verstummt. In der Stille brennen Öllampen, als hätte sie eben jemand entzündet. In die Platte ist eine runde Vertiefung gemeißelt, so groß wie ein Teller."
 
-    wenn hier = feld(0,7,14) und nicht einleitung
-      einleitung = 1
-      ausgabe "Seit drei Tagen zieht ihr mit einer Karawane durch die Wüste, als der Himmel sich gelb färbt. Ein Sandsturm! Blind vor Staub verliert ihr die anderen und stolpert durch ein halb verschüttetes Tor."
-      ausgabe "Hinter euch donnert eine Steinplatte herab. Der Sturm verstummt. In der Stille brennen Öllampen, als hätte sie eben jemand entzündet. In die Platte ist eine runde Vertiefung gemeißelt, so groß wie ein Teller."
-    sonst wenn hier = feld(0,7,15)
-      wenn sonnenscheibe
-        ende
-      sonst
-        ausgabe "Die Steinplatte rührt sich nicht. Die runde Vertiefung in ihrer Mitte zeigt eine Sonne mit zwölf Strahlen. Hier fehlt etwas."
-    sonst wenn hier = feld(0,5,11)
-      ausgabe "An der Wand lehnt das Gerippe eines Grabräubers. Seine Finger umklammern einen Fetzen Pergament:\n\n„Die Strahlen des Königs treffen jeden, der eilt. Wer sich bückt, lebt länger.“"
-    sonst wenn hier = feld(0,7,9) und nicht pfeile_vorbei
-      pfeilfalle
-    sonst wenn hier = feld(0,3,7)
-      harun_treffen
-    sonst wenn hier = feld(0,13,2)
-      obelisk
-    sonst wenn hier = feld(0,14,1) und nicht krug_leer
+  stelle tor
+    wenn sonnenscheibe
+      ende
+    sonst
+      ausgabe "Die Steinplatte rührt sich nicht. Die runde Vertiefung in ihrer Mitte zeigt eine Sonne mit zwölf Strahlen. Hier fehlt etwas."
+
+  stelle gerippe
+    ausgabe "An der Wand lehnt das Gerippe eines Grabräubers. Seine Finger umklammern einen Fetzen Pergament:\n\n„Die Strahlen des Königs treffen jeden, der eilt. Wer sich bückt, lebt länger.“"
+
+  stelle pfeile einmal
+    pfeilfalle
+
+  stelle harun
+    harun_treffen
+
+  stelle obelisk
+    obelisk
+
+  stelle krug
+    wenn nicht krug_leer
       ausgabe "Hinter dem Obelisken steht ein Krug im Sand. Darin liegt, in Wachs versiegelt, ein Heiltrank."
       krug_leer = gib(gegenstand.heiltrank)
-    sonst wenn hier = feld(0,3,4) und nicht obelisk_gelöst
-      ausgabe "Am Ende des Gangs fällt feiner Sand aus einer Fuge. Dahinter scheint ein Hohlraum zu liegen, doch ihr findet keinen Griff."
-    sonst wenn hier = feld(1,3,1) und nicht sonnenscheibe
-      ausgabe "Die Luft wird kühl und schmeckt nach Staub und Harz. An den Wänden ist das Leben eines Königs gemalt: erst seine Siege, dann seine Einsamkeit."
-    sonst wenn hier = feld(1,4,4) und nicht käfer_vorbei
-      käfer_vorbei = 1
-      ausgabe "Unter euren Schritten bricht eine dünne Platte. Hunderte schwarzer Käfer quellen hervor!"
-      wenn nicht alle_weichen_aus(0, "%s wird von den Käfern gebissen.", 2, 1)
-        ausgabe "Ihr springt zur Seite und streift die letzten Tiere ab."
 
-    textbreite = breite_davor
+  stelle sandfuge
+    wenn nicht obelisk_gelöst
+      ausgabe "Am Ende des Gangs fällt feiner Sand aus einer Fuge. Dahinter scheint ein Hohlraum zu liegen, doch ihr findet keinen Griff."
+
+  stelle malerei
+    wenn nicht sonnenscheibe
+      ausgabe "Die Luft wird kühl und schmeckt nach Staub und Harz. An den Wänden ist das Leben eines Königs gemalt: erst seine Siege, dann seine Einsamkeit."
+
+  stelle käfer einmal
+    ausgabe "Unter euren Schritten bricht eine dünne Platte. Hunderte schwarzer Käfer quellen hervor!"
+    wenn nicht alle_weichen_aus(0, "%s wird von den Käfern gebissen.", 2, 1)
+      ausgabe "Ihr springt zur Seite und streift die letzten Tiere ab."
 
   kampftext (nummer)
     wenn nummer = 23
@@ -158,7 +147,7 @@ dungeon grab "grab"
     sonst wenn nummer = 24
       ausgabe "Drei Gerippe in zerfallenen Rüstungen lösen sich von der Wand. Ihre Kiefer klappern im Takt: „Nie-mand! Nie-mand! Nie-mand!“"
     sonst wenn nummer = 27
-      gesicht gesicht_sahir
+      gesicht gesicht.totenkopf
       dialog mit_gesicht, "Sahir", "Auf einem Thron aus Sandstein sitzt eine Gestalt in vergilbten Binden. Langsam hebt sie den Kopf.\n\n„Tausend Jahre Stille. Und nun ihr.“"
 
   truhe 0,10,11

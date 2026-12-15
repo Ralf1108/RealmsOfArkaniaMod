@@ -22,7 +22,7 @@ const FAELLE = [
   R('# Kommentar\n\nzurück feld(0, # in Klammern darf\n  1, 2)', 258), R('a = 1 / 0\nzurück 5', 'probe.abt, Zeile 3: durch 0 geteilt'),
   R('zurück "„Ja“, %3d%% Öl"', '<JA>, %3d%% \x99L'), R(`zurück "${'a'.repeat(421)}"`, UTF('probe.abt, Zeile 3: Text passt in kein Fenster: 421 Zeichen, höchstens 420')),
   R('m = m + 1\nl[2] = 9\nzurück m * 100 + l[2] + l[0]', 609, 'abenteuer "Probe"\nmerker m = 5\nmerker l[3]'), R('zurück m', UTF('probe.abt, Zeile 7: eigene Merker (m) gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"'), 'merker m'),
-  R('zurück 1', UTF('probe.abt, Zeile 9: zu viele Merker und Inhalte: 360 Bytes, höchstens 349'), 'abenteuer "Probe"\nmerker a[100]\nmerker b[78]'),
+  R('zurück 1', UTF('probe.abt, Zeile 39: zu viele Merker und Inhalte: 4101 Werte, höchstens 4000'), 'abenteuer "Probe"' + Array.from({ length: 32 }, (_, i) => `\nmerker m${i}[128]`).join('')),
   ['dungeon 4\n  eingang 0,1,2, oben\n', 'probe.abt, Zeile 2: blick: feste Zahl erwartet'], ['dungeon 4\n  bilder gold\n', 'probe.abt, Zeile 2: bilder: holz, marmor oder stein'],
   // Fehler beim Laden
   R('zurück unsinn', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('unsinn 5', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('schaden 1', UTF('probe.abt, Zeile 3: schaden: es fehlen Angaben')),
@@ -30,8 +30,18 @@ const FAELLE = [
   R('zurück "offen', 'probe.abt, Zeile 3: Text endet nicht, es fehlt "'), R('wenn 1\nzurück 1', UTF('probe.abt, Zeile 4: hier fehlt ein eingerückter Block')), R('abbruch', 'probe.abt, Zeile 3: abbruch geht nur in einer Schleife'),
   R('zurück f(1)', 'probe.abt, Zeile 4: f braucht 2 Angaben, nicht 1', 'funktion f(a, b)\n  zurück 1'), R('nord = 2', 'probe.abt, Zeile 3: nord ist ein fester Name'),
   ['bei unfug\n  zurück 1\n', UTF('probe.abt, Zeile 1: dieses Ereignis gibt es nicht: unfug')], ['dungeon 1\n  schritt\n    x = 1\n   y = 1\n', UTF('probe.abt, Zeile 4: Einrückung passt zu keiner Zeile darüber')],
-  ['bei zeit_tag\n  zurück 1\nbei zeit_tag\n  zurück 2\n', 'probe.abt, Zeile 3: dieses Ereignis gibt es schon in probe.abt'], ['bei gespräch_schritt 3 (person, zustand)\n  zurück 1\nbei zeit_tag\n  zurück 9\n', 9],
+  ['bei zeit_tag\n  zurück 1\nbei zeit_tag\n  zurück 2\n', 2], ['bei gespräch_schritt 3 (person, zustand)\n  zurück 1\nbei zeit_tag\n  zurück 9\n', 9],
 ];
+// Neue Regeln: Tippfehler, nur lesen, Zahlen, Schleifen, Version
+FAELLE.push(
+  R('schadne 1, 2', 'probe.abt, Zeile 3: unbekannt: schadne. Meinst du schaden?'), R('zurück gegenstand.sail', 'probe.abt, Zeile 3: unbekannt: gegenstand.sail. Meinst du gegenstand.seil?'),
+  ['bei zeit_tga\n  zurück 1\n', 'probe.abt, Zeile 1: dieses Ereignis gibt es nicht: zeit_tga. Meinst du zeit_tag?'],
+  R('zurück 010', 'probe.abt, Zeile 3: eine Zahl beginnt nicht mit 0'), R('zurück 70000 * 2', 140000), R('zurück 99999999999', UTF('probe.abt, Zeile 3: diese Zahl ist zu groß, höchstens 1073741823')),
+  R('s = 0\nfür jeden held\n  s = s + 1\n  weiter\nzurück s', 6), R('m = 70000\nzurück m', 70000, 'abenteuer "Probe"\nmerker m'), R('solange 1\n  nichts', UTF('probe.abt, Zeile 4: diese Schleife hört nie auf')),
+  R('m = "a"', UTF('probe.abt, Zeile 4: ein merker kann keinen Text behalten, nur eine variable'), 'abenteuer "Probe"\nmerker m'),
+  ['abenteuer "Probe"\nversion 2\numstellung 3\n  nichts\n', 'probe.abt, Zeile 3: umstellung 3: das Abenteuer hat erst version 2'], ['abenteuer "Probe"\nversion 2\numstellung 1\n  nichts\n', 'probe.abt, Zeile 3: umstellung: ab 2, denn die erste Version des Abenteuers ist 1'],
+  ['version 2\n', UTF('probe.abt, Zeile 1: version gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"')], R('zurück alter_wert("m")', 'probe.abt, Zeile 3: alter_wert gibt es nur in umstellung'),
+);
 // Fassung und Inneres: hier steht der Kopf mit im Text, sonst kommt KOPF ans Ende
 const KOPF = '\ndsa_script 1.0\nnutzt intern\n', K = (kopf, rumpf, soll) => [`${kopf}\nbei zeit_tag\n  ${rumpf}\n`, soll, true];
 FAELLE.push(
@@ -69,7 +79,9 @@ export function sprachtest(S) {
   const DOKU = new URL('../../docs/dsa-script/', import.meta.url); let beispiele = 0;   // vollständige Beispiele müssen sich übersetzen lassen
   for (const f of fs.readdirSync(DOKU)) for (const [, text] of fs.readFileSync(new URL(f, DOKU), 'utf8').matchAll(/```\r?\n([^`]*?)```/g)) {
     if (!/^dsa_script/m.test(text) || text.trim().split('\n').length < 3) continue;
-    beispiele++; const ist = S.sprache(text); if (/^probe\.abt, Zeile/.test(ist)) { schlecht++; console.log(`${f}: ${ist}`); }
+    beispiele++;
+    if (text.includes('gebäude "Haus der Witwe"')) { if (text !== fs.readFileSync(new URL('../../abenteuer/vorlage/start.abt', DOKU), 'utf8')) { schlecht++; console.log(`${f}: die Vorlage ist anders als abenteuer/vorlage/start.abt`); } continue; }   // braucht ihre Karten
+    const ist = S.sprache(text); if (/^probe\.abt, Zeile/.test(ist)) { schlecht++; console.log(`${f}: ${ist}`); }
   }
   console.log(`Beispiele aus der Doku: ${beispiele}`);
   console.log(`Sprache: ${FAELLE.length - schlecht} von ${FAELLE.length} ${schlecht ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
