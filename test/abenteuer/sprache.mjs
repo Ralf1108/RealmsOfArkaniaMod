@@ -40,7 +40,7 @@ FAELLE.push(
   R('s = 0\nfür jeden held\n  s = s + 1\n  weiter\nzurück s', 6), R('m = 70000\nzurück m', 70000, 'abenteuer "Probe"\nmerker m'), R('solange 1\n  nichts', UTF('probe.abt, Zeile 4: diese Schleife hört nie auf')),
   R('m = "a"', UTF('probe.abt, Zeile 4: ein merker kann keinen Text behalten, nur eine variable'), 'abenteuer "Probe"\nmerker m'),
   ['abenteuer "Probe"\nversion 2\numstellung 3\n  nichts\n', 'probe.abt, Zeile 3: umstellung 3: das Abenteuer hat erst version 2'], ['abenteuer "Probe"\nversion 2\numstellung 1\n  nichts\n', 'probe.abt, Zeile 3: umstellung: ab 2, denn die erste Version des Abenteuers ist 1'],
-  ['version 2\n', UTF('probe.abt, Zeile 1: version gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"')], R('zurück alter_wert("m")', 'probe.abt, Zeile 3: alter_wert gibt es nur in umstellung'),
+  ['version 2\n', UTF('probe.abt, Zeile 1: version gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"')], R('zurück alter_wert("m")', 'probe.abt, Zeile 3: alter_wert gibt es nur in umstellung'), R('entfällt "m"\nzurück 1', UTF('probe.abt, Zeile 3: entfällt gibt es nur in umstellung')),
 );
 // Fassung und Inneres: hier steht der Kopf mit im Text, sonst kommt KOPF ans Ende
 const KOPF = '\ndsa_script 1.0\nnutzt intern\n', K = (kopf, rumpf, soll) => [`${kopf}\nbei zeit_tag\n  ${rumpf}\n`, soll, true];

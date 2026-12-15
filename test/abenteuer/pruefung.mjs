@@ -56,6 +56,7 @@ const FAELLE = [
   ['nur Text geändert', V(start, 'Hier ist nichts mehr zu holen.', 'Leer.'), GUT],
   ['umbenannt ohne Umstellung', V(start, 'version 1\n', 'version 2\n', 'ring_gefunden', 'ring_da'), H + 'start.abt, Zeile 5: der Merker ring_gefunden aus Version 1 fehlt, sein Wert geht in alten Spielständen verloren. Umbenannt? Dann in umstellung 2: ring_da = alter_wert("ring_gefunden")'],
   ['umbenannt mit Umstellung', V(start, 'version 1\n', 'version 2\numstellung 2\n  ring_da = alter_wert("RING_GEFUNDEN_ALT")\n', 'ring_gefunden', 'ring_da', 'RING_GEFUNDEN_ALT', 'ring_gefunden'), 'In Ordnung, 0 Hinweise'],
+  ['Merker entfällt', V(start, 'version 1\n', 'version 2\numstellung 2\n  entfällt "ring_gefunden"\n', 'ring_gefunden', 'ring_da', 'entfällt "ring_da"', 'entfällt "ring_gefunden"'), 'In Ordnung, 1 Hinweise'], // nur noch: ring_da ist neu
   ['neuer Merker in neuer Version', V(start, 'version 1\n', 'version 2\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), H + 'start.abt, Zeile 6: der Merker belohnt ist neu seit Version 1. In alten Spielständen beginnt er mit seinem Anfangswert'],
   ['fremde versionen.json', V(start, 'abenteuer "Der Keller der Witwe"', 'abenteuer "Der neue Keller"'), H + 'versionen.json: gehört zu „Der Keller der Witwe“, nicht zu „Der neue Keller“'],
   ['Lösung und Tests sind keine fremden Dateien', nur(KOPF, { 'loesung.json': '{}', 'test.json': '{}' }), GUT],

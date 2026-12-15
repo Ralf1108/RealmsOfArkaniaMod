@@ -964,6 +964,7 @@ void skript_aufbau(void)
 	}
 }
 static const char *alter_text;
+int skript_in_umstellung(void) { return alter_text != NULL; }
 int32_t skript_alter_wert(const char *name, int platz)
 {
 	char n[100]; const char *t = alter_text, *p; size_t l;

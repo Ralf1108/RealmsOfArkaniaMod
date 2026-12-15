@@ -18,16 +18,17 @@ function stand(zeilen) {
 function skripte(ordner) { return fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).map(f => [f, fs.readFileSync(path.join(ordner, f), 'utf8').replace(/\r/g, '')]); }
 /* was umstellung-Blöcke setzen und welche alten Namen alter_wert liest */
 function umstellungen(ordner) {
-  const gesetzt = new Set(), gelesen = new Set();
+  const gesetzt = new Set(), gelesen = new Set(), entfaellt = new Set();
   for (const [, t] of skripte(ordner)) {
     let drin = false;
     for (const z of t.split('\n')) {
       if (/^\S/.test(z)) drin = /^umstellung\s/.test(z);
       else if (drin) { const m = z.match(/^\s+([^\s=:]+)\s*(?:\[[^\]]*\])?\s*=[^=]/); if (m) gesetzt.add(ascii(m[1])); }
       for (const m of z.matchAll(/alter_wert\(\s*"([^"]+)"/g)) gelesen.add(ascii(m[1]));
+      for (const m of z.matchAll(/^\s+(?:entfällt|entfaellt)\s*\(?\s*"([^"]+)"/g)) entfaellt.add(ascii(m[1]));
     }
   }
-  return { gesetzt, gelesen };
+  return { gesetzt, gelesen, entfaellt };
 }
 function wo(ordner, muster) {   // Datei und Zeile der ersten passenden Zeile
   for (const [f, t] of skripte(ordner)) { const i = t.split('\n').findIndex(z => muster.test(ascii(z))); if (i >= 0) return `${f}, Zeile ${i + 1}: `; }
@@ -57,13 +58,15 @@ export function versionen(ordner, zeilen, festhalten) {
     const was = Object.keys(ARTEN).filter(k => !gleich(vorher[k], neu[k])).map(k => ARTEN[k]).join(', ');
     fehler.push(`${vz}Version ${version} ist herausgegeben, seitdem haben sich geändert: ${was}. Alte Spielstände passen nicht mehr: version ${version + 1} schreiben und, wenn nötig, umstellung ${version + 1}. Eine Kopie als neues Abenteuer? Dann versionen.json löschen`);
   } else if (vorher && letzte < version) {
-    const { gesetzt, gelesen } = umstellungen(ordner), A = vorher.merker ?? {}, N = neu.merker ?? {};
-    const weg = Object.keys(A).filter(m => !(m in N) && !gelesen.has(m)), dazu = Object.keys(N).filter(m => !(m in A) && !gesetzt.has(m));
-    for (const m of weg) hinweise.push(`${vz}der Merker ${m} aus Version ${letzte} fehlt, sein Wert geht in alten Spielständen verloren.${dazu.length ? ` Umbenannt? Dann in umstellung ${version}: ${dazu[0]} = alter_wert("${m}")` : ' Gewollt, oder in umstellung mit alter_wert("' + m + '") übernehmen'}`);
+    const { gesetzt, gelesen, entfaellt } = umstellungen(ordner), A = vorher.merker ?? {}, N = neu.merker ?? {}, fort = (k, n) => !entfaellt.has(k === 'kampf' ? `kampf ${n}` : String(n));
+    const weg = Object.keys(A).filter(m => !(m in N) && !gelesen.has(m) && fort('merker', m)), dazu = Object.keys(N).filter(m => !(m in A) && !gesetzt.has(m));
+    for (const m of weg) hinweise.push(`${vz}der Merker ${m} aus Version ${letzte} fehlt, sein Wert geht in alten Spielständen verloren.${dazu.length ? ` Umbenannt? Dann in umstellung ${version}: ${dazu[0]} = alter_wert("${m}").` : ''} Nicht mehr gebraucht? Dann in umstellung ${version}: entfällt "${m}"`);
     for (const m of dazu) hinweise.push(`${wo(ordner, new RegExp(`^merker\\s+${m}\\b`))}der Merker ${m} ist neu seit Version ${letzte}. In alten Spielständen beginnt er mit seinem Anfangswert. Hängt er vom bisherigen Verlauf ab, in umstellung ${version} setzen`);
     for (const m of Object.keys(N)) if (m in A && A[m] !== N[m]) hinweise.push(`${wo(ordner, new RegExp(`^merker\\s+${m}\\b`))}${m} hat ${N[m]} Plätze statt ${A[m]}. Alte Spielstände füllen nur die ersten`);
-    for (const k of ['ort', 'kreuzung', 'dungeon']) for (const n of (vorher[k] ?? []).filter(n => !(neu[k] ?? []).includes(n))) hinweise.push(`${vz}${ARTEN[k].slice(0, -1).replace('Ort', 'der Ort').replace('Kreuzung', 'die Kreuzung').replace('Dungeon', 'der Dungeon')} ${n} aus Version ${letzte} fehlt. Wer dort steht, beginnt am Anfang des Abenteuers`);
-    for (const n of (vorher.einmal ?? []).filter(n => !(neu.einmal ?? []).includes(n))) hinweise.push(`${vz}stelle … einmal auf ${n} aus Version ${letzte} fehlt. Verschoben? Dann läuft sie in alten Spielständen noch einmal`);
+    for (const k of ['ort', 'kreuzung', 'dungeon']) for (const n of (vorher[k] ?? []).filter(n => !(neu[k] ?? []).includes(n) && fort(k, n))) hinweise.push(`${vz}${ARTEN[k].slice(0, -1).replace('Ort', 'der Ort').replace('Kreuzung', 'die Kreuzung').replace('Dungeon', 'der Dungeon')} ${n} aus Version ${letzte} fehlt. Wer dort steht, beginnt am Anfang des Abenteuers. Gewollt: entfällt "${n}"`);
+    for (const n of (vorher.einmal ?? []).filter(n => !(neu.einmal ?? []).includes(n) && fort('einmal', n))) hinweise.push(`${vz}stelle … einmal ${n} aus Version ${letzte} fehlt. Verschoben? Dann läuft sie in alten Spielständen noch einmal. Gewollt: entfällt "${n}"`);
+    for (const n of Object.keys(vorher.inhalt ?? {}).filter(n => !(n in (neu.inhalt ?? {})) && fort('inhalt', n))) hinweise.push(`${vz}der Inhalt ${n} aus Version ${letzte} fehlt. Umbenannt? Dann ist die Truhe in alten Spielständen wieder voll. Gewollt: entfällt "${n}"`);
+    for (const n of (vorher.kampf ?? []).filter(n => !(neu.kampf ?? []).includes(n) && fort('kampf', n))) hinweise.push(`${vz}Kampf ${n} aus Version ${letzte} fehlt. Die Nummer nie für einen anderen Kampf wiederverwenden: In alten Spielständen gilt sonst seine Aufstellung, also wer schon tot ist. Gewollt: entfällt "kampf ${n}"`);
   }
   let meldung = '';
   if (festhalten && !fehler.length) {

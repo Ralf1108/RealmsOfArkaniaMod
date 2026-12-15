@@ -50,6 +50,7 @@ B(reiseereignis) { if (!skript_hat_genau(EV_reiseereignis, w[0])) return 0; skri
 B(gegenstandsname) { return skript_text_neu(w[0] >= 0 && w[0] < 254 ? GUI_name_inflect(INFLECT_GENDER_UNSPECIFIED | INFLECT_SINGULAR | INFLECT_1ST_CASE, g_itemsname[w[0]]) : ""); }
 
 static char puffer[4096];
+B(entfaellt) { if (!skript_in_umstellung()) skript_abbruch("entfällt gibt es nur in umstellung"); return 0; }	/* wirkt nur in der Pruefung: abenteuer/versionen.mjs */
 B(alter_wert) { return skript_alter_wert(TXT(0), n > 1 ? w[1] : 0); }
 B(format)	/* nur %s, %d, %i, %u, %c, %% mit Breite; alles andere bleibt stehen */
 {
