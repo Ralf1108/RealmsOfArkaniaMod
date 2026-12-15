@@ -28,7 +28,7 @@
 #include "skript.h"
 #include "welt.h"
 #include "daten.h"
-#include "seg027.h"
+#include "pruefung.h"
 #include "seg002.h"
 #include "seg097.h"
 #include "dsa_platform.h"
@@ -88,15 +88,6 @@ int abenteuer_datei(const char *name, uint32_t *laenge)
 }
 
 /* Traegt die eigenen Kaempfe in die Arbeitskopie der Kampfliste ein */
-static void kaempfe_pruefen(void)	/* beim Start: passen die Figuren auf ihren Kampfplatz? */
-{
-	static struct scenario platz; struct scenario *const davor = g_scenario_buf; const uint8_t *k; int i, nummer;
-
-	for (i = 0; (k = daten_kampf(i, &nummer)); i++) {
-		g_scenario_buf = &platz; load_scenario(((const struct fight *)k)->scenario_id); g_scenario_buf = davor;
-		daten_kampf_pruefen(i, platz.board);
-	}
-}
 void abenteuer_kaempfe(int liste)
 {
 	const uint8_t *k; int i, nummer;
@@ -126,7 +117,7 @@ void abenteuer_ordner(const char *pfad)
 	const char *name; char stand[300]; static char spiel[4096]; int h;
 
 	if (!GANZER_PFAD(pfad, ordner, sizeof(ordner))) { ordner[0] = 0; return; }
-	daten_laden(ordner); kaempfe_pruefen();
+	daten_laden(ordner); pruefung(ordner);
 	if (!abenteuer_eigenstaendig()) return;
 	for (name = ordner + strlen(ordner); name > ordner && name[-1] != '/' && name[-1] != '\\'; name--) { }
 	if (GANZER_PFAD(access("SCHICK.DAT", 0) ? dsa_platform_get_game_dir() : ".", spiel, sizeof(spiel))) dsa_platform_set_game_dir(spiel);	/* gilt auch nach dem Wechsel */

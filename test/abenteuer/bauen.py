@@ -48,7 +48,7 @@ T = (HIER / 'attrappen.c').read_text(encoding='utf-8')
 WRAP = sorted(set(re.findall(r'__wrap_(\w+)\(', T)) | set(re.findall(r'\bST(?:UMM|ILL)\w\((\w+)\)', T)) - {'n'})
 (BAU / 'link.rsp').write_text('\n'.join([f'"{o.as_posix()}"' for o, _, _ in R] + [f'-Wl,--wrap={w}' for w in WRAP]))
 rc, aus = emcc('-O1', '-Wl,--fatal-warnings', '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=33554432', '-sFORCE_FILESYSTEM', '-sINVOKE_RUN=0', '-sEXIT_RUNTIME=0', '-sMODULARIZE', '-sEXPORT_ES6', '-sENVIRONMENT=node',
-               '-sEXPORTED_RUNTIME_METHODS=FS,callMain,stackSave,stackRestore,UTF8ToString,stringToNewUTF8,HEAPU8', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs', f'@{(BAU / "link.rsp").as_posix()}', '-o', BAU / 'spiel.mjs')
+               '-sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,stackSave,stackRestore,UTF8ToString,stringToNewUTF8,HEAPU8', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs', f'@{(BAU / "link.rsp").as_posix()}', '-o', BAU / 'spiel.mjs')
 print(aus[:6000])
 if rc: sys.exit('Linken fehlgeschlagen')
 print(f'{BAU / "spiel.mjs"}: {len(R)} Dateien, {len(WRAP)} Attrappen')

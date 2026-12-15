@@ -1,0 +1,70 @@
+// Das Prüfwerkzeug abenteuer/pruefen.mjs: zu jeder Regel ein Abenteuer, das sie verletzt. Jedes ist eine Kopie mit einer Änderung.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+const WURZEL = path.join(import.meta.dirname, '../..'), KOPF = 'dsa_script 1.0\nabenteuer "Probe"\nbei neues_spiel\n  nichts\n', GUT = 'In Ordnung, 0 Hinweise', H = 'Hinweis: ', F = 'Fehler: ';
+const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } }), zeile = (z, kopf = '') => nur(KOPF + kopf + 'bei zeit_tag\n  ' + z + '\n');   // z steht in Zeile 6, mit Kopfzeile in 7
+const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
+const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
+const FAELLE = [
+  // Einstieg und Fassung
+  ['ohne start.abt', { neu: { 'x.abt': KOPF } }, F + 'start.abt fehlt. Dort beginnt jedes Abenteuer'],
+  ['nur start.abt', nur(KOPF), GUT],
+  ['zweite Datei', nur(KOPF + 'lade "zwei"\nbei zeit_tag\n  probe()\n', { 'zwei.abt': 'funktion probe()\n  zurück 1\n' }), GUT],
+  ['gleiche Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'dsa_script 1.0\n' }), GUT],
+  ['andere Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': '# zwei\ndsa_script 1.1\n' }), F + 'zwei.abt, Zeile 2: Hier steht dsa_script 1.1, in start.abt aber 1.0. Alle Dateien eines Abenteuers brauchen dieselbe Fassung'],
+  ['Fassung nur in der zweiten', nur('abenteuer "Probe"\nlade "zwei"\n', { 'zwei.abt': 'dsa_script 1.0\n' }), F + 'start.abt, Zeile 1: Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. Schreib dsa_script 1.0'],
+  ['unbekannte Fassung', nur('dsa_script 9.0\nabenteuer "Probe"\n'), F + 'start.abt, Zeile 1: Das Abenteuer braucht dsa_script 9.0, dieses Spiel kann'],
+  ['Datei fehlt', nur(KOPF + 'lade "fehlt"\n'), F + 'start.abt, Zeile 5: fehlt.abt gibt es nicht'],
+  ['doppelt', nur(KOPF + 'lade "zwei"\nlade "zwei"\n', { 'zwei.abt': '' }), F + 'start.abt, Zeile 6: zwei.abt ist schon geladen'],
+  ['lade in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'lade "drei"\n' }), F + 'zwei.abt, Zeile 1: lade steht nur in start.abt'],
+  ['Schreibfehler in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'bei zeit_tag\n  unsinn 5\n' }), F + 'zwei.abt, Zeile 2: unbekannt: unsinn'],
+  ['nicht geladen', nur(KOPF, { 'drei.abt': '' }), H + 'drei.abt: wird nicht geladen, in start.abt fehlt lade "drei"'],
+  ['kein Beginn', nur('dsa_script 1.0\nabenteuer "Probe"\n'), H + 'start.abt: wo das Abenteuer beginnt, steht nirgends'],
+  ['Datei ohne Zeile', nur(KOPF, { 'wald.json': '{}' }), H + 'wald.json: keine Zeile im Skript nennt diese Datei'],
+  ['Bild unbekannt', nur(KOPF, { 'MARBLSL.NVF': '' }), H + 'MARBLSL.NVF: im Spiel gibt es kein Bild mit diesem Namen'], ['Bild klein geschrieben', nur(KOPF, { 'marblesl.nvf': '' }), H + 'marblesl.nvf: der Dateiname muss in Großbuchstaben stehen'],
+  // feste Angaben
+  ['Held', zeile('schaden 7, 1'), F + 'start.abt, Zeile 6: diesen Helden gibt es nicht'], ['Zahl statt Text', zeile('ausgabe 5'), F + 'start.abt, Zeile 6: hier wird ein Text gebraucht, keine Zahl'],
+  ['Text statt Zahl', zeile('schaden 0, "viel"'), F + 'start.abt, Zeile 6: schaden: hier wird eine Zahl gebraucht, kein Text'], ['durch 0', zeile('geld_neu = 5 / 0'), F + 'start.abt, Zeile 6: durch 0 geteilt'],
+  ['kein Platz', zeile('liste[3] = 1', 'variable liste[3]\n'), F + 'start.abt, Zeile 7: liste hat keinen Platz 3'], ['Platz unter 0', zeile('ausgabe format("%d", liste[-1])', 'variable liste[3]\n'), F + 'start.abt, Zeile 7: liste hat keinen Platz -1'],
+  ['letzter Platz', zeile('liste[2] = 1', 'variable liste[3]\n'), GUT],
+  ['Platzhalter zu viel', zeile('ausgabe format("%s hat %d", name(0))'), F + 'start.abt, Zeile 6: format: die Vorlage hat 2 Platzhalter, dahinter stehen 1 Werte'], ['Platzhalter falsche Art', zeile('ausgabe format("%s", 5)'), F + 'start.abt, Zeile 6: hier wird ein Text gebraucht, keine Zahl'],
+  ['Prozentzeichen', zeile('ausgabe format("%d%% von %s", 5, name(0))'), GUT], ['Platzhalter unbekannt', zeile('ausgabe format("%x", 5)'), F + 'start.abt, Zeile 6: format: %x gibt es nicht'],
+  ['nie erreicht', zeile('zurück 1\n  ausgabe "nie"'), H + 'start.abt, Zeile 7: diese Zeile wird nie erreicht'], ['zurück im Zweig', zeile('wenn x = 1\n    zurück 1\n  ausgabe "doch"'), GUT],
+  ['Funktion ungenutzt', nur(KOPF + 'funktion probe()\n  nichts\n'), H + 'start.abt, Zeile 5: die Funktion probe wird nie aufgerufen'], ['Merker ungenutzt', nur(KOPF + 'merker tür_offen\n'), H + 'start.abt, Zeile 5: tuer_offen wird nie benutzt'],
+  // Aufrufe
+  ['Dungeon fehlt', zeile('dungeon_betreten 16'), F + 'start.abt, Zeile 6: dungeon_betreten: diesen Dungeon gibt es nicht'], ['Kartenfeld', zeile('kartenfeld_setze 16, 3, kartenart.gang'), F + 'start.abt, Zeile 6: kartenfeld_setze: dieses Feld gibt es nicht'],
+  ['Kampf zu hoch', zeile('kampf 300'), F + 'start.abt, Zeile 6: kampf: es gibt nur die Nummern 1 bis 257'], ['Kampf des Originals', zeile('kampf 30'), H + 'start.abt, Zeile 6: kampf: den Kampf 30 beschreibt keine JSON-Datei'],
+  ['Blick', zeile('versetze 3, 3, 4'), F + 'start.abt, Zeile 6: versetze: der Blick ist'],
+  // Stadt und Wege
+  ['Südweg', S(start), GUT], ['Wegweiser fehlt', S(start, 'nach flomersheim 1', 'nach flomersheim 3'), F + 'start.abt, Zeile 27: der Weg suedweg nennt den Wegweiser 3 von flomersheim, im Stadtplan gibt es ihn nicht'],
+  ['Wegweiser von Thorwal fehlt', S(start, 'von thorwal 2 nach', 'von thorwal 9 nach'), F + 'start.abt, Zeile 27: der Weg suedweg nennt den Wegweiser 9 von thorwal'], ['Wegweiser ohne Weg', S(start, 'nach flomersheim 1', 'nach flomersheim 3'), H + 'flomersheim.json: Wegweiser 1: hier beginnt und endet kein Weg'],
+  ['stelle im Haus', S(start, 'stelle 8,4', 'stelle 4,3'), F + 'start.abt, Zeile 18: stelle: auf Feld 4,3 von flomersheim ist keine Straße'], ['Beginn im Haus', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 4, 3, süd'), F + 'start.abt, Zeile 8: beginn: auf Feld 4,3 von flomersheim ist keine Straße'],
+  ['Beginn auf der Straße', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 8, 4, süd'), GUT], ['Ort abgeschnitten', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n\nkreuzung galgenberg'), H + 'start.abt, Zeile 23: nach insel führt vom Beginn kein Weg'],
+  ['Sackgasse', S(start, 'von galgenberg nach thorwal 1', 'von flomersheim 2 nach thorwal 1'), H + 'start.abt, Zeile 23: an der Kreuzung galgenberg gibt es nur einen Weg'],
+  ['Straße unterbrochen', S(stadt, '"~~~~,,,,.,,,,,,,"', '"~~~~,,,,,,,,,,,,"'), H + 'flomersheim.json: Feld 8,12: vom ersten Wegweiser führt keine Straße zu diesem Gebäude'],
+  ['sonder ohne Skript', S(stadt, '"art": "schmied", ', '"art": "sonder", "nummer": 5, '), H + 'flomersheim.json: im Gebäude 5 (sonder) geschieht nichts'], ['Kreuzung', S(start, 'bei neues_spiel\n', 'bei neues_spiel\n  auf_karte flomersheim\n'), F + 'start.abt, Zeile 48: auf_karte: das ist keine eigene Kreuzung'],
+  ['versetze_stadt ins Haus', S(start, 'bei neues_spiel\n', 'bei neues_spiel\n  versetze_stadt flomersheim, 4, 3, nord\n'), F + 'start.abt, Zeile 48: versetze_stadt: auf Feld 4,3 von flomersheim ist keine Straße'],
+  // Dungeon
+  ['Sonnenkönig', G(start), GUT], ['Eingang in der Wand', G(start, 'eingang 0,7,14, nord', 'eingang 0,0,0, nord'), 'eingang: auf Feld 0,0,0 kann niemand stehen'], ['Ebene fehlt', G(start, 'eingang 0,7,14, nord', 'eingang 2,7,14, nord'), 'eingang: Ebene 2 gibt es nicht, der Dungeon hat 2'],
+  ['ohne Eingang', G(start, '  eingang 0,7,14, nord\n', ''), F + 'grab.json: der Dungeon braucht im Skript einen eingang'], ['Truhe daneben', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), 'truhe: auf Feld 0,9,11 steht in der Karte keine Truhe (C)'],
+  ['Truhe ohne Skript', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), H + 'grab.json: Ebene 0, Feld 10,11: zu dieser Truhe steht nichts im Skript'], ['stelle auf der Säule', G(start, '  bilder marmor\n', '  bilder marmor\n  stelle 0,13,1\n    nichts\n'), 'stelle: das Feld 0,13,1 kann niemand betreten'],
+  ['Weg versperrt', G(grab, '"#######.########",\n      "#######.########",\n      "#####.#.##C#####"', '"#######.########",\n      "################",\n      "#####.#.##C#####"'), H + 'grab.json, Zeile'],
+  ['Treppe auf die Säule', G(grab, '"ziel": [1, 2, 1]', '"ziel": [1, 6, 3]'), F + 'grab.json: Treppe auf Feld 0,1,1: am Ziel 1,6,3 kann niemand stehen'],
+  // Kämpfe
+  ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
+  ['Kampf ungenutzt', { ...G(start), neu: { 'kaempfe.json': fs.readFileSync(path.join(WURZEL, 'docs/dsa-script/daten.md'), 'utf8').match(/```json\n(\{\s*"kämpfe"[\s\S]*?)```/)[1].replace('"nummer": 24', '"nummer": 25') } }, H + 'kaempfe.json, Zeile 3: Kampf 25 hat kein feld, und das Skript beginnt ihn nie'],
+];
+export function pruefung() {
+  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'dsa-pruefung-')), ziele = FAELLE.map((_, i) => path.join(ordner, 'fall' + i)); let schlecht = 0;
+  const melde = (name, ...t) => { schlecht++; console.log(`FEHLER ${name}:\n  ${t.join('\n  ')}`); };
+  FAELLE.forEach(([name, f], i) => {
+    if (f.von) fs.cpSync(path.join(WURZEL, 'abenteuer', f.von), ziele[i], { recursive: true }); else fs.mkdirSync(ziele[i]);
+    for (const [n, t] of Object.entries(f.neu ?? {})) fs.writeFileSync(path.join(ziele[i], n), t);
+    if (f.tausch?.length) { const d = path.join(ziele[i], f.datei), t = fs.readFileSync(d, 'utf8').replaceAll('\r\n', '\n'), [a, b] = f.tausch; if (!t.includes(a)) melde(name, 'Vorlage nicht gefunden: ' + a); fs.writeFileSync(d, t.replace(a, b)); }
+  });
+  const r = spawnSync(process.execPath, [path.join(WURZEL, 'abenteuer/pruefen.mjs'), ...ziele], { encoding: 'utf8', maxBuffer: 1 << 26 }), teile = r.stdout.split(/^fall\d+$/m).slice(1);
+  if (teile.length !== FAELLE.length) melde('Werkzeug', r.stderr.slice(0, 2000) || `${teile.length} Ergebnisse`);
+  FAELLE.forEach(([name, , soll], i) => { if (!teile[i]?.includes(soll)) melde(name, 'soll: ' + soll, 'ist:  ' + teile[i]?.trim().slice(0, 600)); });
+  for (const i of [0, 1]) if (spawnSync(process.execPath, [path.join(WURZEL, 'abenteuer/pruefen.mjs'), ziele[i]]).status !== 1 - i) melde('Rückgabewert', FAELLE[i][0]);
+  fs.rmSync(ordner, { recursive: true, force: true });
+  console.log(`Prüfung: ${FAELLE.length} Fälle ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;
+}

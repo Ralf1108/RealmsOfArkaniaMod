@@ -38,6 +38,15 @@ Lädt die Originaldateien, startet das Spiel bis in den Travia-Tempel, Bilder in
 2. `python Nativ/tools/quellen_neu.py` erzeugt `Nativ/src/` neu. Nicht `prepare_sources.py` direkt aufrufen, das ändert unter Windows alle Zeilenenden.
 3. Bauen, Rauchtest, `python Nativ/tools/kopplung.py`.
 
+## Speicherfehler finden
+
+Geprüft am 15.12.2026: Bricht ein Test nach einer harmlosen Änderung plötzlich ab, verschiebt die Änderung oft nur die Speicherbelegung, und ein alter Überlauf trifft jetzt etwas anderes. So war es beim zu kleinen Bildschirmpuffer (251 Kampftests brachen ab, Ursache war ein Byte hinter dem Bildschirm).
+
+- Erst eingrenzen: alten Stand in einem eigenen Worktree bauen (`git worktree add --detach <ordner> HEAD`), dann die neuen Dateien einzeln hinüberkopieren.
+- Ändert schon eine anders angelegte Liste das Ergebnis, liegt es nicht an der Logik: AddressSanitizer einschalten. In `test/abenteuer/bauen.py` (nur in einer Kopie) `-fsanitize=address -g` zu den Compiler-Schaltern, beim Linken `-fsanitize=address -sINITIAL_MEMORY=1073741824 -sALLOW_MEMORY_GROWTH -sMAXIMUM_MEMORY=2147483648`, dann mit `--ziel asan` bauen und den Fall mit `--zeige … --ziel asan --laut` laufen lassen. Die Adresse liefert `emsdk/upstream/bin/llvm-symbolizer --obj=build/asan/spiel.wasm 0x…`.
+- Mit 512 MB Speicher bricht ASan mit „OOM“ ab, es braucht die Werte oben.
+- Den Aufrufer zeigt ein `__builtin_trap()` an der verdächtigen Stelle: Node gibt dann den Stapel mit Funktionsnamen aus (der Testbau hat `--profiling-funcs`).
+
 ## Weitere Fundstellen
 
 - `D:\Projects\DSA1\LLM-Wiki\`: Regeln, Formate, Daten als JSON, alle Dungeons, Handlung. Nicht veröffentlichen.

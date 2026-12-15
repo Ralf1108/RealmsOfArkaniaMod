@@ -206,7 +206,7 @@ static void ablegen(const char *name, const char *endung, struct puffer z)
 	if (fertig_n == (int)(sizeof(fertig) / sizeof(fertig[0]))) abort();
 	strcpy(fertig[fertig_n].name, n); fertig[fertig_n++].z = z;
 }
-static struct { int nummer, zeile; char datei[64]; struct fight k; } kaempfe[257];
+static struct { int nummer, zeile, feld; char datei[64]; struct fight k; } kaempfe[257];
 static int kampf_n;
 
 /* Ein Plan aus 16 Texten mit 16 Zeichen */
@@ -254,7 +254,7 @@ static void ein_kampf(const struct wert *q)
 	if ((l = feld(q, "geld", OBJEKT))) {
 		schluessel(l, "dukaten silber heller"); f.ducats = (int16_t)zahl(l, "dukaten", 0, 3000, 0); f.silver = (int16_t)zahl(l, "silber", 0, 30000, 0); f.heller = (int16_t)zahl(l, "heller", 0, 30000, 0);
 	}
-	kaempfe[kampf_n].nummer = nummer; kaempfe[kampf_n].zeile = q->zeile; strcpy(kaempfe[kampf_n].datei, datei); kaempfe[kampf_n++].k = f;
+	kaempfe[kampf_n].nummer = nummer; kaempfe[kampf_n].zeile = q->zeile; kaempfe[kampf_n].feld = 0; strcpy(kaempfe[kampf_n].datei, datei); kaempfe[kampf_n++].k = f;
 }
 #define KAMPF_SCHLUESSEL "nummer kampfplatz gegner helden beute geld"
 static void nur_kaempfe(const struct wert *d)
@@ -327,7 +327,7 @@ static void dungeon(const struct wert *d, const char *name)
 		for (k = l->kind; k; k = k->weiter) {
 			schluessel(k, KAMPF_SCHLUESSEL " feld flucht fluchtblick ap"); ein_kampf(k);
 			if (!feld(k, "feld", LISTE)) { schluessel(k, KAMPF_SCHLUESSEL); continue; }	/* ohne Feld: nur aus dem Skript */
-			f = feld3(k, "feld"); if (zeichen(f) != '.') fehler(k->zeile, "feld: hier ist kein Gang");
+			kaempfe[kampf_n - 1].feld = 1; f = feld3(k, "feld"); if (zeichen(f) != '.') fehler(k->zeile, "feld: hier ist kein Gang");
 			wort(&kl, stelle(f, 0)); wort(&kl, kaempfe[kampf_n - 1].nummer);
 			f = feld3(k, "flucht"); if (zeichen(f) != '.') fehler(k->zeile, "flucht: hier ist kein Gang");
 			for (n = 0; n < 4; n++) wort(&kl, stelle(f, blick(k, "fluchtblick")));
@@ -470,19 +470,11 @@ int daten_datei(const char *name, uint32_t *laenge)
 
 const uint8_t *daten_kampf(int i, int *nummer) { if (i >= kampf_n) return NULL; *nummer = kaempfe[i].nummer; return (const uint8_t *)&kaempfe[i].k; }
 
-/* Brett: 24 Zeilen mit je 25 Werten, 0 = frei. Kein Kampf des Originals verstoesst dagegen */
-static void frei(int i, const int8_t *brett, const char *wer, int nr, int x, int y)
+int daten_kampf_feld(int i) { return kaempfe[i].feld; }
+int daten_kampf_zeile(int nummer, const char **wo)
 {
-	if (brett[y * 25 + x]) fehler(kaempfe[i].zeile, "Kampf %d: %s %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", kaempfe[i].nummer, wer, nr, x, y, kaempfe[i].k.scenario_id);
-}
-void daten_kampf_pruefen(int i, const int8_t *brett)
-{
-	const struct fight *const f = &kaempfe[i].k; int k;
-
-	if (setjmp(sprung)) stirb();
-	strcpy(datei, kaempfe[i].datei);
-	for (k = 0; k < 20; k++) if (f->enemies[k].monster_id) frei(i, brett, "Gegner", k + 1, f->enemies[k].x, f->enemies[k].y);
-	for (k = 0; k < 7; k++) frei(i, brett, "Held", k + 1, f->heroes[k].x, f->heroes[k].y);
+	int i; for (i = 0; i < kampf_n; i++) if (kaempfe[i].nummer == nummer) { if (wo) *wo = kaempfe[i].datei; return kaempfe[i].zeile; }
+	return 0;
 }
 
 #ifdef SKRIPT_PRUEFUNG

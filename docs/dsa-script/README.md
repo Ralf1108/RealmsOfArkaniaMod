@@ -12,8 +12,17 @@ DSA Script ist die Skriptsprache für Abenteuer. Damit sind die Schicksalsklinge
 | [ereignisse.md](ereignisse.md) | Extension Points: wann das Spiel das Skript fragt und welche Antwort es erwartet |
 | [befehle.md](befehle.md) | Nachschlagen: alle Befehle und Merker |
 | [namen.md](namen.md) | Nachschlagen: feste Namen für Nummern des Spiels, zum Beispiel `gegenstand.seil` statt 121 |
+| [dsa-script.md](../../dsa-script.md) | Arbeitsweise, Prüfwerkzeug, Gelerntes |
 | [abenteuer-bauen.md](abenteuer-bauen.md) | Ordner, Karten, Starten, Testen |
 | [versionen.md](versionen.md) | Fassung der Schnittstelle: was zugesagt ist und wie sie sich ändern darf |
+
+## Immer prüfen
+
+```
+node abenteuer/pruefen.mjs abenteuer/mein_abenteuer
+```
+
+Nach jeder Änderung laufen lassen, vor allem wenn eine KI das Abenteuer geschrieben hat. Das Werkzeug findet Fehler in Skripten, Karten, Wegen und Kämpfen, ohne dass jemand spielt, und nennt Datei und Zeile. Was es findet und was nicht: [dsa-script.md](../../dsa-script.md#die-prüfung).
 
 ## Kleines Beispiel
 

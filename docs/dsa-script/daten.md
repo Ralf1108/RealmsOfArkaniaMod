@@ -299,11 +299,7 @@ Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamig
 ## Prüfen ohne zu spielen
 
 ```
-node test/abenteuer/pruefe.mjs --laden --abenteuer abenteuer/suedweg
+node abenteuer/pruefen.mjs abenteuer/suedweg
 ```
 
-Lädt Skripte und Daten wie das Spiel und meldet den ersten Fehler mit Datei und Zeile. Gefunden werden: Schreibfehler, unbekannte Namen und Befehle, falsche Zahl von Angaben, fehlende Dateien, abweichende Fassung, Fehler in Karten und Kämpfen.
-
-Nicht gefunden wird, was sich erst beim Spielen zeigt, zum Beispiel eine Teilung durch 0 oder ein Rätsel ohne Lösung.
-
-Voraussetzung ist der Testbau (`python test/abenteuer/bauen.py`) und eine eigene Kopie des Spiels, siehe [bauen-und-testen.md](../bauen-und-testen.md).
+Prüft Skripte und Daten wie das Spiel beim Start und gibt dazu Hinweise. Was es findet und was nicht: [dsa-script.md](../../dsa-script.md#die-prüfung).

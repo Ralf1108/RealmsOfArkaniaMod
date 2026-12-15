@@ -26,7 +26,7 @@ lade "flomersheim"      # flomersheim.abt
 - Fassung, `nutzt`, Titel, `ergänzt` und `lade` stehen hier und gelten für alle Dateien.
 - Andere Dateien dürfen `dsa_script` wiederholen. Eine abweichende Fassung ist ein Fehler, das Abenteuer lädt dann nicht.
 - Namen aus einer Datei gelten in allen. Die Reihenfolge ist egal.
-- Liegt eine `.abt` im Ordner, die niemand lädt, gibt das Spiel einen Hinweis aus. Fehlt eine genannte, bricht es ab.
+- Liegt eine `.abt` im Ordner, die niemand lädt, meldet das Prüfwerkzeug einen Hinweis. Fehlt eine genannte, startet das Spiel nicht.
 
 ## Eigenständig oder Ergänzung
 
@@ -51,10 +51,10 @@ Einzelne Teile der Schicksalsklinge lassen sich auch ändern, statt ein neues Ab
 ## Testen
 
 ```
-node test/abenteuer/pruefe.mjs --laden --abenteuer abenteuer/sonnenkoenig
+node abenteuer/pruefen.mjs abenteuer/sonnenkoenig
 ```
 
-Prüft Skripte und Daten, ohne zu spielen.
+Prüft Skripte, Karten, Kämpfe und ihr Zusammenspiel, ohne zu spielen. Nach jeder Änderung aufrufen. Was es findet: [dsa-script.md](../../dsa-script.md#die-prüfung).
 
 ```
 node test/abenteuer/pruefe.mjs --loesung --abenteuer abenteuer/sonnenkoenig

@@ -43,6 +43,16 @@ Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md
 
 **Behebung:** Die Ersatzwaffe kommt dann direkt in die leere Hand.
 
+## Offen: Kräuterplatz am Hjaldorval kommt nie vor
+
+**Befund:** `tevent_unused_herb_swim` (`seg112.c`) ist ein fertiges Reiseereignis mit Texten in `FEATURE4.LTX` (29 bis 41) und eigenem Merker, aber niemand ruft es auf. Zugleich steht Ereignis 71, der Ork-Monolith am Thossel, zweimal in `g_tevents_tab`: auf dem Weg Thoss–Liskor und auf dem Weg Oberorken–Felsteyn, Meile 7, der nicht am Thossel liegt.
+
+**Vermutung:** Auf Oberorken–Felsteyn sollte der Kräuterplatz stehen. Dafür spricht: Im Quelltext liegt die Funktion genau zwischen Ereignis 71 und 72, und 72 folgt auf demselben Weg bei Meile 12. Belegt ist das nicht.
+
+**Mögliche Behebung:** neue Ereignisnummer für den Kräuterplatz, auf Oberorken–Felsteyn statt der 71 eintragen. Nicht umgesetzt.
+
+**Kein Fehler:** `tevent_144_unused` (`seg116.c`) zeigt nur „Der Kampf möge beginnen!“ vor dem Endkampf. Der Kampf läuft auch ohne den Satz.
+
 ## Weitergabe als Pull Request
 
 Am 14.12.2026 beim Hauptprojekt angelegt, Stand dort: offen.
@@ -75,3 +85,4 @@ Nur im nativen Port, hinter `#if !defined(__BORLANDC__)`:
 - **Zauberprobe ohne Ziel:** `test_spell` in `seg098.c` las vor dem ersten Helden.
 - **Gerüchte in Serske:** Der Wirt sucht endlos nach zwei verschiedenen Gerüchten, die Ortsdatei hat keine. Abbruch nach 200 Versuchen.
 - **Tod großer Gegner:** Aufruf über einen fremden Funktionstyp in `seg032.c`, nur im Browser ein Absturz.
+- **Bildschirm zu klein (Port):** Kampftexte in Zeile 194 (`fight_printer` in `seg005.c`, Zaubername in `seg042.c`) sind 7 Pixel hoch und reichen bis Zeile 200. Unter DOS liegt dort der Rest des 64-KB-Segments, im Port endete `g_vga_memstart` nach 64000 Bytes, die Zeile überschrieb den nächsten Speicherblock. Jetzt 64 KB. Als PR: https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/9

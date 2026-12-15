@@ -1,0 +1,293 @@
+/*
+ * pruefung.c - prueft ein Abenteuer als Ganzes, gleich nach dem Laden
+ *
+ * Jede Datei fuer sich haben skript.c und daten.c schon geprueft. Hier geht es um das, was nur zusammen stimmt: Gibt es den
+ * Wegweiser, den Kampf, das Feld, die das Skript nennt? Das Spiel ruft das bei jedem Start auf, das Werkzeug abenteuer/pruefen.mjs mit DSA_PRUEFEN.
+ * Fehler beenden das Spiel. Hinweise gibt nur das Werkzeug aus: verdaechtig, aber vielleicht gewollt.
+ * Karten und Staedte werden so gelesen, wie das Spiel sie sieht. Deshalb gilt dasselbe fuer eigene und fuer Originaldateien.
+ */
+#include <dirent.h>
+#include <fcntl.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#if defined(_WIN32)
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
+
+#include "v302de.h"
+#include "abenteuer.h"
+#include "skript.h"
+#include "daten.h"
+#include "welt.h"
+#include "pruefung.h"
+#include "seg002.h"
+#include "seg027.h"
+
+static int fehler_n, hinweis_n;
+static struct { char *text; } *hinweise;
+
+static void melde(int fehler, struct skript_quelle q, const char *muster, va_list a)
+{
+	char z[500]; int n = 0, i;
+
+	if (q.datei) n = snprintf(z, sizeof(z), q.zeile ? "%s, Zeile %d: " : "%s: ", q.datei, q.zeile);
+	vsnprintf(z + n, sizeof(z) - (size_t)n, muster, a);
+	if (fehler) { fehler_n++; fprintf(stderr, "Skript: %s\n", z); return; }
+	for (i = 0; i < hinweis_n; i++) if (!strcmp(hinweise[i].text, z)) return;
+	hinweise = realloc(hinweise, (size_t)(hinweis_n + 1) * sizeof(*hinweise)); if (!hinweise) abort();
+	hinweise[hinweis_n++].text = strcpy(malloc(strlen(z) + 1), z);
+}
+static void fehler(struct skript_quelle q, const char *muster, ...) { va_list a; va_start(a, muster); melde(1, q, muster, a); va_end(a); }
+void pruefung_hinweis(struct skript_quelle q, const char *muster, ...) { va_list a; va_start(a, muster); melde(0, q, muster, a); va_end(a); }
+#define hinweis pruefung_hinweis
+static struct skript_quelle json(const char *name, int zeile) { static char z[4][64]; static int i; struct skript_quelle q; i = (i + 1) % 4; snprintf(z[i], sizeof(z[i]), "%s.json", name); q.datei = z[i]; q.zeile = zeile; return q; }
+
+static int lies(int datei, uint8_t *z, int platz)
+{
+	const int h = load_archive_file(datei); int n;
+	if (h == -1) return 0;
+	n = read_archive_file(h, z, (uint16_t)platz); close(h); return n;
+}
+static int wort(const uint8_t *p) { return p[0] | p[1] << 8; }
+static int gerufen(const char *befehl) { const struct skript_aufruf *a; int i; for (i = 0; (a = skript_aufruf(i)); i++) if (!strcmp(a->befehl, befehl)) return 1; return 0; }
+static const int dx[4] = { 0, 1, 0, -1 }, dy[4] = { -1, 0, 1, 0 };
+
+/* ==================== Dungeons ==================== */
+static struct { int da, ebenen; uint8_t k[16][320]; uint8_t d[4000]; int dn; char erreicht[16][256]; } g;	/* der gerade gepruefte */
+static int art_(int e, int x, int y) { return g.k[e][y * 16 + x] >> 4; }
+static int begehbar(int e, int x, int y) { const int a = art_(e, x, y); return a != DNG_TILE_WALL && a != DNG_TILE_BLOCKER && a != DNG_TILE_CHEST; }
+static int dungeon_lies(int d)
+{
+	uint8_t b[16 * 320]; int n;
+	memset(&g, 0, sizeof(g)); n = lies(ARCHIVE_FILE_DNGS - 1 + d, b, sizeof(b)); g.ebenen = n / 320; memcpy(g.k, b, (size_t)g.ebenen * 320);
+	g.dn = lies(ARCHIVE_FILE_DNGS_DDT + d, g.d, sizeof(g.d)); return g.ebenen;
+}
+static void laufe(int e, int x, int y)	/* alles, was man von hier zu Fuss erreicht. Tueren und oeffnbare Waende gelten als offen */
+{
+	static uint16_t s[16 * 256 + 8]; int n = 0, i, t;
+	if (g.erreicht[e][y * 16 + x] || !begehbar(e, x, y)) return;
+	g.erreicht[e][y * 16 + x] = 1; s[n++] = (uint16_t)(e << 8 | y << 4 | x);
+	while (n) {
+		const int f = s[--n], fe = f >> 8, fx = f & 15, fy = f >> 4 & 15; const int a = art_(fe, fx, fy);
+		for (i = 0; i < 4; i++) {
+			const int nx = fx + dx[i], ny = fy + dy[i];
+			if (nx < 0 || nx > 15 || ny < 0 || ny > 15 || g.erreicht[fe][ny * 16 + nx] || !begehbar(fe, nx, ny)) continue;
+			g.erreicht[fe][ny * 16 + nx] = 1; s[n++] = (uint16_t)(fe << 8 | ny << 4 | nx);
+		}
+		if (a == DNG_TILE_STAIR_DOWN || a == DNG_TILE_STAIR_UP) for (t = wort(g.d + 2); g.dn > 4 && t + 8 <= g.dn && wort(g.d + 4 + t) != 0xffff; t += 4) {
+			const uint8_t *p = g.d + 4 + t; int ze, zx = p[2] & 15, zy = p[3] & 15;
+			if ((wort(p) & 0xff0f) != (fe << 12 | fx << 8 | fy)) continue;
+			ze = fe + (p[2] & 0x80 ? 1 : -1);
+			if (ze >= 0 && ze < g.ebenen && begehbar(ze, zx, zy) && !g.erreicht[ze][zy * 16 + zx]) { g.erreicht[ze][zy * 16 + zx] = 1; s[n++] = (uint16_t)(ze << 8 | zy << 4 | zx); }
+		}
+		if (a == DNG_TILE_PIT && fe + 1 < g.ebenen && begehbar(fe + 1, fx, fy) && !g.erreicht[fe + 1][fy * 16 + fx]) { g.erreicht[fe + 1][fy * 16 + fx] = 1; s[n++] = (uint16_t)((fe + 1) << 8 | fy << 4 | fx); }
+	}
+}
+static int nah(int e, int x, int y)	/* betretbar oder von einem Nachbarfeld aus zu bedienen */
+{
+	int i;
+	if (g.erreicht[e][y * 16 + x]) return 1;
+	if (!begehbar(e, x, y)) for (i = 0; i < 4; i++) { const int nx = x + dx[i], ny = y + dy[i]; if (nx >= 0 && nx < 16 && ny >= 0 && ny < 16 && g.erreicht[e][ny * 16 + nx]) return 1; }
+	return 0;
+}
+static void ein_dungeon(int d)
+{
+	const char *const name = skript_dungeondatei(d); const struct skript_dungeon *const s = skript_dungeon(d); const struct skript_truhe *t; struct skript_quelle q; int i, art, f, e, x, y, stellen = 0;
+
+	if (!dungeon_lies(d)) return;
+	if (!s) { fehler(json(name, 0), "der Dungeon braucht im Skript einen eingang"); return; }
+	if (s->eingang[3] >= g.ebenen) fehler(s->q, "eingang: Ebene %d gibt es nicht, der Dungeon hat %d", s->eingang[3], g.ebenen);
+	else if (!begehbar(s->eingang[3], s->eingang[0], s->eingang[1])) fehler(s->q, "eingang: auf Feld %d,%d,%d kann niemand stehen", s->eingang[3], s->eingang[0], s->eingang[1]);
+	else laufe(s->eingang[3], s->eingang[0], s->eingang[1]);
+	for (i = 0; skript_eintrag(i, &art, &f, &q); i++) if (art == EV_dungeon_stelle && f >> 16 == d) {
+		e = f >> 12 & 15; x = f >> 8 & 15; y = f & 15; stellen++;
+		if (e >= g.ebenen) fehler(q, "stelle: Ebene %d gibt es nicht, der Dungeon hat %d", e, g.ebenen);
+		else if (!begehbar(e, x, y)) fehler(q, "stelle: das Feld %d,%d,%d kann niemand betreten", e, x, y);
+		else if (!g.erreicht[e][y * 16 + x]) hinweis(q, "stelle: zum Feld %d,%d,%d führt vom Eingang kein Weg", e, x, y);
+	}
+	for (i = 0; (t = skript_truhe(i)); i++) if (t->dungeon == d) {
+		e = t->feld >> 12 & 15; x = t->feld >> 8 & 15; y = t->feld & 15;
+		if (e >= g.ebenen) fehler(t->q, "truhe: Ebene %d gibt es nicht, der Dungeon hat %d", e, g.ebenen);
+		else if (art_(e, x, y) != DNG_TILE_CHEST) { if (name) fehler(t->q, "truhe: auf Feld %d,%d,%d steht in der Karte keine Truhe (C)", e, x, y); }
+		else if (!nah(e, x, y)) hinweis(t->q, "truhe: zum Feld %d,%d,%d führt vom Eingang kein Weg", e, x, y);
+	}
+	if (!name) return;	/* der Rest nur fuer eigene Karten */
+	for (e = 0; e < g.ebenen; e++) for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
+		const int a = art_(e, x, y); const char *was = NULL;
+		if (a == DNG_TILE_CHEST) { for (i = 0; (t = skript_truhe(i)) && !(t->dungeon == d && t->feld == (e << 12 | x << 8 | y)); i++) { } if (!t) hinweis(json(name, 0), "Ebene %d, Feld %d,%d: zu dieser Truhe steht nichts im Skript", e, x, y); was = NULL; }
+		else if (a == DNG_TILE_CLOSED_DOOR) was = "Tür"; else if (a == DNG_TILE_STAIR_DOWN || a == DNG_TILE_STAIR_UP) was = "Treppe";
+		if (was && !g.erreicht[e][y * 16 + x]) hinweis(json(name, 0), "Ebene %d, Feld %d,%d: zu dieser %s führt vom Eingang kein Weg", e, x, y, was);
+	}
+	for (i = 0; i + 14 <= wort(g.d); i += 14) {
+		const uint8_t *p = g.d + 4 + i; f = wort(p); if (f == 0xffff) break;
+		e = f >> 12; x = f >> 8 & 15; y = f & 15;
+		if (!g.erreicht[e][y * 16 + x]) hinweis(json(name, daten_kampf_zeile(wort(p + 2), NULL)), "Kampf %d: zum Feld %d,%d,%d führt vom Eingang kein Weg", wort(p + 2), e, x, y);
+	}
+	for (i = wort(g.d + 2); i + 8 <= g.dn && (f = wort(g.d + 4 + i)) != 0xffff; i += 4) {
+		const uint8_t *p = g.d + 4 + i; const int z = (f >> 12) + (p[2] & 0x80 ? 1 : -1);
+		if (z >= 0 && z < g.ebenen && !begehbar(z, p[2] & 15, p[3] & 15)) fehler(json(name, 0), "Treppe auf Feld %d,%d,%d: am Ziel %d,%d,%d kann niemand stehen", f >> 12, f >> 8 & 15, f & 15, z, p[2] & 15, p[3] & 15);
+	}
+}
+static void dungeons(void)
+{
+	const int eigene = skript_dungeondatei(1) != NULL; int d;
+	for (d = 1; d <= 15; d++) if (eigene ? skript_dungeondatei(d) != NULL : skript_dungeon(d) != NULL) ein_dungeon(d);
+}
+
+/* ==================== Staedte und Wege ==================== */
+static struct stadt { int da, breit, orte; uint8_t k[512]; uint8_t o[900]; } staedte[53];
+static int strasse(int ort, int x, int y) { const struct stadt *const s = &staedte[ort]; return x >= 0 && x < s->breit && y >= 0 && y < 16 && s->k[y * s->breit + x] >> 4 == TOWN_TILE_STREET; }
+static struct skript_quelle stadtdatei(const struct skript_ort *o) { return o->datei ? json(o->datei, 0) : o->q; }
+static int wegweiser_da(int ort, int platz)
+{
+	const struct stadt *const s = &staedte[ort]; int i;
+	for (i = 0; i < s->orte; i++) if (s->o[i * 6 + 2] == LOCTYPE_SIGNPOST && s->o[i * 6 + 3] == platz) return 1;
+	return 0;
+}
+static void eine_stadt(int nr, const struct skript_ort *o)
+{
+	struct stadt *const s = &staedte[nr]; const struct skript_landweg *w; static uint8_t b[512 + 64 + 900]; static uint16_t stapel[600]; char da[512] = { 0 }; int n = lies(ARCHIVE_FILE_CITY_DAT - 1 + nr, b, sizeof(b)), karte, i, j, k = 0;
+
+	s->breit = welt_breit(nr) ? 32 : 16; karte = s->breit * 16; if (n < karte + 64) { fehler(o->q, "der Stadtplan von %s lässt sich nicht lesen", o->name); return; }
+	s->da = 1; memcpy(s->k, b, (size_t)karte); n -= karte + 64; if (n > (int)sizeof(s->o)) n = sizeof(s->o);
+	memcpy(s->o, b + karte + 64, (size_t)n); for (i = 0; (i + 1) * 6 <= n && wort(s->o + i * 6) != 0xffff; i++) { } s->orte = i;
+	for (i = 0; i < s->orte; i++) {
+		const uint8_t *const p = s->o + i * 6;
+		if (p[2] == LOCTYPE_SIGNPOST) {
+			const int z = wort(p + 4), zx = z >> 8, zy = z & 15;
+			if (o->datei) {
+				for (j = 1; (w = skript_landweg(j)) && !(w->von == nr && w->von_platz == p[3]) && !(w->nach == nr && w->nach_platz == p[3]); j++) { }
+				if (!w) hinweis(stadtdatei(o), "Wegweiser %d: hier beginnt und endet kein Weg", p[3]);
+				for (j = 0; j < i; j++) if (s->o[j * 6 + 2] == LOCTYPE_SIGNPOST && s->o[j * 6 + 3] == p[3]) hinweis(stadtdatei(o), "den Wegweiser %d gibt es mehrfach, angekommen wird nur bei einem", p[3]);
+			}
+			if (zx < s->breit && zy < 16 && !da[zy * s->breit + zx] && !k) { da[zy * s->breit + zx] = 1; stapel[k++] = (uint16_t)(zy * s->breit + zx); }
+		} else if (p[2] == LOCTYPE_SPECIAL && o->datei && !skript_ereignis_da(EV_sondergebaeude)) hinweis(stadtdatei(o), "im Gebäude %d (sonder) geschieht nichts, im Skript fehlt bei sondergebäude", p[3]);
+	}
+	if (!o->datei) return;
+	while (k) { const int f = stapel[--k], x = f % s->breit, y = f / s->breit; for (j = 0; j < 4; j++) if (strasse(nr, x + dx[j], y + dy[j]) && !da[(y + dy[j]) * s->breit + x + dx[j]]) { da[(y + dy[j]) * s->breit + x + dx[j]] = 1; stapel[k++] = (uint16_t)((y + dy[j]) * s->breit + x + dx[j]); } }
+	for (i = 0; i < s->orte; i++) {
+		const int x = s->o[i * 6 + 1], y = s->o[i * 6] & 15; int offen = da[y * s->breit + x];
+		for (j = 0; j < 4; j++) { const int nx = x + dx[j], ny = y + dy[j]; if (strasse(nr, nx, ny) && da[ny * s->breit + nx]) offen = 1; }
+		if (!offen) hinweis(stadtdatei(o), "Feld %d,%d: vom ersten Wegweiser führt keine Straße zu diesem Gebäude", x, y);
+	}
+}
+static void welt(void)
+{
+	const struct skript_ort *o; const struct skript_landweg *w; const struct skript_aufruf *a; const int32_t *const b = skript_beginn(); struct skript_quelle q; char da[53] = { 0 }; int i, j, art, f, neu = 1, anfang = 0;
+
+	for (i = 1; (o = skript_ort(i)); i++) if (!o->kreuzung) eine_stadt(i, o);
+	for (i = 1; (w = skript_landweg(i)); i++) for (j = 0; j < 2; j++) {
+		const int ort = j ? w->nach : w->von, platz = j ? w->nach_platz : w->von_platz;
+		if (staedte[ort].da && !wegweiser_da(ort, platz)) fehler(w->q, "der Weg %s nennt den Wegweiser %d von %s, im Stadtplan gibt es ihn nicht", w->name, platz, skript_ort(ort)->name);
+	}
+	for (i = 0; skript_eintrag(i, &art, &f, &q); i++) if (art == EV_ort_stelle && staedte[f >> 16].da && !strasse(f >> 16, f >> 8 & 255, f & 15)) fehler(q, "stelle: auf Feld %d,%d von %s ist keine Straße, dort kommt niemand hin", f >> 8 & 255, f & 15, skript_ort(f >> 16)->name);
+	if (b && b[0] >= 1 && (o = skript_ort(b[0])) && !o->kreuzung) {
+		da[b[0]] = 1; anfang = 1;
+		if (staedte[b[0]].da && !strasse(b[0], b[5], b[6])) fehler(skript_beginn_quelle(), "beginn: auf Feld %d,%d von %s ist keine Straße", (int)b[5], (int)b[6], o->name);
+	} else if (b && skript_ort(1)) fehler(skript_beginn_quelle(), "beginn: das ist keiner der eigenen Orte");
+	if (!skript_ort(1)) return;
+	for (i = 0; (a = skript_aufruf(i)); i++) if (!strcmp(a->befehl, "versetze_stadt") || !strcmp(a->befehl, "auf_karte")) { if (!(a->fest & 1)) return; if (skript_ort(a->wert[0])) { da[a->wert[0]] = 1; anfang = 1; } }	/* ohne feste Zahl laesst sich nichts sagen */
+	if (!anfang) return;
+	while (neu) for (neu = 0, i = 1; (w = skript_landweg(i)); i++) if (da[w->von] != da[w->nach]) { da[w->von] = da[w->nach] = 1; neu = 1; }
+	for (i = 1; (o = skript_ort(i)); i++) {
+		int n = 0; for (j = 1; (w = skript_landweg(j)); j++) n += w->von == i || w->nach == i;
+		if (!da[i]) hinweis(o->q, "nach %s führt vom Beginn kein Weg", o->name);
+		else if (o->kreuzung && n == 1) hinweis(o->q, "an der Kreuzung %s gibt es nur einen Weg, dort geht es nicht weiter", o->name);
+	}
+}
+
+/* ==================== Kaempfe ==================== */
+static void kaempfe(void)
+{
+	static struct scenario platz; struct scenario *const davor = g_scenario_buf; static struct monster m[80]; static uint8_t roh[80 * sizeof(struct monster) + 2]; const uint8_t *k; int i, j, n, nummer, monster = 0;
+
+	if (!daten_kampf(0, &nummer)) return;
+	if ((n = lies(ARCHIVE_FILE_MONSTER_DAT, roh, sizeof(roh))) > 0) { monster = n / (int)sizeof(struct monster); if (monster > 80) monster = 80; memcpy(m, roh, (size_t)monster * sizeof(struct monster)); }
+	for (i = 0; (k = daten_kampf(i, &nummer)); i++) {
+		const struct fight *const f = (const struct fight *)k; const char *datei; const int zeile = daten_kampf_zeile(nummer, &datei); struct skript_quelle q; q.datei = datei; q.zeile = zeile;
+		g_scenario_buf = &platz; load_scenario(f->scenario_id); g_scenario_buf = davor;
+#define FREI(x, y) ((x) >= 0 && (x) < 24 && (y) >= 0 && (y) < 24 && !platz.board[(y) * 25 + (x)])
+		for (j = 0; j < 20; j++) if (f->enemies[j].monster_id) {
+			static const int hx[4] = { -1, 0, 1, 0 }, hy[4] = { 0, 1, 0, -1 };	/* Blick im Kampf: ost, nord, west, sued der Spieltabelle */
+			const int x = f->enemies[j].x, y = f->enemies[j].y, id = f->enemies[j].monster_id; int s;
+			if (!FREI(x, y)) { fehler(q, "Kampf %d: Gegner %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", nummer, j + 1, x, y, f->scenario_id); continue; }
+			for (s = 0; s < 4 && id < monster && g_double_size_actor_sprite_id_table[s] != -1; s++) if (m[id].actor_sprite_id == g_double_size_actor_sprite_id_table[s]) {
+				const int b = f->enemies[j].viewdir & 3, sx = x + hx[b], sy = y + hy[b]; int l;
+				if (!FREI(sx, sy)) hinweis(q, "Kampf %d: Gegner %d ist zwei Felder lang, sein hinteres Feld %d,%d ist nicht frei", nummer, j + 1, sx, sy);
+				for (l = 0; l < 20; l++) if (l != j && f->enemies[l].monster_id && f->enemies[l].round_appear == f->enemies[j].round_appear && f->enemies[l].x == sx && f->enemies[l].y == sy) hinweis(q, "Kampf %d: Gegner %d ist zwei Felder lang, auf seinem hinteren Feld %d,%d steht Gegner %d", nummer, j + 1, sx, sy, l + 1);
+			}
+		}
+		for (j = 0; j < 7; j++) if (!FREI(f->heroes[j].x, f->heroes[j].y)) fehler(q, "Kampf %d: Held %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", nummer, j + 1, f->heroes[j].x, f->heroes[j].y, f->scenario_id);
+	}
+}
+
+/* ==================== Was das Skript aufruft ==================== */
+static int liegt(int32_t w, int von, int bis) { return w >= von && w <= bis; }
+static void aufrufe(void)
+{
+	const struct skript_aufruf *a; const char *datei; const uint8_t *k; int i, j, nummer, offen = 0, kaempfe_da[258] = { 0 };
+
+	for (i = 0; (a = skript_aufruf(i)); i++) {
+		const char *const b = a->befehl; const int32_t *const w = a->wert; const int f = a->fest;
+		if (!strcmp(b, "kampf")) {
+			if (!(f & 1)) { offen = 1; continue; }
+			if (!liegt(w[0], 0, 257)) { fehler(a->q, "kampf: es gibt nur die Nummern 1 bis 257"); continue; }
+			kaempfe_da[w[0]] = 1; if (skript_titel() && !daten_kampf_zeile(w[0], &datei)) hinweis(a->q, "kampf: den Kampf %d beschreibt keine JSON-Datei, es läuft der des Originals", (int)w[0]);
+		} else if (!strcmp(b, "dungeon_betreten")) {
+			if (f & 1 && (!liegt(w[0], 1, 15) || (skript_dungeondatei(1) && !skript_dungeondatei(w[0])))) fehler(a->q, "dungeon_betreten: diesen Dungeon gibt es nicht");
+			else if (f & 1 && skript_titel() && !skript_dungeon(w[0])) fehler(a->q, "dungeon_betreten: dieser Dungeon hat im Skript keinen eingang");
+		} else if (!strcmp(b, "auf_karte")) {
+			if (f & 1 && (!skript_ort(w[0]) || !skript_ort(w[0])->kreuzung)) fehler(a->q, "auf_karte: das ist keine eigene Kreuzung");
+		} else if (!strcmp(b, "versetze_stadt")) {
+			if (f & 1 && skript_ort(1) && (!skript_ort(w[0]) || skript_ort(w[0])->kreuzung)) fehler(a->q, "versetze_stadt: das ist kein eigener Ort");
+			else if ((f & 7) == 7 && skript_ort(1) && staedte[w[0]].da && !strasse(w[0], w[1], w[2])) fehler(a->q, "versetze_stadt: auf Feld %d,%d von %s ist keine Straße", (int)w[1], (int)w[2], skript_ort(w[0])->name);
+			if (f & 8 && !liegt(w[3], 0, 3)) fehler(a->q, "versetze_stadt: der Blick ist nord, ost, süd oder west");
+		} else if (!strcmp(b, "versetze") || !strcmp(b, "kartenfeld") || !strcmp(b, "kartenfeld_setze")) {
+			if ((f & 1 && !liegt(w[0], 0, b[0] == 'v' ? 31 : 15)) || (f & 2 && !liegt(w[1], 0, 15))) fehler(a->q, "%s: dieses Feld gibt es nicht", b);
+			if (b[0] == 'v' && f & 4 && !liegt(w[2], 0, 3)) fehler(a->q, "versetze: der Blick ist nord, ost, süd oder west");
+		}
+	}
+	for (i = 0; !offen && (k = daten_kampf(i, &nummer)); i++) if (!daten_kampf_feld(i) && !kaempfe_da[nummer]) { struct skript_quelle q; j = daten_kampf_zeile(nummer, &datei); q.datei = datei; q.zeile = j; hinweis(q, "Kampf %d hat kein feld, und das Skript beginnt ihn nie", nummer); }
+	if (skript_titel() && !skript_beginn() && !skript_ereignis_da(EV_neues_spiel)) { struct skript_quelle q = { "start.abt", 0 }; hinweis(q, "wo das Abenteuer beginnt, steht nirgends: es fehlt beginn oder bei neues_spiel"); }
+}
+
+/* ==================== Dateien im Ordner ==================== */
+static int gleich(const char *a, const char *b) { for (; *a && *b; a++, b++) if ((*a | 32) != (*b | 32)) return 0; return *a == *b; }
+static void dateien(const char *ordner)
+{
+	DIR *const d = opendir(ordner); struct dirent *e; int i;
+
+	if (!d) return;
+	while ((e = readdir(d))) {
+		const char *const n = e->d_name, *const p = strrchr(n, '.'); struct skript_quelle q; char z[64]; int da = 0; q.datei = n; q.zeile = 0;
+		if (!p || p == n) continue;
+		if (gleich(p, ".json")) {
+			const struct skript_ort *o; const char *u; da = !strcmp(n, "kaempfe.json");
+			for (i = 1; !da && (o = skript_ort(i)); i++) if (o->datei) { snprintf(z, sizeof(z), "%s.json", o->datei); da = !strcmp(z, n); }
+			for (i = 1; !da && (u = skript_dungeondatei(i)); i++) { snprintf(z, sizeof(z), "%s.json", u); da = !strcmp(z, n); }
+			if (!da) hinweis(q, "keine Zeile im Skript nennt diese Datei");
+		} else if (gleich(p, ".nvf")) {
+			for (i = 0; i <= ARCHIVE_FILE_OUTRO_XMI && !da; i++) if (g_fnames_v302de[i]) { if (!strcmp(g_fnames_v302de[i], n)) da = 2; else if (gleich(g_fnames_v302de[i], n)) da = 1; }
+			if (!da) hinweis(q, "im Spiel gibt es kein Bild mit diesem Namen, die Datei bleibt ungenutzt"); else if (da == 1) hinweis(q, "der Dateiname muss in Großbuchstaben stehen");
+		}
+	}
+	closedir(d);
+}
+
+void pruefung(const char *ordner)
+{
+	const int pruefung_nur = getenv("DSA_PRUEFEN") != NULL; int i;
+
+	kaempfe(); dungeons(); welt(); aufrufe();
+	if (pruefung_nur) {
+		skript_ungenutztes(); dateien(ordner);
+		for (i = 0; i < hinweis_n; i++) printf("Hinweis: %s\n", hinweise[i].text);
+		if (fehler_n) printf("%d Fehler, %d Hinweise\n", fehler_n, hinweis_n); else printf("In Ordnung, %d Hinweise\n", hinweis_n);
+		fflush(stdout);
+	}
+	if (fehler_n || pruefung_nur) exit(fehler_n ? 1 : 0);
+}

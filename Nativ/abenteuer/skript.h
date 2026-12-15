@@ -41,13 +41,14 @@ void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen
 #define SKRIPT_GESPEICHERT 349						/* Bytes fuer eigene Merker im Spielstand */
 void skript_sichern(uint8_t *ziel);
 void skript_lesen(const uint8_t *quelle);
-struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; };	/* x, y, blick, ebene */
+struct skript_quelle { const char *datei; int zeile; };			/* Stelle im Skript, fuer Meldungen */
+struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; struct skript_quelle q; };	/* x, y, blick, ebene */
 const int32_t *skript_beginn(void);					/* 13 Werte der Zeile beginn oder NULL */
 struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */
 const struct skript_weg *skript_weg(int nr);				/* NULL = Ende */
 /* eigene Welt, Nummern ab 1, NULL = gibt es nicht */
-struct skript_ort { char *name, *titel, *datei; int x, y, plan, kreuzung; };		/* datei = eigener Stadtplan, sonst plan = Nummer im Original */
-struct skript_landweg { char *name; int von, von_platz, nach, nach_platz, laenge, tempo, begegnungen, punkte; int16_t *punkt; };	/* Platz = Nummer des Wegweisers im Ort */
+struct skript_ort { char *name, *titel, *datei; int x, y, plan, kreuzung; struct skript_quelle q; };		/* datei = eigener Stadtplan, sonst plan = Nummer im Original */
+struct skript_landweg { char *name; int von, von_platz, nach, nach_platz, laenge, tempo, begegnungen, punkte; int16_t *punkt; struct skript_quelle q; };	/* Platz = Nummer des Wegweisers im Ort */
 struct skript_stelle { int weg, meile; };						/* Nummer ab 0, Ereignis reiseereignis mit Nummer + 1 */
 const struct skript_ort *skript_ort(int nr);
 const struct skript_landweg *skript_landweg(int nr);
@@ -67,6 +68,13 @@ int32_t skript_ergebnis(void);						/* Wert von "zurueck" im letzten Ereignis */
 void skript_ohne_umlaute(char *s);					/* Namen: ae, oe, ue, ss */
 int skript_fester_name(const char *name, int32_t *wert);		/* zum Beispiel "monster.oger", 1 = gefunden */
 int skript_schrift(const char *utf8, char *ziel, int platz);		/* Text im Zeichensatz des Spiels: Laenge, -1 = unbekanntes Zeichen, -2 = zu lang */
+
+/* ---------- fuer pruefung.c: das zuletzt geladene Abenteuer ---------- */
+struct skript_aufruf { const char *befehl; int fest; int32_t wert[4]; struct skript_quelle q; };	/* fest = Bit je Angabe, die im Skript als feste Zahl steht */
+const struct skript_aufruf *skript_aufruf(int nr);			/* alle Aufrufe von Befehlen, NULL = Ende */
+int skript_eintrag(int nr, int *ereignis, int *schluessel, struct skript_quelle *q);	/* alle Ereignisse, 0 = Ende */
+struct skript_quelle skript_beginn_quelle(void);
+void skript_ungenutztes(void);						/* Hinweise auf Funktionen und Namen, die niemand benutzt */
 
 /* ---------- zwischen den Dateien der Skriptsprache ---------- */
 struct skript_merker {
@@ -96,6 +104,7 @@ struct skript_truhe {
 	int dungeon, feld, schloss, ap, geld, proviant, inhalt;		/* inhalt = Merker oder -1 */
 	void (*oeffnen)(void), (*falle)(void);
 	char oeffnen_skript, falle_skript, beute_skript;
+	struct skript_quelle q;
 };
 const struct skript_truhe *skript_truhe(int nr);			/* NULL = Ende */
 
