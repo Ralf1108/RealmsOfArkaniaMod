@@ -10,13 +10,14 @@ Ein Abenteuer ist ein Ordner mit Skripten und Dateien. Kein C, kein Neubau des S
 | weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
 | `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
 | `*.NVF` | freiwillig: eigene Wandbilder, siehe [daten.md](daten.md#bilder) |
+| `versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](#neue-version-alte-spielstände). Nicht von Hand ändern |
 | `loesung.json`, `test.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](#durchspielen). Das Spiel liest sie nicht |
 
 Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles beim Start und nennt Fehler mit Datei und Zeile.
 
 ## Vorlage
 
-Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Beide Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt.
+Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `loesung.json` und `test.json` als Beispiel zum Anpassen und `versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](#version-festhalten).
 
 `start.abt`, dazu gehören `dorf.json` und `keller.json`:
 
@@ -164,7 +165,29 @@ Ein Stand der Version 1 durchläuft `umstellung 2` und `umstellung 3`, einer der
 
 Fremde Spielstände und solche einer neueren Version lehnt das Spiel mit einer Meldung ab. Erkannt wird das Abenteuer an seinem Ordnernamen.
 
-Eine vergessene Erhöhung der Version kann die Prüfung nicht bemerken: Sie kennt die früheren Fassungen nicht.
+### Version festhalten
+
+Wird eine Version herausgegeben, also bekommen andere sie zum Spielen:
+
+```
+node abenteuer/pruefen.mjs --version-festhalten abenteuer/mein_abenteuer
+```
+
+Das schreibt nach `versionen.json`, was ein Spielstand dieser Version enthält: Merker mit Zahl der Plätze, Inhalte von Truhen, Stellen mit `einmal`, Orte, Kreuzungen, Dungeons und eigene Kämpfe. Funktionen, `variable`, `zahl` und Texte stehen nicht im Spielstand und darum auch nicht darin. Die Datei gehört ins Abenteuer und wird nicht von Hand geändert.
+
+Danach vergleicht jede Prüfung das Skript mit der letzten festgehaltenen Version:
+
+| Lage | Meldung |
+|---|---|
+| gleiche Version, aber etwas davon hat sich geändert | **Fehler**: `version` erhöhen |
+| kleinere Version als festgehalten | **Fehler** |
+| neue Version, ein Merker fehlt und kein `alter_wert` liest ihn | Hinweis: der Wert geht verloren. Fehlt einer und kam einer dazu: Vorschlag für die Umbenennung |
+| neue Version, neuer Merker ohne Zeile in `umstellung` | Hinweis: beginnt in alten Spielständen mit dem Anfangswert |
+| neue Version, Merker mit anderer Zahl der Plätze, fehlender Ort, Dungeon oder `einmal` | Hinweis |
+
+Bis zum nächsten Festhalten darf man frei ändern. Hinweise sind keine Fehler: Ob ein neuer Merker in alten Ständen 0 sein darf, weiß nur der Autor.
+
+Wer ein Abenteuer kopiert, um ein neues zu bauen, löscht `versionen.json`. Hat die Kopie einen anderen Titel, meldet die Prüfung das als Hinweis.
 
 ## Starten
 

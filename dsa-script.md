@@ -44,6 +44,7 @@ Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfunden
 | weitere `*.abt` | Teile der Handlung. Dürfen `dsa_script` wiederholen, dann muss die Fassung gleich sein |
 | `*.json` | Stadtpläne, Dungeonkarten, Kämpfe |
 | `loesung.json`, `test.json` | Lösung und Tests für `spielen.mjs`. Das Spiel liest sie nicht |
+| `versionen.json` | schreibt `pruefen.mjs --version-festhalten`: Aufbau der Spielstände jeder herausgegebenen Version |
 | `*.NVF` | eigene Bilder, freiwillig. Regeln: [bilder.md](docs/dsa-script/bilder.md) |
 
 Keine weiteren Text- oder Binärformate einführen. Binär sind nur Bilder. Die Formate des Originals (DAT, LTX, DNG, DDT, DTX, FIGHT.LST) baut das Spiel selbst im Speicher, in `Nativ/abenteuer/daten.c`.
@@ -86,6 +87,7 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 - Ort ohne Verbindung zum Beginn, Kreuzung mit nur einem Weg, Wegweiser ohne Weg, Gebäude ohne Straße zum Wegweiser.
 - Truhe ohne Eintrag im Skript, Kampf, den niemand beginnt, Kampf aus dem Original.
 - Gebäude `sonder` ohne Block `gebäude`, Abenteuer ohne Beginn.
+- Neue Version gegenüber `versionen.json`: Merker, deren Wert verloren geht, neue Merker ohne Umstellung, fehlende Orte und Dungeons. Bei gleicher Version und anderem Spielstand ist es ein Fehler, siehe [Version festhalten](docs/dsa-script/abenteuer-bauen.md#version-festhalten).
 - Funktion, Merker oder Datei wird nicht benutzt, Zeile wird nie erreicht.
 - Ein Wert wird gesetzt, aber nie gelesen (meist ein Tippfehler), ein Merker wird nie gesetzt.
 - `%s` oder `%d` in einem Text ohne `format`.
@@ -97,7 +99,6 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 - Rätsel ohne Lösung, zu schwere Kämpfe. Dafür gibt es den [Lösungsweg](docs/dsa-script/abenteuer-bauen.md#durchspielen), der das Abenteuer automatisch durchspielt.
 - Endlosschleifen. Im Spiel bricht eine nach 30 Millionen Anweisungen ohne Frage an den Spieler ab, mit Meldung.
 - Alle Fehler auf einmal, wenn einer außerhalb eines Blocks steht. Fehler in Blöcken nennt sie bis zu 40 zusammen. Fehler im Zusammenspiel kommen erst, wenn die Sprache stimmt.
-- Eine vergessene Erhöhung von `version`.
 
 ## Für die Arbeit an der Sprache
 
@@ -176,6 +177,6 @@ Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl 
 
 ## Geprüft und ungeprüft
 
-Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (78 Fälle) und 126 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
+Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (85 Fälle) und 126 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
 
 Ungeprüft: das Werkzeug unter Linux und macOS, die Prüfung im Windows- und Linux-Bau des Spiels.
