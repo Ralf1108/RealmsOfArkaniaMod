@@ -1,8 +1,9 @@
 // Prüft Abenteuer, ohne sie zu spielen: Skripte, Karten, Kämpfe, Wege und ob alles zusammenpasst.
 //   node abenteuer/pruefen.mjs abenteuer/suedweg [weitere Ordner]     ohne Ordner: alle in abenteuer/
+//   --version-festhalten   schreibt den Aufbau der Spielstände dieser Version nach versionen.json, wenn die Prüfung keine Fehler findet
 // Es ist dieselbe Prüfung wie beim Start des Spiels, dazu Hinweise auf Verdächtiges. Ende mit 1, wenn ein Abenteuer Fehler hat.
 // Braucht: python test/abenteuer/bauen.py (einmal) und eine eigene Kopie des Spiels (Ordner in DSA_GAME_DIR).
-import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { versionen } from './versionen.mjs';
 const HIER = import.meta.dirname, BAU = path.join(HIER, '../test/abenteuer/build/spiel/spiel.mjs'), SPIEL = process.env.DSA_GAME_DIR || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const ende = t => { console.error(t); process.exit(2); };
 if (!fs.existsSync(BAU)) ende('Zuerst einmal bauen: python test/abenteuer/bauen.py');
@@ -10,8 +11,8 @@ if (!fs.existsSync(SPIEL + '/SCHICK.DAT')) ende(`Das Spiel liegt nicht in ${SPIE
 const { default: Fabrik } = await import(pathToFileURL(BAU));
 
 async function pruefe(ordner) {
-  const zeilen = [];
-  const M = await Fabrik({ preRun: [m => { m.ENV.DSA_PRUEFEN = '1'; }], print: s => { if (/^(Hinweis:|In Ordnung|\d+ Fehler)/.test(s)) zeilen.push(s); }, printErr: s => { if (/^(Skript|Abenteuer|Kein Abenteuer)/.test(s)) zeilen.push(s.replace(/^Skript:/, 'Fehler: ').replace('  ', ' ')); } });
+  const zeilen = [], aufbau = [];
+  const M = await Fabrik({ preRun: [m => { m.ENV.DSA_PRUEFEN = '1'; }], print: s => { if (s.startsWith('Aufbau: ')) aufbau.push(s.slice(8)); else if (/^(Hinweis:|In Ordnung|\d+ Fehler)/.test(s)) zeilen.push(s); }, printErr: s => { if (/^(Skript|Abenteuer|Kein Abenteuer)/.test(s)) zeilen.push(s.replace(/^Skript:/, 'Fehler: ').replace('  ', ' ')); } });
   const FS = M.FS; FS.mkdirTree('/spiel/TEMP'); FS.mkdir('/spiel/ABENTEUER');
   for (const f of fs.readdirSync(SPIEL)) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) FS.writeFile('/spiel/' + f.toUpperCase(), fs.readFileSync(`${SPIEL}/${f}`));
   const hinein = (von, nach) => { for (const f of fs.readdirSync(von)) if (fs.statSync(path.join(von, f)).isFile()) FS.writeFile(`${nach}/${f}`, fs.readFileSync(path.join(von, f))); };
@@ -21,9 +22,16 @@ async function pruefe(ordner) {
   FS.chdir('/spiel'); let schlecht = true;
   try { schlecht = M.callMain([]) !== 0; } catch (e) { if (e?.name !== 'ExitStatus') zeilen.push(`Fehler: Die Prüfung ist abgebrochen (${e?.message ?? JSON.stringify(e)})`); else schlecht = e.status !== 0; }
   if (schlecht && !zeilen.some(z => z.startsWith('Fehler:'))) zeilen.push('Fehler: Das Spiel ließ sich nicht starten');
+  if (aufbau.length) {   // Spielstände: Vergleich mit versionen.json
+    const v = versionen(ordner, aufbau, !schlecht && FESTHALTEN), ende = zeilen.findIndex(z => /^(In Ordnung|\d+ Fehler)/.test(z)), alt = zeilen.splice(ende < 0 ? zeilen.length : ende);
+    zeilen.push(...v.fehler.map(t => 'Fehler: ' + t), ...v.hinweise.map(t => 'Hinweis: ' + t)); if (v.fehler.length) schlecht = true;
+    const f = zeilen.filter(z => z.startsWith('Fehler:')).length, h = zeilen.filter(z => z.startsWith('Hinweis:')).length;
+    if (alt.length || v.fehler.length) zeilen.push(f ? `${f} Fehler, ${h} Hinweise` : `In Ordnung, ${h} Hinweise`);
+    if (v.meldung) zeilen.push(v.meldung);
+  }
   console.log([path.basename(path.resolve(ordner)), ...zeilen.map(z => '  ' + z)].join('\n')); return !schlecht;
 }
-const ordner = process.argv.slice(2); let gut = true;
+const FESTHALTEN = process.argv.includes('--version-festhalten'), ordner = process.argv.slice(2).filter(a => !a.startsWith('--')); let gut = true;
 for (const o of ordner.length ? ordner : fs.readdirSync(HIER, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => path.join(HIER, d.name))) {
   if (!fs.existsSync(o) || !fs.statSync(o).isDirectory()) ende(`Kein Ordner: ${o}`);
   gut = await pruefe(o) && gut;

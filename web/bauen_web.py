@@ -51,7 +51,7 @@ for p in (WEB / 'seite').iterdir(): shutil.copy(p, DIST / p.name)
 # Abenteuer: jeder Ordner in abenteuer/ mit Skripten, Titel aus der Zeile abenteuer "..."
 shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):
-    dateien = sorted(p.name for p in d.iterdir() if p.is_file() and p.name not in ('loesung.json', 'test.json')) if d.is_dir() else []
+    dateien = sorted(p.name for p in d.iterdir() if p.is_file() and p.name not in ('loesung.json', 'test.json', 'versionen.json')) if d.is_dir() else []
     if 'start.abt' not in dateien: continue
     start = (d / 'start.abt').read_text(encoding='utf-8')   # Einstieg jedes Abenteuers
     if a.stufe < 2 and d.name == 'schicksalsklinge': dateien = [n for n in dateien if not n.endswith('.abt')]   # Stufe 0 und 1: C-Code, die Skripte enthalten alle Korrekturen

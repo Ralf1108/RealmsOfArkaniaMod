@@ -952,6 +952,17 @@ void skript_lesen(const char *t)
 	}
 }
 int skript_version(void) { return version; }
+/* Fuer das Pruefwerkzeug: was ein Spielstand dieses Abenteuers enthaelt, eine Zeile je Name. Vergleicht abenteuer/pruefen.mjs mit versionen.json */
+void skript_aufbau(void)
+{
+	int i;
+	for (i = 0; i < eigen_n; i++) {
+		const char *const n = eigene[i].name;
+		if (!eigen_zusatz[i].sichern || !strcmp(n, "*herkunft")) continue;
+		if (n[0] == '*') printf("Aufbau: einmal %s\n", n + 1);
+		else printf("Aufbau: %s %s %d\n", eigen_zusatz[i].sichern == 2 ? "inhalt" : "merker", n, eigene[i].anzahl - (eigen_zusatz[i].sichern == 2));
+	}
+}
 static const char *alter_text;
 int32_t skript_alter_wert(const char *name, int platz)
 {

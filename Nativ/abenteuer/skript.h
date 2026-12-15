@@ -36,6 +36,7 @@ extern const char *const skript_ereignisnamen[EV_ZAHL];
 int skript_lade_text(const char *quelltext, const char *dateiname);	/* 0 = Fehler, siehe skript_meldung() */
 int skript_ordner(const char *ordner, char *ergaenzt, size_t platz);	/* Zahl der *.abt; ergaenzt = Name aus der Zeile ergaenzt "..." oder "" */
 int skript_lade_ordner(const char *ordner);				/* start.abt und was es mit lade nennt: Zahl der Dateien, 0 = kein Abenteuer, -1 = Fehler (dann gilt keine) */
+void skript_aufbau(void);						/* nur Pruefwerkzeug: was im Spielstand steht, Zeilen "Aufbau: ..." */
 const char *skript_titel(void);						/* Zeile abenteuer "Titel", sonst NULL */
 void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen wie im Skript angegeben */
 int skript_version(void);						/* des Abenteuers, Zeile version */

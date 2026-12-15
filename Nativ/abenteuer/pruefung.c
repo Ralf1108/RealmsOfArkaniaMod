@@ -332,7 +332,7 @@ static void dateien(const char *ordner)
 		const char *const n = e->d_name, *const p = strrchr(n, '.'); struct skript_quelle q; char z[64]; int da = 0; q.datei = n; q.zeile = 0;
 		if (!p || p == n) continue;
 		if (gleich(p, ".json")) {
-			const struct skript_ort *o; const char *u; da = !strcmp(n, "kaempfe.json") || !strcmp(n, "loesung.json") || !strcmp(n, "test.json");
+			const struct skript_ort *o; const char *u; da = !strcmp(n, "kaempfe.json") || !strcmp(n, "loesung.json") || !strcmp(n, "test.json") || !strcmp(n, "versionen.json");
 			for (i = 1; !da && (o = skript_ort(i)); i++) if (o->datei) { snprintf(z, sizeof(z), "%s.json", o->datei); da = !strcmp(z, n); }
 			for (i = 1; !da && (u = skript_dungeondatei(i)); i++) { snprintf(z, sizeof(z), "%s.json", u); da = !strcmp(z, n); }
 			if (!da) hinweis(q, "keine Zeile im Skript nennt diese Datei");
@@ -351,6 +351,13 @@ void pruefung(const char *ordner)
 	kaempfe(); dungeons(); welt(); aufrufe();
 	if (pruefung_nur) {
 		skript_ungenutztes(); dateien(ordner);
+		if (skript_titel()) {	/* fuer versionen.json, siehe abenteuer/pruefen.mjs */
+			const struct skript_ort *o; const char *n; int nummer;
+			printf("Aufbau: version %d\n", skript_version()); skript_aufbau();
+			for (i = 1; (o = skript_ort(i)); i++) printf("Aufbau: %s %s\n", o->kreuzung ? "kreuzung" : "ort", o->name);
+			for (i = 1; (n = skript_dungeonname(i)); i++) printf("Aufbau: dungeon %s\n", n);
+			for (i = 0; daten_kampf(i, &nummer); i++) printf("Aufbau: kampf %d\n", nummer);
+		}
 		for (i = 0; i < hinweis_n; i++) printf("Hinweis: %s\n", hinweise[i].text);
 		if (fehler_n) printf("%d Fehler, %d Hinweise\n", fehler_n, hinweis_n); else printf("In Ordnung, %d Hinweise\n", hinweis_n);
 		fflush(stdout);

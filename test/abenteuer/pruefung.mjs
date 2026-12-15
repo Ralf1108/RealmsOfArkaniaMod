@@ -50,6 +50,14 @@ const FAELLE = [
   ['stelle im Haus', S(start, 'stelle 8,4', 'stelle 4,3'), F + 'start.abt, Zeile 18: stelle: auf Feld 4,3 von flomersheim ist keine Straße'], ['Beginn im Haus', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 4, 3, süd'), F + 'start.abt, Zeile 8: beginn: auf Feld 4,3 von flomersheim ist keine Straße'],
   ['Beginn auf der Straße', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 8, 4, süd'), GUT], ['Ort abgeschnitten', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n\nkreuzung galgenberg'), H + 'start.abt, Zeile 23: nach insel führt vom Beginn kein Weg'],
   ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald "Waldrand", 238, 185\n', 'kreuzung wald "Waldrand", 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8') } }, 'In Ordnung, 1 Hinweise'],
+  // versionen.json (Vorlage: Version 1 festgehalten, Merker auftrag und ring_gefunden)
+  ['Version unverändert', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\n'), GUT],
+  ['neuer Merker ohne neue Version', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), F + 'start.abt, Zeile 5: Version 1 ist herausgegeben, seitdem haben sich geändert: Merker. Alte Spielstände passen nicht mehr: version 2 schreiben'],
+  ['nur Text geändert', V(start, 'Hier ist nichts mehr zu holen.', 'Leer.'), GUT],
+  ['umbenannt ohne Umstellung', V(start, 'version 1\n', 'version 2\n', 'ring_gefunden', 'ring_da'), H + 'start.abt, Zeile 5: der Merker ring_gefunden aus Version 1 fehlt, sein Wert geht in alten Spielständen verloren. Umbenannt? Dann in umstellung 2: ring_da = alter_wert("ring_gefunden")'],
+  ['umbenannt mit Umstellung', V(start, 'version 1\n', 'version 2\numstellung 2\n  ring_da = alter_wert("RING_GEFUNDEN_ALT")\n', 'ring_gefunden', 'ring_da', 'RING_GEFUNDEN_ALT', 'ring_gefunden'), 'In Ordnung, 0 Hinweise'],
+  ['neuer Merker in neuer Version', V(start, 'version 1\n', 'version 2\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), H + 'start.abt, Zeile 6: der Merker belohnt ist neu seit Version 1. In alten Spielständen beginnt er mit seinem Anfangswert'],
+  ['fremde versionen.json', V(start, 'abenteuer "Der Keller der Witwe"', 'abenteuer "Der neue Keller"'), H + 'versionen.json: gehört zu „Der Keller der Witwe“, nicht zu „Der neue Keller“'],
   ['Lösung und Tests sind keine fremden Dateien', nur(KOPF, { 'loesung.json': '{}', 'test.json': '{}' }), GUT],
   ['Sackgasse', S(start, 'von galgenberg nach thorwal 1', 'von flomersheim 2 nach thorwal 1'), H + 'start.abt, Zeile 23: an der Kreuzung galgenberg gibt es nur einen Weg'],
   ['Straße unterbrochen', S(stadt, '"~~~~,,,,.,,,,,,,"', '"~~~~,,,,,,,,,,,,"'), H + 'flomersheim.json: Feld 8,12: vom ersten Wegweiser führt keine Straße zu diesem Gebäude'],
@@ -73,7 +81,7 @@ export function pruefung() {
   FAELLE.forEach(([name, f], i) => {
     if (f.von) fs.cpSync(path.join(WURZEL, 'abenteuer', f.von), ziele[i], { recursive: true }); else fs.mkdirSync(ziele[i]);
     for (const [n, t] of Object.entries(f.neu ?? {})) fs.writeFileSync(path.join(ziele[i], n), t);
-    if (f.tausch?.length) { const d = path.join(ziele[i], f.datei), t = fs.readFileSync(d, 'utf8').replaceAll('\r\n', '\n'), [a, b] = f.tausch; if (!t.includes(a)) melde(name, 'Vorlage nicht gefunden: ' + a); fs.writeFileSync(d, t.replace(a, b)); }
+    if (f.tausch?.length) { const d = path.join(ziele[i], f.datei), t = fs.readFileSync(d, 'utf8').replaceAll('\r\n', '\n'), [a, b, ...weitere] = f.tausch; if (!t.includes(a)) melde(name, 'Vorlage nicht gefunden: ' + a); let neu = t.replace(a, b); for (let k = 0; k < weitere.length; k += 2) neu = neu.replaceAll(weitere[k], weitere[k + 1]); fs.writeFileSync(d, neu); }   // weitere Paare: überall
   });
   const r = spawnSync(process.execPath, [path.join(WURZEL, 'abenteuer/pruefen.mjs'), ...ziele], { encoding: 'utf8', maxBuffer: 1 << 26 }), teile = r.stdout.split(/^fall\d+$/m).slice(1);
   if (teile.length !== FAELLE.length) melde('Werkzeug', r.stderr.slice(0, 2000) || `${teile.length} Ergebnisse`);
