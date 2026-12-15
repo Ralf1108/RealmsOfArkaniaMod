@@ -1,0 +1,652 @@
+{
+ "erzeugt": "node abenteuer/pruefen.mjs --nutzung, nicht von Hand ändern",
+ "stufen": "selten 1 bis 3, mittel 4 bis 15, oft ab 16",
+ "talent": {
+  "wildnisleben": {
+   "anzahl": 44,
+   "stufe": "oft",
+   "befehle": {
+    "talentprobe": 44
+   },
+   "stellen": [
+    "reise_011_050.abt:66",
+    "reise_011_050.abt:90",
+    "reise_011_050.abt:100",
+    "reise_011_050.abt:105",
+    "reise_011_050.abt:116",
+    "reise_011_050.abt:145",
+    "reise_011_050.abt:164",
+    "reise_011_050.abt:182",
+    "reise_011_050.abt:198",
+    "reise_011_050.abt:209",
+    "reise_011_050.abt:214",
+    "reise_011_050.abt:227",
+    "reise_011_050.abt:232",
+    "reise_011_050.abt:289",
+    "reise_011_050.abt:299",
+    "reise_011_050.abt:304",
+    "reise_037_145.abt:128",
+    "reise_037_145.abt:171",
+    "reise_053_066.abt:4",
+    "reise_053_066.abt:77",
+    "reise_053_066.abt:293",
+    "reise_067_077.abt:49",
+    "reise_067_077.abt:54",
+    "reise_067_077.abt:159",
+    "reise_080_109.abt:5",
+    "reise_080_109.abt:28",
+    "reise_080_109.abt:56",
+    "reise_080_109.abt:82",
+    "reise_080_109.abt:270",
+    "reise_080_109.abt:310",
+    "reise_090_129.abt:61",
+    "reise_090_129.abt:175",
+    "reise_110_123.abt:103",
+    "reise_110_123.abt:183",
+    "reise_110_123.abt:206",
+    "reise_130_144.abt:39",
+    "reise_130_144.abt:135",
+    "reise_130_144.abt:150",
+    "reise_130_144.abt:177",
+    "reise_130_144.abt:194",
+    "reise_allgemein.abt:242",
+    "reise_allgemein.abt:284",
+    "reise_allgemein.abt:310",
+    "reise_begegnungen.abt:366"
+   ]
+  },
+  "sinnesschaerfe": {
+   "anzahl": 33,
+   "stufe": "oft",
+   "befehle": {
+    "talentprobe": 33
+   },
+   "stellen": [
+    "dng02_verfallene_herberge.abt:20",
+    "dng02_verfallene_herberge.abt:154",
+    "dng02_verfallene_herberge.abt:166",
+    "dng02_verfallene_herberge.abt:178",
+    "dng06_daspota_schatz.abt:123",
+    "dng08_orkbehausung.abt:166",
+    "dng09_kultstaette.abt:144",
+    "dng09_kultstaette.abt:157",
+    "dng10_drachenhort.abt:18",
+    "dng10_drachenhort.abt:36",
+    "dng10_drachenhort.abt:56",
+    "dng11_piratenhoehle.abt:72",
+    "dng11_piratenhoehle.abt:84",
+    "dng11_piratenhoehle.abt:96",
+    "dng12_zwergenfeste.abt:27",
+    "dng12_zwergenfeste.abt:154",
+    "dng14_zwingfeste.abt:75",
+    "dng14_zwingfeste.abt:109",
+    "dng14_zwingfeste.abt:120",
+    "dng14_zwingfeste.abt:183",
+    "dng14_zwingfeste.abt:194",
+    "dng14_zwingfeste.abt:267",
+    "reise_011_050.abt:4",
+    "reise_011_050.abt:71",
+    "reise_011_050.abt:271",
+    "reise_053_066.abt:175",
+    "reise_067_077.abt:6",
+    "reise_067_077.abt:72",
+    "reise_067_077.abt:131",
+    "reise_067_077.abt:250",
+    "reise_080_109.abt:297",
+    "reise_090_129.abt:184",
+    "reise_130_144.abt:27"
+   ]
+  },
+  "orientierung": {
+   "anzahl": 22,
+   "stufe": "oft",
+   "befehle": {
+    "talentprobe": 22
+   },
+   "stellen": [
+    "reise_011_050.abt:128",
+    "reise_037_145.abt:100",
+    "reise_053_066.abt:50",
+    "reise_053_066.abt:115",
+    "reise_053_066.abt:133",
+    "reise_080_109.abt:176",
+    "reise_080_109.abt:183",
+    "reise_080_109.abt:191",
+    "reise_080_109.abt:288",
+    "reise_090_129.abt:133",
+    "reise_090_129.abt:140",
+    "reise_090_129.abt:148",
+    "reise_110_123.abt:16",
+    "reise_130_144.abt:161",
+    "reise_130_144.abt:164",
+    "reise_130_144.abt:166",
+    "reise_130_144.abt:205",
+    "reise_130_144.abt:208",
+    "reise_130_144.abt:210",
+    "reise_begegnungen.abt:392",
+    "reise_begegnungen.abt:414",
+    "reise_begegnungen.abt:430"
+   ]
+  },
+  "schleichen": {
+   "anzahl": 21,
+   "stufe": "oft",
+   "befehle": {
+    "talentprobe": 13
+   },
+   "stellen": [
+    "dng04_wolfshoehle.abt:15",
+    "dng10_drachenhort.abt:132",
+    "dng13_verlassene_mine.abt:25",
+    "dng13_verlassene_mine.abt:44",
+    "reise_053_066.abt:232",
+    "reise_053_066.abt:302",
+    "reise_067_077.abt:229",
+    "reise_110_123.abt:31",
+    "reise_110_123.abt:44",
+    "reise_allgemein.abt:202",
+    "reise_allgemein.abt:210",
+    "reise_begegnungen.abt:43",
+    "reise_begegnungen.abt:74",
+    "sonderfaelle.abt:191",
+    "sonderfaelle.abt:193",
+    "sonderfaelle.abt:195",
+    "sonderfaelle.abt:196",
+    "sonderfaelle.abt:198",
+    "sonderfaelle.abt:200",
+    "sonderfaelle.abt:201",
+    "sonderfaelle.abt:201"
+   ]
+  },
+  "schloesser": {
+   "anzahl": 20,
+   "stufe": "oft",
+   "befehle": {
+    "talentprobe": 20
+   },
+   "stellen": [
+    "dng02_verfallene_herberge.abt:157",
+    "dng02_verfallene_herberge.abt:169",
+    "dng02_verfallene_herberge.abt:181",
+    "dng07_ruine_schwarzmagier.abt:46",
+    "dng08_orkbehausung.abt:169",
+    "dng08_orkbehausung.abt:229",
+    "dng08_orkbehausung.abt:244",
+    "dng08_orkbehausung.abt:255",
+    "dng09_kultstaette.abt:147",
+    "dng09_kultstaette.abt:160",
+    "dng10_drachenhort.abt:58",
+    "dng11_piratenhoehle.abt:76",
+    "dng11_piratenhoehle.abt:88",
+    "dng11_piratenhoehle.abt:100",
+    "dng12_zwergenfeste.abt:156",
+    "dng14_zwingfeste.abt:112",
+    "dng14_zwingfeste.abt:123",
+    "dng14_zwingfeste.abt:186",
+    "dng14_zwingfeste.abt:197",
+    "dng14_zwingfeste.abt:270"
+   ]
+  },
+  "klettern": {
+   "anzahl": 16,
+   "stufe": "oft",
+   "befehle": {
+    "talentprobe": 16
+   },
+   "stellen": [
+    "dng01_totenschiff.abt:58",
+    "dng03_spinnenhoehle.abt:55",
+    "dng08_orkbehausung.abt:162",
+    "dng14_zwingfeste.abt:222",
+    "dng14_zwingfeste.abt:231",
+    "reise_037_145.abt:190",
+    "reise_053_066.abt:63",
+    "reise_053_066.abt:127",
+    "reise_080_109.abt:279",
+    "reise_110_123.abt:7",
+    "reise_110_123.abt:249",
+    "reise_130_144.abt:83",
+    "reise_130_144.abt:86",
+    "reise_130_144.abt:89",
+    "reise_130_144.abt:92",
+    "reise_130_144.abt:95"
+   ]
+  },
+  "pflanzenkunde": {
+   "anzahl": 16,
+   "stufe": "oft",
+   "befehle": {
+    "talentprobe": 16
+   },
+   "stellen": [
+    "reise_011_050.abt:45",
+    "reise_011_050.abt:83",
+    "reise_011_050.abt:166",
+    "reise_011_050.abt:200",
+    "reise_011_050.abt:306",
+    "reise_067_077.abt:56",
+    "reise_080_109.abt:36",
+    "reise_080_109.abt:58",
+    "reise_090_129.abt:54",
+    "reise_090_129.abt:177",
+    "reise_110_123.abt:105",
+    "reise_110_123.abt:199",
+    "reise_130_144.abt:41",
+    "reise_130_144.abt:68",
+    "reise_130_144.abt:179",
+    "reise_allgemein.abt:315"
+   ]
+  },
+  "faehrtensuchen": {
+   "anzahl": 12,
+   "stufe": "mittel",
+   "befehle": {
+    "talentprobe": 12
+   },
+   "stellen": [
+    "reise_011_050.abt:93",
+    "reise_011_050.abt:220",
+    "reise_011_050.abt:292",
+    "reise_037_145.abt:133",
+    "reise_053_066.abt:175",
+    "reise_053_066.abt:296",
+    "reise_067_077.abt:63",
+    "reise_067_077.abt:74",
+    "reise_080_109.abt:10",
+    "reise_110_123.abt:24",
+    "reise_130_144.abt:188",
+    "reise_allgemein.abt:190"
+   ]
+  },
+  "gefahrensinn": {
+   "anzahl": 8,
+   "stufe": "mittel",
+   "befehle": {
+    "talentprobe": 8
+   },
+   "stellen": [
+    "dng03_spinnenhoehle.abt:82",
+    "dng03_spinnenhoehle.abt:84",
+    "dng06_daspota_schatz.abt:9",
+    "dng06_daspota_schatz.abt:100",
+    "dng06_daspota_schatz.abt:108",
+    "dng06_daspota_schatz.abt:184",
+    "dng09_kultstaette.abt:55",
+    "reise_090_129.abt:47"
+   ]
+  },
+  "kriegskunst": {
+   "anzahl": 7,
+   "stufe": "mittel",
+   "befehle": {
+    "talentprobe": 7
+   },
+   "stellen": [
+    "reise_011_050.abt:156",
+    "reise_011_050.abt:190",
+    "reise_067_077.abt:180",
+    "reise_067_077.abt:270",
+    "reise_080_109.abt:49",
+    "reise_080_109.abt:148",
+    "reise_080_109.abt:161"
+   ]
+  },
+  "schusswaffen": {
+   "anzahl": 7,
+   "stufe": "mittel",
+   "befehle": {
+    "talentprobe": 7
+   },
+   "stellen": [
+    "reise_110_123.abt:55",
+    "reise_110_123.abt:57",
+    "reise_110_123.abt:59",
+    "reise_allgemein.abt:215",
+    "reise_allgemein.abt:217",
+    "reise_begegnungen.abt:50",
+    "reise_begegnungen.abt:81"
+   ]
+  },
+  "schwimmen": {
+   "anzahl": 6,
+   "stufe": "mittel",
+   "befehle": {
+    "talentprobe": 6
+   },
+   "stellen": [
+    "dng14_zwingfeste.abt:9",
+    "dng14_zwingfeste.abt:284",
+    "reise_011_050.abt:21",
+    "reise_067_077.abt:115",
+    "reise_begegnungen.abt:168",
+    "reise_begegnungen.abt:380"
+   ]
+  },
+  "akrobatik": {
+   "anzahl": 2,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 2
+   },
+   "stellen": [
+    "reise_080_109.abt:108",
+    "reise_080_109.abt:124"
+   ]
+  },
+  "goetter_kulte": {
+   "anzahl": 2,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 2
+   },
+   "stellen": [
+    "dng08_orkbehausung.abt:177",
+    "dng08_orkbehausung.abt:179"
+   ]
+  },
+  "koerperbeherrschung": {
+   "anzahl": 2,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 2
+   },
+   "stellen": [
+    "dng06_daspota_schatz.abt:148",
+    "dng06_daspota_schatz.abt:184"
+   ]
+  },
+  "sprachen": {
+   "anzahl": 2,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 2
+   },
+   "stellen": [
+    "dng08_orkbehausung.abt:213",
+    "sonderfaelle.abt:393"
+   ]
+  },
+  "verstecken": {
+   "anzahl": 2,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 2
+   },
+   "stellen": [
+    "reise_130_144.abt:279",
+    "reise_130_144.abt:290"
+   ]
+  },
+  "falschspiel": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 1
+   },
+   "stellen": [
+    "phexcaer.abt:44"
+   ]
+  },
+  "lesen": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 1
+   },
+   "stellen": [
+    "dng06_daspota_schatz.abt:237"
+   ]
+  },
+  "zechen": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 1
+   },
+   "stellen": [
+    "informanten.abt:275"
+   ]
+  }
+ },
+ "zauber": {
+  "bannbaladin": {
+   "anzahl": 6,
+   "stufe": "mittel",
+   "befehle": {
+    "zauberprobe": 2,
+    "zauberkosten": 4
+   },
+   "stellen": [
+    "reise_080_109.abt:245",
+    "reise_080_109.abt:247",
+    "reise_080_109.abt:251",
+    "reise_090_129.abt:112",
+    "reise_090_129.abt:114",
+    "reise_090_129.abt:118"
+   ]
+  },
+  "foramen_foraminor": {
+   "anzahl": 3,
+   "stufe": "selten",
+   "befehle": {
+    "zauberprobe": 1,
+    "zauberkosten": 2
+   },
+   "stellen": [
+    "dng07_ruine_schwarzmagier.abt:69",
+    "dng07_ruine_schwarzmagier.abt:71",
+    "dng07_ruine_schwarzmagier.abt:76"
+   ]
+  },
+  "mu_steigern": {
+   "anzahl": 3,
+   "stufe": "selten",
+   "befehle": {
+    "zauberprobe": 1,
+    "zauberkosten": 2
+   },
+   "stellen": [
+    "reise_110_123.abt:265",
+    "reise_110_123.abt:266",
+    "reise_110_123.abt:270"
+   ]
+  },
+  "destructibo_arcanitas": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "zauberprobe": 1
+   },
+   "stellen": [
+    "dng09_kultstaette.abt:216"
+   ]
+  },
+  "ignifaxius_flammenstrahl": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "zauberprobe": 1
+   },
+   "stellen": [
+    "dng09_kultstaette.abt:227"
+   ]
+  },
+  "odem_arcanum": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "zauberprobe_gruppe": 1
+   },
+   "stellen": [
+    "dng02_verfallene_herberge.abt:16"
+   ]
+  },
+  "silentium_silentille": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "zauberprobe": 1
+   },
+   "stellen": [
+    "reise_053_066.abt:219"
+   ]
+  }
+ },
+ "eigenschaft": {
+  "ge": {
+   "anzahl": 32,
+   "stufe": "oft",
+   "befehle": {
+    "eigenschaftsprobe": 31,
+    "eigenschaft_aendern": 1
+   },
+   "stellen": [
+    "dng03_spinnenhoehle.abt:87",
+    "dng03_spinnenhoehle.abt:96",
+    "dng03_spinnenhoehle.abt:245",
+    "dng04_wolfshoehle.abt:30",
+    "dng04_wolfshoehle.abt:35",
+    "dng09_kultstaette.abt:26",
+    "dng09_kultstaette.abt:39",
+    "dng09_kultstaette.abt:46",
+    "dng09_kultstaette.abt:68",
+    "dng09_kultstaette.abt:79",
+    "dng11_piratenhoehle.abt:43",
+    "dng11_piratenhoehle.abt:50",
+    "dng15_hyggeliks_ruine.abt:6",
+    "dng15_hyggeliks_ruine.abt:29",
+    "dng15_hyggeliks_ruine.abt:40",
+    "dng15_hyggeliks_ruine.abt:70",
+    "dng15_hyggeliks_ruine.abt:111",
+    "informanten.abt:432",
+    "informanten.abt:434",
+    "reise_067_077.abt:16",
+    "reise_080_109.abt:130",
+    "reise_090_129.abt:27",
+    "reise_090_129.abt:258",
+    "reise_090_129.abt:262",
+    "reise_110_123.abt:86",
+    "reise_110_123.abt:149",
+    "reise_110_123.abt:191",
+    "reise_130_144.abt:58",
+    "reise_allgemein.abt:130",
+    "reise_begegnungen.abt:118",
+    "reise_begegnungen.abt:155",
+    "reise_begegnungen.abt:396"
+   ]
+  },
+  "kk": {
+   "anzahl": 16,
+   "stufe": "oft",
+   "befehle": {
+    "eigenschaftsprobe": 2,
+    "krankheit": 14
+   },
+   "stellen": [
+    "dng02_verfallene_herberge.abt:26",
+    "reise_011_050.abt:25",
+    "reise_011_050.abt:25",
+    "reise_011_050.abt:127",
+    "reise_011_050.abt:127",
+    "reise_067_077.abt:116",
+    "reise_067_077.abt:116",
+    "reise_080_109.abt:116",
+    "reise_080_109.abt:116",
+    "reise_090_129.abt:20",
+    "reise_090_129.abt:40",
+    "reise_090_129.abt:40",
+    "reise_allgemein.abt:133",
+    "reise_allgemein.abt:133",
+    "reise_begegnungen.abt:383",
+    "reise_begegnungen.abt:383"
+   ]
+  },
+  "ch": {
+   "anzahl": 14,
+   "stufe": "mittel",
+   "befehle": {
+    "eigenschaft_aendern": 5,
+    "eigenschaftsprobe": 9
+   },
+   "stellen": [
+    "dng04_wolfshoehle.abt:84",
+    "dng05_goblinhoehle.abt:17",
+    "dng08_orkbehausung.abt:7",
+    "dng08_orkbehausung.abt:96",
+    "dng08_orkbehausung.abt:108",
+    "thorwal.abt:14",
+    "phexcaer.abt:379",
+    "informanten.abt:211",
+    "informanten.abt:481",
+    "informanten.abt:486",
+    "reise_053_066.abt:98",
+    "reise_067_077.abt:206",
+    "reise_067_077.abt:296",
+    "reise_130_144.abt:21"
+   ]
+  },
+  "mu": {
+   "anzahl": 8,
+   "stufe": "mittel",
+   "befehle": {
+    "eigenschaft_aendern": 3,
+    "eigenschaftsprobe": 1
+   },
+   "stellen": [
+    "dng02_verfallene_herberge.abt:70",
+    "dng07_ruine_schwarzmagier.abt:101",
+    "dng07_ruine_schwarzmagier.abt:101",
+    "dng07_ruine_schwarzmagier.abt:135",
+    "dng07_ruine_schwarzmagier.abt:135",
+    "dng14_zwingfeste.abt:247",
+    "reise_053_066.abt:200",
+    "reise_053_066.abt:206"
+   ]
+  },
+  "ha": {
+   "anzahl": 5,
+   "stufe": "mittel",
+   "befehle": {
+    "eigenschaftsprobe": 5
+   },
+   "stellen": [
+    "reise_080_109.abt:212",
+    "reise_090_129.abt:81",
+    "reise_110_123.abt:231",
+    "reise_110_123.abt:248",
+    "reise_110_123.abt:281"
+   ]
+  },
+  "in": {
+   "anzahl": 4,
+   "stufe": "mittel",
+   "befehle": {},
+   "stellen": [
+    "reise_130_144.abt:111",
+    "reise_130_144.abt:111",
+    "reise_130_144.abt:112",
+    "reise_130_144.abt:112"
+   ]
+  },
+  "kl": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "eigenschaftsprobe": 1
+   },
+   "stellen": [
+    "informanten.abt:149"
+   ]
+  },
+  "ta": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "eigenschaftsprobe": 1
+   },
+   "stellen": [
+    "dng14_zwingfeste.abt:246"
+   ]
+  }
+ }
+}

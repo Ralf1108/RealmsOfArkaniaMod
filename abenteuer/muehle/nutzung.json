@@ -1,0 +1,49 @@
+{
+ "erzeugt": "node abenteuer/pruefen.mjs --nutzung, nicht von Hand ändern",
+ "stufen": "selten 1 bis 3, mittel 4 bis 15, oft ab 16",
+ "talent": {
+  "feilschen": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 1
+   },
+   "stellen": [
+    "start.abt:98"
+   ]
+  },
+  "schleichen": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 1
+   },
+   "stellen": [
+    "start.abt:39"
+   ]
+  },
+  "sinnesschaerfe": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "gruppenprobe": 1
+   },
+   "stellen": [
+    "start.abt:117"
+   ]
+  }
+ },
+ "zauber": {},
+ "eigenschaft": {
+  "ge": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "eigenschaftsprobe": 1
+   },
+   "stellen": [
+    "start.abt:135"
+   ]
+  }
+ }
+}
