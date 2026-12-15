@@ -28,10 +28,15 @@ weg salzpfad
   von flomersheim 2 nach galgenberg         # 2 = Wegweiser Nummer 2 in Flomersheim, ohne Zahl Nummer 1
   länge 20                              # Meilen
   über 230,178, 236,180                 # freiwillig: Punkte auf der Karte, sonst gerade Linie
+  gelände hügel                         # freiwillig: setzt tempo, begegnungen und überfälle, siehe unten
   tempo -20                             # freiwillig: Prozent, hier langsamer
   begegnungen 10                        # freiwillig: Prozent je Tag
+  überfälle 5                           # freiwillig: Prozent je Tag, ein Kampf mit 5 bis 10 Gegnern
   stelle 12                             # nach 12 Meilen, vom ersten Ort aus gezählt, auf Hin- und Rückweg
     ausgabe "Ein Wagen liegt im Graben."
+  stelle 15
+    wenn janein("Am Wegrand liegt ein geschützter Platz. Hier rasten?")
+      rastplatz rastplätze.kräuter     # Lager wie im Menü, Kräutersuche um 3 leichter
 
 dungeon grab "grab"                     # Karte in grab.json
   eingang 0,7,14, nord
@@ -45,6 +50,18 @@ bei weg_gesperrt salzpfad
     zurück 1
 ```
 
+- **Gelände:** Die Landkarte ist nur ein Bild. Wie schnell und gefährlich ein Weg ist, steht beim Weg. `gelände` setzt Werte wie bei vergleichbaren Wegen des Originals, eigene Zeilen gehen vor:
+
+  | gelände | tempo | begegnungen | überfälle |
+  |---|---|---|---|
+  | `straße` | 0 | 15 | 2 |
+  | `wald` | 0 | 20 | 5 |
+  | `hügel` | -10 | 25 | 6 |
+  | `gebirge` | -20 | 40 | 17 |
+  | `wildnis` | -30 | 45 | 6 |
+
+  Eine Begegnung startet `bei reise_begegnung` mit dem Weg, ohne diesen Block geschieht nichts. Ein Überfall ist ein Kampf gegen 5 bis 10 Gegner wie in der Schicksalsklinge.
+- **Rastplatz:** `rastplatz rastplätze.einfach`, `.jagd` oder `.kräuter` schlägt sofort das Lager auf, mit Wache, Kräutersuche und Vorräten wie im Menü. Bei `jagd` ist Vorräte auffüllen um 3 leichter, bei `kräuter` die Kräutersuche. Ob die Gruppe rasten will, fragt das Skript vorher selbst.
 - `stelle` gilt bei jedem Betreten, mit `einmal` nur beim ersten Mal. Das geht im Ort, am Weg und im Dungeon.
 - Felder im Ort lassen sich in der Karte benennen: `stelle brunnen`, siehe [Marken](sprache.md#marken).
 - `gebäude` läuft, bevor sich das Haus öffnet. Danach geht es wie üblich weiter. Mit `zurück 1` bleibt die Gruppe stattdessen draußen. Für ein Gebäude der Art `sonder` ist das die einzige Handlung.
