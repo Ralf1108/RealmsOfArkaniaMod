@@ -170,6 +170,12 @@ void prepare_town_area(void)
 
 	load_tx(ltx_index);
 
+#if !defined(__BORLANDC__)
+	/* eigener Bildersatz je Stadt: beim Wechsel alles neu laden */
+	const signed int neue_bilder = abenteuer_stadtbilder_wechsel();
+	if (neue_bilder) g_area_prepared = AREA_TYPE_NONE;
+#endif
+
 	if ((g_area_prepared == AREA_TYPE_NONE) || (g_area_prepared == AREA_TYPE_DUNGEON)) { // idea: g_area_prepared != AREA_TYPE_TOWN
 
 		disable_ani();
@@ -228,6 +234,13 @@ void prepare_town_area(void)
 		{
 			memcpy(gs_palette_floor, g_buffer11_ptr, 0x60);
 		}
+#if !defined(__BORLANDC__)
+		/* der Morgen blendet zu TOWNPAL.DAT, das sind die Farben von Boden und Gebaeuden des Spiels: bei eigenem Satz dessen */
+		if (neue_bilder) {
+			memcpy(g_townpal_buf, g_buffer11_ptr, 0x60);
+			memcpy(g_townpal_buf + 0x60, g_town_tex[0] - 0xc0, 0xc0);
+		}
+#endif
 
 		g_area_prepared = AREA_TYPE_TOWN;
 	}

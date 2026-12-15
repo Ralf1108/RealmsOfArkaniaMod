@@ -52,13 +52,14 @@ for p in (WEB / 'seite').iterdir(): shutil.copy(p, DIST / p.name)
 shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):
     dateien = sorted(p.name for p in d.iterdir() if p.is_file() and p.name not in ('loesung.json', 'test.json', 'versionen.json', 'nutzung.json')) if d.is_dir() else []
+    dateien += sorted(f'{u.name}/{p.name}' for u in d.iterdir() if u.is_dir() and u.name != 'quelle' for p in u.iterdir() if p.is_file()) if d.is_dir() else []   # Bildersatz einer Stadt, quelle/ nur zum Bauen
     if 'start.abt' not in dateien: continue
     start = (d / 'start.abt').read_text(encoding='utf-8')   # Einstieg jedes Abenteuers
     if a.stufe < 2 and d.name == 'schicksalsklinge': dateien = [n for n in dateien if not n.endswith('.abt')]   # Stufe 0 und 1: C-Code, die Skripte enthalten alle Korrekturen
     t = m[1] if (m := re.search(r'^abenteuer "(.+)"', start, re.M)) else None
     g = m[1] if (m := re.search(r'^ergänzt "(.+)"', start, re.M)) else None   # baut auf einem anderen Abenteuer auf
     (DIST / 'abenteuer' / d.name).mkdir(parents=True)
-    for n in dateien: shutil.copy(d / n, DIST / 'abenteuer' / d.name / n)
+    for n in dateien: (DIST / 'abenteuer' / d.name / n).parent.mkdir(exist_ok=True); shutil.copy(d / n, DIST / 'abenteuer' / d.name / n)
     LISTE.append({'ordner': d.name, 'titel': t or ('Die Schicksalsklinge' if not g else f'{d.name} (ergänzt {g})'), 'eigen': bool(t), 'ergaenzt': g, 'dateien': dateien})
 LISTE.sort(key=lambda a: (a['eigen'], bool(a['ergaenzt']))); (DIST / 'abenteuer' / 'liste.json').write_text(json.dumps(LISTE, ensure_ascii=False, indent=1), encoding='utf-8')
 for p in sorted(p for p in DIST.rglob('*') if p.is_file()): print(f'{p.relative_to(DIST).as_posix():40} {p.stat().st_size:>10,}')

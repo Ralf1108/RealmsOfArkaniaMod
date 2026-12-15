@@ -68,7 +68,7 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript'), SKRIPTE_
     const g = fs.readFileSync(`${SKRIPTE}/${f}`, 'utf8').match(/^ergänzt "(.+)"/m)?.[1]; if (!g) continue;
     FS.mkdirTree('/spiel/abenteuer/' + g); for (const n of fs.readdirSync(`${HIER}/../../abenteuer/${g}`)) if (n.endsWith('.abt')) FS.writeFile(`/spiel/abenteuer/${g}/${n}`, fs.readFileSync(`${HIER}/../../abenteuer/${g}/${n}`));
   }
-  if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); for (const f of fs.readdirSync(SKRIPTE)) if (fs.statSync(`${SKRIPTE}/${f}`).isFile()) FS.writeFile('/spiel/ABENTEUER/' + f, fs.readFileSync(`${SKRIPTE}/${f}`)); }
+  if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); for (const f of fs.readdirSync(SKRIPTE)) if (fs.statSync(`${SKRIPTE}/${f}`).isFile()) FS.writeFile('/spiel/ABENTEUER/' + f, fs.readFileSync(`${SKRIPTE}/${f}`)); else if (f !== 'quelle') { FS.mkdir('/spiel/ABENTEUER/' + f); for (const n of fs.readdirSync(`${SKRIPTE}/${f}`)) FS.writeFile(`/spiel/ABENTEUER/${f}/${n}`, fs.readFileSync(`${SKRIPTE}/${f}/${n}`)); } }   // Unterordner: Bildersatz einer Stadt
   FS.chdir('/spiel');
   const stapel = M.stackSave();
   try { M.callMain([]); throw new Error('Spiel endete, bevor ein Ort betreten wurde'); } catch (e) { if (e?.abbruch !== 1) throw kaputt ? new Error(kaputt) : e; }

@@ -55,6 +55,7 @@ async function abenteuerLaden(a) {
   await Promise.all(a.dateien.map(async n => {
     const r = await fetch(`abenteuer/${a.ordner}/${n}`);
     if (!r.ok) throw new Error(`${n} fehlt auf dem Server (${r.status})`);
+    if (n.includes('/')) M.FS.mkdirTree(`${ziel}/${n.slice(0, n.lastIndexOf('/'))}`);   // Bildersatz einer Stadt
     M.FS.writeFile(`${ziel}/${n}`, new Uint8Array(await r.arrayBuffer()));
   }));
   return ['--abenteuer', ziel];

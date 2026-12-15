@@ -415,12 +415,16 @@ static int tuer(const struct wert *g, int x, int y)	/* Richtung zur Strasse, -1 
 	for (i = 0; i < 4; i++) if (strasse(x + schritt[folge[i]][0], y + schritt[folge[i]][1])) return folge[i];
 	return -1;
 }
+/* Bildersatz je Stadt: "bilder": "ordner" im Stadtplan. Die Bilddateien der Stadt (HOUSE1.NVF ...) kommen zuerst aus diesem Unterordner */
+static struct { char datei[64], ordner[64]; } *stadtbilder; static int stadtbild_n;
+const char *daten_stadtbilder(const char *datei) { int i; for (i = 0; datei && i < stadtbild_n; i++) if (!strcmp(stadtbilder[i].datei, datei)) return stadtbilder[i].ordner; return NULL; }
+
 static void stadt(const struct wert *d, const char *name, const char *titel)
 {
 	static const char *const boden = ".,~", *const haus = "abcd"; static const uint8_t bodenwert[] = { 0x00, 0xb0, 0xa0 };
 	int anzahl[16] = { 0 }, texte = 1, x, y, i, n, weiser = 0; const struct wert *k, *l, *pl; struct puffer dat = { 0 }, orte = { 0 }, ltx = { 0 };
 
-	schluessel(d, "plan marken gebaeude haustuer geruechte"); pl = muss(d, "plan", LISTE); plan16(pl, plan); marken_einlesen(d, plan, 1, 1, "."); memset(haeuser, 0, sizeof(haeuser)); fest(&ltx, titel);
+	schluessel(d, "plan marken gebaeude haustuer geruechte bilder"); pl = muss(d, "plan", LISTE); plan16(pl, plan); marken_einlesen(d, plan, 1, 1, "."); memset(haeuser, 0, sizeof(haeuser)); fest(&ltx, titel);
 	if ((l = feld(d, "gebaeude", OBJEKT))) for (k = l->kind; k; k = k->weiter) {
 		if (!strcmp(k->name, "notiz")) continue;
 		if (strlen(k->name) != 1 || k->name[0] < 'A' || k->name[0] > 'Z') fehler(k->zeile, "gebaeude: ein Großbuchstabe von A bis Z, nicht \"%s\"", k->name);
@@ -460,6 +464,12 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 	for (i = 0, k = NULL; i < 10; i++) {	/* das Spiel wuerfelt immer aus zehn */
 		if (!l) { fest(&ltx, "HEUTE GIBT ES NICHTS NEUES."); continue; }
 		k = k && k->weiter ? k->weiter : l->kind; schrift(&ltx, k);
+	}
+	if ((k = feld(d, "bilder", TEXT))) {
+		for (i = 0; k->text[i]; i++) if (!islower((unsigned char)k->text[i]) && !isdigit((unsigned char)k->text[i]) && k->text[i] != '_') fehler(k->zeile, "bilder: der Name eines Unterordners, nur Kleinbuchstaben, Ziffern und _");
+		if (!i || i >= 64) fehler(k->zeile, "bilder: der Name eines Unterordners");
+		stadtbilder = realloc(stadtbilder, (size_t)(stadtbild_n + 1) * sizeof(*stadtbilder)); if (!stadtbilder) abort();
+		snprintf(stadtbilder[stadtbild_n].datei, 64, "%s", name); snprintf(stadtbilder[stadtbild_n++].ordner, 64, "%s", k->text);
 	}
 	if (ltx.n > STADTTEXT_MAX) fehler(d->zeile, "zu viel Text in der Stadt: %d Zeichen, höchstens %d. Sind es weniger als zehn Gerüchte, zählen sie mehrfach", ltx.n, STADTTEXT_MAX);
 	ablegen(name, "DAT", dat); ablegen(name, "LTX", ltx);

@@ -323,6 +323,35 @@ static void aufrufe(void)
 
 /* ==================== Dateien im Ordner ==================== */
 static int gleich(const char *a, const char *b) { for (; *a && *b; a++, b++) if ((*a | 32) != (*b | 32)) return 0; return *a == *b; }
+/* Bildersatz einer Stadt: gleich viele Bilder in gleicher Groesse wie die Datei des Spiels, denn Lage und Puffer stehen fest im Code */
+static void stadtbilder(const char *ordner)
+{
+	static uint8_t eigen[200000], alt[65000]; const struct skript_ort *o; const char *u; char pfad[4400]; int i, k, nr, n, m, gibt; DIR *d; struct dirent *e; FILE *f; struct skript_quelle q;
+
+	for (i = 1; (o = skript_ort(i)); i++) if (!o->kreuzung && (u = daten_stadtbilder(o->datei))) {
+		static char z[80]; snprintf(z, sizeof(z), "%s.json", o->datei); q.datei = z; q.zeile = 0;
+		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, u);
+		if (!(d = opendir(pfad))) { fehler(q, "bilder: den Ordner %s gibt es nicht", u); continue; }
+		for (gibt = 0; (e = readdir(d)); ) {
+			if (e->d_name[0] == '.') continue;
+			for (nr = 0, k = 0; nr <= ARCHIVE_FILE_OUTRO_XMI && !k; nr++) if (welt_stadtbild(nr) && !strcmp(g_fnames_v302de[nr], e->d_name)) k = nr;
+			if (!k) { static char w[200]; snprintf(w, sizeof(w), "%s/%s", u, e->d_name); q.datei = w; hinweis(q, "keine Bilddatei einer Stadt, sie bleibt ungenutzt. Möglich: HOUSE1.NVF bis HOUSE4.NVF, TDIVERSE.NVF, TFLOOR1.NVF, TFLOOR2.NVF, FINGER.NVF, LTURM.NVF"); q.datei = z; continue; }
+			gibt++; snprintf(pfad, sizeof(pfad), "%s/%s/%s", ordner, u, e->d_name);
+			n = (f = fopen(pfad, "rb")) ? (int)fread(eigen, 1, sizeof(eigen), f) : 0; if (f) fclose(f);
+			m = lies(k, alt, sizeof(alt));
+			{
+				static char w[200]; snprintf(w, sizeof(w), "%s/%s", u, e->d_name); q.datei = w;
+				if (n < 3 || n == (int)sizeof(eigen) || (eigen[0] & 0x7f) != 5 || wort(eigen + 1) != wort(alt + 1) || n < 3 + 8 * wort(eigen + 1)) fehler(q, "muss %d Bilder haben wie im Spiel, umwandeln mit python abenteuer/stadtbilder.py", wort(alt + 1));
+				else for (nr = 0; nr < wort(alt + 1); nr++) if (memcmp(eigen + 3 + 8 * nr, alt + 3 + 8 * nr, 4)) { fehler(q, "Bild %d ist %d x %d groß, im Spiel %d x %d", nr, wort(eigen + 3 + 8 * nr), wort(eigen + 5 + 8 * nr), wort(alt + 3 + 8 * nr), wort(alt + 5 + 8 * nr)); break; }
+				if (m <= 0) fehler(q, "die Datei des Spiels fehlt");
+				q.datei = z;
+			}
+		}
+		closedir(d);
+		if (!gibt) hinweis(q, "bilder: im Ordner %s liegt keine Bilddatei einer Stadt", u);
+	}
+}
+
 static void dateien(const char *ordner)
 {
 	DIR *const d = opendir(ordner); struct dirent *e; int i;
@@ -352,7 +381,7 @@ void pruefung(const char *ordner)
 {
 	const int pruefung_nur = getenv("DSA_PRUEFEN") != NULL; int i;
 
-	kaempfe(); dungeons(); welt(); aufrufe();
+	kaempfe(); dungeons(); welt(); aufrufe(); stadtbilder(ordner);
 	{ const char *m, *datei; struct skript_quelle q; q.zeile = 0; for (i = 0; (m = ressourcen_pruefen(i, &datei)); i++) if (*m) { q.datei = datei; fehler(q, "%s", m); } }
 	if (pruefung_nur) {
 		skript_ungenutztes(); dateien(ordner); skript_nutzung();

@@ -12,6 +12,7 @@
 #include "abenteuer.h"
 #include "skript.h"
 #include "welt.h"
+#include "daten.h"
 #include "seg002.h"
 #include "seg007.h"
 
@@ -105,12 +106,30 @@ int welt_dateinummer(int index)
 	int text; const struct skript_ort *o = stadtdatei(index, &text);
 	return o && o->plan ? (text ? ARCHIVE_FILE_CITY_LTX : ARCHIVE_FILE_CITY_DAT - 1) + o->plan : index;
 }
+/* Bilder der Stadt: eigener Satz je Stadt, siehe daten_stadtbilder() */
+int welt_stadtbild(int index)
+{
+	switch (index) {
+	case ARCHIVE_FILE_HOUSE1_NVF: case ARCHIVE_FILE_HOUSE2_NVF: case ARCHIVE_FILE_HOUSE3_NVF: case ARCHIVE_FILE_HOUSE4_NVF: case ARCHIVE_FILE_TDIVERSE_NVF:
+	case ARCHIVE_FILE_TFLOOR1_NVF: case ARCHIVE_FILE_TFLOOR2_NVF: case ARCHIVE_FILE_FINGER_NVF: case ARCHIVE_FILE_LTURM_NVF: return 1;
+	}
+	return 0;
+}
+int abenteuer_stadtbilder_wechsel(void)
+{
+	static char letzte[64] = "\x01"; const char *const j = welt_stadtbilder();
+	if (!strcmp(letzte, j ? j : "")) return 0;
+	snprintf(letzte, sizeof(letzte), "%s", j ? j : ""); return 1;
+}
+const char *welt_stadtbilder(void) { const struct skript_ort *o = gs_dungeon_id ? NULL : skript_ort(gs_town_id); return o ? daten_stadtbilder(o->datei) : NULL; }
+
 const char *welt_dateiname(int index)
 {
 	int text, i; const struct skript_ort *o = stadtdatei(index, &text); const char *d;
 	static const struct { int ab; char endung[4]; } dungeon[] = { { ARCHIVE_FILE_DNGS - 1, "DNG" }, { ARCHIVE_FILE_DNGS_DDT, "DDT" }, { ARCHIVE_FILE_DNGS_DTX, "DTX" } };
 
 	if (o && o->datei) return mit_endung(o->datei, text ? "LTX" : "DAT");
+	if (welt_stadtbild(index) && (d = welt_stadtbilder())) { static char z[140]; snprintf(z, sizeof(z), "%s/%s", d, g_fnames_v302de[index]); return z; }
 	for (i = 0; i < 3; i++) if (index > dungeon[i].ab && index <= dungeon[i].ab + 15 && (d = skript_dungeondatei(index - dungeon[i].ab))) return mit_endung(d, dungeon[i].endung);
 	return g_fnames_v302de[welt_dateinummer(index)];
 }

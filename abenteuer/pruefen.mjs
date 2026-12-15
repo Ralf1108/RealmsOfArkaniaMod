@@ -16,7 +16,7 @@ async function pruefe(ordner) {
   const M = await Fabrik({ preRun: [m => { m.ENV.DSA_PRUEFEN = '1'; }], print: s => { if (s.startsWith('Aufbau: ')) aufbau.push(s.slice(8)); else if (s.startsWith('Nutzung: ')) genutzt.push(s.slice(9)); else if (/^(Hinweis:|In Ordnung|\d+ Fehler)/.test(s)) zeilen.push(s); }, printErr: s => { if (/^(Skript|Abenteuer|Kein Abenteuer)/.test(s)) zeilen.push(s.replace(/^Skript:/, 'Fehler: ').replace('  ', ' ')); } });
   const FS = M.FS; FS.mkdirTree('/spiel/TEMP'); FS.mkdir('/spiel/ABENTEUER');
   for (const f of fs.readdirSync(SPIEL)) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) FS.writeFile('/spiel/' + f.toUpperCase(), fs.readFileSync(`${SPIEL}/${f}`));
-  const hinein = (von, nach) => { for (const f of fs.readdirSync(von)) if (fs.statSync(path.join(von, f)).isFile()) FS.writeFile(`${nach}/${f}`, fs.readFileSync(path.join(von, f))); };
+  const hinein = (von, nach, tief = true) => { for (const f of fs.readdirSync(von)) { const p = path.join(von, f); if (fs.statSync(p).isFile()) FS.writeFile(`${nach}/${f}`, fs.readFileSync(p)); else if (tief && f !== 'quelle') { FS.mkdir(`${nach}/${f}`); hinein(p, `${nach}/${f}`, false); } } };   // Unterordner: Bildersatz einer Stadt
   hinein(ordner, '/spiel/ABENTEUER');
   const start = path.join(ordner, 'start.abt'), unten = fs.existsSync(start) && fs.readFileSync(start, 'utf8').match(/^erg(?:ä|ae)nzt "([\w-]+)"/m)?.[1];
   if (unten && fs.existsSync(path.join(HIER, unten))) { FS.mkdirTree('/spiel/abenteuer/' + unten); hinein(path.join(HIER, unten), '/spiel/abenteuer/' + unten); }
@@ -37,7 +37,7 @@ async function pruefe(ordner) {
   return !schlecht;
 }
 const FESTHALTEN = process.argv.includes('--version-festhalten'), NUTZUNG = process.argv.includes('--nutzung'), ordner = process.argv.slice(2).filter(a => !a.startsWith('--')); let gut = true;
-for (const o of ordner.length ? ordner : fs.readdirSync(HIER, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => path.join(HIER, d.name))) {
+for (const o of ordner.length ? ordner : fs.readdirSync(HIER, { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(path.join(HIER, d.name, 'start.abt'))).map(d => path.join(HIER, d.name))) {
   if (!fs.existsSync(o) || !fs.statSync(o).isDirectory()) ende(`Kein Ordner: ${o}`);
   gut = await pruefe(o) && gut;
 }

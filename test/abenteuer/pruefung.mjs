@@ -105,6 +105,11 @@ const FAELLE = [
   ['Truhe ohne Skript', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), H + 'grab.json: Ebene 0, Feld 10,11: zu dieser Truhe steht nichts im Skript'], ['stelle auf der Säule', G(start, '  bilder marmor\n', '  bilder marmor\n  stelle 0,13,1\n    nichts\n'), 'stelle: das Feld 0,13,1 kann niemand betreten'],
   ['Weg versperrt', G(grab, '"#######.########",\n      "#####g#.##C#####"', '"################",\n      "#####g#.##C#####"'), H + 'grab.json, Zeile'],
   ['Treppe auf die Säule', G(grab, '"ziel": [1, 2, 1]', '"ziel": [1, 6, 3]'), F + 'grab.json: Treppe auf Feld 0,1,1: am Ziel 1,6,3 kann niemand stehen'],
+  // Bildersatz einer Stadt: "bilder" im Stadtplan
+  ['Stadtbilder ohne Ordner', S(stadt, '"plan"', '"bilder": "satz", "plan"'), F + 'flomersheim.json: bilder: den Ordner satz gibt es nicht'],
+  ['Stadtbilder falscher Name', S(stadt, '"plan"', '"bilder": "Satz 1", "plan"'), F + 'flomersheim.json, Zeile 2: bilder: der Name eines Unterordners, nur Kleinbuchstaben, Ziffern und _'],
+  ['Stadtbilder zu wenige', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HOUSE1.NVF': Buffer.from([5, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 7]) } }, F + 'satz/HOUSE1.NVF: muss 20 Bilder haben wie im Spiel'],
+  ['Stadtbilder fremde Datei', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HAUS.NVF': '' } }, H + 'satz/HAUS.NVF: keine Bilddatei einer Stadt, sie bleibt ungenutzt'],
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
   ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 31: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
@@ -116,7 +121,7 @@ export function pruefung() {
   const melde = (name, ...t) => { schlecht++; console.log(`FEHLER ${name}:\n  ${t.join('\n  ')}`); };
   FAELLE.forEach(([name, f], i) => {
     if (f.von) fs.cpSync(path.join(WURZEL, 'abenteuer', f.von), ziele[i], { recursive: true }); else fs.mkdirSync(ziele[i]);
-    for (const [n, t] of Object.entries(f.neu ?? {})) fs.writeFileSync(path.join(ziele[i], n), t);
+    for (const [n, t] of Object.entries(f.neu ?? {})) { fs.mkdirSync(path.dirname(path.join(ziele[i], n)), { recursive: true }); fs.writeFileSync(path.join(ziele[i], n), t); }
     if (f.tausch?.length) { const d = path.join(ziele[i], f.datei), t = fs.readFileSync(d, 'utf8').replaceAll('\r\n', '\n'), [a, b, ...weitere] = f.tausch; if (!t.includes(a)) melde(name, 'Vorlage nicht gefunden: ' + a); let neu = t.replace(a, b); for (let k = 0; k < weitere.length; k += 2) neu = neu.replaceAll(weitere[k], weitere[k + 1]); fs.writeFileSync(d, neu); }   // weitere Paare: überall
   });
   const r = spawnSync(process.execPath, [path.join(WURZEL, 'abenteuer/pruefen.mjs'), ...ziele], { encoding: 'utf8', maxBuffer: 1 << 26 }), teile = r.stdout.split(/^fall\d+$/m).slice(1);
