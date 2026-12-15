@@ -781,6 +781,13 @@ signed int load_game_state(void)
 			g_savegame_names[3], g_savegame_names[4],
 			get_ttx(737)) - 1; /* "KEINEN" */
 
+#if !defined(__BORLANDC__)
+	/* eigenes Abenteuer: ohne geladenen Stand gaebe es beim Start keine Helden, denn den Tempel zum Zusammenstellen der Gruppe hat es nicht.
+	 * -1 laesst die Startschleife in main_cont() noch einmal fragen. */
+	if (g_pregame_state && abenteuer_eigenstaendig() && (answer == -2 || answer == 5)) {
+		return -1;
+	}
+#endif
 	/* sanity check if answer is in range */
 	if (answer != -2 && answer != 5) {
 
