@@ -250,20 +250,20 @@ Grenzen:
 
 Ändert sich das Skript, meldet die Prüfung `nutzung.json` als veraltet.
 
-**Basistalente** braucht jede Gruppe, egal in welchem Abenteuer: beim Wandern über die Karte und in Dungeons. Sie stehen fest in `abenteuer/nutzung.mjs` (`BASIS`), die Übersicht markiert sie. Ausgewählt nach der Zählung in der Schicksalsklinge und danach, was das Grundspiel selbst prüft:
+**Basistalente** braucht jede Gruppe, egal in welchem Abenteuer: beim Wandern über die Karte und in Dungeons. Sie stehen fest in `abenteuer/nutzung.mjs` (`BASIS`), die Übersicht markiert sie mit Ort und wer meist würfelt. „Erster Held“ heißt: Wer das Talent gut kann, gehört an die Spitze der Gruppe. Im Lager wählt der Spieler für Kräuter und Vorräte selbst. Ausgewählt nach der Zählung in der Schicksalsklinge und danach, was das Grundspiel selbst prüft:
 
-| Talent | Wo | Wofür, Stellen in der Schicksalsklinge |
-|---|---|---|
-| Wildnisleben | Reise | Ereignisse unterwegs (44), Jagen und Vorräte im Lager |
-| Orientierung | Reise | sich nicht verirren (22), Karte in dunklen Dungeons |
-| Pflanzenkunde | Reise | Kräuter und Pflanzen unterwegs (16), Kräuter suchen im Lager |
-| Fährtensuchen | Reise | Spuren unterwegs (12), Jagen im Lager |
-| Sinnesschärfe | Reise und Dungeon | Geheimtüren und Verstecktes im Dungeon (22), Gefahren unterwegs (11), Taschendiebe in der Stadt |
-| Klettern | Reise und Dungeon | Felsen, Schluchten, Schächte (16) |
-| Schleichen | überall | Dungeon, Reise und Städte (21) |
-| Schlösser | Dungeon | Türen und Truhen (20) |
-| Gefahrensinn | Dungeon | Fallen (7), seltener, aber teuer, wenn es fehlt |
-| Heilkunde Wunden | Lager | nicht im Skript, aber im Lager das wichtigste Heiltalent |
+| Talent | Wo | Wer würfelt meist | Wofür, Stellen in der Schicksalsklinge |
+|---|---|---|---|
+| Wildnisleben | Reise | erster Held | Ereignisse unterwegs (44), Jagen und Vorräte im Lager |
+| Orientierung | Reise | erster Held | sich nicht verirren (22), Karte in dunklen Dungeons |
+| Pflanzenkunde | Reise | erster Held | Kräuter und Pflanzen unterwegs (16), Kräuter suchen im Lager |
+| Fährtensuchen | Reise | erster Held | Spuren unterwegs (12), Jagen im Lager |
+| Sinnesschärfe | Reise und Dungeon | erster Held | Geheimtüren und Verstecktes im Dungeon (22), Gefahren unterwegs (11), Taschendiebe in der Stadt |
+| Klettern | Reise und Dungeon | jeder Held | Felsen, Schluchten, Schächte (16) |
+| Schleichen | überall | jeder Held | Dungeon, Reise und Städte (21) |
+| Schlösser | Dungeon | erster Held | Türen und Truhen (20) |
+| Gefahrensinn | Dungeon | jeder Held | Fallen (7), seltener, aber teuer, wenn es fehlt |
+| Heilkunde Wunden | Lager | gewählter Held | nicht im Skript, aber im Lager das wichtigste Heiltalent |
 
 Wer würfelt? In der Schicksalsklinge (gezählt) meist der **erste Held der Gruppe**: Wildnisleben 42 von 44, Orientierung 19 von 22, Pflanzenkunde und Kriegskunst immer, Fährtensuchen 11 von 12, Sinnesschärfe 21 von 33. **Jeder Held** muss bei Klettern (meist), Schleichen (fast immer), Gefahrensinn und Schwimmen (oft) bestehen. Das Grundspiel nimmt an Türen und Truhen ebenfalls den ersten Helden. Im Lager wählt der Spieler, wer Kräuter sucht oder Vorräte auffüllt. Für eigene Abenteuer gibt es dazu `gruppenprobe` (irgendeiner schafft es) und `bester_held`.
 
