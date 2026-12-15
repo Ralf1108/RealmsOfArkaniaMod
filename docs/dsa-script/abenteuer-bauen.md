@@ -265,6 +265,8 @@ Grenzen:
 | Gefahrensinn | Dungeon | Fallen (7), seltener, aber teuer, wenn es fehlt |
 | Heilkunde Wunden | Lager | nicht im Skript, aber im Lager das wichtigste Heiltalent |
 
+Wer würfelt? In der Schicksalsklinge (gezählt) meist der **erste Held der Gruppe**: Wildnisleben 42 von 44, Orientierung 19 von 22, Pflanzenkunde und Kriegskunst immer, Fährtensuchen 11 von 12, Sinnesschärfe 21 von 33. **Jeder Held** muss bei Klettern (meist), Schleichen (fast immer), Gefahrensinn und Schwimmen (oft) bestehen. Das Grundspiel nimmt an Türen und Truhen ebenfalls den ersten Helden. Im Lager wählt der Spieler, wer Kräuter sucht oder Vorräte auffüllt. Für eigene Abenteuer gibt es dazu `gruppenprobe` (irgendeiner schafft es) und `bester_held`.
+
 Fallen spürt in der Schicksalsklinge meist Gefahrensinn auf. Sinnesschärfe findet im Dungeon vor allem Geheimtüren.
 
 Im Lager (Grundspiel, `Quelle/seg051.c`, nachgelesen):
