@@ -32,6 +32,13 @@
 #include "seg029.h"
 #include "seg096.h"
 #include "seg097.h"
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
+/* eigene Monster eines Abenteuers (ab 79) haben ihr Geschlecht nicht in der Tabelle des Spiels */
+#define MONSTER_GENUS(id) ((id) < MONSTER_ID__END ? g_monster_name_genders[id] : abenteuer_monster_genus(id))
+#else
+#define MONSTER_GENUS(id) g_monster_name_genders[id]
+#endif
 
 enum{
 	GRAMMAR_ARTICLE_ID_DER       = 0,
@@ -333,9 +340,9 @@ uint8_t* GUI_name_inflect_with_article(int16_t inflection_features, const signed
 #ifndef M302de_ORIGINAL_BUGFIX
 		// Usage of + is not clean, assumes that the bits got initialized with 0.
 		// This is probably always the case, so more a glitch than a bug.
-		inflection_features += gender_bitmask.a[g_monster_name_genders[name_id]];
+		inflection_features += gender_bitmask.a[MONSTER_GENUS(name_id)];
 #else
-		inflection_features |= gender_bitmask.a[g_monster_name_genders[name_id]];
+		inflection_features |= gender_bitmask.a[MONSTER_GENUS(name_id)];
 #endif
 	}
 
@@ -495,7 +502,7 @@ char* GUI_name_base_form(char *s)
  */
 uint8_t* GUI_grammar_name_to_personal_pronoun(const signed int inflection_features, const signed int name_id, const signed int name_type)
 {
-	signed int genus = (name_type == INFLECT_NAME_TYPE_ITEM ? g_item_name_genders[name_id] : g_monster_name_genders[name_id]);
+	signed int genus = (name_type == INFLECT_NAME_TYPE_ITEM ? g_item_name_genders[name_id] : MONSTER_GENUS(name_id));
 
 	return (uint8_t*)g_grammar_pronouns_index[g_grammar_pronouns_table2[inflection_features * 3 + genus]];
 }

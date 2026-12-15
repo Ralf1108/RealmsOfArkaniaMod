@@ -170,7 +170,7 @@ static int benannt(const struct wert *k, const char *vorsatz, const char *wort)	
 	char z[100]; int32_t w;
 
 	art(k, TEXT); snprintf(z, sizeof(z), "%s.%s", vorsatz, k->text); skript_ohne_umlaute(z);
-	if (!skript_fester_name(z, &w)) fehler(k->zeile, "%s \"%.60s\" gibt es nicht, alle Namen stehen in namen.md", wort, k->text);
+	if (!skript_fester_name(z, &w) && !skript_eigener_name(z, &w)) fehler(k->zeile, "%s \"%.60s\" gibt es nicht, alle Namen stehen in namen.md", wort, k->text);
 	if (!w) fehler(k->zeile, "%s: hier fehlt ein Name", wort);
 	return (int)w;
 }

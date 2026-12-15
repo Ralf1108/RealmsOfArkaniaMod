@@ -526,6 +526,13 @@ enum {
 	MONSTER_ID__END                 = 78
 };
 
+#if defined(__BORLANDC__)
+#define MONSTER_ID__PLATZ 78
+#else
+/* Platz fuer Monster: MONSTER.DAT hat 79 Saetze, dahinter die eigenen eines Abenteuers (SKRIPT_EIGENE_MONSTER in Nativ/abenteuer/skript.h) */
+#define MONSTER_ID__PLATZ (79 + 40)
+#endif
+
 enum {
 	MONSTER_SPELL_NONE                    =  0, // 0x00
 	MONSTER_SPELL_VERWANDLUNG_BEENDEN     =  1, // 0x01

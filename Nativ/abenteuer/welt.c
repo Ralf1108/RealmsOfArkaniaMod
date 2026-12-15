@@ -208,3 +208,26 @@ void abenteuer_gegenstaende(void)
 		g_item_name_genders[i] = (signed char)(g->artikel >= 0 ? g->artikel : g_item_name_genders[g->wie]);
 	}
 }
+
+/* Eigene Monster: Bild, Angriffe, Zauber und alles Uebrige vom Vorbild, dazu Name und Werte aus dem Skript.
+ * monster_id im Satz ist die eigene Nummer, so findet das Spiel den Namen (g_monnames_index) */
+void abenteuer_monster(void)
+{
+	const struct skript_monster *m; int i;
+	for (i = SKRIPT_MONSTER_ERSTER; i < MONSTER_ID__PLATZ && (m = skript_monster(i)); i++) {
+		struct monster *const s = &g_monster_dat_buf[i];
+		*s = g_monster_dat_buf[m->wie]; s->monster_id = (int8_t)i;
+		if (m->le >= 0) s->le = (uint16_t)m->le;
+		if (m->ae >= 0) s->ae = (uint16_t)m->ae;
+		if (m->mr >= 0) s->mr = (uint16_t)m->mr;
+		if (m->tp >= 0) { s->dam1 = (int16_t)m->tp; s->dam2 = 0; }
+		if (m->at >= 0) s->at = (int8_t)m->at;
+		if (m->pa >= 0) s->pa = (int8_t)m->pa;
+		if (m->rs >= 0) s->rs = (int8_t)m->rs;
+		if (m->ap >= 0) s->first_ap = (int8_t)m->ap;
+		if (m->bp >= 0) s->bp = (int8_t)m->bp;
+		g_monnames_index[i] = m->titel;
+	}
+}
+int abenteuer_monster_genus(int nr) { const struct skript_monster *m = skript_monster(nr); return !m ? 0 : m->artikel >= 0 ? m->artikel : m->wie < MONSTER_ID__END ? g_monster_name_genders[m->wie] : 0; }
+int abenteuer_monster_bekannt(int nr) { const struct skript_monster *m = skript_monster(nr); return m ? m->wie : nr; }

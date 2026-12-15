@@ -518,7 +518,7 @@ signed int init_memory(void)
 #if defined(__BORLANDC__)
 	g_monnames_index	= (char**)schick_alloc(77 * sizeof(char*));
 #else
-	g_monnames_index	= (char**)schick_alloc(79 * sizeof(char*));
+	g_monnames_index	= (char**)schick_alloc((MONSTER_ID__PLATZ + 1) * sizeof(char*));
 #endif
 	g_memslots_anis		= (struct struct_memslot_ani*)schick_alloc(37 * sizeof(struct struct_memslot_ani));
 	g_memslots_mfig		= (struct struct_memslot_fig*)schick_alloc(43 * sizeof(struct struct_memslot_fig));

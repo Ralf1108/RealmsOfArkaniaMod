@@ -47,12 +47,20 @@ const int32_t *skript_beginn(void) { return beginn_da ? beginn : NULL; }
 static struct skript_ort orte[53]; static int ort_n;
 static struct skript_gegenstand gegenstaende[SKRIPT_EIGENE_GEGENSTAENDE]; static int gegenstand_n;
 static struct skript_begleiter begleiter[SKRIPT_EIGENE_BEGLEITER]; static int begleiter_n;
+static struct skript_monster monster[SKRIPT_EIGENE_MONSTER]; static int monster_n;
 static struct skript_landweg landwege[60]; static int landweg_n;
 static struct skript_stelle stellen[256]; static int stelle_n;
 static struct skript_gebaeude gebaeude[256]; static int gebaeude_n;
 const struct skript_gebaeude *skript_gebaeude(int nr) { return nr < gebaeude_n ? &gebaeude[nr] : NULL; }
 static struct { char *datei, *name; int stellen; } eigene_dungeons[16]; static int eigener_dungeon_n;	/* ab 1 */
 const struct skript_ort *skript_ort(int nr) { return nr >= 1 && nr <= ort_n ? &orte[nr] : NULL; }
+const struct skript_monster *skript_monster(int nr) { nr -= SKRIPT_MONSTER_ERSTER; return nr >= 0 && nr < monster_n ? &monster[nr] : NULL; }
+int skript_eigener_name(const char *name, int32_t *wert)
+{
+	int i; for (i = 0; i < gegenstand_n; i++) if (!strcmp(gegenstaende[i].name, name)) { *wert = SKRIPT_GEGENSTAND_ERSTER + i; return 1; }
+	for (i = 0; i < monster_n; i++) if (!strcmp(monster[i].name, name)) { *wert = SKRIPT_MONSTER_ERSTER + i; return 1; }
+	return 0;
+}
 const struct skript_begleiter *skript_begleiter(int nr) { return nr >= 1 && nr <= begleiter_n ? &begleiter[nr - 1] : NULL; }
 const struct skript_gegenstand *skript_gegenstand(int nr) { nr -= SKRIPT_GEGENSTAND_ERSTER; return nr >= 0 && nr < gegenstand_n ? &gegenstaende[nr] : NULL; }
 const struct skript_landweg *skript_landweg(int nr) { return nr >= 1 && nr <= landweg_n ? &landwege[nr] : NULL; }
@@ -838,11 +846,63 @@ static void begleiter_block(void)
 	if (b.vorlage < 0 || b.gesicht < 0) { zeile = b.q.zeile; fehler("%s: es fehlt die Zeile %s", b.name, b.vorlage < 0 ? "wie, zum Beispiel wie vorlagen.kriegerin. Von ihr kommen Werte, Talente und Ausrüstung" : "gesicht, zum Beispiel gesicht gesichter.zwerg"); }
 	begleiter[begleiter_n] = b; eigener_name(b.name, begleiter_n + 1); begleiter_n++;
 }
+/* Wuerfel wie im Spiel: 3W6+4, 2W20, 15. Ergebnis die Vorlage n << 12 | art << 8 | fest (dice_template(), seg007.c) */
+static int32_t wuerfelvorlage(const char *wofuer, int bis)
+{
+	int32_t n = 0, art = 0, fest = 0;
+	if (tok == T_WUERFEL) {
+		n = tok_zahl; if (n < 1 || n > 15) fehler("%s: 1 bis 15 Würfel", wofuer);
+		art = tok_zahl2 == 6 ? 1 : tok_zahl2 == 20 ? 2 : tok_zahl2 == 3 ? 3 : tok_zahl2 == 4 ? 0 : -1;
+		if (art < 0) fehler("%s: das Spiel kennt nur W3, W4, W6 und W20", wofuer);
+		lies();
+		if (ist("+") || ist("-")) { const int minus = ist("-"); lies(); if (tok != T_ZAHL) fehler("%s: nach + oder - eine Zahl", wofuer); fest = minus ? -tok_zahl : tok_zahl; lies(); }
+	} else if (tok == T_ZAHL) { fest = tok_zahl; lies(); }
+	else fehler("%s: eine Zahl oder Würfel wie 3W6+4", wofuer);
+	if (fest < -128 || fest > bis) fehler("%s: der feste Teil geht bis %d", wofuer, bis);
+	return n << 12 | art << 8 | (fest & 0xff);
+}
+/* monster name "Anzeige" mit Block: wie, le, ae, mr, at, pa, rs, tp, ap, bp, artikel */
+static void monster_block(void)
+{
+	struct skript_monster m; char n[120]; int32_t w;
+	memset(&m, 0, sizeof(m)); m.q = hier(); m.wie = m.le = m.ae = m.mr = m.at = m.pa = m.rs = m.tp = m.ap = m.bp = m.artikel = -1;
+	if (monster_n == SKRIPT_EIGENE_MONSTER) fehler("höchstens %d eigene Monster", SKRIPT_EIGENE_MONSTER);
+	if (tok != T_NAME) fehler("monster: hier fehlt ein Name");
+	snprintf(n, sizeof(n), "monster.%s", tok_text); ohne_umlaute(n);
+	{ const char *p; for (p = n + 8; *p; p++) if (!islower((unsigned char)*p) && !isdigit((unsigned char)*p) && *p != '_') fehler("monster: im Namen nur Kleinbuchstaben, Ziffern und _"); }
+	if (suche_name(n, &w)) fehler("%s gibt es schon%s", n, w < SKRIPT_MONSTER_ERSTER ? " im Spiel, bitte einen anderen Namen" : "");
+	m.name = kopie(n, (int)strlen(n)); lies();
+	if (tok != T_TEXT) fehler("monster: hier fehlt der Name, den das Spiel zeigt, in Anführungszeichen");
+	if (strlen(tok_text) > 20) fehler("monster: höchstens 20 Zeichen im Namen");
+	{ const int t = fester_text(tok_text); m.titel = texte[t - SKRIPT_TEXT]; } lies(); zeilenende();
+	if (tok == T_EIN) {
+		lies();
+		while (tok != T_AUS && tok != T_ENDE) {
+			if (nimm("wie")) { name_gelesen = NULL; einzahl("wie", &w); if (!name_gelesen || strncmp(name_gelesen, "monster.", 8) || w < 1 || w >= SKRIPT_MONSTER_ERSTER) fehler("wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger"); m.wie = w; }
+			else if (nimm("le")) m.le = wuerfelvorlage("le", 255);
+			else if (nimm("ae")) m.ae = wuerfelvorlage("ae", 127);
+			else if (nimm("mr")) m.mr = wuerfelvorlage("mr", 127);
+			else if (nimm("tp")) m.tp = wuerfelvorlage("tp", 127);
+			else if (nimm("at")) { einzahl("at", &w); if (w < 0 || w > 30) fehler("at: 0 bis 30"); m.at = w; }
+			else if (nimm("pa")) { einzahl("pa", &w); if (w < 0 || w > 30) fehler("pa: 0 bis 30"); m.pa = w; }
+			else if (nimm("rs")) { einzahl("rs", &w); if (w < 0 || w > 20) fehler("rs: 0 bis 20"); m.rs = w; }
+			else if (nimm("ap")) { einzahl("ap", &w); if (w < 0 || w > 127) fehler("ap: 0 bis 127"); m.ap = w; }
+			else if (nimm("bp")) { einzahl("bp", &w); if (w < 1 || w > 20) fehler("bp: 1 bis 20"); m.bp = w; }
+			else if (nimm("artikel")) { if (nimm("der")) m.artikel = 0; else if (nimm("die")) m.artikel = 1; else if (nimm("das")) m.artikel = 2; else fehler("artikel: der, die oder das"); }
+			else fehler("in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp und artikel, nicht %s", tok_text);
+			zeilenende();
+		}
+		blockende();
+	}
+	if (m.wie < 0) { zeile = m.q.zeile; fehler("%s: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber", m.name); }
+	monster[monster_n] = m; eigener_name(m.name, SKRIPT_MONSTER_ERSTER + monster_n); monster_n++;
+}
 static void weltnamen(void)
 {
-	int tiefe = 0, im_ort = 0;
+	int tiefe = 0, im_ort = 0, vorher = T_ZEILE;
 	while (tok != T_ENDE) {
-		const int kreuzung = ist("kreuzung");
+		const int kreuzung = ist("kreuzung"), anfang = vorher == T_ZEILE || vorher == T_AUS || vorher == T_EIN;	/* Blöcke beginnen am Zeilenanfang, sonst ist es ein Name wie (monster) */
+		vorher = tok;
 		if (tok == T_EIN) tiefe++; else if (tok == T_AUS && !--tiefe) im_ort = 0;
 		if (tiefe == 1 && im_ort && nimm("plan")) { if (tok == T_TEXT) marken_lesen(orte[ort_n].name, tok_text); continue; }
 		if (tiefe || tok != T_NAME) { lies(); continue; }
@@ -855,10 +915,12 @@ static void weltnamen(void)
 			brauche(","); einzahl("x", &w); o.x = w; brauche(","); einzahl("y", &w); o.y = w;
 			if (o.x < 0 || o.x > 318 || o.y < 0 || o.y > 198) fehler("%s liegt nicht auf der Karte (0 bis 318, 0 bis 198)", o.name);
 			orte[++ort_n] = o; eigener_name(o.name, ort_n); im_ort = !kreuzung;
-		} else if (nimm("gegenstand")) {
-			gegenstand_block();
-		} else if (nimm("begleiter")) {
-			begleiter_block();
+		} else if (anfang && nimm("gegenstand")) {
+			gegenstand_block(); vorher = T_ZEILE;
+		} else if (anfang && nimm("begleiter")) {
+			begleiter_block(); vorher = T_ZEILE;
+		} else if (anfang && nimm("monster")) {
+			monster_block(); vorher = T_ZEILE;
 		} else if (nimm("weg")) {
 			if (landweg_n == 59) fehler("höchstens 59 Wege");
 			memset(&landwege[++landweg_n], 0, sizeof(landwege[0])); landwege[landweg_n].q = hier(); landwege[landweg_n].name = neuer_name("weg"); eigener_name(landwege[landweg_n].name, landweg_n);
@@ -1007,7 +1069,7 @@ static void ereignisse(void)
 		if (nimm("weg")) { weg_block(); continue; }
 		if ((ist("wegweiser") || ist("hafen")) && titel && !intern_frei) fehler("%s gehört zum Inneren des Spiels. Eigene Wege entstehen mit ort und weg", tok_text);
 		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
-		else if (nimm("gegenstand") || (ist("begleiter") && (nur_eigenstaendig("begleiter"), nimm("begleiter")))) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); if (tok == T_EIN) { int t = 0; do { if (tok == T_EIN) t++; if (tok == T_AUS) t--; lies(); } while (t && tok != T_ENDE); } }
+		else if (nimm("gegenstand") || nimm("monster") || (ist("begleiter") && (nur_eigenstaendig("begleiter"), nimm("begleiter")))) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); if (tok == T_EIN) { int t = 0; do { if (tok == T_EIN) t++; if (tok == T_AUS) t--; lies(); } while (t && tok != T_ENDE); } }
 		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("version") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("umstellung")) {
 			int32_t v; nur_eigenstaendig("umstellung"); einzahl("umstellung", &v); if (v < 2) fehler("umstellung: ab 2, denn die erste Version des Abenteuers ist 1");
@@ -1033,7 +1095,7 @@ static void ereignisse(void)
 				n = s->angaben + (s->nummer && k == SKRIPT_ALLE);
 				e = eintrag_neu(a, k, 1); if ((eintraege[e].parameter = namensliste()) > n) fehler("bei %s: höchstens %d Angaben", skript_ereignisnamen[a], n); eintrag_block(e);
 			}
-		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, lade, beginn, ort, kreuzung, weg, wegweiser, hafen, merker, zahl, variable, inhalt, gegenstand, begleiter, funktion, dungeon und bei");
+		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, lade, beginn, ort, kreuzung, weg, wegweiser, hafen, merker, zahl, variable, inhalt, gegenstand, begleiter, monster, funktion, dungeon und bei");
 	}
 }
 
@@ -1119,7 +1181,7 @@ static int lade_alle(int n, char **namen, char **inhalte)
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
 	streu_suche("", 0, 1); meldung[0] = 0; d0 = datei_erste = datei_n; funktion_alt = f0; alias_alt = a0; ruf_n = 0; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
 	if (setjmp(fehlersprung)) { fassung = fassung0; intern_frei = intern0; datei_n = d0; code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
-	version = 1; version_da = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = gegenstand_n = begleiter_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
+	version = 1; version_da = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = gegenstand_n = begleiter_n = monster_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
 	kopfzeilen(n, namen, inhalte);
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); weltnamen(); }
 	datei_n = d0;

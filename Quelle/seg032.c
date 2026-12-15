@@ -1139,8 +1139,17 @@ signed int do_fight(const signed int fight_id)
 
 	/* set some pointers */
 	g_scenario_buf = (struct scenario*)(((HugePt)g_buffer8_ptr) + 64100L);
+#if defined(__BORLANDC__)
 	g_monster_dat_buf = (struct monster*)(((HugePt)g_scenario_buf) + sizeof(struct scenario));
 	g_current_fight = (struct fight*)(((HugePt)g_monster_dat_buf) + 79L * sizeof(struct monster));
+#else
+	/* eigener Speicher, damit hinter den 79 des Spiels die eigenen Monster des Abenteuers Platz haben */
+	{
+		static struct monster monster_platz[MONSTER_ID__PLATZ];
+		g_current_fight = (struct fight*)(((HugePt)g_scenario_buf) + sizeof(struct scenario) + 79L * sizeof(struct monster));
+		g_monster_dat_buf = monster_platz;
+	}
+#endif
 
 	read_fight_lst(fight_id);
 
@@ -1206,6 +1215,10 @@ signed int do_fight(const signed int fight_id)
 	handle = load_archive_file(ARCHIVE_FILE_MONSTER_DAT);
 	read_archive_file(handle, (uint8_t*)g_monster_dat_buf, 79 * sizeof(struct monster));
 	close(handle);
+#if !defined(__BORLANDC__)
+	/* eigene Monster des Abenteuers hinter denen des Spiels */
+	abenteuer_monster();
+#endif
 
 	/* clear all dropped weapons */
 	g_fig_dropped_counter = 0;
