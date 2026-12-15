@@ -407,6 +407,7 @@ EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der D
 EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return skript_lies(name); }
 EMSCRIPTEN_KEEPALIVE uint8_t *spiel_karte(void) { return g_dng_map; }
 EMSCRIPTEN_KEEPALIVE int spiel_breite(void) { return g_map_size_x; }
+EMSCRIPTEN_KEEPALIVE int spiel_ende(void) { return g_game_state == GAME_STATE_OUTRO; }	/* abenteuer_ende ist gelaufen */
 
 /* Pruefung der JSON-Dateien (daten.mjs) */
 EMSCRIPTEN_KEEPALIVE const char *daten(const char *art, const char *json) { return daten_probe(art, json); }

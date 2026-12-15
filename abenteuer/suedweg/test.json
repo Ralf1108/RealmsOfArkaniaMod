@@ -1,7 +1,7 @@
 {
   "sonst": {"UMKEHREN ODER": "WEITERREISEN"},
-  "wege": {
-    "Lösung": [
+  "tests": {
+    "Ablauf": [
       {"pruefe": {"ort": 1, "x": 24, "y": 11}},
       {"stadt": [9, 10]},
       {"stadt": [24, 11]},

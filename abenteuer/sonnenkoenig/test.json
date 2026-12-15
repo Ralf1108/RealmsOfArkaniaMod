@@ -1,0 +1,27 @@
+{
+  "sonst": {"ALTER MANN": "WEITERGEHEN", "OBELISKEN": "SCHWEIGEN"},
+  "tests": {
+    "Ablauf": [
+      {"erwarte": "SEIT DREI TAGEN"},
+      {"geh": [0, 3, 7], "antworte": {"FEINE LÖCHER": "GEDUCKT", "ALTER MANN": "WASSER GEBEN"}, "erwarte": "ER TRINKT GIERIG", "pruefe": {"harun": 2}},
+      {"geh": [0, 10, 12], "truhe": [10, 11], "erwarte": "GRABRÄUBER"},
+      {"geh": [0, 7, 14]},
+      {"geh": [0, 7, 15], "erwarte": "RÜHRT SICH NICHT"},
+      {"geh": [0, 3, 7], "erwarte": "VERGESST DAS NICHT"},
+      {"geh": [0, 12, 7], "erwarte": "KAMPF 23"},
+      {"geh": [0, 3, 4], "erwarte": "FEINER SAND"},
+      {"geh": [0, 13, 2], "antworte": {"VOR DEN OBELISKEN": "DER KÖNIG"}, "erwarte": "FLAMMEN ROT", "pruefe": {"obelisk_gelöst": 0}},
+      {"geh": [0, 14, 1], "erwarte": "EIN KRUG", "pruefe": {"krug_leer": 1}},
+      {"geh": [0, 13, 2], "antworte": {"VOR DEN OBELISKEN": "DER SCHATTEN"}, "erwarte": "LEUCHTEN GOLDEN", "pruefe": {"obelisk_gelöst": 1}},
+      {"geh": [0, 8, 2], "truhe": [8, 1], "erwarte": "SEIDE"},
+      {"geh": [0, 3, 1], "erwarte": "KAMPF 24"},
+      {"geh": [0, 1, 1], "ebene": 1},
+      {"geh": [1, 4, 4], "erwarte": "KÄFER"},
+      {"geh": [1, 10, 6], "erwarte": "KAMPF 27"},
+      {"geh": [1, 11, 7], "truhe": [11, 8], "erwarte": "SONNENSCHEIBE", "pruefe": {"sonnenscheibe": 1}},
+      {"geh": [1, 1, 1], "ebene": 0},
+      {"geh": [0, 3, 7], "erwarte": "GEHT VORAUS"},
+      {"geh": [0, 7, 15], "erwarte": "ABENTEUER BESTANDEN"}
+    ]
+  }
+}

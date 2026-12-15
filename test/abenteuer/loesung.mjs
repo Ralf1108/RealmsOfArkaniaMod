@@ -1,8 +1,10 @@
-// Spielt ein eigenes Abenteuer durch: node abenteuer/spielen.mjs <Ordner>. Die Wege stehen in <Ordner>/loesung.json, beschrieben in docs/dsa-script/abenteuer-bauen.md
-// Laufen, Türen, Treppen, Truhen, Speichern und Laden macht das Spiel selbst. Nur Bedienung kommt von hier, Kämpfe gelten als gewonnen.
+// Spielt ein eigenes Abenteuer durch: node abenteuer/spielen.mjs <Ordner>
+//   loesung.json: der kürzeste Weg zum Sieg, nur Handlungen. Am Ende muss abenteuer_ende gelaufen sein.
+//   test.json: benannte Tests, dazu erwarte und pruefe. Beides beschrieben in docs/dsa-script/abenteuer-bauen.md, Abschnitt Durchspielen
+// Laufen, Türen, Treppen, Truhen, Speichern und Laden macht das Spiel selbst. Nur Bedienung kommt von hier.
 import fs from 'node:fs';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const SCHRITT = ['geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'antworte', 'proben', 'kampf', 'erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2 };
+const HANDLUNG = ['geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2 };
 
 /* Zeilen mit Anweisungen, die kein Weg erreicht hat. Angaben wie eingang oder plan zählen nicht */
 const ANGABE = /^(sonst$|stelle |gebäude |gebaeude |truhe |eingang |ausgang |plan |von |länge |laenge |kampftext\b|ankunft|schritt$|bilder |abblenden|schloss |öffnen\b|oeffnen\b|falle\b|beute$|inhalt |proviant |geld \d|ap \d+$|wiederhole$|nichts$|bis |abbruch$|weiter$)/;
@@ -14,23 +16,38 @@ function unerreicht(ordner, erreicht) {
   });
 }
 
-export async function loesung(lade, skriptzeilen, laufzeitfehler, ordner) {
-  const datei = ordner + '/loesung.json', name = ordner.replace(/[\\/]+$/, '').split(/[\\/]/).pop(); process.exitCode = 1;
-  if (!fs.existsSync(datei)) return console.log(`${datei} fehlt. Beschreibung: docs/dsa-script/abenteuer-bauen.md, Abschnitt Durchspielen`);
-  let L; try { L = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch (e) { return console.log(`loesung.json: ${e.message}`); }
-  if (!L.wege || !Object.keys(L.wege).length) return console.log('loesung.json: "wege" fehlt');
-  const falsch = []; for (const [w, S] of Object.entries(L.wege)) S.forEach((s, i) => {
-    for (const k of Object.keys(s)) if (k === 'speichern_laden') falsch.push(`Weg ${w}, Schritt ${i + 1}: speichern_laden entfällt, das geschieht nach jedem Schritt von selbst`); else if (!SCHRITT.includes(k)) falsch.push(`Weg ${w}, Schritt ${i + 1}: ${k} gibt es nicht. Möglich: ${SCHRITT.join(', ')}`);
-    if (s.proben && !(s.proben in PROBEN)) falsch.push(`Weg ${w}, Schritt ${i + 1}: proben: ${Object.keys(PROBEN).join(', ')}`); if (s.kampf && !(s.kampf in KAMPF)) falsch.push(`Weg ${w}, Schritt ${i + 1}: kampf: ${Object.keys(KAMPF).join(', ')}`); });
-  if (falsch.length) return console.log(falsch.join('\n'));
-  const welcher = process.argv.indexOf('--weg'), nur = welcher > 0 ? process.argv[welcher + 1] : null; let schlecht = 0, n = 0, schritte = 0;
-  for (const [w, S] of Object.entries(L.wege)) if (!nur || nur === w) { n++; schritte += S.length; if (!await ein_weg(lade, w, S, L.sonst ?? {}, laufzeitfehler, ordner)) schlecht++; laufzeitfehler.clear(); }
-  if (!n) return console.log(`den Weg ${nur} gibt es nicht`);
-  const u = nur ? [] : unerreicht(ordner, skriptzeilen); if (u.length) console.log(`Kein Weg kam zu diesen Anweisungen:\n${u.join('\n')}`);
-  console.log(`${name}: ${n} Wege, ${schritte} Schritte, ${schlecht ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
+/* Liest loesung.json oder test.json. Ergebnis: [[Name, Schritte], ...], null = Datei fehlt. Fehler in falsch */
+function lies(ordner, datei, falsch) {
+  const p = `${ordner}/${datei}`; if (!fs.existsSync(p)) return [null, {}];
+  let L; try { L = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { falsch.push(`${datei}: ${e.message}`); return [[], {}]; }
+  const test = datei === 'test.json', W = test ? Object.entries(L.tests ?? {}) : [['Lösung', L.schritte ?? []]], erlaubt = test ? [...HANDLUNG, ...PRUEFUNG] : HANDLUNG;
+  for (const k of Object.keys(L)) if (!['sonst', test ? 'tests' : 'schritte'].includes(k)) falsch.push(`${datei}: ${k} gibt es nicht. Möglich: sonst, ${test ? 'tests' : 'schritte'}`);
+  if (!W.length || !W[0][1].length) falsch.push(`${datei}: ${test ? '"tests" ist leer' : '"schritte" ist leer'}`);
+  for (const [w, S] of W) S.forEach((s, i) => {
+    const wo = `${datei}, ${test ? `Test ${w}, ` : ''}Schritt ${i + 1}`;
+    for (const k of Object.keys(s))
+      if (k === 'speichern_laden') falsch.push(`${wo}: speichern_laden entfällt, das geschieht nach jedem Schritt von selbst`);
+      else if (!test && PRUEFUNG.includes(k)) falsch.push(`${wo}: ${k} gehört in test.json. In loesung.json stehen nur Handlungen, das Ende prüft das Werkzeug selbst`);
+      else if (!erlaubt.includes(k)) falsch.push(`${wo}: ${k} gibt es nicht. Möglich: ${erlaubt.join(', ')}`);
+    if (s.proben && !(s.proben in PROBEN)) falsch.push(`${wo}: proben: ${Object.keys(PROBEN).join(', ')}`); if (s.kampf && !(s.kampf in KAMPF)) falsch.push(`${wo}: kampf: ${Object.keys(KAMPF).join(', ')}`);
+  });
+  return [W, L.sonst ?? {}];
 }
 
-async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner) {
+export async function loesung(lade, skriptzeilen, laufzeitfehler, ordner) {
+  const name = ordner.replace(/[\\/]+$/, '').split(/[\\/]/).pop(), falsch = []; process.exitCode = 1;
+  const [L, sonstL] = lies(ordner, 'loesung.json', falsch), [T, sonstT] = lies(ordner, 'test.json', falsch);
+  if (!L && !T) return console.log(`In ${ordner} fehlen loesung.json und test.json. Beschreibung: docs/dsa-script/abenteuer-bauen.md, Abschnitt Durchspielen`);
+  if (falsch.length) return console.log(falsch.join('\n'));
+  const i = process.argv.indexOf('--test'), nur = i > 0 ? process.argv[i + 1] : null; let schlecht = 0, n = 0;
+  const alle = [...(L ?? []).map(([w, S]) => [w, S, sonstL, true]), ...(T ?? []).map(([w, S]) => [w, S, sonstT, false])];
+  for (const [w, S, sonst, ende] of alle) if (!nur || nur === w) { n++; if (!await ein_weg(lade, w, S, sonst, laufzeitfehler, ordner, ende)) schlecht++; laufzeitfehler.clear(); }
+  if (!n) return console.log(`den Test ${nur} gibt es nicht`);
+  const u = nur ? [] : unerreicht(ordner, skriptzeilen); if (u.length) console.log(`Keine Lösung und kein Test kam zu diesen Anweisungen:\n${u.join('\n')}`);
+  console.log(`${name}: ${L ? 'Lösung und ' : 'keine Lösung, '}${T ? T.length : 0} Tests, ${schlecht ? `${schlecht} NICHT BESTANDEN` : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
+}
+
+async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende) {
   const S = await lade(), M = S.M, log = []; let antworten = {}, fehler = 0;
   const klar = s => s.replace(/[\x80-\xff]/g, c => ({ '\x8e': 'Ä', '\x99': 'Ö', '\x9a': 'Ü', '\x84': 'ä', '\x94': 'ö', '\x81': 'ü', '\xe1': 'ß' })[c] ?? c).replace(/@/g, ' ');
   M.spieler = (kopf, liste) => {
@@ -64,7 +81,7 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner) {
   const MERKER = fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).flatMap(f => [...fs.readFileSync(`${ordner}/${f}`, 'utf8').matchAll(/^merker\s+([^\s=\[]+)\s*(?:=\s*[-\w.]+\s*)?(?:#.*)?$/gm)].map(m => m[1]));
   const zustand = () => ({ ort: [wert('ort'), wert('dungeon_nr'), ...wo(), wert('blick')], karte: [...M.HEAPU8.slice(M._spiel_karte(), M._spiel_karte() + 512)], merker: MERKER.map(m => wert(m)) });
   const speichern_laden = () => {
-    const vor = zustand(); M._spiel_tun(1, 0); M._spiel_tun(2, 0); const nach = zustand();
+    const vor = zustand(), l = log.length; M._spiel_tun(1, 0); M._spiel_tun(2, 0); log.length = l; const nach = zustand();   // die Fragen beim Speichern gehören nicht ins Protokoll
     if (String(vor.ort) !== String(nach.ort)) throw new Error(`nach Speichern und Laden: Ort, Dungeon, Ebene, x, y, Blick sind ${nach.ort} statt ${vor.ort}`);
     const k = vor.karte.findIndex((v, i) => v !== nach.karte[i]); if (k >= 0) throw new Error(`nach Speichern und Laden ist die Karte anders: Feld ${k % 16},${k >> 4 & 15}`);
     MERKER.forEach((m, i) => { if (vor.merker[i] !== nach.merker[i]) throw new Error(`nach Speichern und Laden ist ${m} ${nach.merker[i]} statt ${vor.merker[i]}`); });
@@ -110,10 +127,11 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner) {
       const neu = log.slice(ab).join('\n');
       if (s.erwarte && !s.erwarte.split('|').some(t => neu.includes(t))) throw new Error(`Text fehlt: ${s.erwarte}\n  gelesen: ${neu}`);
       for (const [m, w] of Object.entries(s.pruefe ?? {})) if (wert(m) !== w) throw new Error(`${m} ist ${wert(m)} statt ${w}`);
-      if (i < SCHRITTE.length - 1) speichern_laden();   // nach dem letzten ist das Spiel meist schon zu Ende
-    } catch (e) { fehler++; console.log(`Weg ${name}, Schritt ${i + 1} ${t}\n  ${e instanceof WebAssembly.RuntimeError || !e.message ? e.abbruch ? 'Das Spiel kommt nicht weiter, vermutlich eine Endlosschleife' : e.stack ?? e : e.message}\n  Ort ${wo()} Blick ${wert('blick')}`); break; }
+      if (!M._spiel_ende()) speichern_laden();
+    } catch (e) { fehler++; console.log(`${ende ? 'Lösung' : `Test ${name}`}, Schritt ${i + 1} ${t}\n  ${e instanceof WebAssembly.RuntimeError || !e.message ? e.abbruch ? 'Das Spiel kommt nicht weiter, vermutlich eine Endlosschleife' : e.stack ?? e : e.message}\n  Ort ${wo()} Blick ${wert('blick')}`); break; }
   }
+  if (ende && !fehler && !M._spiel_ende()) { fehler++; console.log(`Lösung: nach dem letzten Schritt ist das Abenteuer nicht zu Ende. Kam abenteuer_ende?\n  zuletzt gelesen: ${log.slice(-3).join(' / ')}\n  Ort ${wo()}`); }
   if (process.argv.includes('--laut')) console.log(log.join('\n'));
   for (const f of laufzeitfehler) { fehler++; console.log(f); }
-  console.log(`Weg ${name}: ${SCHRITTE.length} Schritte, ${fehler ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); return !fehler;
+  console.log(`${ende ? 'Lösung' : `Test ${name}`}: ${SCHRITTE.length} Schritte, ${fehler ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); return !fehler;
 }

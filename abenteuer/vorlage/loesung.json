@@ -1,16 +1,9 @@
 {
-  "wege": {
-    "Lösung": [
-      {"pruefe": {"ort": 1, "x": 9, "y": 5}},
-      {"stadt": [7, 4], "erwarte": "ZWEI MÄGDE"},
-      {"stadt": [6, 4]},
-      {"hinein": [6, 3], "antworte": {"EHERING": "EIN ANDERMAL"}, "pruefe": {"auftrag": 0, "dungeon_nr": 0, "x": 6, "y": 4}},
-      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH"}, "erwarte": "KELLERTÜR", "pruefe": {"auftrag": 1, "dungeon_nr": 1}},
-      {"geh": [0, 8, 8], "erwarte": "NETZE|FÄDEN|KNIRSCHT"},
-      {"geh": [0, 5, 2], "erwarte": "KAMPF 1"},
-      {"geh": [0, 2, 1], "truhe": [1, 1], "erwarte": "GOLDRING", "pruefe": {"ring_gefunden": 1}},
-      {"geh": [0, 8, 10], "pruefe": {"dungeon_nr": 0, "ort": 1, "x": 6, "y": 4}},
-      {"hinein": [6, 3], "erwarte": "ABENTEUER BESTANDEN"}
-    ]
-  }
+  "schritte": [
+    {"stadt": [6, 4]},
+    {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH"}},
+    {"geh": [0, 2, 1], "truhe": [1, 1]},
+    {"geh": [0, 8, 10]},
+    {"hinein": [6, 3]}
+  ]
 }
