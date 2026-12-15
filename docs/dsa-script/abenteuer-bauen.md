@@ -245,7 +245,7 @@ Je Eintrag stehen in `nutzung.json` die Zahl, die Stufe, die Befehle (`talentpro
 Grenzen:
 - Gezählt sind Stellen, nicht wie oft sie beim Spielen laufen. Eine Probe an einem viel besuchten Ort zählt einmal.
 - Die Stufen hängen von der Größe des Abenteuers ab. In einem kleinen Abenteuer ist fast alles selten.
-- Ein Talent als Zahl (`talentprobe(held, 10, 0)`) oder nur in einer Variablen fehlt. Für Zahlen meldet die Prüfung einen Hinweis.
+- Talente, Zauber und Eigenschaften als Zahl (`talentprobe(held, 10, 0)`) sind ein Fehler, nur Namen gehen. Kommt der Wert aus einer Variablen, zählt die Stelle, an der der Name steht, also etwa `t = talent.klettern`.
 - Bei den Zaubern weiß die Übersicht aus der Zaubertabelle des Originals nur, ob sie im Kampf, außerhalb oder beides gehen. Ob einer außerhalb des Kampfs etwas bewirkt, ist nur für Foramen (Türen), Flim Flam (Licht) und Sanftmut (Tollwut) geprüft.
 
 Ändert sich das Skript, meldet die Prüfung `nutzung.json` als veraltet.
@@ -266,6 +266,11 @@ Grenzen:
 | Heilkunde Wunden | Lager | nicht im Skript, aber im Lager das wichtigste Heiltalent |
 
 Fallen spürt in der Schicksalsklinge meist Gefahrensinn auf. Sinnesschärfe findet im Dungeon vor allem Geheimtüren.
+
+Im Lager (Grundspiel, `Quelle/seg051.c`, nachgelesen):
+- **Kräuter suchen:** je Kraut ein W100 gegen seine Chance (Tarnele 45 %, Kairanhalm 1 %), dann eine Probe auf Pflanzenkunde. Erschwernis: Schwierigkeit des Krauts (4 bis 18) minus gesuchte Stunden plus Aufschlag des Orts. Längeres Suchen macht es leichter.
+- **Vorräte auffüllen:** Wasser mit Wildnisleben, Jagd mit Fährtensuchen. Efferds und Firuns Segen ersetzen die Probe.
+- **Wache:** keine Probe. Ein Überfall kommt ohne Wache in etwa 59 % der Nächte, mit Wache in etwa 9 %, unter Travias Segen nie. Das Spiel prüft nur, ob die erste Wache besetzt ist.
 
 ### Durchspielen
 

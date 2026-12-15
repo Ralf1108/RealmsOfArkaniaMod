@@ -75,7 +75,7 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 |---|---|
 | Dateien | `start.abt` und alle genannten Dateien sind da, keine doppelt, überall dieselbe Fassung |
 | Sprache | Schreibweise, Einrückung, unbekannte Namen mit Vorschlag, Zahl der Angaben, Texte zu lang, unbekannte Zeichen, Merker, die sich nur lesen lassen |
-| Feste Angaben | Held 0 bis 6, Nummern von Gesicht, Bild, Klang, Gegenstand, Talent und so weiter, falscher Vorsatz (`talent.` statt `gegenstand.`), Text statt Zahl und umgekehrt, Platz einer Liste, Teilen durch 0, Platzhalter und Werte bei `format` |
+| Feste Angaben | Held 0 bis 6, Nummern von Gesicht, Bild, Klang, Gegenstand, Talent und so weiter, falscher Vorsatz (`talent.` statt `gegenstand.`), Talent, Zauber oder Eigenschaft als Zahl statt mit Namen, Text statt Zahl und umgekehrt, Platz einer Liste, Teilen durch 0, Platzhalter und Werte bei `format` |
 | JSON | Schlüssel, Werte, Maße der Pläne, Grenzen wie 44 Türen |
 | Stadt | `gebäude` im Skript steht im Stadtplan, Gebäude an einer Straße, Wegweiser aus `weg` im Stadtplan, `stelle` und `beginn` auf einer Straße. Gilt auch für Stadtpläne des Originals |
 | Dungeon | Eingang, `stelle` und Treppenziel sind begehbar, `truhe` steht auf einer Truhe, Ebene vorhanden |
@@ -90,7 +90,7 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 - Gebäude `sonder` ohne Block `gebäude`, Abenteuer ohne Beginn.
 - Neue Version gegenüber `versionen.json`: Merker, deren Wert verloren geht, neue Merker ohne Umstellung, fehlende Orte und Dungeons. Bei gleicher Version und anderem Spielstand ist es ein Fehler, siehe [Version festhalten](docs/dsa-script/abenteuer-bauen.md#version-festhalten).
 - Funktion, Merker oder Datei wird nicht benutzt, Zeile wird nie erreicht.
-- Talent, Zauber oder Eigenschaft als Zahl statt mit Namen, `nutzung.json` veraltet.
+- `nutzung.json` veraltet.
 - Ein Wert wird gesetzt, aber nie gelesen (meist ein Tippfehler), ein Merker wird nie gesetzt.
 - `%s` oder `%d` in einem Text ohne `format`.
 - Zwei Felder lange Tiere (Hund, Wolf, Tiger, Löwe) mit dem hinteren Feld im Hindernis.
@@ -184,6 +184,6 @@ Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl 
 
 ## Geprüft und ungeprüft
 
-Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (89 Fälle) und 127 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
+Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (91 Fälle) und 127 Sprachfällen, alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
 
 Ungeprüft: das Werkzeug unter Linux und macOS, die Prüfung im Windows- und Linux-Bau des Spiels.
