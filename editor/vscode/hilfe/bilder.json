@@ -1,0 +1,146 @@
+{
+  "hügel_tag": {
+    "text": "Hügelland unter einem kahlen Baum.",
+    "im_spiel": "Auf Reisen: Kräuterplatz und Rastplatz zum Auffüllen von Wasser und Vorräten an vielen Landwegen, dazu Reiseereignis 107 (steiler Hang, Skelellen–Phexcaer) und 135 (Rundweg am Einsiedlersee)."
+  },
+  "heerlager_abendrot": {
+    "text": "Reiter und Lager unter rotem Abendhimmel.",
+    "im_spiel": "Lager in der Wildnis (Menü „Lager“ auf Reisen)."
+  },
+  "tempel": {
+    "text": "Tempelhalle mit Altar und Priester.",
+    "im_spiel": "Jeder Tempel in den Städten, dazu Phexcaers Drogentempel. Das Zeichen des Gottes legt das Spiel darüber (siehe götter.…)."
+  },
+  "heiler": {
+    "text": "Alter Mann mit Turban und weißem Bart.",
+    "im_spiel": "Trotz des Namens: die Herberge (Zimmer mieten), auch das Gasthaus mit Herberge in Thorwal. Den Heiler zeigt feilscher."
+  },
+  "schmied": {
+    "text": "Schmied vor der glühenden Esse.",
+    "im_spiel": "Jeder Schmied in den Städten."
+  },
+  "hafen": {
+    "text": "Hafen mit Segelschiff.",
+    "im_spiel": "Jeder Hafen beim Buchen einer Passage."
+  },
+  "fluss": {
+    "text": "Flusslauf mit Furt.",
+    "im_spiel": "Reiseereignisse mit einer Furt an mehreren Landwegen, zum Beispiel Varnheim–Auplog."
+  },
+  "hütte_am_see": {
+    "text": "Holzhütte am See mit Boot.",
+    "im_spiel": "Reiseereignisse mit einer Hütte am Weg (hineingehen?) und die Hütte des Einsiedlers am Einsiedlersee."
+  },
+  "auf_see": {
+    "text": "Meer, vom Deck eines Schiffs aus.",
+    "im_spiel": "Überfall durch Piraten auf einer Seereise."
+  },
+  "stube": {
+    "text": "Wohnstube mit Tisch und Kamin.",
+    "im_spiel": "Bürgerhäuser in den Städten (Einbruch, Bewohner), auch die Häuser in Daspota."
+  },
+  "burg_dämmerung": {
+    "text": "Burg in der Dämmerung.",
+    "im_spiel": "Reiseereignis 100: Eingang zur Ruine des Schwarzmagiers (Rybon–Thoss), und der Weg zu Hyggeliks Ruine."
+  },
+  "herberge_abend": {
+    "text": "Haus mit erleuchteten Fenstern am Abend.",
+    "im_spiel": "Gasthäuser am Weg auf Reisen (etwa „Am Ingval“ bei Vaermhag, „Langschiff“ bei Brendhil, „Adlerfels“ bei Manrin) und Reiseereignis 46, die verfallene Herberge zwischen Daspota und Ottarje."
+  },
+  "stammtisch": {
+    "text": "Thorwaler beim Trinken.",
+    "im_spiel": "Gespräch mit dem Wirt in der Taverne."
+  },
+  "krämer": {
+    "text": "Krämerin hinter dem Ladentisch.",
+    "im_spiel": "Jeder Krämer in den Städten."
+  },
+  "waffenhändler": {
+    "text": "Händler vor einer Wand voller Waffen.",
+    "im_spiel": "Jeder Waffenhändler in den Städten."
+  },
+  "markt": {
+    "text": "Marktstraße.",
+    "im_spiel": "Markttag in den Städten."
+  },
+  "geisterschiff_mond": {
+    "text": "Geisterschiff im Mondlicht.",
+    "im_spiel": "Auf einer Seereise taucht das Totenschiff auf; man kann es betreten."
+  },
+  "schiff_im_strudel": {
+    "text": "Schiff im Strudel.",
+    "im_spiel": "Das Totenschiff geht unter (Falle nach dem Betreten, auch beim Verlassen), und das Boot in der Piratenhöhle auf Manrek, das aufs offene Meer treibt."
+  },
+  "gehöft": {
+    "text": "Bauernhof von oben.",
+    "im_spiel": "Die Schicksalsklinge zeigt dieses Bild nirgends. Frei für eigene Abenteuer."
+  },
+  "wirt": {
+    "text": "Mann mit Pelzkragen an einer Tür.",
+    "im_spiel": "Trotz des Namens: beim Besuch eines Bürgerhauses, wenn jemand öffnet."
+  },
+  "hirsche": {
+    "text": "Hirsche im hohen Gras.",
+    "im_spiel": "Jagd auf Karen (Zufallsbegegnung) und Jagden in den Reiseereignissen 41 (Varnheim–Auplog), 48 (Daspota–Ottarje) und 141 (Querverbindung)."
+  },
+  "kräuterhändlerin": {
+    "text": "Kräuterhändlerin unter getrockneten Kräutern.",
+    "im_spiel": "Jeder Kräuterhändler in den Städten."
+  },
+  "feilscher": {
+    "text": "Mann in prächtigem Gewand vor Regalen mit Fläschchen.",
+    "im_spiel": "Jeder Heiler in den Städten, dazu Heiler und Apotheke in Phexcaer."
+  },
+  "bordell": {
+    "text": "Bordell.",
+    "im_spiel": "Das Bordell in Phexcaer."
+  },
+  "wildschweine": {
+    "text": "Wildschweine im Wald.",
+    "im_spiel": "Jagd auf Wildschweine (Zufallsbegegnung) und Reiseereignisse 22 (Rukian–Angbodirtal) und 70 (Ala–Thoss und Tjanset–Thoss)."
+  },
+  "boronstempel": {
+    "text": "Dunkle Halle mit Altar unter einem Auge.",
+    "im_spiel": "Der Altar in der Kultstätte des Namenlosen."
+  },
+  "schenke_voll": {
+    "text": "Volle Schenke.",
+    "im_spiel": "Jede Taverne in den Städten."
+  },
+  "löwe_geflügelt": {
+    "text": "Geflügelter Löwe, ein Greif.",
+    "im_spiel": "Reiseereignis 37: der Greif zwischen Phexcaer und Einsiedlersee."
+  },
+  "auerochsen": {
+    "text": "Auerochsen am Waldrand.",
+    "im_spiel": "Jagd auf Auerochsen (Zufallsbegegnung) und Reiseereignis 4 (Serske–Breida)."
+  },
+  "schlange": {
+    "text": "Riesige Schlange zwischen Steinen.",
+    "im_spiel": "Zufallsbegegnung mit einer Kvillotter auf den meisten Landwegen, nicht rund um Thorwal und nicht zwischen Rovamund und Skelellen. Im Original-DOS-Spiel nie zu sehen (Fehler bei den Zufallsbegegnungen, in diesem Bau behoben)."
+  },
+  "krake": {
+    "text": "Krake greift ein Schiff an.",
+    "im_spiel": "Ein Krakenmolch greift auf einer Seereise an, 5 % je Passage, nicht mit dem Wunder Efferds."
+  },
+  "bär": {
+    "text": "Bär in einer Höhle.",
+    "im_spiel": "Der Höhlenbär in der Goblinhöhle, und die Jagd auf einen Höhlenbären auf den Wegen um Phexcaer und den Einsiedlersee, Felsteyn–Orkanger und Rybon–Thoss. Die Jagd sieht man im Original-DOS-Spiel nie (Fehler bei den Zufallsbegegnungen, in diesem Bau behoben)."
+  },
+  "nashorn": {
+    "text": "Nashorn auf einer Wiese.",
+    "im_spiel": "Jagd auf ein Nashorn (Zufallsbegegnung) und Reiseereignis 111 (Skelellen–Phexcaer)."
+  },
+  "tor_im_fels": {
+    "text": "Tür mit Auge in einer Felswand.",
+    "im_spiel": "Der Eingang eines Dungeons in einer Stadt (öffnen und hinein?)."
+  },
+  "schlägerei": {
+    "text": "Orks im Kampf, Spielende.",
+    "im_spiel": "Das Ende, wenn die Zeit abgelaufen ist und die Orks Thorwal erobern."
+  },
+  "am_lagerfeuer": {
+    "text": "Helden am Feuer.",
+    "im_spiel": "Lager in einer Stadt oder im Dungeon."
+  }
+}
