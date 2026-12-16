@@ -45,6 +45,7 @@ Mehr: `docs/dsa-script/abenteuer-bauen.md`, Abschnitt „Neu laden, während das
 | Test ohne VS Code | `node editor/vscode/test/kern_test.js` |
 | Test in VS Code | `node editor/vscode/test/vscode_test.js`, mit `DSA_PROGRAMM=<SCHICK_PORT.EXE>` auch Spiel starten und beenden. Startet VS Code mit eigenem, leerem Profil |
 | Packen und installieren | `python editor/vscode/packen.py --einbauen`, danach in VS Code „Developer: Reload Window“ |
+| Icons | `icon.py` schneidet sie beim Packen aus den Spieldaten (`DSA_GAME_DIR`, sonst Ordner von GOG): die Kugel aus dem Logo „Das Schwarze Auge“ (`DSALOGO.DAT` in `DSAGEN.DAT`) und den roten Schriftzug „Die Schicksalsklinge“ aus dem Intro (`TLOGO.ULI`). Für `.abt`-Dateien nur die Kugel. Sie sind geschützt und stehen nur in der `.vsix`, nie im Repo |
 | Ausprobieren ohne Installation | in VS Code diesen Ordner öffnen und F5 („Run Extension“), oder `code --extensionDevelopmentPath=editor/vscode abenteuer/muehle` |
 
 Aufbau: `kern.js` enthält alles ohne VS Code (Vorschläge, Hilfe, eigene Namen, Meldungen der Prüfung), `extension.js` verbindet es mit dem Editor und startet Prüfung und Spiel. Ohne fremde Pakete, ohne Übersetzen.

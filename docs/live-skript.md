@@ -72,7 +72,7 @@ Ordner `editor/vscode/`, Bedienung und Einstellungen in seiner [README](../edito
 - **Prüfung:** nach jedem Speichern einer `.abt`-, `.json`- oder `.png`-Datei `abenteuer/pruefen.mjs <ordner>` mit dem Node von VS Code (`ELECTRON_RUN_AS_NODE`). Fehler rot, Hinweise gelb, Ergebnis in der Statusleiste. Eine neue Prüfung bricht die laufende ab.
 - **Spiel:** `SCHICK_PORT.EXE --abenteuer <ordner> --fenstermodus` mit `DSA_BEOBACHTEN=1`, Ausgabe im Bereich „DSA Script“. Speichern löst so das Neuladen aus Stufe 1 aus.
 - **Bausteine:** `snippets/dsa-script.json`.
-- **Installieren:** `python editor/vscode/packen.py --einbauen` packt eine `.vsix` ohne npm und schreibt das Repo als Vorgabe für `dsaScript.repo` hinein.
+- **Installieren:** `python editor/vscode/packen.py --einbauen` packt eine `.vsix` ohne npm und schreibt das Repo als Vorgabe für `dsaScript.repo` hinein. Die Icons (Logo „Das Schwarze Auge“, Schriftzug „Die Schicksalsklinge“) schneidet `icon.py` dabei aus den Spieldaten, ins Repo kommen sie nicht.
 
 **Geprüft:** `node editor/vscode/test/kern_test.js` (Vorschläge, Hilfe, Angaben, eigene Namen, Meldungen, Grammatik, Einrücken). `node editor/vscode/test/vscode_test.js` startet ein echtes VS Code mit leerem Profil: Sprache, Farben (über den inneren Befehl `_workbench.captureSyntaxTokens`), Vorschläge, Bausteine, Angaben, Hilfe, Definition, Fehler nach Speichern und wieder weg, mit `DSA_PROGRAMM` auch Spiel starten und beenden. **Nicht geprüft:** eine längere Sitzung von Hand, Linux und macOS.
 
