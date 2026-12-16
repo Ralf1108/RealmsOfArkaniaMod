@@ -3,6 +3,7 @@
 # Lösung: beim Müller den Auftrag annehmen, über die Kreuzung zur Mühle, Jelka auf Ebene 2 befreien (Wein, Schleichen oder Kampf), zurück zum Müller.
 dsa_script 1.0
 abenteuer "Die Mühle am Schwarzbach"
+version 2
 
 beginn dorf, platz, nord
 
@@ -15,6 +16,11 @@ merker jelka_frei
 merker ankunft_tag                   # für die Frist von sieben Tagen
 
 inhalt muehlenkiste = gegenstände.weinflasche, gegenstände.schnapsflasche
+
+gegenstand pistole "Pistole"
+  wie gegenstände.armbrust
+  gewicht 40
+  artikel die
 
 bei neues_spiel
   ankunft_tag = heute()
@@ -68,6 +74,10 @@ funktion alte_frau()
 
 ort dorf "Schwarzbach", 226, 172
   plan "dorf"
+
+  stelle 12,4 einmal
+    ausgabe "Am Ende der Gasse liegt etwas im Dreck. Ihr findet eine Pistole!"
+    gib gegenstände.pistole
 
   gebäude "Zum Schwarzen Bach"
     wenn nicht wirt_erzaehlt

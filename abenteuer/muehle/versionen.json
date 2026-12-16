@@ -9,6 +9,16 @@
       "kreuzung": ["wald"],
       "dungeon": ["muehle"],
       "kampf": [1, 2]
+    },
+    "2": {
+      "merker": {"ankunft_tag": 1, "auftrag": 1, "halstuch": 1, "jelka_frei": 1, "preis": 1, "weinhinweis": 1, "wirt_erzaehlt": 1},
+      "inhalt": {"muehlenkiste": 2},
+      "einmal": ["dorf.c04", "muehle.409", "strasse.6"],
+      "ort": ["dorf"],
+      "kreuzung": ["wald"],
+      "dungeon": ["muehle"],
+      "kampf": [1, 2],
+      "gegenstand": {"pistole": 254}
     }
   }
 }

@@ -46,6 +46,9 @@
     ],
     "zu spät": [
       {"warte": 200, "erwarte": "ZU SPÄT"}
+    ],
+    "Pistole": [
+      {"stadt": [12, 4], "erwarte": "IHR FINDET EINE PISTOLE"}
     ]
   }
 }
