@@ -32,7 +32,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und die Schicksalsklinge dahinter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
 - `abenteuer/schicksalsklinge/*.abt`: die Schicksalsklinge als Skript. Der Standardbau (Stufe 2) enthält ihren C-Code nicht mehr, Stufe 0 und 1 nutzen nur ihn. Liste: `Nativ/tools/module.py`.
 - `abenteuer/sonnenkoenig/`: eigenständiges Abenteuer, ein Dungeon.
-- `abenteuer/vorlage/`: kleinstes vollständiges Abenteuer zum Kopieren, steht auch in `docs/dsa-script/abenteuer-bauen.md` (gleich halten). `docs/dsa-script/erste-schritte.md` baut darauf auf: nach Änderungen an der Vorlage nachspielen. Ihre `versionen.json` wird beim Kopieren nicht mitgenommen.
+- `abenteuer/vorlage/`: kleinstes vollständiges Abenteuer zum Kopieren, steht auch in `docs/dsa-script/abenteuer-bauen.md` (gleich halten). `docs/dsa-script/erste-schritte.md` baut darauf auf: nach Änderungen an der Vorlage nachspielen. Ihre `versionen.json` wird beim Kopieren nicht mitgenommen. `hilfe_ansehen.abt` darin hat nur Kommentare mit Namen des Spiels zum Ausprobieren der Hilfe im Editor; Dateien nur mit Kommentaren meldet die Prüfung nicht als „nicht geladen“.
 - `abenteuer/muehle/`: Beispielabenteuer „Die Mühle am Schwarzbach“, Dorf bis Dungeon, vier Enden. Entwurf von einer KI.
 - `abenteuer/suedweg/`: Testabenteuer für die eigene Welt: Thorwal, neuer Weg, eigene Stadt Flomersheim.
 - DSA Script, Dateiformate und Schnittstelle: vor jeder Änderung [dsa-script.md](dsa-script.md) lesen.

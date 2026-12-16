@@ -1540,6 +1540,15 @@ static int zeile_ausblenden(char **text, int nr, int ganz)
 	strcpy(z, e + weg); free(*text); *text = neu; return 1;
 }
 static int ist_skript(const char *n) { const size_t l = strlen(n); return l > 4 && (!strcmp(n + l - 4, ".abt") || !strcmp(n + l - 4, ".ABT")); }
+static int nur_kommentar(const char *ordner, const char *n)	/* nur Kommentare und Leerzeilen: nichts geht verloren, wenn sie nicht geladen wird */
+{
+	char p[600], z[1024]; FILE *f; int leer = 1;
+	snprintf(p, sizeof(p), "%s/%s", ordner, n);
+	if (!(f = fopen(p, "r"))) return 0;
+	while (leer && fgets(z, sizeof(z), f)) { const char *s = z; while (*s == ' ' || *s == '\t' || *s == '\r' || *s == '\n') s++; if (*s && *s != '#') leer = 0; }
+	fclose(f);
+	return leer;
+}
 int skript_ordner(const char *ordner, char *ergaenzt, size_t platz)
 {
 	DIR *d = opendir(ordner); struct dirent *e; int n = 0, z = 0; char *t; const char *p;
@@ -1589,7 +1598,7 @@ int skript_lade_ordner(const char *ordner)
 	}
 	if (gut) { const char *f = daten_gegenstandsbilder(); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); fprintf(stderr, "Skript: %s\n", meldung); gut = 0; } }
 	if (gut && (d = opendir(ordner))) {	/* vergessen? */
-		while ((e = readdir(d))) if (ist_skript(e->d_name)) { for (i = 0; i < n && strcmp(namen[i], e->d_name); i++) { } if (i == n) { struct skript_quelle s; s.datei = e->d_name; s.zeile = 0; pruefung_hinweis(s, "wird nicht geladen, in start.abt fehlt lade \"%.*s\"", (int)strlen(e->d_name) - 4, e->d_name); } }
+		while ((e = readdir(d))) if (ist_skript(e->d_name)) { for (i = 0; i < n && strcmp(namen[i], e->d_name); i++) { } if (i == n && !nur_kommentar(ordner, e->d_name)) { struct skript_quelle s; s.datei = e->d_name; s.zeile = 0; pruefung_hinweis(s, "wird nicht geladen, in start.abt fehlt lade \"%.*s\"", (int)strlen(e->d_name) - 4, e->d_name); } }
 		closedir(d);
 	}
 	for (i = 0; i < n; i++) { free(namen[i]); free(texte_[i]); }

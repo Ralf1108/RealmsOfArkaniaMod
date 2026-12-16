@@ -36,7 +36,7 @@ In dieser Reihenfolge:
 
 ## Vorlage
 
-Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `loesung.json` und `test.json` als Beispiel zum Anpassen und `versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten).
+Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `loesung.json` und `test.json` als Beispiel zum Anpassen und `versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten). Dazu kommt `hilfe_ansehen.abt`: nur Kommentare mit Namen von Monstern, Zaubern, Talenten und anderem, über die man im Editor die Maus hält. Das Spiel liest sie nicht, beim Kopieren kann sie weg.
 
 `start.abt`, dazu gehören `dorf.json` und `keller.json`. Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, die Namen in `namen.json`, siehe [Texte und Sprachen](texte.md):
 

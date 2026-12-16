@@ -1,0 +1,29 @@
+# Zum Ausprobieren der Hilfe im Editor: Maus über einen Namen halten.
+# Das Spiel liest diese Datei nicht (kein lade). Beim Kopieren der Vorlage kann sie weg.
+#
+# Monster (Figur dreht sich, daneben der Angriff, Werte, Kämpfe der Schicksalsklinge)
+#   monster.oger  monster.magier_stufe_3  monster.thorwaler_stufe_6  monster.spinnendaemon  monster.hoehlendrache
+#
+# Zauber (Probe, Kosten, Wirkung)
+#   zauber.chamaelioni_mimikry  zauber.in_see_und_fluss  zauber.brenne_toter_stoff  zauber.band_und_fessel  zauber.sturmgebruell_besaenftge_dich
+#
+# Talente (Probe, Einsatz im Abenteuer)
+#   talente.klettern  talente.sinnesschaerfe  talente.schwerter  talente.bekehren  talente.hiebwaffen
+#
+# Eigenschaften
+#   eigenschaften.klugheit  eigenschaften.raumangst  eigenschaften.neugier  eigenschaften.totenangst  eigenschaften.goldgier
+#
+# Gegenstände (Bild, Werte, Gewicht, Preis)
+#   gegenstände.schwert  gegenstände.eisenschild  gegenstände.zaubertrank_stark  gegenstände.donfstengel  gegenstände.stiefel
+#
+# Gesichter (Porträt)
+#   gesichter.mann_mit_pelzkappe  gesichter.reiter  gesichter.jäger  gesichter.lachende_thorwalerin  gesichter.berg
+#
+# Ortsbilder
+#   bilder.schenke_voll  bilder.bär  bilder.schlange  bilder.krake  bilder.heerlager_abendrot
+#
+# Krankheiten
+#   krankheiten.dumpfschaedel  krankheiten.wundfieber  krankheiten.schlachtenfieber  krankheiten.blaue_keuche  krankheiten.frostschaeden
+#
+# Götter
+#   götter.boron  götter.swafnir  götter.tsa  götter.efferd  götter.firun

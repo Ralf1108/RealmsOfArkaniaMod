@@ -556,7 +556,6 @@ const char *daten_ressourcen(const char *ordner)	/* nur Namen fuer Dateien und O
 	w = lies_json(t); art(w, OBJEKT);
 	for (k = w->kind; k; k = k->weiter) if (strcmp(k->name, "notiz")) {
 		char d[200]; int i, ordner_ist; DIR *o; FILE *da;
-		if (k->art == OBJEKT) fehler(k->zeile, "%s: hier steht nur ein Name und eine Datei, zum Beispiel \"pistole\": \"bilder/pistole.png\". Gruppen wie \"bilder\": { … } gibt es nicht mehr", k->name);
 		art(k, TEXT); snprintf(d, sizeof(d), "%s", k->text); for (i = 0; d[i]; i++) if (d[i] == '\\') d[i] = '/';
 		if (!d[0] || d[0] == '/' || strstr(d, "..") || strchr(d, ':')) fehler(k->zeile, "%s: eine Datei oder ein Ordner im Ordner des Abenteuers, zum Beispiel \"bilder/%s.png\"", k->name, k->name);
 		while (strlen(d) > 1 && d[strlen(d) - 1] == '/') d[strlen(d) - 1] = 0;

@@ -31,7 +31,8 @@ const FAELLE = [
   ['doppelt', nur(KOPF + 'lade "zwei"\nlade "zwei"\n', { 'zwei.abt': '' }), F + 'start.abt, Zeile 6: zwei.abt ist schon geladen'],
   ['lade in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'lade "drei"\n' }), F + 'zwei.abt, Zeile 1: lade steht nur in start.abt'],
   ['Schreibfehler in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'bei zeit_tag\n  unsinn 5\n' }), F + 'zwei.abt, Zeile 2: unbekannt: unsinn'],
-  ['nicht geladen', nur(KOPF, { 'drei.abt': '' }), H + 'drei.abt: wird nicht geladen, in start.abt fehlt lade "drei"'],
+  ['nicht geladen', nur(KOPF, { 'drei.abt': 'funktion drei\nende\n' }), H + 'drei.abt: wird nicht geladen, in start.abt fehlt lade "drei"'],
+  ['nicht geladen, nur Kommentare', nur(KOPF, { 'notizen.abt': '# nur Notizen\n\n# monster.oger\n' }), GUT],
   ['kein Beginn', nur('dsa_script 0.9\nabenteuer "Probe"\n'), H + 'start.abt: wo das Abenteuer beginnt, steht nirgends'],
   ['Datei ohne Zeile', nur(KOPF, { 'wald.json': '{}' }), H + 'wald.json: keine Zeile im Skript nennt diese Datei'],
   ['Bild unbekannt', nur(KOPF, { 'MARBLSL.NVF': '' }), H + 'MARBLSL.NVF: im Spiel gibt es kein Bild mit diesem Namen'], ['Bild klein geschrieben', nur(KOPF, { 'marblesl.nvf': '' }), H + 'marblesl.nvf: der Dateiname muss in Großbuchstaben stehen'],
@@ -173,7 +174,6 @@ const FAELLE = [
   // ressourcen.json: Namen für Dateien, benutzt mit ressourcen.name
   ['Ressource unbenutzt', MU(start, '  icon ressourcen.pistole\n', ''), H + 'ressourcen.json, Zeile 2: ressourcen.pistole wird nirgends benutzt'],
   ['Ressource fehlt', MU('ressourcen.json', 'pistole_klein.png', 'pistole.png'), F + 'ressourcen.json, Zeile 2: bilder/pistole.png gibt es nicht'],
-  ['ressourcen in alter Form mit Gruppen', nur(KOPF, { 'ressourcen.json': '{"bilder": {"halle": "halle.png"}}' }), F + 'ressourcen.json, Zeile 1: bilder: hier steht nur ein Name und eine Datei'],
   ['Ressource mit Rückstrich', MU('ressourcen.json', '"bilder/pistole_klein.png"', '"bilder\\\\pistole_klein.png"'), GUT],
   ['Bild im Ordner ungenannt', { ...MU(start), neu: { 'bilder/alt.png': png(16, 16) } }, H + 'bilder/alt.png: ressourcen.json nennt das nicht, es bleibt ungenutzt'],
   ['icon mit Ordner', MU('ressourcen.json', '"bilder/pistole_klein.png"', '"bilder"'), F + 'start.abt, Zeile 24: icon: bilder ist ein Ordner, hier gehört eine PNG-Datei hin'],
