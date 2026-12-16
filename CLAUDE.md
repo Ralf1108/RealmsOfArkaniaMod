@@ -17,6 +17,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Gefundene Fehler des Originals, für den Upstream | [docs/originalfehler.md](docs/originalfehler.md) |
 | Automatische Tests | [test/README.md](test/README.md) |
 | Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
+| Plan: Abenteuer bearbeiten, während das Spiel läuft (Neuladen, Erweiterung für VS Code) | [docs/live-skript.md](docs/live-skript.md) |
 
 ## Aufbau
 
