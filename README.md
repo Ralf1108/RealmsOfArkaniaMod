@@ -11,6 +11,8 @@
 
 Die Schicksalsklinge selbst ist jetzt nur noch eines dieser Abenteuer. **Deins kann das nächste sein.** Du schreibst es in **DSA Script**, einer einfachen deutschen Skriptsprache. Programmieren in C oder ein Neubau des Spiels ist dafür nicht nötig.
 
+> **Du brauchst das Originalspiel.** Bilder, Musik und Daten der Schicksalsklinge sind nicht in diesem Repo. Nötig ist die deutsche Fassung V3.02, wie sie GOG verkauft. Wenn du sie nicht hast: [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2), darin ist die Schicksalsklinge von 1992. Die Neuauflage von 2013 passt nicht.
+
 ## So sieht das aus
 
 ```
@@ -47,7 +49,7 @@ Was noch nicht geht, steht in [Grenzen](docs/dsa-script/grenzen.md).
 
 ## Schnellstart (Windows)
 
-**Du brauchst:** die deutsche Fassung des Spiels (zum Beispiel von GOG), [VS Code](https://code.visualstudio.com/), Git, Python, Node und zwei Compiler. Woher und wohin damit: [Installieren](docs/installieren.md).
+**Du brauchst:** die deutsche Fassung des Spiels ([GOG](https://www.gog.com/game/realms_of_arkania_1_2)), [VS Code](https://code.visualstudio.com/), Git, Python, Node und zwei Compiler. Woher und wohin damit: [Installieren](docs/installieren.md).
 
 **1. Holen und einmal bauen**
 
@@ -95,5 +97,5 @@ Kopiere die Vorlage und bau sie um: [Erste Schritte](docs/dsa-script/erste-schri
 ## Herkunft und Rechte
 
 - Dieses Repo ist ein Fork von [MeowMuhMuhCow/schicksalsklinge](https://github.com/MeowMuhMuhCow/schicksalsklinge), dem rekonstruierten Quelltext des Spiels. Ohne diese Arbeit und das Projekt Bright-Eyes, auf dem sie aufbaut, gäbe es das hier nicht. Dank und Einzelheiten: [README des Hauptprojekts](README_HAUPTPROJEKT.md).
-- **Spieldaten sind nicht enthalten.** Du brauchst eine eigene Kopie des Spiels.
+- **Spieldaten sind nicht enthalten.** Du brauchst eine eigene Kopie des Spiels, etwa [von GOG](https://www.gog.com/game/realms_of_arkania_1_2).
 - Lizenz: [LICENSE](LICENSE), Rechte Dritter: [RECHTE.md](RECHTE.md).

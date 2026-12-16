@@ -6,7 +6,7 @@ Einmal einrichten, danach schreibst du nur noch Abenteuer. Geprüft unter Window
 
 | Was | Wozu | Woher |
 |---|---|---|
-| Die Schicksalsklinge, **deutsche Fassung** V3.02 | Bilder, Musik und Daten des Spiels | zum Beispiel GOG, „Realms of Arkania“ |
+| Die Schicksalsklinge, **deutsche Fassung** V3.02 | Bilder, Musik und Daten des Spiels | [GOG, „Realms of Arkania 1+2“](https://www.gog.com/game/realms_of_arkania_1_2), nicht die Neuauflage von 2013 |
 | Git | das Repo holen | [git-scm.com](https://git-scm.com/) |
 | Python 3 | Bauskripte | [python.org](https://www.python.org/), erprobt mit 3.13 |
 | Node | Prüfen und Durchspielen in der Konsole | [nodejs.org](https://nodejs.org/), erprobt mit 24 |
