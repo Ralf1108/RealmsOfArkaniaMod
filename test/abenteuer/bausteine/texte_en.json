@@ -1,5 +1,11 @@
 {
  "notiz": "Englisch. Was fehlt, bleibt deutsch",
  "feuerauge_glueht": "The fire eye glows in your hand.",
- "haustuer_da": "No!"
+ "sprache_gewaehlt": "Language: %s",
+ "haustuer_da": "No!",
+ "haustuer_niemand": "Nobody home.",
+ "lager_bis": "Camp until %d o'clock",
+ "zieht_weiter": "The party moves on.",
+ "tag_weiter": "Day %d. Onward.",
+ "nichts_neues": "Nothing."
 }

@@ -77,7 +77,7 @@ Eine Übersetzung ist eine weitere Datei mit denselben Namen, zum Beispiel `text
 }
 ```
 
-- Was in der Übersetzung fehlt, bleibt deutsch. So lässt sich nach und nach übersetzen.
+- Was in der Übersetzung fehlt, bleibt deutsch. So lässt sich nach und nach übersetzen. Die Prüfung nennt je Sprache als Hinweis, welche Texte noch fehlen: die ersten 20 mit Namen, dann nur noch „und N weitere“.
 - Ein Name, den es in `texte_de.json` nicht gibt, ist ein Fehler.
 - Das Kürzel ist frei, üblich sind die zwei Buchstaben der Sprache: `en`, `fr`, `nl`.
 
