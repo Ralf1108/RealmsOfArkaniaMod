@@ -148,6 +148,34 @@
      "*dungeonbilder": 2
     }
    }
+  ],
+  "springe gleich beim Betreten": [
+   {
+    "stadt": [
+     12,
+     4
+    ],
+    "pruefe": {
+     "dungeon_nr": 1,
+     "ebene": 1,
+     "x": 6,
+     "y": 4,
+     "blick": 3,
+     "*dungeonbilder": 0
+    }
+   },
+   {
+    "geh": [
+     1,
+     5,
+     4
+    ],
+    "ebene": 0,
+    "pruefe": {
+     "gesprungen": 154,
+     "*dungeonbilder": 2
+    }
+   }
   ]
  }
 }

@@ -80,6 +80,9 @@ ort dorf "Hausen", 226, 172
   plan "dorf"
   stelle 4,4
     dungeon_betreten turm
+  stelle 12,4
+    dungeon_betreten turm
+    springe feld(1, 6, 4), west     # gleich danach: der Dungeon ist noch nicht geladen
 
 # springe (ab 1.1): auf ein Feld einer anderen Ebene, ohne Treppe
 dungeon turm "turm"

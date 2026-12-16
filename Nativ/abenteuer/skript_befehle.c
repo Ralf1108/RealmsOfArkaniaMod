@@ -298,6 +298,9 @@ B(springe)
 	const int e = (w[0] >> 12) & 15, x = (w[0] >> 8) & 15, y = w[0] & 15;
 	if (!gs_dungeon_id) { skript_abbruch("springe geht nur im Dungeon"); return 0; }
 	if (w[0] < 0 || w[0] > 0xffff || w[1] < 0 || w[1] > 3) { skript_abbruch("springe: dieses Feld oder diese Blickrichtung gibt es nicht"); return 0; }
+	if (g_dng_loaded_dungeon_id != gs_dungeon_id || g_area_prepared != AREA_TYPE_DUNGEON) {	/* gleich nach dungeon_betreten: noch nichts geladen, das Spiel zeichnet beim Vorbereiten */
+		gs_dungeon_level = e; gs_x = x; gs_y = y; gs_viewdir = w[1]; return 0;
+	}
 	if (e != gs_dungeon_level) { g_dng_level_changed = 1; gs_dungeon_level = e; load_area_description(1); }
 	gs_x = x; gs_y = y; gs_viewdir = w[1]; DNG_update_pos(); return 0;
 }
