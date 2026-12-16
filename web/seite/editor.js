@@ -1,0 +1,216 @@
+// Editor neben dem Spiel: Dateien des Abenteuers im Speicher des Spiels bearbeiten, speichern, neu laden lassen.
+// Monaco (monaco/vs, MIT) für das Bearbeiten, DSAKern (kern.js der Erweiterung für VS Code) für Vorschläge und Hilfe.
+'use strict';
+const Editor = (() => {
+  const $ = id => document.getElementById(id);
+  const TEXT = /\.(abt|json|txt|md)$/i, BILD = /\.png$/i;
+  let M, ordner, optionen, ed, L, info, monaco, offen = null, warten = false, geaendertSeitZip = false;
+  const modelle = new Map();   // Name relativ zum Ordner -> {model, gespeichert}
+
+  const status = (t, art = '') => { const s = $('ed-status'); s.textContent = t; s.className = art; };
+  const pfad = n => `${ordner}/${n}`;
+  const uri = n => monaco.Uri.from({ scheme: 'abenteuer', path: '/' + n });
+  const nameVon = u => u.path.slice(1);
+
+  function dateien(unter = '') {   // alle Dateien, eine Ebene Unterordner wie beim Spiel
+    const R = [];
+    for (const n of M.FS.readdir(pfad(unter)).filter(n => n !== '.' && n !== '..').sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b))) {
+      const rel = unter ? `${unter}/${n}` : n;
+      if (M.FS.isDir(M.FS.stat(pfad(rel)).mode)) { if (!unter) R.push(...dateien(rel)); } else R.push(rel);
+    }
+    return R;
+  }
+
+  function sprache(n) { return n.endsWith('.abt') ? 'dsa' : n.endsWith('.json') ? 'json' : 'plaintext'; }
+  function modell(n) {
+    let e = modelle.get(n);
+    if (!e) {
+      const t = new TextDecoder().decode(M.FS.readFile(pfad(n)));
+      e = { model: monaco.editor.createModel(t, sprache(n), uri(n)), gespeichert: 0 };
+      e.gespeichert = e.model.getAlternativeVersionId();
+      e.model.onDidChangeContent(() => { liste(); if (n.endsWith('.abt')) infoNeu(); });
+      modelle.set(n, e);
+    }
+    return e;
+  }
+  const geaendert = n => { const e = modelle.get(n); return e && e.model.getAlternativeVersionId() !== e.gespeichert; };
+
+  function liste() {
+    const ul = $('ed-dateien'); ul.replaceChildren();
+    for (const n of dateien()) {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.textContent = n + (geaendert(n) ? ' ●' : ''); b.title = n;
+      b.className = (n === offen ? 'offen ' : '') + (TEXT.test(n) || BILD.test(n) ? '' : 'fremd');
+      b.onclick = () => zeigen(n);
+      li.append(b); ul.append(li);
+    }
+  }
+
+  function zeigen(n) {
+    offen = n;
+    if (BILD.test(n)) {
+      const url = URL.createObjectURL(new Blob([M.FS.readFile(pfad(n))], { type: 'image/png' }));
+      $('ed-bild').src = url; $('ed-bild').onload = () => URL.revokeObjectURL(url);
+      $('ed-bildrahmen').hidden = false; $('ed-monaco').hidden = true;
+    } else if (TEXT.test(n)) {
+      $('ed-bildrahmen').hidden = true; $('ed-monaco').hidden = false;
+      ed.setModel(modell(n).model); ed.layout(); ed.focus();
+    } else status(`${n} lässt sich hier nicht bearbeiten.`);
+    liste();
+  }
+
+  // Wissen über das Abenteuer für Vorschläge, Hilfe und Gehe zu: aus den offenen Modellen, sonst aus den Dateien
+  function infoNeu() {
+    const texte = {};
+    for (const n of dateien().filter(n => n.endsWith('.abt') && !n.includes('/'))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
+    info = DSAKern.abenteuer(ordner, texte);
+  }
+
+  function speichern() {
+    const offeneAenderung = [...modelle.keys()].filter(geaendert);
+    if (!offeneAenderung.length) { status('Nichts geändert.'); return; }
+    for (const n of offeneAenderung) { const e = modelle.get(n); M.FS.writeFile(pfad(n), e.model.getValue()); e.gespeichert = e.model.getAlternativeVersionId(); }
+    geaendertSeitZip = true; liste();
+    for (const m of monaco.editor.getModels()) monaco.editor.setModelMarkers(m, 'spiel', []);
+    warten = true; M._dsa_web_neuladen();
+    status(`${offeneAenderung.join(', ')} gespeichert. Das Spiel lädt neu, sobald die Gruppe in einem Ort oder Dungeon steht …`, 'wartet');
+  }
+
+  // Ausgabe des Spiels: Ergebnis des Neuladens
+  function ausgabe(t) {
+    if (!warten) return;
+    if (/^Neu geladen:/.test(t)) { warten = false; status('Neu geladen.', 'gut'); }
+    const f = /^Neu laden: (?:Fehler, die alte Fassung laeuft weiter: )?(.*)$/.exec(t);
+    if (f && !/^beobachte/.test(f[1])) {
+      warten = false;
+      const m = /^([^\s:,][^:,]*\.(?:abt|json|png))(?:, Zeile (\d+))?: (.*)$/.exec(f[1]);
+      status('Fehler, die alte Fassung läuft weiter: ' + f[1], 'schlecht');
+      if (m && dateien().includes(m[1]) && TEXT.test(m[1])) {
+        const model = modell(m[1]).model, z = Math.min(+(m[2] || 1), model.getLineCount());
+        monaco.editor.setModelMarkers(model, 'spiel', [{ severity: monaco.MarkerSeverity.Error, message: m[3], startLineNumber: z, endLineNumber: z, startColumn: model.getLineFirstNonWhitespaceColumn(z) || 1, endColumn: model.getLineMaxColumn(z) }]);
+        if (offen !== m[1]) zeigen(m[1]);
+        ed.revealLineInCenter(z); ed.setPosition({ lineNumber: z, column: 1 });
+      }
+    }
+  }
+
+  async function zipHolen() {
+    const ungesichert = [...modelle.keys()].filter(geaendert);
+    if (ungesichert.length && !confirm(`Nicht gespeichert: ${ungesichert.join(', ')}. Trotzdem herunterladen (ohne diese Änderungen)?`)) return;
+    optionen.herunterladen(); geaendertSeitZip = false;
+  }
+
+  function neueDatei() {
+    const n = (prompt('Name der neuen Datei, zum Beispiel teil2.abt oder keller.json:') || '').trim();
+    if (!n) return;
+    if (!/^[\wäöüß-]+\.(abt|json)$/i.test(n)) { alert('Nur Buchstaben, Ziffern, _ und -, Endung .abt oder .json.'); return; }
+    if (dateien().includes(n)) { zeigen(n); return; }
+    M.FS.writeFile(pfad(n), n.endsWith('.json') ? '{\n}\n' : 'dsa_script 1.0\n\n'); zeigen(n);
+    status(`${n} angelegt. Eine .abt-Datei lädt start.abt mit lade "${n.replace(/\.abt$/, '')}".`);
+  }
+
+  /* --- DSA Script in Monaco --- */
+  function spracheAnmelden(befehle) {
+    L = DSAKern.liste(befehle);
+    const WORT = /[A-Za-z_äöüÄÖÜß][\wäöüÄÖÜß]*/;
+    monaco.languages.register({ id: 'dsa', extensions: ['.abt'] });
+    monaco.languages.setMonarchTokensProvider('dsa', {
+      kopf: ['ort', 'kreuzung', 'weg', 'dungeon', 'funktion', 'gegenstand', 'kennt', 'begleiter', 'monster', 'merker', 'variable', 'zahl', 'inhalt'],
+      block: ['bei', 'stelle', 'truhe', 'gebäude', 'gebaeude', 'ankunft', 'schritt', 'kampftext', 'ausgang', 'eingang', 'bilder', 'abblenden', 'plan', 'beginn', 'lade', 'dsa_script', 'abenteuer', 'kürzel', 'kuerzel', 'version', 'umstellung', 'nutzt', 'ergänzt', 'ergaenzt', 'beute', 'schloss', 'öffnen', 'oeffnen', 'falle', 'wie', 'gewicht', 'preis', 'artikel', 'benutzbar', 'nach', 'länge', 'laenge', 'über', 'ueber', 'gelände', 'gelaende', 'tempo', 'begegnungen', 'überfälle', 'ueberfaelle', 'proviant'],
+      steuer: ['wenn', 'sonst', 'für', 'fuer', 'jeden', 'solange', 'wiederhole', 'abbruch', 'weiter', 'zurück', 'zurueck', 'nichts', 'einmal', 'von', 'bis'],
+      logik: ['und', 'oder', 'nicht'],
+      konst: ['wahr', 'falsch', 'nord', 'ost', 'süd', 'sued', 'west', 'mit_gesicht', 'ohne_gesicht'],
+      befehle: [...new Set(befehle.befehle.map(b => b.name))],
+      tokenizer: {
+        root: [
+          [/#.*$/, 'comment'],
+          [/"/, 'string', '@text'],
+          [/\d+[wW]\d+|\d+/, 'number'],
+          [new RegExp(WORT.source + '(?=\\.)'), 'gruppe'],
+          [WORT, { cases: { '@kopf': 'type', '@block': 'keyword', '@steuer': 'keyword.control', '@logik': 'keyword.operator', '@konst': 'konstante', '@befehle': 'befehl', '@default': 'identifier' } }],
+          [/[=<>!+\-*/%:]+/, 'operator'],
+        ],
+        text: [[/\\./, 'string.escape'], [/%[sd]/, 'platzhalter'], [/[^"\\%]+/, 'string'], [/%/, 'string'], [/"/, 'string', '@pop']],
+      },
+    });
+    const BLOCK = '^\\s*(?:(?:wenn|sonst|für|fuer|solange|wiederhole|funktion|ort|kreuzung|weg|dungeon|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|bei|umstellung|gegenstand|kennt|begleiter|monster|beute)(?![A-Za-z0-9_äöüÄÖÜß]).*|bilder\\s*(?:#.*)?)$';
+    monaco.languages.setLanguageConfiguration('dsa', {
+      comments: { lineComment: '#' }, brackets: [['(', ')'], ['[', ']']],
+      autoClosingPairs: [{ open: '(', close: ')' }, { open: '[', close: ']' }, { open: '"', close: '"', notIn: ['string', 'comment'] }, { open: '„', close: '“' }],
+      wordPattern: /[A-Za-z0-9_äöüÄÖÜß]+(?:\.[A-Za-z0-9_äöüÄÖÜß]+)*/,
+      folding: { offSide: true },
+      indentationRules: { increaseIndentPattern: new RegExp(BLOCK), decreaseIndentPattern: /^\s*(?:sonst|bis)(?![A-Za-z0-9_äöüß])/ },
+      onEnterRules: [{ beforeText: new RegExp(BLOCK), action: { indentAction: monaco.languages.IndentAction.Indent } }],
+    });
+    const K = monaco.languages.CompletionItemKind, ART = { befehl: K.Function, merker: K.Variable, stichwort: K.Keyword, gruppe: K.Module, name: K.EnumMember, eigen: K.Reference, ereignis: K.Event, teil: K.Constant };
+    monaco.languages.registerCompletionItemProvider('dsa', {
+      triggerCharacters: ['.', ' '],
+      provideCompletionItems(model, pos, kontext) {
+        const vor = model.getValueInRange({ startLineNumber: pos.lineNumber, startColumn: 1, endLineNumber: pos.lineNumber, endColumn: pos.column });
+        const r = DSAKern.vorschlaege(vor, info, L, kontext.triggerCharacter === ' ');
+        const teil = (r.teil !== undefined ? r.teil : (/[A-Za-z0-9_äöüÄÖÜß]*$/.exec(vor) || [''])[0]);
+        const range = { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column - teil.length, endColumn: pos.column };
+        return { suggestions: r.liste.map(v => ({ label: v.label, kind: ART[v.art] ?? K.Text, detail: v.detail, documentation: v.doku ? { value: v.doku } : undefined, range,
+          insertText: v.snippet || v.label, insertTextRules: v.snippet ? monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet : undefined,
+          command: v.nochmal ? { id: 'editor.action.triggerSuggest' } : undefined })) };
+      },
+    });
+    monaco.languages.registerHoverProvider('dsa', {
+      provideHover(model, pos) {
+        const w = model.getWordAtPosition(pos); if (!w) return null;
+        const h = DSAKern.hilfe(w.word, model.getLineContent(pos.lineNumber), info, L);
+        return h ? { contents: [{ value: h }], range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: w.startColumn, endColumn: w.endColumn } } : null;
+      },
+    });
+    monaco.languages.registerSignatureHelpProvider('dsa', {
+      signatureHelpTriggerCharacters: ['(', ',', ' '],
+      provideSignatureHelp(model, pos) {
+        const vor = model.getValueInRange({ startLineNumber: pos.lineNumber, startColumn: 1, endLineNumber: pos.lineNumber, endColumn: pos.column });
+        const a = DSAKern.aufruf(vor, L, info); if (!a) return null;
+        const s = DSAKern.signatur(a.befehl);
+        return { value: { signatures: [{ label: s.text, documentation: { value: a.befehl.text || '' }, parameters: s.teile.map(t => ({ label: t })) }], activeSignature: 0, activeParameter: Math.min(a.aktiv, Math.max(0, s.teile.length - 1)) }, dispose() {} };
+      },
+    });
+    monaco.languages.registerDefinitionProvider('dsa', {
+      provideDefinition(model, pos) {
+        const w = model.getWordAtPosition(pos), d = DSAKern.definition(w ? w.word : '', model.getLineContent(pos.lineNumber), info);
+        if (!d) return null;
+        const n = d.datei.slice(ordner.length + 1); if (!dateien().includes(n)) return null;
+        modell(n); return { uri: uri(n), range: { startLineNumber: d.zeile, endLineNumber: d.zeile, startColumn: 1, endColumn: 1 } };
+      },
+    });
+    monaco.editor.registerEditorOpener({ openCodeEditor(_, u, auswahl) { zeigen(nameVon(u)); if (auswahl) { ed.setSelection(auswahl); ed.revealRangeInCenter(auswahl); } return true; } });
+    monaco.editor.defineTheme('dsa', { base: 'vs-dark', inherit: true, rules: [
+      { token: 'befehl', foreground: 'DCDCAA' }, { token: 'gruppe', foreground: '4EC9B0' }, { token: 'konstante', foreground: '569CD6' }, { token: 'platzhalter', foreground: '9CDCFE' },
+      { token: 'type', foreground: '569CD6' }, { token: 'keyword.control', foreground: 'C586C0' }, { token: 'keyword.operator', foreground: 'C586C0' } ], colors: {} });
+  }
+
+  function monacoLaden() {
+    return new Promise((ok, f) => {
+      if (window.monaco) return ok(window.monaco);
+      const skript = (src, weiter) => { const s = document.createElement('script'); s.src = src; s.onload = weiter; s.onerror = () => f(new Error('Monaco fehlt (web/editor: npm install, dann neu bauen)')); document.head.append(s); };
+      // Deutsch: die Sprachdatei setzt nur globalThis._VSCODE_NLS_MESSAGES, als normales Skript vor dem Lader (über require.config bleibt der Lader hängen)
+      skript('monaco/vs/nls/lang/de.js', () => skript('monaco/vs/loader.js', () => { require.config({ paths: { vs: 'monaco/vs' } }); require(['vs/editor/editor.main'], () => ok(window.monaco), f); }));
+    });
+  }
+
+  // opt: {M, ordner, titel, herunterladen()}
+  async function starten(opt) {
+    optionen = opt; M = opt.M; ordner = opt.ordner;
+    $('ed-titel').textContent = opt.titel;
+    status('Lade den Editor …');
+    monaco = await monacoLaden();
+    if (!L) spracheAnmelden(await (await fetch('editor/befehle.json')).json());
+    infoNeu();
+    ed = monaco.editor.create($('ed-monaco'), { theme: 'dsa', automaticLayout: true, fontSize: 14, minimap: { enabled: false }, tabSize: 2, insertSpaces: true, detectIndentation: false, wordWrap: 'on', scrollBeyondLastLine: false, editContext: false, unicodeHighlight: { ambiguousCharacters: false } });
+    ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, speichern);
+    zeigen(dateien().includes('start.abt') ? 'start.abt' : dateien().find(n => TEXT.test(n)));
+    status('Ändern, dann Speichern (Strg+S). Das Spiel lädt das Abenteuer neu.');
+  }
+
+  addEventListener('beforeunload', e => { if ([...modelle.keys()].some(geaendert) || geaendertSeitZip) { e.preventDefault(); e.returnValue = ''; } });
+  $('ed-speichern').onclick = () => speichern();
+  $('ed-zip').onclick = () => zipHolen();
+  $('ed-neu').onclick = () => neueDatei();
+  return { starten, ausgabe, geaendert: () => [...modelle.keys()].some(geaendert) };
+})();

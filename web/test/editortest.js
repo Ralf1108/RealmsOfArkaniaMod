@@ -1,0 +1,116 @@
+// Test des Editors neben dem Spiel: ZIP wählen, Spiel mit Editor starten, ändern, speichern, neu laden, Fehler an der Zeile, ZIP herunterladen.
+//   node web/test/editortest.js [handy]        Seite: SEITE=http://127.0.0.1:8085/, Bilder: web/test/bilder/editor_*
+// Braucht die Originaldateien wie rauchtest.js und Python für die Test-ZIP (gepackt mit deflate, Ordner vorlage/ darin).
+'use strict';
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const { chromium } = require('playwright-core');
+const SPIEL = process.env.DSA_SPIEL || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
+const SEITE = process.env.SEITE || 'http://127.0.0.1:8085/';
+const HANDY = process.argv.includes('handy'), BILDER = path.join(__dirname, 'bilder'), ROOT = path.join(__dirname, '..', '..');
+const DATEIEN = /^(SCHICK\.DAT|SCHICKM\.EXE|DSAGEN\.DAT|GEN\.EXE|INTRO_E\.OVL|INTRODAT\..*|.*\.(NVF|CHR|GAM|NAM|CFG))$/i;
+const ENTER = 0x1C0D;
+const py = code => execFileSync(process.env.PYTHON || 'python', ['-c', code], { encoding: 'buffer', maxBuffer: 1 << 26 });
+
+let gut = true, SEITE_OFFEN = null, FEHLER_SEITE = [];
+const pruefe = (ok, text) => { console.log((ok ? 'ok    ' : 'FEHLER ') + text); if (!ok) gut = false; };
+
+(async () => {
+  fs.mkdirSync(BILDER, { recursive: true });
+  const zip = py(`import io,zipfile,sys,pathlib
+b=io.BytesIO(); z=zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED)
+for p in sorted(pathlib.Path(r'${path.join(ROOT, 'abenteuer', 'vorlage').replace(/\\/g, '/')}').iterdir()):
+  if p.is_file() and p.name not in ('loesung.json','test.json','versionen.json','nutzung.json'): z.write(p,'vorlage/'+p.name)
+z.close(); sys.stdout.buffer.write(b.getvalue())`);
+  const b = await chromium.launch({ headless: true, executablePath: process.env.CHROME });
+  const ctx = await b.newContext({ acceptDownloads: true, ...(HANDY ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1400, height: 850 } }) });
+  const p = await ctx.newPage(); SEITE_OFFEN = p;
+  const fehler = FEHLER_SEITE, ausgabe = [];
+  p.on('pageerror', e => fehler.push(e.stack || e.message));
+  p.on('console', m => ausgabe.push(m.text()));
+  p.on('dialog', d => d.accept());
+  let nr = 0;
+  const bild = name => p.screenshot({ path: path.join(BILDER, `editor_${HANDY ? 'handy' : 'pc'}_${nr++}_${name}.png`) });
+  const status = () => p.textContent('#ed-status');
+
+  await p.goto(SEITE);
+  await p.waitForFunction(() => window.M, null, { timeout: 120000 });
+  await p.setInputFiles('#dateien', fs.readdirSync(SPIEL).filter(f => DATEIEN.test(f)).map(f => path.join(SPIEL, f)));
+  await p.waitForFunction(() => /übernommen/.test(document.getElementById('meldung').textContent), null, { timeout: 60000 });
+
+  // 1. ZIP wählen
+  await p.setInputFiles('#zipwahl', { name: 'mein_abenteuer.zip', mimeType: 'application/zip', buffer: zip });
+  await p.waitForFunction(() => /Dateien, Ordner/.test(document.getElementById('meldung').textContent));
+  pruefe(/Der Keller der Witwe \(aus mein_abenteuer\.zip\)/.test(await p.evaluate(() => document.getElementById('abenteuer').selectedOptions[0].text)), 'ZIP gelesen, in der Liste gewählt: ' + await p.textContent('#meldung'));
+  await p.check('#mit-editor');
+  await bild('startseite');
+
+  // 2. Spiel mit Editor starten
+  await p.click('#los');
+  await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 });
+  pruefe(await p.evaluate(() => monaco.editor.getModels()[0]?.uri.path === '/start.abt'), 'Monaco zeigt start.abt');
+  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(',') === 'start.abt,dorf.json,keller.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
+  await p.waitForTimeout(5000);
+  for (let i = 0; i < 3; i++) { await p.evaluate(t => M._dsa_web_taste(t), ENTER); await p.waitForTimeout(2000); }   // Einleitung weg: die Gruppe steht im Dorf
+  if (HANDY) {
+    pruefe(!(await p.isVisible('#editor')) && await p.isVisible('#leiste [data-editor]'), 'Handy: erst das Spiel, Knopf Editor in der Leiste');
+    await bild('spiel');
+    await p.click('#leiste [data-editor]'); await p.waitForTimeout(500);
+    pruefe(await p.isVisible('#editor'), 'Handy: Editor nach dem Knopf sichtbar');
+  } else pruefe(await p.isVisible('#editor') && await p.isVisible('#canvas'), 'PC: Spiel und Editor nebeneinander');
+  await bild('editor');
+
+  // 3. Tippen im Editor erreicht das Spiel nicht, Vorschläge kommen aus kern.js
+  await p.evaluate(() => { const e = monaco.editor.getEditors()[0], m = e.getModel(), z = m.getLineCount() + 1; m.applyEdits([{ range: new monaco.Range(z, 1, z, 1), text: '\nbei zeit_tag\n  ' }]); e.setPosition({ lineNumber: m.getLineCount(), column: 3 }); e.focus(); });
+  await p.keyboard.type('ausga');
+  pruefe(await p.evaluate(() => /ausga$/.test(monaco.editor.getEditors()[0].getModel().getValue().trimEnd())), 'Tippen im Editor kommt an');
+  await p.keyboard.press('Control+Space');
+  await p.waitForSelector('.suggest-widget.visible', { timeout: 5000 }).catch(() => {});
+  const vorschlaege = await p.$$eval('.suggest-widget.visible .monaco-list-row', L => L.map(r => r.getAttribute('aria-label') || r.textContent));
+  pruefe(vorschlaege.some(v => /^ausgabe/.test(v)), 'Vorschläge nach "ausga": ' + vorschlaege.slice(0, 3).join(' | '));
+  await bild('vorschlaege');
+  await p.keyboard.press('Escape');
+  pruefe(/●/.test(await p.textContent('#ed-dateien')), 'geänderte Datei ist markiert');
+
+  // 4. Fehler einbauen, speichern: Meldung und Marke an der Zeile, das Spiel läuft weiter
+  await p.evaluate(() => { const m = monaco.editor.getEditors()[0].getModel(), z = m.getLineCount(); m.applyEdits([{ range: new monaco.Range(z, 1, z, m.getLineMaxColumn(z)), text: '  unsinn_befehl 1' }]); });
+  const fehlerzeile = await p.evaluate(() => monaco.editor.getEditors()[0].getModel().getLineCount());
+  await p.keyboard.press('Control+s');
+  await p.waitForFunction(() => /Fehler|Neu geladen/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
+  const marken = await p.evaluate(() => monaco.editor.getModelMarkers({ owner: 'spiel' }).map(m => `${m.resource.path}:${m.startLineNumber}: ${m.message}`));
+  pruefe(/Fehler/.test(await status()) && marken.some(m => m.startsWith(`/start.abt:${fehlerzeile}:`)), `Fehler gemeldet, Marke an Zeile ${fehlerzeile}: ${await status()} | ${marken.join('; ')}`);
+  if (HANDY) { await bild('fehler'); await p.click('#ed-zum-spiel'); await p.waitForTimeout(800); }
+  await bild('fehler_im_spiel');
+  await p.evaluate(t => M._dsa_web_taste(t), ENTER); await p.waitForTimeout(1500);
+  if (HANDY) { await p.click('#leiste [data-editor]'); await p.waitForTimeout(500); }
+
+  // 5. richtig machen, speichern: neu geladen
+  await p.evaluate(() => { const m = monaco.editor.getEditors()[0].getModel(), z = m.getLineCount(); m.applyEdits([{ range: new monaco.Range(z, 1, z, m.getLineMaxColumn(z)), text: '  ausgabe "Ein neuer Tag im Dorf."' }]); });
+  await p.click('#ed-speichern');
+  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
+  pruefe(/^Neu geladen/.test(await status()), 'nach der Korrektur: ' + await status());
+  if (!/^Neu geladen/.test(await status())) console.log(ausgabe.filter(t => /neu|zeile|fehler/i.test(t)).join('\n'));
+  pruefe(await p.evaluate(() => monaco.editor.getModelMarkers({ owner: 'spiel' }).length === 0), 'Marke wieder weg');
+  pruefe(!/●/.test(await p.textContent('#ed-dateien')), 'keine Datei mehr markiert');
+  pruefe(ausgabe.some(t => /^Neu geladen: \/abenteuer\/vorlage/.test(t)), 'Spiel meldet: Neu geladen');
+  await bild('neu_geladen');
+
+  // 6. Bild in der Dateiliste: keins in der Vorlage, darum JSON öffnen
+  await p.click('#ed-dateien >> text=dorf.json');
+  pruefe(await p.evaluate(() => monaco.editor.getEditors()[0].getModel().getLanguageId() === 'json'), 'dorf.json offen, als JSON');
+
+  // 7. ZIP herunterladen und prüfen
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ed-zip')]);
+  const ziel = path.join(BILDER, 'editor_vorlage.zip'); await dl.saveAs(ziel);
+  const inhalt = py(`import zipfile; z=zipfile.ZipFile(r'${ziel.replace(/\\/g, '/')}'); assert z.testzip() is None; print(sorted(z.namelist())); print(z.read('vorlage/start.abt').decode('utf-8').splitlines()[-1])`).toString();
+  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
+
+  // 8. Spiel läuft noch
+  if (HANDY) { await p.click('#ed-zum-spiel'); await p.waitForTimeout(500); pruefe(await p.isVisible('#canvas') && !(await p.isVisible('#editor')), 'Handy: zurück zum Spiel'); }
+  const vor = await p.evaluate(() => M._dsa_web_letztes_bild_ms()); await p.waitForTimeout(1500);
+  pruefe(await p.evaluate(v => M._dsa_web_letztes_bild_ms() !== v, vor) && !(await p.isVisible('#start')), 'Spiel läuft weiter');
+  await bild('ende');
+  await b.close();
+  pruefe(!fehler.length, 'keine Fehler der Seite' + (fehler.length ? ': ' + fehler.join('\n') : ''));
+  console.log(gut ? 'Editor: BESTANDEN' : 'Editor: NICHT BESTANDEN');
+  process.exit(gut ? 0 : 1);
+})().catch(async e => { console.error(e.message); if (SEITE_OFFEN) console.error('Meldung: ' + await SEITE_OFFEN.textContent('#meldung').catch(() => '?') + '\nEditor: ' + await SEITE_OFFEN.textContent('#ed-status').catch(() => '?') + '\n' + FEHLER_SEITE.join('\n')); process.exit(1); });

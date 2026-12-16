@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Monaco für den Editor der Browser-Fassung. bauen_web.py kopiert node_modules/monaco-editor/min/vs nach dist/monaco/vs",
+  "dependencies": { "monaco-editor": "0.58.0" }
+}

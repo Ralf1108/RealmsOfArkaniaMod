@@ -35,3 +35,6 @@ Nativ/build/
 
 # Erweiterung für VS Code: gepackte .vsix
 editor/vscode/build/
+
+# Editor der Browser-Fassung: Monaco aus npm
+web/editor/node_modules/

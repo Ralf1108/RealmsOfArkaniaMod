@@ -4027,6 +4027,10 @@ void dsa_platform_get_audio_stats(uint32_t *out_mixed_frames, uint32_t *out_musi
 /* Bedienfelder der Webseite (Touch): Rechtsklick an der Mausposition und Tasten als BIOS-Code */
 extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_rechtsklick(void) { g_mouse_right_ev = 1; }
 extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_taste(int bios_key) { keyq_push((unsigned short)bios_key); }
+/* Editor der Seite: Abenteuer gespeichert, an der naechsten ruhigen Stelle neu laden wie mit F9 (abenteuer/neuladen.c) */
+extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_neuladen(void) { abenteuer_neuladen_taste = 1; }
+/* Editor der Seite: Tasten nur am Spielbild, sonst liest das Spiel mit, was im Editor getippt wird. Vor main(), ENV liest Emscripten schon beim Laden */
+extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_tasten_am_bild(void) { SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas"); }
 /* Spielstand geschrieben: Seite soll ihn in den Browserspeicher uebernehmen */
 /* int, weil das Spiel sie ohne Deklaration aufruft und WASM die Signatur prueft */
 extern "C" int dsa_platform_sync_savegames(void) { EM_ASM({ if (Module.sichern) Module.sichern(); }); return 0; }

@@ -19,9 +19,30 @@ python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 
 - `bauen_web.py` kopiert jeden Ordner aus `abenteuer/` nach `dist/abenteuer/` und schreibt `liste.json`. Die Startseite zeigt sie als Auswahl, übergeben wird `--abenteuer` (Umgebungsvariablen wirken nach dem Laden nicht mehr).
 - `node web/test/rauchtest.js [handy] [quer] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer, `kaputt` die Meldung bei einem Skriptfehler.
+- Editor neben dem Spiel: siehe unten.
 - `-sEXIT_RUNTIME=1` ist nötig, sonst erfährt die Startseite nie vom Ende des Spiels und bleibt schwarz.
 
 Pflichtdateien: `SCHICK.DAT`, `SCHICKM.EXE` (Tabellen), `GAMES.NAM`. Optional: `DSAGEN.DAT`, Intro-Dateien, `MUSIC/`.
+
+## Editor neben dem Spiel (ein Spielzeug, Stand 16.12.2026)
+
+Auf der Startseite „Editor neben dem Spiel“ ankreuzen: rechts Monaco (der Editor von VS Code) mit den Dateien des Abenteuers, links das Spiel. Auf dem Handy liegt der Editor über dem Spiel, Knopf „Editor“ in der Leiste, „Zum Spiel“ zurück.
+
+- Einmalig: `npm install` in `web/editor/` (Monaco, MIT). `bauen_web.py` kopiert `node_modules/monaco-editor/min/vs` nach `dist/monaco/vs` (18 MB, lädt erst mit dem Editor) und `editor/vscode/kern.js` und `befehle.json` nach `dist/editor/`. Ohne Monaco baut alles, nur der Editor meldet sich ab.
+- `seite/editor.js`: Dateiliste (eine Ebene Unterordner wie beim Spiel), ein Modell je Datei, PNG als Vorschau. DSA Script mit Farben, Vorschlägen, Hilfe, Signaturen und „Gehe zu“ aus `kern.js`, also wie in VS Code. JSON mit der Prüfung von Monaco.
+- Speichern (Strg+S) schreibt in den Speicher des Spiels (`/abenteuer/<ordner>`) und ruft `_dsa_web_neuladen` auf, das wie F9 wirkt. Das Spiel lädt an der nächsten ruhigen Stelle neu (Ort oder Dungeon, kein Kampf). Seine Ausgabe „Neu geladen“ oder „Neu laden: Fehler …“ wird zur Statuszeile, ein Fehler mit Zeile zur roten Marke.
+- „ZIP herunterladen“: der Stand im Speicher als `<ordner>.zip`, darin der Ordner. Änderungen bleiben nur bis zum Neuladen der Seite, die Seite warnt davor.
+- „Eigenes Abenteuer als ZIP wählen“ (Startseite, auch ohne Editor): `seite/zip.js` liest ZIP mit oder ohne Packen (deflate über `DecompressionStream`) und schreibt ungepackt. `start.abt` darf in einem Ordner der ZIP liegen, der wird zum Namen des Abenteuers; `quelle/` und tiefere Ordner fallen weg wie beim Bauen. `ergänzt` holt das andere Abenteuer vom Server.
+- Mit Editor nimmt nur das Spielbild Tasten an (`_dsa_web_tasten_am_bild`, setzt den SDL-Hint vor `main`).
+
+Gelernt (geprüft):
+- SDL hört sonst im ganzen Fenster und verhindert `keypress`: Getipptes käme nie im Editor an. `ENV.SDL_EMSCRIPTEN_KEYBOARD_ELEMENT` vor `callMain` wirkt nicht, weil Emscripten die Umgebung schon beim Laden einliest. Darum `SDL_SetHint` aus einer exportierten Funktion.
+- Die deutsche Sprachdatei von Monaco (`vs/nls/lang/de.js`) ist ein normales Skript, kein AMD-Modul. Über `require.config({'vs/nls': …})` bleibt der Lader hängen, darum vorher als `<script>` laden.
+- Monaco nutzt in Chrome die EditContext-Schnittstelle; Playwright tippt dort nichts. `editContext: false` nimmt die Textarea.
+- `TextDecoder('ibm850')` gibt es im Browser nicht.
+- `python -m http.server` bricht unter Playwright manchmal ab (Verbindung zurückgesetzt, WASM nicht geladen). Ein kleiner Node-Server hält.
+
+Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Bestanden in PC- und Handygröße am 16.12.2026. Ungeprüft: Firefox, Safari, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
 
 ## Regeln
 

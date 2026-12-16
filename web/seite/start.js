@@ -52,6 +52,10 @@ async function abenteuerLaden(a) {
   const ziel = '/abenteuer/' + a.ordner;
   if (a.ergaenzt) { const b = ABENTEUER.find(x => x.ordner === a.ergaenzt); if (!b) throw new Error(`Abenteuer ${a.ergaenzt} fehlt`); await abenteuerLaden(b); }
   M.FS.mkdirTree(ziel);
+  if (a.zip) {   // vom Spieler gewählte ZIP-Datei, schon gelesen
+    for (const { name, daten } of a.zip) { if (name.includes('/')) M.FS.mkdirTree(`${ziel}/${name.slice(0, name.lastIndexOf('/'))}`); M.FS.writeFile(`${ziel}/${name}`, daten); }
+    return ['--abenteuer', ziel];
+  }
   await Promise.all(a.dateien.map(async n => {
     const r = await fetch(`abenteuer/${a.ordner}/${n}`);
     if (!r.ok) throw new Error(`${n} fehlt auf dem Server (${r.status})`);
@@ -67,6 +71,7 @@ async function starten() {
   const a = gewaehlt(); let wahl = [];
   try { if (a) { melde('Lade Abenteuer …'); wahl = await abenteuerLaden(a); melde(''); } } catch (e) { laeuft = false; melde('Fehler: ' + e.message); return; }
   $('start').hidden = true; $('spiel').hidden = false;
+  if (a && $('mit-editor').checked) editorStarten(a);
   groesse(); addEventListener('resize', groesse);
   $('canvas').focus();
   // Spielstaende regelmaessig in den Browserspeicher schreiben
@@ -79,10 +84,57 @@ async function starten() {
   catch (e) { if (e?.name !== 'ExitStatus') throw e; }
 }
 
+/* --- eigenes Abenteuer als ZIP: lesen, in die Liste aufnehmen; mit dem Editor wieder herunterladen --- */
+async function zipWaehlen(datei) {
+  let L = (await Zip.lesen(await datei.arrayBuffer())).filter(d => !/(^|\/)(__MACOSX|\.)/.test(d.name));
+  const start = L.filter(d => /(^|\/)start\.abt$/.test(d.name)).sort((x, y) => x.name.length - y.name.length)[0];
+  if (!start) throw new Error('In der ZIP-Datei liegt keine start.abt.');
+  const vor = start.name.slice(0, -'start.abt'.length);   // Ordner in der ZIP-Datei, in dem start.abt liegt
+  L = L.filter(d => d.name.startsWith(vor) && d.name.length > vor.length).map(d => ({ name: d.name.slice(vor.length), daten: d.daten }));
+  L = L.filter(d => d.name.split('/').length <= 2 && !/^quelle\//.test(d.name));   // wie beim Bauen: eine Ebene Unterordner, quelle/ nur zum Bauen
+  const text = new TextDecoder().decode(start.daten);
+  const ordner = ((vor.split('/').filter(Boolean).pop() || datei.name.replace(/\.zip$/i, '')).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9_-]+/g, '_')) || 'eigenes';
+  const titel = /^abenteuer "(.+)"/m.exec(text)?.[1], ergaenzt = /^ergänzt "(.+)"/m.exec(text)?.[1] || null;
+  const a = { ordner, titel: `${titel || ordner} (aus ${datei.name})`, eigen: !!titel, ergaenzt, dateien: L.map(d => d.name), zip: L };
+  ABENTEUER = ABENTEUER.filter(x => !(x.zip && x.ordner === ordner)); ABENTEUER.push(a);
+  $('abenteuer').replaceChildren(...ABENTEUER.map(x => new Option(x.titel)));
+  $('abenteuer').selectedIndex = ABENTEUER.length - 1; abenteuerZeigen();
+  melde(`${datei.name}: ${L.length} Dateien, Ordner ${ordner}.`);
+}
+
+function abenteuerDateien(p, vor = '') {
+  const R = [];
+  for (const n of M.FS.readdir(p)) {
+    if (n === '.' || n === '..') continue;
+    const q = `${p}/${n}`;
+    if (M.FS.isDir(M.FS.stat(q).mode)) R.push(...abenteuerDateien(q, vor + n + '/')); else R.push({ name: vor + n, daten: M.FS.readFile(q) });
+  }
+  return R;
+}
+function zipHerunterladen(a) {
+  const daten = Zip.schreiben(abenteuerDateien('/abenteuer/' + a.ordner).map(d => ({ name: `${a.ordner}/${d.name}`, daten: d.daten })));
+  const url = URL.createObjectURL(new Blob([daten], { type: 'application/zip' })), l = document.createElement('a');
+  l.href = url; l.download = a.ordner + '.zip'; document.body.append(l); l.click(); l.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function editorStarten(a) {
+  M._dsa_web_tasten_am_bild();   // Tasten nur am Spielbild, sonst liest das Spiel mit, was im Editor getippt wird
+  $('canvas').addEventListener('pointerdown', () => $('canvas').focus());
+  document.body.classList.add('mit-editor', 'editor-zu'); $('editor').hidden = false;
+  if (matchMedia('(min-width: 761px)').matches) document.body.classList.remove('editor-zu');
+  const umschalten = zu => { document.body.classList.toggle('editor-zu', zu); requestAnimationFrame(groesse); if (zu) $('canvas').focus(); };
+  document.querySelector('#leiste [data-editor]').hidden = false;
+  document.querySelector('#leiste [data-editor]').addEventListener('click', () => umschalten(false));
+  $('ed-zum-spiel').addEventListener('click', () => umschalten(true));
+  Editor.starten({ M, ordner: '/abenteuer/' + a.ordner, titel: a.titel, herunterladen: () => zipHerunterladen(a) })
+    .catch(e => { $('ed-status').textContent = 'Editor geht nicht: ' + e.message; $('ed-status').className = 'schlecht'; });
+}
+
 (async () => {
   try {
     const FEHLER = [];
-    M = await Schick({ canvas: $('canvas'), preRun: [m => { m.ENV.DSA_FENSTER = '3'; }], print: t => console.log(t), printErr: t => { FEHLER.push(t); console.warn(t); },
+    M = await Schick({ canvas: $('canvas'), preRun: [m => { m.ENV.DSA_FENSTER = '3'; }], print: t => { console.log(t); Editor.ausgabe(t); }, printErr: t => { FEHLER.push(t); console.warn(t); Editor.ausgabe(t); },
       onExit: async c => { await syncen(false); $('spiel').hidden = true; $('start').hidden = false; $('los').disabled = true; melde(`Das Spiel wurde beendet (${c}).\n${FEHLER.slice(-3).join('\n')}\nZum Neustart die Seite neu laden.`); },
       onAbort: g => { $('spiel').hidden = true; $('start').hidden = false; melde('Das Spiel ist abgestürzt: ' + g); } });
     window.M = M;
@@ -96,6 +148,7 @@ async function starten() {
 
 for (const id of ['ordner', 'dateien']) $(id).addEventListener('change', e => einlesen(e.target.files).catch(f => melde('Fehler: ' + f)));
 $('los').addEventListener('click', starten);
+$('zipwahl').addEventListener('change', e => { if (e.target.files[0]) zipWaehlen(e.target.files[0]).catch(f => melde('Fehler: ' + f.message)); e.target.value = ''; });
 $('abenteuer').addEventListener('change', abenteuerZeigen);
 $('weg').addEventListener('click', async () => {
   if (!confirm('Alle Spieldateien und Spielstände in diesem Browser löschen?')) return;
@@ -106,6 +159,7 @@ $('canvas').addEventListener('contextmenu', e => e.preventDefault());
 $('leiste').addEventListener('pointerdown', e => {
   const b = e.target.closest('button'); if (!b) return;
   e.preventDefault();
+  if ('editor' in b.dataset) return;
   if ('rechts' in b.dataset) M._dsa_web_rechtsklick(); else M._dsa_web_taste(Number(b.dataset.taste));
   $('canvas').focus();
 });

@@ -1,7 +1,8 @@
 // Kern der Erweiterung, ohne VS Code: Wörter, Vorschläge, Hilfe, eigene Namen, Meldungen der Prüfung.
-// Getestet mit: node editor/vscode/test/kern_test.js
+// Getestet mit: node editor/vscode/test/kern_test.js. Läuft auch im Browser (Editor der Browser-Fassung, web/seite/editor.js): dort ohne fs
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = typeof require === 'function' ? require('fs') : null;
+const path = typeof require === 'function' ? require('path') : { join: (...p) => p.join('/').replace(/\/+/g, '/'), dirname: p => p.replace(/\/[^/]*$/, '') || '/' };
 
 const BUCHSTABE = 'A-Za-z0-9_äöüÄÖÜß', WORT = `[${BUCHSTABE}]+`;
 const ascii = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');   // so vergleicht auch das Spiel
@@ -27,8 +28,8 @@ const STICHWORT = {
 };
 
 /* --- Befehlsliste (befehle.json, erzeugt von Nativ/tools/skript_tabellen.py) --- */
-function liste(datei = path.join(__dirname, 'befehle.json')) {
-  const d = JSON.parse(fs.readFileSync(datei, 'utf8')), nach = L => { const m = new Map(); for (const e of L) { const k = ascii(e.name); if (!m.has(k)) m.set(k, []); m.get(k).push(e); } return m; };
+function liste(datei = path.join(__dirname, 'befehle.json')) {   // datei: Pfad oder schon gelesene befehle.json
+  const d = typeof datei === 'object' ? datei : JSON.parse(fs.readFileSync(datei, 'utf8')), nach = L => { const m = new Map(); for (const e of L) { const k = ascii(e.name); if (!m.has(k)) m.set(k, []); m.get(k).push(e); } return m; };
   const gruppen = new Map(Object.keys(d.namen).map(g => [ascii(g), g]));
   return { ...d, befehl: nach(d.befehle), merkerNach: nach(d.merker), ereignis: nach(d.ereignisse), teil: nach(d.truhenteile), gruppen };
 }
@@ -37,12 +38,12 @@ const finde = (m, wort, info) => { const L = m.get(ascii(wort)) || []; return L.
 
 /* --- das Abenteuer im Ordner: Fassung, nutzt intern, eigene Namen --- */
 const KOPF = new RegExp(`^(merker|variable|zahl|funktion|ort|kreuzung|weg|dungeon|gegenstand|begleiter|monster|inhalt)\\s+(${WORT})(\\s*\\([^)]*\\))?([^#]*)(#.*)?$`);
-function abenteuer(ordner) {
+function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien im Ordner
   const info = { ordner, fassung: 100, intern: false, eigene: [], dateien: [] };
   let namen = [];
-  try { namen = fs.readdirSync(ordner).filter(n => n.endsWith('.abt')).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
+  try { namen = (texte ? Object.keys(texte) : fs.readdirSync(ordner)).filter(n => n.endsWith('.abt')).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
   for (const n of namen) {
-    const t = fs.readFileSync(path.join(ordner, n), 'utf8'), z = t.split(/\r?\n/); info.dateien.push(n);
+    const t = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'), z = t.split(/\r?\n/); info.dateien.push(n);
     if (n === 'start.abt') { const v = /^dsa_script\s+(\d+\.\d+)/m.exec(t); if (v) info.fassung = fassung(v[1]); info.intern = /^nutzt\s+intern\b/m.test(t); }
     z.forEach((s, i) => {
       const m = KOPF.exec(s); if (!m) return;
@@ -184,4 +185,5 @@ function repoVon(ordner) {
   return null;
 }
 
-module.exports = { ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, meldungen, ordnerVon, repoVon, STICHWORT, WORT };
+const KERN = { ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, meldungen, ordnerVon, repoVon, STICHWORT, WORT };
+if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

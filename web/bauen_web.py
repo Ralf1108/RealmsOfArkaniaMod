@@ -48,6 +48,12 @@ rc, aus = emcc(*LINK, f'@{rsp.as_posix()}', '-o', DIST / 'schick.js', cxx=True)
 print(aus[:6000])
 if rc: sys.exit('Linken fehlgeschlagen')
 for p in (WEB / 'seite').iterdir(): shutil.copy(p, DIST / p.name)
+# Editor neben dem Spiel: Monaco (web/editor, npm install), Kern und Befehlsliste der Erweiterung für VS Code
+MONACO = WEB / 'editor' / 'node_modules' / 'monaco-editor' / 'min' / 'vs'
+if MONACO.exists(): shutil.copytree(MONACO, DIST / 'monaco' / 'vs', dirs_exist_ok=True)
+else: print('Hinweis: Monaco fehlt, der Editor geht nicht. Abhilfe: npm install in web/editor')
+(DIST / 'editor').mkdir(exist_ok=True)
+for n in ('kern.js', 'befehle.json'): shutil.copy(ROOT / 'editor' / 'vscode' / n, DIST / 'editor' / n)
 # Abenteuer: jeder Ordner in abenteuer/ mit Skripten, Titel aus der Zeile abenteuer "..."
 shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):
@@ -62,4 +68,4 @@ for d in sorted((ROOT / 'abenteuer').iterdir()):
     for n in dateien: (DIST / 'abenteuer' / d.name / n).parent.mkdir(exist_ok=True); shutil.copy(d / n, DIST / 'abenteuer' / d.name / n)
     LISTE.append({'ordner': d.name, 'titel': t or ('Die Schicksalsklinge' if not g else f'{d.name} (ergänzt {g})'), 'eigen': bool(t), 'ergaenzt': g, 'dateien': dateien})
 LISTE.sort(key=lambda a: (a['eigen'], bool(a['ergaenzt']))); (DIST / 'abenteuer' / 'liste.json').write_text(json.dumps(LISTE, ensure_ascii=False, indent=1), encoding='utf-8')
-for p in sorted(p for p in DIST.rglob('*') if p.is_file()): print(f'{p.relative_to(DIST).as_posix():40} {p.stat().st_size:>10,}')
+for p in sorted(p for p in DIST.rglob('*') if p.is_file() and 'monaco' not in p.parts): print(f'{p.relative_to(DIST).as_posix():40} {p.stat().st_size:>10,}')

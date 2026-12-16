@@ -27,6 +27,31 @@
   #canvas { display: block; background: #000; outline: none; touch-action: none; image-rendering: pixelated; }
   #leiste { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; }
   #leiste button { margin: 0; padding: 0 .75rem; }
+  /* Editor rechts neben dem Spiel, auf schmalen Bildschirmen statt des Spiels */
+  body.mit-editor #spiel { right: min(55vw, calc(100vw - 340px)); }
+  #editor { position: fixed; top: 0; right: 0; bottom: 0; width: min(55vw, calc(100vw - 340px)); display: flex; flex-direction: column; background: #1e1e1e; border-left: 2px solid #8a6d3b; }
+  #ed-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; background: #2a2116; }
+  #ed-kopf button { margin: 0; min-height: 36px; padding: 0 .6rem; font-size: .9rem; }
+  #ed-titel { flex: 1; min-width: 6rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: .25rem; }
+  #ed-haupt { flex: 1; min-height: 0; display: flex; }
+  #ed-dateien { list-style: none; margin: 0; padding: 4px 0; width: 11rem; flex: none; overflow: auto; background: #252526; font-size: .85rem; }
+  #ed-dateien button { display: block; width: 100%; min-height: 28px; margin: 0; padding: 0 .5rem; border: 0; border-radius: 0; background: none; text-align: left; justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #ed-dateien button:hover { background: #2a2d2e; } #ed-dateien button.offen { background: #37373d; } #ed-dateien button.fremd { opacity: .5; }
+  #ed-monaco { flex: 1; min-width: 0; }
+  #ed-bildrahmen { flex: 1; min-width: 0; overflow: auto; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#333 0 25%, #2a2a2a 0 50%) 0 0 / 16px 16px; }
+  #ed-bild { max-width: 100%; image-rendering: pixelated; }
+  #ed-status { min-height: 1.5em; padding: 2px 6px; font-size: .85rem; background: #2a2116; white-space: pre-wrap; }
+  #ed-status.wartet { color: #f0c060; } #ed-status.gut { color: #8fce6b; } #ed-status.schlecht { color: #ff8a73; }
+  #ed-zum-spiel { display: none; }
+  @media (max-width: 760px) {
+    body.mit-editor #spiel { right: 0; }
+    #editor { width: 100%; border-left: 0; }
+    body.editor-zu #editor { display: none; }
+    body.mit-editor:not(.editor-zu) #spiel { visibility: hidden; }
+    #ed-zum-spiel { display: inline-flex; }
+    #ed-dateien { width: 7.5rem; }
+  }
+  @media (min-width: 761px) { #leiste [data-editor] { display: none; } }
   @media (max-width: 480px) { #leiste { flex-wrap: nowrap; } #leiste button { padding: 0 .5rem; font-size: .85rem; min-width: 40px; } }
   @media (orientation: landscape) and (max-height: 500px) {
     #spiel { flex-direction: row; }
@@ -43,6 +68,8 @@
      <label class="knopf"><input type="file" id="dateien" multiple><span>Einzelne Dateien wählen</span></label></p>
   <ul id="liste"></ul>
   <p><label for="abenteuer">Abenteuer</label><br><select id="abenteuer"></select></p>
+  <p><label class="knopf"><input type="file" id="zipwahl" accept=".zip,application/zip"><span>Eigenes Abenteuer als ZIP wählen</span></label></p>
+  <p><label><input type="checkbox" id="mit-editor"> Editor neben dem Spiel: Abenteuer ändern, neu laden, als ZIP herunterladen</label></p>
   <p id="hinweis" hidden>Eigenes Abenteuer mit der Gruppe aus dem Spielstand START. Seine Spielstände liegen getrennt vom Hauptspiel. Deine Spieldateien brauchst du trotzdem.</p>
   <p id="introzeile"><label><input type="checkbox" id="intro"> Intro zeigen</label></p>
   <p><button id="los" disabled>Spiel starten</button> <button id="weg">Dateien und Spielstände löschen</button></p>
@@ -58,9 +85,28 @@
     <button data-taste="0x4B00" aria-label="links">◀</button>
     <button data-taste="0x4D00" aria-label="rechts">▶</button>
     <button data-taste="0x5000" aria-label="zurück">▼</button>
+    <button data-editor hidden>Editor</button>
   </div>
 </section>
+<section id="editor" hidden aria-label="Editor">
+  <div id="ed-kopf">
+    <span id="ed-titel"></span>
+    <button id="ed-speichern" title="Strg+S">Speichern</button>
+    <button id="ed-neu">Neue Datei</button>
+    <button id="ed-zip">ZIP herunterladen</button>
+    <button id="ed-zum-spiel">Zum Spiel</button>
+  </div>
+  <div id="ed-haupt">
+    <ul id="ed-dateien"></ul>
+    <div id="ed-monaco"></div>
+    <div id="ed-bildrahmen" hidden><img id="ed-bild" alt="Bild aus dem Abenteuer"></div>
+  </div>
+  <div id="ed-status" role="status"></div>
+</section>
 <script src="schick.js"></script>
+<script src="zip.js"></script>
+<script src="editor/kern.js"></script>
+<script src="editor.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

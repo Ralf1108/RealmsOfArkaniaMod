@@ -37,6 +37,8 @@ Eigene Gegenstände haben Nummern ab 254. Seit „Gegenstände über Abenteuer h
 
 VS Code ist kostenlos und hat schon alles außer der Sprache. Zu bauen ist nur, was DSA Script betrifft. Der Browser lohnt sich erst, wenn jemand ohne Installation Abenteuer schreiben soll. Er bleibt ein späterer Schritt und nutzt dann dieselbe Grammatik und dieselbe Liste der Befehle.
 
+**Nachtrag 16.12.2026:** Als Spielzeug gibt es ihn inzwischen: Monaco neben dem Spiel, mit `kern.js` der Erweiterung, Speichern lädt neu, Abenteuer als ZIP hinein und heraus. Siehe [web/CLAUDE.md](../web/CLAUDE.md#editor-neben-dem-spiel-ein-spielzeug-stand-16122026). Die Erweiterung für VS Code bleibt der Weg für ernsthafte Arbeit.
+
 ## Stufen
 
 ### Stufe 1: Neuladen im Spiel (gebaut am 16.12.2026)
