@@ -44,6 +44,7 @@ python Nativ/bauen_port.py alles
 - Starten: `DSA_GAME_DIR` auf den GOG-Ordner, `DSA_SAVE_DIR` auf einen beschreibbaren Ordner, dann `SCHICK_PORT.EXE --abenteuer <Ordner>`. Geprüft: startet mit der Mühle, Intro läuft. Weiter gespielt hat niemand.
 - Die Pfade nur über die Umgebung setzen. `--build-dir` und `--mingw-bin` wirken nicht überall.
 - **Nie `--prep`**: Es ruft `prepare_sources.py` direkt auf und ändert unter Windows alle Zeilenenden in `Nativ/src/`. Danach `git checkout -- Nativ/src` und `python Nativ/tools/quellen_neu.py`.
+- **Nach dem Bau `git status` ansehen.** Am 16.12.2026 hat auch `alles` ohne `--prep` im Haupt-Checkout `Nativ/src/` umgeschrieben: CRLF und andere Nummern in `abdeckung_liste.tsv` und `dsa_trace_enter`. Im Worktree auf demselben Stand geschah das nicht, die Ursache ist ungeklärt. Die Exe ist trotzdem brauchbar, `git checkout -- Nativ/src` stellt den Stand wieder her.
 - GCC 16 ist strenger als Emscripten: `return;` in einer Funktion mit Rückgabewert und fehlende `#include` sind Fehler. Gefunden und behoben: `town_step()` in `seg066.c`, `toupper` in `seg002.c`.
 
 Linux und Borland: weiter ungeprüft.
