@@ -11,9 +11,9 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 | `start.abt` | **Pflicht**, der Einstieg: Fassung, Titel, Beginn. Kleine Abenteuer stehen ganz darin |
 | weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
 | `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
-| `texte_de.json`, `texte_en.json` … | freiwillig, ab `dsa_script 1.1`: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
-| `namen.json` | freiwillig, ab `dsa_script 1.1`: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
-| `bilder/wand/` mit `wand_00.png` … | freiwillig, ab `dsa_script 1.1`: eigene Wandbilder eines Dungeons, `bilder marmor ressourcen.wand`, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
+| `texte_de.json`, `texte_en.json` … | freiwillig: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
+| `namen.json` | freiwillig: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
+| `bilder/wand/` mit `wand_00.png` … | freiwillig: eigene Wandbilder eines Dungeons, `bilder marmor ressourcen.wand`, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
 | `ressourcen.json`, `bilder/` | freiwillig: Namen für eigene Bilder in `bilder/`, im Skript `ressourcen.name` bei Ortsbild, Porträt, Gegenstand (`icon`), Landkarte (`karte`) und Wänden, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts) |
 | andere Unterordner | freiwillig: je einer ist ein Bildersatz für Städte, siehe [bilder.md](bilder.md#bildersatz-einer-stadt). Ausnahme `quelle/`: Rohmaterial, kommt nicht ins Spiel |
 | `versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](spielstaende.md). Nicht von Hand ändern |
@@ -43,7 +43,7 @@ Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Die Da
 ```
 # Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
 # Lösung: im Haus der Witwe den Auftrag annehmen, im Keller die Spinnen besiegen, den Ring aus der Truhe holen, zurück zur Witwe.
-dsa_script 1.1
+dsa_script 0.9
 abenteuer "Der Keller der Witwe"
 version 1
 
@@ -152,7 +152,7 @@ Namen, die das Spiel zeigt (Ort, Gebäude, Personen), stehen in `namen.json` und
 Wird `start.abt` zu lang, teilst du sie auf:
 
 ```
-dsa_script 1.0
+dsa_script 0.9
 abenteuer "Der Südweg"
 
 lade "thorwal"          # thorwal.abt
@@ -166,7 +166,7 @@ lade "flomersheim"      # flomersheim.abt
 
 ## Eigenständig oder Ergänzung
 
-Jedes Abenteuer nennt einmal die Fassung der Schnittstelle: `dsa_script 1.0`, siehe [versionen.md](versionen.md).
+Jedes Abenteuer nennt einmal die Fassung der Schnittstelle: `dsa_script 0.9`, siehe [versionen.md](versionen.md).
 
 Mit der Zeile `abenteuer "Titel"` im Skript ist das Abenteuer eigenständig:
 

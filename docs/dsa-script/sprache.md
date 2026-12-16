@@ -3,7 +3,7 @@
 Ein Abenteuer besteht aus Textdateien mit der Endung `.abt` (UTF-8). Es beginnt immer in `start.abt`. Weitere Dateien lädt `start.abt` mit `lade "name"`. Fehler meldet das Spiel mit Datei und Zeile. Alle Befehle und Merker: [befehle.md](befehle.md). Alle Stellen, an denen das Spiel das Skript fragt: [ereignisse.md](ereignisse.md). Vollständiges Beispiel: [start.abt](../../abenteuer/sonnenkoenig/start.abt) des Wüstengrabs.
 
 ```
-dsa_script 1.0
+dsa_script 0.9
 abenteuer "Der Silberhelm"
 
 merker helm_weg
@@ -36,9 +36,9 @@ dungeon grab "grab"                   # Karte in grab.json
 
 | Zeile | Bedeutung |
 |---|---|
-| `dsa_script 1.0` | **Pflicht**: mit welcher Fassung der Sprache das Abenteuer arbeitet, siehe [versionen.md](versionen.md) |
+| `dsa_script 0.9` | **Pflicht**: mit welcher Fassung der Sprache das Abenteuer arbeitet, siehe [versionen.md](versionen.md) |
 | `abenteuer "Titel"` | **Pflicht** für ein neues Abenteuer |
-| `kürzel al_anfa` | ab 1.1: Kürzel des Abenteuers, nur Kleinbuchstaben, Ziffern und `_`. Ohne die Zeile kommt es aus dem Titel: „Die Mühle am Schwarzbach“ wird `die_muehle_am_schwarzbach`. Siehe [Gegenstände über Abenteuer hinweg](gegenstaende-figuren.md#gegenstände-über-abenteuer-hinweg) |
+| `kürzel al_anfa` | Kürzel des Abenteuers, nur Kleinbuchstaben, Ziffern und `_`. Ohne die Zeile kommt es aus dem Titel: „Die Mühle am Schwarzbach“ wird `die_muehle_am_schwarzbach`. Siehe [Gegenstände über Abenteuer hinweg](gegenstaende-figuren.md#gegenstände-über-abenteuer-hinweg) |
 | `version 2` | Version des Abenteuers, ohne die Zeile 1. Siehe [Neue Version](spielstaende.md) |
 | `umstellung 2` | Block: bringt Spielstände der Version 1 auf Version 2 |
 | `lade "thorwal"` | lädt `thorwal.abt` aus demselben Ordner |
@@ -50,7 +50,7 @@ dungeon grab "grab"                   # Karte in grab.json
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
 | `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe, auch mit eigenen Gegenständen |
 | `gegenstand feuerauge "Feuerauge"` | Block: eigener Gegenstand, siehe [Eigene Gegenstände](gegenstaende-figuren.md#eigene-gegenstände) |
-| `kennt al_anfa.feuerauge "Feuerauge"` | ab 1.1, Block: Gegenstand eines anderen Abenteuers, siehe [Gegenstände über Abenteuer hinweg](gegenstaende-figuren.md#gegenstände-über-abenteuer-hinweg) |
+| `kennt al_anfa.feuerauge "Feuerauge"` | Block: Gegenstand eines anderen Abenteuers, siehe [Gegenstände über Abenteuer hinweg](gegenstaende-figuren.md#gegenstände-über-abenteuer-hinweg) |
 | `begleiter pokallos "Pokallos"` | Block: eigener Begleiter, siehe [Eigene Begleiter](gegenstaende-figuren.md#eigene-begleiter) |
 | `monster gubbruz "Ogerfürst"` | Block: eigenes Monster, siehe [Eigene Monster](gegenstaende-figuren.md#eigene-monster) |
 | `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
@@ -73,11 +73,11 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 | `truhe ebene,x,y` | Block, siehe [Truhen](#truhen) |
 | `kampftext (kampf)` | Block: vor jedem Kampf in diesem Dungeon, `kampf` ist seine Nummer |
 | `schritt` | Block: nach jedem Schritt, auf jedem Feld. Meist reicht `stelle` |
-| `bilder holz`, `marmor`, `stein` | Aussehen der Wände. Ab 1.1 mit Ordner eigener PNG: `bilder marmor ressourcen.wand`, siehe [Wandbilder](bilder-technik.md#wandbilder-der-dungeons) |
-| `bilder` als Block | ab 1.1: welcher der drei Sätze gerade gilt, `zurück "marmor"`. Ohne `zurück` gilt die Zeile `bilder`, sonst Stein. Das Spiel fragt bei jedem Schritt, ein Wechsel wirkt sofort |
+| `bilder holz`, `marmor`, `stein` | Aussehen der Wände. Mit Ordner eigener PNG: `bilder marmor ressourcen.wand`, siehe [Wandbilder](bilder-technik.md#wandbilder-der-dungeons) |
+| `bilder` als Block | welcher der drei Sätze gerade gilt, `zurück "marmor"`. Ohne `zurück` gilt die Zeile `bilder`, sonst Stein. Das Spiel fragt bei jedem Schritt, ein Wechsel wirkt sofort |
 | `abblenden` | Bild beim Betreten langsam aufblenden |
 
-Treppen und Gruben verbinden benachbarte Ebenen. Ab `dsa_script 1.1` bringt `springe feld(ebene, x, y), blick` die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt. Mit dem Block `bilder` sieht dann jede Ebene anders aus:
+Treppen und Gruben verbinden benachbarte Ebenen. `springe feld(ebene, x, y), blick` die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt. Mit dem Block `bilder` sieht dann jede Ebene anders aus:
 
 ```
 dungeon schloss "schloss"
@@ -142,7 +142,7 @@ Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befe
 ## Truhen
 
 ```
-dsa_script 1.0
+dsa_script 0.9
 abenteuer "Die Kiste"
 
 inhalt kiste = gegenstände.seil, gegenstände.heiltrank

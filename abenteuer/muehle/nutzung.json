@@ -9,7 +9,7 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:108"
+    "start.abt:109"
    ]
   },
   "schleichen": {
@@ -19,7 +19,7 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:45"
+    "start.abt:46"
    ]
   },
   "sinnesschaerfe": {
@@ -29,7 +29,7 @@
     "gruppenprobe": 1
    },
    "stellen": [
-    "start.abt:127"
+    "start.abt:128"
    ]
   }
  },
@@ -42,7 +42,7 @@
     "eigenschaftsprobe": 1
    },
    "stellen": [
-    "start.abt:145"
+    "start.abt:146"
    ]
   }
  }

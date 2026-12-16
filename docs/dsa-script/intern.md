@@ -29,22 +29,22 @@ Alles steht in `Nativ/abenteuer/befehle.txt`:
 
 | Zeile | Bedeutung |
 |---|---|
-| `name = ...` | gibt es seit 1.0 |
-| `name @1.1 = ...` | gibt es ab 1.1 |
-| `name @1.0-1.4 = ...` | gibt es nur bis 1.4. Danach darf derselbe Name etwas anderes bedeuten |
+| `name = ...` | gibt es heute, in 0.9 |
+| `name @1.1 = ...` | erst nach der Freigabe von 1.0: gibt es ab 1.1 |
+| `name @1.0-1.4 = ...` | erst nach der Freigabe von 1.0: gibt es nur bis 1.4. Danach darf derselbe Name etwas anderes bedeuten |
 | `!name = ...` | gehört zum Inneren |
 | `-name = ...` | Merker, den nur `nutzt intern` ändern darf |
 | `... > 0` bei einem Ereignis | das Spiel erwartet ein Ergebnis, die Zahl gilt ohne `zurück` |
 | `name.x = 5` unter `[nummern]` | Name für eine Nummer, die im C-Code keinen hat, zum Beispiel `gesichter.ork` |
 
 1. Zeile eintragen. Braucht der Befehl mehr als eine Funktion des Spiels, kommt der Code nach `skript_befehle.c`.
-2. Neue Fassung in `skript.c` in die Liste `fassungen` eintragen.
+2. Bis zur Freigabe von 1.0 ändert sich 0.9 einfach mit, ohne `@`. Danach: neue Fassung in `skript.c` in die Liste `fassungen` eintragen.
 3. `python Nativ/tools/skript_tabellen.py` erzeugt Tabellen und Beschreibung. Es bricht ab, wenn sich an einer festgeschriebenen Fassung etwas geändert hat.
-4. Vor der Veröffentlichung `python Nativ/tools/skript_tabellen.py --festschreiben 1.1`. Das legt `schnittstelle_1.1.txt` an.
+4. Bei der Freigabe `python Nativ/tools/skript_tabellen.py --festschreiben 1.0`. Das legt `schnittstelle_1.0.txt` an. Nur auf ausdrücklichen Wunsch.
 
 Geprüft sind die Regeln mit zwei Probebefehlen, die es nur in den Tests gibt (`pruefe.mjs --sprache`). Nicht abgedeckt: Änderungen an der Sprache selbst, also an Wörtern wie `wenn` oder `truhe`. Dafür gibt es noch keinen Schalter, `skript.c` müsste dann die Fassung abfragen.
 
-**1.0 ist festgeschrieben** (16.12.2026). Vorher geprüft: Die öffentlichen Befehle, Merker, Ereignisse und Namen setzen keine Orte, Wege, Personen oder Kämpfe Thorwals voraus. Was nur die Schicksalsklinge braucht (`orte.*`, `landwege.*`, `personen.*`, `kämpfe.*`, Begegnungen am Weg), ist innen. Neues kommt mit `@1.1`.
+**Heute gilt 0.9**, noch nicht festgeschrieben (seit 16.12.2026, vorher hieß der Stand schon 1.0 und 1.1). Geprüft: Die öffentlichen Befehle, Merker, Ereignisse und Namen setzen keine Orte, Wege, Personen oder Kämpfe Thorwals voraus. Was nur die Schicksalsklinge braucht (`orte.*`, `landwege.*`, `personen.*`, `kämpfe.*`, Begegnungen am Weg), ist innen.
 
 ## Technik
 

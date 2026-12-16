@@ -78,7 +78,7 @@ Die Dungeonwände dürfen größer sein als im Original, dafür hat das Basissys
 
 ## Wandbilder der Dungeons
 
-Das Spiel hat drei Sätze Wandbilder: Holz, Marmor und Stein. Im Skript wählt `bilder` beim Dungeon einen davon. Ab `dsa_script 1.1` darf dahinter ein Name aus `ressourcen.json` stehen, der einen Ordner nennt, dann kommen die Bilder als PNG aus diesem Ordner:
+Das Spiel hat drei Sätze Wandbilder: Holz, Marmor und Stein. Im Skript wählt `bilder` beim Dungeon einen davon. Dahinter darf ein Name aus `ressourcen.json` stehen, der einen Ordner nennt, dann kommen die Bilder als PNG aus diesem Ordner:
 
 ```
 dungeon grab "grab"

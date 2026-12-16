@@ -11,7 +11,7 @@ Solange nur du dein Abenteuer spielst, brauchst du diese Seite nicht. Sie wird w
 Wer ein Abenteuer ändert, das schon jemand spielt, erhöht seine Version. Im Spielstand stehen das Abenteuer, seine Version und jeder Merker mit Namen und Wert. Beim Laden bringt das Spiel einen alten Stand auf den heutigen:
 
 ```
-dsa_script 1.0
+dsa_script 0.9
 abenteuer "Der Südweg"
 version 3
 

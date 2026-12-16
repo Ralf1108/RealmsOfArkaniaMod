@@ -1,5 +1,5 @@
 # Test: ändert nur einen Eingang und einen Feldschritt der Schicksalsklinge
-dsa_script 1.0
+dsa_script 0.9
 nutzt intern
 ergänzt "schicksalsklinge"
 

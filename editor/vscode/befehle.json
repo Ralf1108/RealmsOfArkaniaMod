@@ -3,7 +3,7 @@
 "befehle": [
 {
 "name": "text",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -17,7 +17,7 @@
 },
 {
 "name": "text2",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -31,7 +31,7 @@
 },
 {
 "name": "spieltext",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -45,7 +45,7 @@
 },
 {
 "name": "entfällt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -59,7 +59,7 @@
 },
 {
 "name": "alter_wert",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -74,7 +74,7 @@
 },
 {
 "name": "format",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -89,7 +89,7 @@
 },
 {
 "name": "verbinde",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -103,7 +103,7 @@
 },
 {
 "name": "gleich",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -118,7 +118,7 @@
 },
 {
 "name": "eingabe_text",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -130,7 +130,7 @@
 },
 {
 "name": "ausgabe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -144,7 +144,7 @@
 },
 {
 "name": "meldung_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -158,7 +158,7 @@
 },
 {
 "name": "ortszeile",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -172,7 +172,7 @@
 },
 {
 "name": "janein",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -186,7 +186,7 @@
 },
 {
 "name": "eingabe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -201,7 +201,7 @@
 },
 {
 "name": "frage",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -216,7 +216,7 @@
 },
 {
 "name": "frage_pflicht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -231,7 +231,7 @@
 },
 {
 "name": "frage_n",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -247,7 +247,7 @@
 },
 {
 "name": "gesicht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -261,7 +261,7 @@
 },
 {
 "name": "dialog",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -278,7 +278,7 @@
 },
 {
 "name": "dialog_pflicht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -295,7 +295,7 @@
 },
 {
 "name": "dialog_n",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -313,7 +313,7 @@
 },
 {
 "name": "dialog_kurz",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -328,7 +328,7 @@
 },
 {
 "name": "gespräch",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -343,7 +343,7 @@
 },
 {
 "name": "fürwort",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -358,7 +358,7 @@
 },
 {
 "name": "artikel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -373,7 +373,7 @@
 },
 {
 "name": "beugung",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -389,7 +389,7 @@
 },
 {
 "name": "beugung_fürwort",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -405,7 +405,7 @@
 },
 {
 "name": "lade_text",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -419,7 +419,7 @@
 },
 {
 "name": "lade_text2",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -433,7 +433,7 @@
 },
 {
 "name": "lade_gespräch",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -447,7 +447,7 @@
 },
 {
 "name": "lade_auskunft",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -461,7 +461,7 @@
 },
 {
 "name": "gesprächstitel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -473,7 +473,7 @@
 },
 {
 "name": "gesprächstitel_setze",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -487,7 +487,7 @@
 },
 {
 "name": "sprache",
-"ab": "1.1",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -501,7 +501,7 @@
 },
 {
 "name": "sprache_jetzt",
-"ab": "1.1",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -513,7 +513,7 @@
 },
 {
 "name": "gesicht_von",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -527,7 +527,7 @@
 },
 {
 "name": "ohne_anfang",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -542,7 +542,7 @@
 },
 {
 "name": "bild",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -556,7 +556,7 @@
 },
 {
 "name": "bild_ende",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -568,7 +568,7 @@
 },
 {
 "name": "bild_laden",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -582,7 +582,7 @@
 },
 {
 "name": "bild_zeigen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -596,7 +596,7 @@
 },
 {
 "name": "bild_aus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -608,7 +608,7 @@
 },
 {
 "name": "hauptbild",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -620,7 +620,7 @@
 },
 {
 "name": "statuszeile",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -632,7 +632,7 @@
 },
 {
 "name": "schatzkarte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -644,7 +644,7 @@
 },
 {
 "name": "teilebild",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -662,7 +662,7 @@
 },
 {
 "name": "teilebild_ende",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -674,7 +674,7 @@
 },
 {
 "name": "klang",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -688,7 +688,7 @@
 },
 {
 "name": "rastplatz",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -702,7 +702,7 @@
 },
 {
 "name": "musik",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -716,7 +716,7 @@
 },
 {
 "name": "warte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -730,7 +730,7 @@
 },
 {
 "name": "maus_aus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -742,7 +742,7 @@
 },
 {
 "name": "maus_an",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -754,7 +754,7 @@
 },
 {
 "name": "bedienung",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -766,7 +766,7 @@
 },
 {
 "name": "statusfenster",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -780,7 +780,7 @@
 },
 {
 "name": "abspann_einleitung",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -792,7 +792,7 @@
 },
 {
 "name": "hyggelik",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -804,7 +804,7 @@
 },
 {
 "name": "zufall",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -818,7 +818,7 @@
 },
 {
 "name": "zufall_von",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -833,7 +833,7 @@
 },
 {
 "name": "würfle",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -848,7 +848,7 @@
 },
 {
 "name": "talentprobe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -864,7 +864,7 @@
 },
 {
 "name": "eigenschaftsprobe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -880,7 +880,7 @@
 },
 {
 "name": "zauberprobe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -896,7 +896,7 @@
 },
 {
 "name": "zauberprobe_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -911,7 +911,7 @@
 },
 {
 "name": "gruppenprobe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -926,7 +926,7 @@
 },
 {
 "name": "gruppenprobe_eigenschaft",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -941,7 +941,7 @@
 },
 {
 "name": "zauberkosten",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -956,7 +956,7 @@
 },
 {
 "name": "probenlog",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -972,7 +972,7 @@
 },
 {
 "name": "gunstlog",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -988,7 +988,7 @@
 },
 {
 "name": "erster_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -1000,7 +1000,7 @@
 },
 {
 "name": "zweiter_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -1012,7 +1012,7 @@
 },
 {
 "name": "bester_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1026,7 +1026,7 @@
 },
 {
 "name": "zufallsheld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -1038,7 +1038,7 @@
 },
 {
 "name": "schwerster_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -1050,7 +1050,7 @@
 },
 {
 "name": "gewicht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1064,7 +1064,7 @@
 },
 {
 "name": "wähle_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1078,7 +1078,7 @@
 },
 {
 "name": "wähle_held_pflicht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1092,7 +1092,7 @@
 },
 {
 "name": "name",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1106,7 +1106,7 @@
 },
 {
 "name": "handlungsfähig",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1120,7 +1120,7 @@
 },
 {
 "name": "lebt_in_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1134,7 +1134,7 @@
 },
 {
 "name": "in_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1148,7 +1148,7 @@
 },
 {
 "name": "helden_zahl",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -1160,7 +1160,7 @@
 },
 {
 "name": "helden_handlungsfähig",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -1172,7 +1172,7 @@
 },
 {
 "name": "beste_charisma",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -1184,7 +1184,7 @@
 },
 {
 "name": "beste_körperkraft",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -1196,7 +1196,7 @@
 },
 {
 "name": "schaden",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1211,7 +1211,7 @@
 },
 {
 "name": "schaden_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1225,7 +1225,7 @@
 },
 {
 "name": "heilung",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1240,7 +1240,7 @@
 },
 {
 "name": "heilung_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1254,7 +1254,7 @@
 },
 {
 "name": "astral_verlust",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1269,7 +1269,7 @@
 },
 {
 "name": "ap",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1284,7 +1284,7 @@
 },
 {
 "name": "ap_jeder",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1298,7 +1298,7 @@
 },
 {
 "name": "ap_verteilt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1312,7 +1312,7 @@
 },
 {
 "name": "ap_verlust",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1326,7 +1326,7 @@
 },
 {
 "name": "krankheit",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1342,7 +1342,7 @@
 },
 {
 "name": "betrinken",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1356,7 +1356,7 @@
 },
 {
 "name": "trinken",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1370,7 +1370,7 @@
 },
 {
 "name": "verschwinden",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1386,7 +1386,7 @@
 },
 {
 "name": "eigenschaft_ändern",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1403,7 +1403,7 @@
 },
 {
 "name": "dietrich_platz",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1417,7 +1417,7 @@
 },
 {
 "name": "kletterzeug",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -1429,7 +1429,7 @@
 },
 {
 "name": "begleiter_dazu",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1443,7 +1443,7 @@
 },
 {
 "name": "begleiter_kommt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1457,7 +1457,7 @@
 },
 {
 "name": "begleiter_geht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1471,7 +1471,7 @@
 },
 {
 "name": "begleiter_da",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1485,7 +1485,7 @@
 },
 {
 "name": "begleiter_weg",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1503,7 +1503,7 @@
 },
 {
 "name": "gruppe_prüfen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -1515,7 +1515,7 @@
 },
 {
 "name": "gib",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1530,7 +1530,7 @@
 },
 {
 "name": "gib_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1546,7 +1546,7 @@
 },
 {
 "name": "nimm",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1562,7 +1562,7 @@
 },
 {
 "name": "nimm_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1577,7 +1577,7 @@
 },
 {
 "name": "platz_von",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1592,7 +1592,7 @@
 },
 {
 "name": "besitzer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1606,7 +1606,7 @@
 },
 {
 "name": "anzahl_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1621,7 +1621,7 @@
 },
 {
 "name": "anzahl_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1635,7 +1635,7 @@
 },
 {
 "name": "stapel_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1650,7 +1650,7 @@
 },
 {
 "name": "stapel_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1664,7 +1664,7 @@
 },
 {
 "name": "verlieren",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1680,7 +1680,7 @@
 },
 {
 "name": "tauschen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1696,7 +1696,7 @@
 },
 {
 "name": "gegenstandsname",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1710,7 +1710,7 @@
 },
 {
 "name": "gefällt_ingerimm",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1724,7 +1724,7 @@
 },
 {
 "name": "geld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -1736,7 +1736,7 @@
 },
 {
 "name": "setze_geld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1750,7 +1750,7 @@
 },
 {
 "name": "gib_geld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1764,7 +1764,7 @@
 },
 {
 "name": "bezahle",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1778,7 +1778,7 @@
 },
 {
 "name": "vorräte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1793,7 +1793,7 @@
 },
 {
 "name": "kräuter",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1809,7 +1809,7 @@
 },
 {
 "name": "kräuter_suchen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1824,7 +1824,7 @@
 },
 {
 "name": "vorräte_suchen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1838,7 +1838,7 @@
 },
 {
 "name": "beute",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1852,7 +1852,7 @@
 },
 {
 "name": "beute_text",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -1868,7 +1868,7 @@
 },
 {
 "name": "at_waffe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1882,7 +1882,7 @@
 },
 {
 "name": "pa_waffe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1896,7 +1896,7 @@
 },
 {
 "name": "beute_menge",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1911,7 +1911,7 @@
 },
 {
 "name": "leiche",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1926,7 +1926,7 @@
 },
 {
 "name": "truhe_wähle",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1941,7 +1941,7 @@
 },
 {
 "name": "truhe_hat_falle",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -1953,7 +1953,7 @@
 },
 {
 "name": "truhe_hier",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -1967,7 +1967,7 @@
 },
 {
 "name": "truhe_beute",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -1979,7 +1979,7 @@
 },
 {
 "name": "truhe_falle",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -1991,7 +1991,7 @@
 },
 {
 "name": "truhe_schloss",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2003,7 +2003,7 @@
 },
 {
 "name": "truhe_schlüssel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2015,7 +2015,7 @@
 },
 {
 "name": "falle_verschlossen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2027,7 +2027,7 @@
 },
 {
 "name": "falle_gift",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2039,7 +2039,7 @@
 },
 {
 "name": "falle_stein",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2051,7 +2051,7 @@
 },
 {
 "name": "kampf",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2065,7 +2065,7 @@
 },
 {
 "name": "gegner_zahl",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2077,7 +2077,7 @@
 },
 {
 "name": "helden_im_kampf",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2091,7 +2091,7 @@
 },
 {
 "name": "waffe_fernkampf",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2105,7 +2105,7 @@
 },
 {
 "name": "versetze",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2121,7 +2121,7 @@
 },
 {
 "name": "springe",
-"ab": "1.1",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2136,7 +2136,7 @@
 },
 {
 "name": "versetze_stadt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2153,7 +2153,7 @@
 },
 {
 "name": "flucht_nach",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2167,7 +2167,7 @@
 },
 {
 "name": "position_neu",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2179,7 +2179,7 @@
 },
 {
 "name": "ebene_tiefer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2191,7 +2191,7 @@
 },
 {
 "name": "ebene_höher",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2203,7 +2203,7 @@
 },
 {
 "name": "dungeon_verlassen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2215,7 +2215,7 @@
 },
 {
 "name": "auf_karte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2229,7 +2229,7 @@
 },
 {
 "name": "dungeon_betreten",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2243,7 +2243,7 @@
 },
 {
 "name": "grube",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2257,7 +2257,7 @@
 },
 {
 "name": "grubensturz",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2271,7 +2271,7 @@
 },
 {
 "name": "weg_zeichnen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2288,7 +2288,7 @@
 },
 {
 "name": "grubensturz_seil",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2300,7 +2300,7 @@
 },
 {
 "name": "wasserfass",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2314,7 +2314,7 @@
 },
 {
 "name": "nahfelder",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2326,7 +2326,7 @@
 },
 {
 "name": "kartenfeld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2341,7 +2341,7 @@
 },
 {
 "name": "kartenfeld_setze",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2358,7 +2358,7 @@
 },
 {
 "name": "kartenart",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2372,7 +2372,7 @@
 },
 {
 "name": "karte_merken",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2387,7 +2387,7 @@
 },
 {
 "name": "gruppe_ort_merken",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2401,7 +2401,7 @@
 },
 {
 "name": "gruppe_wechseln",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2415,7 +2415,7 @@
 },
 {
 "name": "gruppen_vereinen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2427,7 +2427,7 @@
 },
 {
 "name": "ort_besuchen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2439,7 +2439,7 @@
 },
 {
 "name": "ort_verlassen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2451,7 +2451,7 @@
 },
 {
 "name": "händler",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2463,7 +2463,7 @@
 },
 {
 "name": "händler_gespräch",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2475,7 +2475,7 @@
 },
 {
 "name": "schmied",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2487,7 +2487,7 @@
 },
 {
 "name": "tempel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2499,7 +2499,7 @@
 },
 {
 "name": "taverne",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2511,7 +2511,7 @@
 },
 {
 "name": "herberge",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2523,7 +2523,7 @@
 },
 {
 "name": "heiler",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2535,7 +2535,7 @@
 },
 {
 "name": "auskunft",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2547,7 +2547,7 @@
 },
 {
 "name": "zauber_analüs",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2559,7 +2559,7 @@
 },
 {
 "name": "gebiet_laden",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2573,7 +2573,7 @@
 },
 {
 "name": "dungeon_aus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2585,7 +2585,7 @@
 },
 {
 "name": "reiseereignis",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2599,7 +2599,7 @@
 },
 {
 "name": "stadtfeld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2613,7 +2613,7 @@
 },
 {
 "name": "zeit",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2627,7 +2627,7 @@
 },
 {
 "name": "stunde",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2639,7 +2639,7 @@
 },
 {
 "name": "heute",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2651,7 +2651,7 @@
 },
 {
 "name": "umkehren",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2663,7 +2663,7 @@
 },
 {
 "name": "zeit_bis",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2677,7 +2677,7 @@
 },
 {
 "name": "zeit_bis_mitternacht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2689,7 +2689,7 @@
 },
 {
 "name": "tagesuhr",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2703,7 +2703,7 @@
 },
 {
 "name": "jahreszeit",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [],
@@ -2715,7 +2715,7 @@
 },
 {
 "name": "reise",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2730,7 +2730,7 @@
 },
 {
 "name": "zähler_spiel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2744,7 +2744,7 @@
 },
 {
 "name": "zähler_wirkung",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2758,7 +2758,7 @@
 },
 {
 "name": "zähler_stab",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2772,7 +2772,7 @@
 },
 {
 "name": "zähler_licht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2786,7 +2786,7 @@
 },
 {
 "name": "auskunft_bekannt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2800,7 +2800,7 @@
 },
 {
 "name": "auskunft_hier",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [],
@@ -2812,7 +2812,7 @@
 },
 {
 "name": "abenteuer_ende",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2826,7 +2826,7 @@
 },
 {
 "name": "betrag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2840,7 +2840,7 @@
 },
 {
 "name": "stunden",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2854,7 +2854,7 @@
 },
 {
 "name": "minuten",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2868,7 +2868,7 @@
 },
 {
 "name": "tage",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2882,7 +2882,7 @@
 },
 {
 "name": "dukaten",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2896,7 +2896,7 @@
 },
 {
 "name": "silber",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2910,7 +2910,7 @@
 },
 {
 "name": "feld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "angaben": [
@@ -2927,7 +2927,7 @@
 },
 {
 "name": "stadtort",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2942,7 +2942,7 @@
 },
 {
 "name": "und_bits",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2957,7 +2957,7 @@
 },
 {
 "name": "oder_bits",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2972,7 +2972,7 @@
 },
 {
 "name": "xor_bits",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "angaben": [
@@ -2989,7 +2989,7 @@
 "merker": [
 {
 "name": "x",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Spalte der Gruppe, 0 = Westen",
@@ -3001,7 +3001,7 @@
 },
 {
 "name": "y",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Zeile der Gruppe, 0 = Norden",
@@ -3013,7 +3013,7 @@
 },
 {
 "name": "ebene",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Dungeonebene ab 0",
@@ -3025,7 +3025,7 @@
 },
 {
 "name": "blick",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "0 Nord, 1 Ost, 2 Süd, 3 West",
@@ -3037,7 +3037,7 @@
 },
 {
 "name": "dungeon_nr",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "0 = in keinem Dungeon",
@@ -3049,7 +3049,7 @@
 },
 {
 "name": "ort",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "0 = in keinem Ort",
@@ -3061,7 +3061,7 @@
 },
 {
 "name": "ortsart",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "ortsarten.*",
@@ -3073,7 +3073,7 @@
 },
 {
 "name": "ortsnummer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Nummer des Gebäudes",
@@ -3085,7 +3085,7 @@
 },
 {
 "name": "ortstext",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Textnummer des Gebäudes",
@@ -3097,7 +3097,7 @@
 },
 {
 "name": "gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "aktive Gruppe",
@@ -3109,7 +3109,7 @@
 },
 {
 "name": "uhr",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Tageszeit in Zeitschritten, zum Vergleich mit stunden(). Einfacher: stunde()",
@@ -3121,7 +3121,7 @@
 },
 {
 "name": "x_davor",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Spalte vor dem letzten Schritt",
@@ -3133,7 +3133,7 @@
 },
 {
 "name": "y_davor",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Zeile vor dem letzten Schritt",
@@ -3145,7 +3145,7 @@
 },
 {
 "name": "blick_davor",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Blick vor dem letzten Schritt",
@@ -3157,7 +3157,7 @@
 },
 {
 "name": "datum.tag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 bis 30",
@@ -3169,7 +3169,7 @@
 },
 {
 "name": "datum.monat",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = Praios",
@@ -3181,7 +3181,7 @@
 },
 {
 "name": "datum.jahr",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Jahre Hal",
@@ -3193,7 +3193,7 @@
 },
 {
 "name": "datum.wochentag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Nummer des Wochentags",
@@ -3205,7 +3205,7 @@
 },
 {
 "name": "göttergunst",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Ansehen bei den Göttern, götter.*",
@@ -3217,7 +3217,7 @@
 },
 {
 "name": "gruppen_größe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Helden je Gruppe",
@@ -3229,7 +3229,7 @@
 },
 {
 "name": "feld_davor",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Feld des letzten Schritts, siehe feld()",
@@ -3241,7 +3241,7 @@
 },
 {
 "name": "karte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Dungeonkarte der Ebene, Platz y * 16 + x",
@@ -3253,7 +3253,7 @@
 },
 {
 "name": "karte_gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3265,7 +3265,7 @@
 },
 {
 "name": "sicht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "sichtbare Felder, 1 = direkt davor",
@@ -3277,7 +3277,7 @@
 },
 {
 "name": "textbreite",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Breite der Textfenster",
@@ -3289,7 +3289,7 @@
 },
 {
 "name": "bild_x",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3301,7 +3301,7 @@
 },
 {
 "name": "bild_y",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3313,7 +3313,7 @@
 },
 {
 "name": "neu_zeichnen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3325,7 +3325,7 @@
 },
 {
 "name": "überblenden",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3337,7 +3337,7 @@
 },
 {
 "name": "ereignisbild",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3349,7 +3349,7 @@
 },
 {
 "name": "sonderbild",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3361,7 +3361,7 @@
 },
 {
 "name": "bild_nummer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3373,7 +3373,7 @@
 },
 {
 "name": "combo",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3385,7 +3385,7 @@
 },
 {
 "name": "gebiet_bereit",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3397,7 +3397,7 @@
 },
 {
 "name": "fluchtfeld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "wohin die Gruppe nach einer Flucht kommt, je Himmelsrichtung",
@@ -3409,7 +3409,7 @@
 },
 {
 "name": "kampf_ohne_beute",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3421,7 +3421,7 @@
 },
 {
 "name": "kampf_vorrang",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "wer beginnt",
@@ -3433,7 +3433,7 @@
 },
 {
 "name": "kampf_höchstens",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Zahl der Gegner, 0 = alle",
@@ -3445,7 +3445,7 @@
 },
 {
 "name": "kampf_nummer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Nummer des laufenden Kampfs",
@@ -3457,7 +3457,7 @@
 },
 {
 "name": "kampf_läuft",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "0 setzen beendet den Kampf",
@@ -3469,7 +3469,7 @@
 },
 {
 "name": "kampfrunde",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Runde ab 0",
@@ -3481,7 +3481,7 @@
 },
 {
 "name": "kampf_tumult",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3493,7 +3493,7 @@
 },
 {
 "name": "gesprächspartner.gesicht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Porträt der Personen im laufenden Gespräch",
@@ -3505,7 +3505,7 @@
 },
 {
 "name": "gesprächsschritt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "nächster Schritt des Gesprächs",
@@ -3517,7 +3517,7 @@
 },
 {
 "name": "gesprächsdatei",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3529,7 +3529,7 @@
 },
 {
 "name": "gesprächsperson",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3541,7 +3541,7 @@
 },
 {
 "name": "gespräch_fertig",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3553,7 +3553,7 @@
 },
 {
 "name": "dialog_sperre",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3565,7 +3565,7 @@
 },
 {
 "name": "textdatei",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3577,7 +3577,7 @@
 },
 {
 "name": "reise_ereignis",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3589,7 +3589,7 @@
 },
 {
 "name": "reise_abzweig",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3601,7 +3601,7 @@
 },
 {
 "name": "reise_x",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3613,7 +3613,7 @@
 },
 {
 "name": "uhr_läuft",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3625,7 +3625,7 @@
 },
 {
 "name": "spielzustand",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3637,7 +3637,7 @@
 },
 {
 "name": "schlafgüte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3649,7 +3649,7 @@
 },
 {
 "name": "guter_lagerplatz",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3661,7 +3661,7 @@
 },
 {
 "name": "vorräte_zuschlag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3673,7 +3673,7 @@
 },
 {
 "name": "kräuter_zuschlag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3685,7 +3685,7 @@
 },
 {
 "name": "kräuter_besonders",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3697,7 +3697,7 @@
 },
 {
 "name": "lager_vorräte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3709,7 +3709,7 @@
 },
 {
 "name": "lager_kräuter",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3721,7 +3721,7 @@
 },
 {
 "name": "lager_magie",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3733,7 +3733,7 @@
 },
 {
 "name": "lager_wache",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3745,7 +3745,7 @@
 },
 {
 "name": "extra_beute",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = Geld und Punkte der Truhe gibt es auch",
@@ -3757,7 +3757,7 @@
 },
 {
 "name": "markt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3769,7 +3769,7 @@
 },
 {
 "name": "dungeon_geladen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3781,7 +3781,7 @@
 },
 {
 "name": "dungeon_drehen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3793,7 +3793,7 @@
 },
 {
 "name": "gruppe_umsehen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3805,7 +3805,7 @@
 },
 {
 "name": "aktion",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "letzte Bedienung",
@@ -3817,7 +3817,7 @@
 },
 {
 "name": "mausklick",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3829,7 +3829,7 @@
 },
 {
 "name": "nutzer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Held, der den Gegenstand benutzt",
@@ -3841,7 +3841,7 @@
 },
 {
 "name": "zauberer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Held, der zaubert",
@@ -3853,7 +3853,7 @@
 },
 {
 "name": "zauberziel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3865,7 +3865,7 @@
 },
 {
 "name": "haupt_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Held, um den es gerade geht",
@@ -3877,7 +3877,7 @@
 },
 {
 "name": "ruinen_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3889,7 +3889,7 @@
 },
 {
 "name": "einhorn_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3901,7 +3901,7 @@
 },
 {
 "name": "gesprächs_held",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3913,7 +3913,7 @@
 },
 {
 "name": "begegnungen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3925,7 +3925,7 @@
 },
 {
 "name": "ortsliste.feld",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Gebäude des Orts, Ende -1",
@@ -3937,7 +3937,7 @@
 },
 {
 "name": "ortsliste.art",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3949,7 +3949,7 @@
 },
 {
 "name": "ortsliste.nummer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3961,7 +3961,7 @@
 },
 {
 "name": "ortsliste.text",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3973,7 +3973,7 @@
 },
 {
 "name": "held.typ",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "typen.*, 0 = Platz ist leer",
@@ -3985,7 +3985,7 @@
 },
 {
 "name": "held.gruppe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -3997,7 +3997,7 @@
 },
 {
 "name": "held.geschlecht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "0 = männlich, 1 = weiblich",
@@ -4009,7 +4009,7 @@
 },
 {
 "name": "held.stufe",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Stufe",
@@ -4021,7 +4021,7 @@
 },
 {
 "name": "held.le",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Lebenspunkte",
@@ -4033,7 +4033,7 @@
 },
 {
 "name": "held.le_max",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "höchste Lebenspunkte",
@@ -4045,7 +4045,7 @@
 },
 {
 "name": "held.ae",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Astralpunkte",
@@ -4057,7 +4057,7 @@
 },
 {
 "name": "held.ae_max",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "höchste Astralpunkte",
@@ -4069,7 +4069,7 @@
 },
 {
 "name": "held.mr",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Magieresistenz",
@@ -4081,7 +4081,7 @@
 },
 {
 "name": "held.hunger",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "0 bis 100",
@@ -4093,7 +4093,7 @@
 },
 {
 "name": "held.durst",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "0 bis 100",
@@ -4105,7 +4105,7 @@
 },
 {
 "name": "held.nsc",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "Nummer des Begleiters",
@@ -4117,7 +4117,7 @@
 },
 {
 "name": "held.eigenschaft",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "jetziger Wert, Platz: held, eigenschaften.*",
@@ -4129,7 +4129,7 @@
 },
 {
 "name": "held.eigenschaft_zuschlag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4141,7 +4141,7 @@
 },
 {
 "name": "held.eigenschaft_grund",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4153,7 +4153,7 @@
 },
 {
 "name": "held.talent",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Talentwert, Platz: held, talente.*",
@@ -4165,7 +4165,7 @@
 },
 {
 "name": "held.tot",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = tot",
@@ -4177,7 +4177,7 @@
 },
 {
 "name": "held.versteinert",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4189,7 +4189,7 @@
 },
 {
 "name": "held.verwandelt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4201,7 +4201,7 @@
 },
 {
 "name": "held.abtrünnig",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4213,7 +4213,7 @@
 },
 {
 "name": "held.ermutigt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4225,7 +4225,7 @@
 },
 {
 "name": "held.götter_zürnen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4237,7 +4237,7 @@
 },
 {
 "name": "held.sah_phantom",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4249,7 +4249,7 @@
 },
 {
 "name": "held.rs",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Rüstungsschutz",
@@ -4261,7 +4261,7 @@
 },
 {
 "name": "held.be",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Behinderung",
@@ -4273,7 +4273,7 @@
 },
 {
 "name": "held.waffenart",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4285,7 +4285,7 @@
 },
 {
 "name": "held.at_bonus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4297,7 +4297,7 @@
 },
 {
 "name": "held.pa_bonus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4309,7 +4309,7 @@
 },
 {
 "name": "held.steigerungen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4321,7 +4321,7 @@
 },
 {
 "name": "held.stab",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4333,7 +4333,7 @@
 },
 {
 "name": "held.belohnung",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4345,7 +4345,7 @@
 },
 {
 "name": "held.aktion",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4357,7 +4357,7 @@
 },
 {
 "name": "held.gepäck",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Gegenstand, 0 = leer. Platz: held, plätze.*",
@@ -4369,7 +4369,7 @@
 },
 {
 "name": "held.gepäck_anzahl",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Stückzahl",
@@ -4381,7 +4381,7 @@
 },
 {
 "name": "held.gepäck_zerbrochen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = zerbrochen",
@@ -4393,7 +4393,7 @@
 },
 {
 "name": "held.gepäck_leer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = leer, zum Beispiel ein Wasserschlauch",
@@ -4405,7 +4405,7 @@
 },
 {
 "name": "held.gepäck_halbleer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = halb leer",
@@ -4417,7 +4417,7 @@
 },
 {
 "name": "held.gepäck_rs_verlust",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4429,7 +4429,7 @@
 },
 {
 "name": "gegner.art",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "monster.*",
@@ -4441,7 +4441,7 @@
 },
 {
 "name": "gegner.bild",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4453,7 +4453,7 @@
 },
 {
 "name": "gegner.mr",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Magieresistenz",
@@ -4465,7 +4465,7 @@
 },
 {
 "name": "gegner.bp",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "Bewegungspunkte",
@@ -4477,7 +4477,7 @@
 },
 {
 "name": "gegner.furcht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = flieht",
@@ -4489,7 +4489,7 @@
 },
 {
 "name": "gegner.gefesselt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = gefesselt",
@@ -4501,7 +4501,7 @@
 },
 {
 "name": "gegner.tot",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": "1 = tot",
@@ -4513,7 +4513,7 @@
 },
 {
 "name": "ware.preis",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4525,7 +4525,7 @@
 },
 {
 "name": "ware.einheit",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4537,7 +4537,7 @@
 },
 {
 "name": "ware.werte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4549,7 +4549,7 @@
 },
 {
 "name": "rüstung.rs",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "text": "",
@@ -4563,7 +4563,7 @@
 "ereignisse": [
 {
 "name": "neues_spiel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4576,7 +4576,7 @@
 },
 {
 "name": "zeit_tick",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -4589,7 +4589,7 @@
 },
 {
 "name": "zeit_5min",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -4604,7 +4604,7 @@
 },
 {
 "name": "zeit_stunde",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4617,7 +4617,7 @@
 },
 {
 "name": "zeit_tag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4630,7 +4630,7 @@
 },
 {
 "name": "zeit_monat",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4643,7 +4643,7 @@
 },
 {
 "name": "hebel_da",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4656,7 +4656,7 @@
 },
 {
 "name": "hebel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4669,7 +4669,7 @@
 },
 {
 "name": "dungeon_betreten",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "dungeon",
@@ -4682,7 +4682,7 @@
 },
 {
 "name": "dungeon_verlassen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4695,7 +4695,7 @@
 },
 {
 "name": "dungeon_untergang",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -4708,7 +4708,7 @@
 },
 {
 "name": "tür",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4724,7 +4724,7 @@
 },
 {
 "name": "gruppen_vereinen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -4737,7 +4737,7 @@
 },
 {
 "name": "gegenstand_abgelegt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "gegenstand",
@@ -4750,7 +4750,7 @@
 },
 {
 "name": "gegenstand_benutzt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "gegenstand",
@@ -4763,7 +4763,7 @@
 },
 {
 "name": "kampf_merkmale",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "kampf",
@@ -4776,7 +4776,7 @@
 },
 {
 "name": "kampf_ausfall",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "kampf",
@@ -4789,7 +4789,7 @@
 },
 {
 "name": "lagerkampf",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "art",
@@ -4802,7 +4802,7 @@
 },
 {
 "name": "kampf_runde",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4815,7 +4815,7 @@
 },
 {
 "name": "kampf_gegner_neu",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4830,7 +4830,7 @@
 },
 {
 "name": "kampf_gegnerzug",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4845,7 +4845,7 @@
 },
 {
 "name": "kampf_gegner_tot",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4860,7 +4860,7 @@
 },
 {
 "name": "kampf_vorteil",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -4876,7 +4876,7 @@
 },
 {
 "name": "kampf_waffenbonus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -4891,7 +4891,7 @@
 },
 {
 "name": "gegner_harmlos",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "monster",
@@ -4904,7 +4904,7 @@
 },
 {
 "name": "nsc_kampfzug",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -4920,7 +4920,7 @@
 },
 {
 "name": "nsc_treffen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -4935,7 +4935,7 @@
 },
 {
 "name": "nsc_abschied",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "begleiter",
@@ -4948,7 +4948,7 @@
 },
 {
 "name": "stadt_merkmale",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "stadt",
@@ -4961,7 +4961,7 @@
 },
 {
 "name": "feldart",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "stadt",
@@ -4977,7 +4977,7 @@
 },
 {
 "name": "wunder_bonus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "gott",
@@ -4990,7 +4990,7 @@
 },
 {
 "name": "schmied_zu",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "schmied",
@@ -5003,7 +5003,7 @@
 },
 {
 "name": "schmied_anfang",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "schmied",
@@ -5016,7 +5016,7 @@
 },
 {
 "name": "schmied_schritt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "zustand",
@@ -5029,7 +5029,7 @@
 },
 {
 "name": "feilschen_bonus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5042,7 +5042,7 @@
 },
 {
 "name": "schatzkarte",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5055,7 +5055,7 @@
 },
 {
 "name": "ort_betreten",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "stadt",
@@ -5068,7 +5068,7 @@
 },
 {
 "name": "sondergebäude",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "gebäude",
@@ -5081,7 +5081,7 @@
 },
 {
 "name": "auskunft",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "person",
@@ -5094,7 +5094,7 @@
 },
 {
 "name": "gespräch_schritt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "gespräch",
@@ -5110,7 +5110,7 @@
 },
 {
 "name": "gespräch_text",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "gespräch",
@@ -5127,7 +5127,7 @@
 },
 {
 "name": "kneipe_gerücht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5140,7 +5140,7 @@
 },
 {
 "name": "kneipe_zechkumpan",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5153,7 +5153,7 @@
 },
 {
 "name": "kneipe_auftrag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5166,7 +5166,7 @@
 },
 {
 "name": "kneipe_folgen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5179,7 +5179,7 @@
 },
 {
 "name": "weg_gesperrt",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "landweg",
@@ -5192,7 +5192,7 @@
 },
 {
 "name": "weg_vorstrecke",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5208,7 +5208,7 @@
 },
 {
 "name": "weg_umkehr",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "landweg",
@@ -5221,7 +5221,7 @@
 },
 {
 "name": "weg_abzweig",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5234,7 +5234,7 @@
 },
 {
 "name": "reise_tag",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "",
@@ -5247,7 +5247,7 @@
 },
 {
 "name": "reise_treffen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5260,7 +5260,7 @@
 },
 {
 "name": "hafen_nummer",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5276,7 +5276,7 @@
 },
 {
 "name": "hafen_betreten",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5289,7 +5289,7 @@
 },
 {
 "name": "seereise_beginn",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5304,7 +5304,7 @@
 },
 {
 "name": "seereise_treffen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5317,7 +5317,7 @@
 },
 {
 "name": "reiseereignis",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "ereignis",
@@ -5330,7 +5330,7 @@
 },
 {
 "name": "reise_begegnung",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "nummer": "landweg",
@@ -5343,7 +5343,7 @@
 },
 {
 "name": "reise_kampf",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "",
@@ -5356,7 +5356,7 @@
 },
 {
 "name": "seeereignis",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": true,
 "nummer": "art",
@@ -5828,148 +5828,6 @@ false
 [
 "tollwut",
 7,
-false
-]
-],
-"eigenschaften": [
-[
-"mu",
-0,
-false
-],
-[
-"mut",
-0,
-false
-],
-[
-"kl",
-1,
-false
-],
-[
-"klugheit",
-1,
-false
-],
-[
-"ch",
-2,
-false
-],
-[
-"charisma",
-2,
-false
-],
-[
-"ff",
-3,
-false
-],
-[
-"fingerfertigkeit",
-3,
-false
-],
-[
-"ge",
-4,
-false
-],
-[
-"gewandtheit",
-4,
-false
-],
-[
-"in",
-5,
-false
-],
-[
-"intuition",
-5,
-false
-],
-[
-"kk",
-6,
-false
-],
-[
-"körperkraft",
-6,
-false
-],
-[
-"aberglaube",
-7,
-false
-],
-[
-"ag",
-7,
-false
-],
-[
-"ha",
-8,
-false
-],
-[
-"höhenangst",
-8,
-false
-],
-[
-"ra",
-9,
-false
-],
-[
-"raumangst",
-9,
-false
-],
-[
-"gg",
-10,
-false
-],
-[
-"goldgier",
-10,
-false
-],
-[
-"ta",
-11,
-false
-],
-[
-"totenangst",
-11,
-false
-],
-[
-"neugier",
-12,
-false
-],
-[
-"ng",
-12,
-false
-],
-[
-"jz",
-13,
-false
-],
-[
-"jähzorn",
-13,
 false
 ]
 ],
@@ -11824,6 +11682,78 @@ true
 true
 ]
 ],
+"eigenschaften": [
+[
+"mut",
+0,
+false
+],
+[
+"klugheit",
+1,
+false
+],
+[
+"charisma",
+2,
+false
+],
+[
+"fingerfertigkeit",
+3,
+false
+],
+[
+"gewandtheit",
+4,
+false
+],
+[
+"intuition",
+5,
+false
+],
+[
+"körperkraft",
+6,
+false
+],
+[
+"aberglaube",
+7,
+false
+],
+[
+"höhenangst",
+8,
+false
+],
+[
+"raumangst",
+9,
+false
+],
+[
+"goldgier",
+10,
+false
+],
+[
+"totenangst",
+11,
+false
+],
+[
+"neugier",
+12,
+false
+],
+[
+"jähzorn",
+13,
+false
+]
+],
 "gesichter": [
 [
 "ritter",
@@ -12446,112 +12376,112 @@ false
 "truhenteile": [
 {
 "name": "dietrich",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "schlüssel",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "gesichert",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "schwer_gesichert",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "sehr_schwer_gesichert",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "verschlossen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "verflucht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "fulminictus",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "gift_leicht",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "gift",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "gift_stark",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "versteinert",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "ignifax",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "ignifax_stark",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "ignifax_sehr_stark",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
 },
 {
 "name": "bolzen",
-"ab": "1.0",
+"ab": "0.9",
 "bis": "",
 "intern": false,
 "text": ""
@@ -12565,17 +12495,11 @@ false
 "nutzen": "Probe, ob ein Held sich einer Gefahr stellt oder zurückweicht.",
 "code": "seg050.c, seg033.c, seg111.c, seg087.c, seg078.c"
 },
-"mu": {
-"wie": "mut"
-},
 "klugheit": {
 "text": "Positive Eigenschaft: Verstand, Gedächtnis und Bildung.",
 "im_spiel": "Teil vieler Wissenstalente und der Magieresistenz (KL+MU+Stufe)/3 − 2·AG, dazu Teil des Fernkampf-Basiswerts (KL+GE+KK)/4. Direkt geprüft nur einmal: Mit KL +5 erhält der Anführer bei einem Informanten ein Kartenstück.",
 "nutzen": "Rätsel, Erinnerung an einen Hinweis oder schnelles Kombinieren.",
 "code": "seg050.c, seg103.c, seg046.c, seg072.c"
-},
-"kl": {
-"wie": "klugheit"
 },
 "charisma": {
 "text": "Positive Eigenschaft: Ausstrahlung, Auftreten und Überzeugungskraft.",
@@ -12583,17 +12507,11 @@ false
 "nutzen": "Gesprächsprobe, ob ein Nichtspieler hilft, etwas verrät oder einen Preis nachlässt.",
 "code": "seg054.c, seg055.c, seg060.c, seg072.c, seg111.c, seg112.c, seg116.c, seg120.c"
 },
-"ch": {
-"wie": "charisma"
-},
 "fingerfertigkeit": {
 "text": "Positive Eigenschaft: Geschick der Hände bei feiner Arbeit.",
 "im_spiel": "Nie direkt geprüft. Wirkt über Talente wie Schlösser, Taschendiebstahl, Falschspiel, Alchimie und Heilen Wunden.",
 "nutzen": "Feine Handarbeit: Mechanismus einstellen, Knoten lösen, etwas unbemerkt einstecken.",
 "code": "datseg.c"
-},
-"ff": {
-"wie": "fingerfertigkeit"
 },
 "gewandtheit": {
 "text": "Positive Eigenschaft: Beweglichkeit und Reaktion des ganzen Körpers.",
@@ -12601,17 +12519,11 @@ false
 "nutzen": "Ausweichen vor einer Falle, einem Steinschlag oder einem Sturz.",
 "code": "seg047.c, seg084.c, seg086.c, seg089.c, seg109.c, seg113.c, seg114.c, seg117.c"
 },
-"ge": {
-"wie": "gewandtheit"
-},
 "intuition": {
 "text": "Positive Eigenschaft: Gespür und schnelle Eingebung.",
 "im_spiel": "Nie direkt geprüft. Teil des AT/PA-Basiswerts (IN+KK+GE)/5 und vieler Talente, etwa Sinnesschärfe und Gefahrensinn. Der Monolith am Einsiedlersee hebt IN einmal je Held dauerhaft um 1.",
 "nutzen": "Bauchgefühl: merkt der Held, dass etwas nicht stimmt?",
 "code": "seg047.c, seg116.c"
-},
-"in": {
-"wie": "intuition"
 },
 "körperkraft": {
 "text": "Positive Eigenschaft: Muskelkraft und Ausdauer.",
@@ -12619,17 +12531,11 @@ false
 "nutzen": "Tür aufbrechen, Last stemmen, sich losreißen.",
 "code": "seg032.c, seg033.c, seg041.c, seg046.c, seg047.c, seg078.c, seg115.c"
 },
-"kk": {
-"wie": "körperkraft"
-},
 "aberglaube": {
 "text": "Negative Eigenschaft: Furcht vor Omen, Flüchen und Übernatürlichem.",
 "im_spiel": "Nie direkt geprüft. Senkt die Magieresistenz um das Doppelte des Werts. Betrunkenheit und Angstgift erhöhen ihn vorübergehend; beim Stufenanstieg kann der Spieler versuchen, ihn zu senken.",
 "nutzen": "Probe, ob ein Held vor einem Fluch, Omen oder Geisterort zurückschreckt. Bei negativen Eigenschaften heißt eine gelungene Probe: die Schwäche schlägt zu.",
 "code": "seg050.c, seg047.c, seg121.c"
-},
-"ag": {
-"wie": "aberglaube"
 },
 "höhenangst": {
 "text": "Negative Eigenschaft: Angst an Abgründen, auf Brücken und in großer Höhe.",
@@ -12637,26 +12543,17 @@ false
 "nutzen": "Brücke, Grat oder Klippe, an der ein Held stehen bleiben kann; gelungene Probe heißt, die Angst siegt.",
 "code": "seg113.c, seg114.c, seg115.c"
 },
-"ha": {
-"wie": "höhenangst"
-},
 "raumangst": {
 "text": "Negative Eigenschaft: Beklemmung in engen Gängen, Höhlen und kleinen Räumen.",
 "im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
 "nutzen": "Enger Stollen oder Kriechgang; gelungene Probe heißt, die Angst siegt.",
 "code": "seg047.c, seg050.c, seg121.c"
 },
-"ra": {
-"wie": "raumangst"
-},
 "goldgier": {
 "text": "Negative Eigenschaft: Gier nach Geld und Schätzen.",
 "im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
 "nutzen": "Glänzender Schatz, verdächtige Truhe oder Bestechung; gelungene Probe heißt, der Held greift zu.",
 "code": "seg047.c, seg050.c, seg121.c"
-},
-"gg": {
-"wie": "goldgier"
 },
 "totenangst": {
 "text": "Negative Eigenschaft: Grauen vor Untoten, Geistern und Leichen.",
@@ -12665,26 +12562,17 @@ false
 "nutzen": "Gruft, Friedhof oder Untoter; gelungene Probe heißt üblicherweise, die Angst siegt.",
 "code": "seg087.c, seg105.c, seg062.c"
 },
-"ta": {
-"wie": "totenangst"
-},
 "neugier": {
 "text": "Negative Eigenschaft: Drang, alles anzufassen, zu öffnen und zu untersuchen.",
 "im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
 "nutzen": "Seltsamer Hebel oder verbotene Tür; gelungene Probe heißt, der Held kann nicht widerstehen.",
 "code": "seg047.c, seg050.c, seg121.c"
 },
-"ng": {
-"wie": "neugier"
-},
 "jähzorn": {
 "text": "Negative Eigenschaft: Neigung, bei Beleidigung oder Spott die Beherrschung zu verlieren.",
 "im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
 "nutzen": "Provokation in Taverne oder Verhandlung; gelungene Probe heißt, der Held fährt aus der Haut.",
 "code": "seg047.c, seg050.c, seg121.c"
-},
-"jz": {
-"wie": "jähzorn"
 }
 },
 "gegenstaende": {

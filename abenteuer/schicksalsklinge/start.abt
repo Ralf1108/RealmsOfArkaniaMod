@@ -1,6 +1,6 @@
 # Die Schicksalsklinge als Skript. Hier beginnt das Abenteuer, die Teile stehen in den Dateien unten.
 
-dsa_script 1.0
+dsa_script 0.9
 nutzt intern        # Merker der Handlung (gs_...) und Sonderbefehle des Originals
 
 # Anfang, Wegweiser, Häfen

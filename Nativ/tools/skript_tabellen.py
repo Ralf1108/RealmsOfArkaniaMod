@@ -17,7 +17,7 @@ class Eintrag:
     def __init__(s, nr, zeile):
         kopf, _, s.text = zeile.partition('|'); s.text = s.text.strip(); m = re.fullmatch(r'([!-]?)(\S+)(?:\s+@(\d+\.\d+)(?:-(\d+\.\d+))?)?\s*=\s*(.*?)\s*', kopf)
         if not m: raise SystemExit(f'befehle.txt:{nr}: {zeile}')
-        s.intern = m[1] == '!'; s.lesen = m[1] == '-'; s.name = m[2]; s.ab = fassung(m[3] or '1.0'); s.bis = fassung(m[4]) if m[4] else 0; s.rest = m[5]; s.gruppe = ''
+        s.intern = m[1] == '!'; s.lesen = m[1] == '-'; s.name = m[2]; s.ab = fassung(m[3] or '0.9'); s.bis = fassung(m[4]) if m[4] else 0; s.rest = m[5]; s.gruppe = ''
     def gilt(s, v): return not s.intern and s.ab <= v and (not s.bis or v <= s.bis)
     def c(s): return f'{int(s.intern)}, {s.ab}, {s.bis}'
 
@@ -102,7 +102,7 @@ def pruefe_fassungen(R, A):
 
 def beschreibung(R, A, GS, T):
     KOPF = 'Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, nicht von Hand ändern. `ä` und `ae`, `ö` und `oe`, `ü` und `ue`, `ß` und `ss` sind in Namen gleich.'
-    def seit(e): return (f' (ab {e.ab // 100}.{e.ab % 100})' if e.ab > 100 else '') + (f' (bis {e.bis // 100}.{e.bis % 100})' if e.bis else '')
+    def seit(e): return (f' (ab {e.ab // 100}.{e.ab % 100})' if e.ab > 9 else '') + (f' (bis {e.bis // 100}.{e.bis % 100})' if e.bis else '')
     def befehle(L):
         Z = []; g = None
         for e in L:
@@ -180,7 +180,7 @@ def main():
         if zeiger: Z.append(f'static int32_t l{k}(int i, int j) {{ return HP({c}); }} static void s{k}(int i, int j, int32_t w) {{ *(struct struct_hero **)&{c} = H(w); }}')
         else: Z.append(f'static int32_t l{k}(int i, int j) {{ return {c}; }} static void s{k}(int i, int j, int32_t w) {{ {c} = w; }}')
         L.append(f'\t{{ "{ascii_(e.name)}", NULL, {e.n * e.m}, 0, 0, {e.m}, l{k}, s{k}, {e.c()}, {int(e.lesen)} }},')
-    for v, (g, s, dim) in GS.items(): L.append(f'\t{{ "{v}", (void *){v if dim else "&" + v}, sizeof({v}) / {g}, {g}, {s}, 1, NULL, NULL, 1, 100, 0 }},')
+    for v, (g, s, dim) in GS.items(): L.append(f'\t{{ "{v}", (void *){v if dim else "&" + v}, sizeof({v}) / {g}, {g}, {s}, 1, NULL, NULL, 1, 9, 0 }},')
     Z += ['', '/* am Ende intern, ab, bis: siehe skript.h */', 'const struct skript_merker skript_merker_liste[] = {', *L, '\t{ NULL }', '};', '', 'const struct skript_name skript_namen[] = {']
     Z += [f'\t{{ "{n}", {c}, {i} }},' for n, c, i in sorted(((ascii_(n), c, int(i)) for c, (n, _, i) in A.items()), key=lambda z: z[0].encode())]
     Z += ['};', 'const int skript_namen_anzahl = sizeof(skript_namen) / sizeof(skript_namen[0]);', '', 'const struct skript_truhenteil skript_truhenteile[] = {', *[f'\t{{ "{ascii_(e.name)}", (void (*)(void)){e.rest} }},' for e in T], '\t{ NULL }', '};', '']
@@ -196,7 +196,7 @@ def main():
             ruf = f'{b.f}({", ".join(arg)})'; Z.append(f'static int32_t {f}(int n, const int32_t *w) {{ ' + {'-': f'{ruf}; return 0;', 'z': f'return {ruf};', 'i': f'return {ruf};', 'h': f'return HP({ruf});', 't': f'return skript_text_neu((char *){ruf});'}[b.erg] + ' }')
         P.append(f'\t{{ "{ascii_(b.name)}", "{b.muster}", {f}, {b.c()}, "{b.arten}" }},')
     PROBE = ['#ifdef SKRIPT_PRUEFUNG\t/* nur Tests: ein Befehl, den es erst ab 1.1 gibt, und einer, der in 2.0 etwas anderes tut */', 'static int32_t p1(int n, const int32_t *w) { return 1; } static int32_t p2(int n, const int32_t *w) { return 2; }', '#endif']
-    Z += ['', *PROBE, '', 'const struct skript_befehl skript_befehle[] = {', *P, '#ifdef SKRIPT_PRUEFUNG', '\t{ "probe_neu", "", p1, 0, 101, 0, "" }, { "probe_alt", "", p1, 0, 100, 101, "" }, { "probe_alt", "", p2, 0, 200, 0, "" },', '#endif', '\t{ NULL }', '};', '']
+    Z += ['', *PROBE, '', 'const struct skript_befehl skript_befehle[] = {', *P, '#ifdef SKRIPT_PRUEFUNG', '\t{ "probe_neu", "", p1, 0, 100, 0, "" }, { "probe_alt", "", p1, 0, 9, 100, "" }, { "probe_alt", "", p2, 0, 200, 0, "" },', '#endif', '\t{ NULL }', '};', '']
     Z += ['/* Nummer ja/nein, Zahl der Angaben, intern, ab, bis, erwartet ein Ergebnis, Ergebnis ohne zurueck */', 'const struct skript_ereignisart skript_ereignisarten[EV_ZAHL] = {', *[f'\t[EV_{ascii_(e.name)}] = {{ {int(bool(e.nummer))}, {len(e.angaben)}, {e.c()}, {int(bool(e.sonst))}, {e.sonst or 0} }},' for e in E], '};', '']
     (N / 'abenteuer/skript_tabellen.c').write_text('\n'.join(Z), encoding='utf-8', newline='\n')
     beschreibung(R, A, GS, T)

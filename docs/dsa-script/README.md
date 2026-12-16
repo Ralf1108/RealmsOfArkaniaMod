@@ -39,6 +39,6 @@ In dieser Reihenfolge:
 
 ## Für Fortgeschrittene
 
-- [versionen.md](versionen.md): was an der Sprache fest zugesagt ist (1.0) und was neu dazukommt (1.1)
+- [versionen.md](versionen.md): heute gilt 0.9, noch in Arbeit; was ab 1.0 zugesagt wird
 - [bilder-technik.md](bilder-technik.md): Farbbereiche, Formate und Wandbilder
 - [intern.md](intern.md): die Schicksalsklinge abändern, innere Befehle

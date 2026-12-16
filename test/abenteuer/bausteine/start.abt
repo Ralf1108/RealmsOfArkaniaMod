@@ -1,5 +1,5 @@
 # Testabenteuer für die Bausteine, die unterwegs wirken. Gespielt von: pruefe.mjs --loesung --abenteuer test/abenteuer/bausteine
-dsa_script 1.1
+dsa_script 0.9
 abenteuer "Bausteine"
 
 beginn dorf, platz, nord

@@ -1,7 +1,7 @@
 # Die Mühle am Schwarzbach: Beispiel für Dorf, Weg, Kreuzung und Dungeon mit mehreren Lösungen und einer Frist.
 # Den ersten Entwurf schrieb eine KI nur nach der Anleitung, danach auf die Bausteine (gruppenprobe, nimm_gruppe, bezahle ...) umgestellt.
 # Lösung: beim Müller den Auftrag annehmen, über die Kreuzung zur Mühle, Jelka auf Ebene 2 befreien (Wein, Schleichen oder Kampf), zurück zum Müller.
-dsa_script 1.1
+dsa_script 0.9
 abenteuer "Die Mühle am Schwarzbach"
 version 2
 

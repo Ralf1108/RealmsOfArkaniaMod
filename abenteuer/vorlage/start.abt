@@ -1,6 +1,6 @@
 # Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
 # Lösung: im Haus der Witwe den Auftrag annehmen, im Keller die Spinnen besiegen, den Ring aus der Truhe holen, zurück zur Witwe.
-dsa_script 1.1
+dsa_script 0.9
 abenteuer "Der Keller der Witwe"
 version 1
 

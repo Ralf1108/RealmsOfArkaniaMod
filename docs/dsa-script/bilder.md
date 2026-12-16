@@ -17,7 +17,7 @@ Häuser und Himmel einer Stadt: [Bildersatz einer Stadt](#bildersatz-einer-stadt
 
 ## Eigene Bilder und Porträts
 
-Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. Sie liegen am besten im Unterordner `bilder/`. Ab `dsa_script 1.1` gibt `ressourcen.json` jeder Datei nur einen Namen, wofür sie dient, sagt das Skript:
+Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. Sie liegen am besten im Unterordner `bilder/`. `ressourcen.json` gibt jeder Datei nur einen Namen, wofür sie dient, sagt das Skript:
 
 ```json
 {
@@ -49,30 +49,19 @@ bei zeit_tag
 - Im Editor (VS Code und Browser) schlägt `ressourcen.` die Namen vor, die Hilfe zeigt das Bild, F12 springt in `ressourcen.json`, Umschalt+F12 zeigt alle Stellen, F2 benennt überall um.
 - Eine Datei in `bilder/`, die `ressourcen.json` nicht nennt, und ein Name, den das Skript nicht nutzt, sind Hinweise.
 
-**Die alte Form**, in 1.0 die einzige, gilt weiter: Gruppen mit festem Zweck, im Skript heißen die Bilder dann wie die des Spiels (`bild bilder.borontempel`, `gesicht gesichter.gubbruz`), ein Gegenstandsbild gehört zum Gegenstand gleichen Namens:
+Was jede Stelle verlangt:
 
-```json
-{
- "karte": "karte.png",
- "bilder": {"borontempel": "borontempel.png"},
- "gesichter": {"gubbruz": "gubbruz.png"},
- "gegenstände": {"feuerauge": "feuerauge.png"}
-}
-```
-
-In der alten Form liegen die Bilder direkt im Ordner des Abenteuers. Ist ein Wert ein Gruppenobjekt wie `"bilder": {…}`, gilt die ganze Datei als alte Form.
-
-| Verwendung (alte Gruppe) | Größe | Farben | Nummern |
+| Verwendung | Größe | Farben | Nummern |
 |---|---|---|---|
-| `bild` (`bilder`) | 208 x 135, ganz deckend | höchstens 31 beliebige und Schwarz. Schwarz ist immer Farbe 0, mit ihr malt das Spiel die Oberfläche um das Bild | ab 37, hinter den 36 des Spiels |
-| `gesicht` (`gesichter`) | 32 x 32 | jede Farbe wird zur nächsten der 32 festen Porträtfarben des Spiels | ab 71, hinter den 71 des Spiels |
-| `icon` (`gegenstände`) | 16 x 16, durchsichtig erlaubt | jede Farbe wird zur nächsten der 31 Farben der Gegenstandsbilder, durchsichtig bleibt durchsichtig | nur für Gegenstände aus `gegenstand`. Die Datei reist unverändert im Spielstand und in der Übergabe mit |
-| `karte` (`karte`) | 320 x 200, ganz deckend | höchstens 31 beliebige, die 32. ist die rote Reisespur des Spiels | ersetzt die Landkarte des Spiels |
+| `bild` | 208 x 135, ganz deckend | höchstens 31 beliebige und Schwarz. Schwarz ist immer Farbe 0, mit ihr malt das Spiel die Oberfläche um das Bild | ab 37, hinter den 36 des Spiels |
+| `gesicht` | 32 x 32 | jede Farbe wird zur nächsten der 32 festen Porträtfarben des Spiels | ab 71, hinter den 71 des Spiels |
+| `icon` | 16 x 16, durchsichtig erlaubt | jede Farbe wird zur nächsten der 31 Farben der Gegenstandsbilder, durchsichtig bleibt durchsichtig | nur für Gegenstände aus `gegenstand`. Die Datei reist unverändert im Spielstand und in der Übergabe mit |
+| `karte` | 320 x 200, ganz deckend | höchstens 31 beliebige, die 32. ist die rote Reisespur des Spiels | ersetzt die Landkarte des Spiels |
 
-- **Namen:** Kleinbuchstaben, Ziffern und `_`. In der alten Form meldet die Prüfung einen Namen, den es im Spiel schon gibt, etwa `bilder.tempel`, als Fehler. Je Art gehen 100 eigene Ortsbilder und Porträts.
+- **Namen:** Kleinbuchstaben, Ziffern und `_`. Je Art gehen 100 eigene Ortsbilder und Porträts.
 - **Umwandeln:** `python abenteuer/bild.py ort <Bild> <Ausgabe.png>` schneidet jedes Bild mittig zu, verkleinert es und setzt es auf 31 Farben. `python abenteuer/bild.py portraet <Bild> <Ausgabe.png>` macht ein Porträt in den Farben des Spiels, `gegenstand` und `karte` ebenso. Braucht `pip install pillow`.
 - **Prüfung:** Beim Start liest das Spiel jedes eingetragene PNG ganz. Falsche Größe, zu viele Farben oder ein unlesbares PNG sind Fehler mit Dateinamen. Ein PNG, das `ressourcen.json` nicht nennt, gibt einen Hinweis.
-- **Landkarte:** ein einziges Bild, kein Name. Das Spiel zeigt es überall, wo es die Landkarte zeigt: auf Reisen, an Kreuzungen und Wegweisern. Eigene Orte malt es als rote Punkte an ihre Lage aus dem Skript, die Reisespur ebenfalls rot. Namen der Orte, Flüsse und Gebirge malt man selbst ins Bild. Umwandeln: `python abenteuer/bild.py karte <Bild> <Ausgabe.png>`. Größer als der Bildschirm geht noch nicht.
+- **Landkarte:** ein einziges Bild, im Skript `karte ressourcen.name`. Das Spiel zeigt es überall, wo es die Landkarte zeigt: auf Reisen, an Kreuzungen und Wegweisern. Eigene Orte malt es als rote Punkte an ihre Lage aus dem Skript, die Reisespur ebenfalls rot. Namen der Orte, Flüsse und Gebirge malt man selbst ins Bild. Umwandeln: `python abenteuer/bild.py karte <Bild> <Ausgabe.png>`. Größer als der Bildschirm geht noch nicht.
 - **Ortsbilder bewegen sich nicht.** Die des Spiels haben bewegte Teile, etwa Flammen. Eigene sind ein einziges Standbild.
 - Das Spiel liest PNG mit `stb_image` (`Nativ/third_party/stb_image/`), umgewandelt wird beim Laden in `Nativ/abenteuer/ressourcen.c`.
 

@@ -31,7 +31,7 @@ static struct { char *name; int eintrag, parameter, benutzt; } *funktionen; stat
 static struct { char *name; int merker, benutzt, gelesen, gesetzt; struct skript_quelle q; } *aliase; static int alias_n, alias_treffer;
 static struct { char *name; int32_t wert; } *konstanten; static int konstante_n;
 static struct { char name[80], pfad[4400]; int32_t wert; char art; } *ressourcen; static int ressource_n;	/* eigene Bilder und Portraets aus ressourcen.json, art 'a' Ortsbild, 'h' Portraet */
-/* ressourcen.json ab 1.1: {"name": "bilder/datei.png"}, ein Name je Datei oder Ordner. Das Skript nennt ihn ressourcen.name bei bild, gesicht, icon, karte und bilder */
+/* ressourcen.json: {"name": "bilder/datei.png"}, ein Name je Datei oder Ordner. Das Skript nennt ihn ressourcen.name bei bild, gesicht, icon, karte und bilder */
 static struct rdatei { char name[80], datei[200], pfad[4400]; int zeile, ordner, benutzt; } *rdateien; static int rdatei_n;
 static char angabe_art;	/* Art der Angabe, die parameter() gerade liest: daran haengt, was ressourcen.name wird */
 static char **texte; static int text_n;				/* feste Texte */
@@ -106,13 +106,14 @@ const struct skript_merker *skript_merker(int m) { return m < merker_n ? &skript
 static struct { const char *name; int wert; } streu[STREU]; static int streu_fertig;
 static unsigned int name_streu(const char *s) { unsigned int h = 5381; while (*s) h = h * 33 + (unsigned char)*s++; return h; }
 static void streu_neu(const char *name, int wert) { unsigned int h = name_streu(name); while (streu[h % STREU].name) h++; streu[h % STREU].name = name; streu[h % STREU].wert = wert; }
-/* Fassung der Schnittstelle, mit der das Abenteuer arbeiten will: 100 = 1.0. Neue Fassung: hier eintragen, siehe docs/dsa-script/versionen.md */
-static const int fassungen[] = { 100, 101,
+/* Fassung der Schnittstelle, mit der das Abenteuer arbeiten will: 9 = 0.9, 100 = 1.0. Bis 1.0 aendert sich 0.9 ohne Ruecksicht auf Altes.
+   Neue Fassung: hier eintragen, siehe docs/dsa-script/versionen.md. 100 und 200 nur fuer die Tests des Mechanismus */
+static const int fassungen[] = { 9,
 #ifdef SKRIPT_PRUEFUNG
-	200,
+	100, 200,
 #endif
 	0 };
-static int fassung = 100, intern_frei = 1;
+static int fassung = 9, intern_frei = 1;
 static int sichtbar(int intern, int ab, int bis) { return (!intern || intern_frei) && ab <= fassung && (!bis || fassung <= bis); }
 static int streu_sichtbar(int wert)
 {
@@ -279,10 +280,8 @@ static const char *im_befehl;	/* Befehl, dessen Angaben gerade gelesen werden */
 static int zahl_gelesen;	/* der letzte Wert war eine Zahl im Text */
 static void nutzung(const char *n, int32_t w)
 {
-	int i;
+	(void)w;
 	if (strncmp(n, "talente.", 8) && strncmp(n, "zauber.", 7) && strncmp(n, "eigenschaften.", 14)) return;
-	if (!strncmp(n, "eigenschaften.", 14) && strlen(n) <= 16)	/* Kuerzel wie eigenschaften.ge zaehlen beim ausgeschriebenen Namen */
-		for (i = 0; i < skript_namen_anzahl; i++) if (!strncmp(skript_namen[i].name, "eigenschaften.", 14) && skript_namen[i].wert == w && strlen(skript_namen[i].name) > 16) { n = skript_namen[i].name; break; }
 	nutzungen = groesser(nutzungen, nutzung_n, sizeof(*nutzungen)); nutzungen[nutzung_n].name = n; nutzungen[nutzung_n].befehl = im_befehl; nutzungen[nutzung_n++].q = hier();
 }
 static int ressource_wert(const char *n, int32_t *w);
@@ -364,7 +363,7 @@ static int neu_lokal(const char *n)
 	if (lokal_n >= MAX_LOKAL) fehler("zu viele eigene Werte in einem Block, höchstens %d", MAX_LOKAL);
 	strcpy(lokale[lokal_n].name, n); lokale[lokal_n].gelesen = 0; lokale[lokal_n].zeile = zeile; if (lokal_n + 1 > lokal_max) lokal_max = lokal_n + 1; return lokal_n++;
 }
-/* ---------- Texte aus texte_<sprache>.json (ab 1.1): im Skript texte.name. Deutsch ist die Grundlage, andere Sprachen ersetzen, was sie haben.
+/* ---------- Texte aus texte_<sprache>.json: im Skript texte.name. Deutsch ist die Grundlage, andere Sprachen ersetzen, was sie haben.
    Ebenso namen.json: namen.name, ohne Uebersetzung. roh = UTF-8 fuer die JSON-Dateien des Abenteuers ---------- */
 static struct { char name[64]; int32_t text; char *grund, *roh, *roh_grund; int art, ordner, zeile, benutzt, uebersetzt; } *textnamen; static int textname_n;
 static int text_art;	/* 0 = texte, 1 = namen */
@@ -468,7 +467,6 @@ const char *skript_textverweis(const char *wert, const char **fehler)
 	*fehler = NULL;
 	for (art = 0; art < 2 && strncmp(wert, textvorsatz[art], 6); art++) { }
 	if (art == 2 || strlen(wert) >= sizeof(a) + 6 || strspn(wert + 6, "abcdefghijklmnopqrstuvwxyz0123456789_\xc3\xa4\xb6\xbc\x9f") != strlen(wert + 6) || !wert[6]) return NULL;
-	if (fassung < 101) { snprintf(f, sizeof(f), "%s: %s… gibt es erst ab dsa_script 1.1", wert, textvorsatz[art]); *fehler = f; return NULL; }
 	snprintf(a, sizeof(a), "%s", wert + 6); ohne_umlaute(a);
 	if ((i = textname_suche(a, -1, art)) < 0) { snprintf(f, sizeof(f), "%s steht nicht in %s", wert, textdatei[art]); *fehler = f; return NULL; }
 	textnamen[i].benutzt = 1; return textnamen[i].roh;
@@ -492,24 +490,23 @@ static int fester_text(const char *v)
 static void text_im_skript(int name)
 {
 	const char *p;
-	if (!texte_da || fassung < 101 || block_art == EV_ort_bilder || block_art == EV_dungeon_bilder) return;
+	if (!texte_da || block_art == EV_ort_bilder || block_art == EV_dungeon_bilder) return;
 	if (im_befehl && (!strcmp(im_befehl, "sprache") || !strcmp(im_befehl, "entfaellt") || !strcmp(im_befehl, "alter_wert") || !strcmp(im_befehl, "gleich"))) return;	/* zeigt das Spiel nicht */
 	for (p = tok_text; *p && !isalpha((unsigned char)*p) && (unsigned char)*p < 0x80; p++) { }
 	if (!*p) return;
 	if (name) pruefung_hinweis(hier(), "Name direkt im Skript. Er gehört nach namen.json, hier steht dann namen.name");
 	else pruefung_hinweis(hier(), "Text direkt im Skript. Er gehört nach texte_de.json, hier steht dann texte.name");
 }
-int skript_texte_da(void) { return texte_da && fassung >= 101; }
-/* Der Name, den das Spiel zeigt: "Text" oder ab 1.1 namen.x aus namen.json. Ergebnis in der Schrift des Spiels, das Wort ist noch nicht gelesen */
+int skript_texte_da(void) { return texte_da; }
+/* Der Name, den das Spiel zeigt: "Text" oder namen.x aus namen.json. Ergebnis in der Schrift des Spiels, das Wort ist noch nicht gelesen */
 static const char *zeigname(const char *wofuer, int hoechstens, const char *warum)
 {
 	const char *s; int i;
 	if (tok == T_NAME && !strncmp(tok_text, "namen.", 6)) {
-		if (fassung < 101) fehler("namen.… gibt es erst ab dsa_script 1.1");
 		if ((i = textname_suche(tok_text + 6, -1, 1)) < 0) fehler("%s steht nicht in namen.json", tok_text);
 		textnamen[i].benutzt = 1; s = texte[textnamen[i].text - SKRIPT_TEXT];
 	} else {
-		if (tok != T_TEXT) fehler("%s: hier fehlt der Name, den das Spiel zeigt, in Anführungszeichen%s", wofuer, fassung >= 101 ? " oder aus namen.json" : "");
+		if (tok != T_TEXT) fehler("%s: hier fehlt der Name, den das Spiel zeigt, in Anführungszeichen oder aus namen.json", wofuer);
 		text_im_skript(1);
 		i = fester_text(tok_text); s = texte[i - SKRIPT_TEXT];	/* erst rufen: fester_text vergroessert texte */
 	}
@@ -666,7 +663,6 @@ static void grundwert(void)
 	}
 	if (!strncmp(name, "texte.", 6) || !strncmp(name, "namen.", 6)) {	/* Text aus texte_de.json, Name aus namen.json */
 		const int art = name[0] == 'n';
-		if (fassung < 101) fehler("%s… gibt es erst ab dsa_script 1.1", textvorsatz[art]);
 		if ((i = textname_suche(name + 6, -1, art)) < 0) fehler("%s steht nicht in %s", name, textdatei[art]);
 		textnamen[i].benutzt = 1; schreib(OP_ZAHL); schreib(textnamen[i].text); return;
 	}
@@ -871,7 +867,6 @@ static struct rdatei *rdatei_suche(const char *n) { int i; for (i = 0; i < rdate
 static struct rdatei *rdatei_nimm(const char *n)	/* n mit ressourcen. davor, Fehler wenn es den Namen nicht gibt */
 {
 	struct rdatei *const r = rdatei_suche(n + 11);
-	if (fassung < 101) fehler("%s: ressourcen.name gibt es erst ab dsa_script 1.1", n);
 	if (!r) { const char *const b = aehnlich(n, 0); fehler("%s steht nicht in ressourcen.json%s%s", n, b ? ". Gemeint ist vielleicht " : "", b ? b : ""); }
 	r->benutzt = 1; return r;
 }
@@ -884,21 +879,32 @@ static const struct rdatei *ressource_lesen(const char *wofuer, int ordner)
 	if (r->ordner != ordner) fehler("%s: %s ist %s, hier gehört %s hin", wofuer, r->datei, r->ordner ? "ein Ordner" : "eine Datei", ordner ? "ein Ordner mit wand_00.png ..." : "eine PNG-Datei");
 	lies(); return r;
 }
-/* ressourcen.name als Angabe von bild oder gesicht: bekommt beim ersten Mal eine Nummer hinter denen des Spiels */
+/* Art eines PNG nach seiner Groesse: 'a' Ortsbild 208 x 135, 'h' Portraet 32 x 32, sonst 0 */
+static char png_art(const char *pfad)
+{
+	unsigned char k[24]; FILE *f = fopen(pfad, "rb"); size_t n = f ? fread(k, 1, sizeof(k), f) : 0; uint32_t b, h;
+	if (f) fclose(f);
+	if (n < 24 || memcmp(k + 1, "PNG", 3)) return 0;
+	b = (uint32_t)k[16] << 24 | (uint32_t)k[17] << 16 | (uint32_t)k[18] << 8 | k[19]; h = (uint32_t)k[20] << 24 | (uint32_t)k[21] << 16 | (uint32_t)k[22] << 8 | k[23];
+	return b == 208 && h == 135 ? 'a' : b == 32 && h == 32 ? 'h' : 0;
+}
+/* ressourcen.name als Angabe von bild oder gesicht: bekommt beim ersten Mal eine Nummer hinter denen des Spiels.
+   Anderswo, etwa als Angabe einer eigenen Funktion, entscheidet die Groesse des Bildes, ob es ein Ortsbild oder ein Portraet ist */
 static int ressource_wert(const char *n, int32_t *w)
 {
-	const struct skript_angabeart *a; const struct rdatei *r; char intern[90]; int i, zahl = 0;
+	const struct skript_angabeart *a; const struct rdatei *r; char intern[90], art = angabe_art; int i, zahl = 0;
 	if (!rdatei_suche(n + 11)) return 0;
 	r = rdatei_nimm(n);
-	if (angabe_art != 'a' && angabe_art != 'h') fehler("%s: ein Name aus ressourcen.json steht bei bild, gesicht, icon, karte und bilder im Dungeon", n);
 	if (r->ordner) fehler("%s ist ein Ordner, hier gehört eine PNG-Datei hin", n);
-	snprintf(intern, sizeof(intern), "%s#%c", n, angabe_art);	/* mit #: kein Name, den das Skript schreiben kann */
-	for (i = 0; i < ressource_n; i++) { if (!strcmp(ressourcen[i].name, intern)) { *w = ressourcen[i].wert; name_gelesen = ressourcen[i].name; return 1; } if (ressourcen[i].art == angabe_art) zahl++; }
-	for (a = skript_angabearten; a->art && a->art != angabe_art; a++) { }
-	if (zahl == SKRIPT_EIGENE_BILDER) fehler("höchstens %d eigene %s", SKRIPT_EIGENE_BILDER, angabe_art == 'a' ? "Bilder" : "Porträts");
+	if (!art) art = png_art(r->pfad);
+	if (art != 'a' && art != 'h') fehler("%s: ein Name aus ressourcen.json steht bei bild, gesicht, icon, karte und bilder im Dungeon. Anderswo nur ein Ortsbild (208 x 135) oder Porträt (32 x 32)", n);
+	snprintf(intern, sizeof(intern), "%s#%c", n, art);	/* mit #: kein Name, den das Skript schreiben kann */
+	for (i = 0; i < ressource_n; i++) { if (!strcmp(ressourcen[i].name, intern)) { *w = ressourcen[i].wert; name_gelesen = ressourcen[i].name; return 1; } if (ressourcen[i].art == art) zahl++; }
+	for (a = skript_angabearten; a->art && a->art != art; a++) { }
+	if (zahl == SKRIPT_EIGENE_BILDER) fehler("höchstens %d eigene %s", SKRIPT_EIGENE_BILDER, art == 'a' ? "Bilder" : "Porträts");
 	ressourcen = groesser(ressourcen, ressource_n, sizeof(*ressourcen));
 	snprintf(ressourcen[ressource_n].name, sizeof(ressourcen[0].name), "%s", intern); snprintf(ressourcen[ressource_n].pfad, sizeof(ressourcen[0].pfad), "%s", r->pfad);
-	ressourcen[ressource_n].art = angabe_art; *w = ressourcen[ressource_n].wert = a->bis + 1 + zahl; name_gelesen = ressourcen[ressource_n++].name; return 1;
+	ressourcen[ressource_n].art = art; *w = ressourcen[ressource_n].wert = a->bis + 1 + zahl; name_gelesen = ressourcen[ressource_n++].name; return 1;
 }
 static void dungeon_block(void)
 {
@@ -922,7 +928,6 @@ static void dungeon_block(void)
 		} else if (nimm("bilder")) {
 			static const char *const art[] = { "holz", "marmor", "stein" }; int i;
 			if (tok == T_ZEILE) {	/* Block: welcher Satz gerade gilt, zurueck "holz", "marmor" oder "stein"; ohne zurueck die Zeile bilder oder stein */
-				if (fassung < 101) fehler("bilder als Block gibt es erst ab dsa_script 1.1");
 				if (skript_hat_genau(EV_dungeon_bilder, d)) fehler("bilder steht für diesen Dungeon schon als Block da");
 				eintrag_block(eintrag_neu(EV_dungeon_bilder, d, 0)); continue;
 			}
@@ -959,7 +964,7 @@ static int zeilenrest_leer(const char *p) { while (*p == ' ' || *p == '\t' || *p
 static void zeile_weg(void) { while (*q && *q != '\n') q++; lies(); zeilenende(); }	/* schon gelesen */
 static void kopfzeilen(int n, char **namen, char **inhalte)
 {
-	static const char wie[] = "Schreib dsa_script 1.0"; int i, f = 0, hier;
+	static const char wie[] = "Schreib dsa_script 0.9"; int i, f = 0, hier;
 	fassung = 0; intern_frei = 0;
 	for (i = 0; i < n; i++) {
 		static const char *const nur[] = { "nutzt", "abenteuer", "version", "ergänzt", "ergaenzt", "lade", "kürzel", "kuerzel" }; int j;
@@ -1007,7 +1012,6 @@ static void gegenstand_block(int kennt)
 {
 	struct skript_gegenstand g; char n[120]; int32_t w; const char *const wofuer = kennt ? "kennt" : "gegenstand"; int punkte = 0;
 	memset(&g, 0, sizeof(g)); g.q = hier(); g.wie = -1; g.gewicht = g.preis = g.artikel = -1; g.fremd = kennt;
-	if (kennt && fassung < 101) fehler("kennt gibt es erst ab dsa_script 1.1");
 	if (gegenstand_n == SKRIPT_EIGENE_GEGENSTAENDE) fehler("höchstens %d eigene und mit kennt genannte Gegenstände", SKRIPT_EIGENE_GEGENSTAENDE);
 	if (tok != T_NAME) fehler(kennt ? "kennt: hier fehlt der volle Name, zum Beispiel kennt al_anfa.feuerauge" : "gegenstand: hier fehlt ein Name");
 	snprintf(n, sizeof(n), "gegenstaende.%s", tok_text); ohne_umlaute(n);
@@ -1148,7 +1152,7 @@ static void weltnamen(void)
 		} else if (anfang && ist("kennt")) {
 			nimm("kennt"); gegenstand_block(1); vorher = T_ZEILE;
 		} else if (anfang && nimm("kuerzel")) {
-			const char *p; if (fassung < 101) fehler("kürzel gibt es erst ab dsa_script 1.1");
+			const char *p;
 			if (kuerzel_gesetzt++) fehler("kürzel steht schon im Abenteuer");
 			if (tok != T_NAME) fehler("kürzel: hier fehlt ein Name, zum Beispiel kürzel al_anfa");
 			for (p = tok_text; *p; p++) if (!islower((unsigned char)*p) && !isdigit((unsigned char)*p) && *p != '_') fehler("kürzel: nur Kleinbuchstaben ohne Umlaute, Ziffern und _");
@@ -1303,8 +1307,8 @@ static void vereinbarungen(void)
 		} else if (nimm("lade")) { dateiname("lade"); zeilenende();
 		} else if (nimm("ergaenzt")) { if (tok != T_TEXT) fehler("ergänzt: hier fehlt der Name des Abenteuers in Anführungszeichen"); lies(); zeilenende();
 		} else if (nimm("bei")) { while (tok != T_ZEILE && tok != T_ENDE) lies();
-		} else if (nimm("karte")) {	/* eigene Landkarte, ab 1.1: karte ressourcen.name */
-			const struct rdatei *r; if (fassung < 101) fehler("karte gibt es erst ab dsa_script 1.1");
+		} else if (nimm("karte")) {	/* eigene Landkarte: karte ressourcen.name */
+			const struct rdatei *r;
 			r = ressource_lesen("karte", 0); ressourcen_karte(r->pfad); zeilenende();
 		} else if (nimm("abenteuer")) {
 			if (tok != T_TEXT) fehler("abenteuer: hier fehlt der Titel in Anführungszeichen, ohne namen.: Startseite und Werkzeuge lesen ihn aus start.abt");
@@ -1502,16 +1506,6 @@ static char *dateiinhalt(const char *ordner, const char *name)	/* NULL = gibt es
 	fseek(f, 0, SEEK_END); l = ftell(f); rewind(f); t = malloc((size_t)l + 1); if (!t) abort(); l = (long)fread(t, 1, (size_t)l, f); t[l] = 0; fclose(f); return t;
 }
 /* Naechste Kopfzeile <wort> "Text" ab *p: 1 = gefunden */
-/* Fassung aus der Zeile dsa_script, bevor das Skript gelesen ist (fuer ressourcen.json). 0 = keine */
-static int fassung_im_text(const char *t)
-{
-	while (t && *t) {
-		const char *s = t; int a, b; if (!strncmp(s, "\xef\xbb\xbf", 3)) s += 3;
-		if (!strncmp(s, "dsa_script", 10) && sscanf(s + 10, " %d.%d", &a, &b) == 2) return a * 100 + b;
-		if ((t = strchr(t, '\n'))) t++;
-	}
-	return 0;
-}
 static int kopfzeile(const char **p, const char *w, char *ziel, size_t platz, int *z)
 {
 	while (**p) {
@@ -1572,7 +1566,7 @@ int skript_lade_ordner(const char *ordner)
 		if (gut && !(texte_[n] = dateiinhalt(ordner, name))) { snprintf(meldung, sizeof(meldung), "start.abt, Zeile %d: %s gibt es nicht", zl, name); gut = 0; }
 		if (gut) namen[n++] = kopie(name, (int)strlen(name));
 	}
-	if (gut) { const char *f = daten_ressourcen(ordner, fassung_im_text(texte_[0])); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); gut = 0; } }
+	if (gut) { const char *f = daten_ressourcen(ordner); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); gut = 0; } }
 	fehlt_n = 0;
 	if (gut) { const char *f = texte_laden(ordner); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); gut = 0; } }
 	if (!gut) fprintf(stderr, "Skript: %s\n", meldung);
@@ -1602,24 +1596,7 @@ int skript_lade_ordner(const char *ordner)
 	return gut ? n : -1;
 }
 
-/* ---------- eigene Bilder und Portraets: ressourcen.json, gelesen von daten.c ---------- */
-const char *skript_ressource(const char *gruppe, const char *name, const char *ordner, const char *datei)
-{
-	static char f[200]; const struct skript_angabeart *a; char n[80]; int32_t w; int i, zahl = 0;
-
-	for (a = skript_angabearten; a->art && strcmp(a->vorsatz, gruppe); a++) { }
-	if (!a->art || (a->art != 'a' && a->art != 'h')) return "nur \"bilder\" und \"gesichter\"";
-	for (i = 0; i < ressource_n; i++) if (ressourcen[i].art == a->art) zahl++;
-	snprintf(n, sizeof(n), "%s.%s", gruppe, name); skript_ohne_umlaute(n);
-	for (i = (int)strlen(gruppe) + 1; n[i]; i++) if (!islower((unsigned char)n[i]) && !isdigit((unsigned char)n[i]) && n[i] != '_') { snprintf(f, sizeof(f), "%s: nur Kleinbuchstaben, Ziffern und _", n); return f; }
-	if (skript_fester_name(n, &w)) { snprintf(f, sizeof(f), "%s gibt es schon im Spiel, bitte einen anderen Namen", n); return f; }
-	for (i = 0; i < ressource_n; i++) if (!strcmp(ressourcen[i].name, n)) { snprintf(f, sizeof(f), "%s steht zweimal da", n); return f; }
-	if (zahl == SKRIPT_EIGENE_BILDER) { snprintf(f, sizeof(f), "höchstens %d eigene %s", SKRIPT_EIGENE_BILDER, gruppe); return f; }
-	ressourcen = groesser(ressourcen, ressource_n, sizeof(*ressourcen));
-	snprintf(ressourcen[ressource_n].name, sizeof(ressourcen[0].name), "%s", n); snprintf(ressourcen[ressource_n].pfad, sizeof(ressourcen[0].pfad), "%s/%s", ordner, datei);
-	ressourcen[ressource_n].art = a->art; ressourcen[ressource_n++].wert = a->bis + 1 + zahl; return NULL;
-}
-/* ressourcen.json ab 1.1: ein Name fuer eine Datei oder einen Ordner. datei wie in der JSON-Datei, mit / */
+/* ---------- ressourcen.json, gelesen von daten.c: ein Name fuer eine Datei oder einen Ordner. datei wie in der JSON-Datei, mit / ---------- */
 const char *skript_ressource_datei(const char *name, const char *datei, const char *ordner, int zeile, int ist_ordner)
 {
 	static char f[200]; char n[80]; int i;

@@ -24,7 +24,7 @@ gegenstand feuerauge "Feuerauge"       # Name im Skript, Name im Spiel (höchste
   preis 9000                           # Heller, ebenso
   artikel das                          # der, die oder das, ebenso
   benutzbar                            # Benutzen fragt das Skript
-  icon ressourcen.feuerauge            # ab 1.1: eigenes Bild, 16 x 16, Name aus ressourcen.json
+  icon ressourcen.feuerauge            # eigenes Bild, 16 x 16, Name aus ressourcen.json
 
 bei neues_spiel
   gib gegenstände.feuerauge
@@ -39,7 +39,7 @@ Im Skript heißt er dann `gegenstände.feuerauge`, wie die des Spiels: `gib`, `n
 - **Benutzen:** Ohne `benutzbar` sagt das Spiel „… kann nicht benutzt werden“, auch wenn das Vorbild eine Wirkung hat. Mit `benutzbar` läuft der Block `bei gegenstand_benutzt`. Kräuter und Tränke als Vorbild wirken wie dieses.
 - **Händler** führen eigene Gegenstände nicht. Verkaufen kann man sie zum Preis aus dem Skript.
 - **Truhen:** Eigene Gegenstände gehen in `inhalt` wie die des Spiels. Mehr als 20 Dinge in einer Truhe zeigt das Spiel seitenweise.
-- **Bild:** Ein eigenes Bild, 16 × 16 Bildpunkte als PNG: ab 1.1 mit `icon ressourcen.name` im Block des Gegenstands, in 1.0 in `ressourcen.json` unter `"gegenstände"`, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts). Ohne das Bild des Vorbilds.
+- **Bild:** Ein eigenes Bild, 16 × 16 Bildpunkte als PNG, mit `icon ressourcen.name` im Block des Gegenstands, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts). Ohne das Bild des Vorbilds.
 - **Voller Name:** Jeder eigene Gegenstand heißt auch `gegenstände.<kürzel>.<name>`, etwa `gegenstände.al_anfa.feuerauge`. Unter diesem Namen kennen ihn andere Abenteuer.
 - **Nummern** vergibt das Spiel beim Laden. Im Spielstand steht zu jedem eigenen Gegenstand ein Steckbrief mit dem vollen Namen, darüber findet das Laden ihn wieder. Umsortieren und Entfernen schadet alten Spielständen also nicht: Ein entfernter Gegenstand bleibt bei den Helden, so wie er war.
 
@@ -99,14 +99,14 @@ Im Kampf steht es wie die Monster des Spiels, ohne `monster.`: in der Liste `kä
 
 ## Gegenstände über Abenteuer hinweg
 
-Ab 1.1. Endet ein Abenteuer mit `abenteuer_ende`, legt das Spiel die Gruppe ab. Ein anderes Abenteuer kann sie beim Start mit **HELDEN ÜBERNEHMEN** aufnehmen, mit allem, was sie trägt. Die Wahl erscheint nur, wenn es abgelegte Gruppen gibt. Begleiter bleiben im alten Abenteuer.
+Endet ein Abenteuer mit `abenteuer_ende`, legt das Spiel die Gruppe ab. Ein anderes Abenteuer kann sie beim Start mit **HELDEN ÜBERNEHMEN** aufnehmen, mit allem, was sie trägt. Die Wahl erscheint nur, wenn es abgelegte Gruppen gibt. Begleiter bleiben im alten Abenteuer.
 
 Zu jedem eigenen Gegenstand reist ein **Steckbrief** mit: voller Name, Vorbild, Gewicht, Preis, Name im Spiel und das Bild als die PNG-Datei selbst, nicht umgewandelt. So zeigt das neue Abenteuer ihn richtig, auch ohne das alte. Was **Benutzen** bewirkt, reist nicht mit, denn das hängt an Merkern des alten Abenteuers. Ohne Weiteres ist ein fremder Gegenstand darum ein gewöhnlicher nach seinem Vorbild.
 
 Soll er im neuen Abenteuer etwas können, nennt es ihn mit `kennt`:
 
 ```
-dsa_script 1.1
+dsa_script 0.9
 abenteuer "Die Mühle am Schwarzbach"
 
 kennt al_anfa.feuerauge "Feuerauge"   # voller Name: Kürzel des anderen Abenteuers und Name

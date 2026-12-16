@@ -14,7 +14,7 @@ const FAELLE = [
   R('zurück fak(5)', 120, 'funktion fak(n)\n  wenn n <= 1\n    zurück 1\n  zurück n * fak(n - 1)'), R('zurück spaeter(2, 3)', 6, 'funktion spaeter(a, b)\n  zurück a * b'),
   R('zurück endlos(1)', UTF('probe.abt, Zeile 2: zu viele verschachtelte Aufrufe'), 'funktion endlos(n)\n  zurück endlos(n)'),
   R('t[2] = t[0] + 5\nzurück t[2]', 8, 'variable t[4] = 3, 4'), R('zurück t[4]', UTF('probe.abt, Zeile 4: t hat keinen Platz 4'), 'variable t[4]\n'),
-  R('zurück z + w', 12, 'zahl z = 5\nvariable w = 7'), R('x = 300\nzurück x', 300), R('held.eigenschaft[2, eigenschaften.ge] = 77\nzurück held.eigenschaft[2, 4]', 77),
+  R('zurück z + w', 12, 'zahl z = 5\nvariable w = 7'), R('x = 300\nzurück x', 300), R('held.eigenschaft[2, eigenschaften.gewandtheit] = 77\nzurück held.eigenschaft[2, 4]', 77),
   R('held.tot[1] = 1\nzurück held.tot[1] + held.tot[0]', 1), R('m = 4\nzurück m', 4, 'merker m = gs_hermit_visited'),
   R('zurück format("%s hat %d von %3d%%", "Arbosh", 5, 10)', 'ARBOSH HAT 5 VON  10%'), R('zurück verbinde("a", "b", "c")', 'ABC'), R('zurück gleich("ja", verbinde("j", "a"))', 1),
   R('zurück "Größe"', 'GR\x99SSE'), R('t = "x"\nfür i von 1 bis 40000\n  t = format("Runde %d", i)\nzurück t', 'RUNDE 40000'),
@@ -24,7 +24,6 @@ const FAELLE = [
   R('m = m + 1\nl[2] = 9\nzurück m * 100 + l[2] + l[0]', 609, 'abenteuer "Probe"\nmerker m = 5\nmerker l[3]'), R('zurück m', UTF('probe.abt, Zeile 7: eigene Merker (m) gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"'), 'merker m'),
   R('zurück 1', 1, 'abenteuer "Probe"' + Array.from({ length: 32 }, (_, i) => `\nmerker m${i}[128]`).join('')),
   ['dungeon 4\n  eingang 0,1,2, oben\n', 'probe.abt, Zeile 2: blick: feste Zahl erwartet'], ['dungeon 4\n  bilder gold\n', 'probe.abt, Zeile 2: bilder: holz, marmor oder stein'],
-  ['dungeon 4\n  bilder\n    zurück "holz"\n', 'probe.abt, Zeile 2: bilder als Block gibt es erst ab dsa_script 1.1'],
   // Fehler beim Laden
   R('zurück unsinn', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('unsinn 5', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('schaden 1', UTF('probe.abt, Zeile 3: schaden: es fehlen Angaben')),
   R('schaden 1, 2, 3', UTF('probe.abt, Zeile 3: schaden: zu viele Angaben')), R('schaden 9, 2', 'probe.abt, Zeile 3: diesen Helden gibt es nicht'), R('ausgabe 5', 'probe.abt, Zeile 3: hier wird ein Text gebraucht, keine Zahl'),
@@ -44,19 +43,19 @@ FAELLE.push(
   ['version 2\n', UTF('probe.abt, Zeile 1: version gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"')], R('zurück alter_wert("m")', 'probe.abt, Zeile 3: alter_wert gibt es nur in umstellung'), R('entfällt "m"\nzurück 1', UTF('probe.abt, Zeile 3: entfällt gibt es nur in umstellung')),
 );
 // Fassung und Inneres: hier steht der Kopf mit im Text, sonst kommt KOPF ans Ende
-const KOPF = '\ndsa_script 1.0\nnutzt intern\n', K = (kopf, rumpf, soll) => [`${kopf}\nbei zeit_tag\n  ${rumpf}\n`, soll, true];
+const KOPF = '\ndsa_script 0.9\nnutzt intern\n', K = (kopf, rumpf, soll) => [`${kopf}\nbei zeit_tag\n  ${rumpf}\n`, soll, true];
 FAELLE.push(
-  K('dsa_script 1.0', 'zurück 7', 7), K('  # davor\n\ndsa_script 1.0   # so\r', 'zurück 7', 7), K('nutzt intern', 'zurück 7', UTF('probe.abt, Zeile 1: Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. Schreib dsa_script 1.0')),
-  K('dsa_script 1.2', 'zurück 7', 'probe.abt, Zeile 1: Das Abenteuer braucht dsa_script 1.2, dieses Spiel kann 1.0, 1.1, 2.0'), K('\ndsa_script eins', 'zurück 7', 'probe.abt, Zeile 2: Fassung nicht verstanden. Schreib dsa_script 1.0'), K('dsa_script 1.05x', 'zurück 7', 'probe.abt, Zeile 1: Fassung nicht verstanden. Schreib dsa_script 1.0'),
-  K('dsa_script 1.0\ndsa_script 1.0', 'zurück 7', 'probe.abt, Zeile 2: dsa_script steht schon in einer anderen Zeile'), K('dsa_script 1.0\nnutzt alles', 'zurück 7', 'probe.abt, Zeile 2: nach nutzt gibt es nur intern'),
-  // Neues in 1.1 stört Abenteuer für 1.0 nicht, Geändertes in 2.0 auch nicht
-  K('dsa_script 1.0', 'zurück probe_neu()', UTF('probe.abt, Zeile 3: probe_neu gibt es erst ab dsa_script 1.1')), K('dsa_script 1.1', 'zurück probe_neu()', 1), K('dsa_script 1.0\nfunktion probe_neu()\n  zurück 5', 'zurück probe_neu()', 5),
-  K('dsa_script 1.1\ndungeon 4\n  bilder\n    zurück "holz"\n  bilder\n    zurück "stein"', 'zurück 7', UTF('probe.abt, Zeile 5: bilder steht für diesen Dungeon schon als Block da')),
-  K('dsa_script 1.0', 'zurück probe_alt()', 1), K('dsa_script 1.1', 'zurück probe_alt()', 1), K('dsa_script 2.0', 'zurück probe_alt()', 2),
+  K('dsa_script 0.9', 'zurück 7', 7), K('  # davor\n\ndsa_script 0.9   # so\r', 'zurück 7', 7), K('nutzt intern', 'zurück 7', UTF('probe.abt, Zeile 1: Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. Schreib dsa_script 0.9')),
+  K('dsa_script 1.2', 'zurück 7', 'probe.abt, Zeile 1: Das Abenteuer braucht dsa_script 1.2, dieses Spiel kann 0.9, 1.0, 2.0'), K('\ndsa_script eins', 'zurück 7', 'probe.abt, Zeile 2: Fassung nicht verstanden. Schreib dsa_script 0.9'), K('dsa_script 0.95x', 'zurück 7', 'probe.abt, Zeile 1: Fassung nicht verstanden. Schreib dsa_script 0.9'),
+  K('dsa_script 0.9\ndsa_script 0.9', 'zurück 7', 'probe.abt, Zeile 2: dsa_script steht schon in einer anderen Zeile'), K('dsa_script 0.9\nnutzt alles', 'zurück 7', 'probe.abt, Zeile 2: nach nutzt gibt es nur intern'),
+  // Mechanismus der Fassungen (nur in der Prüfung: 1.0 und 2.0): Neues in 1.0 stört Abenteuer für 0.9 nicht, Geändertes in 2.0 auch nicht
+  K('dsa_script 0.9', 'zurück probe_neu()', UTF('probe.abt, Zeile 3: probe_neu gibt es erst ab dsa_script 1.0')), K('dsa_script 1.0', 'zurück probe_neu()', 1), K('dsa_script 0.9\nfunktion probe_neu()\n  zurück 5', 'zurück probe_neu()', 5),
+  K('dsa_script 0.9\ndungeon 4\n  bilder\n    zurück "holz"\n  bilder\n    zurück "stein"', 'zurück 7', UTF('probe.abt, Zeile 5: bilder steht für diesen Dungeon schon als Block da')),
+  K('dsa_script 0.9', 'zurück probe_alt()', 1), K('dsa_script 1.0', 'zurück probe_alt()', 1), K('dsa_script 2.0', 'zurück probe_alt()', 2),
   // Inneres
-  K('dsa_script 1.0', 'zurück gs_hermit_visited', UTF('probe.abt, Zeile 3: gs_hermit_visited gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0\nnutzt intern', 'gs_hermit_visited = 3\n  zurück gs_hermit_visited', 3),
-  K('dsa_script 1.0', 'hyggelik', UTF('probe.abt, Zeile 3: hyggelik gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0', 'zurück zustände.dead', UTF('probe.abt, Zeile 3: zustaende.dead gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')),
-  K('dsa_script 1.0\nbei kneipe_folgen\n  nichts', 'nichts', UTF('probe.abt, Zeile 2: kneipe_folgen gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0', 'markt = 4\n  zurück markt', 4),
+  K('dsa_script 0.9', 'zurück gs_hermit_visited', UTF('probe.abt, Zeile 3: gs_hermit_visited gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 0.9\nnutzt intern', 'gs_hermit_visited = 3\n  zurück gs_hermit_visited', 3),
+  K('dsa_script 0.9', 'hyggelik', UTF('probe.abt, Zeile 3: hyggelik gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 0.9', 'zurück zustände.dead', UTF('probe.abt, Zeile 3: zustaende.dead gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')),
+  K('dsa_script 0.9\nbei kneipe_folgen\n  nichts', 'nichts', UTF('probe.abt, Zeile 2: kneipe_folgen gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 0.9', 'markt = 4\n  zurück markt', 4),
   // Ereignisse: Nummer und Angaben
   R('zurück 1', UTF('probe.abt, Zeile 1: bei kampf_vorteil: höchstens 2 Angaben'), 'bei kampf_vorteil (a, b, c)\n  zurück 1'), R('zurück 1', 'probe.abt, Zeile 1: bei zeit_stunde: hier gibt es keine Nummer', 'bei zeit_stunde 3\n  zurück 1'),
   // Umlaute und Bausteine
@@ -71,7 +70,7 @@ FAELLE.push(
   R('gib gegenstände.silberhelm\na = anzahl_gruppe(gegenstände.silberhelm)\nb = nimm_gruppe(gegenstände.silberhelm, a + 1)\nc = anzahl_gruppe(gegenstände.silberhelm) = a\nd = nimm_gruppe(gegenstände.silberhelm, a)\nzurück b * 1000 + c * 100 + d * 10 + anzahl_gruppe(gegenstände.silberhelm)', 110),
   R('gib gegenstände.proviantpaket, 3\na = anzahl_gruppe(gegenstände.proviantpaket)\nb = nimm_gruppe(gegenstände.proviantpaket, 2)\nzurück b * 10 + a - anzahl_gruppe(gegenstände.proviantpaket)', 12),
   R('h = bester_held(talente.schleichen)\ngut = 1\nfür jeden i\n  wenn held.talent[i, talente.schleichen] > held.talent[h, talente.schleichen]\n    gut = 0\nzurück gut', 1),
-  R('zurück gruppenprobe(talente.schleichen, 100) * 10 + gruppenprobe_eigenschaft(eigenschaften.gewandtheit, 100)', -11), R('zurück eigenschaften.gewandtheit * 100 + eigenschaften.ge * 10 + eigenschaften.körperkraft', 446), R('a = gruppenprobe(talente.schleichen, -50)\nb = gruppenprobe_eigenschaft(eigenschaften.ge, -19)\nzurück a >= 0 und b >= 0', 1),
+  R('zurück gruppenprobe(talente.schleichen, 100) * 10 + gruppenprobe_eigenschaft(eigenschaften.gewandtheit, 100)', -11), R('zurück eigenschaften.gewandtheit * 100 + eigenschaften.gewandtheit * 10 + eigenschaften.körperkraft', 446), R('a = gruppenprobe(talente.schleichen, -50)\nb = gruppenprobe_eigenschaft(eigenschaften.gewandtheit, -19)\nzurück a >= 0 und b >= 0', 1),
   R('umkehren\nzurück 1', 'probe.abt, Zeile 3: umkehren geht nur unterwegs auf einem Weg'), R('heute = 5\nzurück heute', 5), R('dukaten = 5\nzurück dukaten + dukaten(1)', 105),
 );
 // eigene Welt

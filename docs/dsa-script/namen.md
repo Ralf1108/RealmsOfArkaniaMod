@@ -18,10 +18,6 @@ Was hinter einem Namen steckt (Probe eines Talents, Wirkung eines Zaubers, Werte
 
 `krankheiten.kein` 0, `krankheiten.wundfieber` 1, `krankheiten.dumpfschaedel` 2, `krankheiten.blaue_keuche` 3, `krankheiten.paralyse` 4, `krankheiten.schlachtenfieber` 5, `krankheiten.frostschaeden` 6, `krankheiten.tollwut` 7
 
-## eigenschaften
-
-`eigenschaften.mu` 0, `eigenschaften.mut` 0, `eigenschaften.kl` 1, `eigenschaften.klugheit` 1, `eigenschaften.ch` 2, `eigenschaften.charisma` 2, `eigenschaften.ff` 3, `eigenschaften.fingerfertigkeit` 3, `eigenschaften.ge` 4, `eigenschaften.gewandtheit` 4, `eigenschaften.in` 5, `eigenschaften.intuition` 5, `eigenschaften.kk` 6, `eigenschaften.körperkraft` 6, `eigenschaften.aberglaube` 7, `eigenschaften.ag` 7, `eigenschaften.ha` 8, `eigenschaften.höhenangst` 8, `eigenschaften.ra` 9, `eigenschaften.raumangst` 9, `eigenschaften.gg` 10, `eigenschaften.goldgier` 10, `eigenschaften.ta` 11, `eigenschaften.totenangst` 11, `eigenschaften.neugier` 12, `eigenschaften.ng` 12, `eigenschaften.jz` 13, `eigenschaften.jähzorn` 13
-
 ## talente
 
 `talente.waffenlos` 0, `talente.hiebwaffen` 1, `talente.stichwaffen` 2, `talente.schwerter` 3, `talente.aexte` 4, `talente.speere` 5, `talente.zweihaender` 6, `talente.schusswaffen` 7, `talente.wurfwaffen` 8, `talente.akrobatik` 9, `talente.klettern` 10, `talente.koerperbeherrschung` 11, `talente.reiten` 12, `talente.schleichen` 13, `talente.schwimmen` 14, `talente.selbstbeherrschung` 15, `talente.tanzen` 16, `talente.verstecken` 17, `talente.zechen` 18, `talente.bekehren` 19, `talente.betoeren` 20, `talente.feilschen` 21, `talente.gassenwissen` 22, `talente.luegen` 23, `talente.menschenkenntnis` 24, `talente.schaetzen` 25, `talente.faehrtensuchen` 26, `talente.fesseln` 27, `talente.orientierung` 28, `talente.pflanzenkunde` 29, `talente.tierkunde` 30, `talente.wildnisleben` 31, `talente.alchimie` 32, `talente.alte_sprachen` 33, `talente.geographie` 34, `talente.geschichte` 35, `talente.goetter_kulte` 36, `talente.kriegskunst` 37, `talente.lesen` 38, `talente.magiekunde` 39, `talente.sprachen` 40, `talente.abrichten` 41, `talente.fahrzeuge` 42, `talente.falschspiel` 43, `talente.heilen_gift` 44, `talente.heilen_krankheiten` 45, `talente.heilen_wunden` 46, `talente.musizieren` 47, `talente.schloesser` 48, `talente.taschendiebstahl` 49, `talente.gefahrensinn` 50, `talente.sinnesschaerfe` 51
@@ -65,6 +61,10 @@ Was hinter einem Namen steckt (Probe eines Talents, Wirkung eines Zaubers, Werte
 ## Ohne Vorsatz
 
 `nord` 0, `ohne_gesicht` 0, `mit_gesicht` 1, `ost` 1, `süd` 2, `west` 3
+
+## eigenschaften
+
+`eigenschaften.mut` 0, `eigenschaften.klugheit` 1, `eigenschaften.charisma` 2, `eigenschaften.fingerfertigkeit` 3, `eigenschaften.gewandtheit` 4, `eigenschaften.intuition` 5, `eigenschaften.körperkraft` 6, `eigenschaften.aberglaube` 7, `eigenschaften.höhenangst` 8, `eigenschaften.raumangst` 9, `eigenschaften.goldgier` 10, `eigenschaften.totenangst` 11, `eigenschaften.neugier` 12, `eigenschaften.jähzorn` 13
 
 ## gesichter
 

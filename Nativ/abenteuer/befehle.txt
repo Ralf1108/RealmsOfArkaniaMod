@@ -1,6 +1,6 @@
 # Befehle der Skriptsprache. Daraus erzeugt Nativ/tools/skript_tabellen.py die Datei skript_tabellen.c, die Tabellen in docs/dsa-script/ und editor/vscode/befehle.json.
 #
-# OEFFENTLICHE SCHNITTSTELLE. Was in schnittstelle_1.0.txt steht, darf sich nicht mehr aendern, sonst gehen Abenteuer kaputt.
+# OEFFENTLICHE SCHNITTSTELLE, Fassung 0.9: noch in Arbeit, aendert sich ohne Ruecksicht auf Altes. Ab 1.0 wird sie festgeschrieben (schnittstelle_1.0.txt), dann gilt:
 #   Neues            name @1.1 = ...        gibt es ab dsa_script 1.1
 #   Ersetztes        name @1.0-1.4 = ...    gibt es nur bis 1.4, dahinter darf derselbe Name neu belegt werden
 #   Inneres          !name = ...            nur mit der Zeile "nutzt intern", ohne Zusage
@@ -44,8 +44,8 @@ fürwort = GUI_get_personal_pronoun zz > t | ER, SIE, IHN ... (geschlecht, fall)
 !lade_auskunft = load_informer_tlk z > - | lädt eine Auskunftsdatei (datei)
 !gesprächstitel = *gespraechstitel > t | Titel des laufenden Gesprächs
 !gesprächstitel_setze = *gespraechstitel_setze t > - | Titel des laufenden Gesprächs ändern (titel)
-sprache @1.1 = *sprache t > - | wählt die Sprache der Texte aus texte_<sprache>.json, zum Beispiel "en". Was dort fehlt, bleibt deutsch (sprache)
-sprache_jetzt @1.1 = *sprache_jetzt > t | Kürzel der gewählten Sprache, zum Beispiel DE
+sprache = *sprache t > - | wählt die Sprache der Texte aus texte_<sprache>.json, zum Beispiel "en". Was dort fehlt, bleibt deutsch (sprache)
+sprache_jetzt = *sprache_jetzt > t | Kürzel der gewählten Sprache, zum Beispiel DE
 gesicht_von = *gesicht_von h > - | nimmt das Porträt eines Helden für den nächsten Dialog (held)
 !ohne_anfang = *ohne_anfang tt > t | schneidet den Anfang ab, wenn der Text so beginnt (text, anfang)
 
@@ -175,7 +175,7 @@ gegner_zahl = FIG_count_active_enemies > z | kämpfende Gegner
 
 ## Dungeon
 versetze = *versetze zzz > - | stellt die Gruppe auf ein anderes Feld derselben Ebene (x, y, blick)
-springe @1.1 = *springe zz > - | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder eine Marke (feld, blick)
+springe = *springe zz > - | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder eine Marke (feld, blick)
 versetze_stadt = *versetze_stadt zzzz > - | stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen (ort, x, y, blick)
 flucht_nach = *flucht_nach z > - | wohin eine Flucht aus dem nächsten Kampf führt, in jede Richtung (feld)
 !position_neu = DNG_update_pos > - | nach eigener Änderung von x, y, blick
@@ -421,7 +421,7 @@ jahreszeiten = SEASON_
 türen = TUER_
 
 [nummern]
-# Namen fuer Nummern, die im C-Code keine haben. Ausserdem ausgeschriebene Namen neben den Kuerzeln des C-Codes, die Kuerzel bleiben gueltig. Gesichter nach den Bildern vergeben, nicht nach der Rolle im Original
+# Namen fuer Nummern, die im C-Code keine haben. Ausserdem ausgeschriebene Namen statt der Kuerzel des C-Codes (die Kuerzel streicht [deutsch]). Gesichter nach den Bildern vergeben, nicht nach der Rolle im Original
 eigenschaften.mut = 0
 eigenschaften.klugheit = 1
 eigenschaften.charisma = 2
@@ -643,6 +643,20 @@ reise_begegnung = landweg
 [deutsch]
 # englischer Name = deutscher Name, "-" = weglassen. Vorsatz.* am Ende: gilt fuer jeden Vorsatz. *_teil: Endung
 *.none = kein
+eigenschaften.mu = -
+eigenschaften.kl = -
+eigenschaften.ch = -
+eigenschaften.ff = -
+eigenschaften.ge = -
+eigenschaften.in = -
+eigenschaften.kk = -
+eigenschaften.ag = -
+eigenschaften.ha = -
+eigenschaften.ra = -
+eigenschaften.gg = -
+eigenschaften.ta = -
+eigenschaften.ng = -
+eigenschaften.jz = -
 *.end = -
 personen.end = anzahl
 *_lvl_* = _stufe_

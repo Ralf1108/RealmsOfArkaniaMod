@@ -49,7 +49,7 @@ int skript_sichern(char *ziel, int platz);				/* eigene Merker als Text, je Zeil
 void skript_lesen(const char *quelle);					/* unbekannte Namen zaehlen nicht, fehlende behalten ihren Anfangswert */
 int32_t *skript_herkunft(void);						/* 5 Werte im Spielstand: woher die Gruppe den Dungeon betrat, siehe skript_befehle.c. NULL = kein eigenstaendiges Abenteuer */
 struct skript_quelle { const char *datei; int zeile; };			/* Stelle im Skript, fuer Meldungen */
-struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; char *wand; struct skript_quelle q; };	/* wand: Unterordner mit eigenen Wandbildern als PNG (ab 1.1), sonst NULL */	/* x, y, blick, ebene */
+struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; char *wand; struct skript_quelle q; };	/* wand: Unterordner mit eigenen Wandbildern als PNG, sonst NULL */	/* x, y, blick, ebene */
 const int32_t *skript_beginn(void);					/* 13 Werte der Zeile beginn oder NULL */
 void skript_marke(const char *ort, const char *name, int32_t feld);	/* daten.c: Marke in einer Karte, heisst im Skript ort.name */
 struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */
@@ -124,7 +124,7 @@ void skript_ungenutztes(void);						/* Hinweise auf Funktionen und Namen, die ni
 struct skript_merker {
 	const char *name; void *p; int anzahl; signed char groesse, vorzeichen; int zweite;	/* zweite = Laenge der zweiten Zaehlung oder 1 */
 	int32_t (*lies)(int i, int j); void (*setze)(int i, int j, int32_t w);			/* statt p */
-	signed char intern; short ab, bis;							/* intern = nur mit "nutzt intern"; ab, bis = Fassungen, 101 = 1.1, bis 0 = weiterhin */
+	signed char intern; short ab, bis;							/* intern = nur mit "nutzt intern"; ab, bis = Fassungen, 9 = 0.9, 100 = 1.0, bis 0 = weiterhin */
 	signed char lesen;								/* 1 = setzen nur mit "nutzt intern" */
 };
 extern const struct skript_merker skript_merker_liste[];		/* Ende: name == NULL */
@@ -161,11 +161,10 @@ const struct skript_truhe *skript_truhe(int nr);			/* NULL = Ende */
 const char *skript_textname(const char *name, const char *utf8, int zeile);	/* aus texte_<sprache>.json: Fehler oder NULL */
 void skript_sprache(const char *sprache);	/* de, en ...: Texte dieser Sprache, was fehlt, bleibt deutsch */
 const char *skript_sprache_jetzt(void);
-int skript_texte_da(void);	/* das Abenteuer hat texte_de.json oder namen.json (ab 1.1): Texte direkt in den Dateien sind ein Hinweis */
+int skript_texte_da(void);	/* das Abenteuer hat texte_de.json oder namen.json: Texte direkt in den Dateien sind ein Hinweis */
 const char *skript_textverweis(const char *wert, const char **fehler);	/* "texte.x" oder "namen.x" aus einer JSON-Datei: der Text in UTF-8, NULL = kein Verweis, *fehler = unbekannt */
-const char *skript_ressource(const char *gruppe, const char *name, const char *ordner, const char *datei);	/* aus ressourcen.json: Fehler oder NULL */
-const char *skript_ressource_datei(const char *name, const char *datei, const char *ordner, int zeile, int ist_ordner);	/* ressourcen.json ab 1.1, Fehler oder NULL */
-const char *skript_ressource_nr(int i, int *ordner);	/* die i-te Datei aus ressourcen.json ab 1.1, NULL = keine mehr */
+const char *skript_ressource_datei(const char *name, const char *datei, const char *ordner, int zeile, int ist_ordner);	/* ressourcen.json, Fehler oder NULL */
+const char *skript_ressource_nr(int i, int *ordner);	/* die i-te Datei aus ressourcen.json, NULL = keine mehr */
 const char *skript_ressource_pfad(char art, int32_t nummer, const char **name);	/* art 'a' Bild, 'h' Portraet: Datei des eigenen oder NULL */
 int32_t skript_text_neu(const char *s);					/* gilt bis zum Ende des Ereignisses */
 char *skript_text(int32_t wert);

@@ -16,7 +16,7 @@ Die Schicksalsklinge selbst ist jetzt nur noch eines dieser Abenteuer. **Deins k
 ## So sieht das aus
 
 ```
-dsa_script 1.0
+dsa_script 0.9
 abenteuer "Der Händler am Brunnen"
 
 beginn dorf, platz, nord

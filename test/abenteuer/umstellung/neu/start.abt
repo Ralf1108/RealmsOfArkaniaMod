@@ -1,5 +1,5 @@
 # Test für Spielstände: die dritte Version desselben Abenteuers. Das Feld, auf dem der Hebel war, ist jetzt eine Wand
-dsa_script 1.0
+dsa_script 0.9
 abenteuer "Die Umstellung"
 version 3
 

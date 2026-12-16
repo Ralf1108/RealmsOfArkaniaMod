@@ -1,5 +1,5 @@
 # Test für Spielstände: die erste Version. Die zweite steht in ../neu
-dsa_script 1.0
+dsa_script 0.9
 abenteuer "Die Umstellung"
 
 beginn dorf, platz, nord

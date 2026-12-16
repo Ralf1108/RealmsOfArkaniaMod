@@ -2,7 +2,7 @@
  "Neues Abenteuer (start.abt)": {
   "prefix": "abenteuer",
   "body": [
-   "dsa_script 1.0",
+   "dsa_script 0.9",
    "abenteuer \"${1:Titel}\"",
    "version 1",
    "",

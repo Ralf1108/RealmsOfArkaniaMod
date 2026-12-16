@@ -1,6 +1,6 @@
 # Texte und Sprachen
 
-Ab `dsa_script 1.1` können alle Texte eines Abenteuers in einer eigenen Datei stehen statt im Skript. Das hält das Skript kurz, macht Korrekturlesen leichter und erlaubt Übersetzungen.
+Alle Texte eines Abenteuers können in einer eigenen Datei stehen statt im Skript. Das hält das Skript kurz, macht Korrekturlesen leichter und erlaubt Übersetzungen.
 
 ## texte_de.json
 
@@ -63,7 +63,7 @@ ort dorf namen.birkenau, 200, 150
 
 ## Alles in den Tabellen
 
-Hat ein Abenteuer `texte_de.json` oder `namen.json` (ab 1.1), meldet die Prüfung jeden Text, der noch direkt im Skript oder in einer JSON-Datei steht, als Hinweis mit Datei und Zeile: „Text direkt im Skript“, „Name direkt im Skript“, „Text direkt in der Datei“. So sieht man, was vor einer Übersetzung noch fehlt. Ein Fehler ist es nicht, beides darf gemischt sein.
+Hat ein Abenteuer `texte_de.json` oder `namen.json`, meldet die Prüfung jeden Text, der noch direkt im Skript oder in einer JSON-Datei steht, als Hinweis mit Datei und Zeile: „Text direkt im Skript“, „Name direkt im Skript“, „Text direkt in der Datei“. So sieht man, was vor einer Übersetzung noch fehlt. Ein Fehler ist es nicht, beides darf gemischt sein.
 
 Nicht gemeldet wird, was das Spiel nicht zeigt: `sprache "en"`, `gleich(…, "de")`, Namen von Dateien und Ordnern (`lade`, `dungeon … "keller"`, `zurück "holz"` im Block `bilder`), Texte ohne Buchstaben und der Titel bei `abenteuer`. Abenteuer ohne diese Dateien bekommen keinen Hinweis, wie die ersten Schritte der Anleitung.
 

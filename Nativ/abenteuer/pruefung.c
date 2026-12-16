@@ -372,7 +372,7 @@ static int wandsatz(const char *ordner, const char *u)
 	}
 	closedir(d); return 1;
 }
-/* Ordner, in dem Dateien aus ressourcen.json liegen (ab 1.1, etwa bilder/)? Dann ist er kein Bildersatz einer Stadt. Was darin niemand nennt, ist ein Hinweis */
+/* Ordner, in dem Dateien aus ressourcen.json liegen (etwa bilder/)? Dann ist er kein Bildersatz einer Stadt. Was darin niemand nennt, ist ein Hinweis */
 static int ressourcenordner(const char *ordner, const char *u)
 {
 	const size_t l = strlen(u); const char *r; char pfad[4400], v[300]; int i, da = 0; DIR *d, *s; struct dirent *e; struct skript_quelle q;

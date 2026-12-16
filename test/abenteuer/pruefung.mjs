@@ -1,9 +1,9 @@
 // Das Prüfwerkzeug abenteuer/pruefen.mjs: zu jeder Regel ein Abenteuer, das sie verletzt. Jedes ist eine Kopie mit einer Änderung.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-const WURZEL = path.join(import.meta.dirname, '../..'), KOPF = 'dsa_script 1.0\nabenteuer "Probe"\nbei neues_spiel\n  nichts\n', GUT = 'In Ordnung, 0 Hinweise', H = 'Hinweis: ', F = 'Fehler: ';
+const WURZEL = path.join(import.meta.dirname, '../..'), KOPF = 'dsa_script 0.9\nabenteuer "Probe"\nbei neues_spiel\n  nichts\n', GUT = 'In Ordnung, 0 Hinweise', H = 'Hinweis: ', F = 'Fehler: ';
 const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } }), zeile = (z, kopf = '') => nur(KOPF + kopf + 'bei zeit_tag\n  ' + z + '\n');   // z steht in Zeile 6, mit Kopfzeile in 7
 const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
-const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF.replace('1.0', '1.1');
+const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF;
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
 const MU = (datei, ...tausch) => ({ von: 'muehle', datei, tausch });
 // kleines PNG, farben = Zahl verschiedener Farben (Graustufen und Rot)
@@ -16,23 +16,23 @@ const png = (b, h, farben = 2) => {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), stueck('IHDR', kopf), stueck('IDAT', zlib.deflateSync(roh)), stueck('IEND', Buffer.alloc(0))]);
 };
 const eigen = (z, json, bilder) => nur(KOPF + 'bei zeit_tag\n  ' + z + '\n', { 'ressourcen.json': json, ...bilder });
-const R = '{"bilder": {"halle": "halle.png"}, "gesichter": {"wirt": "wirt.png"}}';
+const R = '{"halle": "halle.png", "wirt": "wirt.png"}';
 const R11 = { 'ressourcen.json': '{"halle": "bilder/halle.png", "wirt": "bilder/wirt.png", "land": "bilder/karte.png"}', 'bilder/halle.png': png(208, 135), 'bilder/wirt.png': png(32, 32), 'bilder/karte.png': png(320, 200) };
 const FAELLE = [
   // Einstieg und Fassung
   ['ohne start.abt', { neu: { 'x.abt': KOPF } }, F + 'start.abt fehlt. Dort beginnt jedes Abenteuer'],
   ['nur start.abt', nur(KOPF), GUT],
   ['zweite Datei', nur(KOPF + 'lade "zwei"\nbei zeit_tag\n  probe()\n', { 'zwei.abt': 'funktion probe()\n  zurück 1\n' }), GUT],
-  ['gleiche Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'dsa_script 1.0\n' }), GUT],
-  ['andere Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': '# zwei\ndsa_script 1.1\n' }), F + 'zwei.abt, Zeile 2: Hier steht dsa_script 1.1, in start.abt aber 1.0. Alle Dateien eines Abenteuers brauchen dieselbe Fassung'],
-  ['Fassung nur in der zweiten', nur('abenteuer "Probe"\nlade "zwei"\n', { 'zwei.abt': 'dsa_script 1.0\n' }), F + 'start.abt, Zeile 1: Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. Schreib dsa_script 1.0'],
+  ['gleiche Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'dsa_script 0.9\n' }), GUT],
+  ['andere Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': '# zwei\ndsa_script 1.0\n' }), F + 'zwei.abt, Zeile 2: Hier steht dsa_script 1.0, in start.abt aber 0.9. Alle Dateien eines Abenteuers brauchen dieselbe Fassung'],
+  ['Fassung nur in der zweiten', nur('abenteuer "Probe"\nlade "zwei"\n', { 'zwei.abt': 'dsa_script 0.9\n' }), F + 'start.abt, Zeile 1: Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. Schreib dsa_script 0.9'],
   ['unbekannte Fassung', nur('dsa_script 9.0\nabenteuer "Probe"\n'), F + 'start.abt, Zeile 1: Das Abenteuer braucht dsa_script 9.0, dieses Spiel kann'],
   ['Datei fehlt', nur(KOPF + 'lade "fehlt"\n'), F + 'start.abt, Zeile 5: fehlt.abt gibt es nicht'],
   ['doppelt', nur(KOPF + 'lade "zwei"\nlade "zwei"\n', { 'zwei.abt': '' }), F + 'start.abt, Zeile 6: zwei.abt ist schon geladen'],
   ['lade in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'lade "drei"\n' }), F + 'zwei.abt, Zeile 1: lade steht nur in start.abt'],
   ['Schreibfehler in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'bei zeit_tag\n  unsinn 5\n' }), F + 'zwei.abt, Zeile 2: unbekannt: unsinn'],
   ['nicht geladen', nur(KOPF, { 'drei.abt': '' }), H + 'drei.abt: wird nicht geladen, in start.abt fehlt lade "drei"'],
-  ['kein Beginn', nur('dsa_script 1.0\nabenteuer "Probe"\n'), H + 'start.abt: wo das Abenteuer beginnt, steht nirgends'],
+  ['kein Beginn', nur('dsa_script 0.9\nabenteuer "Probe"\n'), H + 'start.abt: wo das Abenteuer beginnt, steht nirgends'],
   ['Datei ohne Zeile', nur(KOPF, { 'wald.json': '{}' }), H + 'wald.json: keine Zeile im Skript nennt diese Datei'],
   ['Bild unbekannt', nur(KOPF, { 'MARBLSL.NVF': '' }), H + 'MARBLSL.NVF: im Spiel gibt es kein Bild mit diesem Namen'], ['Bild klein geschrieben', nur(KOPF, { 'marblesl.nvf': '' }), H + 'marblesl.nvf: der Dateiname muss in Großbuchstaben stehen'],
   // Texte: texte_de.json, andere Sprachen übersetzen
@@ -41,7 +41,6 @@ const FAELLE = [
   ['Übersetzung mit vielen Lücken', nur(K11 + 'bei zeit_tag\n' + Array.from({ length: 25 }, (_, i) => `  ausgabe texte.t${String(i).padStart(2, '0')}\n`).join(''), { 'texte_de.json': JSON.stringify(Object.fromEntries(Array.from({ length: 25 }, (_, i) => ['t' + String(i).padStart(2, '0'), 'Text']))), 'texte_en.json': '{"t00": "Text"}' }),
     H + 'texte_en.json, Zeile 1: 24 Texte noch nicht übersetzt, sie bleiben deutsch: ' + Array.from({ length: 20 }, (_, i) => 't' + String(i + 1).padStart(2, '0')).join(', ') + ' und 4 weitere'],
   ['Text fehlt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.grus\n', { 'texte_de.json': '{"gruss": "Hallo"}' }), F + 'start.abt, Zeile 6: texte.grus steht nicht in texte_de.json'],
-  ['Texte erst ab 1.1', nur(KOPF + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo"}' }), F + 'start.abt, Zeile 6: texte.… gibt es erst ab dsa_script 1.1'],
   ['Text nur übersetzt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo"}', 'texte_en.json': '{"gruss": "Hello", "bye": "Bye"}' }), F + 'texte_en.json, Zeile 1: bye gibt es in texte_de.json nicht'],
   ['Übersetzung ohne texte_de.json', nur(KOPF, { 'texte_en.json': '{"gruss": "Hello"}' }), F + 'texte_de.json fehlt. Andere Sprachen übersetzen nur, was dort steht'],
   ['Text mit fremdem Zeichen', nur(K11, { 'texte_de.json': '{"gruss": "Hallo ☺"}' }), F + 'texte_de.json, Zeile 1: dieses Zeichen kennt das Spiel nicht'],
@@ -52,7 +51,6 @@ const FAELLE = [
   ['Name fehlt im Stadtplan', V('dorf.json', 'namen.kraemerladen', 'namen.kraemer'), F + 'dorf.json, Zeile 24: namen.kraemer steht nicht in namen.json'],
   ['Text fehlt im Stadtplan', V('dorf.json', 'texte.geruecht_2', 'texte.geruecht_3'), F + 'dorf.json, Zeile 30: texte.geruecht_3 steht nicht in texte_de.json'],
   ['Name unbenutzt', V('namen.json', '"kraemerladen": "Krämerladen",', '"kraemerladen": "Krämerladen",\n "alt": "Alt",'), H + 'namen.json, Zeile 8: namen.alt wird nirgends benutzt'],
-  ['Namen erst ab 1.1', zeile('ausgabe namen.x'), F + 'start.abt, Zeile 6: namen.… gibt es erst ab dsa_script 1.1'],
   // mit texte_de.json oder namen.json: Texte direkt im Skript und in den JSON-Dateien sind ein Hinweis
   ['Text direkt im Skript', V(start, 'ausgabe texte.ankunft', 'ausgabe "Hallo"\n  ausgabe texte.ankunft'), H + 'start.abt, Zeile 13: Text direkt im Skript. Er gehört nach texte_de.json'],
   ['Name direkt im Skript', V(start, 'namen.birkenau', '"Birkenau"'), H + 'start.abt, Zeile 19: Name direkt im Skript. Er gehört nach namen.json'],
@@ -60,15 +58,13 @@ const FAELLE = [
   ['sprache "en" ist kein Text', V(start, 'ausgabe texte.ankunft', 'sprache "en"\n  ausgabe texte.ankunft'), GUT],
   ['ohne texte_de.json kein Hinweis', nur(K11 + 'bei zeit_tag\n  ausgabe "Hallo"\n'), GUT],
   // eigene Bilder und Porträts: ressourcen.json
-  ['eigenes Bild', eigen('bild bilder.halle\n  gesicht gesichter.wirt\n  bild_ende', R, { 'halle.png': png(208, 135), 'wirt.png': png(32, 32, 40) }), GUT],
-  ['eigenes Bild zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(100, 100), 'wirt.png': png(32, 32) }), F + 'halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
-  ['eigenes Bild zu bunt', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(208, 135, 33), 'wirt.png': png(32, 32) }), F + 'halle.png: hat mehr als 31 Farben außer Schwarz. Umwandeln mit: python abenteuer/bild.py ort <Datei>'],
-  ['eigenes Bild mit Schwarz und 31 Farben', eigen('bild bilder.halle\n  gesicht gesichter.wirt\n  bild_ende', R, { 'halle.png': png(208, 135, 32), 'wirt.png': png(32, 32) }), GUT],
-  ['eigenes Porträt zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(208, 135), 'wirt.png': png(64, 64) }), F + 'wirt.png: ist 64 x 64 groß, ein Porträt muss 32 x 32 sein'],
-  ['eigenes Bild kein PNG', eigen('bild bilder.halle', '{"bilder": {"halle": "halle.png"}}', { 'halle.png': 'kein Bild' }), F + 'halle.png: ist kein lesbares PNG'],
-  ['eigenes Bild fehlt', eigen('bild bilder.halle', '{"bilder": {"halle": "halle.png"}}', {}), F + 'ressourcen.json, Zeile 1: halle.png gibt es nicht'],
-  ['eigenes Bild heißt wie eins des Spiels', eigen('bild bilder.tempel', '{"bilder": {"tempel": "halle.png"}}', { 'halle.png': png(208, 135) }), F + 'ressourcen.json, Zeile 1: bilder.tempel gibt es schon im Spiel, bitte einen anderen Namen'],
-  ['eigene Klänge', eigen('nichts', '{"klänge": {"tür": "tuer.png"}}', {}), F + 'ressourcen.json, Zeile 1: "klaenge" gibt es hier nicht. Möglich: karte bilder gesichter'],
+  ['eigenes Bild', eigen('bild ressourcen.halle\n  gesicht ressourcen.wirt\n  bild_ende', R, { 'halle.png': png(208, 135), 'wirt.png': png(32, 32, 40) }), GUT],
+  ['eigenes Bild zu groß', eigen('bild ressourcen.halle\n  gesicht ressourcen.wirt', R, { 'halle.png': png(100, 100), 'wirt.png': png(32, 32) }), F + 'halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
+  ['eigenes Bild zu bunt', eigen('bild ressourcen.halle\n  gesicht ressourcen.wirt', R, { 'halle.png': png(208, 135, 33), 'wirt.png': png(32, 32) }), F + 'halle.png: hat mehr als 31 Farben außer Schwarz. Umwandeln mit: python abenteuer/bild.py ort <Datei>'],
+  ['eigenes Bild mit Schwarz und 31 Farben', eigen('bild ressourcen.halle\n  gesicht ressourcen.wirt\n  bild_ende', R, { 'halle.png': png(208, 135, 32), 'wirt.png': png(32, 32) }), GUT],
+  ['eigenes Porträt zu groß', eigen('bild ressourcen.halle\n  gesicht ressourcen.wirt', R, { 'halle.png': png(208, 135), 'wirt.png': png(64, 64) }), F + 'wirt.png: ist 64 x 64 groß, ein Porträt muss 32 x 32 sein'],
+  ['eigenes Bild kein PNG', eigen('bild ressourcen.halle', '{"halle": "halle.png"}', { 'halle.png': 'kein Bild' }), F + 'halle.png: ist kein lesbares PNG'],
+  ['eigenes Bild fehlt', eigen('bild ressourcen.halle', '{"halle": "halle.png"}', {}), F + 'ressourcen.json, Zeile 1: halle.png gibt es nicht'],
   // eigene Gegenstände
   ['eigener Gegenstand', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\nbei zeit_tag\n  gib gegenstände.feuerauge\n'), GUT],
   ['eigener Gegenstand ohne wie', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  gewicht 3\n'), F + 'start.abt, Zeile 5: gegenstaende.feuerauge: es fehlt die Zeile wie, zum Beispiel wie gegenstände.seil. Von ihm kommen Bild und Art'],
@@ -78,18 +74,16 @@ const FAELLE = [
   ['eigener Gegenstand in Truhe', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\ninhalt kiste = gegenstände.feuerauge\nbei zeit_tag\n  beute kiste\n'), GUT],
   // Grenzen des heutigen Spiels: Hinweis und Ersatz statt Fehler
   ['fünfte Hausform', S(stadt, '"haus": 4}', '"haus": 5}'), H + 'flomersheim.json, Zeile 26: Gebäude S: haus 5 gibt es in diesem Spiel noch nicht, es kennt 4 Hausformen. Bis dahin zeigt es Form 1\n  In Ordnung, 1 Hinweise'],
-  // über Abenteuer hinweg (1.1): kürzel, kennt, eigene Gegenstandsbilder
+  // über Abenteuer hinweg: kürzel, kennt, eigene Gegenstandsbilder
   ['kürzel und kennt', nur(K11 + 'kürzel probe\nkennt al_anfa.feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  benutzbar\nbei gegenstand_benutzt gegenstände.al_anfa.feuerauge\n  nichts\n'), GUT],
-  ['kennt vor 1.1', nur(KOPF + 'kennt al_anfa.feuerauge "Feuerauge"\n  wie gegenstände.kristall\n'), F + 'start.abt, Zeile 5: kennt gibt es erst ab dsa_script 1.1'],
   ['kennt ohne Kürzel', nur(K11 + 'kennt feuerauge "Feuerauge"\n  wie gegenstände.kristall\n'), F + 'start.abt, Zeile 5: kennt: hier gehört der volle Name hin, Kürzel des Abenteuers und Name, zum Beispiel kennt al_anfa.feuerauge'],
   ['kennt das eigene Kürzel', nur(K11 + 'kürzel probe\nkennt probe.feuerauge "Feuerauge"\n  wie gegenstände.kristall\n'), F + 'start.abt, Zeile 6: kennt probe.feuerauge: das ist das Kürzel dieses Abenteuers, eigene Gegenstände entstehen mit gegenstand'],
   ['kennt ohne wie', nur(K11 + 'kennt al_anfa.feuerauge "Feuerauge"\n  benutzbar\n'), F + 'start.abt, Zeile 5: gegenstaende.al_anfa.feuerauge: es fehlt die Zeile wie, zum Beispiel wie gegenstände.seil. Von ihm kommen Bild und Art'],
   ['kürzel falsch', nur(K11 + 'kürzel Al-Anfa\n'), F + 'start.abt, Zeile 5: kürzel: nur Kleinbuchstaben ohne Umlaute, Ziffern und _'],
   ['kürzel in der zweiten Datei', nur(K11 + 'lade "zwei"\n', { 'zwei.abt': 'kürzel probe\n' }), F + 'zwei.abt, Zeile 1: kürzel steht nur in start.abt und gilt für alle Dateien'],
   ['voller Name eines eigenen Gegenstands', nur(K11 + 'kürzel probe\ngegenstand stein "Stein"\n  wie gegenstände.kristall\nbei zeit_tag\n  gib gegenstände.probe.stein\n  gib gegenstände.stein\n'), GUT],
-  ['Gegenstandsbild', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"gegenstände": {"stein": "stein.png"}}', 'stein.png': png(16, 16, 40) }), GUT],
-  ['Gegenstandsbild zu groß', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"gegenstände": {"stein": "stein.png"}}', 'stein.png': png(24, 24) }), F + 'stein.png: ist 24 x 24 groß, ein Gegenstandsbild muss 16 x 16 sein'],
-  ['Gegenstandsbild ohne Gegenstand', nur(K11, { 'ressourcen.json': '{"gegenstände": {"stein": "stein.png"}}', 'stein.png': png(16, 16) }), F + 'ressourcen.json, Zeile 1: gegenstaende.stein gibt es im Skript nicht. Ein Bild bekommen nur Gegenstände aus gegenstand'],
+  ['Gegenstandsbild', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\n  icon ressourcen.stein\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"stein": "stein.png"}', 'stein.png': png(16, 16, 40) }), GUT],
+  ['Gegenstandsbild zu groß', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\n  icon ressourcen.stein\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"stein": "stein.png"}', 'stein.png': png(24, 24) }), F + 'stein.png: ist 24 x 24 groß, ein Gegenstandsbild muss 16 x 16 sein'],
   ['eigener Gegenstand Tippfehler', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\nbei zeit_tag\n  gib gegenstände.feueraug\n'), F + 'start.abt, Zeile 12: unbekannt: gegenstaende.feueraug. Meinst du gegenstaende.feuerauge?'],
   // eigene Begleiter
   ['eigener Begleiter', nur(KOPF + 'begleiter pokallos \"Pokallos\"\n  wie vorlagen.thorwaler\n  gesicht gesichter.zwerg\n  le 25\nbei zeit_tag\n  wenn begleiter_kommt(begleiter.pokallos)\n    begleiter_geht "Lebt wohl"\n'), GUT],
@@ -97,13 +91,13 @@ const FAELLE = [
   ['eigener Begleiter falsche Vorlage', nur(KOPF + 'begleiter pokallos "Pokallos"\n  wie vorlagen.zwerg\n'), F + 'start.abt, Zeile 6: wie: eine der Vorlagen vorlagen.jägerin, vorlagen.streunerin, vorlagen.magier, vorlagen.kriegerin, vorlagen.thorwaler, vorlagen.streuner'],
   ['eigener Begleiter Zeile unbekannt', nur(KOPF + 'begleiter pokallos "Pokallos"\n  wie vorlagen.thorwaler\n  bart 3\n'), F + 'start.abt, Zeile 7: in einem Begleiter gibt es nur wie, gesicht, geschlecht, stufe, le, ae und mu, kl, ch, ff, ge, in, kk, nicht bart'],
   ['eigener Begleiter Name zu lang', nur(KOPF + 'begleiter pokallos "Pokallos der Zweite"\n'), F + 'start.abt, Zeile 5: begleiter: höchstens 15 Zeichen im Namen'],
-  ['eigener Begleiter in der Schicksalsklinge', nur('dsa_script 1.0\nbegleiter pokallos \"Pokallos\"\n  wie vorlagen.thorwaler\n  gesicht gesichter.zwerg\n  le 25\n'), F + 'start.abt, Zeile 2: begleiter gibt es nur in eigenständigen Abenteuern'],
-  ['eigene Landkarte', eigen('nichts', '{"karte": "karte.png"}', { 'karte.png': png(320, 200, 31) }), GUT],
-  ['eigene Landkarte zu klein', eigen('nichts', '{"karte": "karte.png"}', { 'karte.png': png(208, 135) }), F + 'karte.png: ist 208 x 135 groß, die Landkarte muss 320 x 200 sein'],
-  ['eigene Landkarte zu bunt', eigen('nichts', '{"karte": "karte.png"}', { 'karte.png': png(320, 200, 32) }), F + 'karte.png: hat mehr als 31 Farben. Umwandeln mit: python abenteuer/bild.py karte <Datei>'],
+  ['eigener Begleiter in der Schicksalsklinge', nur('dsa_script 0.9\nbegleiter pokallos \"Pokallos\"\n  wie vorlagen.thorwaler\n  gesicht gesichter.zwerg\n  le 25\n'), F + 'start.abt, Zeile 2: begleiter gibt es nur in eigenständigen Abenteuern'],
+  ['eigene Landkarte', nur(KOPF + 'karte ressourcen.karte\n', { 'ressourcen.json': '{"karte": "karte.png"}', ... { 'karte.png': png(320, 200, 31) } }), GUT],
+  ['eigene Landkarte zu klein', nur(KOPF + 'karte ressourcen.karte\n', { 'ressourcen.json': '{"karte": "karte.png"}', ... { 'karte.png': png(208, 135) } }), F + 'karte.png: ist 208 x 135 groß, die Landkarte muss 320 x 200 sein'],
+  ['eigene Landkarte zu bunt', nur(KOPF + 'karte ressourcen.karte\n', { 'ressourcen.json': '{"karte": "karte.png"}', ... { 'karte.png': png(320, 200, 32) } }), F + 'karte.png: hat mehr als 31 Farben. Umwandeln mit: python abenteuer/bild.py karte <Datei>'],
   ['eigene Landkarte kein Text', eigen('nichts', '{"karte": {"a": "karte.png"}}', {}), F + 'ressourcen.json, Zeile 1: karte'],
   ['eigenes Bild nicht eingetragen', nur(KOPF, { 'halle.png': png(208, 135) }), H + 'halle.png: ressourcen.json nennt dieses Bild nicht, es bleibt ungenutzt'],
-  ['eigenes Bild Tippfehler', eigen('bild bilder.hale', '{"bilder": {"halle": "halle.png"}}', { 'halle.png': png(208, 135) }), F + 'start.abt, Zeile 6: unbekannt: bilder.hale. Meinst du bilder.halle?'],
+  ['eigenes Bild Tippfehler', eigen('bild ressourcen.hale', '{"halle": "halle.png"}', { 'halle.png': png(208, 135) }), F + 'start.abt, Zeile 6: unbekannt: ressourcen.hale. Meinst du ressourcen.halle?'],
   // feste Angaben
   ['Held', zeile('schaden 7, 1'), F + 'start.abt, Zeile 6: diesen Helden gibt es nicht'], ['Zahl statt Text', zeile('ausgabe 5'), F + 'start.abt, Zeile 6: hier wird ein Text gebraucht, keine Zahl'],
   ['Text statt Zahl', zeile('schaden 0, "viel"'), F + 'start.abt, Zeile 6: schaden: hier wird eine Zahl gebraucht, kein Text'], ['durch 0', zeile('geld_neu = 5 / 0'), F + 'start.abt, Zeile 6: durch 0 geteilt'],
@@ -176,9 +170,10 @@ const FAELLE = [
   ['Wandbilder mit fremder Datei', { ...G(start), neu: { 'bilder/wand/wand_58.png': png(4, 4) } }, H + 'bilder/wand/wand_58.png: gehört zu keinem Wandbild und bleibt ungenutzt. Ein Satz hat wand_00.png bis wand_57.png'],
   ['Wandbilder Name falsch', G(start, 'ressourcen.wand', 'ressourcen.wnad'), F + 'start.abt, Zeile 102: ressourcen.wnad steht nicht in ressourcen.json. Gemeint ist vielleicht ressourcen.wand'],
   ['Wandbilder aus einer Datei', { ...G('ressourcen.json', '"bilder/wand"', '"bilder/wand/wand_00.png"') }, F + 'start.abt, Zeile 102: bilder: bilder/wand/wand_00.png ist eine Datei, hier gehört ein Ordner mit wand_00.png ... hin'],
-  // ressourcen.json ab 1.1: Namen für Dateien, benutzt mit ressourcen.name
+  // ressourcen.json: Namen für Dateien, benutzt mit ressourcen.name
   ['Ressource unbenutzt', MU(start, '  icon ressourcen.pistole\n', ''), H + 'ressourcen.json, Zeile 2: ressourcen.pistole wird nirgends benutzt'],
   ['Ressource fehlt', MU('ressourcen.json', 'pistole_klein.png', 'pistole.png'), F + 'ressourcen.json, Zeile 2: bilder/pistole.png gibt es nicht'],
+  ['ressourcen in alter Form mit Gruppen', nur(KOPF, { 'ressourcen.json': '{"bilder": {"halle": "halle.png"}}' }), F + 'ressourcen.json, Zeile 1: bilder: hier steht nur ein Name und eine Datei'],
   ['Ressource mit Rückstrich', MU('ressourcen.json', '"bilder/pistole_klein.png"', '"bilder\\\\pistole_klein.png"'), GUT],
   ['Bild im Ordner ungenannt', { ...MU(start), neu: { 'bilder/alt.png': png(16, 16) } }, H + 'bilder/alt.png: ressourcen.json nennt das nicht, es bleibt ungenutzt'],
   ['icon mit Ordner', MU('ressourcen.json', '"bilder/pistole_klein.png"', '"bilder"'), F + 'start.abt, Zeile 24: icon: bilder ist ein Ordner, hier gehört eine PNG-Datei hin'],
@@ -187,7 +182,6 @@ const FAELLE = [
   ['Bild, Porträt und Karte aus ressourcen', nur(K11 + 'karte ressourcen.land\nbei zeit_tag\n  bild ressourcen.halle\n  gesicht ressourcen.wirt\n  bild_ende\n', R11), GUT],
   ['Bild aus ressourcen zu klein', { ...nur(K11 + 'karte ressourcen.land\nbei zeit_tag\n  bild ressourcen.halle\n  gesicht ressourcen.wirt\n  bild_ende\n', R11), neu: { ...R11, 'start.abt': K11 + 'karte ressourcen.land\nbei zeit_tag\n  bild ressourcen.halle\n  gesicht ressourcen.wirt\n  bild_ende\n', 'bilder/halle.png': png(100, 100) } }, F + 'bilder/halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
   ['ressourcen am falschen Platz', nur(K11 + 'karte ressourcen.land\nbei zeit_tag\n  bild ressourcen.halle\n  gesicht ressourcen.wirt\n  gib ressourcen.halle\n', R11), F + 'start.abt, Zeile 9: ressourcen.halle: ein Name aus ressourcen.json steht bei bild, gesicht, icon, karte und bilder im Dungeon'],
-  ['ressourcen in 1.0', nur(KOPF + 'bei zeit_tag\n  bild ressourcen.halle\n', R11), F + 'ressourcen.json'],
   ['Truhe ohne Skript', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), H + 'grab.json: Ebene 0, Feld 10,11: zu dieser Truhe steht nichts im Skript'], ['stelle auf der Säule', G(start, '  bilder marmor ressourcen.wand\n', '  bilder marmor ressourcen.wand\n  stelle 0,13,1\n    nichts\n'), 'stelle: das Feld 0,13,1 kann niemand betreten'],
   ['Weg versperrt', G(grab, '"#######.########",\n      "#####g#.##C#####"', '"################",\n      "#####g#.##C#####"'), H + 'grab.json, Zeile'],
   ['Treppe auf die Säule', G(grab, '"ziel": [1, 2, 1]', '"ziel": [1, 6, 3]'), F + 'grab.json: Treppe auf Feld 0,1,1: am Ziel 1,6,3 kann niemand stehen'],

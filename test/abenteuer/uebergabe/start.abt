@@ -1,6 +1,6 @@
 # Testabenteuer für die Übergabe: übernimmt die Gruppe aus den Bausteinen mit ihren eigenen Gegenständen.
 # Gespielt von: pruefe.mjs --loesung --abenteuer test/abenteuer/uebergabe
-dsa_script 1.1
+dsa_script 0.9
 abenteuer "Übergabe"
 kürzel uebergabe
 lade "gross"

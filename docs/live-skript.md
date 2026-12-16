@@ -82,7 +82,7 @@ Ordner `editor/vscode/`, Bedienung und Einstellungen in seiner [README](../edito
 
 ### Stufe 3: Komfort (Ideen)
 
-- Aus dem Editor an eine Stelle springen: Ort, Dungeonebene, Feld (`versetze`, seit 1.1 auch `springe` auf jede Dungeonebene). Der Editor schreibt den Wunsch in eine Datei, die das Spiel beobachtet.
+- Aus dem Editor an eine Stelle springen: Ort, Dungeonebene, Feld (`versetze`, `springe` auf jede Dungeonebene). Der Editor schreibt den Wunsch in eine Datei, die das Spiel beobachtet.
 - Merker live ansehen und ändern.
 - Klick auf eine Fehlermeldung im Spiel öffnet die Zeile im Editor.
 

@@ -3,7 +3,7 @@
 Das sind die Extension Points. An jeder dieser Stellen ruft das Basissystem den passenden Block im Skript auf. Fehlt der Block, gilt das Grundverhalten in der letzten Spalte.
 
 ```
-dsa_script 1.0
+dsa_script 0.9
 abenteuer "Der Pass"
 
 bei gegenstand_benutzt gegenstände.kristallkugel    # gilt nur für diesen Gegenstand
