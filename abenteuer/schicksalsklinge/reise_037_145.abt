@@ -4,7 +4,7 @@ bei reiseereignis 37
   fertig = 0
   wenn nicht gs_tevent037_flag
     ereignisbild = 1
-    bild bilder.löwe_geflügelt
+    bild bilder.greif
     antwort = frage_pflicht(text2(26), text2(27), text2(28))
     wenn antwort = 1
       zeit minuten(15)

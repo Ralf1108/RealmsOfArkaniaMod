@@ -11,9 +11,9 @@
     "text": "Tempelhalle mit Altar und Priester.",
     "im_spiel": "Jeder Tempel in den Städten, dazu Phexcaers Drogentempel. Das Zeichen des Gottes legt das Spiel darüber (siehe götter.…)."
   },
-  "heiler": {
+  "herberge": {
     "text": "Alter Mann mit Turban und weißem Bart.",
-    "im_spiel": "Trotz des Namens: die Herberge (Zimmer mieten), auch das Gasthaus mit Herberge in Thorwal. Den Heiler zeigt feilscher."
+    "im_spiel": "Jede Herberge (Zimmer mieten), auch das Gasthaus mit Herberge in Thorwal."
   },
   "schmied": {
     "text": "Schmied vor der glühenden Esse.",
@@ -75,9 +75,9 @@
     "text": "Bauernhof von oben.",
     "im_spiel": "Die Schicksalsklinge zeigt dieses Bild nirgends. Frei für eigene Abenteuer."
   },
-  "wirt": {
+  "hausbewohner": {
     "text": "Mann mit Pelzkragen an einer Tür.",
-    "im_spiel": "Trotz des Namens: beim Besuch eines Bürgerhauses, wenn jemand öffnet."
+    "im_spiel": "Beim Besuch eines Bürgerhauses, wenn jemand öffnet."
   },
   "hirsche": {
     "text": "Hirsche im hohen Gras.",
@@ -87,7 +87,7 @@
     "text": "Kräuterhändlerin unter getrockneten Kräutern.",
     "im_spiel": "Jeder Kräuterhändler in den Städten."
   },
-  "feilscher": {
+  "heiler": {
     "text": "Mann in prächtigem Gewand vor Regalen mit Fläschchen.",
     "im_spiel": "Jeder Heiler in den Städten, dazu Heiler und Apotheke in Phexcaer."
   },
@@ -99,7 +99,7 @@
     "text": "Wildschweine im Wald.",
     "im_spiel": "Jagd auf Wildschweine (Zufallsbegegnung) und Reiseereignisse 22 (Rukian–Angbodirtal) und 70 (Ala–Thoss und Tjanset–Thoss)."
   },
-  "boronstempel": {
+  "altar_des_namenlosen": {
     "text": "Dunkle Halle mit Altar unter einem Auge.",
     "im_spiel": "Der Altar in der Kultstätte des Namenlosen."
   },
@@ -107,7 +107,7 @@
     "text": "Volle Schenke.",
     "im_spiel": "Jede Taverne in den Städten."
   },
-  "löwe_geflügelt": {
+  "greif": {
     "text": "Geflügelter Löwe, ein Greif.",
     "im_spiel": "Reiseereignis 37: der Greif zwischen Phexcaer und Einsiedlersee."
   },
@@ -135,8 +135,8 @@
     "text": "Tür mit Auge in einer Felswand.",
     "im_spiel": "Der Eingang eines Dungeons in einer Stadt (öffnen und hinein?)."
   },
-  "schlägerei": {
-    "text": "Orks im Kampf, Spielende.",
+  "orkangriff": {
+    "text": "Orks im Kampf.",
     "im_spiel": "Das Ende, wenn die Zeit abgelaufen ist und die Orks Thorwal erobern."
   },
   "am_lagerfeuer": {
