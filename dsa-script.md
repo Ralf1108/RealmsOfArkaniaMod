@@ -33,7 +33,7 @@ Diese Datei ist der Einstieg, die Einzelthemen liegen in `docs/dsa-script/`:
    ```
    node abenteuer/spielen.mjs abenteuer/mein_abenteuer
    ```
-6. Spielen, im Browser oder mit `--abenteuer ORDNER`.
+6. Spielen, im Browser oder mit `--abenteuer ORDNER`. Bequemer: in VS Code mit der Erweiterung aus [`editor/vscode/`](editor/vscode/README.md). Sie prüft beim Speichern, und das Spiel daneben lädt das Abenteuer neu, ohne die Gruppe zu verlieren.
 
 Eine KI soll nur Befehle und Namen aus den genannten Dateien verwenden. Erfundene meldet die Prüfung als `unbekannt` und nennt den ähnlichsten echten Namen.
 

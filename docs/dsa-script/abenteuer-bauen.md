@@ -238,6 +238,16 @@ Nativ\build\SCHICK_PORT.EXE --abenteuer abenteuer\muehle --fenstermodus
 - Ein umbenannter Merker verliert beim Neuladen seinen Wert, wie bei einer neuen Version ohne `umstellung`.
 - Im Fenster der Eingabeaufforderung steht nach jedem Neuladen eine Zeile „Neu geladen“ mit der Dauer.
 
+**Beispiel:** In der Mühle soll die Gruppe am Ende der Gasse in Schwarzbach etwas finden. Der Platz `p` im Stadtplan `dorf.json` liegt bei x 8, y 4, die Gasse endet bei x 12, y 4. Unter `plan "dorf"` im Block `ort dorf`:
+
+```
+  stelle 12,4 einmal
+    ausgabe "Am Ende der Gasse liegt etwas im Dreck. Ihr findet eine Pistole!"
+    gib gegenstände.pistole
+```
+
+Dazu oben `gegenstand pistole "Pistole"` mit `wie gegenstände.armbrust`, das Bild mit `python abenteuer/bild.py gegenstand <Bild> pistole_klein.png` auf 16 x 16 bringen und in `ressourcen.json` unter `"gegenstände"` nennen. Weil die Mühle als Version 1 herausgegeben ist (`versionen.json`) und eine neue `einmal`-Stelle den Aufbau der Spielstände ändert, braucht es `version 2`. Ohne sie meldet die Prüfung einen Fehler, und das Spiel lädt nicht neu, sondern spielt die alte Fassung weiter. Zuerst Bild und `ressourcen.json` speichern, dann das Skript, sonst meldet das Speichern dazwischen ein fehlendes Bild.
+
 Bequemer geht es mit der Erweiterung für VS Code in `editor/vscode/`: Farben, Vorschläge, Hilfe, Fehler beim Speichern und ein Knopf, der das Spiel so startet. Installieren mit `python editor/vscode/packen.py --einbauen`, Bedienung in [ihrer README](../../editor/vscode/README.md).
 
 ## Testen

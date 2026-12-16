@@ -1,6 +1,6 @@
 # Plan: Abenteuer bearbeiten, während das Spiel läuft
 
-Stand 16.12.2026. Stufe 1 und 2 sind gebaut, Stufe 3 nicht. Was unter „Was es schon gibt“ über den Code steht, stammt aus dem Lesen von `Nativ/abenteuer/skript.c`, `skript.h`, `abenteuer.c`, `abenteuer/pruefen.mjs` und `web/seite/start.js`, nicht aus Versuchen.
+Stand 16.12.2026. Stufe 1 und 2 sind gebaut und von Hand erprobt, Stufe 3 nicht. Was unter „Was es schon gibt“ über den Code steht, stammt aus dem Lesen von `Nativ/abenteuer/skript.c`, `skript.h`, `abenteuer.c`, `abenteuer/pruefen.mjs` und `web/seite/start.js`, nicht aus Versuchen.
 
 ## Ziel
 
@@ -56,7 +56,7 @@ Bedienung für Autoren: [abenteuer-bauen.md, Neu laden](dsa-script/abenteuer-bau
 
 **Speicher:** Die alte Fassung wird nie freigegeben, Zeiger darauf können noch im Spiel stehen. Das kostet einige hundert KB je Neuladen.
 
-**Geprüft:** `pruefe.mjs --neuladen` mit dem Abenteuer aus `test/abenteuer/umstellung/`: unverändert neu laden, Fehler im Skript, neue Fassung mit `umstellung`, verschobenen Dungeonnummern und geänderter Karte. Die Windows-Exe startet mit `DSA_BEOBACHTEN=1` und meldet den beobachteten Ordner. **Nicht geprüft:** F9 und Beobachten von Hand im Windows-Spiel, eigene Welt mit geänderten Wegen, die Browser-Fassung.
+**Geprüft:** `pruefe.mjs --neuladen` mit dem Abenteuer aus `test/abenteuer/umstellung/`: unverändert neu laden, Fehler im Skript, neue Fassung mit `umstellung`, verschobenen Dungeonnummern und geänderter Karte. Die Windows-Exe startet mit `DSA_BEOBACHTEN=1` und meldet den beobachteten Ordner. **Von Hand erprobt (16.12.2026):** Windows-Spiel aus VS Code gestartet, in der Mühle eine neue `einmal`-Stelle mit eigenem Gegenstand und Bild gespeichert, das Spiel lud neu, und die Gruppe fand den Gegenstand. **Nicht geprüft:** F9 für sich, eigene Welt mit geänderten Wegen, die Browser-Fassung.
 
 **Grenzen:**
 - Ein Abenteuer, das die Schicksalsklinge ergänzt, hat keinen eigenen Stand. Neu geladen werden nur seine Skripte, Merker gehören dort dem Spiel und bleiben ohnehin.
@@ -74,7 +74,7 @@ Ordner `editor/vscode/`, Bedienung und Einstellungen in seiner [README](../edito
 - **Bausteine:** `snippets/dsa-script.json`.
 - **Installieren:** `python editor/vscode/packen.py --einbauen` packt eine `.vsix` ohne npm und schreibt das Repo als Vorgabe für `dsaScript.repo` hinein. Die Icons (Logo „Das Schwarze Auge“, Schriftzug „Die Schicksalsklinge“) schneidet `icon.py` dabei aus den Spieldaten, ins Repo kommen sie nicht.
 
-**Geprüft:** `node editor/vscode/test/kern_test.js` (Vorschläge, Hilfe, Angaben, eigene Namen, Meldungen, Grammatik, Einrücken). `node editor/vscode/test/vscode_test.js` startet ein echtes VS Code mit leerem Profil: Sprache, Farben (über den inneren Befehl `_workbench.captureSyntaxTokens`), Vorschläge, Bausteine, Angaben, Hilfe, Definition, Fehler nach Speichern und wieder weg, mit `DSA_PROGRAMM` auch Spiel starten und beenden. **Nicht geprüft:** eine längere Sitzung von Hand, Linux und macOS.
+**Geprüft:** `node editor/vscode/test/kern_test.js` (Vorschläge, Hilfe, Angaben, eigene Namen, Meldungen, Grammatik, Einrücken). `node editor/vscode/test/vscode_test.js` startet ein echtes VS Code mit leerem Profil: Sprache, Farben (über den inneren Befehl `_workbench.captureSyntaxTokens`), Vorschläge, Bausteine, Angaben, Hilfe, Definition, Fehler nach Speichern und wieder weg, mit `DSA_PROGRAMM` auch Spiel starten und beenden. Von Hand: eine kurze Sitzung mit der Mühle (Starten, Speichern, Neuladen), siehe Stufe 1. **Nicht geprüft:** eine längere Sitzung, Linux und macOS.
 
 **Grenzen:** Die eigenen Namen kommen aus einfachen Mustern je Zeile, nicht aus dem Übersetzer des Spiels. Werte, die erst in einem Block entstehen (`held = …`), kennt die Erweiterung nicht. Ein Sprachserver mit dem Übersetzer des Spiels (als WebAssembly) würde das lösen, lohnt aber erst, wenn das hier nicht reicht.
 

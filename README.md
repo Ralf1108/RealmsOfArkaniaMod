@@ -24,6 +24,7 @@ Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur 
 | Reisen | eigene Orte, Kreuzungen und Wege auf der Karte. Am Weg Gelände (straße, wald, hügel, gebirge, wildnis) mit Tempo, Begegnungen und Überfällen, Ereignisse nach Meilen, Rastplätze mit Jagd- oder Kräuterbonus |
 | Über Abenteuer hinweg | Jedes Abenteuer hat ein `kürzel`. Am Ende kann die Gruppe ins nächste Abenteuer wechseln (HELDEN ÜBERNEHMEN), eigene Gegenstände reisen mit Werten und Bild mit. Mit `kennt` gibt ein Abenteuer fremden Gegenständen eine Wirkung. Eigene Gegenstände liegen auch in Truhen |
 | Bilder und Musik | eigene Landkarte, Ortsbilder und Porträts als PNG zusätzlich zu denen des Spiels (`ressourcen.json`), ein eigener Bildersatz je Stadt, der während des Spiels wechseln kann (eine Stadt brennt), die Wandbilder der Dungeons. Musik: das Skript wählt eines der 12 Stücke des Spiels |
+| Bearbeiten im laufenden Spiel | Erweiterung für VS Code ([`editor/vscode/`](editor/vscode/README.md)): Farben, Vorschläge, Hilfe, Fehler beim Speichern, Knopf zum Starten. Das Spiel läuft im Fenster daneben und lädt das Abenteuer nach jedem Speichern neu, die Gruppe bleibt, wo sie ist. Von Hand erprobt am 16.12.2026 |
 | Browser | das Spiel läuft auch als WebAssembly im Browser, am PC und auf dem Handy |
 | Grenzen | Der Spielstand nimmt Dateien über 64 KB auf, Merker und Bilder haben keine feste Obergrenze. Die übrigen Grenzen des alten Spiels und woher sie kommen: [grenzen.md](docs/dsa-script/grenzen.md) |
 | Offen | Landkarte größer als der Bildschirm, eigene Figuren für Monster, Herberge am Weg. Windows-Bau mit MinGW läuft. Ungeprüft: Linux- und Borland-Bau |
@@ -80,11 +81,33 @@ ort alanfa "Al'Anfa", 250, 190
       zurück "alanfa_brand"
 ```
 
+### Im Editor, während das Spiel läuft
+
+Links VS Code mit dem Ordner des Abenteuers, rechts das Spiel im Fenster. Speichern genügt: VS Code prüft die Datei und markiert Fehler an der Zeile, das Spiel lädt das Abenteuer an der nächsten ruhigen Stelle neu (in einem Ort oder Dungeon, ohne Kampf). Merker, Gepäck und Lage der Gruppe bleiben. Hat das Skript einen Fehler, läuft die alte Fassung weiter. F9 im Spiel lädt von Hand.
+
+1. Einmal bauen und installieren: `python test/abenteuer/bauen.py` (Prüfung), `python Nativ/bauen_port.py alles` (Spiel), `python editor/vscode/packen.py --einbauen` (Erweiterung).
+2. Ordner des Abenteuers in VS Code öffnen, zum Beispiel `abenteuer/muehle`, und oben rechts ▶ drücken.
+3. Ändern und speichern, im Spiel hinlaufen. So zum Beispiel ein Fund am Ende der Gasse in Schwarzbach:
+
+```
+gegenstand pistole "Pistole"          # eigener Gegenstand, Bild aus ressourcen.json
+  wie gegenstände.armbrust
+
+ort dorf "Schwarzbach", 226, 172
+  plan "dorf"
+  stelle 12,4 einmal                  # Feld x 12, y 4, nur beim ersten Betreten
+    ausgabe "Am Ende der Gasse liegt etwas im Dreck. Ihr findet eine Pistole!"
+    gib gegenstände.pistole
+```
+
+Das Icon der Erweiterung (Logo „Das Schwarze Auge“, Schriftzug „Die Schicksalsklinge“) schneidet `packen.py` aus der eigenen Kopie des Spiels, im Repo steht es nicht. Mehr: [editor/vscode/README.md](editor/vscode/README.md), Plan und Stand: [docs/live-skript.md](docs/live-skript.md).
+
 **Geeignet für KI:** Ein Sprachmodell schrieb aus einer Geschichte von einer Seite und nur nach der Anleitung die Mühle am Schwarzbach. Sie lief beim ersten Prüflauf ohne Fehler und ließ sich automatisch durchspielen. Was es dabei raten musste, gibt es jetzt als Baustein oder steht in der Anleitung. Einschränkung: ein Versuch, ein Modell.
 
 ## Lesen
 
 - [docs/dsa-script/](docs/dsa-script/README.md): die Sprache, alle Befehle und Ereignisse, ein Abenteuer bauen
+- [editor/vscode/README.md](editor/vscode/README.md) und [docs/live-skript.md](docs/live-skript.md): Erweiterung für VS Code und Neuladen im laufenden Spiel
 - [dsa-script.md](dsa-script.md): Einstieg mit Übersicht aller Dateien der Anleitung, Arbeitsweise, Prüfung, Eignung für KI, Gelerntes
 - [docs/modularisierung.md](docs/modularisierung.md): Analyse und Stufenplan der Trennung
 - [docs/bauen-und-testen.md](docs/bauen-und-testen.md) und [test/README.md](test/README.md): bauen und automatisch testen
