@@ -14,6 +14,11 @@
   button, label.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; margin: .25rem .25rem .25rem 0; border: 1px solid #8a6d3b; border-radius: 6px; background: #3a2c17; color: inherit; font: inherit; cursor: pointer; }
   select { width: 100%; max-width: 24rem; min-height: 44px; padding: 0 .75rem; border: 1px solid #8a6d3b; border-radius: 6px; background: #2a2116; color: inherit; font: inherit; }
   button:disabled { opacity: .4; cursor: default; }
+  a.knopf { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; margin: .25rem .25rem .25rem 0; border: 1px solid #8a6d3b; border-radius: 6px; background: #3a2c17; color: inherit; text-decoration: none; }
+  #kaufen .klein { display: block; font-size: .85rem; color: #a89a80; }
+  #kaufen.fehlt-spiel a.knopf { background: #8a5a14; font-weight: 600; }
+  #kaufen:not(.fehlt-spiel) a.knopf { min-height: 0; padding: 0; border: 0; background: none; color: #d8b878; text-decoration: underline; font-size: .9rem; }
+  #kaufen:not(.fehlt-spiel) .klein { display: none; }
   #los { background: #8a5a14; font-weight: 600; }
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
   input[type=file]:focus-visible + span { outline: 2px solid #f0c060; }
@@ -69,6 +74,8 @@
   <p>Machbarkeitstest. Du brauchst deine eigene deutsche Fassung des Spiels (CD 3.02, zum Beispiel von GOG). Die Dateien bleiben in diesem Browser und werden nirgendwohin hochgeladen.</p>
   <p><label class="knopf"><input type="file" id="ordner" webkitdirectory multiple><span>Spielordner wählen</span></label>
      <label class="knopf"><input type="file" id="dateien" multiple><span>Einzelne Dateien wählen</span></label></p>
+  <p id="kaufen" class="fehlt-spiel"><a class="knopf" href="https://www.gog.com/game/realms_of_arkania_1_2" target="_blank" rel="noopener">Spiel nicht vorhanden? Bei GOG kaufen</a>
+     <span class="klein">„Realms of Arkania 1+2“, darin die deutsche Schicksalsklinge. Nicht die Neuauflage von 2013, die hat andere Dateien.</span></p>
   <ul id="liste"></ul>
   <p><label for="abenteuer">Abenteuer</label><br><select id="abenteuer"></select></p>
   <p><label class="knopf"><input type="file" id="zipwahl" accept=".zip,application/zip"><span>Eigenes Abenteuer als ZIP wählen</span></label></p>
