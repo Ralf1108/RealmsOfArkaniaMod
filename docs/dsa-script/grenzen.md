@@ -27,28 +27,24 @@ Diese kommen aus dem Spiel, nicht aus den Regeln. Heute sind sie Fehler beim Üb
 | 100 eigene Bilder je Gruppe in `ressourcen.json` | Nummern hinter denen des Spiels | `SKRIPT_EIGENE_BILDER`, `skript.h` | größerer Platz |
 | 1000 Dinge in einem `inhalt` | Puffer der Truhe | `SKRIPT_INHALT`, `skript.h` | größer |
 | 64 eigene Werte in einem Block | Platz für lokale Werte | `MAX_LOKAL`, `skript.c` | größer |
-| `merker` zusammen höchstens 4000 Werte | Spielstand: siehe 64 KB unten | `GESPEICHERT`, `skript.c` | mit der 64-KB-Grenze aufheben |
-| Gegenstandsbild höchstens 4 KB | Spielstand: siehe 64 KB unten | `daten.c`, `paket.c` | mit der 64-KB-Grenze aufheben |
+| `merker name[n]`: 1 bis 128 Plätze | Festlegung der Sprache | `skript.c` | mehr erlauben |
 | Farben: Ortsbild 31 und Schwarz, Porträt 32 feste, Gegenstand 31 feste | Bildschirm mit 256 Farben, jede Bildart hat ihren Bereich in der Palette | `ressourcen.c`, [bilder.md](bilder.md) | bleibt, solange das Spiel 256 Farben zeigt |
 | Landkarte höchstens 320 × 200 | Bildschirm | `ressourcen.c` | Ausschnitt, der der Gruppe folgt |
 | Karte 320 × 200: Orte bei 0 bis 318, 0 bis 198 | ebenso | `skript.c` | ebenso |
 | 256 Skriptdateien | Tabelle der Dateien | `skript.c` | größer |
 
-## Der Spielstand: 64 KB je Datei
+## Der Spielstand: keine Grenze mehr bei 64 KB
 
-Das Spiel hält, was sich im Spiel ändert, in Dateien im Ordner `TEMP/`: Stadtpläne, Dungeonkarten, Kämpfe und bei eigenen Abenteuern `TEMP/PHEX2.LTX` mit Merkern, Truheninhalten und Steckbriefen. Beim Speichern schreibt das Original alle diese Dateien hintereinander in die Spielstanddatei, davor eine Tabelle mit ihren Längen.
+**Aufgehoben am 16.12.2026.** Das Spiel hält, was sich im Spiel ändert, in Dateien im Ordner `TEMP/`: Stadtpläne, Dungeonkarten, Kämpfe und bei eigenen Abenteuern `TEMP/PHEX2.LTX` mit Merkern, Truheninhalten und Steckbriefen. Beim Speichern schreibt das Original alle diese Dateien hintereinander in die Spielstanddatei, davor eine Tabelle mit ihren Längen.
 
-Die Längen stehen dort als 32 Bit, beim Kopieren nimmt das Original aber nur die unteren 16 Bit (`(uint16_t)g_saved_files_buf[i]` in `Quelle/seg026.c`). Unter DOS war das der größte Block, den man in einem Zug lesen konnte. Eine Datei über 65535 Bytes würde also abgeschnitten. Darum:
+Die Längen stehen dort als 32 Bit, beim Kopieren nahm das Original aber nur die unteren 16 Bit (`(uint16_t)g_saved_files_buf[i]` in `Quelle/seg026.c`) und las jede Datei in einem Zug in einen Puffer von 65000 Bytes. Unter DOS war das der größte Block, den man auf einmal lesen konnte. Eine Datei über 65535 Bytes wäre abgeschnitten worden. Deshalb hatte der eigene Spielstand eine feste Grenze von 60000 Bytes, Merker höchstens 4000 Werte und Gegenstandsbilder höchstens 4 KB.
 
-- `TEMP/PHEX2.LTX` darf höchstens 60000 Bytes haben (`STANDPLATZ` in `Nativ/abenteuer/paket.c`).
-- Merker zusammen höchstens 4000 Werte.
-- Jedes Gegenstandsbild reist als PNG-Datei in Hex-Ziffern mit, also doppelt so groß. Ein Bild mit 16 × 16 Punkten hat 300 bis 500 Bytes. Mit höchstens 4 KB je Bild passen auch viele in den Platz. Reicht er doch nicht, reist der Gegenstand mit dem Bild seines Vorbilds.
-
-**Wie man sie aufheben könnte:** Beides ginge nur im neuen Bau, das Original bleibt gleich.
-1. Die Längen in `seg026.c` ganz lesen, also 32 Bit statt 16. Alte Spielstände bleiben lesbar, weil keine ihrer Dateien größer als 64 KB ist.
-2. Oder ein eigener Block hinter allem, was das Original schreibt. Eigene Abenteuer prüfen ihren Spielstand ohnehin selbst (`abenteuer_passt()` in `paket.c`).
-
-Danach entfallen die 4000 Merker und die 4 KB je Bild.
+**Jetzt:** Im neuen Bau kopiert `datei_kopieren()` in `seg026.c` jede Datei mit voller 32-Bit-Länge in Stücken von 32000 Bytes. Der Borland-Bau bleibt wie das Original.
+- Alte Spielstände bleiben lesbar: Keine ihrer Dateien ist größer als 64 KB, die Länge ist dieselbe.
+- Spielstände mit einer Datei über 64 KB kann das Original nicht lesen. Das betrifft nur eigene Abenteuer, die laufen im Original ohnehin nicht.
+- `TEMP/PHEX2.LTX` wächst, so weit es nötig ist (`abenteuer_sichern()` in `Nativ/abenteuer/paket.c`). Die Grenzen 4000 Merker und 4 KB je Gegenstandsbild sind weg.
+- `abenteuer_passt()` in `paket.c` liest die Längen ebenfalls ganz.
+- Geprüft mit dem Test „großer Spielstand über 64 KB“ in `test/abenteuer/uebergabe`: 60 Merker mit je 128 Plätzen, zusammen 85 KB. Das Werkzeug speichert und lädt nach jedem Schritt und vergleicht alle Merker. Schneidet man probehalber beim Speichern oder beim Laden wieder auf 16 Bit ab, schlägt der Test fehl.
 
 ## Spielregeln
 

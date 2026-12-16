@@ -17,7 +17,7 @@ Diese Datei ist der Einstieg, die Einzelthemen liegen in `docs/dsa-script/`:
 | [befehle.md](docs/dsa-script/befehle.md), [namen.md](docs/dsa-script/namen.md) | Nachschlagen: Befehle, Merker, feste Namen |
 | [bilder.md](docs/dsa-script/bilder.md) | Bilder: Größen, Farben, Grenzen |
 | [versionen.md](docs/dsa-script/versionen.md) | Fassungen der Schnittstelle |
-| [grenzen.md](docs/dsa-script/grenzen.md) | Grenzen des heutigen Spiels und woher sie kommen, auch die 64 KB des Spielstands |
+| [grenzen.md](docs/dsa-script/grenzen.md) | Grenzen des heutigen Spiels und woher sie kommen. Die 64 KB des Spielstands sind aufgehoben |
 | [intern.md](docs/dsa-script/intern.md) | nur für Arbeit am Spiel und an der Schicksalsklinge |
 
 ## Ein Abenteuer schreiben
@@ -203,7 +203,8 @@ Probe: Al'Anfa beginnen, das Feuerauge bekommen, das Abenteuer beenden und mit d
 - **Ein Abenteuer aus vielen Räumen:** Al'Anfa Teil 3 legt jeden Gang auf eine eigene Ebene und verbindet sie mit `springe`. Der Block `bilder` im Dungeon gibt jeder Ebene ihr Aussehen. Das Prüfwerkzeug beendet `geh`, sobald eine `stelle` die Gruppe versetzt. So lassen sich auch Rutschen und verschlossene Türen durchspielen.
 
 - **Kürzel aus dem Titel, nicht aus dem Ordner:** Zuerst kam das Kürzel aus dem Namen des Ordners. Im Browser und im Test heißt der aber immer `ABENTEUER`, so bekamen alle Abenteuer dasselbe Kürzel `abenteuer`. Der Titel steht dagegen überall gleich. Er wird erst in `vereinbarungen()` gelesen, die vollen Namen braucht es aber vorher, darum sucht `volle_namen()` die Zeile `abenteuer "…"` selbst.
-- **Bild roh speichern:** Im Spielstand und in der Übergabe steht die PNG-Datei unverändert, umgewandelt wird bei jedem Laden. Wie das Spiel Bilder zeigt, darf sich so später ändern. Grenze: Der Spielstand des Originals nimmt jede Datei aus `TEMP/` nur bis 64 KB auf (`uint16_t` in `seg026.c`). Darum höchstens 4 KB je Bild, und wird es eng, reist der Gegenstand mit dem Bild seines Vorbilds.
+- **Bild roh speichern:** Im Spielstand und in der Übergabe steht die PNG-Datei unverändert, umgewandelt wird bei jedem Laden. Wie das Spiel Bilder zeigt, darf sich so später ändern.
+- **Spielstand über 64 KB:** Das Original kopierte jede Datei aus `TEMP/` mit 16 Bit Länge in einem Zug (`seg026.c`). Der neue Bau kopiert in Stücken mit voller Länge (`datei_kopieren()`), seitdem hat der eigene Spielstand keine feste Grenze mehr. Gebaut im eigenen Worktree, weil im Hauptordner gleichzeitig an etwas anderem gearbeitet wurde. Ein erster Testversuch mit Abschneiden beim Speichern bestand trotzdem: Das Speichern meldete „SPEICHERFEHLER“, das Laden fand keinen Stand, und der Vergleich sah den alten Zustand im Speicher. Jetzt bricht das Durchspielen bei „SPEICHERFEHLER“ ab (`speichern_laden` in `test/abenteuer/loesung.mjs`). Beide Proben, Abschneiden beim Speichern und beim Laden, lassen den Test jetzt fehlschlagen.
 - **Farben der Gegenstandsbilder:** Alle Gegenstandsbilder teilen sich 31 feste Farben (`g_palette_unknown4`). Dunkelrot fehlt darin, ein dunkelrotes PNG wird rotbraun. `python abenteuer/bild.py gegenstand` zeigt vorher genau, was das Spiel daraus macht.
 - **Die Truhen der Schicksalsklinge:** Beim Umbau auf 2 Bytes je Gegenstand liefen Truhen, deren Inhalt ein Merker des Spiels ist, ins Leere: Der neue Weg kennt nur eigene `inhalt`. Gefunden hat es der Vollvergleich (50 Abweichungen, nur Truhen). Jetzt nimmt `truhe_beute()` für Merker des Spiels wieder den alten Weg mit 1 Byte.
 - **Grenzen des Spiels sind Hinweise:** Mehr als vier Hausformen schreibt die Sprache einfach hin (`"haus": 5`). Das Spiel von heute zeigt Form 1, die Prüfung sagt es als Hinweis (`daten_hinweis()`). So muss kein Abenteuer geändert werden, wenn das Spiel mehr kann.

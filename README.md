@@ -22,9 +22,11 @@ Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur 
 | Prüfen und Testen | `pruefen.mjs` prüft ohne Spielen, `spielen.mjs` spielt Lösung und Tests automatisch durch, `versionen.json` sichert alte Spielstände ab. Siehe unten |
 | Eigene Gegenstände, Begleiter und Monster | Gegenstände mit Name, Gewicht, Preis und Wirkung, Bild und Art von einem des Spiels. Begleiter mit Name, Porträt und Werten auf der Grundlage eines der sechs Begleiter des Spiels. Monster mit Name und Werten, Figur von einem des Spiels |
 | Reisen | eigene Orte, Kreuzungen und Wege auf der Karte. Am Weg Gelände (straße, wald, hügel, gebirge, wildnis) mit Tempo, Begegnungen und Überfällen, Ereignisse nach Meilen, Rastplätze mit Jagd- oder Kräuterbonus |
+| Über Abenteuer hinweg | Jedes Abenteuer hat ein `kürzel`. Am Ende kann die Gruppe ins nächste Abenteuer wechseln (HELDEN ÜBERNEHMEN), eigene Gegenstände reisen mit Werten und Bild mit. Mit `kennt` gibt ein Abenteuer fremden Gegenständen eine Wirkung. Eigene Gegenstände liegen auch in Truhen |
 | Bilder und Musik | eigene Landkarte, Ortsbilder und Porträts als PNG zusätzlich zu denen des Spiels (`ressourcen.json`), ein eigener Bildersatz je Stadt, der während des Spiels wechseln kann (eine Stadt brennt), die Wandbilder der Dungeons. Musik: das Skript wählt eines der 12 Stücke des Spiels |
 | Browser | das Spiel läuft auch als WebAssembly im Browser, am PC und auf dem Handy |
-| Offen | Landkarte größer als der Bildschirm, eigene Gegenstände in Truhen, eigene Figuren für Monster, Herberge am Weg. Ungeprüft: Bau unter Windows, Linux und Borland |
+| Grenzen | Der Spielstand nimmt Dateien über 64 KB auf, Merker und Bilder haben keine feste Obergrenze. Die übrigen Grenzen des alten Spiels und woher sie kommen: [grenzen.md](docs/dsa-script/grenzen.md) |
+| Offen | Landkarte größer als der Bildschirm, eigene Figuren für Monster, Herberge am Weg. Windows-Bau mit MinGW läuft. Ungeprüft: Linux- und Borland-Bau |
 
 Ein Ausschnitt aus der Mühle am Schwarzbach:
 

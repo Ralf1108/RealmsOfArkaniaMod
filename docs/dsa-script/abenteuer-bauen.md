@@ -361,7 +361,7 @@ Versetzt eine `stelle` die Gruppe auf derselben Ebene, endet `geh` dort. Auf dem
 
 Antworten für alle Schritte stehen einmal unter `"sonst"` neben `"schritte"` oder `"tests"`. Eine Frage, auf die keine Antwort passt, beendet den Lauf mit einer Meldung.
 
-Nach jedem Schritt speichert und lädt das Werkzeug von selbst. Danach müssen Ort, Karte und alle eigenen Merker gleich sein, sonst meldet es einen Fehler.
+Nach jedem Schritt speichert und lädt das Werkzeug von selbst. Danach müssen Ort, Karte und alle eigenen Merker gleich sein, sonst meldet es einen Fehler. Meldet das Spiel beim Speichern „SPEICHERFEHLER“, bricht es gleich ab.
 
 `--test "Name"` spielt nur einen Test, die Lösung heißt `Lösung`. `--mit` zeigt jeden Text und jede Antwort.
 
@@ -371,7 +371,7 @@ Kämpfe finden dabei nicht statt, sie enden wie unter `kampf` angegeben. Ob sie 
 
 - Ein Text passt bis 420 Zeichen in ein Fenster, mehr meldet das Spiel beim Laden als Fehler.
 - Die Schrift hat nur Großbuchstaben. Klein geschriebene Texte wandelt das Spiel selbst um, „ und “ werden zu seinen Anführungszeichen.
-- Eigene Merker, `inhalt` und `einmal` haben zusammen Platz für 4000 Werte. Ein Merker ist eine ganze Zahl, kein Text.
+- Eigene Merker, `inhalt` und `einmal` haben keine feste Obergrenze, der Spielstand wächst mit (siehe [grenzen.md](grenzen.md#der-spielstand-keine-grenze-mehr-bei-64-kb)). Ein Merker ist eine ganze Zahl, kein Text.
 - Höchstens 15 Dungeons und 52 Orte, alle mit eigenen Namen, siehe [welt.md](welt.md).
 - Wandbilder: 58 Stück in den Maßen des ersetzten Satzes (`bilder.py`, Liste `MASSE`). Sie dürfen größer sein als die des Spiels.
 - Die Startgruppe hat schon Ausrüstung dabei, zum Beispiel volle Wasserschläuche.
