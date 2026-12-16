@@ -1,305 +1,99 @@
-# Realms of Arkania Mod: Basisspiel und Abenteuer getrennt
+# Schreib dein eigenes Abenteuer für die Schicksalsklinge
 
-![Ein eigenes Abenteuer bearbeiten: oben links die Erweiterung DSA Script in VS Code, unten links das Skript der Mühle mit einer neuen Pistole, rechts das Spiel mit der Pistole im Gepäck und das Bild dazu](docs/dsa-script/Example%20-%20Develop%20own%20adventures.png)
+![Links VS Code mit dem Skript eines Abenteuers, rechts das laufende Spiel mit einem selbst gemachten Gegenstand im Gepäck](docs/dsa-script/Example%20-%20Develop%20own%20adventures.png)
 
-*Links VS Code mit der Erweiterung DSA Script und dem Skript, rechts das Spiel daneben: speichern, und das Abenteuer ist neu geladen. Hier kam eine Pistole mit eigenem Bild ins Gepäck. Anleitung: [Im Editor, während das Spiel läuft](#im-editor-während-das-spiel-läuft).*
+*Links das Skript, rechts das Spiel. Speichern genügt, und die neue Pistole ist im Spiel.*
 
-> **Dies ist ein Fork** von [MeowMuhMuhCow/schicksalsklinge](https://github.com/MeowMuhMuhCow/schicksalsklinge), dem rekonstruierten Quelltext von „Das Schwarze Auge 1: Die Schicksalsklinge“. Die Arbeit läuft im Branch `modularisierung`, `main` bleibt gleich dem Hauptprojekt. Unten folgt dessen README unverändert.
+**Das Schwarze Auge: Die Schicksalsklinge** (1992) ist hier in zwei Teile getrennt:
 
-## Worum es geht
+- **Das Basisspiel:** Regeln, Kampf, Magie, Helden, Reisen, Oberfläche.
+- **Das Abenteuer:** ein Ordner mit Text, Karten und Bildern. Das Basisspiel lädt ihn beim Start.
 
-Wir trennen das Spiel in zwei Teile:
+Die Schicksalsklinge selbst ist jetzt nur noch eines dieser Abenteuer. **Deins kann das nächste sein.** Du schreibst es in **DSA Script**, einer einfachen deutschen Skriptsprache. Programmieren in C oder ein Neubau des Spiels ist dafür nicht nötig.
 
-- **Das Basisspiel:** Regeln, Kampf, Magie, Helden, Reisen, Oberfläche. Es kennt kein bestimmtes Abenteuer.
-- **Abenteuer als Module**, geschrieben in **DSA Script**, einer eigenen kleinen Skriptsprache. Ein Abenteuer ist ein Ordner mit Skripten (`.abt`), Karten und Kämpfen in JSON und eigenen Bildern als PNG. Dafür braucht es weder C noch einen Neubau des Spiels.
-
-Ziel ist ein Basisspiel, mit dem sich viele Abenteuer spielen lassen, nicht nur die Schicksalsklinge.
-
-## Stand (Dezember 2026)
-
-| Was | Stand |
-|---|---|
-| Trennung | fertig: Das Basisspiel baut ohne Abenteuercode und lädt jedes Abenteuer gleich |
-| Die Schicksalsklinge als Skript | fertig: 33 Dateien, etwa 9.400 Zeilen in [`abenteuer/schicksalsklinge/`](abenteuer/schicksalsklinge/). Automatisch gegen den C-Code des Originals verglichen: gleiches Verhalten |
-| Eigene Abenteuer | drei zum Erproben und eine Vorlage zum Kopieren ([`abenteuer/vorlage/`](abenteuer/vorlage/)): die Mühle am Schwarzbach ([`abenteuer/muehle/`](abenteuer/muehle/), Dorf, Weg und Dungeon, vier Enden, von einer KI entworfen), das Wüstengrab ([`abenteuer/sonnenkoenig/`](abenteuer/sonnenkoenig/), ein Dungeon) und der Südweg ([`abenteuer/suedweg/`](abenteuer/suedweg/), neuer Weg von Thorwal in die eigene Stadt Flomersheim) |
-| DSA Script | Fassung 1.0 festgeschrieben (16.12.2026): Was in `befehle.md`, `namen.md` und `ereignisse.md` steht, bleibt so. Neues kommt als 1.1 |
-| Prüfen und Testen | `pruefen.mjs` prüft ohne Spielen, `spielen.mjs` spielt Lösung und Tests automatisch durch, `versionen.json` sichert alte Spielstände ab. Siehe unten |
-| Eigene Gegenstände, Begleiter und Monster | Gegenstände mit Name, Gewicht, Preis und Wirkung, Bild und Art von einem des Spiels. Begleiter mit Name, Porträt und Werten auf der Grundlage eines der sechs Begleiter des Spiels. Monster mit Name und Werten, Figur von einem des Spiels |
-| Reisen | eigene Orte, Kreuzungen und Wege auf der Karte. Am Weg Gelände (straße, wald, hügel, gebirge, wildnis) mit Tempo, Begegnungen und Überfällen, Ereignisse nach Meilen, Rastplätze mit Jagd- oder Kräuterbonus |
-| Über Abenteuer hinweg | Jedes Abenteuer hat ein `kürzel`. Am Ende kann die Gruppe ins nächste Abenteuer wechseln (HELDEN ÜBERNEHMEN), eigene Gegenstände reisen mit Werten und Bild mit. Mit `kennt` gibt ein Abenteuer fremden Gegenständen eine Wirkung. Eigene Gegenstände liegen auch in Truhen |
-| Bilder und Musik | eigene Landkarte, Ortsbilder und Porträts als PNG zusätzlich zu denen des Spiels (`ressourcen.json`), ein eigener Bildersatz je Stadt, der während des Spiels wechseln kann (eine Stadt brennt), die Wandbilder der Dungeons. Musik: das Skript wählt eines der 12 Stücke des Spiels |
-| Bearbeiten im laufenden Spiel | Erweiterung für VS Code ([`editor/vscode/`](editor/vscode/README.md)): Farben, Vorschläge, Hilfe, Fehler beim Speichern, Knopf zum Starten. Das Spiel läuft im Fenster daneben und lädt das Abenteuer nach jedem Speichern neu, die Gruppe bleibt, wo sie ist. Von Hand erprobt am 16.12.2026 |
-| Browser | das Spiel läuft auch als WebAssembly im Browser, am PC und auf dem Handy |
-| Grenzen | Der Spielstand nimmt Dateien über 64 KB auf, Merker und Bilder haben keine feste Obergrenze. Die übrigen Grenzen des alten Spiels und woher sie kommen: [grenzen.md](docs/dsa-script/grenzen.md) |
-| Offen | Landkarte größer als der Bildschirm, eigene Figuren für Monster, Herberge am Weg. Windows-Bau mit MinGW läuft. Ungeprüft: Linux- und Borland-Bau |
-
-Ein Ausschnitt aus der Mühle am Schwarzbach:
+## So sieht das aus
 
 ```
-merker auftrag                        # steht im Spielstand
-merker preis = 10
+dsa_script 1.0
+abenteuer "Der Händler am Brunnen"
 
-ort dorf "Schwarzbach", 226, 172
-  plan "dorf"
-  gebäude "Haus des Müllers"
-    wenn nicht auftrag
-      wenn janein("„Findet meine Jelka, und ich zahle 10 Dukaten. Feilschen?“")
-        wenn talentprobe(bester_held(talente.feilschen), talente.feilschen, 0) > 0
-          preis = 15
-      auftrag = 1
-      zurück 1
+beginn dorf, platz, nord
 
-weg strasse
-  von dorf nach wald
-  länge 12
-  stelle 6 einmal
-    h = gruppenprobe(talente.sinnesschaerfe, 0)
-    wenn h >= 0
-      ausgabe format("%s entdeckt im Gras ein Halstuch.", name(h))
+merker geholfen                       # merkt sich das Spiel, auch im Spielstand
+
+ort dorf "Birkenau", 200, 150         # Name und Lage auf der Landkarte
+  plan "dorf"                         # Stadtplan aus dorf.json
+  stelle brunnen                      # wenn die Gruppe zum Brunnen kommt
+    wenn nicht geholfen
+      wenn janein("„Räuber haben mein Seil gestohlen! Habt ihr eins für mich?“")
+        wenn nimm_gruppe(gegenstände.seil)
+          geholfen = 1
+          gib_geld dukaten(2)
+          ausgabe "„Habt Dank!“ Der Händler drückt euch zwei Dukaten in die Hand."
+        sonst
+          ausgabe "Keiner von euch hat ein Seil."
 ```
 
-## Ein Abenteuer schreiben und absichern
+## Was du bauen kannst
 
-| Werkzeug | Was es tut |
-|---|---|
-| `node abenteuer/pruefen.mjs <Ordner>` | prüft Skripte, Karten, Kämpfe und ihr Zusammenspiel, ohne zu spielen. Meldet Tippfehler mit Vorschlag, nie gelesene Werte, unerreichbare Felder. Dieselbe Prüfung läuft beim Laden im Spiel |
-| `node abenteuer/spielen.mjs <Ordner>` | spielt das Abenteuer ohne Fenster durch: den kürzesten Weg zum Sieg aus `loesung.json` und benannte Tests aus `test.json`. Speichert und lädt nach jedem Schritt und nennt Skriptzeilen, die nie erreicht wurden |
-| `pruefen.mjs --nutzung` | zählt, wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt (selten, mittel, oft), und nennt dazu, wofür das Grundspiel sie braucht. Grundlage, um später auf der Heldenseite zu zeigen, ob sich Steigern lohnt |
-| `python abenteuer/bild.py ort\|portraet\|karte <Bild> <PNG>` | bringt ein beliebiges Bild auf Größe und Farben eines Ortsbilds (208 × 135, 32 Farben), Porträts (32 × 32, Farben des Spiels) oder der Landkarte (320 × 200, 31 Farben) |
-| `python abenteuer/stadtbilder.py auspacken\|einpacken` | packt die Stadtbilder des Spiels als PNG aus und die bearbeiteten wieder ein, für einen eigenen Bildersatz einer Stadt |
-| `pruefen.mjs --version-festhalten` | hält in `versionen.json` fest, was die Spielstände einer herausgegebenen Version enthalten. Danach meldet die Prüfung eine vergessene Erhöhung der Version und Merker, deren Wert alte Spielstände verlieren |
+- **Orte und Reisen:** eigene Landkarte, Dörfer, Städte und Wege mit Ereignissen und Überfällen
+- **Dungeons:** mehrere Ebenen, Türen, Truhen, Fallen, Rätsel
+- **Geschichten:** Gespräche mit Antworten, Talentproben, Aufträge, Fristen, mehrere Enden
+- **Figuren und Dinge:** eigene Gegenstände, Begleiter und Monster
+- **Bilder:** eigene Ortsbilder, Porträts und Gegenstände als PNG
+- **Fortsetzungen:** Helden und ihre Gegenstände ins nächste Abenteuer mitnehmen
 
-Neue Versionen eines Abenteuers bringen alte Spielstände selbst auf den neuen Stand: Blöcke `umstellung` mit `alter_wert("alter_name")` und `entfällt "name"`.
+Was noch nicht geht, steht in [Grenzen](docs/dsa-script/grenzen.md).
 
-Eigene Bilder bekommen in `ressourcen.json` einen Namen und heißen im Skript wie die des Spiels:
+## Schnellstart (Windows)
 
-```
-bild bilder.borontempel               # eigenes Ortsbild, PNG im Ordner des Abenteuers
-gesicht gesichter.gubbruz             # eigenes Porträt für den nächsten Dialog
-musik musikstücke.kampf
+**Du brauchst:** die deutsche Fassung des Spiels (zum Beispiel von GOG), [VS Code](https://code.visualstudio.com/), Git, Python, Node und zwei Compiler. Woher und wohin damit: [Installieren](docs/installieren.md).
 
-ort alanfa "Al'Anfa", 250, 190
-  plan "alanfa"                       # im Stadtplan: "bilder": "alanfa_bilder"
-  bilder                              # welcher Bildersatz gerade gilt
-    wenn brand
-      zurück "alanfa_brand"
+**1. Holen und einmal bauen**
+
+```powershell
+git clone https://github.com/Ralf1108/RealmsOfArkaniaMod
+cd RealmsOfArkaniaMod
+python Nativ/bauen_port.py alles              # das Spiel
+python test/abenteuer/bauen.py                # die Prüfung für Abenteuer
+python editor/vscode/packen.py --einbauen     # die Erweiterung für VS Code
 ```
 
-### Im Editor, während das Spiel läuft
+**2. Ausprobieren**
 
-Links VS Code mit dem Ordner des Abenteuers, rechts das Spiel im Fenster. Speichern genügt: VS Code prüft die Datei und markiert Fehler an der Zeile, das Spiel lädt das Abenteuer an der nächsten ruhigen Stelle neu (in einem Ort oder Dungeon, ohne Kampf). Merker, Gepäck und Lage der Gruppe bleiben. Hat das Skript einen Fehler, läuft die alte Fassung weiter. F9 im Spiel lädt von Hand.
+1. In VS Code den Ordner `abenteuer/muehle` öffnen.
+2. Die Datei `start.abt` öffnen und oben rechts auf **▶** klicken. Das Spiel startet im Fenster.
+3. Einen Text ändern und speichern. Das Spiel lädt das Abenteuer neu, deine Gruppe bleibt, wo sie ist.
 
-1. Einmal bauen und installieren: `python test/abenteuer/bauen.py` (Prüfung), `python Nativ/bauen_port.py alles` (Spiel), `python editor/vscode/packen.py --einbauen` (Erweiterung).
-2. Ordner des Abenteuers in VS Code öffnen, zum Beispiel `abenteuer/muehle`, und oben rechts ▶ drücken.
-3. Ändern und speichern, im Spiel hinlaufen. So zum Beispiel ein Fund am Ende der Gasse in Schwarzbach:
+**3. Dein eigenes Abenteuer**
 
-```
-gegenstand pistole "Pistole"          # eigener Gegenstand, Bild aus ressourcen.json
-  wie gegenstände.armbrust
+Kopiere die Vorlage und bau sie um: [Erste Schritte](docs/dsa-script/erste-schritte.md).
 
-ort dorf "Schwarzbach", 226, 172
-  plan "dorf"
-  stelle 12,4 einmal                  # Feld x 12, y 4, nur beim ersten Betreten
-    ausgabe "Am Ende der Gasse liegt etwas im Dreck. Ihr findet eine Pistole!"
-    gib gegenstände.pistole
-```
+## Hilfen beim Schreiben
 
-Das Icon der Erweiterung (Logo „Das Schwarze Auge“, Schriftzug „Die Schicksalsklinge“) schneidet `packen.py` aus der eigenen Kopie des Spiels, im Repo steht es nicht. Mehr: [editor/vscode/README.md](editor/vscode/README.md), Plan und Stand: [docs/live-skript.md](docs/live-skript.md).
+- **VS Code** zeigt Farben, Vorschläge und Erklärungen und markiert Fehler beim Speichern.
+- **Die Prüfung** findet Tippfehler, unerreichbare Truhen und vieles mehr, ohne dass jemand spielt.
+- **Das automatische Durchspielen** zeigt, ob dein Abenteuer lösbar ist.
+- **Eine KI kann mitschreiben:** Die Mühle entstand aus einer Geschichte von einer Seite, siehe [Mit KI schreiben](docs/dsa-script/mit-ki.md).
 
-**Geeignet für KI:** Ein Sprachmodell schrieb aus einer Geschichte von einer Seite und nur nach der Anleitung die Mühle am Schwarzbach. Sie lief beim ersten Prüflauf ohne Fehler und ließ sich automatisch durchspielen. Was es dabei raten musste, gibt es jetzt als Baustein oder steht in der Anleitung. Einschränkung: ein Versuch, ein Modell.
+## Abenteuer zum Anschauen
 
-## Lesen
-
-- [docs/dsa-script/](docs/dsa-script/README.md): die Sprache, alle Befehle und Ereignisse, ein Abenteuer bauen
-- [editor/vscode/README.md](editor/vscode/README.md) und [docs/live-skript.md](docs/live-skript.md): Erweiterung für VS Code und Neuladen im laufenden Spiel
-- [dsa-script.md](dsa-script.md): Einstieg mit Übersicht aller Dateien der Anleitung, Arbeitsweise, Prüfung, Eignung für KI, Gelerntes
-- [docs/modularisierung.md](docs/modularisierung.md): Analyse und Stufenplan der Trennung
-- [docs/bauen-und-testen.md](docs/bauen-und-testen.md) und [test/README.md](test/README.md): bauen und automatisch testen
-- [docs/originalfehler.md](docs/originalfehler.md): Fehler des Originals, die dabei auffielen
-
-## Zurück an das Hauptprojekt
-
-Gefundene Fehler gehen als kleine Pull Requests an das Hauptprojekt: [#6](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/6), [#7](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/7), [#8](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/8) (Kampf), [#9](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/9) (Speicherfehler im Port), [#10](https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/10) (zwei Reiseereignisse, die nie vorkamen).
-
-Spieldaten sind nicht enthalten. Zum Spielen braucht es eine eigene Kopie des Spiels, zum Beispiel von GOG.
-
----
-
-# Die Schicksalsklinge – Quelltext im Attic-Stil
-
-## 306 Fehler behoben – 34 Jahre nach Release
-
-**Inoffizielle Bugfix-Fassung · spielbar ohne Compiler · das Original bleibt unangetastet · [gleich loslegen](#schnellstart-bugfix-fassung-spielen-ohne-compiler)**
-
-**Neu in Version 1.5s:** Lagerwachen lassen sich mit ESC abbrechen (Nr. 459); Harikas Abschied gibt jedem berechtigten Helden bis zu drei eigene Schleichen-Steigerungsversuche (Nr. 460). Beide nur in ALLES. Andrean hat 271 von 306 Korrekturen im Spiel bestätigt, 35 bleiben offen. Neu bestätigt sind 458, 45, 216 und 425; 196 war irrtümlich als getestet geführt. Der genaue [Teststand](BUGFIXES.md#teststand) steht in der Änderungsliste. Das Linux-Paket 1.0.1 enthält alle Bibliotheken und die neue Spiellogik.
-
-**Neu in Version 1.5q: Testspielstände, Probenlog für Göttergunst und Krankheiten, Blaue Keuche, Stufenanstieg.** In den Testspielständen fehlte Held JOERG unter DOSBox (Name mit Ö) – repariert. Das Probenlog zeigt jetzt jede Änderung der Göttergunst mit Anlass (Nr. 70 prüfbar), den täglichen Krankheitsverlauf (Nr. 266) und den freien Gegenschlag nach einem Patzer (Nr. 31). Der Dauerschaden am Genesungstag der Blauen Keuche tötet nicht mehr (Nr. 456), nicht magiebegabte Helden werden beim Stufenanstieg nicht mehr nach Zaubersteigerungen gefragt (Nr. 457). Testfassung mit häufigem Taschendieb (Nr. 64), neuer Testspielstand `KRANK2`, berichtigte Prüfhinweise u. a. zu Nr. 187.
-
-**Neu in Version 1.5p: Erdrutsch, Illusionswand, Böser Blick im Kampf, Zeitgeber beim Entlassen, Tollwut, Testhilfen.** Beim Erdrutsch zwischen Ottarje und Orvil zählen tote und versteinerte Helden nicht mehr als Seil-/Strickleiterträger, und das Probenlog nennt den Trägerplatz (Nr. 158). Laufende Eigenschafts-/Talent-Zeitgeber werden beim Entlassen im Tempel oder beim Weggang eines NSCs sofort zurückgenommen, damit kein Abzug dauerhaft hängenbleibt (Nr. 453). Auf Illusionswänden bleibt die 3D-Ansicht nach Inventar, Speichern oder Laden nicht mehr trotz Lichtquelle schwarz (Nr. 454, auch in der Liste von NRS 2016). Ein mit „Böser Blick“ verhexter Held kommt im Kampf wieder zum Zug (Nr. 455), und bei Tollwut erscheint bei einem Helden ohne ausreichenden Sanftmut-Wert die Spielmeldung statt sofortigem Tobsuchtsanfall (Nr. 212). Dazu neue Testhilfen in `BLADEM_TEST_CHANCEN_STARTEN.bat` (Druide/Priester in Zwingfeste `DTHO05`, Olimone bei Meile 1) und berichtigte Prüfhinweise (Dank an Andrean und Lippens die Ente).
-
-**Neu in Version 1.5o: Feuerbann, Totenschiff, Zwergenfeste, Akademie, Hjalsingor, Schaden im Probenlog, Testhilfen.** Feuerbann halbiert jetzt auch den Ignifaxius eines eigenen Helden (Nr. 213). Die Schule der Hellsicht erkennt und bricht den Fluch der Totenschiff-Truhe (Nr. 450, Hinweis von Zurgrimm und siebenstreich, wie im Fanpatch von NRS). Im Totenschiff erscheint das Fenster beim Goldschlüssel wirklich (Nr. 96), und die Falltür ins 3. Unterdeck schiebt die Gruppe nicht mehr zur Seite (Nr. 452). Die Gänge der Zwergenfeste stürzen nach Spielzeit statt nach Rechnertempo ein (Nr. 120), in Hjalsingor landet man auch von Overthorn aus am Hafen (Nr. 139), und „Gruppen vereinen“ ist nach einer Reise nicht mehr fälschlich aktiv (Nr. 451). Das Probenlog zeigt jetzt den Schaden jedes Treffers (Waffe, Wurf, KK, Zuschläge, Rüstung), das Einschlagen von Türen, den Erdrutsch und den Krakenmolch. Neu zum Prüfen: eine Testfassung, in der Straßenhändler und Treborn Kolberg viel öfter kommen (`BLADEM_TEST_CHANCEN_STARTEN.bat`), und das Werkzeug `Spielstand_ansehen`, das Eigenschaften und laufende Zeitgeber jedes Helden zeigt. Alles gemeldet bzw. gewünscht von Andrean.
-
-**Neu in Version 1.5n: Axxeleratus und „Alte Optionen“, Zauber auf sich selbst, Zauberschaden im Probenlog, Original mit Probenlog.** Nach einem fliehenden Gegner bekam ein Held mit Axxeleratus über „Alte Optionen“ ein volles zweites Menü; das lag an unserer Änderung aus 1.5k und ist behoben (Nr. 379), dazu verbraucht „Alte Optionen“ die Bewegungspunkte jetzt wie die gewählte Aktion (Nr. 448). Zauber, die nicht auf den Zaubernden wirken, werden schon bei der Zielwahl abgewiesen, statt die Runde zu kosten (Nr. 449). Das Probenlog zeigt jeden Schaden durch Zauber, auch was Feuerbann und Gardianum abfangen. Neu ist außerdem die Fassung „Original mit Probenlog“: das Spiel ganz ohne Behebungen, nur mit Probenlog, würfelgleich mit dem Original (`BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat`). Alles gemeldet bzw. gewünscht von Andrean.
-
-**Neu in Version 1.5m: Tempelseiten, Wasserfass, Zauber auf Tote, Probenlog.** In Sichtweite eines Tempels erscheint wieder eine Tempelseite statt mehrerer schmaler Tempelbilder nebeneinander (Fehler aus 1.5l, Nr. 439). Ein leerer Wasserschlauch kostet am Fass 2 Einheiten statt 1 (Nr. 447). Ein Zauber auf einen gefallenen Gegner oder Helden wird wie ein Angriff abgewiesen, außer Skelettarius (Nr. 446). Das Probenlog zeigt jetzt auch die Regeneration im Schlaf, Wundfieber nach misslungener Wundheilung und das Treffen mit Olvir oder Treborn Kolberg auf Reisen. Alles gemeldet bzw. gewünscht von Andrean.
-
-**Neu in Version 1.5l: Hauswände links wieder wie im Original.** Das Umdrehen der linken Hauswände (Nr. 438, 443) sah im Spiel schlechter aus als Attics Zeichnung und ist zurückgenommen (auf Wunsch von MooMoo); die Tempelseiten (Nr. 439) bleiben.
-
-**Neu in Version 1.5k: Heilungszauber im Kampf, Axxeleratus, „Alte Optionen“, Hauswand links.** Balsam Salabunde, Hexenspeichel, Klarum Purum und Tiere besprechen lassen sich im Kampf jetzt wählen, wie es die Zaubertabelle vorsieht (Nr. 444). „Alte Optionen“ mit einer Fernwaffe ohne Munition kostet nicht mehr die Runde, es kommt die Meldung und man wählt neu (Nr. 445). Die zweite Aktion durch Axxeleratus greift nur noch an, wenn das Ziel erreichbar ist, sonst wartet der Held (Nr. 379, gemeldet von Andrean). Und auch die Hauswand direkt neben der Gruppe steht auf der linken Straßenseite richtig herum, bei Haus 1 erst das Bootsgerüst, dann der Schornstein (Nr. 443, entdeckt von MooMoo; in 1.5l zurückgenommen). Neu ist außerdem die [Talentliste](Analyse/Talentliste.md): alle 52 Talente mit jeder Stelle, an der das Spiel sie prüft. Die [Zauberliste](Analyse/Zauberliste.md) ist ergänzt.
-
-**Neu in Version 1.5j: Stürze und Zufallsbegegnungen im Probenlog, Symbol „Gruppen vereinen“ nach dem Laden.** Das Probenlog zeigt jetzt bei Stürzen in Fallgruben und durch Falltüren je gestürztem Held den Wurf auf die Zahl der Stürzenden (im Dunkeln ohne Wurf für die ganze Gruppe) und den Schaden, sowie auf Landreisen die Art der Zufallsbegegnung (Landschaftstyp, Begegnungs-W100, Begegnung und bei Kämpfen den Kampfwurf W100 ≤ 33, auf Wunsch von Andrean). Außerdem stimmt das Symbol „Gruppen vereinen“ sofort nach dem Laden eines Spielstands (Nr. 442, gemeldet von Andrean).
-
-**Neu in Version 1.5i: Gegnerzauber, Gardianum und Feuerbann im Probenlog & Nachschlagewerk aller Zauber und Gegenstände.** Wenn ein Gegner im Kampf zaubert, zeigt das Probenlog jetzt Gegnername, Zauber, Ziel, die Dreifachprobe (Eigenschaften, Werte, Magieresistenz, alle drei W20, Ergebnis) und die genaue Wirkung – inklusive wie viele Schadenspunkte *Feuerbann* und *Gardianum* der Helden abfangen und wie viel Schildstärke übrig bleibt (gemeldet von Andrean). Dazu neu aus dem Quelltext zusammengestellt: **[Zauberliste](Analyse/Zauberliste.md)** ([zauber.json](Analyse/zauber.json), alle 85 Helden-, 7 Stab- und 14 Gegnerzauber mit den Formeln aus dem Code) und **[Gegenstandsliste](Analyse/Gegenstandsliste.md)** ([gegenstaende.json](Analyse/gegenstaende.json), alle 253 Gegenstände mit allen Stellen, an denen der Code sie abfragt). Jeder Eintrag trennt „Im Code“ (nachprüfbar, mit Codestelle) von der „Deutung der KI“; Korrekturen aus dem Spiel bitte im Crystals-DSA-Forum.
-
-**Neu in Version 1.5f: Flüssiges Drehen, keine Kopierschutzabfrage mehr & Mauszeiger flackert nicht mehr.** Beim Drehen in Städten und Dungeons schwenkt die Ansicht jetzt weich statt hart um 90 Grad (Rahmen, Verzierungen, Kompass und Mauszeiger bleiben fest stehen; standardmäßig an, abschaltbar mit `DREHEN_AUS.bat` bzw. `DREHEN=0`). Außerdem entfällt in den Fix-Fassungen beim Spielstart die Kopierschutzabfrage (wie in der Windows-Fassung), und der Mauszeiger flackert beim Laufen, Drehen und Betreten/Verlassen von Häusern nicht mehr.
-
-**Neu in Version 1.5d:** Das Probenlog zeigt jetzt auch die gewürfelte Gegnerzahl (z. B. WILD8), den Überfallwurf im Nachtlager und die Begegnungs- und Kampfwürfe auf Reisen (Wunsch von Andrean). Und in der [Änderungsliste](BUGFIXES.md) steht bei jeder Behebung „So prüfst du es“: wo man sie im Spiel sieht und was vorher anders war.
-
-**Neu in Version 1.5c:** Tempel sehen jetzt auch von der Seite aus wie Tempel, mit Torbogen und Schild, statt wie ein Fachwerkhaus (Nr. 439).
-
-**Neu in Version 1.5b:** Die Hauswände auf der linken Straßenseite zeigen die Fassade jetzt richtig herum (Nr. 438). Bisher standen dort zum Beispiel Fenster, Schornstein, Bootsrumpf, vor dem Haus aber Bootsrumpf, Schornstein, Fenster.
-
-**Neu in Version 1.5a:** Nach dem Umschalten auf eine Gruppe, die in einer Herberge steht (etwa einen brauenden Helden), zeigt die Statuszeile wieder die richtige Herberge, und es gelten deren Preise (Nr. 437, gemeldet von siebenstreich). Außerdem steht in der [Änderungsliste](BUGFIXES.md) jetzt bei jedem Eintrag, ob der Fehler schon im Projekt Bright-Eyes vermerkt war und ob auch die Behebung von dort stammt.
-
-**Neu in Version 1.5: Das Probenlog zeigt jetzt auch den Stufenanstieg**, also jeden Steigerungswurf für Talente und Zauber, die Eigenschaften, den LE-Wurf und beim Magier den AE-Tausch (Wunsch von Andrean im Crystals-Forum). Gerade im Anfängermodus, wo das Spiel selbst steigert, sieht man so erstmals, was passiert.
-
-**Neu in Version 1.4a: zwei Zusatzfunktionen zum Einschalten**, beide standardmäßig aus: der **lebendige Stadthimmel** (ziehende Wolken nach dem Tageswind des Spiels, Sonne, Mond und Sterne, rundum in jeder Blickrichtung) mit `HIMMEL_AN.bat`, und **Speichern ohne AP-Verlust** außerhalb von Tempeln mit `SPEICHERN_OHNE_AP_AN.bat` (Linux: `HIMMEL=1`, `SPEICHERN_OHNE_AP=1`). Ausschalten mit den `..._AUS.bat`. Details in [BUGFIXES.md](BUGFIXES.md).
-
-**Neu in Version 1.3: Probenlog.** Jede Probe, die das Spiel würfelt (Eigenschaften, Talente, Zauber, Attacke und Parade), erscheint live in einem Fenster neben dem Spiel, mit jedem einzelnen Würfel. Starten mit `BLADEM_FIX_WICHTIG_MIT_PROBENLOG_STARTEN.bat` (Linux: `bash Linux/starten.sh wichtig log`), hinterher ansehen mit `Probenlog/Probenlog_Schicksalsklinge.html`. Beschreibung: [Probenlog/LIESMICH.md](Probenlog/LIESMICH.md).
-
-**Neu in Version 1.2.1:** läuft jetzt auch unter **Linux** (`bash Linux/patchen.sh`, `bash Linux/starten.sh wichtig`), die Bugfix-EXEs sind dieselben wie in 1.2.
-
-**Neu in Version 1.2:** Abgleich mit dem Patch von **NRS** (Stand 26.04.2021): 29 weitere Fehler behoben, u. a. Manrek-Schatzkammertür, Totenschiff-Falltüren, Daspota-Tür und -Schatz, Oberorken-Wasserfalle, Gurthag, Treborn Kolberg, dazu korrigierte Spieldaten (Magieresistenzen, fehlende Texte, Rechtschreibung). Details in [BUGFIXES.md](BUGFIXES.md).
-
-**Neu in Version 1.1:** Zauber so, wie das Lösungsbuch sie beschreibt: **Visibili macht die ganze Gruppe unsichtbar** (alle unsichtbar = kein Kampf), **Gardianum** fängt feindliche Kampfzauber ab, **Feuerbann** halbiert feindliches Feuer, **Große Gier** vertreibt Gegner. Details in [BUGFIXES.md](BUGFIXES.md).
-
-> **Zum ersten Mal seit 1992:** Auf Landreisen trifft man **Höhlenbären und Kvillottern** und kann **Karene,
-> Wildschweine, Auerochsen und Nashörner jagen**. Attic hatte das alles eingebaut, aber ein verkehrt herum
-> geschriebener Vergleich machte es unerreichbar. Dazu: keine Spielhänger mehr bei Priester, Drache und Einbruch,
-> keine 168.000 Dukaten mehr per ESC, und die Kvillotter beißt endlich. → [alle 284 Änderungen](BUGFIXES.md)
-
-**Zusammen mit [Sternenschweif](https://github.com/MeowMuhMuhCow/sternenschweif): 508 Bugfixes für DSA 1 und DSA 2.**
-
-**Das Schwarze Auge 1: Die Schicksalsklinge** (Attic, 1992), deutsche CD-Fassung 3.02, als lesbarer C-Quelltext.
-Borland C++ 3.1 baut daraus eine `BLADEM.EXE`, die **Byte für Byte dem Original gleicht**
-(MD5 `4ce035f95ead01a8b2553b4487544e5d`), **ohne Nachbearbeitung**.
-
-> **Passt zur GOG-Fassung:** Grundlage ist die deutsche `SCHICKM.EXE` (CD-Version 3.02), wie sie in **„Realms of Arkania 1 - Blade of Destiny Classic“ bei GOG** enthalten ist (MD5 `4ce035f95ead01a8b2553b4487544e5d`). Andere Fassungen (Diskette, englisch, andere Patchstände) ergeben eine andere EXE. Vor dem Bauen die eigene EXE mit dieser Prüfsumme vergleichen.
-
-*English: Source code of the 1992 DOS RPG "Realms of Arkania: Blade of Destiny" (German CD 3.02, as sold by GOG), based on the
-Bright-Eyes project, reworked to plain C like the original. Rebuilds a byte-identical executable with Borland C++ 3.1. Includes an unofficial, untested
-bug-fix build (~240 original bugs fixed, savegame compatible) behind compile-time switches.
-Documentation is in German.*
-
-## Schnellstart: Bugfix-Fassung spielen, ohne Compiler
-
-**Alle Änderungen als übersichtliche Liste: [BUGFIXES.md](BUGFIXES.md).** Das fertige Paket zum Herunterladen gibt es unter **Releases** (rechts).
-
-Für alle, die nur spielen wollen. Nötig sind Windows und Schicksalsklinge von GOG, sonst nichts: kein Python, kein Compiler. (Linux: siehe unten.)
-
-1. Rechts unter **Releases** das Paket `schicksalsklinge_Bugfix_1.5s.zip` herunterladen (oder oben **Code → Download ZIP**) und irgendwohin entpacken.
-2. **`PATCHEN.bat`** doppelklicken. Es findet den GOG-Spielordner (oder fragt danach), prüft per Prüfsumme, ob die
-   eigene EXE genau die passende ist, und erzeugt daraus `Build\BLADEM_FIX_WICHTIG.EXE` und `Build\BLADEM_FIX_ALLES.EXE`.
-   **Die Original-EXE wird nicht verändert**, das Spiel bleibt wie es ist.
-3. **`BLADEM_FIX_WICHTIG_STARTEN.bat`** (wichtige Fehler) oder **`BLADEM_FIX_ALLES_STARTEN.bat`** (alle) doppelklicken.
-   Das Spiel startet mit den GOG-Daten. Die Spielstände landen in eigenen Ordnern unter `Build\`, die echten bleiben unberührt.
-
-**Mit Probenlog:** statt Schritt 3 `BLADEM_FIX_WICHTIG_MIT_PROBENLOG_STARTEN.bat` doppelklicken, dann erscheint jede Probe live in einem zweiten Fenster. Zum Vergleich mit dem unveränderten Spiel: `BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat` startet das Original ohne jede Behebung, nur mit Probenlog (würfelt genau wie das Original).
-
-**Zum Prüfen seltener Ereignisse:** `BLADEM_TEST_CHANCEN_STARTEN.bat` startet eine Testfassung (wie ALLES, Straßenhändler, Treborn Kolberg, Olimone und Zaubergegner in `DTHO05` gezielt prüfbar, Probenlog immer an). `Spielstand_ansehen\SPIELSTAND_ANSEHEN.bat` zeigt einen Spielstand als Text (Eigenschaften, laufende Zeitgeber), `TEST_308_WENIG_SPEICHER.bat` prüft Nr. 308.
-
-**Linux:** genauso mit `bash Linux/patchen.sh` und `bash Linux/starten.sh wichtig` (bzw. `alles`, mit Probenlog: `wichtig log`, Original mit Probenlog: `original`, Testfassung: `test`). Nötig sind Python 3 und DOSBox, Anleitung: [Linux/LIESMICH.md](Linux/LIESMICH.md).
-
-**Funktionieren meine Spielstände weiter?** Ja. Die Bugfix-Fassung ändert das Speicherformat nicht, kein Feld, keine
-Größe. Eure alten Spielstände aus dem GOG-Ordner erscheinen beim Laden automatisch und lassen sich weiterspielen.
-Was ihr mit der Bugfix-Fassung neu speichert, landet in einem eigenen Ordner unter `Build\`. Eure Original-Spielstände
-werden dabei nie überschrieben. Und weil das Format gleich bleibt, kann man jederzeit zurück zum Original.
-
-Der Patch (`Patch\*.ndp`, je 35–60 KB) enthält nur die geänderten Bytes, kein Originalprogramm. Ohne gekauftes
-Spiel lässt sich damit nichts anfangen.
-
-## Danke
-
-Dieses Projekt steht auf den Schultern von Menschen, die sich jahrelang, unbezahlt und aus reiner Liebe zu diesen
-Spielen durch Maschinencode gearbeitet haben. **Ohne sie gäbe es das hier nicht.**
-
-| | |
+| Ordner | Was es zeigt |
 |---|---|
-| **Henne** | Er hat im Projekt **[Bright-Eyes](https://github.com/Henne/Bright-Eyes)** die eigentliche Herkulesarbeit geleistet: Die Schicksalsklinge Funktion für Funktion aus dem Maschinencode in binäräquivalenten Code zurückgewonnen, dazu die Werkzeuge und den Weg, den historischen Borland-Compiler in DOSBox anzusteuern. Über viele Jahre, größtenteils allein, mit einem Stundenaufwand, der sich kaum ermessen lässt. Er hat den Rohdiamanten ausgegraben. Seine native Fassung für Windows und Linux ohne DOSBox entsteht in [BrightEyes](https://github.com/Henne/BrightEyes). |
-| **siebenstreich** | hat Bright-Eyes weitergeführt, den C-Code geschliffen und das Projekt am Leben gehalten ([github.com/siebenstreich/BrightEyes](https://github.com/siebenstreich/BrightEyes)), und hat unsere Fragen geduldig und offen beantwortet. |
-| **Kerygma83** | hat mit **[MobileEyes](https://github.com/Kerygma83/mobile-eyes)** die Schicksalsklinge mobil in den Browser gebracht. Die CD-Musik-Umsetzung und der Intro-Ablauf unserer Windows-Fassung (Ordner `Nativ/`) stammen von dort (GPL v3). |
-| **cmfrydos** | entschlüsselt mit dem **Riva HD Viewer** die Datenformate der Nordlandtrilogie (Dungeons, Ereigniszonen, Dialoge, Kampfsystem) und teilt seine Ergebnisse offen im Forum und im Wiki. |
-| **Das Crystals-DSA-Forum** | Seit 2006 sammeln die Spielerinnen und Spieler dort Fehler, Beobachtungen und Rätsel der Nordlandtrilogie, im Thread „Bugs in Sternenschweif“, in den Truhenpatch-Threads, in Tipps-Sammlungen und in der Technischen Werkstatt. Viele Einträge unserer Fehlerlisten gehen auf ihre Meldungen zurück und sind dort zuerst beschrieben worden. Danke an alle, die dort über die Jahre geschrieben, gemessen und nachgespielt haben, und an die Forenbetreiber, die das alles erhalten. |
-| **NRS** | hat 2016 im Crystals-Forum einen Sammelpatch für die Schicksalsklinge veröffentlicht, direkt im Maschinencode, rund 190 Änderungen ohne Quelltext. Seine Lösungen haben uns gezeigt, wie viele Stellen gemeint waren, und seine Datenkorrekturen stecken in der Bugfix-Fassung 1.2. |
-| **Alle Beteiligten an Bright-Eyes, am BrightEyes-Wiki und an den Reverse-Engineering-Projekten der Nordlandtrilogie** | für Karten, Datenformate, Dokumentation und den langen Atem. |
-| **Attic Entertainment Software** | für diese Spiele. 30 Jahre später lohnt es sich immer noch, jeden Winkel davon zu verstehen. |
+| [vorlage](abenteuer/vorlage/) | das kleinste vollständige Abenteuer, zum Kopieren |
+| [muehle](abenteuer/muehle/) | Dorf, Weg und Dungeon, mehrere Lösungen |
+| [sonnenkoenig](abenteuer/sonnenkoenig/) | ein Dungeon mit Rätsel und eigenen Wänden |
+| [suedweg](abenteuer/suedweg/) | eine eigene Stadt und ein neuer Weg ab Thorwal |
+| [schicksalsklinge](abenteuer/schicksalsklinge/) | das ganze Originalspiel als Skript |
 
-Fehler in diesem Repository sind unsere eigenen. Alles, was gut daran ist, beruht auf ihrer Vorarbeit.
+## Weiterlesen
 
-## Grundlage: Bright-Eyes
+- **Abenteuer schreiben:** [Anleitung zu DSA Script](docs/dsa-script/README.md)
+- **Einrichten:** [Installieren](docs/installieren.md), auch für die Browser-Fassung
+- **Am Spiel selbst arbeiten:** [Übersicht für Entwickler](docs/README.md)
 
-Die eigentliche Pionierarbeit, das Spiel aus dem Maschinencode in binäräquivalenten Code zurückzugewinnen, hat
-**Henne** über viele Jahre im Projekt [Bright-Eyes](https://github.com/Henne/Bright-Eyes) geleistet; **siebenstreich** hat es weitergeführt
-([github.com/siebenstreich/BrightEyes](https://github.com/siebenstreich/BrightEyes)). Dieser Stand baut darauf auf.
+## Herkunft und Rechte
 
-| Neu gegenüber Bright-Eyes | |
-|---|---|
-| **100 % bytegleich** | die letzten Bytes gefunden: Stack-Segment gehört zu DGROUP, Link mit dem IDE-Linker (`BC.EXE /b`), der den EXE-Namen groß schreibt wie das Original |
-| **C statt C++** | Attic hat DSA 1 als C übersetzt; alle 106 Module als `.c`, wie im Original |
-| Assembler | seg008/009/010/013 in Attics Schreibweise, kommentiert |
-| Beschriftung | sieben Prüfwellen, 117 Umbenennungen, Spieltexte als Kommentar an 3.406 Textstellen |
-| Fehler im Original | 417 Einträge, davon 381 echte Fehler und 47 Exploits ([Fehlerliste](Analyse/Fehler/Spieler/Fehlerliste_Schicksalsklinge.pdf)) |
-| 16 Fehler in Bright-Eyes | falsche Aufrufziele, Vorzeichen, Absturz in `pass_item` – korrigiert |
-| Bau-Paket | Windows: `Bauen\BAUEN.bat` mit der DOSBox aus der GOG-Installation, Linux: `python3 Bauen/bauen.py` mit DOSBox Staging, 0.74 oder DOSBox-X |
-
-## Bugfix-Fassung: die Schicksalsklinge ohne die Fehler von 1992
-
-Neben dem originalgetreuen Bau gibt es eine **inoffizielle Fehlerbehebung**: rund 240 Fehler aus dem Original lassen
-sich per Schalter beheben.
-
-| | |
-|---|---|
-| Stufe „wichtig“ | kritische und mittlere Fehler, darunter 23 von 25 kritischen: Spiel hängt bei Priester, fliehendem Drachen und Einbruch, Totenschiff beendet das Spiel für alle Gruppen, Absturz bei der Gruppensuche, Stufenanstieg per ESC bringt 168.000 Dukaten |
-| Stufe „alles“ | zusätzlich viele kleine Fehler ohne große Spielwirkung |
-| Neu erreichbar | Fix 181: Auf Landreisen sind erstmals Höhlenbär, Kvillotter und die Jagden (Karene, Wildschwein, Auerochse, Nashorn) erreichbar, im Original kam praktisch nur ein einziger Wildtierkampf vor (abschaltbar mit `-DFIX_0181=0`). Dazu behoben: Bär und Krakenmolch würfeln AT/PA verkehrt, die Kvillotter beißt nie, Krakenmolch-Endlosschleife (177–180) |
-| Exploits | standardmäßig mit behoben (z. B. KK +5 durch Umlegen am Körper). Wer sie behalten will: `FIX_EXPLOITS 0` |
-| Spielstände | **kompatibel**, das Speicherformat ist unverändert |
-| Bauen | `Bauen\BAUEN.bat wichtig` oder `Bauen\BAUEN.bat alles` (Linux: `python3 Bauen/bauen.py wichtig`) → `Build\BLADEM_FIX_WICHTIG.EXE` bzw. `BLADEM_FIX_ALLES.EXE` |
-| Spielen | `BLADEM_FIX_WICHTIG_STARTEN.bat` bzw. `BLADEM_FIX_ALLES_STARTEN.bat` (eigene Spielstand-Ordner) |
-| Stand | statisch vollständig geprüft, in DOSBox gestartet, **271 von 306 Korrekturen von einem Menschen im Spiel getestet** (Andrean im Crystals-Forum), 35 offen (3 von uns nachgestellt, 2 neue Fixes, 30 nicht gezielt prüfbar; [Teststand](BUGFIXES.md#teststand)) – Prüfliste in [Analyse/Bericht_Fehler_Patches.md](Analyse/Bericht_Fehler_Patches.md) |
-
-Welcher Fehler wie behoben ist und was bewusst nicht geändert wurde: [Bauen/FIXES.md](Bauen/FIXES.md).
-
-## Bauen (Windows und Linux)
-
-Ausführlich in [START_HIER.md](START_HIER.md) und [Bauen/BAUEN.md](Bauen/BAUEN.md):
-
-1. Python 3 installieren.
-2. Borland C++ 3.1 besorgen (z. B. https://archive.org/details/bcpp31) und nach `Compiler\` kopieren.
-3. Die eigene `SCHICKM.EXE` aus der GOG-Installation nach `Original\` kopieren (nur zum Vergleich).
-4. `Bauen\BAUEN.bat` → „BYTEGLEICH mit dem Original“ (unter einer Minute).
-5. `BLADEM_STARTEN.bat` startet das Spiel mit der gebauten EXE und den GOG-Daten.
-
-**Linux:** Python 3 und DOSBox (Staging, 0.74 oder DOSBox-X) installieren, Schritte 2 und 3 wie oben, dann
-`python3 Bauen/bauen.py` (bzw. `wichtig` / `alles`) und `bash Linux/starten.sh quelltext`. Mit DOSBox Staging geht beim
-Bauen kurz ein Fenster auf. Einzelheiten im Abschnitt „Linux“ von [Bauen/BAUEN.md](Bauen/BAUEN.md).
-
-## Aufbau
-
-| Ordner | Inhalt |
-|---|---|
-| `Quelle/` | 106 Module in C, Assembler, Miles-Klangbibliothek (`AIL/`), Header, Projekt der Entwicklungsumgebung |
-| `Analyse/` | [Zauberliste](Analyse/Zauberliste.md) ([zauber.json](Analyse/zauber.json)), [Talentliste](Analyse/Talentliste.md) ([talente.json](Analyse/talente.json)), [Gegenstandsliste](Analyse/Gegenstandsliste.md) ([gegenstaende.json](Analyse/gegenstaende.json)), Fehlerliste, Namensliste, Kopierschutz-Bericht, Quelltextkarte, Beschriftungsprüfung, Spieltexte |
-| `Bauen/` | Bau-Paket für Windows und Linux (`bauen.py`, unter Windows über `BAUEN.bat`) |
-| `Werkzeuge/` | Werkzeuge der Bearbeitung |
-| `Referenz/` | der unveränderte Bright-Eyes-Stand |
-
-Lesereihenfolge: [LIESMICH.md](LIESMICH.md). Gesamtbericht: [ABSCHLUSSBERICHT.md](ABSCHLUSSBERICHT.md).
-Fortsetzung: Sternenschweif (DSA 2) im selben Stil, vollständig rekonstruiert.
-
-## Lizenz und Rechte
-
-GPL v2 wie Bright-Eyes ([LICENSE](LICENSE)). Rechte am Spiel bei den Rechteinhabern, kein Originalprogramm, keine
-Spieldaten, kein Compiler im Repository: [RECHTE.md](RECHTE.md).
-
-MooMoo mit Claude, Oktober 2026.
+- Dieses Repo ist ein Fork von [MeowMuhMuhCow/schicksalsklinge](https://github.com/MeowMuhMuhCow/schicksalsklinge), dem rekonstruierten Quelltext des Spiels. Ohne diese Arbeit und das Projekt Bright-Eyes, auf dem sie aufbaut, gäbe es das hier nicht. Dank und Einzelheiten: [README des Hauptprojekts](README_HAUPTPROJEKT.md).
+- **Spieldaten sind nicht enthalten.** Du brauchst eine eigene Kopie des Spiels.
+- Lizenz: [LICENSE](LICENSE), Rechte Dritter: [RECHTE.md](RECHTE.md).

@@ -1,0 +1,103 @@
+# Installieren
+
+Einmal einrichten, danach schreibst du nur noch Abenteuer. Geprüft unter Windows 11 am 16.12.2026.
+
+## Was du brauchst
+
+| Was | Wozu | Woher |
+|---|---|---|
+| Die Schicksalsklinge, **deutsche Fassung** V3.02 | Bilder, Musik und Daten des Spiels | zum Beispiel GOG, „Realms of Arkania“ |
+| Git | das Repo holen | [git-scm.com](https://git-scm.com/) |
+| Python 3 | Bauskripte | [python.org](https://www.python.org/), erprobt mit 3.13 |
+| Node | Prüfen und Durchspielen in der Konsole | [nodejs.org](https://nodejs.org/), erprobt mit 24 |
+| VS Code | der Editor | [code.visualstudio.com](https://code.visualstudio.com/) |
+| MinGW, **32 Bit** | baut das Spiel | [WinLibs GCC 16.2, i686 (ZIP, 283 MB)](https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-i686-posix-dwarf-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip) |
+| Emscripten | baut die Prüfung und die Browser-Fassung | siehe unten, erprobt mit 7.0.5 |
+
+## Einrichten
+
+**1. Das Repo holen**
+
+```powershell
+git clone https://github.com/Ralf1108/RealmsOfArkaniaMod
+cd RealmsOfArkaniaMod
+```
+
+**2. Das Spiel bauen.** Das ZIP von MinGW auspacken, zum Beispiel nach `C:\mingw32`, und den Ordner `bin` angeben:
+
+```powershell
+$env:SCHICK_MINGW_BIN = "C:\mingw32\bin"
+python Nativ/bauen_port.py alles
+```
+
+Nach etwa einer halben Minute liegt das Spiel in `Nativ\build\SCHICK_PORT.EXE`.
+
+**3. Die Prüfung bauen.** Emscripten kommt in einen Ordner neben dem Repo:
+
+```powershell
+git clone https://github.com/emscripten-core/emsdk ..\emsdk
+..\emsdk\emsdk.bat install 7.0.5
+..\emsdk\emsdk.bat activate 7.0.5
+python test/abenteuer/bauen.py
+```
+
+Liegt Emscripten woanders, den Ordner vorher angeben: `$env:EMSDK = "D:\emsdk"`.
+
+**4. Die Erweiterung für VS Code einbauen**
+
+```powershell
+python editor/vscode/packen.py --einbauen
+```
+
+Danach VS Code neu starten.
+
+**5. Testen**
+
+```powershell
+node abenteuer/pruefen.mjs abenteuer/muehle
+```
+
+Steht dort „In Ordnung“, ist alles bereit. Weiter geht es mit [Erste Schritte](dsa-script/erste-schritte.md).
+
+## Wenn das Spiel nicht gefunden wird
+
+Spiel und Werkzeuge suchen im üblichen Ordner von GOG (`C:\Program Files\GOG Galaxy\Games\Realms of Arkania`). Liegt es woanders, den Ordner angeben, in dem `SCHICK.DAT` steht:
+
+```powershell
+$env:DSA_GAME_DIR = "D:\Spiele\Realms of Arkania"
+```
+
+- `$env:…` gilt nur in diesem Fenster. Dauerhaft geht es über „Umgebungsvariablen bearbeiten“ in Windows.
+- In VS Code gibt es dafür die Einstellung `dsaScript.spielordner`.
+
+## Ohne VS Code starten
+
+```powershell
+Nativ\build\SCHICK_PORT.EXE --abenteuer abenteuer\muehle --fenstermodus
+```
+
+- Ohne `--abenteuer` startet die Schicksalsklinge.
+- Spielstände: In den Spielordner schreibt das Spiel nur, wenn es darf, sonst nach `Spielstaende` neben der EXE. Ein eigener Ordner: `$env:DSA_SAVE_DIR = "D:\Spielstaende"`.
+
+## Im Browser spielen
+
+```powershell
+python web/bauen_web.py
+python -m http.server 8080 --bind 127.0.0.1 -d web/dist
+```
+
+1. `http://127.0.0.1:8080/` öffnen.
+2. Den Ordner deines Spiels auswählen. Die Dateien bleiben im Browser, nichts wird hochgeladen.
+3. Unter „Abenteuer“ eines wählen. Dort steht jeder Ordner aus `abenteuer/`.
+
+Hast du ein Abenteuer geändert, baue neu und lade die Seite neu.
+
+## Häufige Meldungen
+
+| Meldung | Was tun |
+|---|---|
+| `gcc.exe nicht gefunden` | `SCHICK_MINGW_BIN` zeigt nicht auf den Ordner `bin` von MinGW |
+| `Zuerst einmal bauen: python test/abenteuer/bauen.py` | Schritt 3 fehlt |
+| `Das Spiel liegt nicht in …` | `DSA_GAME_DIR` setzen, siehe oben |
+
+Linux: Der Bau steht in [Nativ/START_HIER.md](../Nativ/START_HIER.md), mit dieser Fassung ist er nicht geprüft.

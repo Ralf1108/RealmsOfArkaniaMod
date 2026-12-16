@@ -1,5 +1,7 @@
 # Bauen und testen
 
+Für Entwickler, mit den Pfaden auf dem Rechner, auf dem dieses Repo entsteht. Anleitung für alle anderen: [installieren.md](installieren.md).
+
 ## Spieldaten
 
 GOG-Fassung, deutsch, V3.02: `C:\Program Files\GOG Galaxy\Games\Realms of Arkania`. Geprüft am 14.12.2026: `SCHICKM.EXE` hat die verlangte Prüfsumme `4ce035f95ead01a8b2553b4487544e5d`. Nie ins Repo kopieren.
@@ -43,8 +45,8 @@ python Nativ/bauen_port.py alles
 - Ergebnis: `Nativ/build/SCHICK_PORT.EXE` mit `Nativ/build/abenteuer/`. Braucht nur DLLs von Windows, GCC-Bibliotheken sind fest eingebunden (`-static`).
 - Starten: `DSA_GAME_DIR` auf den GOG-Ordner, `DSA_SAVE_DIR` auf einen beschreibbaren Ordner, dann `SCHICK_PORT.EXE --abenteuer <Ordner>`. Geprüft: startet mit der Mühle, Intro läuft. Weiter gespielt hat niemand.
 - Die Pfade nur über die Umgebung setzen. `--build-dir` und `--mingw-bin` wirken nicht überall.
-- **Nie `--prep`**: Es ruft `prepare_sources.py` direkt auf und ändert unter Windows alle Zeilenenden in `Nativ/src/`. Danach `git checkout -- Nativ/src` und `python Nativ/tools/quellen_neu.py`.
-- **Nach dem Bau `git status` ansehen.** Am 16.12.2026 hat auch `alles` ohne `--prep` im Haupt-Checkout `Nativ/src/` umgeschrieben: CRLF und andere Nummern in `abdeckung_liste.tsv` und `dsa_trace_enter`. Im Worktree auf demselben Stand geschah das nicht, die Ursache ist ungeklärt. Die Exe ist trotzdem brauchbar, `git checkout -- Nativ/src` stellt den Stand wieder her.
+- Im Git-Repo erzeugt `bauen_port.py` die Quellen über `quellen_neu.py`, seit dem 16.12.2026 auch mit `--prep`. Vorher rief es `prepare_sources.py` direkt auf und änderte unter Windows alle Zeilenenden in `Nativ/src/`. Das geschah auch ohne `--prep`, wenn nach einem frischen Klon die Dateizeiten durcheinander waren. Geprüft: frischer Klon, Bau aus der PowerShell in 28 Sekunden, danach keine Änderung in `git status`.
+- Unter Windows ruft das Skript den Compiler direkt auf. `bash` war in der PowerShell das von WSL, der Bau brach ab.
 - GCC 16 ist strenger als Emscripten: `return;` in einer Funktion mit Rückgabewert und fehlende `#include` sind Fehler. Gefunden und behoben: `town_step()` in `seg066.c`, `toupper` in `seg002.c`.
 
 Linux und Borland: weiter ungeprüft.
