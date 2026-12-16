@@ -20,7 +20,7 @@ const BILDORDNER = path.join(require('os').tmpdir(), 'dsa-script-hilfe');
 function rohBildUrl(name, b) {
   if (b.gif) {   // schon fertig, etwa das sich drehende Monster
     const g = path.join(BILDORDNER, name + '.gif');
-    try { if (!fs.existsSync(g)) { fs.mkdirSync(BILDORDNER, { recursive: true }); fs.writeFileSync(g, b.gif); } } catch { return null; }
+    try { if (!fs.existsSync(g) || fs.statSync(g).size !== b.gif.length) { fs.mkdirSync(BILDORDNER, { recursive: true }); fs.writeFileSync(g, b.gif); } } catch { return null; }   // neu schreiben, wenn sich das Bild geändert hat
     return vscode.Uri.file(g).toString();
   }
   const f = path.join(BILDORDNER, name + '.png');

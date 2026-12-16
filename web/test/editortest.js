@@ -96,7 +96,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     const r = { text: h?.textContent || 'KEIN HOVER', breite: img?.naturalWidth || 0, gif: /^data:image\/gif/.test(img?.src || '') };
     e.trigger('test', 'editor.action.hideHover', {}); e.trigger('test', 'undo', {}); return r;
   });
-  pruefe(/Lebensenergie: 1W20\+30/.test(mon.text) && /Kämpfen/.test(mon.text) && mon.gif && mon.breite === 64, `Hilfe zu monster.oger mit drehender Figur (${mon.breite} px, GIF ${mon.gif}): ` + mon.text.slice(0, 80));
+  pruefe(/Lebensenergie: 1W20\+30/.test(mon.text) && /Kämpfen/.test(mon.text) && mon.gif && mon.breite === 48, `Hilfe zu monster.oger mit drehender Figur (${mon.breite} px, GIF ${mon.gif}): ` + mon.text.slice(0, 80));
   // namen.json: Zähler über jedem Eintrag, Klick zeigt die Verweise
   await p.click('#ed-dateien button:text-is("namen.json")'); await p.waitForTimeout(1500);
   const zaehler = await p.$$eval('.codelens-decoration', L => L.map(x => x.textContent));

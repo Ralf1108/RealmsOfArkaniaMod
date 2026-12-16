@@ -438,7 +438,7 @@ function spielBild(art, nr) {   // {w, h, rgba} oder null; Monster: nr = {fig, b
   for (let i = 0; i < w * h; i++) { const c = pal[px[i] - basis]; if (!c || (art !== 'kopf' && px[i] === basis)) continue; rgba.set([...c, 255], i * 4); }
   return SPIEL.cache[key] = { w, h, rgba };
 }
-const ABLAUF = [['Gehen', 8], ['Angriff', 21, 45], ['Parade', 25, 49], ['Fernkampf', 33], ['Zaubern', 29], ['Vom Zauber getroffen', 16], ['Tod', 20, 20, true]];   // Eintrag in g_gfx_ani_index, bei Druide und Magier der zweite
+const ABLAUF = [['Gehen', 8], ['Angriff', 21, 45], ['Parade', 25, 49], ['Fernkampf', 33], ['Zaubern', 29], ['Getroffen vom Zauber', 16], ['Tod', 20, 20, true]];   // Eintrag in g_gfx_ani_index, bei Druide und Magier der zweite
 function kampfBilder(sprite, eintrag, richtung, tod) {   // ein Ablauf aus ANI.DAT wie FANI_prepare_*: Bilder samt Versatz, auf eine gemeinsame Fläche gelegt
   const T = spielTabellen(); if (!T) return null;
   const e = SPIEL.exe, u16 = i => e[i] | e[i + 1] << 8, s8 = v => v << 24 >> 24, tab = u16(EXE_DS + 0x2555 + sprite * 4); if (!tab) return null;
@@ -460,8 +460,8 @@ function kampfBilder(sprite, eintrag, richtung, tod) {   // ein Ablauf aus ANI.D
   return B.map(b => { const rgba = new Uint8Array(w * h * 4); for (let y = 0; y < b.h; y++) rgba.set(b.rgba.subarray(y * b.w * 4, (y + 1) * b.w * 4), ((y + b.dy - y0) * w + b.dx - x0) * 4); return { w, h, rgba }; });
 }
 function gifAnimation(bilder, zoom, pause) {   // animiertes GIF aus gleich großen {w, h, rgba}, vergrößert, pause in 1/100 s. Durchsichtig = Farbe 0
-  const w = bilder[0].w * zoom, h = bilder[0].h * zoom, farben = [[0, 0, 0]], nr = new Map(), B = [];
-  const idx = bilder.map(b => { const x = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let s = 0; s < w; s++) { const q = ((y / zoom | 0) * b.w + (s / zoom | 0)) * 4; if (!b.rgba[q + 3]) continue;
+  const w = Math.round(bilder[0].w * zoom), h = Math.round(bilder[0].h * zoom), farben = [[0, 0, 0]], nr = new Map(), B = [];
+  const idx = bilder.map(b => { const x = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let s = 0; s < w; s++) { const q = ((y * b.h / h | 0) * b.w + (s * b.w / w | 0)) * 4; if (!b.rgba[q + 3]) continue;
     const k = b.rgba[q] << 16 | b.rgba[q + 1] << 8 | b.rgba[q + 2]; let f = nr.get(k); if (f === undefined && farben.length < 256) { f = farben.length; nr.set(k, f); farben.push([b.rgba[q], b.rgba[q + 1], b.rgba[q + 2]]); } x[y * w + s] = f || 0; } return x; });
   const u16 = v => B.push(v & 255, v >> 8);
   B.push(...[71, 73, 70, 56, 57, 97]); u16(w); u16(h); B.push(0xf7, 0, 0);
@@ -537,14 +537,14 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
   } else if (g === 'monster') {
     const m = monsterDaten(nr), fig = m && T && SPIEL.exe[0x018680 + m.figur * 5];   // g_gfxtab_figures_main[sprite][0], Bild 0 bis 3 = Blickrichtung
     if (fig) {   // dreht sich: die vier Blickrichtungen nacheinander
-      const B = [0, 1, 2, 3].map(i => spielBild('monster', { fig, bild: i })).filter(Boolean), roh = B[0] && { ...B[0], gif: B.every(x => x.w === B[0].w && x.h === B[0].h) ? gifAnimation(B, 2, 45) : null };
-      const u = roh && info.rohBildUrl?.(`monster_${fig}${roh.gif ? '_dreht' : '_0'}`, roh), A = u ? [`![Drehen](${u}) *Drehen*`] : [];
+      const B = [0, 1, 2, 3].map(i => spielBild('monster', { fig, bild: i })).filter(Boolean), roh = B[0] && { ...B[0], gif: B.every(x => x.w === B[0].w && x.h === B[0].h) ? gifAnimation(B, 1.5, 45) : null };
+      const u = roh && info.rohBildUrl?.(`monster_${fig}${roh.gif ? '_dreht' : '_0'}`, roh), A = u ? [['Drehen', u]] : [];
       const magier = [8, 9, 19, 20].includes(m.figur);   // Druide und Magier kämpfen mit eigenen Abläufen (FANI_prepare_fight_enemy_ani)
       for (const [titel, eintrag, eintragMagier, tod] of ABLAUF) {   // alle Abläufe des Kampfes nebeneinander
-        const K = kampfBilder(m.figur, magier && eintragMagier ? eintragMagier : eintrag, 1, tod), ka = K && { ...K[0], gif: gifAnimation(K, 2, 15) };
-        const ua = ka && info.rohBildUrl?.(`monster_${m.figur}_${eintrag}`, ka); if (ua) A.push(`![${titel}](${ua}) *${titel}*`);
+        const K = kampfBilder(m.figur, magier && eintragMagier ? eintragMagier : eintrag, 1, tod), ka = K && { ...K[0], gif: gifAnimation(K, 1.5, 15) };
+        const ua = ka && info.rohBildUrl?.(`monster_${m.figur}_${eintrag}`, ka); if (ua) A.push([titel, ua]);
       }
-      if (A.length) R.push(A.join(' '));
+      if (A.length) R.push(`| ${A.map(a => a[0]).join(' | ')} |\n|${A.map(() => ':-:').join('|')}|\n| ${A.map(a => `![${a[0]}](${a[1]})`).join(' | ')} |`);   // Tabelle: Namen über den Bildern, alles in einer Zeile
     }
     text();
     if (m) {
