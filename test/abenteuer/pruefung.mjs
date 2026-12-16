@@ -5,6 +5,7 @@ const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } 
 const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
 const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF.replace('1.0', '1.1');
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
+const MU = (datei, ...tausch) => ({ von: 'muehle', datei, tausch });
 // kleines PNG, farben = Zahl verschiedener Farben (Graustufen und Rot)
 import zlib from 'node:zlib';
 const png = (b, h, farben = 2) => {
@@ -16,6 +17,7 @@ const png = (b, h, farben = 2) => {
 };
 const eigen = (z, json, bilder) => nur(KOPF + 'bei zeit_tag\n  ' + z + '\n', { 'ressourcen.json': json, ...bilder });
 const R = '{"bilder": {"halle": "halle.png"}, "gesichter": {"wirt": "wirt.png"}}';
+const R11 = { 'ressourcen.json': '{"halle": "bilder/halle.png", "wirt": "bilder/wirt.png", "land": "bilder/karte.png"}', 'bilder/halle.png': png(208, 135), 'bilder/wirt.png': png(32, 32), 'bilder/karte.png': png(320, 200) };
 const FAELLE = [
   // Einstieg und Fassung
   ['ohne start.abt', { neu: { 'x.abt': KOPF } }, F + 'start.abt fehlt. Dort beginnt jedes Abenteuer'],
@@ -68,7 +70,7 @@ const FAELLE = [
   ['eigener Gegenstand', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\nbei zeit_tag\n  gib gegenstände.feuerauge\n'), GUT],
   ['eigener Gegenstand ohne wie', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  gewicht 3\n'), F + 'start.abt, Zeile 5: gegenstaende.feuerauge: es fehlt die Zeile wie, zum Beispiel wie gegenstände.seil. Von ihm kommen Bild und Art'],
   ['eigener Gegenstand heißt wie einer des Spiels', nur(KOPF + 'gegenstand seil "Seil"\n  wie gegenstände.seil\n'), F + 'start.abt, Zeile 5: gegenstaende.seil gibt es schon im Spiel, bitte einen anderen Namen'],
-  ['eigener Gegenstand Zeile unbekannt', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  farbe 3\n'), F + 'start.abt, Zeile 7: in einem Gegenstand gibt es nur wie, gewicht, preis, artikel und benutzbar, nicht farbe'],
+  ['eigener Gegenstand Zeile unbekannt', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  farbe 3\n'), F + 'start.abt, Zeile 7: in einem Gegenstand gibt es nur wie, gewicht, preis, artikel, benutzbar und icon, nicht farbe'],
   ['eigener Gegenstand wie eigener', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\ngegenstand zweites "Zweites"\n  wie gegenstände.feuerauge\n'), F + 'start.abt, Zeile 12: wie: hier gehört ein Gegenstand des Spiels hin, zum Beispiel gegenstände.seil'],
   ['eigener Gegenstand in Truhe', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\ninhalt kiste = gegenstände.feuerauge\nbei zeit_tag\n  beute kiste\n'), GUT],
   // Grenzen des heutigen Spiels: Hinweis und Ersatz statt Fehler
@@ -164,13 +166,26 @@ const FAELLE = [
   ['Sonnenkönig', G(start), GUT], ['Eingang in der Wand', G(start, 'eingang eingang, nord', 'eingang 0,0,0, nord'), 'eingang: auf Feld 0,0,0 kann niemand stehen'], ['Ebene fehlt', G(start, 'eingang eingang, nord', 'eingang 2,7,14, nord'), 'eingang: Ebene 2 gibt es nicht, der Dungeon hat 2'],
   ['ohne Eingang', G(start, '  eingang eingang, nord\n', ''), F + 'grab.json: der Dungeon braucht im Skript einen eingang'], ['Truhe daneben', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), 'truhe: auf Feld 0,9,11 steht in der Karte keine Truhe (C)'],
   // eigene Wandbilder: bilder marmor "wand" liest wand/wand_00.png ...
-  ['Wandbilder fehlen', { ...G(start, 'bilder marmor "wand"', 'bilder marmor "leer"'), neu: { 'leer/liesmich.txt': '' } }, F + 'leer/wand_00.png fehlt. Ein Satz Wandbilder hat 58 Bilder, wand_00.png bis wand_57.png'],
-  ['Wandbild falsche Größe', { ...G(start), neu: { 'wand/wand_03.png': png(10, 10) } }, F + 'wand/wand_03.png ist 10 x 10 groß, an dieser Stelle muss es 19 x 117 sein'],
-  ['Wandbilder anderer Satz', G(start, 'bilder marmor "wand"', 'bilder holz "wand"'), F + 'wand/wand_03.png ist 19 x 117 groß, an dieser Stelle muss es 19 x 111 sein'],
-  ['Wandbilder zu bunt', { ...G(start), neu: { 'wand/wand_00.png': png(208, 79, 70) } }, F + 'wand/wand_'],
-  ['Wandbilder mit fremder Datei', { ...G(start), neu: { 'wand/wand_58.png': png(4, 4) } }, H + 'wand/wand_58.png: gehört zu keinem Wandbild und bleibt ungenutzt. Ein Satz hat wand_00.png bis wand_57.png'],
-  ['Wandbilder Ordnername', G(start, 'bilder marmor "wand"', 'bilder marmor "Wand"'), F + 'start.abt, Zeile 102: bilder: der Name eines Unterordners'],
-  ['Truhe ohne Skript', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), H + 'grab.json: Ebene 0, Feld 10,11: zu dieser Truhe steht nichts im Skript'], ['stelle auf der Säule', G(start, '  bilder marmor "wand"\n', '  bilder marmor "wand"\n  stelle 0,13,1\n    nichts\n'), 'stelle: das Feld 0,13,1 kann niemand betreten'],
+  ['Wandbilder fehlen', { ...G('ressourcen.json', '"bilder/wand"', '"bilder/leer"'), neu: { 'bilder/leer/liesmich.txt': '' } }, F + 'bilder/leer/wand_00.png fehlt. Ein Satz Wandbilder hat 58 Bilder, wand_00.png bis wand_57.png'],
+  ['Wandbild falsche Größe', { ...G(start), neu: { 'bilder/wand/wand_03.png': png(10, 10) } }, F + 'bilder/wand/wand_03.png ist 10 x 10 groß, an dieser Stelle muss es 19 x 117 sein'],
+  ['Wandbilder anderer Satz', G(start, 'bilder marmor ressourcen.wand', 'bilder holz ressourcen.wand'), F + 'bilder/wand/wand_03.png ist 19 x 117 groß, an dieser Stelle muss es 19 x 111 sein'],
+  ['Wandbilder zu bunt', { ...G(start), neu: { 'bilder/wand/wand_00.png': png(208, 79, 70) } }, F + 'bilder/wand/wand_'],
+  ['Wandbilder mit fremder Datei', { ...G(start), neu: { 'bilder/wand/wand_58.png': png(4, 4) } }, H + 'bilder/wand/wand_58.png: gehört zu keinem Wandbild und bleibt ungenutzt. Ein Satz hat wand_00.png bis wand_57.png'],
+  ['Wandbilder Name falsch', G(start, 'ressourcen.wand', 'ressourcen.wnad'), F + 'start.abt, Zeile 102: ressourcen.wnad steht nicht in ressourcen.json. Gemeint ist vielleicht ressourcen.wand'],
+  ['Wandbilder aus einer Datei', { ...G('ressourcen.json', '"bilder/wand"', '"bilder/wand/wand_00.png"') }, F + 'start.abt, Zeile 102: bilder: bilder/wand/wand_00.png ist eine Datei, hier gehört ein Ordner mit wand_00.png ... hin'],
+  // ressourcen.json ab 1.1: Namen für Dateien, benutzt mit ressourcen.name
+  ['Ressource unbenutzt', MU(start, '  icon ressourcen.pistole\n', ''), H + 'ressourcen.json, Zeile 2: ressourcen.pistole wird nirgends benutzt'],
+  ['Ressource fehlt', MU('ressourcen.json', 'pistole_klein.png', 'pistole.png'), F + 'ressourcen.json, Zeile 2: bilder/pistole.png gibt es nicht'],
+  ['Ressource mit Rückstrich', MU('ressourcen.json', '"bilder/pistole_klein.png"', '"bilder\\\\pistole_klein.png"'), GUT],
+  ['Bild im Ordner ungenannt', { ...MU(start), neu: { 'bilder/alt.png': png(16, 16) } }, H + 'bilder/alt.png: ressourcen.json nennt das nicht, es bleibt ungenutzt'],
+  ['icon mit Ordner', MU('ressourcen.json', '"bilder/pistole_klein.png"', '"bilder"'), F + 'start.abt, Zeile 24: icon: bilder ist ein Ordner, hier gehört eine PNG-Datei hin'],
+  ['icon zu groß', { ...MU(start), neu: { 'bilder/pistole_klein.png': png(20, 20) } }, F + 'bilder/pistole_klein.png: '],
+  ['icon ohne ressourcen', MU(start, 'icon ressourcen.pistole', 'icon "pistole.png"'), F + 'start.abt, Zeile 24: icon: hier gehört ein Name aus ressourcen.json hin, zum Beispiel ressourcen.bild'],
+  ['Bild, Porträt und Karte aus ressourcen', nur(K11 + 'karte ressourcen.land\nbei zeit_tag\n  bild ressourcen.halle\n  gesicht ressourcen.wirt\n  bild_ende\n', R11), GUT],
+  ['Bild aus ressourcen zu klein', { ...nur(K11 + 'karte ressourcen.land\nbei zeit_tag\n  bild ressourcen.halle\n  gesicht ressourcen.wirt\n  bild_ende\n', R11), neu: { ...R11, 'start.abt': K11 + 'karte ressourcen.land\nbei zeit_tag\n  bild ressourcen.halle\n  gesicht ressourcen.wirt\n  bild_ende\n', 'bilder/halle.png': png(100, 100) } }, F + 'bilder/halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
+  ['ressourcen am falschen Platz', nur(K11 + 'karte ressourcen.land\nbei zeit_tag\n  bild ressourcen.halle\n  gesicht ressourcen.wirt\n  gib ressourcen.halle\n', R11), F + 'start.abt, Zeile 9: ressourcen.halle: ein Name aus ressourcen.json steht bei bild, gesicht, icon, karte und bilder im Dungeon'],
+  ['ressourcen in 1.0', nur(KOPF + 'bei zeit_tag\n  bild ressourcen.halle\n', R11), F + 'ressourcen.json'],
+  ['Truhe ohne Skript', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), H + 'grab.json: Ebene 0, Feld 10,11: zu dieser Truhe steht nichts im Skript'], ['stelle auf der Säule', G(start, '  bilder marmor ressourcen.wand\n', '  bilder marmor ressourcen.wand\n  stelle 0,13,1\n    nichts\n'), 'stelle: das Feld 0,13,1 kann niemand betreten'],
   ['Weg versperrt', G(grab, '"#######.########",\n      "#####g#.##C#####"', '"################",\n      "#####g#.##C#####"'), H + 'grab.json, Zeile'],
   ['Treppe auf die Säule', G(grab, '"ziel": [1, 2, 1]', '"ziel": [1, 6, 3]'), F + 'grab.json: Treppe auf Feld 0,1,1: am Ziel 1,6,3 kann niemand stehen'],
   // Bildersatz einer Stadt: "bilder" im Stadtplan

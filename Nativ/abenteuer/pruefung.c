@@ -356,6 +356,7 @@ static void ein_satz(const char *ordner, const char *u)
 /* Unterordner mit Wandbildern eines Dungeons (bilder marmor "wand")? Dann nur fremde Dateien darin melden, die Bilder prueft daten.c */
 static int wandsatz(const char *ordner, const char *u)
 {
+	/* u kann auch bilder/wand sein */
 	static const int anzahl[3] = { 58, 58, 61 }; const struct skript_dungeon *k; char pfad[4400], *w = NULL; int i, n = 0, nr; DIR *d; struct dirent *e; struct skript_quelle q;
 
 	for (i = 1; i <= 15; i++) if ((k = skript_dungeon(i)) && k->wand && !strcmp(k->wand, u)) { w = k->wand; if (anzahl[(int)k->bilder] > n) n = anzahl[(int)k->bilder]; }
@@ -368,6 +369,27 @@ static int wandsatz(const char *ordner, const char *u)
 		if (sscanf(e->d_name, "wand_%2d.pn%c", &nr, &rest) == 2 && rest == 'g' && strlen(e->d_name) == 11 && nr < n) continue;
 		snprintf(z, sizeof(z), "%s/%s", u, e->d_name); q.datei = z; q.zeile = 0;
 		hinweis(q, "gehört zu keinem Wandbild und bleibt ungenutzt. Ein Satz hat wand_00.png bis wand_%02d.png", n - 1);
+	}
+	closedir(d); return 1;
+}
+/* Ordner, in dem Dateien aus ressourcen.json liegen (ab 1.1, etwa bilder/)? Dann ist er kein Bildersatz einer Stadt. Was darin niemand nennt, ist ein Hinweis */
+static int ressourcenordner(const char *ordner, const char *u)
+{
+	const size_t l = strlen(u); const char *r; char pfad[4400], v[300]; int i, da = 0; DIR *d, *s; struct dirent *e; struct skript_quelle q;
+
+	for (i = 0; !da && (r = skript_ressource_nr(i, NULL)); i++) da = !strncmp(r, u, l) && (r[l] == '/' || !r[l]);
+	if (!da) return 0;
+	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, u);
+	if (!(d = opendir(pfad))) return 1;
+	while ((e = readdir(d))) {
+		static char z[300]; int genannt = 0;
+		if (e->d_name[0] == '.') continue;
+		snprintf(v, sizeof(v), "%s/%s", u, e->d_name);
+		for (i = 0; !genannt && (r = skript_ressource_nr(i, NULL)); i++) genannt = !strcmp(r, v);
+		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, v);
+		if ((s = opendir(pfad))) { closedir(s); if (genannt ? wandsatz(ordner, v) : ressourcenordner(ordner, v)) continue; }
+		else if (genannt) continue;
+		snprintf(z, sizeof(z), "%s", v); q.datei = z; q.zeile = 0; hinweis(q, "ressourcen.json nennt das nicht, es bleibt ungenutzt");
 	}
 	closedir(d); return 1;
 }
@@ -384,7 +406,7 @@ static void stadtbilder(const char *ordner)
 	while ((e = readdir(d))) {
 		if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle")) continue;
 		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name);
-		if ((s = opendir(pfad))) { closedir(s); if (!wandsatz(ordner, e->d_name)) ein_satz(ordner, e->d_name); }
+		if ((s = opendir(pfad))) { closedir(s); if (!wandsatz(ordner, e->d_name) && !ressourcenordner(ordner, e->d_name)) ein_satz(ordner, e->d_name); }
 	}
 	closedir(d);
 }
@@ -410,6 +432,7 @@ static void dateien(const char *ordner)
 			if ((pfad = ressourcen_karte_pfad()) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;
 			for (k = 0; k < 2; k++) for (nr = k ? 71 : 37; !da && nr < (k ? 71 : 37) + SKRIPT_EIGENE_BILDER; nr++) if ((pfad = skript_ressource_pfad(k ? 'h' : 'a', nr, NULL)) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;
 			for (k = 0; !da && (pfad = daten_gegenstandsbild_datei(k)); k++) da = !strcmp(pfad, n);
+			for (k = 0; !da && (pfad = skript_ressource_nr(k, NULL)); k++) da = !strcmp(pfad, n);
 			if (!da) hinweis(q, "ressourcen.json nennt dieses Bild nicht, es bleibt ungenutzt");
 		}
 	}

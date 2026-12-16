@@ -57,6 +57,9 @@ exports.run = async function () {
     const nj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'namen.json')); await vscode.workspace.openTextDocument(nj);
     const lens = await vscode.commands.executeCommand('vscode.executeCodeLensProvider', nj);
     pruef('Zähler über namen.json', lens && lens.some(l => /2 Verweise/.test(l.command?.title || '')), lens && lens.map(l => l.command?.title));
+    const re = await vscode.commands.executeCommand('vscode.executeDocumentRenameProvider', uri, new vscode.Position(za, dok.lineAt(za).text.indexOf('ankunft')), 'ankommen');
+    const reDateien = re ? re.entries().map(([u, E]) => path.basename(u.fsPath) + ':' + E.map(e => e.newText).join()) : [];
+    pruef('Umbenennen texte.ankunft', reDateien.some(x => x.startsWith('start.abt:ankommen')) && reDateien.some(x => x.startsWith('texte_de.json:ankommen')), reDateien);
     const dj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'dorf.json')), dd = await vscode.workspace.openTextDocument(dj), dk = dd.getText().split(/\r?\n/).findIndex(s => s.includes('"K"'));
     const hj = await vscode.commands.executeCommand('vscode.executeHoverProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('namen.') + 3));
     pruef('Hilfe zu namen. im Stadtplan', hj.flatMap(x => x.contents.map(c => c.value || String(c))).join().includes('Krämerladen'));

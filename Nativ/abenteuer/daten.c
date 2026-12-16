@@ -211,7 +211,7 @@ static void schrift(struct puffer *z, const struct wert *k)
 	fest(z, s);
 }
 
-static struct { char name[56]; struct puffer z; } fertig[2 * 52 + 3 * 15 + 1];
+static struct { char name[56]; struct puffer z; } fertig[2 * 52 + 3 * 15 + 1 + 15];	/* + 15 Wandsaetze */
 static int fertig_n, ersetzen;	/* ersetzen: die Staedte neu, nach einem Wechsel der Sprache */
 static void ablegen(const char *name, const char *endung, struct puffer z)
 {
@@ -530,6 +530,14 @@ static void png_da(const struct wert *k, const char *ordner, const char *name)
 /* eigene Gegenstandsbilder: erst nach dem Skript, denn erst dann sind die Gegenstaende bekannt */
 static struct { char name[60], pfad[4400], datei[200]; int zeile; } gbild[SKRIPT_EIGENE_GEGENSTAENDE]; static int gbild_n;
 const char *daten_gegenstandsbild_datei(int i) { return i < gbild_n ? gbild[i].datei : NULL; }
+/* icon ressourcen.name im Gegenstand (ab 1.1), aus skript.c. Zweimal derselbe Gegenstand: der zweite gilt (die Pruefung liest das Skript mehrmals) */
+void daten_icon(const char *gegenstand, const char *datei, const char *pfad, int zeile)
+{
+	int i;
+	for (i = 0; i < gbild_n && strcmp(gbild[i].name, gegenstand); i++) { }
+	if (i == gbild_n) { if (gbild_n == SKRIPT_EIGENE_GEGENSTAENDE) return; gbild_n++; }
+	snprintf(gbild[i].name, sizeof(gbild[0].name), "%s", gegenstand); snprintf(gbild[i].datei, sizeof(gbild[0].datei), "%s", datei); snprintf(gbild[i].pfad, sizeof(gbild[0].pfad), "%s", pfad); gbild[i].zeile = zeile;
+}
 const char *daten_gegenstandsbilder(void)
 {
 	char n[80]; int32_t w; int i; const char *e; const struct skript_gegenstand *g;
@@ -547,14 +555,30 @@ const char *daten_gegenstandsbilder(void)
 	}
 	return NULL;
 }
-const char *daten_ressourcen(const char *ordner)
+const char *daten_ressourcen(const char *ordner, int fassung)
 {
 	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *g, *k; const char *f; char pfad[4400];
 
-	ressourcen_karte(NULL); gbild_n = 0;
+	ressourcen_karte(NULL); ressourcen_ordner(ordner); gbild_n = 0;
 	if (setjmp(sprung)) return meldung;
 	if (!(t = inhalt(ordner, "ressourcen"))) return NULL;
-	w = lies_json(t); schluessel(w, "karte bilder gesichter gegenstände gegenstaende");
+	w = lies_json(t); art(w, OBJEKT);
+	for (g = w->kind; g && (g->art != OBJEKT); g = g->weiter) { }
+	if (!g && w->kind && fassung >= 101) {	/* ab 1.1: nur Namen fuer Dateien und Ordner, {"pistole": "bilder/pistole.png", "wand": "bilder/wand"}. Wofuer, sagt das Skript */
+		for (k = w->kind; k; k = k->weiter) if (strcmp(k->name, "notiz")) {
+			char d[200]; int i, ordner_ist; DIR *o; FILE *da;
+			art(k, TEXT); snprintf(d, sizeof(d), "%s", k->text); for (i = 0; d[i]; i++) if (d[i] == '\\') d[i] = '/';
+			if (!d[0] || d[0] == '/' || strstr(d, "..") || strchr(d, ':')) fehler(k->zeile, "%s: eine Datei oder ein Ordner im Ordner des Abenteuers, zum Beispiel \"bilder/%s.png\"", k->name, k->name);
+			while (strlen(d) > 1 && d[strlen(d) - 1] == '/') d[strlen(d) - 1] = 0;
+			snprintf(pfad, sizeof(pfad), "%s/%s", ordner, d);
+			if ((o = opendir(pfad))) { closedir(o); ordner_ist = 1; }
+			else if ((da = fopen(pfad, "rb"))) { fclose(da); ordner_ist = 0; if (strlen(d) < 5 || strcmp(d + strlen(d) - 4, ".png")) fehler(k->zeile, "%s: Bilder sind PNG-Dateien, mit .png am Ende", d); }
+			else fehler(k->zeile, "%s gibt es nicht", d);
+			if ((f = skript_ressource_datei(k->name, d, ordner, k->zeile, ordner_ist))) fehler(k->zeile, "%s", f);
+		}
+		weg(w); free(t); return NULL;
+	}
+	schluessel(w, "karte bilder gesichter gegenstände gegenstaende");
 	for (g = w->kind; g; g = g->weiter) if (!strcmp(g->name, "karte")) {
 		png_da(g, ordner, "karte"); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, g->text); ressourcen_karte(pfad);
 	} else if (!strcmp(g->name, "gegenstände") || !strcmp(g->name, "gegenstaende")) {

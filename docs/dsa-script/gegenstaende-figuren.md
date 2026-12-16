@@ -24,6 +24,7 @@ gegenstand feuerauge "Feuerauge"       # Name im Skript, Name im Spiel (höchste
   preis 9000                           # Heller, ebenso
   artikel das                          # der, die oder das, ebenso
   benutzbar                            # Benutzen fragt das Skript
+  icon ressourcen.feuerauge            # ab 1.1: eigenes Bild, 16 x 16, Name aus ressourcen.json
 
 bei neues_spiel
   gib gegenstände.feuerauge
@@ -38,7 +39,7 @@ Im Skript heißt er dann `gegenstände.feuerauge`, wie die des Spiels: `gib`, `n
 - **Benutzen:** Ohne `benutzbar` sagt das Spiel „… kann nicht benutzt werden“, auch wenn das Vorbild eine Wirkung hat. Mit `benutzbar` läuft der Block `bei gegenstand_benutzt`. Kräuter und Tränke als Vorbild wirken wie dieses.
 - **Händler** führen eigene Gegenstände nicht. Verkaufen kann man sie zum Preis aus dem Skript.
 - **Truhen:** Eigene Gegenstände gehen in `inhalt` wie die des Spiels. Mehr als 20 Dinge in einer Truhe zeigt das Spiel seitenweise.
-- **Bild:** Ein eigenes Bild, 16 × 16 Bildpunkte als PNG, steht in `ressourcen.json` unter `"gegenstände"`, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts). Ohne Eintrag das Bild des Vorbilds.
+- **Bild:** Ein eigenes Bild, 16 × 16 Bildpunkte als PNG: ab 1.1 mit `icon ressourcen.name` im Block des Gegenstands, in 1.0 in `ressourcen.json` unter `"gegenstände"`, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts). Ohne das Bild des Vorbilds.
 - **Voller Name:** Jeder eigene Gegenstand heißt auch `gegenstände.<kürzel>.<name>`, etwa `gegenstände.al_anfa.feuerauge`. Unter diesem Namen kennen ihn andere Abenteuer.
 - **Nummern** vergibt das Spiel beim Laden. Im Spielstand steht zu jedem eigenen Gegenstand ein Steckbrief mit dem vollen Namen, darüber findet das Laden ihn wieder. Umsortieren und Entfernen schadet alten Spielständen also nicht: Ein entfernter Gegenstand bleibt bei den Helden, so wie er war.
 

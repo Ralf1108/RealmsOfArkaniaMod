@@ -11,7 +11,7 @@ const WORTBEREICH = new RegExp(`[${'A-Za-z0-9_äöüÄÖÜß'}]+(?:\\.[${'A-Za-z
 
 function info(dok) {
   const o = K.ordnerVon(dok.uri.fsPath) || path.dirname(dok.uri.fsPath);
-  if (!infos.has(o)) infos.set(o, K.abenteuer(o));
+  if (!infos.has(o)) { const i = K.abenteuer(o); i.bildUrl = d => vscode.Uri.file(path.join(o, d)).toString(); infos.set(o, i); }   // bildUrl: Vorschau in der Hilfe zu ressourcen.x
   return infos.get(o);
 }
 
@@ -96,9 +96,9 @@ function jsonVorschlaege(dok, pos) {   // in "texte.| und "namen.|, feste Werte 
   const bereich = new vscode.Range(pos.line, pos.character - r.teil.length, pos.line, pos.character);
   return r.liste.map(v => { const c = new vscode.CompletionItem(v.label, vscode.CompletionItemKind[v.art === 'name' ? 'EnumMember' : 'Text']); c.detail = v.detail; c.documentation = new vscode.MarkdownString(v.doku); c.range = bereich; return c; });
 }
-// über jedem Eintrag in texte_de.json und namen.json: wie viele Stellen ihn nennen, ein Klick zeigt sie
+// über jedem Eintrag in texte_de.json, namen.json und ressourcen.json: wie viele Stellen ihn nennen, ein Klick zeigt sie
 function zaehler(dok) {
-  const n = path.basename(dok.uri.fsPath), art = n === 'namen.json' ? 'namen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null;
+  const n = path.basename(dok.uri.fsPath), art = n === 'namen.json' ? 'namen' : n === 'ressourcen.json' ? 'ressourcen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null;
   if (!art || !imAbenteuer(dok)) return [];
   const i = info(dok), R = [];
   for (let z = 0; z < dok.lineCount; z++) {
@@ -107,6 +107,21 @@ function zaehler(dok) {
     R.push(new vscode.CodeLens(new vscode.Range(z, 0, z, 0), { title: L2.length ? `${L2.length} ${L2.length === 1 ? 'Verweis' : 'Verweise'}` : 'nirgends benutzt', command: L2.length ? 'editor.action.showReferences' : '', arguments: [dok.uri, pos, L2] }));
   }
   return R;
+}
+
+/* ---------- Umbenennen (F2): texte.x, namen.x, ressourcen.x in allen Dateien des Abenteuers ---------- */
+function umbenennenVorbereiten(dok, pos) {
+  if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos);
+  if (!w || !/^(texte|namen|ressourcen)\./i.test(w.wort)) throw new Error('Umbenennen geht bei texte., namen. und ressourcen.');
+  const name = w.wort.slice(w.wort.indexOf('.') + 1), r = new vscode.Range(w.bereich.end.line, w.bereich.end.character - name.length, w.bereich.end.line, w.bereich.end.character);
+  return { range: r, placeholder: name };
+}
+async function umbenennen(dok, pos, neu) {
+  if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); if (!w) return;
+  const i = info(dok), r = K.umbenennen(w.wort, neu, i); if (r.fehler) throw new Error(r.fehler);
+  const e = new vscode.WorkspaceEdit();
+  for (const a of r.aenderungen) e.replace(vscode.Uri.file(path.join(i.ordner, a.datei)), new vscode.Range(a.zeile - 1, a.spalte, a.zeile - 1, a.spalte + a.laenge), a.text);
+  return e;
 }
 
 /* ---------- Prüfung: abenteuer/pruefen.mjs, Meldungen als Markierungen ---------- */
@@ -203,6 +218,7 @@ function activate(ctx) {
     vscode.languages.registerDefinitionProvider(JSON_DOK, { provideDefinition: jsonDefinition }),
     vscode.languages.registerCompletionItemProvider(JSON_DOK, { provideCompletionItems: jsonVorschlaege }, '.', '"'),
     vscode.languages.registerCodeLensProvider(JSON_DOK, { provideCodeLenses: zaehler }),
+    vscode.languages.registerRenameProvider([SPRACHE, ...JSON_DOK], { prepareRename: umbenennenVorbereiten, provideRenameEdits: umbenennen }),
     vscode.workspace.onDidSaveTextDocument(d => {
       const o = K.ordnerVon(d.uri.fsPath); if (!o) return;
       if (/\.(abt|json)$/.test(d.uri.fsPath)) infos.delete(o);   // Skripte und JSON-Dateien: eigene Namen, Texte, Verweise

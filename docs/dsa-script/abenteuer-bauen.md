@@ -13,8 +13,8 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 | `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
 | `texte_de.json`, `texte_en.json` … | freiwillig, ab `dsa_script 1.1`: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
 | `namen.json` | freiwillig, ab `dsa_script 1.1`: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
-| Unterordner mit `wand_00.png` … | freiwillig, ab `dsa_script 1.1`: eigene Wandbilder eines Dungeons, `bilder marmor "ordner"`, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
-| `ressourcen.json`, `*.png` | freiwillig: eigene Ortsbilder, Porträts, Gegenstände und Landkarte, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts) |
+| `bilder/wand/` mit `wand_00.png` … | freiwillig, ab `dsa_script 1.1`: eigene Wandbilder eines Dungeons, `bilder marmor ressourcen.wand`, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
+| `ressourcen.json`, `bilder/` | freiwillig: Namen für eigene Bilder in `bilder/`, im Skript `ressourcen.name` bei Ortsbild, Porträt, Gegenstand (`icon`), Landkarte (`karte`) und Wänden, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts) |
 | andere Unterordner | freiwillig: je einer ist ein Bildersatz für Städte, siehe [bilder.md](bilder.md#bildersatz-einer-stadt). Ausnahme `quelle/`: Rohmaterial, kommt nicht ins Spiel |
 | `versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](spielstaende.md). Nicht von Hand ändern |
 | `nutzung.json` | schreibt das Werkzeug: wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt, siehe [Talente und Zauber zählen](talente.md). Nicht von Hand ändern |

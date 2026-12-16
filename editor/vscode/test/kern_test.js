@@ -120,6 +120,23 @@ pruef('Verweise auf namen.haus_der_witwe: Skript, Stadtplan, Eintrag', vw.length
 const vt = K.verweise('texte.brunnen_geruecht', vorlage); pruef('Verweise auf texte.brunnen_geruecht', vt.some(v => v.datei === 'start.abt') && vt.some(v => v.datei === 'texte_de.json'), vt);
 pruef('Verweis mit Umlaut im Namen', K.verweise('texte.brunnen_gerücht', vorlage).length === vt.length);
 pruef('Übersetzung zählt als Verweis', K.verweise('texte.feuerauge_glueht', bs).some(v => v.datei === 'texte_en.json'));
+// ressourcen.json ab 1.1: Namen für Dateien, im Skript ressourcen.name
+const mu = K.abenteuer(path.join(REPO, 'abenteuer/muehle'));
+pruef('ressourcen.json gelesen', mu.ressourcen.get('pistole')?.text === 'bilder/pistole_klein.png', [...mu.ressourcen]);
+pruef('Vorschlag ressourcen.', labels(K.vorschlaege('  icon ressourcen.pi', mu, L)).includes('pistole'));
+const hr = K.hilfe('ressourcen.pistole', '', { ...mu, bildUrl: d => 'datei:' + d }, L); pruef('Hilfe zu ressourcen. mit Bild', hr.includes('bilder/pistole_klein.png') && hr.includes('![bilder/pistole_klein.png](datei:bilder/pistole_klein.png)'), hr);
+pruef('Gehe zu ressourcen.json', K.definition('ressourcen.pistole', '', mu)?.datei.endsWith('ressourcen.json'));
+pruef('Verweise auf ressourcen.pistole', K.verweise('ressourcen.pistole', mu).map(v => v.datei).sort().join() === 'ressourcen.json,start.abt');
+// Umbenennen: Eintrag, Verweise in Skript und JSON, Übersetzungen
+const um = K.umbenennen('namen.haus_der_witwe', 'witwenhaus', vorlage).aenderungen || [];
+pruef('Umbenennen namen.: Skript, Stadtplan, Eintrag', um.length === 3 && um.every(a => a.text === 'witwenhaus') && um.some(a => a.datei === 'dorf.json') && um.some(a => a.datei === 'namen.json'), um);
+const zs = vorlage.zeilen['start.abt'], a0 = um.find(a => a.datei === 'start.abt'); pruef('Umbenennen trifft nur den Namen', zs[a0.zeile - 1].substr(a0.spalte, a0.laenge) === 'haus_der_witwe', zs[a0.zeile - 1]);
+const aj = um.find(a => a.datei === 'dorf.json'); pruef('Umbenennen in JSON trifft nur den Namen', vorlage.json['dorf.json'][aj.zeile - 1].substr(aj.spalte, aj.laenge) === 'haus_der_witwe');
+pruef('Umbenennen mit Übersetzung', (K.umbenennen('texte.feuerauge_glueht', 'glut', bs).aenderungen || []).some(a => a.datei === 'texte_en.json'));
+pruef('Umbenennen: Name schon da', /gibt es schon/.test(K.umbenennen('texte.ankunft', 'brunnen_geruecht', vorlage).fehler));
+pruef('Umbenennen: falsche Zeichen', /Kleinbuchstaben/.test(K.umbenennen('texte.ankunft', 'An Kunft', vorlage).fehler));
+pruef('Umbenennen: Vorsatz darf mit', (K.umbenennen('texte.ankunft', 'texte.ankommen', vorlage).aenderungen || [])[0]?.text === 'ankommen');
+pruef('Umbenennen: kein texte.', /geht bei texte/.test(K.umbenennen('gegenstände.seil', 'x', vorlage).fehler));
 pruef('Vorschlag namen.', labels(K.vorschlaege('  ort dorf namen.', vorlage, L)).includes('birkenau'));
 pruef('Hilfe zu namen.birkenau', /Birkenau/.test(K.hilfe('namen.birkenau', '', vorlage, L) || ''));
 pruef('Gehe zu namen.birkenau', (K.definition('namen.birkenau', '', vorlage) || {}).datei?.endsWith('namen.json'));

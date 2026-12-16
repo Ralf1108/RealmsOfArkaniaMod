@@ -8,9 +8,9 @@ Alle Dateien eines Abenteuers:
 |---|---|---|
 | `start.abt`, weitere `*.abt` | was geschieht: Handlung, Gespräche, Truhen, Orte und Wege, siehe [sprache.md](sprache.md) | Text |
 | `*.json` | was da ist: Stadtpläne, Dungeonkarten, Kämpfe | JSON |
-| `<ordner>/wand_00.png` … | Wandbilder für Dungeons als PNG, freiwillig, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) | PNG |
+| `bilder/wand/wand_00.png` … | Wandbilder für Dungeons als PNG, freiwillig, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) | PNG |
 | `*.NVF` | Wandbilder im Format des Spiels, der ältere Weg | binär |
-| `ressourcen.json`, `*.png` | eigene Bilder, freiwillig, siehe [bilder.md](bilder.md) | JSON, PNG |
+| `ressourcen.json`, `bilder/*.png` | eigene Bilder, freiwillig, siehe [bilder.md](bilder.md) | JSON, PNG |
 
 Alle liegen direkt im Ordner des Abenteuers. Es gibt keinen Übersetzungsschritt: Das Spiel liest JSON selbst und prüft es beim Start. Fehler nennt es mit Datei und Zeile, zum Beispiel `flomersheim.json, Zeile 26: K auf Feld 7,5: vor der Tür ist keine Straße`.
 

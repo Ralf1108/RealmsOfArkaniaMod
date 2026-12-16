@@ -2,9 +2,9 @@
 
 Eigene Bilder sind normale PNG-Dateien im Ordner deines Abenteuers. So geht es:
 
-1. **Umwandeln:** `python abenteuer/bild.py ort mein_bild.jpg abenteuer/mein_abenteuer/tempel_alt.png` bringt ein Bild auf die richtige Größe und Farbzahl. Einmal vorher: `pip install pillow`.
-2. **Eintragen:** in `ressourcen.json` einen Namen geben.
-3. **Benutzen:** im Skript `bild bilder.tempel_alt`.
+1. **Umwandeln:** `python abenteuer/bild.py ort mein_bild.jpg abenteuer/mein_abenteuer/bilder/tempel_alt.png` bringt ein Bild auf die richtige Größe und Farbzahl. Einmal vorher: `pip install pillow`.
+2. **Eintragen:** in `ressourcen.json` einen Namen geben: `"tempel_alt": "bilder/tempel_alt.png"`.
+3. **Benutzen:** im Skript `bild ressourcen.tempel_alt`.
 
 | Was | `bild.py` mit | Größe |
 |---|---|---|
@@ -17,7 +17,39 @@ Häuser und Himmel einer Stadt: [Bildersatz einer Stadt](#bildersatz-einer-stadt
 
 ## Eigene Bilder und Porträts
 
-Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. `ressourcen.json` gibt jedem PNG im Ordner des Abenteuers einen Namen:
+Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. Sie liegen am besten im Unterordner `bilder/`. Ab `dsa_script 1.1` gibt `ressourcen.json` jeder Datei nur einen Namen, wofür sie dient, sagt das Skript:
+
+```json
+{
+ "landkarte": "bilder/karte.png",
+ "borontempel": "bilder/borontempel.png",
+ "gubbruz": "bilder/gubbruz.png",
+ "feuerauge": "bilder/feuerauge.png",
+ "wand": "bilder/wand"
+}
+```
+
+```
+karte ressourcen.landkarte              # oben im Skript, außerhalb von Blöcken
+
+gegenstand feuerauge namen.feuerauge
+  wie gegenstände.kristall
+  icon ressourcen.feuerauge             # Bild im Gepäck
+
+dungeon grab "grab"
+  bilder marmor ressourcen.wand         # Ordner mit Wandbildern
+
+bei zeit_tag
+  bild ressourcen.borontempel           # Ortsbild
+  gesicht ressourcen.gubbruz            # Porträt, ebenso bei dialog, dialog_kurz und begleiter
+```
+
+- Pfade stehen mit `/`, ein `\` wird dazu. Ein Name ist ein Bild oder ein Ordner.
+- Derselbe Name kann an mehreren Stellen stehen. Ob Größe und Farben zur Stelle passen, prüft das Spiel beim Laden.
+- Im Editor (VS Code und Browser) schlägt `ressourcen.` die Namen vor, die Hilfe zeigt das Bild, F12 springt in `ressourcen.json`, Umschalt+F12 zeigt alle Stellen, F2 benennt überall um.
+- Eine Datei in `bilder/`, die `ressourcen.json` nicht nennt, und ein Name, den das Skript nicht nutzt, sind Hinweise.
+
+**Die alte Form**, in 1.0 die einzige, gilt weiter: Gruppen mit festem Zweck, im Skript heißen die Bilder dann wie die des Spiels (`bild bilder.borontempel`, `gesicht gesichter.gubbruz`), ein Gegenstandsbild gehört zum Gegenstand gleichen Namens:
 
 ```json
 {
@@ -28,16 +60,16 @@ Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. `ressourcen.
 }
 ```
 
-Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesicht gesichter.gubbruz`, ebenso bei `dialog_kurz` und überall, wo ein Porträt steht.
+In der alten Form liegen die Bilder direkt im Ordner des Abenteuers. Ist ein Wert ein Gruppenobjekt wie `"bilder": {…}`, gilt die ganze Datei als alte Form.
 
-| Gruppe | Größe | Farben | Nummern |
+| Verwendung (alte Gruppe) | Größe | Farben | Nummern |
 |---|---|---|---|
-| `bilder` | 208 x 135, ganz deckend | höchstens 31 beliebige und Schwarz. Schwarz ist immer Farbe 0, mit ihr malt das Spiel die Oberfläche um das Bild | ab 37, hinter den 36 des Spiels |
-| `gesichter` | 32 x 32 | jede Farbe wird zur nächsten der 32 festen Porträtfarben des Spiels | ab 71, hinter den 71 des Spiels |
-| `gegenstände` | 16 x 16, durchsichtig erlaubt | jede Farbe wird zur nächsten der 31 Farben der Gegenstandsbilder, durchsichtig bleibt durchsichtig | nur für Gegenstände aus `gegenstand`. Die Datei reist unverändert im Spielstand und in der Übergabe mit |
-| `karte` | 320 x 200, ganz deckend | höchstens 31 beliebige, die 32. ist die rote Reisespur des Spiels | ersetzt die Landkarte des Spiels |
+| `bild` (`bilder`) | 208 x 135, ganz deckend | höchstens 31 beliebige und Schwarz. Schwarz ist immer Farbe 0, mit ihr malt das Spiel die Oberfläche um das Bild | ab 37, hinter den 36 des Spiels |
+| `gesicht` (`gesichter`) | 32 x 32 | jede Farbe wird zur nächsten der 32 festen Porträtfarben des Spiels | ab 71, hinter den 71 des Spiels |
+| `icon` (`gegenstände`) | 16 x 16, durchsichtig erlaubt | jede Farbe wird zur nächsten der 31 Farben der Gegenstandsbilder, durchsichtig bleibt durchsichtig | nur für Gegenstände aus `gegenstand`. Die Datei reist unverändert im Spielstand und in der Übergabe mit |
+| `karte` (`karte`) | 320 x 200, ganz deckend | höchstens 31 beliebige, die 32. ist die rote Reisespur des Spiels | ersetzt die Landkarte des Spiels |
 
-- **Namen:** Kleinbuchstaben, Ziffern und `_`. Einen Namen, den es im Spiel schon gibt, etwa `bilder.tempel`, meldet die Prüfung als Fehler. Je Gruppe gehen 100 eigene.
+- **Namen:** Kleinbuchstaben, Ziffern und `_`. In der alten Form meldet die Prüfung einen Namen, den es im Spiel schon gibt, etwa `bilder.tempel`, als Fehler. Je Art gehen 100 eigene Ortsbilder und Porträts.
 - **Umwandeln:** `python abenteuer/bild.py ort <Bild> <Ausgabe.png>` schneidet jedes Bild mittig zu, verkleinert es und setzt es auf 31 Farben. `python abenteuer/bild.py portraet <Bild> <Ausgabe.png>` macht ein Porträt in den Farben des Spiels, `gegenstand` und `karte` ebenso. Braucht `pip install pillow`.
 - **Prüfung:** Beim Start liest das Spiel jedes eingetragene PNG ganz. Falsche Größe, zu viele Farben oder ein unlesbares PNG sind Fehler mit Dateinamen. Ein PNG, das `ressourcen.json` nicht nennt, gibt einen Hinweis.
 - **Landkarte:** ein einziges Bild, kein Name. Das Spiel zeigt es überall, wo es die Landkarte zeigt: auf Reisen, an Kreuzungen und Wegweisern. Eigene Orte malt es als rote Punkte an ihre Lage aus dem Skript, die Reisespur ebenfalls rot. Namen der Orte, Flüsse und Gebirge malt man selbst ins Bild. Umwandeln: `python abenteuer/bild.py karte <Bild> <Ausgabe.png>`. Größer als der Bildschirm geht noch nicht.
@@ -46,7 +78,7 @@ Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesic
 
 ## Bildersatz einer Stadt
 
-Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Was dort fehlt, kommt aus dem Spiel. Andere Städte behalten ihre Bilder. Jeder Unterordner des Abenteuers außer `quelle/` gilt als Bildersatz und wird geprüft.
+Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Was dort fehlt, kommt aus dem Spiel. Andere Städte behalten ihre Bilder. Jeder Unterordner des Abenteuers gilt als Bildersatz und wird geprüft, außer `quelle/` und Ordnern, in denen Dateien aus `ressourcen.json` liegen (etwa `bilder/`).
 
 **Wechsel während des Spiels:** Der Block `bilder` beim Ort im Skript sagt, welcher Satz gerade gilt:
 

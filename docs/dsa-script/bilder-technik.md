@@ -78,22 +78,24 @@ Die Dungeonwände dürfen größer sein als im Original, dafür hat das Basissys
 
 ## Wandbilder der Dungeons
 
-Das Spiel hat drei Sätze Wandbilder: Holz, Marmor und Stein. Im Skript wählt `bilder` beim Dungeon einen davon. Ab `dsa_script 1.1` darf dahinter ein Unterordner stehen, dann kommen die Bilder als PNG aus diesem Ordner:
+Das Spiel hat drei Sätze Wandbilder: Holz, Marmor und Stein. Im Skript wählt `bilder` beim Dungeon einen davon. Ab `dsa_script 1.1` darf dahinter ein Name aus `ressourcen.json` stehen, der einen Ordner nennt, dann kommen die Bilder als PNG aus diesem Ordner:
 
 ```
 dungeon grab "grab"
-  bilder marmor "wand"
+  bilder marmor ressourcen.wand
 ```
+
+In `ressourcen.json` steht dazu `"wand": "bilder/wand"`.
 
 - Im Ordner liegen `wand_00.png` bis `wand_57.png`, bei `stein` bis `wand_60.png`. Was jedes Bild zeigt, steht in der Tabelle unten.
 - Jedes Bild hat genau die Größe des Bildes im gewählten Satz. Sonst meldet die Prüfung einen **Fehler** mit dem Sollmaß. `holz`, `marmor` und `stein` haben verschiedene Maße, das Wort bestimmt also, welche gelten, und wie das Spiel die Bilder anordnet.
 - Alle Bilder zusammen haben höchstens 63 Farben, dazu kommt „durchsichtig“: jeder Punkt mit Alpha unter 128. Mehr Farben sind ein **Fehler**. `python abenteuer/wandbilder.py farben <Ordner>` bringt alle Bilder auf gemeinsame 63 Farben (überschreibt sie).
 - Beim Laden baut das Spiel daraus im Speicher die Datei, die es sonst aus `SCHICK.DAT` liest (`SHIPSL.NVF`, `MARBLESL.NVF` oder `STONESL.NVF`). Diese Datei taucht nirgends auf. Die Farben nummeriert es in der Reihenfolge, in der sie vorkommen; im Spiel kann jede Farbe noch je nach Licht abgedunkelt werden.
 - Einen Satz des Spiels als Vorlage zum Übermalen auspacken: `python abenteuer/wandbilder.py auspacken marmor <Ordner>`. Das sind Originaldaten, nur für dich, nicht veröffentlichen.
-- Mehrere Dungeons dürfen denselben Ordner nennen. Andere Dateien im Ordner meldet die Prüfung als Hinweis.
+- Mehrere Dungeons dürfen denselben Namen nennen. Andere Dateien im Ordner meldet die Prüfung als Hinweis.
 - Neu laden im laufenden Spiel (F9, Editor) baut die Bilder neu, sie gelten beim nächsten Betreten des Dungeons.
 
-Das Wüstengrab (`abenteuer/sonnenkoenig`) nutzt das. Seine Bilder malt `abenteuer/sonnenkoenig/quelle/bilder.py` mit Formeln: `python abenteuer/sonnenkoenig/quelle/bilder.py abenteuer/sonnenkoenig/wand`.
+Das Wüstengrab (`abenteuer/sonnenkoenig`) nutzt das. Seine Bilder malt `abenteuer/sonnenkoenig/quelle/bilder.py` mit Formeln: `python abenteuer/sonnenkoenig/quelle/bilder.py abenteuer/sonnenkoenig/bilder/wand`.
 
 **Geprüft:** Aus den 58 PNG des Wüstengrabs baut das Spiel eine Datei, die Punkt für Punkt dieselben Farben zeigt wie die frühere `MARBLESL.NVF` (`pruefe.mjs --daten`), die Lösung läuft durch den Dungeon. **Nicht geprüft:** `holz` und `stein` mit eigenen Bildern im Spiel angesehen.
 

@@ -21,6 +21,7 @@ gegenstand pistole namen.pistole
   wie gegenstände.armbrust
   gewicht 40
   artikel die
+  icon ressourcen.pistole
 
 bei neues_spiel
   ankunft_tag = heute()

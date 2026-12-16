@@ -126,7 +126,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await bild('neu_geladen');
 
   // Hochladen: Knopf und Ziehen in den Editor. Bild erscheint in der Liste und als Vorschau, das Spiel lädt neu
-  const BILD = path.join(ROOT, 'abenteuer', 'muehle', 'pistole_klein.png');
+  const BILD = path.join(ROOT, 'abenteuer', 'muehle', 'bilder', 'pistole_klein.png');
   await p.setInputFiles('#ed-hoch', BILD);
   await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
   pruefe(/pistole_klein\.png/.test(await p.textContent('#ed-dateien')) && await p.isVisible('#ed-bild') && /^Neu geladen/.test(await status()), 'Bild per Knopf hochgeladen, Vorschau, neu geladen: ' + await status());

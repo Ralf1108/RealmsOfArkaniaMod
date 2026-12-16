@@ -99,7 +99,7 @@ funktion ende()
 
 dungeon grab "grab"
   eingang eingang, nord
-  bilder marmor "wand"
+  bilder marmor ressourcen.wand
 
   stelle eingang einmal
     ausgabe texte.seit_drei_tagen_zieht

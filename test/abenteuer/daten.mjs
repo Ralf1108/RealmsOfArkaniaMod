@@ -53,8 +53,8 @@ export async function datentest(M, grab) {
     rufe('dungeon', GRAB); for (const e of ['DNG', 'DDT', 'DTX']) gleich('grab.' + e, holen('probe.' + e), alt('grab.' + e));
     const l = alt('KAEMPFE.LST'); for (let k = 0; k * 218 < l.length; k++) gleich('Kampf ' + l.readUInt16LE(k * 218), holen(k, M._daten_kampf_lies), l.subarray(k * 218 + 2, k * 218 + 218));
   }
-  // Wandbilder des Wüstengrabs: aus wand/wand_00.png ... muss dasselbe Bild werden wie aus der alten MARBLESL.NVF (Farben dürfen anders nummeriert sein)
-  if (grab) { const G = (await grab()).M, name = G.stringToNewUTF8('wand/MARBLESL.NVF'), n = G._daten_eigen_lies(name, 0, 0), z = G.stringToNewUTF8('x'.repeat(n)); G._daten_eigen_lies(name, z, n);
+  // Wandbilder des Wüstengrabs: aus bilder/wand/wand_00.png ... muss dasselbe Bild werden wie aus der alten MARBLESL.NVF (Farben dürfen anders nummeriert sein)
+  if (grab) { const G = (await grab()).M, name = G.stringToNewUTF8('bilder/wand/MARBLESL.NVF'), n = G._daten_eigen_lies(name, 0, 0), z = G.stringToNewUTF8('x'.repeat(n)); G._daten_eigen_lies(name, z, n);
     const zeigen = d => { const k = d.readUInt16LE(1); let o = 3 + 8 * k; const bilder = []; for (let i = 0; i < k; i++) { const l = d.readUInt32LE(7 + 8 * i); bilder.push([d.readUInt16LE(3 + 8 * i), d.readUInt16LE(5 + 8 * i), d.subarray(o, o + l)]); o += l; }
       const pal = d.subarray(o + 2); return bilder.map(([b, h, p]) => b + 'x' + h + ':' + [...p].map(v => v === 128 ? '-' : [...pal.subarray(3 * (v - 128), 3 * (v - 128) + 3)].join('.')).join(',')).join('|'); };
     const ist = zeigen(Buffer.from(G.HEAPU8.subarray(z, z + n))), soll = (await import('node:crypto')).createHash('sha256').update(ist).digest('hex');

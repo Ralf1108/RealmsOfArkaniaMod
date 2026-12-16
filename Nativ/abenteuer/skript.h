@@ -164,6 +164,8 @@ const char *skript_sprache_jetzt(void);
 int skript_texte_da(void);	/* das Abenteuer hat texte_de.json oder namen.json (ab 1.1): Texte direkt in den Dateien sind ein Hinweis */
 const char *skript_textverweis(const char *wert, const char **fehler);	/* "texte.x" oder "namen.x" aus einer JSON-Datei: der Text in UTF-8, NULL = kein Verweis, *fehler = unbekannt */
 const char *skript_ressource(const char *gruppe, const char *name, const char *ordner, const char *datei);	/* aus ressourcen.json: Fehler oder NULL */
+const char *skript_ressource_datei(const char *name, const char *datei, const char *ordner, int zeile, int ist_ordner);	/* ressourcen.json ab 1.1, Fehler oder NULL */
+const char *skript_ressource_nr(int i, int *ordner);	/* die i-te Datei aus ressourcen.json ab 1.1, NULL = keine mehr */
 const char *skript_ressource_pfad(char art, int32_t nummer, const char **name);	/* art 'a' Bild, 'h' Portraet: Datei des eigenen oder NULL */
 int32_t skript_text_neu(const char *s);					/* gilt bis zum Ende des Ereignisses */
 char *skript_text(int32_t wert);

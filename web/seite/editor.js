@@ -12,11 +12,11 @@ const Editor = (() => {
   const uri = n => monaco.Uri.from({ scheme: 'abenteuer', path: '/' + n });
   const nameVon = u => u.path.slice(1);
 
-  function dateien(unter = '') {   // alle Dateien, eine Ebene Unterordner wie beim Spiel
+  function dateien(unter = '') {   // alle Dateien, zwei Ebenen Unterordner wie beim Spiel (bilder/wand/)
     const R = [];
     for (const n of M.FS.readdir(pfad(unter)).filter(n => n !== '.' && n !== '..').sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b))) {
       const rel = unter ? `${unter}/${n}` : n;
-      if (M.FS.isDir(M.FS.stat(pfad(rel)).mode)) { if (!unter) R.push(...dateien(rel)); } else R.push(rel);
+      if (M.FS.isDir(M.FS.stat(pfad(rel)).mode)) { if (rel.split('/').length <= 2 && rel !== 'quelle') R.push(...dateien(rel)); } else R.push(rel);
     }
     return R;
   }
@@ -70,6 +70,9 @@ const Editor = (() => {
     const texte = {};
     for (const n of dateien().filter(n => /\.(abt|json)$/.test(n) && !n.includes('/'))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
     info = DSAKern.abenteuer(ordner, texte);
+    info.bildUrl = d => {   // Vorschau in der Hilfe zu ressourcen.x: das Bild als data:-Adresse
+      try { const b = M.FS.readFile(pfad(d)); if (b.length > 200000) return null; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return 'data:image/png;base64,' + btoa(s); } catch { return null; }
+    };
   }
 
   function speichern() {
@@ -91,17 +94,21 @@ const Editor = (() => {
     if (!L.length) return;
     const falsch = L.filter(d => !/^[\wäöüÄÖÜß.-]+\.[a-z0-9]+$/i.test(d.name));
     if (falsch.length) { status(`Nicht übernommen: ${falsch.map(d => d.name).join(', ')}. Nur Buchstaben, Ziffern, _ - und ein Punkt vor der Endung, keine Ordner.`, 'schlecht'); return; }
-    const da = dateien(), ersetzt = L.filter(d => da.includes(d.name)).map(d => d.name);
+    // wohin: in den Ordner der offenen Datei; Bilder sonst nach bilder/, wenn es den gibt
+    const istOrdner = o => { try { return M.FS.isDir(M.FS.stat(pfad(o)).mode); } catch { return false; } };
+    const hier = offen?.includes('/') ? offen.slice(0, offen.lastIndexOf('/') + 1) : '';
+    const ziel = d => hier || (BILD.test(d.name) && istOrdner('bilder') ? 'bilder/' : '');
+    const da = dateien(), ersetzt = L.filter(d => da.includes(ziel(d) + d.name)).map(d => ziel(d) + d.name);
     if (ersetzt.length && !confirm(`Ersetzen: ${ersetzt.join(', ')}?`)) return;
     for (const d of L) {
-      const daten = new Uint8Array(await d.arrayBuffer());
-      M.FS.writeFile(pfad(d.name), daten);
-      const e = modelle.get(d.name);
+      const daten = new Uint8Array(await d.arrayBuffer()), n = ziel(d) + d.name;
+      M.FS.writeFile(pfad(n), daten);
+      const e = modelle.get(n);
       if (e) { e.model.setValue(new TextDecoder().decode(daten)); e.gespeichert = e.model.getAlternativeVersionId(); }
     }
     optionen.veraendert?.(); infoNeu();
-    zeigen(L[L.length - 1].name);
-    neuLaden(`${L.map(d => d.name).join(', ')} hochgeladen.`);
+    zeigen(ziel(L[L.length - 1]) + L[L.length - 1].name);
+    neuLaden(`${L.map(d => ziel(d) + d.name).join(', ')} hochgeladen.`);
   }
 
   // Ausgabe des Spiels: Ergebnis des Neuladens
@@ -231,13 +238,28 @@ const Editor = (() => {
     monaco.editor.registerCommand('dsa.verweise', (_, zeile, spalte) => { ed.setPosition({ lineNumber: zeile, column: spalte }); ed.trigger('zaehler', 'editor.action.referenceSearch.trigger', {}); });
     monaco.languages.registerCodeLensProvider('json', {   // über jedem Eintrag in texte_de.json und namen.json: wie viele Stellen ihn nennen
       provideCodeLenses(model) {
-        const n = nameVon(model.uri), art = n === 'namen.json' ? 'namen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null; if (!art) return { lenses: [], dispose() {} };
+        const n = nameVon(model.uri), art = n === 'namen.json' ? 'namen' : n === 'ressourcen.json' ? 'ressourcen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null; if (!art) return { lenses: [], dispose() {} };
         const lenses = model.getLinesContent().flatMap((s, i) => {
           const m = /^\s*"([^"\\]+)"\s*:/.exec(s); if (!m || m[1] === 'notiz') return [];
           const z = DSAKern.verweise(art + '.' + m[1], info).filter(v => v.datei !== n).length, sp = s.indexOf('"') + 2;
           return [{ range: { startLineNumber: i + 1, endLineNumber: i + 1, startColumn: 1, endColumn: 1 }, command: { id: z ? 'dsa.verweise' : '', title: z ? `${z} ${z === 1 ? 'Verweis' : 'Verweise'}` : 'nirgends benutzt', arguments: [i + 1, sp] } }];
         });
         return { lenses, dispose() {} };
+      },
+    });
+    // Umbenennen (F2) von texte.x, namen.x und ressourcen.x in allen Dateien
+    for (const sprache of ['dsa', 'json']) monaco.languages.registerRenameProvider(sprache, {
+      resolveRenameLocation(model, pos) {
+        const w = wortBei(model, pos);
+        if (!w || !/^(texte|namen|ressourcen)\./i.test(w.wort)) return { rejectReason: 'Umbenennen geht bei texte., namen. und ressourcen.', range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column, endColumn: pos.column }, text: '' };
+        const name = w.wort.slice(w.wort.indexOf('.') + 1);
+        return { range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: w.ende - name.length, endColumn: w.ende }, text: name };
+      },
+      provideRenameEdits(model, pos, neu) {
+        const w = wortBei(model, pos), r = w && DSAKern.umbenennen(w.wort, neu, info);
+        if (!r) return { edits: [] };
+        if (r.fehler) return { edits: [], rejectReason: r.fehler };
+        return { edits: r.aenderungen.filter(a => dateien().includes(a.datei)).map(a => { const m = modell(a.datei).model; return { resource: m.uri, versionId: undefined, textEdit: { range: { startLineNumber: a.zeile, endLineNumber: a.zeile, startColumn: a.spalte + 1, endColumn: a.spalte + 1 + a.laenge }, text: a.text } }; }) };
       },
     });
     monaco.editor.registerEditorOpener({ openCodeEditor(_, u, auswahl) { zeigen(nameVon(u)); if (auswahl) { ed.setSelection(auswahl); ed.revealRangeInCenter(auswahl); } return true; } });

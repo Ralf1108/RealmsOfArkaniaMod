@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Malt die Wandbilder des Wuestengrabs als wand_00.png bis wand_57.png.   Aufruf: bilder.py ZIELORDNER  (im Abenteuer: wand)
+"""Malt die Wandbilder des Wuestengrabs als wand_00.png bis wand_57.png.   Aufruf: bilder.py ZIELORDNER  (im Abenteuer: bilder/wand)
 
 Alles hier ist selbst gezeichnet (Formeln, keine Bilder aus dem Spiel). Nur Anzahl, Groesse und Umriss der 58 Bilder
 folgen dem Marmor-Satz, damit die Anzeigeroutinen unveraendert bleiben."""

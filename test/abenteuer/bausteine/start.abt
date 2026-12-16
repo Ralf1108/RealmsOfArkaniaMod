@@ -28,6 +28,7 @@ bei neues_spiel
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
 gegenstand feuerauge namen.feuerauge
   wie gegenstände.kristall
+  icon ressourcen.feuerauge
   gewicht 3
   preis 9000
   artikel das

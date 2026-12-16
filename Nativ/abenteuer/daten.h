@@ -10,12 +10,13 @@ void daten_laden(const char *ordner);			/* alle Dateien, die das Skript nennt, d
 const char *daten_laden_versuch(const char *ordner);	/* ebenso, aber ein Fehler ist das Ergebnis, sonst NULL. Zum Neuladen im laufenden Spiel */
 const char *daten_marken(const char *ordner, const char *name, const char *ort);	/* schon vor dem Skript: meldet jede Marke der Karte mit skript_marke(). Ergebnis: Fehler oder NULL. Fehlt die Datei, sagt das erst daten_laden() */
 const char *daten_stadtbilder(const char *datei);	/* Unterordner mit den Bildern dieser Stadt, NULL = die des Spiels */
+void daten_icon(const char *gegenstand, const char *datei, const char *pfad, int zeile);	/* icon ressourcen.name, ab 1.1 */
 const char *daten_gegenstandsbild_datei(int i);	/* i ab 0: PNG aus ressourcen.json unter "gegenstände", NULL = keines mehr */
 const char *daten_gegenstandsbilder(void);	/* nach dem Skript: die Bilder aus ressourcen.json an die Gegenstaende. Ergebnis: Fehler oder NULL */
 const char *daten_texte(const char *ordner, const char *datei, int *da);	/* texte_<sprache> oder namen (.json), meldet jeden Text mit skript_textname(). Ergebnis: Fehler oder NULL */
 void daten_verweise_zaehlen(const char *ordner);	/* texte.x und namen.x in den JSON-Dateien gelten als benutzt */
 void daten_sprache_neu(void);	/* nach einem Wechsel der Sprache: die Staedte neu */
-const char *daten_ressourcen(const char *ordner);	/* ressourcen.json, schon vor dem Skript: meldet jedes eigene Bild mit skript_ressource(). Ergebnis: Fehler oder NULL */
+const char *daten_ressourcen(const char *ordner, int fassung);	/* ressourcen.json, schon vor dem Skript: meldet jedes eigene Bild mit skript_ressource(), ab 1.1 jede Datei mit skript_ressource_datei(). Ergebnis: Fehler oder NULL */
 const char *daten_eigene(int i, const uint8_t **b, int *n);	/* alle erzeugten Dateien der Reihe nach, NULL = keine mehr */
 int daten_datei(const char *name, uint32_t *laenge);	/* lesbar geoeffnet im Format des Spiels, zum Beispiel "grab.DNG", oder -1 */
 const uint8_t *daten_kampf(int i, int *nummer);		/* i ab 0: struct fight, NULL = Ende */

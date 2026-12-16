@@ -171,6 +171,9 @@ const char *ressourcen_gegenstandsbild(const uint8_t *png, int32_t n, uint8_t *z
 #define SPUR 28
 static char karte_pfad[4400];
 const char *ressourcen_karte_pfad(void) { return karte_pfad[0] ? karte_pfad : NULL; }
+static char ordner_hier[4400];
+void ressourcen_ordner(const char *ordner) { snprintf(ordner_hier, sizeof(ordner_hier), "%s", ordner); }
+static const char *relativ(const char *pfad) { const size_t l = strlen(ordner_hier); return l && !strncmp(pfad, ordner_hier, l) && pfad[l] == '/' ? pfad + l + 1 : strrchr(pfad, '/') ? strrchr(pfad, '/') + 1 : pfad; }
 void ressourcen_karte(const char *pfad) { snprintf(karte_pfad, sizeof(karte_pfad), "%s", pfad ? pfad : ""); }
 static int karte(const char *pfad, uint8_t *ziel)
 {
@@ -229,14 +232,14 @@ const char *ressourcen_pruefen(int i, const char **datei)
 	static uint8_t platz[KARTE_B * KARTE_H + 2 + 96]; const char *name, *pfad; int art;
 
 	if (karte_pfad[0] && !i--) {
-		*datei = strrchr(karte_pfad, '/') ? strrchr(karte_pfad, '/') + 1 : karte_pfad;
+		*datei = relativ(karte_pfad);
 		return karte(karte_pfad, platz) ? "" : meldung;
 	}
 	for (art = 0; art < 2; art++) {
 		const char a = art ? 'h' : 'a'; int32_t nr;
 		for (nr = art ? 71 : 37; nr < (art ? 71 : 37) + SKRIPT_EIGENE_BILDER; nr++) {
 			if (!(pfad = skript_ressource_pfad(a, nr, &name)) || i--) continue;
-			*datei = strrchr(pfad, '/') ? strrchr(pfad, '/') + 1 : pfad;
+			*datei = relativ(pfad);
 			if (art ? kopf(pfad, platz) : ortsbild(pfad, platz)) return "";
 			return meldung;
 		}
