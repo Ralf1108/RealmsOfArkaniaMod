@@ -19,7 +19,6 @@ function zeigeListe() {
   zeile(musik ? 'ok' : 'kann', `Musik: ${musik} Stücke`);
   $('liste').replaceChildren(...li);
   $('los').disabled = !PFLICHT.every(n => da.has(n));
-  $('kaufen').classList.toggle('fehlt-spiel', $('los').disabled);   // ohne Spieldaten: Kaufen bei GOG hervorheben
 }
 
 async function einlesen(dateien) {

@@ -26,7 +26,7 @@ Pflichtdateien: `SCHICK.DAT`, `SCHICKM.EXE` (Tabellen), `GAMES.NAM`. Optional: `
 
 ## Editor neben dem Spiel (ein Spielzeug, Stand 16.12.2026)
 
-Auf der Startseite „Editor neben dem Spiel“ ankreuzen: rechts Monaco (der Editor von VS Code) mit den Dateien des Abenteuers, links das Spiel. „Ausblenden“ gibt dem Spiel die ganze Breite, „Editor“ in der Leiste unten holt ihn zurück. Auf dem Handy liegt der Editor über dem Spiel, dort heißt der Knopf „Zum Spiel“.
+Auf der Startseite den Schalter „Live-Edit“ einschalten (daneben „Intro anzeigen“, beide mit Symbol, Erklärung im Tooltip; der Link zu GOG steckt im Einleitungstext): rechts Monaco (der Editor von VS Code) mit den Dateien des Abenteuers, links das Spiel. „Ausblenden“ gibt dem Spiel die ganze Breite, „Editor“ in der Leiste unten holt ihn zurück. Auf dem Handy liegt der Editor über dem Spiel, dort heißt der Knopf „Zum Spiel“.
 
 - Einmalig: `npm install` in `web/editor/` (Monaco, MIT). `bauen_web.py` kopiert `node_modules/monaco-editor/min/vs` nach `dist/monaco/vs` (18 MB, lädt erst mit dem Editor) und `editor/vscode/kern.js` und `befehle.json` nach `dist/editor/`. Ohne Monaco baut alles, nur der Editor meldet sich ab.
 - `seite/editor.js`: Dateiliste (eine Ebene Unterordner wie beim Spiel), ein Modell je Datei, PNG als Vorschau. DSA Script mit Farben, Vorschlägen, Hilfe, Signaturen und „Gehe zu“ aus `kern.js`, also wie in VS Code. JSON mit der Prüfung von Monaco.
