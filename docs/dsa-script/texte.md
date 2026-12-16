@@ -61,6 +61,12 @@ ort dorf namen.birkenau, 200, 150
 - Die Grenzen bleiben: ein Gegenstand höchstens 25 Zeichen, ein Monster 20, ein Begleiter 15.
 - Fehlt ein Name in `namen.json`, ist das ein Fehler, wird einer nirgends genannt, ein Hinweis.
 
+## Alles in den Tabellen
+
+Hat ein Abenteuer `texte_de.json` oder `namen.json` (ab 1.1), meldet die Prüfung jeden Text, der noch direkt im Skript oder in einer JSON-Datei steht, als Hinweis mit Datei und Zeile: „Text direkt im Skript“, „Name direkt im Skript“, „Text direkt in der Datei“. So sieht man, was vor einer Übersetzung noch fehlt. Ein Fehler ist es nicht, beides darf gemischt sein.
+
+Nicht gemeldet wird, was das Spiel nicht zeigt: `sprache "en"`, `gleich(…, "de")`, Namen von Dateien und Ordnern (`lade`, `dungeon … "keller"`, `zurück "holz"` im Block `bilder`), Texte ohne Buchstaben und der Titel bei `abenteuer`. Abenteuer ohne diese Dateien bekommen keinen Hinweis, wie die ersten Schritte der Anleitung.
+
 ## Andere Sprachen
 
 Eine Übersetzung ist eine weitere Datei mit denselben Namen, zum Beispiel `texte_en.json`:

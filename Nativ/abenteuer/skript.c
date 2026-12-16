@@ -361,6 +361,8 @@ static int neu_lokal(const char *n)
    Ebenso namen.json: namen.name, ohne Uebersetzung. roh = UTF-8 fuer die JSON-Dateien des Abenteuers ---------- */
 static struct { char name[64]; int32_t text; char *grund, *roh, *roh_grund; int art, ordner, zeile, benutzt; } *textnamen; static int textname_n;
 static int text_art;	/* 0 = texte, 1 = namen */
+static int texte_da;	/* das Abenteuer, das gerade geladen wird, hat texte_de.json oder namen.json: Texte direkt im Skript sind dann ein Hinweis */
+static int block_art = -1;	/* Ereignis des Blocks, der gerade uebersetzt wird */
 static const char *const textdatei[] = { "texte_de.json", "namen.json" }, *const textvorsatz[] = { "texte.", "namen." };
 static char *textordner[16]; static int textordner_n; static char sprache[8] = "de";
 static int text_modus, text_ordner;	/* 0 = anlegen (de), 1 = ersetzen, 2 = nur pruefen */
@@ -414,7 +416,8 @@ static const char *texte_laden(const char *ordner)	/* NULL = gut */
 	if (textordner_n == 16) return "zu viele Abenteuer mit Texten";
 	text_ordner = textordner_n; textordner[textordner_n++] = kopie(ordner, (int)strlen(ordner));
 	text_modus = 0; text_art = 1; f = daten_texte(ordner, "namen", &da); text_art = 0; if (f) return f;
-	if ((f = daten_texte(ordner, "texte_de", &da))) return f;
+	texte_da = da; if ((f = daten_texte(ordner, "texte_de", &da))) return f;
+	texte_da |= da;
 	text_modus = 2;
 	if ((d = opendir(ordner))) {
 		while ((e = readdir(d))) if (ist_textdatei(e->d_name, spr)) {
@@ -462,6 +465,18 @@ static int fester_text(const char *v)
 	s[n] = 0; if (n > 420) fehler("Text passt in kein Fenster: %d Zeichen, höchstens 420", n);
 	texte = groesser(texte, text_n, sizeof(*texte)); texte[text_n] = kopie(s, n); return SKRIPT_TEXT + text_n++;
 }
+/* Ein Text direkt im Skript, obwohl das Abenteuer texte_de.json oder namen.json hat? Nicht bei Namen von Dateien und Sprachen, nicht bei leeren */
+static void text_im_skript(int name)
+{
+	const char *p;
+	if (!texte_da || fassung < 101 || block_art == EV_ort_bilder || block_art == EV_dungeon_bilder) return;
+	if (im_befehl && (!strcmp(im_befehl, "sprache") || !strcmp(im_befehl, "entfaellt") || !strcmp(im_befehl, "alter_wert") || !strcmp(im_befehl, "gleich"))) return;	/* zeigt das Spiel nicht */
+	for (p = tok_text; *p && !isalpha((unsigned char)*p) && (unsigned char)*p < 0x80; p++) { }
+	if (!*p) return;
+	if (name) pruefung_hinweis(hier(), "Name direkt im Skript. Er gehört nach namen.json, hier steht dann namen.name");
+	else pruefung_hinweis(hier(), "Text direkt im Skript. Er gehört nach texte_de.json, hier steht dann texte.name");
+}
+int skript_texte_da(void) { return texte_da && fassung >= 101; }
 /* Der Name, den das Spiel zeigt: "Text" oder ab 1.1 namen.x aus namen.json. Ergebnis in der Schrift des Spiels, das Wort ist noch nicht gelesen */
 static const char *zeigname(const char *wofuer, int hoechstens, const char *warum)
 {
@@ -472,6 +487,7 @@ static const char *zeigname(const char *wofuer, int hoechstens, const char *waru
 		textnamen[i].benutzt = 1; s = texte[textnamen[i].text - SKRIPT_TEXT];
 	} else {
 		if (tok != T_TEXT) fehler("%s: hier fehlt der Name, den das Spiel zeigt, in Anführungszeichen%s", wofuer, fassung >= 101 ? " oder aus namen.json" : "");
+		text_im_skript(1);
 		i = fester_text(tok_text); s = texte[i - SKRIPT_TEXT];	/* erst rufen: fester_text vergroessert texte */
 	}
 	if (hoechstens && (int)strlen(s) > hoechstens) fehler("%s: höchstens %d Zeichen im Namen%s", wofuer, hoechstens, warum);
@@ -599,7 +615,7 @@ static void grundwert(void)
 {
 	char name[64]; int32_t w; int i;
 	if (tok == T_ZAHL) { schreib(OP_ZAHL); schreib(tok_zahl); lies(); zahl_gelesen = 1; return; }
-	if (tok == T_TEXT) { schreib(OP_ZAHL); schreib(fester_text(tok_text)); lies(); return; }
+	if (tok == T_TEXT) { text_im_skript(0); schreib(OP_ZAHL); schreib(fester_text(tok_text)); lies(); return; }
 	if (tok == T_WUERFEL) {
 		i = suche_befehl("wuerfle"); schreib(OP_ZAHL); schreib(tok_zahl); schreib(OP_ZAHL); schreib(tok_zahl2); schreib(OP_BEFEHL); schreib(i); schreib(2); lies(); return;
 	}
@@ -751,7 +767,7 @@ static int eintrag_neu(int art, int schluessel, int mehrfach)	/* mehrfach = weit
 static void eintrag_block(int e)
 {
 	int i;
-	eintraege[e].start = code_n; eintraege[e].datei = datei_n - 1; lokal_max = lokal_n; schleife_ende = schleife_anfang = -1;
+	eintraege[e].start = code_n; eintraege[e].datei = datei_n - 1; lokal_max = lokal_n; schleife_ende = schleife_anfang = -1; block_art = eintraege[e].art;
 	eintraege[e].streng = !intern_frei; block_sonst = eintraege[e].art < EV_ZAHL ? skript_ereignisarten[eintraege[e].art].sonst : 0;
 	block(); schreib(OP_ZAHL); schreib(block_sonst); schreib(OP_ZURUECK);
 	for (i = eintraege[e].parameter; i < lokal_n; i++) if (!lokale[i].gelesen && lokale[i].name[0] != ' ') {

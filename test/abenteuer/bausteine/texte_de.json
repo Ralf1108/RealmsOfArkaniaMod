@@ -3,5 +3,13 @@
  "feuerauge_glueht": "Das Feuerauge glüht in der Hand.",
  "sprache_gewaehlt": "Sprache: %s",
  "haustuer_da": "Nein!",
- "haustuer_niemand": "Niemand da."
+ "haustuer_niemand": "Niemand da.",
+ "lager_bis": "Lager bis %d Uhr",
+ "zurueck_in_die_schaenke": "Ich gehe zurück in meine Schänke.",
+ "ist_dabei": "%s ist dabei.",
+ "begleiter_werte": "LE %d, MU %d, Stufe %d",
+ "zieht_weiter": "Die Gruppe zieht weiter.",
+ "gesprungen": "Gesprungen nach %d.",
+ "tag_weiter": "Tag %d. Weiter geht es.",
+ "nichts_neues": "Nichts."
 }

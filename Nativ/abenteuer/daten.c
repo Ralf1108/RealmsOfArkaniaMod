@@ -204,6 +204,7 @@ static void schrift(struct puffer *z, const struct wert *k)
 
 	const char *t, *f;
 	art(k, TEXT); t = skript_textverweis(k->text, &f); if (f) fehler(k->zeile, "%s", f);
+	if (!t && skript_texte_da()) hinweis(k->zeile, "Text direkt in der Datei. Er gehört nach texte_de.json oder namen.json, hier steht dann \"texte.name\" oder \"namen.name\"");
 	n = skript_schrift(t ? t : k->text, s, sizeof(s));
 	if (n == -1) fehler(k->zeile, "ein Zeichen in diesem Text kennt das Spiel nicht: %.40s", k->text);
 	if (n < 0 || n > 420) fehler(k->zeile, "der Text passt in kein Fenster, höchstens 420 Zeichen");

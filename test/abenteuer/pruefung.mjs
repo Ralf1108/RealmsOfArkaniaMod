@@ -48,6 +48,12 @@ const FAELLE = [
   ['Text fehlt im Stadtplan', V('dorf.json', 'texte.geruecht_2', 'texte.geruecht_3'), F + 'dorf.json, Zeile 30: texte.geruecht_3 steht nicht in texte_de.json'],
   ['Name unbenutzt', V('namen.json', '"kraemerladen": "Krämerladen",', '"kraemerladen": "Krämerladen",\n "alt": "Alt",'), H + 'namen.json, Zeile 8: namen.alt wird nirgends benutzt'],
   ['Namen erst ab 1.1', zeile('ausgabe namen.x'), F + 'start.abt, Zeile 6: namen.… gibt es erst ab dsa_script 1.1'],
+  // mit texte_de.json oder namen.json: Texte direkt im Skript und in den JSON-Dateien sind ein Hinweis
+  ['Text direkt im Skript', V(start, 'ausgabe texte.ankunft', 'ausgabe "Hallo"\n  ausgabe texte.ankunft'), H + 'start.abt, Zeile 13: Text direkt im Skript. Er gehört nach texte_de.json'],
+  ['Name direkt im Skript', V(start, 'namen.birkenau', '"Birkenau"'), H + 'start.abt, Zeile 19: Name direkt im Skript. Er gehört nach namen.json'],
+  ['Text direkt im Stadtplan', V('dorf.json', '"texte.geruecht_2"', '"Spinnen!"'), H + 'dorf.json, Zeile 30: Text direkt in der Datei'],
+  ['sprache "en" ist kein Text', V(start, 'ausgabe texte.ankunft', 'sprache "en"\n  ausgabe texte.ankunft'), GUT],
+  ['ohne texte_de.json kein Hinweis', nur(K11 + 'bei zeit_tag\n  ausgabe "Hallo"\n'), GUT],
   // eigene Bilder und Porträts: ressourcen.json
   ['eigenes Bild', eigen('bild bilder.halle\n  gesicht gesichter.wirt\n  bild_ende', R, { 'halle.png': png(208, 135), 'wirt.png': png(32, 32, 40) }), GUT],
   ['eigenes Bild zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(100, 100), 'wirt.png': png(32, 32) }), F + 'halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
@@ -110,7 +116,7 @@ const FAELLE = [
   ['zwei Fehler', zeile('unsinn 5\n  schadne 1, 2'), F + 'start.abt, Zeile 7: unbekannt: schadne. Meinst du schaden?'],
   // Marken und Gebäude
   ['Marke fehlt', G(start, '  stelle krug\n', '  stelle kruk\n'), F + 'start.abt, Zeile 126: die Karte von grab hat keine Marke kruk'], ['Marke nicht im Plan', G(grab, '"k": "krug"', '"k": "krug", "z": "zelt"'), F + 'grab.json, Zeile 48: marken: z steht nicht im Plan'],
-  ['Gebäude fehlt', S(start, '  stelle 8,4 ', '  gebäude "Rehkeuhle"\n    nichts\n  stelle 8,4 '), F + 'start.abt, Zeile 18: gebäude: im Stadtplan von flomersheim heißt keins REHKEUHLE'], ['Gebäude', S(start, '  stelle 8,4 ', '  gebäude "Rehkeule"\n    nichts\n  stelle 8,4 '), GUT],
+  ['Gebäude fehlt', S(start, '  stelle 8,4 ', '  gebäude "Rehkeuhle"\n    nichts\n  stelle 8,4 '), F + 'start.abt, Zeile 18: gebäude: im Stadtplan von flomersheim heißt keins REHKEUHLE'], ['Gebäude', S(start, '  stelle 8,4 ', '  gebäude namen.rehkeule\n    nichts\n  stelle 8,4 '), GUT],
   // Aufrufe
   ['Dungeon fehlt', zeile('dungeon_betreten 16'), F + 'start.abt, Zeile 6: dungeon_betreten: diesen Dungeon gibt es nicht'], ['Kartenfeld', zeile('kartenfeld_setze 16, 3, kartenarten.gang'), F + 'start.abt, Zeile 6: kartenfeld_setze: dieses Feld gibt es nicht'],
   ['Kampf zu hoch', zeile('kampf 300'), F + 'start.abt, Zeile 6: kampf: es gibt nur die Nummern 1 bis 257'], ['Kampf des Originals', zeile('kampf 30'), H + 'start.abt, Zeile 6: kampf: den Kampf 30 beschreibt keine JSON-Datei'],
@@ -119,14 +125,14 @@ const FAELLE = [
   ['Südweg', S(start), GUT], ['Wegweiser fehlt', S(start, 'nach flomersheim 1', 'nach flomersheim 3'), F + 'start.abt, Zeile 27: der Weg suedweg nennt den Wegweiser 3 von flomersheim, im Stadtplan gibt es ihn nicht'],
   ['Wegweiser von Thorwal fehlt', S(start, 'von thorwal 2 nach', 'von thorwal 9 nach'), F + 'start.abt, Zeile 27: der Weg suedweg nennt den Wegweiser 9 von thorwal'], ['Wegweiser ohne Weg', S(start, 'nach flomersheim 1', 'nach flomersheim 3'), H + 'flomersheim.json: Wegweiser 1: hier beginnt und endet kein Weg'],
   // Gelände und Lager am Weg
-  ['Gelände', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  gelände gebirge\n  überfälle 3\n  stelle 10\n    wenn janein("Rasten?")\n      rastplatz rastplätze.jagd\n'), GUT],
+  ['Gelände', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  gelände gebirge\n  überfälle 3\n  stelle 10\n    wenn janein(texte.durchsuchen)\n      rastplatz rastplätze.jagd\n'), GUT],
   ['Gelände unbekannt', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  gelände wüste\n'), F + 'start.abt, Zeile 45: gelände: straße, wald, hügel, gebirge oder wildnis'],
   ['Gelände zweimal', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  gelände wald\n  gelände wald\n'), F + 'start.abt, Zeile 46: gelände steht für diesen Weg schon da'],
   ['Überfälle zu viele', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  überfälle 90\n'), F + 'start.abt, Zeile 45: überfälle: 0 bis 85 Prozent am Tag'],
   ['Rastplatz als Zahl', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  stelle 10\n    rastplatz 1\n'), F + 'start.abt, Zeile 46: rastplatz: hier geht keine Zahl, nur ein Name wie rastplaetze.name. Alle Namen stehen in namen.md'],
   ['stelle im Haus', S(start, 'stelle 8,4', 'stelle 4,3'), F + 'start.abt, Zeile 18: stelle: auf Feld 4,3 von flomersheim ist keine Straße'], ['Beginn im Haus', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 4, 3, süd'), F + 'start.abt, Zeile 8: beginn: auf Feld 4,3 von flomersheim ist keine Straße'],
   ['Beginn auf der Straße', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 8, 4, süd'), GUT], ['Ort abgeschnitten', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n\nkreuzung galgenberg'), H + 'start.abt, Zeile 23: nach insel führt vom Beginn kein Weg'],
-  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald "Waldrand", 238, 185\n', 'kreuzung wald "Waldrand", 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'Der Keller der Witwe') } }, 'In Ordnung, 1 Hinweise'],
+  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald namen.waldrand, 238, 185\n', 'kreuzung wald namen.waldrand, 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'namen.turm') } }, 'In Ordnung, 1 Hinweise'],
   // versionen.json (Vorlage: Version 1 festgehalten, Merker auftrag und ring_gefunden)
   ['Version unverändert', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\n'), GUT],
   ['neuer Merker ohne neue Version', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), F + 'start.abt, Zeile 5: Version 1 ist herausgegeben, seitdem haben sich geändert: Merker. Alte Spielstände passen nicht mehr: version 2 schreiben'],
@@ -172,7 +178,7 @@ const FAELLE = [
   ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 31: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
   ['zwanzig Wölfe', V('keller.json', '["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('grimwolf_stufe_1'))), GUT],
   // eigene Monster
-  ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  artikel die\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
+  ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  artikel die\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
   ['eigenes Monster ohne Vorbild', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  le 20\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 40: monster.riesenspinne: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber'],
   ['eigenes Monster falsche Würfel', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  le 3W8\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 42: le: das Spiel kennt nur W3, W4, W6 und W20'],
   ['eigenes Monster wie Gegenstand', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie gegenstände.seil\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 41: wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger'],

@@ -26,7 +26,7 @@ bei neues_spiel
   gib gegenstände.wörterbuch
 
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
-gegenstand feuerauge "Feuerauge"
+gegenstand feuerauge namen.feuerauge
   wie gegenstände.kristall
   gewicht 3
   preis 9000
@@ -34,12 +34,12 @@ gegenstand feuerauge "Feuerauge"
   benutzbar
 
 # ohne benutzbar: das Spiel sagt selbst, dass es nicht geht, mit eigenem Namen und Artikel
-gegenstand scherbe "Scherbe"
+gegenstand scherbe namen.scherbe
   wie gegenstände.kristall
   artikel die
 
 # eigener Begleiter: Werte, Talente und Ausrüstung von der Vorlage, darüber eigene
-begleiter pokallos "Pokallos"
+begleiter pokallos namen.pokallos
   wie vorlagen.thorwaler
   gesicht gesichter.zwerg
   stufe 3
@@ -47,47 +47,47 @@ begleiter pokallos "Pokallos"
   mu 14
 
 # das Zelt schlägt ein Lager auf, am Weg sonst in einer stelle
-gegenstand zelt "Zelt"
+gegenstand zelt namen.zelt
   wie gegenstände.decke
   benutzbar
 
 bei gegenstand_benutzt gegenstände.zelt
   rastplatz rastplätze.kräuter
   lager_stunde = stunde()
-  ausgabe format("Lager bis %d Uhr", lager_stunde)
+  ausgabe format(texte.lager_bis, lager_stunde)
 
 # die Pfeife ruft ihn und schickt ihn fort
-gegenstand pfeife "Pfeife"
+gegenstand pfeife namen.pfeife
   wie gegenstände.kristall
   benutzbar
 
 bei gegenstand_benutzt gegenstände.pfeife
   wenn begleiter_da(begleiter.pokallos)
-    begleiter_geht "Ich gehe zurück in meine Schänke."
+    begleiter_geht texte.zurueck_in_die_schaenke
   sonst
     wenn begleiter_kommt(begleiter.pokallos)
-      ausgabe format("%s ist dabei.", name(6))
+      ausgabe format(texte.ist_dabei, name(6))
   dabei = begleiter_da(begleiter.pokallos)
   wenn dabei
     begleiter_le = held.le_max[6]
     begleiter_mu = held.eigenschaft[6, eigenschaften.mut]
     begleiter_stufe = held.stufe[6]
-    ausgabe format("LE %d, MU %d, Stufe %d", begleiter_le, begleiter_mu, begleiter_stufe)
+    ausgabe format(texte.begleiter_werte, begleiter_le, begleiter_mu, begleiter_stufe)
 
 # beendet das Abenteuer: die Gruppe geht mit ihren Gegenständen in die Übergabe, Probe in test/abenteuer/uebergabe
-gegenstand heimkehr "Heimkehr"
+gegenstand heimkehr namen.heimkehr
   wie gegenstände.kristall
   benutzbar
 
 bei gegenstand_benutzt gegenstände.heimkehr
-  abenteuer_ende "Die Gruppe zieht weiter."
+  abenteuer_ende texte.zieht_weiter
 
 bei gegenstand_benutzt gegenstände.feuerauge
   benutzt = benutzt + 1
   ausgabe texte.feuerauge_glueht
 
 # Texte aus texte_de.json, übersetzt in texte_en.json. Das Wörterbuch schaltet um
-gegenstand wörterbuch "Wörterbuch"
+gegenstand wörterbuch namen.woerterbuch
   wie gegenstände.kristall
   benutzbar
 
@@ -98,7 +98,7 @@ bei gegenstand_benutzt gegenstände.wörterbuch
     sprache "de"
   ausgabe format(texte.sprache_gewaehlt, sprache_jetzt())
 
-ort dorf "Hausen", 226, 172
+ort dorf namen.hausen, 226, 172
   plan "dorf"
   stelle 4,4
     dungeon_betreten turm
@@ -117,10 +117,10 @@ dungeon turm "turm"
     springe feld(1, 3, 4), ost
   stelle oben
     gesprungen = ebene * 100 + x * 10 + y
-    ausgabe format("Gesprungen nach %d.", gesprungen)
+    ausgabe format(texte.gesprungen, gesprungen)
     springe feld(0, 7, 12), süd
 
-kreuzung wald "Waldrand", 238, 185
+kreuzung wald namen.waldrand, 238, 185
 
 weg strasse
   von dorf nach wald
@@ -138,4 +138,4 @@ weg strasse
       dauer = dauer * 10 + stunde() - beginn_stunde
       umkehren
     sonst
-      ausgabe format("Tag %d. Weiter geht es.", heute() - beginn_tag)
+      ausgabe format(texte.tag_weiter, heute() - beginn_tag)

@@ -161,6 +161,7 @@ const struct skript_truhe *skript_truhe(int nr);			/* NULL = Ende */
 const char *skript_textname(const char *name, const char *utf8, int zeile);	/* aus texte_<sprache>.json: Fehler oder NULL */
 void skript_sprache(const char *sprache);	/* de, en ...: Texte dieser Sprache, was fehlt, bleibt deutsch */
 const char *skript_sprache_jetzt(void);
+int skript_texte_da(void);	/* das Abenteuer hat texte_de.json oder namen.json (ab 1.1): Texte direkt in den Dateien sind ein Hinweis */
 const char *skript_textverweis(const char *wert, const char **fehler);	/* "texte.x" oder "namen.x" aus einer JSON-Datei: der Text in UTF-8, NULL = kein Verweis, *fehler = unbekannt */
 const char *skript_ressource(const char *gruppe, const char *name, const char *ordner, const char *datei);	/* aus ressourcen.json: Fehler oder NULL */
 const char *skript_ressource_pfad(char art, int32_t nummer, const char **name);	/* art 'a' Bild, 'h' Portraet: Datei des eigenen oder NULL */
