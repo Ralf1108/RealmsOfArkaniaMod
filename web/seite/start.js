@@ -196,21 +196,22 @@ function editorStarten(a) {
     M = await Schick({ canvas: $('canvas'), preRun: [m => { m.ENV.DSA_FENSTER = '3'; }], print: t => { console.log(t); Editor.ausgabe(t); }, printErr: t => { FEHLER.push(t); console.warn(t); Editor.ausgabe(t); },
       onExit: async c => { await syncen(false); await spielZu(); melde((c ? `Das Spiel wurde mit Fehler beendet (${c}).\n${FEHLER.slice(-3).join('\n')}` : 'Das Spiel wurde beendet.') + (MIT_EDITOR && VERAENDERT ? ' ' + GEAENDERT_TEXT : '')); },
       onAbort: async g => { await spielZu(); melde('Das Spiel ist abgestürzt: ' + g); } });
-    window.M = M;
     M.FS.mkdir(ORDNER); M.FS.mount(M.IDBFS, {}, ORDNER);
     await syncen(true);
     ABENTEUER = await (await fetch('abenteuer/liste.json')).json();
     $('abenteuer').replaceChildren(...ABENTEUER.map(a => new Option(a.titel)));
     const s = await standLesen().catch(() => null); if (s) standAufnehmen(s);
     abenteuerZeigen(); zeigeListe(); melde('');
+    window.M = M; bereit();   // erst jetzt: vorher würde die Liste eine schon gewählte ZIP wieder verdrängen (langsamer Server)
     if (await neustartHolen()) starten();
   } catch (e) { melde('Fehler: ' + e); }
 })();
 
-for (const id of ['ordner', 'dateien']) $(id).addEventListener('change', e => einlesen(e.target.files).catch(f => melde('Fehler: ' + f)));
+let bereit; const BEREIT = new Promise(r => bereit = r);
+for (const id of ['ordner', 'dateien']) $(id).addEventListener('change', e => { const f = e.target.files; BEREIT.then(() => einlesen(f)).catch(x => melde('Fehler: ' + x)); });
 $('los').addEventListener('click', () => BEENDET ? neustartVorbereiten().catch(f => melde('Fehler: ' + f)) : starten());
 $('zip-holen').addEventListener('click', () => { const a = gewaehlt(); if (a) zipAusListe(a).catch(f => melde('Fehler: ' + f.message)); });
-$('zipwahl').addEventListener('change', e => { if (e.target.files[0]) zipWaehlen(e.target.files[0]).catch(f => melde('Fehler: ' + f.message)); e.target.value = ''; });
+$('zipwahl').addEventListener('change', e => { const z = e.target.files[0]; if (z) BEREIT.then(() => zipWaehlen(z)).catch(f => melde('Fehler: ' + f.message)); e.target.value = ''; });
 $('abenteuer').addEventListener('change', abenteuerZeigen);
 $('gemerkt-weg').addEventListener('click', async () => {
   if (!confirm('Den bearbeiteten Stand verwerfen? Vorher als ZIP herunterladen, wenn du ihn behalten willst.')) return;
