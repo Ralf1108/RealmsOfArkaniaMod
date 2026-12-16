@@ -1,5 +1,7 @@
 # Schreib dein eigenes Abenteuer für die Schicksalsklinge
 
+**[▶ Im Browser spielen und Abenteuer bearbeiten](https://ralf1108.github.io/RealmsOfArkaniaMod/)**: das Spiel samt Editor, ohne Installation. Die Spieldateien deiner eigenen Schicksalsklinge wählst du dort einmal aus, sie bleiben in deinem Browser.
+
 ![Links VS Code mit dem Skript eines Abenteuers, rechts das laufende Spiel mit einem selbst gemachten Gegenstand im Gepäck](docs/dsa-script/Example%20-%20Develop%20own%20adventures.png)
 
 *Links das Skript, rechts das Spiel. Speichern genügt, und die neue Pistole ist im Spiel.*
