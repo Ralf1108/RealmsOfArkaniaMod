@@ -16,6 +16,7 @@ DSA Script ist die Skriptsprache für Abenteuer. Stand: Fassung 1.0 ist am 16.12
 | [dsa-script.md](../../dsa-script.md) | Arbeitsweise, Prüfwerkzeug, Gelerntes |
 | [abenteuer-bauen.md](abenteuer-bauen.md) | Ordner, **Vorlage zum Kopieren**, Starten, Testen, neue Versionen und alte Spielstände |
 | [versionen.md](versionen.md) | Fassung der Schnittstelle: was zugesagt ist und wie sie sich ändern darf |
+| [grenzen.md](grenzen.md) | Grenzen des heutigen Spiels: welche Zahlen es noch begrenzt und woher das kommt |
 
 ## Immer prüfen
 

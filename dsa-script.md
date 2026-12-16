@@ -17,6 +17,7 @@ Diese Datei ist der Einstieg, die Einzelthemen liegen in `docs/dsa-script/`:
 | [befehle.md](docs/dsa-script/befehle.md), [namen.md](docs/dsa-script/namen.md) | Nachschlagen: Befehle, Merker, feste Namen |
 | [bilder.md](docs/dsa-script/bilder.md) | Bilder: Größen, Farben, Grenzen |
 | [versionen.md](docs/dsa-script/versionen.md) | Fassungen der Schnittstelle |
+| [grenzen.md](docs/dsa-script/grenzen.md) | Grenzen des heutigen Spiels und woher sie kommen, auch die 64 KB des Spielstands |
 | [intern.md](docs/dsa-script/intern.md) | nur für Arbeit am Spiel und an der Schicksalsklinge |
 
 ## Ein Abenteuer schreiben
