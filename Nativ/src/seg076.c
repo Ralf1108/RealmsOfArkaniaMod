@@ -1018,6 +1018,9 @@ void DNG_fight(void)
 	/* eigene Dungeons ohne feste Kaempfe: die Liste besteht nur aus dem Endezeichen.
 	 * Die Schleife unten schaut erst danach auf das Ende und liest dann, was zuvor im Puffer stand */
 	if (fight_ptr->pos == -1) return;
+	/* Die Gruppe hat den Dungeon gerade verlassen (leave_dungeon): DNG_step() laeuft noch einmal mit den Koordinaten
+	 * der Stadt, der Puffer enthaelt da schon anderes. Ohne Endezeichen liest die Schleife ueber den Puffer hinaus */
+	if (!gs_dungeon_id) return;
 #endif
 	do {
 		if (fight_ptr->pos == target_pos)
