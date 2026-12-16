@@ -943,6 +943,10 @@ void do_dungeon(void)
 {
 	signed int tw_bak;
 
+#if !defined(__BORLANDC__)
+	/* der Block bilder des Dungeons nennt einen anderen Satz, etwa auf einer anderen Ebene: neu vorbereiten */
+	if ((g_dng_loaded_dungeon_id == gs_dungeon_id) && (g_area_prepared == AREA_TYPE_DUNGEON) && (g_abenteuer.dungeon(gs_dungeon_id)->bilder != gs_dungeon_gfx_style)) g_area_prepared = AREA_TYPE_NONE;
+#endif
 	if ((g_dng_loaded_dungeon_id != gs_dungeon_id) || g_area_prepared || g_dng_init_flag)
 	{
 		g_dng_map_ptr = g_dng_map;
@@ -1002,6 +1006,11 @@ void DNG_fight(void)
 
 	target_pos = DNG_POS(gs_dungeon_level, gs_x, gs_y);
 
+#if !defined(__BORLANDC__)
+	/* eigene Dungeons ohne feste Kaempfe: die Liste besteht nur aus dem Endezeichen.
+	 * Die Schleife unten schaut erst danach auf das Ende und liest dann, was zuvor im Puffer stand */
+	if (fight_ptr->pos == -1) return;
+#endif
 	do {
 		if (fight_ptr->pos == target_pos)
 		{
