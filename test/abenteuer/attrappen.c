@@ -408,7 +408,7 @@ EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der D
 	}
 	laeuft = spielt = 0;
 }
-EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return skript_lies(name); }
+EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return !strcmp(name, "*dungeonbilder") ? gs_dungeon_gfx_style : skript_lies(name); }	/* *dungeonbilder nur fuer Tests: 0 Holz, 1 Marmor, 2 Stein */
 EMSCRIPTEN_KEEPALIVE uint8_t *spiel_karte(void) { return g_dng_map; }
 EMSCRIPTEN_KEEPALIVE int spiel_breite(void) { return g_map_size_x; }
 EMSCRIPTEN_KEEPALIVE int spiel_ende(void) { return g_game_state == GAME_STATE_OUTRO; }	/* abenteuer_ende ist gelaufen */

@@ -24,6 +24,7 @@ const FAELLE = [
   R('m = m + 1\nl[2] = 9\nzurück m * 100 + l[2] + l[0]', 609, 'abenteuer "Probe"\nmerker m = 5\nmerker l[3]'), R('zurück m', UTF('probe.abt, Zeile 7: eigene Merker (m) gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"'), 'merker m'),
   R('zurück 1', UTF('probe.abt, Zeile 39: zu viele Merker und Inhalte: 4101 Werte, höchstens 4000'), 'abenteuer "Probe"' + Array.from({ length: 32 }, (_, i) => `\nmerker m${i}[128]`).join('')),
   ['dungeon 4\n  eingang 0,1,2, oben\n', 'probe.abt, Zeile 2: blick: feste Zahl erwartet'], ['dungeon 4\n  bilder gold\n', 'probe.abt, Zeile 2: bilder: holz, marmor oder stein'],
+  ['dungeon 4\n  bilder\n    zurück "holz"\n', 'probe.abt, Zeile 2: bilder als Block gibt es erst ab dsa_script 1.1'],
   // Fehler beim Laden
   R('zurück unsinn', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('unsinn 5', 'probe.abt, Zeile 3: unbekannt: unsinn'), R('schaden 1', UTF('probe.abt, Zeile 3: schaden: es fehlen Angaben')),
   R('schaden 1, 2, 3', UTF('probe.abt, Zeile 3: schaden: zu viele Angaben')), R('schaden 9, 2', 'probe.abt, Zeile 3: diesen Helden gibt es nicht'), R('ausgabe 5', 'probe.abt, Zeile 3: hier wird ein Text gebraucht, keine Zahl'),
@@ -50,6 +51,7 @@ FAELLE.push(
   K('dsa_script 1.0\ndsa_script 1.0', 'zurück 7', 'probe.abt, Zeile 2: dsa_script steht schon in einer anderen Zeile'), K('dsa_script 1.0\nnutzt alles', 'zurück 7', 'probe.abt, Zeile 2: nach nutzt gibt es nur intern'),
   // Neues in 1.1 stört Abenteuer für 1.0 nicht, Geändertes in 2.0 auch nicht
   K('dsa_script 1.0', 'zurück probe_neu()', UTF('probe.abt, Zeile 3: probe_neu gibt es erst ab dsa_script 1.1')), K('dsa_script 1.1', 'zurück probe_neu()', 1), K('dsa_script 1.0\nfunktion probe_neu()\n  zurück 5', 'zurück probe_neu()', 5),
+  K('dsa_script 1.1\ndungeon 4\n  bilder\n    zurück "holz"\n  bilder\n    zurück "stein"', 'zurück 7', UTF('probe.abt, Zeile 5: bilder steht für diesen Dungeon schon als Block da')),
   K('dsa_script 1.0', 'zurück probe_alt()', 1), K('dsa_script 1.1', 'zurück probe_alt()', 1), K('dsa_script 2.0', 'zurück probe_alt()', 2),
   // Inneres
   K('dsa_script 1.0', 'zurück gs_hermit_visited', UTF('probe.abt, Zeile 3: gs_hermit_visited gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 1.0\nnutzt intern', 'gs_hermit_visited = 3\n  zurück gs_hermit_visited', 3),

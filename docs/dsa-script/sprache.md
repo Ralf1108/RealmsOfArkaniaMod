@@ -72,9 +72,19 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 | `kampftext (kampf)` | Block: vor jedem Kampf in diesem Dungeon, `kampf` ist seine Nummer |
 | `schritt` | Block: nach jedem Schritt, auf jedem Feld. Meist reicht `stelle` |
 | `bilder holz`, `marmor`, `stein` | Aussehen der Wände |
+| `bilder` als Block | ab 1.1: welcher der drei Sätze gerade gilt, `zurück "marmor"`. Ohne `zurück` gilt die Zeile `bilder`, sonst Stein. Das Spiel fragt bei jedem Schritt, ein Wechsel wirkt sofort |
 | `abblenden` | Bild beim Betreten langsam aufblenden |
 
-Treppen und Gruben verbinden benachbarte Ebenen. Ab `dsa_script 1.1` bringt `springe feld(ebene, x, y), blick` die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt.
+Treppen und Gruben verbinden benachbarte Ebenen. Ab `dsa_script 1.1` bringt `springe feld(ebene, x, y), blick` die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt. Mit dem Block `bilder` sieht dann jede Ebene anders aus:
+
+```
+dungeon schloss "schloss"
+  eingang zelle, nord
+  bilder stein
+  bilder
+    wenn ebene = 1
+      zurück "marmor"
+```
 
 ## Marken
 

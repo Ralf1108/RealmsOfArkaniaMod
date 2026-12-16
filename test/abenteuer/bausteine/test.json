@@ -115,7 +115,8 @@
      4
     ],
     "pruefe": {
-     "dungeon_nr": 1
+     "dungeon_nr": 1,
+     "*dungeonbilder": 2
     }
    },
    {
@@ -128,7 +129,8 @@
     "pruefe": {
      "x": 3,
      "y": 4,
-     "blick": 1
+     "blick": 1,
+     "*dungeonbilder": 0
     }
    },
    {
@@ -142,7 +144,8 @@
      "x": 7,
      "y": 12,
      "blick": 2,
-     "gesprungen": 154
+     "gesprungen": 154,
+     "*dungeonbilder": 2
     }
    }
   ]

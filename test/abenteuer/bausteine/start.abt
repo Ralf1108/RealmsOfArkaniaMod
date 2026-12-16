@@ -85,6 +85,9 @@ ort dorf "Hausen", 226, 172
 dungeon turm "turm"
   eingang 0,7,13, nord
   ausgang 0,7,14
+  bilder
+    wenn ebene = 1
+      zurück "holz"
   stelle 0,7,10
     springe feld(1, 3, 4), ost
   stelle oben

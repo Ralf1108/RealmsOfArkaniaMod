@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #include "v302de.h"
 #include "common.h"
@@ -85,6 +86,11 @@ static const struct dungeon_daten *a_dungeon(int d)
 	static struct dungeon_daten w; const struct skript_dungeon *s = skript_dungeon(d);
 	if (!s) return basis.dungeon(d);
 	w.x = s->eingang[0]; w.y = s->eingang[1]; w.blick = s->eingang[2]; w.ebene = s->eingang[3]; w.bilder = s->bilder; w.abblenden = s->abblenden;
+	if (skript_hat_genau(EV_dungeon_bilder, d) && skript_ereignis(EV_dungeon_bilder, d, 0, NULL) && skript_ergebnis() >= SKRIPT_TEXT) {	/* Block bilder: gilt je nach Merkern, etwa je Ebene */
+		static const char *const art[] = { "holz", "marmor", "stein" }; char k[8] = ""; int i;	/* Texte stehen gross in der Schrift des Spiels */
+		for (i = 0; i < 7 && skript_ergebnis_text()[i]; i++) k[i] = (char)tolower((unsigned char)skript_ergebnis_text()[i]);
+		for (i = 0; i < 3; i++) if (!strcmp(k, art[i])) w.bilder = (signed char)i;
+	}
 	return &w;
 }
 static struct struct_chest *a_truhen(int d) { return d > 0 && d < DUNGEONS && truhen[d] ? truhen[d] : basis.truhen(d); }

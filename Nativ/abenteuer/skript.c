@@ -709,6 +709,11 @@ static void dungeon_block(void)
 			eingang = 1; k.q = hier(); k.eingang[0] = f >> 8 & 15; k.eingang[1] = f & 15; k.eingang[2] = w; k.eingang[3] = f >> 12; zeilenende();
 		} else if (nimm("bilder")) {
 			static const char *const art[] = { "holz", "marmor", "stein" }; int i;
+			if (tok == T_ZEILE) {	/* Block: welcher Satz gerade gilt, zurueck "holz", "marmor" oder "stein"; ohne zurueck die Zeile bilder oder stein */
+				if (fassung < 101) fehler("bilder als Block gibt es erst ab dsa_script 1.1");
+				if (skript_hat_genau(EV_dungeon_bilder, d)) fehler("bilder steht für diesen Dungeon schon als Block da");
+				eintrag_block(eintrag_neu(EV_dungeon_bilder, d, 0)); continue;
+			}
 			for (i = 0; i < 3 && !ist(art[i]); i++) { }
 			if (i == 3) fehler("bilder: holz, marmor oder stein"); k.bilder = i; lies(); zeilenende();
 		} else if (nimm("abblenden")) { k.abblenden = 1; zeilenende(); }

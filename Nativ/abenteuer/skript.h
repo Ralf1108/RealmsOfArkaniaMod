@@ -15,7 +15,7 @@
 
 /* Ereignisse: "bei <name> [schluessel] [(angaben)]". Namen gleich den Punkten in abenteuer.h. */
 #define SKRIPT_EREIGNISSE(E) \
-	E(neues_spiel) E(umstellung) E(ort_stelle) E(gebaeude) E(ort_bilder) E(weg_stelle) E(kreuzung_ankunft) E(dungeon_stelle) E(dungeon_schritt) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
+	E(neues_spiel) E(umstellung) E(ort_stelle) E(gebaeude) E(ort_bilder) E(weg_stelle) E(kreuzung_ankunft) E(dungeon_stelle) E(dungeon_schritt) E(dungeon_bilder) E(kampf_einleitung) E(truhe_oeffnen) E(truhe_falle) E(truhe_beute) \
 	E(zeit_tick) E(zeit_5min) E(zeit_stunde) E(zeit_tag) E(zeit_monat) \
 	E(hebel_da) E(hebel) E(dungeon_betreten) E(dungeon_verlassen) E(dungeon_untergang) E(tuer) E(gruppen_vereinen) E(gegenstand_abgelegt) E(gegenstand_benutzt) \
 	E(kampf_merkmale) E(kampf_ausfall) E(lagerkampf) E(kampf_runde) E(kampf_gegner_neu) E(kampf_gegnerzug) E(kampf_gegner_tot) E(kampf_vorteil) E(kampf_waffenbonus) E(gegner_harmlos) E(nsc_kampfzug) \
