@@ -74,8 +74,16 @@ def run_cmd_win(cmd_str: str, cwd: Path = WIN_BUILD_DIR) -> tuple[int, str]:
     env = os.environ.copy()
     home_local_bin = str(Path.home() / ".local" / "bin")
     if os.name == "nt":
-        # Windows-Python mit Git-Bash: PATH bleibt im Windows-Format, sonst findet bash gcc.exe nicht
+        # Den Compiler direkt aufrufen: "bash" ist in der PowerShell oft das von WSL, oder es fehlt
         env["PATH"] = os.pathsep.join([str(Path(MINGW_BIN_WSL)), env.get("PATH", "")])
+        name, rest = cmd_str.split(" ", 1)
+        programm = shutil.which(name, path=env["PATH"])
+        if programm is None:
+            return 1, (f"{name} nicht gefunden. Noetig ist ein 32-Bit-MinGW, sein Ordner bin gehoert in die "
+                       f"Umgebungsvariable SCHICK_MINGW_BIN (jetzt: {MINGW_BIN_WSL}). Anleitung: docs/installieren.md")
+        res = subprocess.run(f'"{programm}" {rest}', cwd=str(cwd), env=env, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="latin-1")
+        return res.returncode, res.stdout
     else:
         env["PATH"] = f"{home_local_bin}:{MINGW_BIN_WSL}:{env.get('PATH', '')}"
         env["WSLENV"] = "PATH/l"
@@ -515,8 +523,12 @@ def main() -> int:
         or (quelle_mtime > seg2_c.stat().st_mtime)
     )
     if need_prep:
-        print("[1/3] Bereite Port-Quellen vor (Port/tools/prepare_sources.py)...")
-        subprocess.run([sys.executable, str(prep_py)], check=True)
+        # Im Git-Repo ueber quellen_neu.py: prepare_sources.py allein aendert unter Windows alle Zeilenenden in src/.
+        # Nach einem frischen Klon sind die Dateizeiten zufaellig, dann laeuft dieser Schritt auch ohne Aenderung.
+        neu_py = PORT_DIR / "tools" / "quellen_neu.py"
+        prep = neu_py if neu_py.exists() and (ROOT_DIR / ".git").exists() and shutil.which("git") else prep_py
+        print(f"[1/3] Bereite Port-Quellen vor (tools/{prep.name})...")
+        subprocess.run([sys.executable, str(prep)], check=True)
     else:
         print("[1/3] Port/src/ ist aktuell (prepare_sources.py unveraendert).")
 
@@ -549,7 +561,7 @@ def main() -> int:
             build_stufe_linux(fix_bugs, bin_name, extra_defines, True, linux_build_dir, arch_flag)
         return 0
 
-    print("[2/3] Synchronisiere Quellen nach C:/Windows/Temp/schick_port_build...")
+    print(f"[2/3] Synchronisiere Quellen nach {WIN_BUILD_DIR}...")
     WIN_BUILD_DIR.mkdir(parents=True, exist_ok=True)
     (WIN_BUILD_DIR / "src" / "AIL").mkdir(parents=True, exist_ok=True)
     stage_src = Path("/tmp/schick_src_stage") if Path("/tmp/schick_src_stage/seg002.c").exists() else (PORT_DIR / "src")
