@@ -10,6 +10,8 @@
 #include "skript.h"
 #include "skript_abenteuer.h"
 #include "welt.h"
+#include "daten.h"
+#include "pruefung.h"
 #include "seg002.h"
 #include "seg004.h"
 #include "seg024.h"
@@ -143,14 +145,22 @@ void abenteuer_setzen(const struct abenteuer *a)
 #define ABENTEUER abenteuer_schicksalsklinge
 #endif
 
+/* Skripte laden: erst das ergaenzte Abenteuer (unten), dann dieses. Zahl der Dateien, 0 = kein Abenteuer, -1 = Fehler, Meldung in skript_meldung() */
+static int skripte(const char *ordner, const char *unten)
+{
+	abenteuer_setzen(&ABENTEUER);
+	if (unten && skript_lade_ordner(unten) < 0) return -1;
+	return abenteuer_skript_laden(ordner, &ABENTEUER);
+}
+
 void abenteuer_start(void)
 {
-	const char *ordner = abenteuer_gewaehlt();
+	const char *ordner = abenteuer_gewaehlt(), *unten = NULL;
 
-	abenteuer_setzen(&ABENTEUER);
+	abenteuer_setzen(&ABENTEUER);	/* auch ohne Abenteuer: das Grundverhalten */
 #if defined(ABENTEUER_LADEN)
 	{
-		char ergaenzt[64]; const char *unten;
+		char ergaenzt[64];
 
 		if (!strcmp(ordner, "ABENTEUER") && !skript_ordner(ordner, ergaenzt, sizeof(ergaenzt))) {	/* nichts gewaehlt */
 			if (!(ordner = abenteuer_suchen("schicksalsklinge", NULL))) ordner = "ABENTEUER";
@@ -161,15 +171,37 @@ void abenteuer_start(void)
 #endif
 			fprintf(stderr, "Kein Abenteuer gefunden: der Ordner abenteuer/schicksalsklinge muss neben dem Programm liegen.\n"); exit(1);
 		}
-		if (ergaenzt[0] && (!(unten = abenteuer_suchen(ergaenzt, ordner)) || skript_lade_ordner(unten) < 0)) {
-			fprintf(stderr, "Abenteuer %s nicht gefunden oder fehlerhaft, %s baut darauf auf\n", ergaenzt, ordner); exit(1);
+		if (ergaenzt[0] && !(unten = abenteuer_suchen(ergaenzt, ordner))) {
+			fprintf(stderr, "Abenteuer %s nicht gefunden, %s baut darauf auf\n", ergaenzt, ordner); exit(1);
 		}
-		if (abenteuer_skript_laden(ordner, &ABENTEUER) < 0) exit(1);	/* die Meldung steht schon da */
+		abenteuer_neuladen_vorbereiten(ordner, unten);
+		if (skripte(ordner, unten) < 0) exit(1);	/* die Meldung steht schon da */
 		abenteuer_ordner(ordner);
 	}
 #else
-	if (abenteuer_skript_laden(ordner, &ABENTEUER) > 0) abenteuer_ordner(ordner);
+	abenteuer_neuladen_vorbereiten(ordner, unten);
+	if (skripte(ordner, unten) > 0) abenteuer_ordner(ordner);
 #endif
+}
+
+/* Fuer das Neuladen im laufenden Spiel (neuladen.c): wie abenteuer_start, dazu was abenteuer_ordner() prueft, aber ohne Ende bei einem Fehler */
+int abenteuer_neu_einlesen(const char *ordner, const char *unten, char *fehler, size_t platz)
+{
+	const int n = skripte(ordner, unten); const char *f;
+
+	fehler[0] = 0;
+	if (n < 0) { snprintf(fehler, platz, "%s", skript_meldung()); return 0; }
+	if (n == 0) { snprintf(fehler, platz, "im Ordner %s steht kein Abenteuer mehr", ordner); return 0; }
+	if ((f = daten_laden_versuch(ordner))) { snprintf(fehler, platz, "%s", f); return 0; }
+	if (pruefung_versuch(ordner, fehler, platz)) return 0;
+	return 1;
+}
+
+/* fuer das Neuladen im laufenden Spiel, siehe neuladen.c */
+const struct abenteuer_zustand *abenteuer_zustand(void)
+{
+	static const struct abenteuer_zustand z[] = { ZUSTAND(g_abenteuer), ZUSTAND_ENDE };
+	return z;
 }
 
 /* ---------- Schalter, die Basissystem und Abenteuer teilen ---------- */

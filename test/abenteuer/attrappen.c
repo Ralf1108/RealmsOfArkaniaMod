@@ -385,7 +385,8 @@ void __wrap_handle_input(void)	/* Landkarte: im Stand den Wegweiser oeffnen, unt
 	g_action_id = 0; g_mouse_leftclick_event = 0; g_mouse_rightclick_event = !g_traveling;
 }
 extern int32_t skript_lies(const char *name);
-EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der Dungeonschleife, 1 = speichern, 2 = laden */
+static int neu_geladen;
+EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der Dungeonschleife, 1 = speichern, 2 = laden, 8 = neu laden wie mit F9 */
 {
 	spielt = laeuft = 1; mitschrift = 0; budget = aufrufe = 0; start_phase = 0;
 	if (was == 0) { eingabe = wert; g_lockpick_try_counter = 0; __real_do_dungeon(); }
@@ -399,6 +400,7 @@ EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der D
 	}
 	if (was == 1) save_game_state();
 	if (was == 2) load_game_state();
+	if (was == 8) neu_geladen = abenteuer_neu_laden();
 	if (was == 4) timewarp(HOURS(wert));
 	if (was == 5) kampf_ausgang = wert;
 	if (was == 6) proben = wert;
@@ -410,6 +412,7 @@ EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der D
 }
 EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return !strcmp(name, "*dungeonbilder") ? gs_dungeon_gfx_style : skript_lies(name); }	/* *dungeonbilder nur fuer Tests: 0 Holz, 1 Marmor, 2 Stein */
 EMSCRIPTEN_KEEPALIVE uint8_t *spiel_karte(void) { return g_dng_map; }
+EMSCRIPTEN_KEEPALIVE const char *neuladen_meldung(void) { return neu_geladen ? "" : abenteuer_neuladen_meldung(); }	/* nach spiel_tun(8): "" = gelungen */
 EMSCRIPTEN_KEEPALIVE int spiel_breite(void) { return g_map_size_x; }
 EMSCRIPTEN_KEEPALIVE int gruppe_aus_uebergabe(void) { return abenteuer_uebernommen(); }	/* Helden, die beim letzten Neubeginn aus der Uebergabe kamen */
 EMSCRIPTEN_KEEPALIVE int spiel_ende(void) { return g_game_state == GAME_STATE_OUTRO; }	/* abenteuer_ende ist gelaufen */

@@ -567,23 +567,24 @@ const char *daten_ressourcen(const char *ordner)
 	}
 	weg(w); free(t); return NULL;
 }
-static void stirb(void) { fprintf(stderr, "Skript: %s\n", meldung); exit(1); }
-
-void daten_laden(const char *ordner)
+/* Fehler: Meldung als Ergebnis, sonst NULL */
+const char *daten_laden_versuch(const char *ordner)
 {
 	int i; char *t; struct wert *w; const struct skript_ort *o; const char *n;
 
-	if (setjmp(sprung)) stirb();
+	if (setjmp(sprung)) return meldung;
 	for (i = 1; (o = skript_ort(i)); i++) if (o->datei) {
-		if (!(t = inhalt(ordner, o->datei))) { snprintf(meldung, sizeof(meldung), "%s fehlt, der Stadtplan von %s", datei, o->name); stirb(); }
+		if (!(t = inhalt(ordner, o->datei))) { snprintf(meldung, sizeof(meldung), "%s fehlt, der Stadtplan von %s", datei, o->name); return meldung; }
 		w = lies_json(t); stadt(w, o->datei, o->titel); weg(w); free(t);
 	}
 	for (i = 1; (n = skript_dungeondatei(i)); i++) {
-		if (!(t = inhalt(ordner, n))) { snprintf(meldung, sizeof(meldung), "%s fehlt, die Karte eines Dungeons", datei); stirb(); }
+		if (!(t = inhalt(ordner, n))) { snprintf(meldung, sizeof(meldung), "%s fehlt, die Karte eines Dungeons", datei); return meldung; }
 		w = lies_json(t); dungeon(w, n); weg(w); free(t);
 	}
 	if ((t = inhalt(ordner, "kaempfe"))) { w = lies_json(t); nur_kaempfe(w); weg(w); free(t); }
+	return NULL;
 }
+void daten_laden(const char *ordner) { if (daten_laden_versuch(ordner)) { fprintf(stderr, "Skript: %s\n", meldung); exit(1); } }
 
 /* Das Spiel liest seine Dateien ueber eine Nummer der Laufzeitbibliothek, darum eine namenlose Datei, die sich selbst loescht */
 int daten_datei(const char *name, uint32_t *laenge)
@@ -621,3 +622,11 @@ const char *daten_probe(const char *was, const char *json)
 	weg(w); return meldung;
 }
 #endif
+
+/* fuer das Neuladen im laufenden Spiel, siehe neuladen.c */
+const struct abenteuer_zustand *daten_zustand(void)
+{
+	static const struct abenteuer_zustand z[] = { ZUSTAND(fertig), ZUSTAND(fertig_n), ZUSTAND(kaempfe), ZUSTAND(kampf_n), ZUSTAND(stadtbilder), ZUSTAND(stadtbild_n),
+		ZUSTAND(gbild), ZUSTAND(gbild_n), ZUSTAND(dhinweise), ZUSTAND(dhinweis_n), ZUSTAND(marken), ZUSTAND(marken_n), ZUSTAND_ENDE };
+	return z;
+}

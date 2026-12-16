@@ -12,6 +12,7 @@
 #include "skript.h"
 #include "pruefung.h"
 #include "daten.h"
+#include "zustand.h"
 
 /* ==================== Gemeinsames ==================== */
 enum { OP_ZAHL, OP_LOKAL, OP_SETZE_LOKAL, OP_MERKER, OP_SETZE_MERKER, OP_WEG, OP_NICHT, OP_MINUS,
@@ -1617,3 +1618,25 @@ int skript_ereignis(int art, int schluessel, int anzahl, const int32_t *w)
 	return 1;
 }
 const struct skript_truhe *skript_truhe(int nr) { return nr < truhe_n ? &truhen[nr] : NULL; }
+
+/* ---------- fuer das Neuladen im laufenden Spiel (neuladen.c): alles, was ein geladenes Abenteuer hier hinterlaesst ----------
+ * Nicht dabei: die Streutabelle der festen Namen (haengt nicht am Abenteuer), der Zustand eines laufenden Ereignisses (beim Neuladen laeuft keins)
+ * und meldung (die braucht neuladen.c nach einem Fehler) */
+const struct abenteuer_zustand *skript_zustand(void)
+{
+	static const struct abenteuer_zustand z[] = {
+		ZUSTAND(code), ZUSTAND(code_n), ZUSTAND(code_max), ZUSTAND(eintraege), ZUSTAND(eintrag_n), ZUSTAND(eintrag_max),
+		ZUSTAND(funktionen), ZUSTAND(funktion_n), ZUSTAND(aliase), ZUSTAND(alias_n), ZUSTAND(konstanten), ZUSTAND(konstante_n),
+		ZUSTAND(ressourcen), ZUSTAND(ressource_n), ZUSTAND(texte), ZUSTAND(text_n), ZUSTAND(dateien), ZUSTAND(datei_n), ZUSTAND(datei_erste),
+		ZUSTAND(truhen), ZUSTAND(truhe_n), ZUSTAND(eigene), ZUSTAND(eigen_n), ZUSTAND(eigen_zusatz), ZUSTAND(dungeons), ZUSTAND(dungeon_n), ZUSTAND(titel),
+		ZUSTAND(beginn), ZUSTAND(beginn_da), ZUSTAND(beginn_q), ZUSTAND(wege), ZUSTAND(weg_n), ZUSTAND(orte), ZUSTAND(ort_n),
+		ZUSTAND(gegenstaende), ZUSTAND(gegenstaende_skript), ZUSTAND(gegenstand_n), ZUSTAND(gegenstand_skript_n), ZUSTAND(kuerzel), ZUSTAND(kuerzel_gesetzt),
+		ZUSTAND(begleiter), ZUSTAND(begleiter_n), ZUSTAND(monster), ZUSTAND(monster_n), ZUSTAND(landwege), ZUSTAND(landweg_n),
+		ZUSTAND(stellen), ZUSTAND(stelle_n), ZUSTAND(gebaeude), ZUSTAND(gebaeude_n), ZUSTAND(eigene_dungeons), ZUSTAND(eigener_dungeon_n),
+		ZUSTAND(rufe), ZUSTAND(ruf_n), ZUSTAND(funktion_alt), ZUSTAND(alias_alt), ZUSTAND(eintrag_alt), ZUSTAND(truhe_alt), ZUSTAND(weg_alt),
+		ZUSTAND(fassung), ZUSTAND(intern_frei), ZUSTAND(version), ZUSTAND(version_da), ZUSTAND(nutzungen), ZUSTAND(nutzung_n),
+		ZUSTAND(ereignis_streu), ZUSTAND(ereignis_max), ZUSTAND(ereignis_zahl), ZUSTAND(herkunft_nr),
+		ZUSTAND_ENDE
+	};
+	return z;
+}

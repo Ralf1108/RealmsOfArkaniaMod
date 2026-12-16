@@ -203,3 +203,10 @@ const char *ressourcen_pruefen(int i, const char **datei)
 	}
 	return NULL;
 }
+
+/* fuer das Neuladen im laufenden Spiel, siehe neuladen.c */
+const struct abenteuer_zustand *ressourcen_zustand(void)
+{
+	static const struct abenteuer_zustand z[] = { ZUSTAND(karte_pfad), ZUSTAND_ENDE };
+	return z;
+}

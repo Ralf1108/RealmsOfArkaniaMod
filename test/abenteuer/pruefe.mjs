@@ -7,6 +7,7 @@
 //   node pruefe.mjs --loesung --abenteuer ../../abenteuer/sonnenkoenig    Abenteuer bis zum Ende spielen (loesung.mjs)
 //   node pruefe.mjs --pruefung              abenteuer/pruefen.mjs: Einstieg und was nur zusammen stimmt
 //   node pruefe.mjs --umstellung            alter Spielstand in neuer Version eines Abenteuers, Gebäude und Dungeonausgang (umstellung.mjs)
+//   node pruefe.mjs --neuladen              neu laden im laufenden Spiel (F9): neue Fassung, Fehler im Skript (neuladen.mjs)
 //   node pruefe.mjs --zeige ART A B S   Protokoll eines Falls ausgeben
 //   Auswahl: --art feld,reise  --nur 4  --saaten 8  --ziel NAME
 import fs from 'node:fs'; import os from 'node:os'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -106,6 +107,7 @@ if (hat('ergaenzung')) {   // ersetzt Eingang und Schritt der Wolfshöhle, alles
 }
 else if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
 else if (hat('pruefung')) { const { pruefung } = await import('./pruefung.mjs'); pruefung(); }
+else if (hat('neuladen')) { const { neuladen } = await import('./neuladen.mjs'); await neuladen(o => lade(ZIEL, true, o), laufzeitfehler, `${HIER}/umstellung/alt`, `${HIER}/umstellung/neu`); }
 else if (hat('umstellung')) { const { umstellung } = await import('./umstellung.mjs'); await umstellung(v => lade(ZIEL, true, `${HIER}/umstellung/${v}`), laufzeitfehler); }
 else if (hat('daten')) { const { datentest } = await import('./daten.mjs'); datentest((await lade(ZIEL)).M); }
 else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(o => lade(ZIEL, undefined, o ?? SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }

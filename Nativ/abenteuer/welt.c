@@ -30,7 +30,7 @@ int welt_da(void) { return skript_ort(1) != NULL; }
 int welt_kreuzung(int ort) { const struct skript_ort *o = skript_ort(ort); return o && o->kreuzung; }
 int welt_breit(int ort) { const struct skript_ort *o = skript_ort(ort); return o && (o->plan == TOWN_ID_THORWAL || o->plan == TOWN_ID_PREM || o->plan == TOWN_ID_PHEXCAER); }
 
-static void stirb(const char *was, const char *wer) { fprintf(stderr, "Skript: %s: %s\n", wer, was); exit(1); }
+static void stirb(const char *was, const char *wer) { char z[300]; snprintf(z, sizeof(z), "%s: %s", wer, was); abenteuer_neuladen_fehler(z); fprintf(stderr, "Skript: %s\n", z); exit(1); }
 
 /* gerade Linie von a nach b ohne den ersten Punkt */
 static int linie(int16_t *z, int n, int ax, int ay, int bx, int by)
@@ -61,9 +61,10 @@ static void ein_weg(int nr, const struct skript_landweg *w)
 	memcpy(verlauf[nr - 1] + 2, z, (size_t)n * 4);
 }
 
+static struct trv_start_point liste[2 * 59 + 2]; static uint8_t wege[2 * 59][6];	/* g_abenteuer.wegweiser zeigt hierher */
 static void wegweiser(void)	/* je Ort und Nummer eine Liste der Wege */
 {
-	static struct trv_start_point liste[2 * 59 + 2]; static uint8_t wege[2 * 59][6]; const struct skript_landweg *w; int n = 0, i, e, k, m;
+	const struct skript_landweg *w; int n = 0, i, e, k, m;
 
 	for (i = 1; (w = skript_landweg(i)); i++) for (e = 0; e < 2; e++) {
 		const int ort = e ? w->nach : w->von, platz = e ? w->nach_platz : w->von_platz;
@@ -120,9 +121,9 @@ int welt_stadtbild(int index)
 static char aktuell[64]; static int geladen;	/* Unterordner der Bilder, die gerade gelten, "" = die des Spiels */
 const char *welt_stadtbilder(void) { return aktuell[0] ? aktuell : NULL; }
 /* Bei jedem Vorbereiten der Stadt: der Satz aus dem Stadtplan, oder was der Block bilder des Orts sagt */
+static signed char hat[256];	/* zu hat_block: 0 = noch nicht gefragt, 1 = nein, 2 = ja */
 static int hat_block(int ort)	/* gemerkt, denn do_town fragt bei jedem Schritt */
 {
-	static signed char hat[256];	/* 0 = noch nicht gefragt, 1 = nein, 2 = ja */
 	if (ort < 0 || ort > 255) return 0;
 	if (!hat[ort]) hat[ort] = (signed char)(1 + skript_hat_genau(EV_ort_bilder, ort));
 	return hat[ort] == 2;
@@ -251,4 +252,12 @@ void abenteuer_wegkampf(void)
 	g_max_enemies = random_interval(5, 10); g_fig_discard = 1;
 	do_fight(FIGHT_ID_WILD8);
 	gs_show_travel_map = 1; g_basepos_x = x; g_basepos_y = y;
+}
+
+/* fuer das Neuladen im laufenden Spiel, siehe neuladen.c */
+const struct abenteuer_zustand *welt_zustand(void)
+{
+	static const struct abenteuer_zustand z[] = { ZUSTAND(verlauf), ZUSTAND(liste), ZUSTAND(wege), ZUSTAND(aktuell), ZUSTAND(geladen), ZUSTAND(hat),
+		ZUSTAND_SPIEL(g_town_positions), ZUSTAND_SPIEL(g_land_routes), ZUSTAND_SPIEL(g_tevents_tab), ZUSTAND_ENDE };
+	return z;
 }

@@ -171,6 +171,15 @@ void abenteuer_lesen(void);			/* und zurueck, nachdem er sie ausgepackt hat */
 int abenteuer_passt(int stand);			/* offener Spielstand: 1 = gehoert zu diesem Abenteuer und ist nicht neuer, sonst Meldung. Vor dem Laden fragen */
 void abenteuer_geladen(void);			/* nach dem Laden: Umstellung auf die heutige Version des Abenteuers */
 
+/* ---------- Neu laden, waehrend das Spiel laeuft: neuladen.c, Beschreibung in docs/live-skript.md ---------- */
+#include "zustand.h"
+extern int abenteuer_neuladen_taste;		/* F9: setzt die Plattform */
+void abenteuer_neuladen_vorbereiten(const char *ordner, const char *unten);	/* abenteuer_start, vor dem ersten Laden. unten = das ergaenzte Abenteuer oder NULL */
+void abenteuer_neuladen_pruefen(void);		/* game_loop, bei jedem Durchgang: F9 oder ein geaenderter Ordner (DSA_BEOBACHTEN) */
+int abenteuer_neu_laden(void);			/* 1 = gelungen. Bei einem Fehler laeuft die alte Fassung weiter */
+const char *abenteuer_neuladen_meldung(void);	/* der letzte Fehler beim Neuladen, "" = keiner */
+int abenteuer_neu_einlesen(const char *ordner, const char *unten, char *fehler, size_t platz);	/* abenteuer.c: Skripte, Daten, Pruefung. 1 = gelungen */
+
 extern const struct abenteuer abenteuer_leer;
 extern const struct abenteuer abenteuer_schicksalsklinge;
 

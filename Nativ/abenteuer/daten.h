@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 void daten_laden(const char *ordner);			/* alle Dateien, die das Skript nennt, dazu kaempfe.json. Fehler: Meldung und Ende */
+const char *daten_laden_versuch(const char *ordner);	/* ebenso, aber ein Fehler ist das Ergebnis, sonst NULL. Zum Neuladen im laufenden Spiel */
 const char *daten_marken(const char *ordner, const char *name, const char *ort);	/* schon vor dem Skript: meldet jede Marke der Karte mit skript_marke(). Ergebnis: Fehler oder NULL. Fehlt die Datei, sagt das erst daten_laden() */
 const char *daten_stadtbilder(const char *datei);	/* Unterordner mit den Bildern dieser Stadt, NULL = die des Spiels */
 const char *daten_gegenstandsbild_datei(int i);	/* i ab 0: PNG aus ressourcen.json unter "gegenstände", NULL = keines mehr */

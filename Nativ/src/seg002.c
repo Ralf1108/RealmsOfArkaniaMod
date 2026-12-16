@@ -2530,6 +2530,9 @@ static void game_loop(void)
 
 	while (g_game_state == GAME_STATE_MAIN) {
 
+#if !defined(__BORLANDC__)
+		abenteuer_neuladen_pruefen();	/* F9 oder ein geaenderter Ordner: das Abenteuer neu laden, siehe docs/live-skript.md */
+#endif
 		if (gs_town_loc_type != LOCTYPE_NONE) {
 			do_location();
 		} else if (gs_town_id != TOWN_ID_NONE) {

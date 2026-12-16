@@ -1416,6 +1416,8 @@ static void *dsa_posix_watchdog_thread_proc(void *param) {
 }
 #endif
 
+extern "C" int abenteuer_neuladen_taste;   /* abenteuer/neuladen.c */
+
 static void dsa_parse_fenster_token(const char *val) {
     if (!val || !val[0]) return;
     if (STRICMP(val, "vollbild") == 0 || STRICMP(val, "fullscreen") == 0 || STRICMP(val, "full") == 0 || strcmp(val, "0") == 0) {
@@ -2059,8 +2061,11 @@ static void poll_sdl_events_internal(void) {
                 break;
             }
             if (down && !(mod & (KMOD_CTRL | KMOD_ALT))) {
-                /* S1: F9 bleibt frei (keine Grafikfilter-Umschaltung mehr) */
-                if (dos_sc == 0x44) { /* F10: Musikquelle umschalten (CD-Audio <-> General MIDI <-> AdLib OPL2) */
+                /* F9: das Abenteuer neu laden, sobald es ruhig ist (Abenteuer/neuladen.c) */
+                if (dos_sc == 0x43) {
+                    abenteuer_neuladen_taste = 1;
+                    break;
+                } else if (dos_sc == 0x44) { /* F10: Musikquelle umschalten (CD-Audio <-> General MIDI <-> AdLib OPL2) */
                     int cur_mode = dsa_platform_get_music_mode();
                     dsa_platform_set_music_mode((cur_mode + 1) % 3);
                     break;

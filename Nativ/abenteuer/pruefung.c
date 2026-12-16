@@ -27,7 +27,7 @@
 #include "seg002.h"
 #include "seg027.h"
 
-static int fehler_n, hinweis_n;
+static int fehler_n, hinweis_n; static char erster[500];	/* erster: der erste Fehler, fuer pruefung_versuch */
 static struct { char *text; } *hinweise;
 
 static void melde(int fehler, struct skript_quelle q, const char *muster, va_list a)
@@ -36,7 +36,7 @@ static void melde(int fehler, struct skript_quelle q, const char *muster, va_lis
 
 	if (q.datei) n = snprintf(z, sizeof(z), q.zeile ? "%s, Zeile %d: " : "%s: ", q.datei, q.zeile);
 	vsnprintf(z + n, sizeof(z) - (size_t)n, muster, a);
-	if (fehler) { fehler_n++; fprintf(stderr, "Skript: %s\n", z); return; }
+	if (fehler) { if (!fehler_n++) snprintf(erster, sizeof(erster), "%s", z); fprintf(stderr, "Skript: %s\n", z); return; }
 	for (i = 0; i < hinweis_n; i++) if (!strcmp(hinweise[i].text, z)) return;
 	hinweise = realloc(hinweise, (size_t)(hinweis_n + 1) * sizeof(*hinweise)); if (!hinweise) abort();
 	hinweise[hinweis_n++].text = strcpy(malloc(strlen(z) + 1), z);
@@ -398,13 +398,24 @@ static void dateien(const char *ordner)
 	closedir(d);
 }
 
-void pruefung(const char *ordner)
+static void pruefen(const char *ordner)
 {
-	const int pruefung_nur = getenv("DSA_PRUEFEN") != NULL; int i;
+	int i;
 
 	kaempfe(); dungeons(); welt(); aufrufe(); stadtbilder(ordner);
 	{ const char *m, *datei; struct skript_quelle q; q.zeile = 0; for (i = 0; (m = ressourcen_pruefen(i, &datei)); i++) if (*m) { q.datei = datei; fehler(q, "%s", m); } }
 	{ const char *m, *datei; int z; struct skript_quelle q; for (i = 0; (m = daten_hinweis(i, &datei, &z)); i++) { q.datei = datei; q.zeile = z; hinweis(q, "%s", m); } }
+}
+int pruefung_versuch(const char *ordner, char *fehler, size_t platz)
+{
+	fehler_n = 0; erster[0] = 0; pruefen(ordner);
+	snprintf(fehler, platz, "%s", erster); return fehler_n;
+}
+void pruefung(const char *ordner)
+{
+	const int pruefung_nur = getenv("DSA_PRUEFEN") != NULL; int i;
+
+	pruefen(ordner);
 	if (pruefung_nur) {
 		skript_ungenutztes(); dateien(ordner); skript_nutzung();
 		if (skript_titel()) {	/* fuer versionen.json, siehe abenteuer/pruefen.mjs */
@@ -420,4 +431,11 @@ void pruefung(const char *ordner)
 		fflush(stdout);
 	}
 	if (fehler_n || pruefung_nur) exit(fehler_n ? 1 : 0);
+}
+
+/* fuer das Neuladen im laufenden Spiel, siehe neuladen.c */
+const struct abenteuer_zustand *pruefung_zustand(void)
+{
+	static const struct abenteuer_zustand z[] = { ZUSTAND(fehler_n), ZUSTAND(hinweis_n), ZUSTAND(hinweise), ZUSTAND(erster), ZUSTAND(g), ZUSTAND(staedte), ZUSTAND_ENDE };
+	return z;
 }
