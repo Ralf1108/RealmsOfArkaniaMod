@@ -123,7 +123,7 @@ function editorStarten(a) {
   $('canvas').addEventListener('pointerdown', () => $('canvas').focus());
   document.body.classList.add('mit-editor', 'editor-zu'); $('editor').hidden = false;
   if (matchMedia('(min-width: 761px)').matches) document.body.classList.remove('editor-zu');
-  const umschalten = zu => { document.body.classList.toggle('editor-zu', zu); requestAnimationFrame(groesse); if (zu) $('canvas').focus(); };
+  const umschalten = zu => { document.body.classList.toggle('editor-zu', zu); requestAnimationFrame(groesse); if (zu) $('canvas').focus(); else window.monaco?.editor.getEditors()[0]?.focus(); };
   document.querySelector('#leiste [data-editor]').hidden = false;
   document.querySelector('#leiste [data-editor]').addEventListener('click', () => umschalten(false));
   $('ed-zum-spiel').addEventListener('click', () => umschalten(true));

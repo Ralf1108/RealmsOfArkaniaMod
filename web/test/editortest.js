@@ -56,7 +56,15 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     await bild('spiel');
     await p.click('#leiste [data-editor]'); await p.waitForTimeout(500);
     pruefe(await p.isVisible('#editor'), 'Handy: Editor nach dem Knopf sichtbar');
-  } else pruefe(await p.isVisible('#editor') && await p.isVisible('#canvas'), 'PC: Spiel und Editor nebeneinander');
+  } else {
+    pruefe(await p.isVisible('#editor') && await p.isVisible('#canvas') && !(await p.isVisible('#leiste [data-editor]')), 'PC: Spiel und Editor nebeneinander');
+    const breit = () => p.$eval('#canvas', c => c.getBoundingClientRect().width);
+    const mit = await breit(); await p.click('#ed-zum-spiel'); await p.waitForTimeout(500);
+    pruefe(!(await p.isVisible('#editor')) && await p.isVisible('#leiste [data-editor]') && await breit() > mit, `PC: Ausblenden, Spiel wird breiter (${Math.round(mit)} → ${Math.round(await breit())})`);
+    await bild('ausgeblendet');
+    await p.click('#leiste [data-editor]'); await p.waitForTimeout(500);
+    pruefe(await p.isVisible('#editor') && !(await p.isVisible('#leiste [data-editor]')), 'PC: Knopf Editor holt ihn zurück');
+  }
   await bild('editor');
 
   // 3. Tippen im Editor erreicht das Spiel nicht, Vorschläge kommen aus kern.js
@@ -92,7 +100,32 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   pruefe(await p.evaluate(() => monaco.editor.getModelMarkers({ owner: 'spiel' }).length === 0), 'Marke wieder weg');
   pruefe(!/●/.test(await p.textContent('#ed-dateien')), 'keine Datei mehr markiert');
   pruefe(ausgabe.some(t => /^Neu geladen: \/abenteuer\/vorlage/.test(t)), 'Spiel meldet: Neu geladen');
+  // Hinweis im Spiel: "NEU GELADEN." in der Ortszeile, nach drei Sekunden wieder der Ortsname
+  const ortszeile = async () => { const r = await p.$eval('#canvas', c => { const b = c.getBoundingClientRect(); return { x: b.x, y: b.y + b.height * 140 / 200, width: b.width * 0.55, height: b.height * 12 / 200 }; }); return p.screenshot({ clip: r }); };
+  if (HANDY) { await p.click('#ed-zum-spiel'); }
+  await p.waitForTimeout(700); const mit = await ortszeile(); await bild('hinweis_im_spiel');
+  await p.waitForTimeout(4500); const ohne = await ortszeile(); await bild('hinweis_weg');
+  const vorher = await ortszeile(); await p.waitForTimeout(1200);
+  pruefe(!mit.equals(ohne) && ohne.equals(await ortszeile()), 'Hinweis in der Ortszeile, danach wieder der Ortsname (Bilder hinweis_*)');
+  if (HANDY) { await p.click('#leiste [data-editor]'); await p.waitForTimeout(500); }
   await bild('neu_geladen');
+
+  // Hochladen: Knopf und Ziehen in den Editor. Bild erscheint in der Liste und als Vorschau, das Spiel lädt neu
+  const BILD = path.join(ROOT, 'abenteuer', 'muehle', 'pistole_klein.png');
+  await p.setInputFiles('#ed-hoch', BILD);
+  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
+  pruefe(/pistole_klein\.png/.test(await p.textContent('#ed-dateien')) && await p.isVisible('#ed-bild') && /^Neu geladen/.test(await status()), 'Bild per Knopf hochgeladen, Vorschau, neu geladen: ' + await status());
+  await bild('bild_hochgeladen');
+  await p.evaluate(async () => {
+    const dt = new DataTransfer(); dt.items.add(new File(['dsa_script 1.0\n\nbei zeit_tag\n  ausgabe "Aus einer gezogenen Datei."\n'], 'gezogen.abt'));
+    const z = document.getElementById('ed-monaco');
+    for (const art of ['dragenter', 'dragover']) z.dispatchEvent(new DragEvent(art, { dataTransfer: dt, bubbles: true, cancelable: true }));
+    window.ZIEHEN_SICHTBAR = document.getElementById('editor').classList.contains('ziehen');
+    z.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  });
+  await p.waitForFunction(() => /gezogen\.abt/.test(document.getElementById('ed-dateien').textContent), null, { timeout: 5000 }).catch(() => {});
+  pruefe(await p.evaluate(() => ZIEHEN_SICHTBAR && monaco.editor.getEditors()[0].getModel()?.uri.path === '/gezogen.abt' && /gezogenen Datei/.test(monaco.editor.getEditors()[0].getValue())), 'Datei in den Editor gezogen, offen');
+  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
 
   // 6. Bild in der Dateiliste: keins in der Vorlage, darum JSON öffnen
   await p.click('#ed-dateien >> text=dorf.json');
@@ -102,7 +135,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ed-zip')]);
   const ziel = path.join(BILDER, 'editor_vorlage.zip'); await dl.saveAs(ziel);
   const inhalt = py(`import zipfile; z=zipfile.ZipFile(r'${ziel.replace(/\\/g, '/')}'); assert z.testzip() is None; print(sorted(z.namelist())); print(z.read('vorlage/start.abt').decode('utf-8').splitlines()[-1])`).toString();
-  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
+  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /vorlage\/pistole_klein\.png/.test(inhalt) && /vorlage\/gezogen\.abt/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
 
   // 8. Spiel läuft noch
   if (HANDY) { await p.click('#ed-zum-spiel'); await p.waitForTimeout(500); pruefe(await p.isVisible('#canvas') && !(await p.isVisible('#editor')), 'Handy: zurück zum Spiel'); }

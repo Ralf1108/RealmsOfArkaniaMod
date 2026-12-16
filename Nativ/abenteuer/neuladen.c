@@ -33,6 +33,7 @@
 #include "skript.h"
 #include "seg028.h"
 #include "seg097.h"
+#include "seg096.h"
 
 int abenteuer_neuladen_taste;
 
@@ -61,6 +62,7 @@ static char meldung[700];
 static jmp_buf *abbruch;			/* waehrend des Neuladens: Fehler, die sonst das Spiel beenden, kehren hierher zurueck */
 static int wunsch, beobachten;
 static unsigned long stand_geladen, stand_zuletzt; static time_t geprueft;
+static int hinweis_offen; static time_t hinweis_seit;	/* "NEU GELADEN" in der Ortszeile, ohne Wegklicken */
 
 static void ganz(const char *p, char *z, size_t n) { if (!p) { z[0] = 0; return; } if (!GANZER_PFAD(p, z, n)) snprintf(z, n, "%s", p); }
 
@@ -139,6 +141,7 @@ int abenteuer_neu_laden(void)
 	g_area_prepared = AREA_TYPE_NONE; g_request_refresh = 1;
 	load_area_description(2);
 	abenteuer_geladen();
+	hinweis_offen = 1; hinweis_seit = 0;
 	printf("Neu geladen: %s (%ld ms)\n", ordner, (long)((clock() - beginn) * 1000 / CLOCKS_PER_SEC)); fflush(stdout);
 	return 1;
 }
@@ -146,6 +149,11 @@ int abenteuer_neu_laden(void)
 /* An jedem Durchgang von game_loop(). Ruhig ist es, wenn kein Kampf laeuft und die Gruppe in einem Ort oder Dungeon steht */
 void abenteuer_neuladen_pruefen(void)
 {
+	const int ruhig = g_game_state == GAME_STATE_MAIN && !g_in_fight && (gs_town_id != TOWN_ID_NONE || gs_dungeon_id != DUNGEON_ID_NONE);
+
+	/* Hinweis: erst wenn der Ort neu gezeichnet ist, nach drei Sekunden wieder der Ortsname */
+	if (hinweis_offen && ruhig && !g_request_refresh) { GUI_print_loc_line((char*)"NEU GELADEN."); hinweis_offen = 0; hinweis_seit = time(NULL); }
+	else if (hinweis_seit && time(NULL) - hinweis_seit >= 3) { hinweis_seit = 0; if (ruhig) g_request_refresh = 1; }
 	if (abenteuer_neuladen_taste) { abenteuer_neuladen_taste = 0; wunsch = 1; }
 	if (beobachten && time(NULL) != geprueft) {	/* hoechstens einmal je Sekunde; erst laden, wenn der Ordner eine Sekunde lang gleich bleibt */
 		const unsigned long f = fingerabdruck(ordner, 1);
@@ -153,6 +161,6 @@ void abenteuer_neuladen_pruefen(void)
 		if (f != stand_geladen && f == stand_zuletzt) wunsch = 1;
 		stand_zuletzt = f;
 	}
-	if (!wunsch || g_game_state != GAME_STATE_MAIN || g_in_fight || (gs_town_id == TOWN_ID_NONE && gs_dungeon_id == DUNGEON_ID_NONE)) return;
+	if (!wunsch || !ruhig) return;
 	abenteuer_neu_laden();
 }

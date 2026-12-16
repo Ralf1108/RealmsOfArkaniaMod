@@ -45,7 +45,7 @@ VS Code ist kostenlos und hat schon alles außer der Sprache. Zu bauen ist nur, 
 
 Bedienung für Autoren: [editor.md](dsa-script/editor.md). Code: `Nativ/abenteuer/neuladen.c`, Test: `pruefe.mjs --neuladen`.
 
-**Auslöser:** F9 (`dsa_platform_sdl2.cpp` setzt `abenteuer_neuladen_taste`) oder, mit `DSA_BEOBACHTEN=1`, eine geänderte Datei im Ordner. Das Spiel vergleicht höchstens einmal je Sekunde Name, Größe und Zeit aller Dateien, eine Ebene Unterordner eingeschlossen, und lädt erst, wenn der Ordner eine Sekunde lang gleich bleibt.
+**Auslöser:** F9 (`dsa_platform_sdl2.cpp` setzt `abenteuer_neuladen_taste`) oder, mit `DSA_BEOBACHTEN=1`, eine geänderte Datei im Ordner. Das Spiel vergleicht höchstens einmal je Sekunde Name, Größe und Zeit aller Dateien, eine Ebene Unterordner eingeschlossen, und lädt erst, wenn der Ordner eine Sekunde lang gleich bleibt. Nach dem Laden steht drei Sekunden lang „NEU GELADEN.“ in der Ortszeile, ohne Wegklicken; ein Fehler kommt weiter als Fenster.
 
 **Ruhige Stelle:** zu Beginn eines Durchgangs von `game_loop()` (`Quelle/seg002.c`), wenn kein Kampf läuft und die Gruppe in einem Ort oder Dungeon steht. In Gebäuden und auf Reisen laufen eigene Schleifen, dort wartet der Wunsch.
 
@@ -58,7 +58,7 @@ Bedienung für Autoren: [editor.md](dsa-script/editor.md). Code: `Nativ/abenteue
 
 **Speicher:** Die alte Fassung wird nie freigegeben, Zeiger darauf können noch im Spiel stehen. Das kostet einige hundert KB je Neuladen.
 
-**Geprüft:** `pruefe.mjs --neuladen` mit dem Abenteuer aus `test/abenteuer/umstellung/`: unverändert neu laden, Fehler im Skript, neue Fassung mit `umstellung`, verschobenen Dungeonnummern und geänderter Karte. Die Windows-Exe startet mit `DSA_BEOBACHTEN=1` und meldet den beobachteten Ordner. **Von Hand erprobt (16.12.2026):** Windows-Spiel aus VS Code gestartet, in der Mühle eine neue `einmal`-Stelle mit eigenem Gegenstand und Bild gespeichert, das Spiel lud neu, und die Gruppe fand den Gegenstand. **Nicht geprüft:** F9 für sich, eigene Welt mit geänderten Wegen, die Browser-Fassung.
+**Geprüft:** `pruefe.mjs --neuladen` mit dem Abenteuer aus `test/abenteuer/umstellung/`: unverändert neu laden, Fehler im Skript, neue Fassung mit `umstellung`, verschobenen Dungeonnummern und geänderter Karte. Die Windows-Exe startet mit `DSA_BEOBACHTEN=1` und meldet den beobachteten Ordner. **Von Hand erprobt (16.12.2026):** Windows-Spiel aus VS Code gestartet, in der Mühle eine neue `einmal`-Stelle mit eigenem Gegenstand und Bild gespeichert, das Spiel lud neu, und die Gruppe fand den Gegenstand. Browser-Fassung: `web/test/editortest.js` (16.12.2026). **Nicht geprüft:** F9 für sich, eigene Welt mit geänderten Wegen, der Hinweis im Dungeon.
 
 **Grenzen:**
 - Ein Abenteuer, das die Schicksalsklinge ergänzt, hat keinen eigenen Stand. Neu geladen werden nur seine Skripte, Merker gehören dort dem Spiel und bleiben ohnehin.

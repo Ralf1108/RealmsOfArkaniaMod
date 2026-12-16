@@ -50,8 +50,14 @@ const Editor = (() => {
     offen = n;
     if (BILD.test(n)) {
       const url = URL.createObjectURL(new Blob([M.FS.readFile(pfad(n))], { type: 'image/png' }));
-      $('ed-bild').src = url; $('ed-bild').onload = () => URL.revokeObjectURL(url);
-      $('ed-bildrahmen').hidden = false; $('ed-monaco').hidden = true;
+      const img = $('ed-bild'); img.style.width = '';
+      img.onload = () => {   // kleine Bilder in ganzen Schritten vergrößern, Pixel bleiben scharf
+        URL.revokeObjectURL(url);
+        const r = $('ed-bildrahmen').getBoundingClientRect(), k = Math.max(1, Math.min(8, Math.floor(Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight))));
+        img.style.width = img.naturalWidth * k + 'px'; img.title = `${n}: ${img.naturalWidth} × ${img.naturalHeight}` + (k > 1 ? `, ${k}-fach gezeigt` : '');
+      };
+      img.src = url;
+      $('ed-bildrahmen').hidden = false; $('ed-monaco').hidden = true;   // vor onload, sonst hat der Rahmen keine Größe
     } else if (TEXT.test(n)) {
       $('ed-bildrahmen').hidden = true; $('ed-monaco').hidden = false;
       ed.setModel(modell(n).model); ed.layout(); ed.focus();
@@ -71,9 +77,31 @@ const Editor = (() => {
     if (!offeneAenderung.length) { status('Nichts geändert.'); return; }
     for (const n of offeneAenderung) { const e = modelle.get(n); M.FS.writeFile(pfad(n), e.model.getValue()); e.gespeichert = e.model.getAlternativeVersionId(); }
     geaendertSeitZip = true; liste();
+    neuLaden(`${offeneAenderung.join(', ')} gespeichert.`);
+  }
+  function neuLaden(was) {
     for (const m of monaco.editor.getModels()) monaco.editor.setModelMarkers(m, 'spiel', []);
     warten = true; M._dsa_web_neuladen();
-    status(`${offeneAenderung.join(', ')} gespeichert. Das Spiel lädt neu, sobald die Gruppe in einem Ort oder Dungeon steht …`, 'wartet');
+    status(`${was} Das Spiel lädt neu, sobald die Gruppe in einem Ort oder Dungeon steht …`, 'wartet');
+  }
+
+  // Dateien von der Platte: Knopf oder in den Editor ziehen. Gleiche Namen ersetzen, danach neu laden
+  async function hochladen(liste) {
+    const L = [...liste].filter(d => d.size || d.type);
+    if (!L.length) return;
+    const falsch = L.filter(d => !/^[\wäöüÄÖÜß.-]+\.[a-z0-9]+$/i.test(d.name));
+    if (falsch.length) { status(`Nicht übernommen: ${falsch.map(d => d.name).join(', ')}. Nur Buchstaben, Ziffern, _ - und ein Punkt vor der Endung, keine Ordner.`, 'schlecht'); return; }
+    const da = dateien(), ersetzt = L.filter(d => da.includes(d.name)).map(d => d.name);
+    if (ersetzt.length && !confirm(`Ersetzen: ${ersetzt.join(', ')}?`)) return;
+    for (const d of L) {
+      const daten = new Uint8Array(await d.arrayBuffer());
+      M.FS.writeFile(pfad(d.name), daten);
+      const e = modelle.get(d.name);
+      if (e) { e.model.setValue(new TextDecoder().decode(daten)); e.gespeichert = e.model.getAlternativeVersionId(); }
+    }
+    geaendertSeitZip = true; infoNeu();
+    zeigen(L[L.length - 1].name);
+    neuLaden(`${L.map(d => d.name).join(', ')} hochgeladen.`);
   }
 
   // Ausgabe des Spiels: Ergebnis des Neuladens
@@ -212,5 +240,12 @@ const Editor = (() => {
   $('ed-speichern').onclick = () => speichern();
   $('ed-zip').onclick = () => zipHolen();
   $('ed-neu').onclick = () => neueDatei();
+  $('ed-hoch').addEventListener('change', e => { hochladen(e.target.files); e.target.value = ''; });
+  let ziehen = 0;   // dragenter/dragleave kommen auch von Kindern: zählen
+  const ziel = $('editor');
+  ziel.addEventListener('dragenter', e => { if (!e.dataTransfer.types.includes('Files')) return; e.preventDefault(); if (!ziehen++) ziel.classList.add('ziehen'); });
+  ziel.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }, true);
+  ziel.addEventListener('dragleave', () => { if (!--ziehen) ziel.classList.remove('ziehen'); });
+  ziel.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); e.stopPropagation(); ziehen = 0; ziel.classList.remove('ziehen'); hochladen(e.dataTransfer.files); }, true);
   return { starten, ausgabe, geaendert: () => [...modelle.keys()].some(geaendert) };
 })();
