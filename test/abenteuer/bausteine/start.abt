@@ -70,7 +70,7 @@ bei gegenstand_benutzt gegenstände.pfeife
   dabei = begleiter_da(begleiter.pokallos)
   wenn dabei
     begleiter_le = held.le_max[6]
-    begleiter_mu = held.eigenschaft[6, eigenschaften.mu]
+    begleiter_mu = held.eigenschaft[6, eigenschaften.mut]
     begleiter_stufe = held.stufe[6]
     ausgabe format("LE %d, MU %d, Stufe %d", begleiter_le, begleiter_mu, begleiter_stufe)
 

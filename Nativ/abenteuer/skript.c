@@ -273,9 +273,12 @@ static const char *name_gelesen;	/* der zuletzt gefundene feste Name des Spiels,
 static struct nutzung { const char *name, *befehl; struct skript_quelle q; } *nutzungen; static int nutzung_n;
 static const char *im_befehl;	/* Befehl, dessen Angaben gerade gelesen werden */
 static int zahl_gelesen;	/* der letzte Wert war eine Zahl im Text */
-static void nutzung(const char *n)
+static void nutzung(const char *n, int32_t w)
 {
+	int i;
 	if (strncmp(n, "talente.", 8) && strncmp(n, "zauber.", 7) && strncmp(n, "eigenschaften.", 14)) return;
+	if (!strncmp(n, "eigenschaften.", 14) && strlen(n) <= 16)	/* Kuerzel wie eigenschaften.ge zaehlen beim ausgeschriebenen Namen */
+		for (i = 0; i < skript_namen_anzahl; i++) if (!strncmp(skript_namen[i].name, "eigenschaften.", 14) && skript_namen[i].wert == w && strlen(skript_namen[i].name) > 16) { n = skript_namen[i].name; break; }
 	nutzungen = groesser(nutzungen, nutzung_n, sizeof(*nutzungen)); nutzungen[nutzung_n].name = n; nutzungen[nutzung_n].befehl = im_befehl; nutzungen[nutzung_n++].q = hier();
 }
 static int suche_name(const char *n, int32_t *w)
@@ -283,7 +286,7 @@ static int suche_name(const char *n, int32_t *w)
 	int u = 0, o = skript_namen_anzahl - 1, i; name_gelesen = NULL;
 	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; return 1; }
 	for (i = 0; i < ressource_n; i++) if (!strcmp(ressourcen[i].name, n)) { *w = ressourcen[i].wert; name_gelesen = ressourcen[i].name; return 1; }
-	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; name_gelesen = skript_namen[m].name; nutzung(name_gelesen); return 1; } if (v < 0) o = m - 1; else u = m + 1; }
+	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; name_gelesen = skript_namen[m].name; nutzung(name_gelesen, *w); return 1; } if (v < 0) o = m - 1; else u = m + 1; }
 	return 0;
 }
 /* Warum gibt es den Namen nicht? Innere und spaetere Namen nennen den Grund */

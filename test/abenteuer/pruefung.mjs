@@ -124,7 +124,7 @@ const FAELLE = [
   // versionen.json (Vorlage: Version 1 festgehalten, Merker auftrag und ring_gefunden)
   ['Version unverändert', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\n'), GUT],
   ['neuer Merker ohne neue Version', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), F + 'start.abt, Zeile 5: Version 1 ist herausgegeben, seitdem haben sich geändert: Merker. Alte Spielstände passen nicht mehr: version 2 schreiben'],
-  ['nur Text geändert', V(start, 'Hier ist nichts mehr zu holen.', 'Leer.'), GUT],
+  ['nur Text geändert', V('texte_de.json', 'Hier ist nichts mehr zu holen.', 'Leer.'), GUT],
   ['umbenannt ohne Umstellung', V(start, 'version 1\n', 'version 2\n', 'ring_gefunden', 'ring_da'), H + 'start.abt, Zeile 5: der Merker ring_gefunden aus Version 1 fehlt, sein Wert geht in alten Spielständen verloren. Umbenannt? Dann in umstellung 2: ring_da = alter_wert("ring_gefunden")'],
   ['umbenannt mit Umstellung', V(start, 'version 1\n', 'version 2\numstellung 2\n  ring_da = alter_wert("RING_GEFUNDEN_ALT")\n', 'ring_gefunden', 'ring_da', 'RING_GEFUNDEN_ALT', 'ring_gefunden'), 'In Ordnung, 0 Hinweise'],
   // Zählung der Talente und Zauber (pruefen.mjs --nutzung)

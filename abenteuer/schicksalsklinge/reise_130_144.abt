@@ -18,7 +18,7 @@ bei reiseereignis 130
       wenn antwort = 1 oder antwort = 2
         dialog_kurz gesichter.ritter, wahl(antwort = 1, text2(26), text2(27))
       sonst
-        dialog_kurz gesichter.ritter, wahl(eigenschaftsprobe(erster_held(), eigenschaften.ch, 0) > 0, text2(27), text2(26))
+        dialog_kurz gesichter.ritter, wahl(eigenschaftsprobe(erster_held(), eigenschaften.charisma, 0) > 0, text2(27), text2(26))
     ortsart = ortsarten.wildnislager
     ort_besuchen
     ortsart = ortsarten.kein
@@ -55,7 +55,7 @@ bei reiseereignis 133
     für held von 0 bis 6
       wenn lebt_in_gruppe(held)
         zeit stunden(1)
-        wenn eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0
+        wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 4) <= 0
           zeit stunden(1)
           ausgabe format(text2(39), name(held), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ))
           schaden held, zufall(8)
@@ -108,8 +108,8 @@ bei reiseereignis 135
                 dialog_kurz gesichter.ritter, ansage
                 wenn nicht und_bits(held.belohnung[held], 2)
                   held.belohnung[held] = oder_bits(held.belohnung[held], 2)
-                  held.eigenschaft_grund[held, eigenschaften.in] = held.eigenschaft_grund[held, eigenschaften.in] + 1
-                  held.eigenschaft[held, eigenschaften.in] = held.eigenschaft[held, eigenschaften.in] + 1
+                  held.eigenschaft_grund[held, eigenschaften.intuition] = held.eigenschaft_grund[held, eigenschaften.intuition] + 1
+                  held.eigenschaft[held, eigenschaften.intuition] = held.eigenschaft[held, eigenschaften.intuition] + 1
                 ansage = format(text2(58), name(held), fürwort(held.geschlecht[held], fälle.akkusativ))
                 dialog_kurz gesichter.ritter, ansage
                 wert = 0

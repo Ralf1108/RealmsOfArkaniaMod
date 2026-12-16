@@ -493,7 +493,7 @@
   }
  },
  "eigenschaften": {
-  "ge": {
+  "gewandtheit": {
    "anzahl": 32,
    "stufe": "oft",
    "befehle": {
@@ -535,7 +535,7 @@
     "reise_begegnungen.abt:396"
    ]
   },
-  "kk": {
+  "koerperkraft": {
    "anzahl": 16,
    "stufe": "oft",
    "befehle": {
@@ -561,7 +561,7 @@
     "reise_begegnungen.abt:383"
    ]
   },
-  "ch": {
+  "charisma": {
    "anzahl": 14,
    "stufe": "mittel",
    "befehle": {
@@ -585,7 +585,7 @@
     "reise_130_144.abt:21"
    ]
   },
-  "mu": {
+  "mut": {
    "anzahl": 8,
    "stufe": "mittel",
    "befehle": {
@@ -603,7 +603,7 @@
     "reise_053_066.abt:206"
    ]
   },
-  "ha": {
+  "hoehenangst": {
    "anzahl": 5,
    "stufe": "mittel",
    "befehle": {
@@ -617,7 +617,7 @@
     "reise_110_123.abt:281"
    ]
   },
-  "in": {
+  "intuition": {
    "anzahl": 4,
    "stufe": "mittel",
    "befehle": {},
@@ -628,7 +628,7 @@
     "reise_130_144.abt:112"
    ]
   },
-  "kl": {
+  "klugheit": {
    "anzahl": 1,
    "stufe": "selten",
    "befehle": {
@@ -638,7 +638,7 @@
     "informanten.abt:149"
    ]
   },
-  "ta": {
+  "totenangst": {
    "anzahl": 1,
    "stufe": "selten",
    "befehle": {

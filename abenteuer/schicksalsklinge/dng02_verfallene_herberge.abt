@@ -23,7 +23,7 @@ dungeon 2
         ausgabe format(text(9), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
         success_flag = 0
         solange held.le[held] > 10 und nicht success_flag
-          wenn eigenschaftsprobe(held, eigenschaften.kk, 4) <= 0
+          wenn eigenschaftsprobe(held, eigenschaften.körperkraft, 4) <= 0
             ausgabe format(text(10), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
             schaden held, 1
           sonst
@@ -67,7 +67,7 @@ dungeon 2
         held = 0
         für i von (mod_slot := 0) bis 6
           wenn lebt_in_gruppe(held) und nicht held.sah_phantom[held]
-            eigenschaft_ändern held, eigenschaften.mu, -3, stunden(5)
+            eigenschaft_ändern held, eigenschaften.mut, -3, stunden(5)
             mod_slot = 1
             held.sah_phantom[held] = 1
           held = held + 1

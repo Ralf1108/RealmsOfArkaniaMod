@@ -18,7 +18,7 @@ Sie stehen für Nummern des Spiels: `gegenstände.seil` statt 121. Im Skript geh
 
 ## eigenschaften
 
-`eigenschaften.mu` 0, `eigenschaften.kl` 1, `eigenschaften.ch` 2, `eigenschaften.ff` 3, `eigenschaften.ge` 4, `eigenschaften.in` 5, `eigenschaften.kk` 6, `eigenschaften.ag` 7, `eigenschaften.ha` 8, `eigenschaften.ra` 9, `eigenschaften.gg` 10, `eigenschaften.ta` 11, `eigenschaften.ng` 12, `eigenschaften.jz` 13
+`eigenschaften.mu` 0, `eigenschaften.mut` 0, `eigenschaften.kl` 1, `eigenschaften.klugheit` 1, `eigenschaften.ch` 2, `eigenschaften.charisma` 2, `eigenschaften.ff` 3, `eigenschaften.fingerfertigkeit` 3, `eigenschaften.ge` 4, `eigenschaften.gewandtheit` 4, `eigenschaften.in` 5, `eigenschaften.intuition` 5, `eigenschaften.kk` 6, `eigenschaften.körperkraft` 6, `eigenschaften.aberglaube` 7, `eigenschaften.ag` 7, `eigenschaften.ha` 8, `eigenschaften.höhenangst` 8, `eigenschaften.ra` 9, `eigenschaften.raumangst` 9, `eigenschaften.gg` 10, `eigenschaften.goldgier` 10, `eigenschaften.ta` 11, `eigenschaften.totenangst` 11, `eigenschaften.neugier` 12, `eigenschaften.ng` 12, `eigenschaften.jz` 13, `eigenschaften.jähzorn` 13
 
 ## talente
 

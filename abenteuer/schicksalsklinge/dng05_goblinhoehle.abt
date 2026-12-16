@@ -14,7 +14,7 @@ dungeon 5
         g_dng05_trash_flag = 1
         held = erster_held()
         ausgabe text(16)
-        eigenschaft_ändern held, eigenschaften.ch, -5, tage(1)
+        eigenschaft_ändern held, eigenschaften.charisma, -5, tage(1)
         gib_geld 20
     sonst wenn hier = feld(0, 5, 12) und hier != feld_davor und nicht gs_dng05_proviant_flag
       wenn janein(text(2))

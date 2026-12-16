@@ -376,7 +376,7 @@ funktion PHX_alrik_derondan()
     sonst wenn antwort = 2
       dialog mit_gesicht, text2(61), text2(78)
     sonst
-      dialog mit_gesicht, text2(61), wahl(eigenschaftsprobe(erster_held(), eigenschaften.ch, 0) > 0, text2(92), text2(78))
+      dialog mit_gesicht, text2(61), wahl(eigenschaftsprobe(erster_held(), eigenschaften.charisma, 0) > 0, text2(92), text2(78))
   gs_alrik_derondan = 0
   lade_gespräch dateien.tavern_tlk
 

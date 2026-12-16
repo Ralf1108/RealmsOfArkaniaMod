@@ -127,10 +127,10 @@ funktion TRV_cross_a_ford(msg, time, handicap)
 funktion TRV_ford_test(handicap, time)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
-      wenn eigenschaftsprobe(held, eigenschaften.ge, handicap) <= 0
+      wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, handicap) <= 0
         zeit minuten(time)
         zeile = format(text(37), name(held))
-        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.kk] + held.eigenschaft_zuschlag[held, eigenschaften.kk])
+        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
         verlieren held, 1, spieltext(506)
       sonst
         zeit minuten(10)

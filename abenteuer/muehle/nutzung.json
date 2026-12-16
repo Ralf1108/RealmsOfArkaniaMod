@@ -9,7 +9,7 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:98"
+    "start.abt:108"
    ]
   },
   "schleichen": {
@@ -19,7 +19,7 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:39"
+    "start.abt:45"
    ]
   },
   "sinnesschaerfe": {
@@ -29,20 +29,20 @@
     "gruppenprobe": 1
    },
    "stellen": [
-    "start.abt:117"
+    "start.abt:127"
    ]
   }
  },
  "zauber": {},
  "eigenschaften": {
-  "ge": {
+  "gewandtheit": {
    "anzahl": 1,
    "stufe": "selten",
    "befehle": {
     "eigenschaftsprobe": 1
    },
    "stellen": [
-    "start.abt:135"
+    "start.abt:145"
    ]
   }
  }

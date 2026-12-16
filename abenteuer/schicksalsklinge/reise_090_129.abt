@@ -17,14 +17,14 @@ bei reiseereignis 16
         sonst
           dialog_kurz gesichter.ritter, text2(31)
           held = beste_körperkraft()
-          wenn eigenschaftsprobe(held, eigenschaften.kk, 3) > 0
+          wenn eigenschaftsprobe(held, eigenschaften.körperkraft, 3) > 0
             dialog_kurz gesichter.ritter, text2(32)
             dialog_kurz gesichter.ritter, text2(36)
             ap_jeder 5
           sonst
             dialog_kurz gesichter.ritter, text2(33)
             held = zufallsheld()
-            wenn eigenschaftsprobe(held, eigenschaften.ge, 0) > 0
+            wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
               zeit minuten(15)
               ansage = format(text2(35), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
               dialog_kurz gesichter.ritter, ansage
@@ -37,7 +37,7 @@ bei reiseereignis 16
               dialog_kurz gesichter.ritter, ansage
               ap held, 5
               verlieren held, 10, spieltext(506)
-              krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.kk] + held.eigenschaft_zuschlag[held, eigenschaften.kk])
+              krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
     gs_tevent016_flag = 1
 
 bei reiseereignis 90
@@ -78,7 +78,7 @@ bei reiseereignis 95
     für i von (counter_failed := (counter_heroes := 0)) bis 6
       wenn lebt_in_gruppe(held)
         counter_heroes = counter_heroes + 1
-        wenn eigenschaftsprobe(held, eigenschaften.ha, -1) > 0
+        wenn eigenschaftsprobe(held, eigenschaften.höhenangst, -1) > 0
           zeit minuten(30)
           ausgabe format(text2(8), name(held))
           counter_failed = counter_failed + 1
@@ -255,11 +255,11 @@ bei reiseereignis 100
         gs_travel_detour = dungeons.ruine_des_schwarzmagiers
       sonst
         ausgabe text2(67)
-        wenn eigenschaftsprobe(erster_held(), eigenschaften.ge, 4) > 0
+        wenn eigenschaftsprobe(erster_held(), eigenschaften.gewandtheit, 4) > 0
           ausgabe text2(68)
         sonst
           held = erster_held()
-          eigenschaft_ändern held, eigenschaften.ge, -2, tage(1)
+          eigenschaft_ändern held, eigenschaften.gewandtheit, -2, tage(1)
           zeit minuten(15)
           ausgabe format(text2(69), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ))
         ausgabe text2(70)

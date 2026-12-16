@@ -22,7 +22,7 @@ funktion TRV_swim2(handicap, percent)
         ausgabe format(text2(31), name(held))
       sonst
         ausgabe format(text2(32), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
-        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.kk] + held.eigenschaft_zuschlag[held, eigenschaften.kk])
+        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
         wenn percent
           verlieren held, percent, spieltext(506)
         schaden held, zufall(5)
@@ -124,7 +124,7 @@ bei reiseereignis 29
   dialog_kurz gesichter.ritter, text2(75)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
-      krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.kk] + held.eigenschaft_zuschlag[held, eigenschaften.kk])
+      krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
   wenn talentprobe(erster_held(), talente.orientierung, 3) > 0
     zeit stunden(3)
     dialog_kurz gesichter.ritter, text2(76)

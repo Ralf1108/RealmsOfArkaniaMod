@@ -40,14 +40,14 @@ dungeon 11
         gs_dng11_firetrap1_flag = gs_dng11_firetrap1_flag - 1
         für held von 0 bis 6
           wenn lebt_in_gruppe(held)
-            schaden held, wahl(eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0, 6W6 + 6, 3W6 + 3)
+            schaden held, wahl(eigenschaftsprobe(held, eigenschaften.gewandtheit, 4) <= 0, 6W6 + 6, 3W6 + 3)
     sonst wenn hier = feld(0, 11, 8) und hier != feld_davor und gs_dng11_firetrap2_flag
       wenn gs_dng11_firetrap2_active
         ausgabe text(15)
         gs_dng11_firetrap2_flag = gs_dng11_firetrap2_flag - 1
         für held von 0 bis 6
           wenn lebt_in_gruppe(held)
-            schaden held, wahl(eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0, 6W6 + 6, 3W6 + 3)
+            schaden held, wahl(eigenschaftsprobe(held, eigenschaften.gewandtheit, 4) <= 0, 6W6 + 6, 3W6 + 3)
     sonst wenn hier = feld(0, 11, 3) und hier != feld_davor und blick = ost
       ausgabe text(17)
     sonst wenn (hier = feld(0, 12, 3) und blick = ost oder hier = feld(0, 11, 2) und blick = nord) und hier != feld_davor

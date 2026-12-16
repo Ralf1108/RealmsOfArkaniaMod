@@ -4,7 +4,7 @@ funktion DNG08_search_bed()
   zähler = 0
   münzen = 0
   held = erster_held()
-  eigenschaft_ändern held, eigenschaften.ch, -2, stunden(6)
+  eigenschaft_ändern held, eigenschaften.charisma, -2, stunden(6)
   wenn zufall(100) <= 10
     zeile = format(text(3), name(held), beugung(oder_bits(oder_bits(beugungen.unbestimmt, beugungen.einzahl), beugungen.akkusativ), gegenstände.schnapsflasche, beugungen.gegenstand))
     gib gegenstände.schnapsflasche
@@ -93,7 +93,7 @@ dungeon 8
             held.durst[held] = 0
             held.hunger[held] = 0
             heilung held, 2
-            eigenschaft_ändern i, eigenschaften.ch, -1, tage(1)
+            eigenschaft_ändern i, eigenschaften.charisma, -1, tage(1)
     sonst wenn hier = feld(0, 8, 9) und hier != feld_davor und nicht gs_dng08_timer2
       wenn janein(text(5))
         ausgabe text(6)
@@ -105,7 +105,7 @@ dungeon 8
             held.durst[held] = 0
             held.hunger[held] = 0
             heilung held, 2
-            eigenschaft_ändern i, eigenschaften.ch, -1, tage(1)
+            eigenschaft_ändern i, eigenschaften.charisma, -1, tage(1)
     sonst wenn hier = feld(0, 1, 1) und hier != feld_davor und nicht gs_dng08_ballista_done
       wenn janein(text(7))
         gs_dng08_ballista_done = 1

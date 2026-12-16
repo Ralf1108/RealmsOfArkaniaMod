@@ -83,7 +83,7 @@ bei reiseereignis 111
             ap held, 5
             zeit stunden(4)
             für held von 0 bis 6
-              wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 2) <= 0
+              wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 2) <= 0
                 schaden held, zufall(10)
             gib gegenstände.proviantpaket, 180
             gs_tevent111_flag = 2
@@ -146,7 +146,7 @@ bei reiseereignis 114
     wenn fertig = 0
       für j von 0 bis 1
         für held von 0 bis 6
-          wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 4) <= 0
+          wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 4) <= 0
             zeit minuten(30)
             ausgabe format(text2(23), name(held), fürwort(held.geschlecht[held], fälle.akkusativ))
             schaden held, zufall(8)
@@ -188,7 +188,7 @@ bei reiseereignis 117
   ausgabe text2(31)
   ausgabe text2(32)
   für held von 0 bis 6
-    wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 0) <= 0
+    wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) <= 0
       schaden held, zufall(11) + 1
       verlieren held, 15, spieltext(506)
       verlieren held, 15, spieltext(506)
@@ -228,7 +228,7 @@ bei reiseereignis 123
     wenn antwort = 1
       held = 0
       für i von (zähler := 0) bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ha, 0) > 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.höhenangst, 0) > 0
           zähler = zähler + 1
           ansage = format(text2(42), name(held))
           dialog_kurz gesichter.ritter, ansage
@@ -245,7 +245,7 @@ bei reiseereignis 123
         held = 0
         für i von (zähler := 0) bis 6
           wenn lebt_in_gruppe(held)
-            attrib_result = eigenschaftsprobe(held, eigenschaften.ha, 4)
+            attrib_result = eigenschaftsprobe(held, eigenschaften.höhenangst, 4)
             talentwurf = talentprobe(held, talente.klettern, 0)
             wenn attrib_result = 99 und talentwurf = -1
               ansage = format(text2(48), name(held))
@@ -278,7 +278,7 @@ bei reiseereignis 123
         held = 0
         für i von (zähler := 0) bis 6
           wenn lebt_in_gruppe(held)
-            attrib_result = eigenschaftsprobe(held, eigenschaften.ha, 2)
+            attrib_result = eigenschaftsprobe(held, eigenschaften.höhenangst, 2)
             wenn attrib_result = 99
               ansage = format(text2(48), name(held))
               dialog_kurz gesichter.ritter, ansage

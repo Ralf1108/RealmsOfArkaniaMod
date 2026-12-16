@@ -27,12 +27,12 @@ funktion rattenbisse(prozent, nummer)
 funktion tiefer_spalt()
   held = erster_held()
   weiter_gehen = 1
-  wenn nicht spalt_bekannt oder eigenschaftsprobe(held, eigenschaften.ge, 0) > 0
+  wenn nicht spalt_bekannt oder eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
     spalt_bekannt = 1
     weiter_gehen = janein(text(17))
   wenn weiter_gehen
     er = fürwort(held.geschlecht[held], fälle.nominativ)
-    wenn eigenschaftsprobe(held, eigenschaften.ge, 0) > 0
+    wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
       ausgabe format(text(18), name(held), fürwort(held.geschlecht[held], fälle.dativ), er)
     sonst
       ausgabe format(text(19), name(held), er, name(held))
@@ -81,7 +81,7 @@ dungeon 4
     sonst wenn neu und hier = feld(0,10,13)
       wenn janein(text(13)) und janein(text(14))
         ausgabe text(15)
-        eigenschaft_ändern erster_held(), eigenschaften.ch, -5, tage(1)
+        eigenschaft_ändern erster_held(), eigenschaften.charisma, -5, tage(1)
     sonst wenn neu und hier = feld(0,14,14)
       lockere_decke 4, 1, 2
     sonst wenn neu und hier = feld(0,10,6) und nicht laterne_weg

@@ -115,7 +115,7 @@ funktion hunt_viper()
   ausgabe text2(25)
   held_i = 0
   für i von (min_result := 0) bis 6
-    wenn lebt_in_gruppe(held_i) und (fix_result := eigenschaftsprobe(held_i, eigenschaften.ge, 0)) < min_result
+    wenn lebt_in_gruppe(held_i) und (fix_result := eigenschaftsprobe(held_i, eigenschaften.gewandtheit, 0)) < min_result
       min_result = fix_result
       choosen_hero = i
     held_i = held_i + 1
@@ -152,7 +152,7 @@ funktion octopus_attack()
           octopus_attack_plog_w[nr] = 0
         octopus_attack_plog_w[0] = 21
         octopus_attack_plog_w[1] = plog_runde
-        wert = eigenschaftsprobe(held, eigenschaften.ge, 0)
+        wert = eigenschaftsprobe(held, eigenschaften.gewandtheit, 0)
         wenn wert <= 0 und wert != -99
           ap held, 5
           octopus_attack_plog_w[3] = 1
@@ -380,7 +380,7 @@ funktion TLK_way_to_ruin(zustand)
     gesprächsschritt = wahl(talentprobe(ruinen_held, talente.schwimmen, 5) > 0, 11, 12)
   sonst wenn zustand = 12
     schaden ruinen_held, zufall(4) + 1
-    krankheit ruinen_held, krankheiten.dumpfschaedel, 25 - (held.eigenschaft[ruinen_held, eigenschaften.kk] + held.eigenschaft_zuschlag[ruinen_held, eigenschaften.kk])
+    krankheit ruinen_held, krankheiten.dumpfschaedel, 25 - (held.eigenschaft[ruinen_held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[ruinen_held, eigenschaften.körperkraft])
     verlieren ruinen_held, 10, spieltext(506)
   sonst wenn zustand = 13 oder zustand = 25 oder zustand = 34 oder zustand = 59 oder zustand = 62
     zeit minuten(30)
@@ -393,7 +393,7 @@ funktion TLK_way_to_ruin(zustand)
   sonst wenn zustand = 19
     zeit minuten(20)
     ruinen_held = zufallsheld()
-    gesprächsschritt = wahl(eigenschaftsprobe(ruinen_held, eigenschaften.ge, 2) > 0, 20, 21)
+    gesprächsschritt = wahl(eigenschaftsprobe(ruinen_held, eigenschaften.gewandtheit, 2) > 0, 20, 21)
   sonst wenn zustand = 20
     verlieren zufallsheld(), 5, spieltext(506)
   sonst wenn zustand = 21

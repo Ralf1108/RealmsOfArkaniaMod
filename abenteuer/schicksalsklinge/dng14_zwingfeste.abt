@@ -243,8 +243,8 @@ dungeon 14
       held = 0
       für held_nr von 0 bis 6
         held = held_nr
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ta, 0) <= 0
-          eigenschaft_ändern held, eigenschaften.mu, -2, stunden(6)
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.totenangst, 0) <= 0
+          eigenschaft_ändern held, eigenschaften.mut, -2, stunden(6)
     sonst wenn hier = feld(2, 1, 2) und hier != feld_davor und nicht gs_dng14_spear_flag
       wenn janein(text(30))
         gs_dng14_spear_flag = 1

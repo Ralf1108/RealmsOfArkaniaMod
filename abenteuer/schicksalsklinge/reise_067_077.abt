@@ -13,7 +13,7 @@ bei reiseereignis 67
     sonst wenn antwort = 3
       held = 0
       für i von (anzahl := 0) bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.ge, 0) > 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
           anzahl = anzahl + 1
         held = held + 1
       wenn nicht gs_tevent067_flag und anzahl >= 3
@@ -113,7 +113,7 @@ funktion TRV_swimm(handicap, percent)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
       wenn talentprobe(held, talente.schwimmen, handicap) <= 0
-        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.kk] + held.eigenschaft_zuschlag[held, eigenschaften.kk])
+        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
         verlieren held, percent, spieltext(506)
         schaden held, zufall(5)
         zeile = format(text2(21), name(held))
@@ -203,7 +203,7 @@ bei reiseereignis 74
         gs_tevent074_fight_result = TRV_fight_event(kämpfe.f074, 74)
       sonst
         antwort = helden_zahl()
-        wenn eigenschaftsprobe(erster_held(), eigenschaften.ch, 14 - antwort) <= 0
+        wenn eigenschaftsprobe(erster_held(), eigenschaften.charisma, 14 - antwort) <= 0
           kampf_vorrang = 1
           gs_tevent074_fight_result = TRV_fight_event(kämpfe.f074, 74)
 
@@ -293,7 +293,7 @@ bei reiseereignis 77
         gs_tevent077_fight_result = TRV_fight_event(kämpfe.f077, 77)
       sonst
         antwort = helden_zahl()
-        wenn eigenschaftsprobe(erster_held(), eigenschaften.ch, 14 - antwort) <= 0
+        wenn eigenschaftsprobe(erster_held(), eigenschaften.charisma, 14 - antwort) <= 0
           kampf_vorrang = 1
           gs_tevent077_fight_result = TRV_fight_event(kämpfe.f077, 77)
 

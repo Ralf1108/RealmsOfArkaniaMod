@@ -142,7 +142,7 @@ dungeon muehle "muehle"
 
   stelle 0,4,9 einmal
     h = erster_held()
-    wenn eigenschaftsprobe(h, eigenschaften.ge, 0) > 0
+    wenn eigenschaftsprobe(h, eigenschaften.gewandtheit, 0) > 0
       ausgabe texte.ihr_springt_ueber_eine
     sonst
       ausgabe format(texte.stuerzt_durch_eine_falltuer, name(h))

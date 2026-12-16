@@ -421,7 +421,21 @@ jahreszeiten = SEASON_
 türen = TUER_
 
 [nummern]
-# Namen fuer Nummern, die im C-Code keine haben. Nach den Bildern vergeben, nicht nach der Rolle im Original
+# Namen fuer Nummern, die im C-Code keine haben. Ausserdem ausgeschriebene Namen neben den Kuerzeln des C-Codes, die Kuerzel bleiben gueltig. Gesichter nach den Bildern vergeben, nicht nach der Rolle im Original
+eigenschaften.mut = 0
+eigenschaften.klugheit = 1
+eigenschaften.charisma = 2
+eigenschaften.fingerfertigkeit = 3
+eigenschaften.gewandtheit = 4
+eigenschaften.intuition = 5
+eigenschaften.körperkraft = 6
+eigenschaften.aberglaube = 7
+eigenschaften.höhenangst = 8
+eigenschaften.raumangst = 9
+eigenschaften.goldgier = 10
+eigenschaften.totenangst = 11
+eigenschaften.neugier = 12
+eigenschaften.jähzorn = 13
 gesichter.ritter = 0
 gesichter.lachende_thorwalerin = 1
 gesichter.soldat = 2

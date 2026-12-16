@@ -95,7 +95,7 @@ bei reiseereignis 59
           dialog_kurz gesichter.ritter, text2(16)
         sonst wenn antwort = 2
           dialog_kurz gesichter.ritter, text2(17)
-        sonst wenn eigenschaftsprobe(erster_held(), eigenschaften.ch, 0) > 0
+        sonst wenn eigenschaftsprobe(erster_held(), eigenschaften.charisma, 0) > 0
           dialog_kurz gesichter.ritter, text2(17)
         sonst
           dialog_kurz gesichter.ritter, text2(16)
@@ -197,13 +197,13 @@ bei reiseereignis 63
   für i von 0 bis 6
     held = i
     wenn lebt_in_gruppe(held)
-      wenn (proof := eigenschaftsprobe(held, eigenschaften.mu, 0)) < max
+      wenn (proof := eigenschaftsprobe(held, eigenschaften.mut, 0)) < max
         max = proof
         vomiter = i
   held = vomiter
   ausgabe format(text2(47), name(held))
   schaden held, 2
-  eigenschaft_ändern held, eigenschaften.mu, -2, tage(1)
+  eigenschaft_ändern held, eigenschaften.mut, -2, tage(1)
   ausgabe text2(48)
 
 bei reiseereignis 64

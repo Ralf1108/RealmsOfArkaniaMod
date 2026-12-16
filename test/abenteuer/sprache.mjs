@@ -71,7 +71,7 @@ FAELLE.push(
   R('gib gegenstände.silberhelm\na = anzahl_gruppe(gegenstände.silberhelm)\nb = nimm_gruppe(gegenstände.silberhelm, a + 1)\nc = anzahl_gruppe(gegenstände.silberhelm) = a\nd = nimm_gruppe(gegenstände.silberhelm, a)\nzurück b * 1000 + c * 100 + d * 10 + anzahl_gruppe(gegenstände.silberhelm)', 110),
   R('gib gegenstände.proviantpaket, 3\na = anzahl_gruppe(gegenstände.proviantpaket)\nb = nimm_gruppe(gegenstände.proviantpaket, 2)\nzurück b * 10 + a - anzahl_gruppe(gegenstände.proviantpaket)', 12),
   R('h = bester_held(talente.schleichen)\ngut = 1\nfür jeden i\n  wenn held.talent[i, talente.schleichen] > held.talent[h, talente.schleichen]\n    gut = 0\nzurück gut', 1),
-  R('zurück gruppenprobe(talente.schleichen, 100) * 10 + gruppenprobe_eigenschaft(eigenschaften.ge, 100)', -11), R('a = gruppenprobe(talente.schleichen, -50)\nb = gruppenprobe_eigenschaft(eigenschaften.ge, -19)\nzurück a >= 0 und b >= 0', 1),
+  R('zurück gruppenprobe(talente.schleichen, 100) * 10 + gruppenprobe_eigenschaft(eigenschaften.gewandtheit, 100)', -11), R('zurück eigenschaften.gewandtheit * 100 + eigenschaften.ge * 10 + eigenschaften.körperkraft', 446), R('a = gruppenprobe(talente.schleichen, -50)\nb = gruppenprobe_eigenschaft(eigenschaften.ge, -19)\nzurück a >= 0 und b >= 0', 1),
   R('umkehren\nzurück 1', 'probe.abt, Zeile 3: umkehren geht nur unterwegs auf einem Weg'), R('heute = 5\nzurück heute', 5), R('dukaten = 5\nzurück dukaten + dukaten(1)', 105),
 );
 // eigene Welt

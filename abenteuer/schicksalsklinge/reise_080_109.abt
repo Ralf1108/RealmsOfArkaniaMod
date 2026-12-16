@@ -113,7 +113,7 @@ bei reiseereignis 98
     sonst wenn antwort = 2
       ausgabe text2(33)
       held = erster_held()
-      krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.kk] + held.eigenschaft_zuschlag[held, eigenschaften.kk])
+      krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
       verlieren held, 1, spieltext(506)
       ortsart = ortsarten.wildnislager
       ort_besuchen
@@ -127,7 +127,7 @@ bei reiseereignis 98
         für i von 0 bis 6
           held = i
           wenn i != held_nr und lebt_in_gruppe(held)
-            wenn eigenschaftsprobe(held, eigenschaften.ge, -4) > 0
+            wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, -4) > 0
               ausgabe format(text2(36), name(held))
             sonst
               ausgabe format(text2(32), name(held))
@@ -209,7 +209,7 @@ bei reiseereignis 104
     für i von (antwort := (nr_heroes := 0)) bis 6
       wenn lebt_in_gruppe(held)
         nr_heroes = nr_heroes + 1
-        wenn eigenschaftsprobe(held, eigenschaften.ha, 0) > 0
+        wenn eigenschaftsprobe(held, eigenschaften.höhenangst, 0) > 0
           zeit minuten(30)
           ansage = format(text2(55), name(held))
           dialog_kurz gesichter.ritter, ansage

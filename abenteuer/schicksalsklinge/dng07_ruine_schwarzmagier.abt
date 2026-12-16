@@ -98,7 +98,7 @@ dungeon 7
           gs_dng07_mu_elixir_flag = 2
         für held von 0 bis 6
           wenn lebt_in_gruppe(held)
-            held.eigenschaft[held, eigenschaften.mu] = held.eigenschaft[held, eigenschaften.mu] + 3
+            held.eigenschaft[held, eigenschaften.mut] = held.eigenschaft[held, eigenschaften.mut] + 3
             held.ermutigt[held] = 1
       sonst wenn janein(text(5))
         gib gegenstände.mu_elixier
@@ -132,7 +132,7 @@ dungeon 7
       wenn janein(text(15))
         für held von 0 bis 6
           wenn held.typ[held] != typen.kein und held.ermutigt[held]
-            held.eigenschaft[held, eigenschaften.mu] = held.eigenschaft[held, eigenschaften.mu] - 3
+            held.eigenschaft[held, eigenschaften.mut] = held.eigenschaft[held, eigenschaften.mut] - 3
             held.ermutigt[held] = 0
         dungeon_verlassen
         ort = gs_travel_destination_town_id
