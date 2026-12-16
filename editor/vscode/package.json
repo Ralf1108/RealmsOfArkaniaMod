@@ -1,8 +1,8 @@
 {
  "name": "dsa-script",
  "displayName": "DSA Script",
- "description": "Abenteuer für die Schicksalsklinge schreiben: Farben, Vorschläge, Hilfe, Prüfung beim Speichern, Spiel mit Neuladen starten",
- "version": "0.2.0",
+ "description": "Abenteuer für die Schicksalsklinge schreiben: Farben, Vorschläge, Hilfe mit Werten und Bildern des Spiels, Umbenennen, Prüfung beim Speichern, Spiel mit Neuladen starten",
+ "version": "0.3.0",
  "publisher": "realms-of-arkania-mod",
  "private": true,
  "engines": { "vscode": "^1.80.0" },

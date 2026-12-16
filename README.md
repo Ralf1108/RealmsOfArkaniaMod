@@ -38,18 +38,21 @@ ort dorf "Birkenau", 200, 150         # Name und Lage auf der Landkarte
 
 ## Was du bauen kannst
 
-- **Orte und Reisen:** eigene Landkarte, Dörfer, Städte und Wege mit Ereignissen und Überfällen
-- **Dungeons:** mehrere Ebenen, Türen, Truhen, Fallen, Rätsel
-- **Geschichten:** Gespräche mit Antworten, Talentproben, Aufträge, Fristen, mehrere Enden
-- **Figuren und Dinge:** eigene Gegenstände, Begleiter und Monster
-- **Bilder:** eigene Ortsbilder, Porträts und Gegenstände als PNG
-- **Fortsetzungen:** Helden und ihre Gegenstände ins nächste Abenteuer mitnehmen
+| | |
+|---|---|
+| **Orte und Reisen** | eigene Landkarte, Dörfer, Städte, Wege mit Ereignissen, Überfällen und Rastplätzen |
+| **Dungeons** | mehrere Ebenen, Türen, Truhen, Fallen, Geheimgänge, Rätsel, eigene Wände |
+| **Geschichten** | Gespräche mit Antworten, Talent- und Zauberproben, Aufträge, Fristen, mehrere Enden |
+| **Figuren und Dinge** | eigene Gegenstände mit Bild, Begleiter, Monster |
+| **Bilder** | Ortsbilder, Porträts, Gegenstände, Wände und Landkarte als PNG |
+| **Sprachen** | alle Texte in `texte_de.json`, Übersetzungen daneben, Umschalten im Spiel |
+| **Fortsetzungen** | Helden samt Gepäck ins nächste Abenteuer mitnehmen |
 
-Was noch nicht geht, steht in [Grenzen](docs/dsa-script/grenzen.md).
+Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 ## Schnellstart (Windows)
 
-**Du brauchst:** die deutsche Fassung des Spiels ([GOG](https://www.gog.com/game/realms_of_arkania_1_2)), [VS Code](https://code.visualstudio.com/), Git, Python, Node und zwei Compiler. Woher und wohin damit: [Installieren](docs/installieren.md).
+**Du brauchst:** das Spiel ([GOG](https://www.gog.com/game/realms_of_arkania_1_2)), [VS Code](https://code.visualstudio.com/), Git, Python, Node und zwei Compiler. Woher und wohin: [Installieren](docs/installieren.md).
 
 **1. Holen und einmal bauen**
 
@@ -63,19 +66,20 @@ python editor/vscode/packen.py --einbauen     # die Erweiterung für VS Code
 
 **2. Ausprobieren**
 
-1. In VS Code den Ordner `abenteuer/muehle` öffnen.
-2. Die Datei `start.abt` öffnen und oben rechts auf **▶** klicken. Das Spiel startet im Fenster.
-3. Einen Text ändern und speichern. Das Spiel lädt das Abenteuer neu, deine Gruppe bleibt, wo sie ist.
+1. In VS Code den Ordner `abenteuer/muehle` öffnen. Liegt das Spiel nicht im Ordner von GOG, fragt VS Code nach ihm.
+2. `start.abt` öffnen und oben rechts auf **▶** klicken. Das Spiel startet im Fenster.
+3. Einen Text ändern und speichern. Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.
 
-**3. Dein eigenes Abenteuer**
-
-Kopiere die Vorlage und bau sie um: [Erste Schritte](docs/dsa-script/erste-schritte.md).
+**3. Dein eigenes Abenteuer:** die Vorlage kopieren und umbauen, Schritt für Schritt in [Erste Schritte](docs/dsa-script/erste-schritte.md).
 
 ## Hilfen beim Schreiben
 
-- **VS Code** zeigt Farben, Vorschläge und Erklärungen und markiert Fehler beim Speichern.
-- **Die Prüfung** findet Tippfehler, unerreichbare Truhen und vieles mehr, ohne dass jemand spielt.
+- **VS Code** färbt das Skript, schlägt Befehle und Namen vor und markiert Fehler beim Speichern.
+- **Hilfe unter der Maus** zu jedem Befehl und jedem Namen des Spiels: bei `gegenstände.schwert` Bild, Schaden und Gewicht, bei `zauber.…` Probe, Kosten und Wirkung, bei `gesichter.…` das Porträt. Die Werte kommen aus deinem Spiel.
+- **Umbenennen und Verweise:** F2 benennt einen Text oder ein Bild in allen Dateien um, Umschalt+F12 zeigt, wo er benutzt wird.
+- **Die Prüfung** findet Tippfehler, fehlende Bilder, unerreichbare Truhen und vieles mehr, ohne dass jemand spielt.
 - **Das automatische Durchspielen** zeigt, ob dein Abenteuer lösbar ist.
+- **Im Browser** geht es auch ohne Installation von VS Code: Spiel und Editor nebeneinander, Bilder per Ziehen hochladen, Ergebnis als ZIP.
 - **Eine KI kann mitschreiben:** Die Mühle entstand aus einer Geschichte von einer Seite, siehe [Mit KI schreiben](docs/dsa-script/mit-ki.md).
 
 ## Abenteuer zum Anschauen
@@ -84,7 +88,7 @@ Kopiere die Vorlage und bau sie um: [Erste Schritte](docs/dsa-script/erste-schri
 |---|---|
 | [vorlage](abenteuer/vorlage/) | das kleinste vollständige Abenteuer, zum Kopieren |
 | [muehle](abenteuer/muehle/) | Dorf, Weg und Dungeon, mehrere Lösungen |
-| [sonnenkoenig](abenteuer/sonnenkoenig/) | ein Dungeon mit Rätsel und eigenen Wänden |
+| [sonnenkoenig](abenteuer/sonnenkoenig/) | ein Dungeon mit Rätsel und eigenen Wänden aus PNG |
 | [suedweg](abenteuer/suedweg/) | eine eigene Stadt und ein neuer Weg ab Thorwal |
 | [schicksalsklinge](abenteuer/schicksalsklinge/) | das ganze Originalspiel als Skript |
 
@@ -92,6 +96,7 @@ Kopiere die Vorlage und bau sie um: [Erste Schritte](docs/dsa-script/erste-schri
 
 - **Abenteuer schreiben:** [Anleitung zu DSA Script](docs/dsa-script/README.md)
 - **Einrichten:** [Installieren](docs/installieren.md), auch für die Browser-Fassung
+- **Die Erweiterung für VS Code:** [was sie kann](editor/vscode/README.md)
 - **Am Spiel selbst arbeiten:** [Übersicht für Entwickler](docs/README.md)
 
 ## Herkunft und Rechte

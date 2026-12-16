@@ -61,14 +61,10 @@ Steht dort „In Ordnung“, ist alles bereit. Weiter geht es mit [Erste Schritt
 
 ## Wenn das Spiel nicht gefunden wird
 
-Spiel und Werkzeuge suchen im üblichen Ordner von GOG (`C:\Program Files\GOG Galaxy\Games\Realms of Arkania`). Liegt es woanders, den Ordner angeben, in dem `SCHICK.DAT` steht:
+Alles sucht im üblichen Ordner von GOG (`C:\Program Files\GOG Galaxy\Games\Realms of Arkania`). Liegt das Spiel woanders:
 
-```powershell
-$env:DSA_GAME_DIR = "D:\Spiele\Realms of Arkania"
-```
-
-- `$env:…` gilt nur in diesem Fenster. Dauerhaft geht es über „Umgebungsvariablen bearbeiten“ in Windows.
-- In VS Code gibt es dafür die Einstellung `dsaScript.spielordner`.
+- **In VS Code:** Strg+Umschalt+P, „DSA Script: Spielordner wählen“. Die Erweiterung fragt beim Start von selbst, wenn sie nichts findet.
+- **In der Konsole:** den Ordner mit `SCHICK.DAT` angeben, zum Beispiel `$env:DSA_GAME_DIR = "D:\Spiele\Realms of Arkania"`. Das gilt nur in diesem Fenster, dauerhaft über „Umgebungsvariablen bearbeiten“ in Windows.
 
 ## Ohne VS Code starten
 
@@ -81,16 +77,18 @@ Nativ\build\SCHICK_PORT.EXE --abenteuer abenteuer\muehle --fenstermodus
 
 ## Im Browser spielen
 
+Einmal bauen, dann einen kleinen Server starten:
+
 ```powershell
+cd web/editor; npm install; cd ../..      # nur für den Editor im Browser, einmal
 python web/bauen_web.py
 python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 ```
 
 1. `http://127.0.0.1:8080/` öffnen.
-2. Den Ordner deines Spiels auswählen. Die Dateien bleiben im Browser, nichts wird hochgeladen.
-3. Unter „Abenteuer“ eines wählen. Dort steht jeder Ordner aus `abenteuer/`.
-
-Hast du ein Abenteuer geändert, baue neu und lade die Seite neu.
+2. Den Ordner deines Spiels wählen. Die Dateien bleiben im Browser, nichts wird hochgeladen.
+3. Ein Abenteuer wählen, dort steht jeder Ordner aus `abenteuer/`. Oder rechts daneben ein eigenes als ZIP.
+4. Mit **Live-Edit** steht der Editor neben dem Spiel, siehe [Im Editor](dsa-script/editor.md#im-browser).
 
 ## Häufige Meldungen
 
@@ -99,5 +97,6 @@ Hast du ein Abenteuer geändert, baue neu und lade die Seite neu.
 | `gcc.exe nicht gefunden` | `SCHICK_MINGW_BIN` zeigt nicht auf den Ordner `bin` von MinGW |
 | `Zuerst einmal bauen: python test/abenteuer/bauen.py` | Schritt 3 fehlt |
 | `Das Spiel liegt nicht in …` | `DSA_GAME_DIR` setzen, siehe oben |
+| VS Code: „Der Ordner der Schicksalsklinge ist nicht gefunden“ | „Spielordner wählen“ klicken |
 
 Linux: Der Bau steht in [Nativ/START_HIER.md](../Nativ/START_HIER.md), mit dieser Fassung ist er nicht geprüft.

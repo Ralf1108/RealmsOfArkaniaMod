@@ -23,7 +23,7 @@ In dieser Reihenfolge:
 | eigene Bilder, Porträts oder Stadtansichten | [Bilder](bilder.md) |
 | Texte in eine eigene Datei legen, übersetzen | [Texte und Sprachen](texte.md) |
 | prüfen und automatisch durchspielen | [Testen](testen.md) |
-| schreiben, während das Spiel läuft | [Im Editor](editor.md) |
+| schreiben, während das Spiel läuft, in VS Code oder im Browser | [Im Editor](editor.md) |
 | eine neue Version herausgeben | [Versionen und Spielstände](spielstaende.md) |
 | wissen, welche Talente die Helden brauchen | [Talente](talente.md) |
 | eine KI mitschreiben lassen | [Mit KI schreiben](mit-ki.md) |
@@ -33,7 +33,7 @@ In dieser Reihenfolge:
 | Was | Datei |
 |---|---|
 | alle Befehle und Merker | [befehle.md](befehle.md) |
-| alle Namen, zum Beispiel `gegenstände.seil` | [namen.md](namen.md) |
+| alle Namen, zum Beispiel `gegenstände.seil`. Werte und Bild zeigt die Hilfe im Editor | [namen.md](namen.md) |
 | alle Ereignisse, also wann das Spiel dein Skript fragt | [ereignisse.md](ereignisse.md) |
 | was noch nicht geht und warum | [grenzen.md](grenzen.md) |
 

@@ -15,7 +15,8 @@ Diese Seite ist für die Arbeit an der Sprache selbst.
 
 ## Für die Arbeit an der Sprache
 
-- **Wo was steht:** `Nativ/abenteuer/skript.c` übersetzt und führt aus, `daten.c` liest JSON, `pruefung.c` prüft das Zusammenspiel, `befehle.txt` nennt alle Befehle. Aus `befehle.txt` entstehen `skript_tabellen.c`, `befehle.md`, `namen.md` und das Ende von `intern.md` mit `python Nativ/tools/skript_tabellen.py`.
+- **Wo was steht:** `Nativ/abenteuer/skript.c` übersetzt und führt aus, `daten.c` liest JSON, `pruefung.c` prüft das Zusammenspiel, `befehle.txt` nennt alle Befehle. Aus `befehle.txt` entstehen `skript_tabellen.c`, `befehle.md`, `namen.md`, das Ende von `intern.md` und `editor/vscode/befehle.json` (samt der Hilfe aus `editor/vscode/hilfe/*.json`) mit `python Nativ/tools/skript_tabellen.py`.
+- **Editoren:** Neue Befehle und Namen kennen VS Code und der Browser-Editor über `befehle.json` von selbst. Eine neue Gruppe fester Namen bekommt eine Datei in `editor/vscode/hilfe/`, selbst geschrieben nach dem Quelltext, nie aus dem Handbuch. Tests: `node editor/vscode/test/kern_test.js`, `node editor/vscode/test/vscode_test.js`, `node web/test/editortest.js`.
 - **Öffentliche Schnittstelle:** so wenig wie möglich, nur was ein neues Abenteuer braucht. Anderes mit `!` kennzeichnen, es steht dann nur in [intern.md](docs/dsa-script/intern.md). Vor jeder Änderung [versionen.md](docs/dsa-script/versionen.md) und „Die Schnittstelle ändern“ in `intern.md` lesen.
 - **So früh wie möglich prüfen:** Was beim Laden feststeht, gehört in die Prüfung beim Laden, nicht erst in den Ablauf. Sicher falsch ist ein Fehler, nur verdächtig ist ein Hinweis.
 - **Jede neue Regel** bekommt einen Fall in `test/abenteuer/pruefung.mjs` und darf in der Schicksalsklinge keinen Fehler melden. Meldet sie dort einen, ist meist die Regel falsch.

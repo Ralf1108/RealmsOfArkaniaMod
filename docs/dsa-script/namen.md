@@ -4,6 +4,8 @@ Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, 
 
 Sie stehen für Nummern des Spiels: `gegenstände.seil` statt 121. Im Skript gehen nur die Namen, eine Zahl an ihrer Stelle ist ein Fehler (außer bei der Blickrichtung).
 
+Was hinter einem Namen steckt (Probe eines Talents, Wirkung eines Zaubers, Werte und Bild eines Gegenstands, Porträt), zeigt der Editor, wenn die Maus darüber steht: [Im Editor](editor.md).
+
 ## jahreszeiten
 
 `jahreszeiten.winter` 0, `jahreszeiten.frühling` 1, `jahreszeiten.sommer` 2, `jahreszeiten.herbst` 3

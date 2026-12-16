@@ -1,39 +1,65 @@
 # Im Editor, während das Spiel läuft
 
-Links VS Code, rechts das Spiel im Fenster. Du speicherst, und das Spiel zeigt die Änderung sofort.
+Links der Editor, rechts das Spiel. Du speicherst, und das Spiel zeigt die Änderung sofort. Das geht in VS Code und im Browser.
 
-1. Den Ordner deines Abenteuers in VS Code öffnen und auf **▶** klicken.
+## In VS Code
+
+1. Den Ordner deines Abenteuers öffnen und auf **▶** klicken.
 2. Das Spielfenster neben VS Code schieben (Windows-Taste und Pfeil).
 3. Ändern und speichern. Im Spiel zur Stelle laufen und ansehen.
 
-Die Erweiterung zeigt Farben, Vorschläge und Hilfe und markiert Fehler beim Speichern. Alles dazu in [ihrer README](../../editor/vscode/README.md), Einbau in [Installieren](../installieren.md).
+Vorschläge, Hilfe unter der Maus (auch mit Werten und Bildern des Spiels), Umbenennen, Fehler beim Speichern: alles in [der README der Erweiterung](../../editor/vscode/README.md). Einbau: [Installieren](../installieren.md).
+
+## Im Browser
+
+1. Die Browser-Fassung starten, siehe [Installieren](../installieren.md#im-browser-spielen).
+2. Spielordner wählen, das Abenteuer wählen und **Live-Edit** einschalten.
+3. Rechts stehen die Dateien des Abenteuers. Ändern, Strg+S, das Spiel lädt neu.
+
+- **Eigenes Abenteuer:** „Eigenes Abenteuer als ZIP wählen“ neben der Auswahl.
+- **Bilder und Dateien:** in den Editor ziehen oder „Hochladen“. Bilder landen in `bilder/`.
+- **Sichern:** „Als ZIP herunterladen“. Der letzte Stand bleibt außerdem im Browser und steht beim nächsten Besuch als „bearbeitet“ in der Liste.
+- **Editor ausblenden:** „Ausblenden“ oben, „Editor“ unten holt ihn zurück. Auf dem Handy liegt der Editor über dem Spiel.
+
+Vorschläge und Hilfe sind dieselben wie in VS Code. Spielen und Prüfen ohne Spiel (`pruefen.mjs`) gibt es nur mit der Installation.
 
 ## Regeln beim Neuladen
 
-Das Spiel im Fenster starten, daneben den Ordner im Editor öffnen:
+- Neu geladen wird erst an einer **ruhigen Stelle**: in einem Ort oder Dungeon, ohne Kampf und ohne laufendes Ereignis. In einem Gebäude oder auf Reisen wartet das Spiel, bis die Gruppe wieder draußen steht.
+- Danach steht drei Sekunden lang **„NEU GELADEN.“** in der Ortszeile.
+- **Alles bleibt:** Merker, Gegenstände und Lage, wie nach Speichern und Laden mit der neuen Fassung. Orte und Dungeons finden ihren Platz über den Namen. Steht die Gruppe auf einem Feld, das es nicht mehr gibt, kommt sie an den Eingang.
+- **Fehler im Skript:** Das Spiel zeigt ihn mit Datei und Zeile und spielt die alte Fassung weiter.
+- **Umbenannter Merker:** verliert seinen Wert, wie bei einer neuen Version ohne `umstellung`.
+- **F9** lädt von Hand neu.
+
+## Ohne Editor
 
 ```powershell
 $env:DSA_GAME_DIR = "C:\Program Files\GOG Galaxy\Games\Realms of Arkania"
-$env:DSA_SAVE_DIR = "D:\Spielstaende"
 $env:DSA_BEOBACHTEN = "1"
 Nativ\build\SCHICK_PORT.EXE --abenteuer abenteuer\muehle --fenstermodus
 ```
 
-- **F9** lädt das Abenteuer neu. Mit `DSA_BEOBACHTEN=1` geschieht das auch von selbst, sobald eine Datei im Ordner gespeichert ist und eine Sekunde lang gleich bleibt.
-- Neu geladen wird erst an einer ruhigen Stelle: in einem Ort oder Dungeon, ohne Kampf und ohne laufendes Ereignis. In einem Gebäude oder unterwegs auf der Karte wartet das Spiel, bis die Gruppe wieder auf der Straße oder im Dungeon steht.
-- Danach ist alles so wie nach Speichern und Laden mit der neuen Fassung: Merker, Gegenstände und Lage bleiben, Orte und Dungeons finden ihren Platz über den Namen, Karten kommen aus den heutigen Dateien, darauf was der Spieler verändert hat. Steht die Gruppe auf einem Feld, das es nicht mehr gibt, kommt sie an den Eingang. Wer `version` erhöht, bekommt die Blöcke `umstellung`.
-- Hat das Skript einen Fehler, zeigt das Spiel ihn mit Datei und Zeile, und die alte Fassung läuft weiter.
-- Ein umbenannter Merker verliert beim Neuladen seinen Wert, wie bei einer neuen Version ohne `umstellung`.
-- Im Fenster der Eingabeaufforderung steht nach jedem Neuladen eine Zeile „Neu geladen“ mit der Dauer.
+Mit `DSA_BEOBACHTEN=1` lädt das Spiel neu, sobald eine Datei im Ordner gespeichert ist und eine Sekunde lang gleich bleibt. Ohne nur mit F9.
 
-**Beispiel:** In der Mühle soll die Gruppe am Ende der Gasse in Schwarzbach etwas finden. Der Platz `p` im Stadtplan `dorf.json` liegt bei x 8, y 4, die Gasse endet bei x 12, y 4. Unter `plan "dorf"` im Block `ort dorf`:
+## Beispiel: eine Pistole in der Mühle
+
+Die Gruppe soll am Ende der Gasse in Schwarzbach etwas finden.
+
+1. Das Bild auf 16 × 16 bringen: `python abenteuer/bild.py gegenstand <Bild> bilder/pistole_klein.png`.
+2. In `ressourcen.json` einen Namen geben: `"pistole": "bilder/pistole_klein.png"`.
+3. Im Skript den Gegenstand anlegen und finden lassen:
 
 ```
+gegenstand pistole namen.pistole
+  wie gegenstände.armbrust
+  icon ressourcen.pistole
+
+ort dorf namen.schwarzbach, 226, 172
+  plan "dorf"
   stelle 12,4 einmal
-    ausgabe "Am Ende der Gasse liegt etwas im Dreck. Ihr findet eine Pistole!"
+    ausgabe texte.am_ende_der_gasse
     gib gegenstände.pistole
 ```
 
-Dazu oben `gegenstand pistole "Pistole"` mit `wie gegenstände.armbrust`, das Bild mit `python abenteuer/bild.py gegenstand <Bild> bilder/pistole_klein.png` auf 16 x 16 bringen, in `ressourcen.json` einen Namen geben (`"pistole": "bilder/pistole_klein.png"`) und im Gegenstand `icon ressourcen.pistole` schreiben. Weil die Mühle als Version 1 herausgegeben ist (`versionen.json`) und eine neue `einmal`-Stelle den Aufbau der Spielstände ändert, braucht es `version 2`. Ohne sie meldet die Prüfung einen Fehler, und das Spiel lädt nicht neu, sondern spielt die alte Fassung weiter. Zuerst Bild und `ressourcen.json` speichern, dann das Skript, sonst meldet das Speichern dazwischen ein fehlendes Bild.
-
-Bequemer geht es mit der Erweiterung für VS Code in `editor/vscode/`: Farben, Vorschläge, Hilfe, Fehler beim Speichern und ein Knopf, der das Spiel so startet. Installieren mit `python editor/vscode/packen.py --einbauen`, Bedienung in [ihrer README](../../editor/vscode/README.md).
+Zuerst Bild und `ressourcen.json` speichern, dann das Skript, sonst meldet das Speichern dazwischen ein fehlendes Bild. Die Mühle ist schon herausgegeben, und eine neue `einmal`-Stelle ändert den Aufbau der Spielstände: Darum braucht es `version 2`, sonst meldet die Prüfung einen Fehler. Mehr dazu in [Versionen und Spielstände](spielstaende.md).

@@ -20,8 +20,10 @@ Stand 16.12.2026. Die Sprache beschreibt das Abenteuer, nicht das Spiel von heut
 | Waren der Läden | fest im Basissystem |
 | Seewege und Herbergen am Weg | fehlen für eigene Orte |
 | Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
+| Proben auf Kampftalente | `talentprobe` mit `talente.waffenlos` bis `talente.zweihaender` misslingt immer: Das Spiel würfelt diese Talente nicht (`test_talent()` in `seg103.c`). Schuss- und Wurfwaffen gehen. Die Hilfe im Editor warnt |
+| Zauber ohne Wirkung | 28 Zauber tun im Spiel nichts, die Hilfe im Editor nennt sie. `zauberprobe` geht mit allen |
 
-Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern, für sie gibt es seit 1.1 auch PNG in einem Unterordner. Was jedes Bild erfüllen muss: [bilder.md](bilder.md).
+Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern, für sie gibt es seit 1.1 PNG in einem Unterordner (`bilder marmor ressourcen.wand`). Was jedes Bild erfüllen muss: [bilder.md](bilder.md).
 
 ## Technische Grenzen
 
