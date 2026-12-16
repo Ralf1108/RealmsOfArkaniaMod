@@ -361,7 +361,9 @@ function jsonVorschlaege(zeilen, nr, spalte, info, L) {   // zeilen der Datei, n
   if (/^(texte|namen)\./.test(m[1])) return vorschlaege(m[1], info, L);
   const davor = vor.slice(0, m.index), k = /"([^"]+)"\s*:\s*$/.exec(davor), liste = /"([^"]+)"\s*:\s*\[[^\]]*$/.exec(davor);
   const schluessel = k ? ascii(k[1]) : liste ? ascii(liste[1]) : null; if (!schluessel) return null;
-  const werte = (W, art) => ({ teil: m[1], liste: W.map(w => ({ label: w, art: 'name', detail: art })) });
+  // Werte, die schon beim selben Schlüssel im Dokument stehen, schlägt der JSON-Editor selbst vor (VS Code und Monaco): sonst stünden sie doppelt da
+  const da = new Set(); for (const z of zeilen) for (const x of z.matchAll(/"([^"\\]+)"\s*:\s*"([^"\\]*)"/g)) if (ascii(x[1]) === schluessel) da.add(x[2]);
+  const werte = (W, art) => ({ teil: m[1], liste: W.filter(w => !da.has(w)).map(w => ({ label: w, art: 'name', detail: art })) });
   const gruppe = g => L.namen[g].filter(x => !x[2] && x[0] !== 'kein').map(x => x[0]);
   if (/^(blick|zielblick|fluchtblick|tuer|bild)$/.test(schluessel)) return werte(JSONWERTE.richtung, 'Richtung');
   if (schluessel === 'gott') return werte(JSONWERTE.goetter, 'Gott');

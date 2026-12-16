@@ -61,7 +61,8 @@ exports.run = async function () {
     const hj = await vscode.commands.executeCommand('vscode.executeHoverProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('namen.') + 3));
     pruef('Hilfe zu namen. im Stadtplan', hj.flatMap(x => x.contents.map(c => c.value || String(c))).join().includes('Krämerladen'));
     const vj = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('krämer')));
-    pruef('Gebäudearten im Stadtplan', vj.items.some(i => (i.label.label || i.label) === 'herberge'), vj.items.slice(0, 5).map(i => i.label.label || i.label));
+    const vl = vj.items.map(i => String(i.label.label || i.label).replace(/"/g, ''));
+    pruef('Gebäudearten im Stadtplan, keine doppelt', vl.includes('schmied') && vl.filter(x => x === 'herberge').length <= 1, vl.slice(0, 12));
 
     const zw = suche(/^\s+witwe /);
     const d = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', uri, new vscode.Position(zw, dok.lineAt(zw).firstNonWhitespaceCharacterIndex + 1));
