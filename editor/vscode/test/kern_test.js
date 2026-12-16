@@ -43,10 +43,13 @@ pruef('Zauber: Beschreibung aus hilfe/zauber.json', /Heilt so viele LE/.test(ht)
 if (K.spielDatenAus() && /Probe/.test(ht)) {
   pruef('Zauber: Probe aus SCHICKM.EXE', /Probe: \*\*KL \/ IN \/ CH\*\*  \nHerkunft/.test(ht), ht);
   ht = K.hilfe('talente.klettern', 'talente.klettern', vorlage0, L); pruef('Talent: Probe MU/GE/KK', /MU \/ GE \/ KK/.test(ht), ht);
-  ht = K.hilfe('gegenstände.schwert', 'gegenstände.schwert', vorlage0, L); pruef('Waffe: Art, Schaden, BF, Gewicht, Bild', /Art: \*\*Schwert\*\*  \nSchaden: \*\*1W6\+4\*\*  \nKK-Zuschlag ab: \*\*14\*\*  \nBruchfaktor: \*\*2\*\*/.test(ht) && /Gewicht: \*\*80 Unzen/.test(ht) && /!\[schwert\]\(bild:gegenstand_0\)/.test(ht), ht);
+  ht = K.hilfe('gegenstände.schwert', 'gegenstände.schwert', vorlage0, L); pruef('Waffe: Art, Schaden, BF, Gewicht, Bild', /Art: \*\*Schwert\*\*  \nTalent: \*\*talente\.schwerter\*\*  \nSchaden: \*\*1W6\+4\*\*  \nKK-Zuschlag ab: \*\*14\*\*  \nBruchfaktor: \*\*2\*\*/.test(ht) && /Gewicht: \*\*80 Unzen/.test(ht) && /!\[schwert\]\(bild:gegenstand_0\)/.test(ht), ht);
   ht = K.hilfe('gegenstände.lederharnisch', 'x', vorlage0, L); pruef('Rüstung: RS und BE', /Rüstungsschutz: \*\*3\*\*  \nBehinderung: \*\*3\*\*/.test(ht), ht);
   ht = K.hilfe('monster.oger', 'x', vorlage0, L); pruef('Monster: Werte, Eigenschaften, Bild, Kämpfe', /Lebensenergie: \*\*1W20\+30\*\*/.test(ht) && /Mut: \*\*1W6\+17\*\*/.test(ht) && /in 10 Kämpfen/.test(ht) && /\| Drehen \| Gehen \| Angriff \|.*\| Tod \|/.test(ht) && /!\[Drehen\]\(bild:monster_\d+_dreht\)/.test(ht) && /Getroffen vom Zauber/.test(ht) && bilder.some(b => /^monster_/.test(b[0]) && b[1] === 32 && b[2]), ht);
   ht = K.hilfe('monster.magier_stufe_3', 'x', vorlage0, L); pruef('Monster: Zauber und Heldenfigur', /\*\*Zauber\*\*/.test(ht) && /bild:monster_/.test(ht), ht);
+  ht = K.hilfe('talente.schwerter', 'x', vorlage0, L); pruef('Kampftalent: Waffen mit Bild', /Waffen für dieses Talent/.test(ht) && /!\[schwert\]\(bild:gegenstand_klein_0\) schwert/.test(ht), ht);
+  ht = K.hilfe('bilder.tempel', 'x', vorlage0, L); pruef('Ortsbild 208x135', /bild:ort_3/.test(ht) && bilder.some(b => b[0] === 'ort_3' && b[1] === 208 && b[2]), ht);
+  ht = K.hilfe('götter.boron', 'x', vorlage0, L); pruef('Gott: Zeichen aus dem Tempel', /bild:gott_5/.test(ht) && bilder.some(b => b[0] === 'gott_5' && b[1] === 41 && b[2]), ht);
   ht = K.hilfe('gesichter.mann_mit_narbe', 'x', vorlage0, L); pruef('Gesicht: Bild 32x32', /bild:kopf_3/.test(ht) && bilder.some(b => b[0] === 'kopf_3' && b[1] === 32 && b[2]), ht);
 } else pruef('ohne SCHICKM.EXE: Hinweis auf den Spielordner', true);
 

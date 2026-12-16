@@ -2,7 +2,7 @@
 # Das Spiel liest diese Datei nicht (kein lade). Beim Kopieren der Vorlage kann sie weg.
 #
 # Monster (Figur dreht sich, daneben der Angriff, Werte, Kämpfe der Schicksalsklinge)
-#   monster.oger  monster.magier_stufe_3  monster.thorwaler_stufe_6  monster.spinnendaemon  monster.hoehlendrache
+#   monster.oger  monster.magier_stufe_3  monster.thorwaler_stufe_6  monster.spinnendaemon  monster.harpyie
 #
 # Zauber (Probe, Kosten, Wirkung)
 #   zauber.chamaelioni_mimikry  zauber.in_see_und_fluss  zauber.brenne_toter_stoff  zauber.band_und_fessel  zauber.sturmgebruell_besaenftge_dich

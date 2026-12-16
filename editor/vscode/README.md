@@ -19,7 +19,7 @@ Hat das Skript einen Fehler, ist er im Text rot unterstrichen, und das Spiel lä
 | **Farben** | Befehle, Stichwörter, Texte, Kommentare und Namen wie `gegenstände.seil` |
 | **Vorschläge** (Strg+Leertaste) | Befehle mit ihren Angaben, Merker, eigene Namen. Nach `gegenstände.` die Gegenstände, nach `texte.` die eigenen Texte, nach `bei ` die Ereignisse. Nur was die Fassung des Abenteuers (`dsa_script 0.9`) kennt |
 | **Hilfe unter der Maus** | zu jedem Befehl, Merker und Ereignis, dazu die Angaben beim Tippen von `(` und `,` |
-| **Hilfe zu Namen des Spiels** | `talente.klettern`: Probe und Einsatz im Spiel. `zauber.ignifaxius_flammenstrahl`: Probe, Kosten, Wirkung. `gegenstände.schwert`: Bild, Art, Schaden, BF, Gewicht, Preis. `monster.oger`: alle Abläufe aus dem Kampf nebeneinander (drehen, gehen, Angriff, Parade, Fernkampf, zaubern, vom Zauber getroffen, Tod), Kampfwerte, Eigenschaften, Zauber, Kämpfe der Schicksalsklinge samt Beute. `gesichter.…`: das Porträt. Ebenso Eigenschaften, Krankheiten, Götter, Heldentypen |
+| **Hilfe zu Namen des Spiels** | `talente.klettern`: Probe und Einsatz im Spiel. `zauber.ignifaxius_flammenstrahl`: Probe, Kosten, Wirkung. `gegenstände.schwert`: Bild, Art, Schaden, BF, Gewicht, Preis. `monster.oger`: alle Abläufe aus dem Kampf nebeneinander (drehen, gehen, Angriff, Parade, Fernkampf, zaubern, vom Zauber getroffen, Tod), Kampfwerte, Eigenschaften, Zauber, Kämpfe der Schicksalsklinge samt Beute. `gesichter.…`: das Porträt. `bilder.tempel`: das Ortsbild. `götter.boron`: das Zeichen im Tempel. Kampftalente wie `talente.schwerter`: alle Waffen dieser Art mit Bild, Waffen nennen umgekehrt ihr Talent. Ebenso Eigenschaften, Krankheiten, Heldentypen |
 | **Eigene Texte, Namen, Bilder** | über `texte.x` der Text samt Übersetzungen, über `ressourcen.x` das Bild |
 | **Gehe zu** (F12) | eigene Funktionen, Merker, Orte, `lade "datei"`, Einträge in `texte_de.json`, `namen.json`, `ressourcen.json` |
 | **Alle Verweise** (Umschalt+F12) | wo ein Text, Name oder Bild benutzt wird. Über jedem Eintrag in den JSON-Dateien steht die Zahl |
@@ -75,7 +75,7 @@ Mehr: [Im Editor schreiben](../../docs/dsa-script/editor.md), Technik des Neulad
 
 **Hilfe zu Namen des Spiels:**
 - `hilfe/*.json` enthält je Gruppe die Felder `text`, `wirkung` oder `im_spiel`, `nutzen`, `unsicher` und `code` (Fundstelle im Quelltext). Die Texte sind selbst geschrieben, nichts aus dem Handbuch.
-- Zahlen und Bilder liest `kern.js` zur Laufzeit: Tabellen aus `SCHICKM.EXE`, `ITEMS.DAT`, `MONSTER.DAT`, `FIGHT.LST`, `GGSTS.NVF`, `IN_HEADS.NVF` und den Kampffiguren (`MONSTER`, `MFIGS`, `WFIGS`) aus `SCHICK.DAT`. Die drehende Figur ist ein GIF aus den vier Blickrichtungen, gebaut in `kern.js`. Die Adressen stehen in [gelerntes.md](../../docs/gelerntes.md).
+- Zahlen und Bilder liest `kern.js` zur Laufzeit: Tabellen aus `SCHICKM.EXE`, `ITEMS.DAT`, `MONSTER.DAT`, `FIGHT.LST`, `GGSTS.NVF`, `IN_HEADS.NVF`, `ANIS` (Ortsbilder), `TEMPICON` und den Kampffiguren (`MONSTER`, `MFIGS`, `WFIGS`) aus `SCHICK.DAT`. Die drehende Figur ist ein GIF aus den vier Blickrichtungen, gebaut in `kern.js`. Die Adressen stehen in [gelerntes.md](../../docs/gelerntes.md).
 - Die Bilder legt die Erweiterung vergrößert in `%TEMP%/dsa-script-hilfe/` ab.
 
 **Icons:** `icon.py` schneidet sie beim Packen aus den Spieldaten: die Kugel aus dem Logo „Das Schwarze Auge“ (`DSALOGO.DAT` in `DSAGEN.DAT`) und den Schriftzug aus dem Intro (`TLOGO.ULI`). Sie stehen nur in der `.vsix`, nie im Repo.

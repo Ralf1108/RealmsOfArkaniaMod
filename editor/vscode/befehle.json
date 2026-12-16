@@ -14406,13 +14406,13 @@ false
 },
 "lindwurm": {
 "text": "Drachenartiges Ungeheuer.",
-"im_spiel": "Sehr großes Ziel, greift dreimal je Runde an. Steht in den Kampflisten DOBE22 und F080, die das Spiel nicht aufruft.",
+"im_spiel": "Sehr großes Ziel, greift dreimal je Runde an. Steht in den Kampflisten DOBE22 und F080, die das Spiel nicht aufruft. Das Spiel hat für ihn keine eigene Figur: In MONSTER.DAT steht die Figur der Harpyie, darum sieht er im Kampf wie eine Harpyie aus. In einem eigenen Abenteuer lieber ein anderes Monster nehmen oder ein eigenes mit passender Figur.",
 "unsicher": "Laut Kommentar in common.h kommt er im Spiel nicht vor; der Riesenlindwurm im Reiseereignis 86 ist nur zu sehen, kein Kampf.",
 "code": "common.h, seg113.c"
 },
 "hoehlendrache": {
 "text": "Drache, der in Höhlen haust.",
-"im_spiel": "Sehr großes Ziel. Steht nur in der Kampfliste F129_30 (Drachenhort), die das Spiel nicht aufruft; der Drache im Drachenhort ist ein Gespräch, kein Kampf.",
+"im_spiel": "Sehr großes Ziel. Steht nur in der Kampfliste F129_30 (Drachenhort), die das Spiel nicht aufruft; der Drache im Drachenhort ist ein Gespräch, kein Kampf. Das Spiel hat für ihn keine eigene Figur: In MONSTER.DAT steht die Figur der Harpyie, darum sieht er im Kampf wie eine Harpyie aus. In einem eigenen Abenteuer lieber ein anderes Monster nehmen oder ein eigenes mit passender Figur.",
 "unsicher": "Laut Kommentar in common.h kommt er im Spiel nicht vor.",
 "code": "common.h, seg085.c"
 },

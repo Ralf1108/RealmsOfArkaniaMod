@@ -419,13 +419,30 @@ function nvfBild(g, nr) {   // NVF Typ 2 oder 4: Typ, Anzahl, Breite, Höhe, je 
   let o = 7 + 4 * n; for (let i = 0; i < nr; i++) o += u32(7 + 4 * i);
   return { w: g[3] | g[4] << 8, h: g[5] | g[6] << 8, px: pp20(g.subarray(o, o + u32(7 + 4 * nr))) };
 }
+function ortsBild(nr) {   // {w, h, px, pal}: Kopf [0] Hauptbild, [4] Palettenkopf (6 Bytes, davor Farbanzahl und Packflag), [8] Breite, [10] Höhe
+  const tab = spielOrdnerDatei(23), d = spielOrdnerDatei(22); if (!tab || !d || nr < 1 || nr * 4 + 4 > tab.length) return null;
+  const u32 = (b, i) => (b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24) >>> 0, a = d.subarray(u32(tab, nr * 4 - 4), u32(tab, nr * 4));
+  const haupt = u32(a, 0), pk = u32(a, 4), w = a[8] | a[9] << 8, h = a[10], gepackt = a[pk + 5], farben = a[pk + 4], po = pk + 6;
+  const px = gepackt ? pp20(a.subarray(haupt, haupt + u32(a, haupt))) : a.subarray(haupt, haupt + w * h);
+  return { w, h, px, pal: Array.from({ length: farben }, (_, i) => [0, 1, 2].map(k => a[po + i * 3 + k] * 255 / 63 | 0)) };
+}
+function waffenVon(talent, L) {   // [[name, daten]] aller Waffen der Art talent
+  const gg = L.namen[Object.keys(L.namen).find(x => ascii(x) === 'gegenstaende')] || [], R = [];
+  for (const [n, nr, intern] of gg) { if (intern) continue; const d = gegenstandDaten(nr); if (d && d.waffe && d.art === talent) R.push([n, d]); }
+  return R;
+}
 function spielBild(art, nr) {   // {w, h, rgba} oder null; Monster: nr = {fig, bild}
   const T = spielTabellen(); if (!T) return null;
   const key = art + JSON.stringify(nr); if (SPIEL.cache[key] !== undefined) return SPIEL.cache[key];
   let w, h, px, pal, basis;
   try {
     if (art === 'kopf') { const d = spielOrdnerDatei(179); if (!d || nr * 1024 + 1024 > d.length) return null; w = h = 32; px = d.subarray(nr * 1024, nr * 1024 + 1024); pal = T.pal_kopf; basis = 32; }
-    else if (art === 'monster') {   // nr = actor_sprite_id, Figur aus MONSTER (16), Lage in MONSTER.TAB (17), wie load_fight_figs()
+    else if (art === 'ort') {   // Ortsbild aus ANIS (22), Lage in ANIS.TAB (23), wie load_ani(): Hauptbild, 32 Farben ab 0
+      const a = ortsBild(nr); if (!a) return SPIEL.cache[key] = null; ({ w, h, px, pal } = a); basis = 0;
+    } else if (art === 'gott') {   // Zeichen im Tempel: TEMPICON (180), Bild = Gott - 1, Ifirn nimmt Firun (load_temple_logo), Farben des Tempelbilds (ANIS 3)
+      const a = ortsBild(3); if (!a) return SPIEL.cache[key] = null;
+      ({ w, h, px } = nvfBild(spielOrdnerDatei(180), (nr === 14 ? 7 : nr) - 1)); pal = a.pal; basis = 0;
+    } else if (art === 'monster') {   // nr = actor_sprite_id, Figur aus MONSTER (16), Lage in MONSTER.TAB (17), wie load_fight_figs()
       const [f, datei] = nr.fig >= 88 ? [nr.fig - 88, 16] : nr.fig >= 44 ? [nr.fig - 44, 234] : [nr.fig, 24];   // MONSTER, WFIGS, MFIGS; *.TAB folgt
       const tab = spielOrdnerDatei(datei + 1), d = spielOrdnerDatei(datei); if (!tab || !d || f < 1 || f * 4 > tab.length) return null;
       const u32 = (b, i) => (b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24) >>> 0, von = u32(tab, f * 4 - 4), bis = f * 4 + 4 <= tab.length ? u32(tab, f * 4) : d.length;
@@ -435,7 +452,7 @@ function spielBild(art, nr) {   // {w, h, rgba} oder null; Monster: nr = {fig, b
     }
   } catch { return SPIEL.cache[key] = null; }
   const rgba = new Uint8Array(w * h * 4);
-  for (let i = 0; i < w * h; i++) { const c = pal[px[i] - basis]; if (!c || (art !== 'kopf' && px[i] === basis)) continue; rgba.set([...c, 255], i * 4); }
+  for (let i = 0; i < w * h; i++) { const c = pal[px[i] - basis]; if (!c || (!/^(kopf|ort|gott)$/.test(art) && px[i] === basis)) continue; rgba.set([...c, 255], i * 4); }
   return SPIEL.cache[key] = { w, h, rgba };
 }
 const ABLAUF = [['Gehen', 8], ['Angriff', 21, 45], ['Parade', 25, 49], ['Fernkampf', 33], ['Zaubern', 29], ['Getroffen vom Zauber', 16], ['Tod', 20, 20, true]];   // Eintrag in g_gfx_ani_index, bei Druide und Magier der zweite
@@ -500,6 +517,10 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
     const t = T?.talente[nr];
     if (t) R.push(werte([['Probe', t[0] || t[1] || t[2] ? probe(t.slice(0, 3)) : 'keine, Kampftalent'], ['Steigerungen je Stufe', `höchstens ${t[3]}`]]));
     text();
+    if (nr >= 1 && nr <= 8 && T) {   // Kampftalent: alle Waffen dieser Art (ITEMS.DAT, Waffe mit Art = Talent)
+      const W = waffenVon(nr, L).map(([n, d]) => { const b = spielBild('gegenstand', d.bild), u = b && info.rohBildUrl?.(`gegenstand_klein_${d.bild}`, { ...b, zoom: 2 }); return (u ? `![${n}](${u}) ` : '') + n; });
+      if (W.length) R.push(`**Waffen für dieses Talent** (${W.length})\n\n` + W.reduce((z, w, i) => (z[i >> 2] ??= []).push(w) && z, []).map((z, i) => (i ? '' : '| | | | |\n|-|-|-|-|\n') + '| ' + z.concat(Array(4 - z.length).fill('')).join(' | ') + ' |').join('\n'));
+    }
   } else if (g === 'zauber') {
     const z = T?.zauber[nr];
     if (z && nr) R.push(werte([['Probe', probe(z.slice(1, 4))], ['Herkunft', HERKUNFT[z[0]] || '?'], ['Kosten', z[4] < 0 ? 'veränderlich' : z[4] + ' AsP'],
@@ -515,6 +536,7 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
       if (d.waffe) {
         const w = T.waffen[d.werte];
         art.push(WAFFENART[d.art] || 'Waffe');
+        const tn = (L.namen[Object.keys(L.namen).find(x => ascii(x) === 'talente')] || []).find(x => x[1] === d.art); if (tn) z.push(['Talent', `talente.${tn[0]}`]);
         if (w) {
           z.push(['Schaden', `${w[0]}W6${w[1] ? vz(w[1]) : ''}`]);
           if (w[2] !== 99) z.push(['KK-Zuschlag ab', w[2]]);
@@ -564,6 +586,12 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
     }
   } else if (g === 'gesichter') {
     const b = bild('kopf', nr); if (b) R.push(b);
+    text();
+  } else if (g === 'bilder') {
+    const b = spielBild('ort', nr), u = b && info.rohBildUrl?.(`ort_${nr}`, { ...b, zoom: 1 }); if (u) R.push(`![${name}](${u})`);
+    text();
+  } else if (g === 'goetter') {
+    const b = bild('gott', nr); if (b) R.push(b + (nr === 14 ? '  \n*Ifirn hat kein eigenes Zeichen, der Tempel zeigt das des Firun.*' : ''));
     text();
   } else { if (!h) return null; text(); }
   if (!R.length) return null;
