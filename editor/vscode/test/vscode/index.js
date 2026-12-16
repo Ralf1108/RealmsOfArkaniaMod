@@ -52,6 +52,16 @@ exports.run = async function () {
     const h2 = await vscode.commands.executeCommand('vscode.executeHoverProvider', uri, new vscode.Position(za, dok.lineAt(za).text.indexOf('ankunft')));
     const ht2 = h2.flatMap(x => x.contents.map(c => c.value || String(c))).join('\n');
     pruef('Hilfe zu texte.ankunft zeigt den Text', ht2.includes('Euer Weg'), ht2);
+    const ref = await vscode.commands.executeCommand('vscode.executeReferenceProvider', uri, new vscode.Position(za, dok.lineAt(za).text.indexOf('ankunft')));
+    pruef('Verweise auf texte.ankunft', ref.some(l => l.uri.fsPath.endsWith('texte_de.json')) && ref.some(l => l.uri.fsPath.endsWith('start.abt')), ref.map(l => path.basename(l.uri.fsPath) + ':' + l.range.start.line));
+    const nj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'namen.json')); await vscode.workspace.openTextDocument(nj);
+    const lens = await vscode.commands.executeCommand('vscode.executeCodeLensProvider', nj);
+    pruef('Zähler über namen.json', lens && lens.some(l => /2 Verweise/.test(l.command?.title || '')), lens && lens.map(l => l.command?.title));
+    const dj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'dorf.json')), dd = await vscode.workspace.openTextDocument(dj), dk = dd.getText().split(/\r?\n/).findIndex(s => s.includes('"K"'));
+    const hj = await vscode.commands.executeCommand('vscode.executeHoverProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('namen.') + 3));
+    pruef('Hilfe zu namen. im Stadtplan', hj.flatMap(x => x.contents.map(c => c.value || String(c))).join().includes('Krämerladen'));
+    const vj = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('krämer')));
+    pruef('Gebäudearten im Stadtplan', vj.items.some(i => (i.label.label || i.label) === 'herberge'), vj.items.slice(0, 5).map(i => i.label.label || i.label));
 
     const zw = suche(/^\s+witwe /);
     const d = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', uri, new vscode.Position(zw, dok.lineAt(zw).firstNonWhitespaceCharacterIndex + 1));

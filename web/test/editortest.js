@@ -48,7 +48,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.click('#los');
   await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 });
   pruefe(await p.evaluate(() => monaco.editor.getModels()[0]?.uri.path === '/start.abt'), 'Monaco zeigt start.abt');
-  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(',') === 'start.abt,dorf.json,keller.json,texte_de.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
+  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(',') === 'start.abt,dorf.json,keller.json,namen.json,texte_de.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
   await p.waitForTimeout(5000);
   for (let i = 0; i < 3; i++) { await p.evaluate(t => M._dsa_web_taste(t), ENTER); await p.waitForTimeout(2000); }   // Einleitung weg: die Gruppe steht im Dorf
   if (HANDY) {
@@ -75,6 +75,12 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     const t = document.querySelector('.monaco-hover:not(.hidden) .monaco-hover-content')?.textContent || ('KEIN HOVER ' + [...new Set([...document.querySelectorAll('[class*=hover]')].map(x => x.className))].join(' | ')); e.trigger('test', 'editor.action.hideHover', {}); return t;
   });
   pruefe(/Euer Weg führt/.test(hover) && /texte_de\.json/.test(hover), 'Hilfe zu texte.ankunft zeigt den Text: ' + hover.slice(0, 80));
+  // namen.json: Zähler über jedem Eintrag, Klick zeigt die Verweise
+  await p.click('#ed-dateien button:text-is("namen.json")'); await p.waitForTimeout(1500);
+  const zaehler = await p.$$eval('.codelens-decoration', L => L.map(x => x.textContent));
+  pruefe(zaehler.some(z => /2 Verweise/.test(z)), 'namen.json: Zähler der Verweise: ' + zaehler.slice(0, 4).join(' | '));
+  await bild('verweise_zaehler');
+  await p.click('#ed-dateien button:text-is("start.abt")'); await p.waitForTimeout(500);
 
   // 3. Tippen im Editor erreicht das Spiel nicht, Vorschläge kommen aus kern.js
   await p.evaluate(() => { const e = monaco.editor.getEditors()[0], m = e.getModel(), z = m.getLineCount() + 1; m.applyEdits([{ range: new monaco.Range(z, 1, z, 1), text: '\nbei zeit_tag\n  ' }]); e.setPosition({ lineNumber: m.getLineCount(), column: 3 }); e.focus(); });

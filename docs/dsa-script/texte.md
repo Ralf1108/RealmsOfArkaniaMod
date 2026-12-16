@@ -100,4 +100,10 @@ Geprüft mit `test/abenteuer/bausteine` (Test „Sprache“: umschalten, Überse
 
 ## Im Editor
 
-Die Erweiterung für VS Code und der Editor im Browser schlagen nach `texte.` alle Namen aus `texte_de.json` vor und zeigen den Text, wenn die Maus über dem Namen steht.
+Die Erweiterung für VS Code und der Editor im Browser:
+
+- schlagen nach `texte.` und `namen.` alle Einträge vor, auch in den JSON-Dateien (`"texte.` tippen),
+- zeigen den Text, wenn die Maus über dem Verweis steht, mit Übersetzungen und der Zahl der Stellen,
+- springen mit F12 zum Eintrag und zeigen mit Umschalt+F12 alle Stellen, die ihn nennen: Skripte, JSON-Dateien, Übersetzungen,
+- schreiben in `texte_de.json` und `namen.json` über jeden Eintrag, wie oft er benutzt wird („2 Verweise“, „nirgends benutzt“). Ein Klick zeigt die Stellen,
+- schlagen in den JSON-Dateien feste Werte vor: Blickrichtungen (`nord`, `ost`, `süd`, `west`), Gebäudearten, Götter, Monster bei `art` im Kampf, Gegenstände bei `beute`.

@@ -113,4 +113,30 @@ const E = new RegExp(JSON.parse(fs.readFileSync(path.join(__dirname, '../languag
 pruef('Einrücken nach wenn', E.test('  wenn auftrag')); pruef('Einrücken nach gebäude', E.test('  gebäude "Haus"')); pruef('Einrücken nach bilder allein', E.test('  bilder'));
 pruef('kein Einrücken nach bilder stein', !E.test('  bilder stein')); pruef('kein Einrücken nach ausgabe', !E.test('  ausgabe "wenn"'));
 
+// namen.json und Verweise: aus der Tabelle zurück zu allen Stellen
+pruef('Einrücken nach gebäude namen.x', E.test('  gebäude namen.haus_der_witwe'));
+const vw = K.verweise('namen.haus_der_witwe', vorlage).map(v => v.datei + ':' + v.zeile).sort();
+pruef('Verweise auf namen.haus_der_witwe: Skript, Stadtplan, Eintrag', vw.length === 3 && vw.some(v => v.startsWith('start.abt:')) && vw.some(v => v.startsWith('dorf.json:')) && vw.some(v => v.startsWith('namen.json:')), vw);
+const vt = K.verweise('texte.brunnen_geruecht', vorlage); pruef('Verweise auf texte.brunnen_geruecht', vt.some(v => v.datei === 'start.abt') && vt.some(v => v.datei === 'texte_de.json'), vt);
+pruef('Verweis mit Umlaut im Namen', K.verweise('texte.brunnen_gerücht', vorlage).length === vt.length);
+pruef('Übersetzung zählt als Verweis', K.verweise('texte.feuerauge_glueht', bs).some(v => v.datei === 'texte_en.json'));
+pruef('Vorschlag namen.', labels(K.vorschlaege('  ort dorf namen.', vorlage, L)).includes('birkenau'));
+pruef('Hilfe zu namen.birkenau', /Birkenau/.test(K.hilfe('namen.birkenau', '', vorlage, L) || ''));
+pruef('Gehe zu namen.birkenau', (K.definition('namen.birkenau', '', vorlage) || {}).datei?.endsWith('namen.json'));
+const dz = vorlage.json['dorf.json'], dk = dz.findIndex(s => s.includes('"K"'));
+pruef('JSON: Wort unter dem Cursor', (K.jsonWort('dorf.json', dz[dk], dz[dk].indexOf('namen.') + 2) || {}).wort === 'namen.kraemerladen');
+pruef('JSON: Eintrag in namen.json', (K.jsonWort('namen.json', ' "birkenau": "Birkenau",', 4) || {}).wort === 'namen.birkenau');
+pruef('JSON: kein Wort im Text', !K.jsonWort('dorf.json', '  "marken": {"p": "platz"}', 20));
+pruef('JSON: Gebäudearten', labels(K.jsonVorschlaege(dz, dk, dz[dk].indexOf('krämer'), vorlage, L)).includes('herberge'));
+const gz = K.abenteuer(path.join(REPO, 'abenteuer/sonnenkoenig')), gj = gz.json['grab.json'], gn = gj.findIndex(s => s.includes('"steppenhund"'));
+pruef('JSON: Monster bei art im Kampf', labels(K.jsonVorschlaege(gj, gn, gj[gn].indexOf('steppenhund'), gz, L)).includes('oger'));
+pruef('JSON: Blickrichtungen', labels(K.jsonVorschlaege(gj, gn, gj[gn].indexOf('süd'), gz, L)).join() === 'nord,ost,süd,west');
+const gb = gj.findIndex(s => s.includes('"beute"'));
+pruef('JSON: Gegenstände in beute', labels(K.jsonVorschlaege(gj, gb, gj[gb].lastIndexOf('"') , gz, L)).includes('goldschmuck'));
+pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'], 0, 21, vorlage, L)).includes('haustuer_da'));
+{   // die Listen gleich wie in daten.c
+  const c = fs.readFileSync(path.join(REPO, 'Nativ/abenteuer/daten.c'), 'latin1'), liste = n => JSON.parse('[' + new RegExp(`const ${n}\\[\\] = \\{ (.*?), NULL \\}`).exec(c)[1] + ']');
+  for (const n of Object.keys(K.JSONWERTE)) pruef('JSONWERTE.' + n + ' wie in daten.c', K.JSONWERTE[n].map(K.ascii).join() === liste(n).join(), [K.JSONWERTE[n].map(K.ascii), liste(n)]);
+}
+
 console.log(`Kern: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;

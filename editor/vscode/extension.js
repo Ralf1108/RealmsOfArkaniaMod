@@ -72,6 +72,43 @@ function definition(dok, pos) {
   return d && fs.existsSync(d.datei) ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;
 }
 
+/* ---------- texte. und namen.: alle Verweise, auch aus den JSON-Dateien ---------- */
+const JSON_DOK = [{ language: 'json', pattern: '**/*.json' }, { language: 'jsonc', pattern: '**/*.json' }];
+const imAbenteuer = dok => !!K.ordnerVon(dok.uri.fsPath);
+function wortBei(dok, pos) {   // -> {wort, bereich}
+  if (dok.languageId === 'dsa-script') { const b = dok.getWordRangeAtPosition(pos, WORTBEREICH); return b && { wort: dok.getText(b), bereich: b }; }
+  const w = K.jsonWort(dok.uri.fsPath, dok.lineAt(pos.line).text, pos.character);
+  return w && { wort: w.wort, bereich: new vscode.Range(pos.line, w.start, pos.line, w.ende) };
+}
+function orte(wort, i) { return K.verweise(wort, i).map(v => new vscode.Location(vscode.Uri.file(path.join(i.ordner, v.datei)), new vscode.Range(v.zeile - 1, v.spalte, v.zeile - 1, v.spalte + v.laenge))); }
+function verweise(dok, pos) { if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); return w && orte(w.wort, info(dok)); }
+function jsonHilfe(dok, pos) {
+  if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); if (!w) return;
+  const t = K.hilfe(w.wort, '', info(dok), L); return t ? new vscode.Hover(new vscode.MarkdownString(t), w.bereich) : undefined;
+}
+function jsonDefinition(dok, pos) {
+  if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); if (!w) return;
+  const d = K.definition(w.wort, '', info(dok)); return d ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;
+}
+function jsonVorschlaege(dok, pos) {   // in "texte.| und "namen.|, feste Werte wie "blick": "|
+  if (!imAbenteuer(dok)) return;
+  const r = K.jsonVorschlaege(dok.getText().split(/\r?\n/), pos.line, pos.character, info(dok), L); if (!r) return;
+  const bereich = new vscode.Range(pos.line, pos.character - r.teil.length, pos.line, pos.character);
+  return r.liste.map(v => { const c = new vscode.CompletionItem(v.label, vscode.CompletionItemKind[v.art === 'name' ? 'EnumMember' : 'Text']); c.detail = v.detail; c.documentation = new vscode.MarkdownString(v.doku); c.range = bereich; return c; });
+}
+// über jedem Eintrag in texte_de.json und namen.json: wie viele Stellen ihn nennen, ein Klick zeigt sie
+function zaehler(dok) {
+  const n = path.basename(dok.uri.fsPath), art = n === 'namen.json' ? 'namen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null;
+  if (!art || !imAbenteuer(dok)) return [];
+  const i = info(dok), R = [];
+  for (let z = 0; z < dok.lineCount; z++) {
+    const m = /^\s*"([^"\\]+)"\s*:/.exec(dok.lineAt(z).text); if (!m || m[1] === 'notiz') continue;
+    const s = dok.lineAt(z).text.indexOf('"') + 1, pos = new vscode.Position(z, s), L2 = orte(art + '.' + m[1], i).filter(l => l.uri.fsPath !== dok.uri.fsPath);
+    R.push(new vscode.CodeLens(new vscode.Range(z, 0, z, 0), { title: L2.length ? `${L2.length} ${L2.length === 1 ? 'Verweis' : 'Verweise'}` : 'nirgends benutzt', command: L2.length ? 'editor.action.showReferences' : '', arguments: [dok.uri, pos, L2] }));
+  }
+  return R;
+}
+
 /* ---------- Prüfung: abenteuer/pruefen.mjs, Meldungen als Markierungen ---------- */
 function pruefen(ordner, laut = false) {
   const r = repo(ordner);
@@ -161,9 +198,14 @@ function activate(ctx) {
     vscode.languages.registerHoverProvider(SPRACHE, { provideHover: hilfe }),
     vscode.languages.registerSignatureHelpProvider(SPRACHE, { provideSignatureHelp: angaben }, '(', ',', ' '),
     vscode.languages.registerDefinitionProvider(SPRACHE, { provideDefinition: definition }),
+    vscode.languages.registerReferenceProvider([SPRACHE, ...JSON_DOK], { provideReferences: verweise }),
+    vscode.languages.registerHoverProvider(JSON_DOK, { provideHover: jsonHilfe }),
+    vscode.languages.registerDefinitionProvider(JSON_DOK, { provideDefinition: jsonDefinition }),
+    vscode.languages.registerCompletionItemProvider(JSON_DOK, { provideCompletionItems: jsonVorschlaege }, '.', '"'),
+    vscode.languages.registerCodeLensProvider(JSON_DOK, { provideCodeLenses: zaehler }),
     vscode.workspace.onDidSaveTextDocument(d => {
       const o = K.ordnerVon(d.uri.fsPath); if (!o) return;
-      if (d.uri.fsPath.endsWith('.abt') || /texte_\w+\.json$/.test(d.uri.fsPath)) infos.delete(o);
+      if (/\.(abt|json)$/.test(d.uri.fsPath)) infos.delete(o);   // Skripte und JSON-Dateien: eigene Namen, Texte, Verweise
       if (cfg().get('pruefenBeimSpeichern') && /\.(abt|json|png)$/i.test(d.uri.fsPath)) pruefen(o);
     }),
     vscode.window.onDidChangeActiveTextEditor(zeigeLeiste),
