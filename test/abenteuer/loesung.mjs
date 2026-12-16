@@ -94,6 +94,8 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
       drehe(p[0]); const [dx, dy] = RICHTUNG[p[0]];
       if (feld(b + dx, c + dy) === 1) { M._spiel_tun(0, 0); M._spiel_tun(0, SYMBOL7); if (feld(b + dx, c + dy) === 1) { M._spiel_tun(0, SYMBOL7); } }
       M._spiel_tun(0, HOCH);
+      /* Versetzt das Skript die Gruppe, endet der Schritt dort: auf dem Ziel immer, unterwegs, wenn sie nicht einfach stehen blieb */
+      const [a2, b2, c2] = wo(); if (a2 === a && (b2 !== b + dx || c2 !== c + dy) && (b2 !== b || c2 !== c || b + dx === x && c + dy === y)) { M._spiel_tun(0, 0); return; }
     }
     throw new Error('Ziel nicht erreicht: ' + [e, x, y]);
   };

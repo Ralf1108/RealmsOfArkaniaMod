@@ -328,13 +328,15 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"warte": 12` | so viele Stunden vergehen |
 | `"benutze": "gegenstände.feuerauge"` | der erste Held, der ihn trägt, benutzt den Gegenstand |
 | `"geh": [ebene, x, y]` | im Dungeon dorthin laufen, den Weg sucht das Werkzeug. Türen öffnet die Gruppe selbst |
-| `"geh": …, "ebene": 1` | auf eine Treppe laufen, die auf Ebene 1 führt |
+| `"geh": …, "ebene": 1` | auf eine Treppe laufen, die auf Ebene 1 führt, oder auf ein Feld, dessen `stelle` mit `springe` dorthin bringt |
 | `"stadt": [x, y]` | in der Stadt dorthin laufen, nur über Straßen |
 | `"hinein": [x, y]` | das Haus oder den Wegweiser auf dem Nachbarfeld betreten. Ein Wegweiser führt auf die Reise, sie läuft bis zur Ankunft |
 | `"truhe": [x, y]` | die Truhe auf dem Nachbarfeld öffnen und alles nehmen |
 | `"antworte": {"Teil der Frage": "Teil der Antwort"}` | gilt für diesen Schritt, alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
 | `"erwarte": "TEXT"` | nur in `test.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
 | `"pruefe": {"merker": 1}` | nur in `test.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
+
+Versetzt eine `stelle` die Gruppe auf derselben Ebene, endet `geh` dort. Auf dem Zielfeld gilt das immer, auch für das Zurückschieben auf das Feld davor („Die Tür ist verschlossen“). Unterwegs gilt es, wenn die Gruppe woanders steht als vorher. Ein Weg, den nur das Skript kennt, etwa eine Rutsche, ist also ein `geh` auf das Feld, das sie auslöst.
 
 Antworten für alle Schritte stehen einmal unter `"sonst"` neben `"schritte"` oder `"tests"`. Eine Frage, auf die keine Antwort passt, beendet den Lauf mit einer Meldung.
 
