@@ -23,6 +23,7 @@ bei neues_spiel
   gib gegenstände.pfeife
   gib gegenstände.zelt
   gib gegenstände.heimkehr
+  gib gegenstände.wörterbuch
 
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
 gegenstand feuerauge "Feuerauge"
@@ -83,7 +84,19 @@ bei gegenstand_benutzt gegenstände.heimkehr
 
 bei gegenstand_benutzt gegenstände.feuerauge
   benutzt = benutzt + 1
-  ausgabe "Das Feuerauge glüht in der Hand."
+  ausgabe texte.feuerauge_glueht
+
+# Texte aus texte_de.json, übersetzt in texte_en.json. Das Wörterbuch schaltet um
+gegenstand wörterbuch "Wörterbuch"
+  wie gegenstände.kristall
+  benutzbar
+
+bei gegenstand_benutzt gegenstände.wörterbuch
+  wenn gleich(sprache_jetzt(), "de")
+    sprache "en"
+  sonst
+    sprache "de"
+  ausgabe format(texte.sprache_gewaehlt, sprache_jetzt())
 
 ort dorf "Hausen", 226, 172
   plan "dorf"

@@ -567,6 +567,18 @@ const char *daten_ressourcen(const char *ordner)
 	}
 	weg(w); free(t); return NULL;
 }
+/* texte_<sprache>.json: {"name": "Text", ...}, jeder Eintrag geht an skript_textname(). *da = 0: die Datei gibt es nicht. Ergebnis: Fehler oder NULL */
+const char *daten_texte(const char *ordner, const char *sprache, int *da)
+{
+	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *k; const char *f; char name[40];
+
+	*da = 0; snprintf(name, sizeof(name), "texte_%s", sprache);
+	if (setjmp(sprung)) return meldung;
+	if (!(t = inhalt(ordner, name))) return NULL;
+	*da = 1; w = lies_json(t); art(w, OBJEKT);
+	for (k = w->kind; k; k = k->weiter) if (strcmp(k->name, "notiz")) { art(k, TEXT); if ((f = skript_textname(k->name, k->text, k->zeile))) fehler(k->zeile, "%s", f); }
+	weg(w); free(t); return NULL;
+}
 /* Fehler: Meldung als Ergebnis, sonst NULL */
 const char *daten_laden_versuch(const char *ordner)
 {

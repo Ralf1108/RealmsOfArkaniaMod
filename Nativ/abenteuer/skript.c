@@ -354,6 +354,79 @@ static int neu_lokal(const char *n)
 	if (lokal_n >= MAX_LOKAL) fehler("zu viele eigene Werte in einem Block, höchstens %d", MAX_LOKAL);
 	strcpy(lokale[lokal_n].name, n); lokale[lokal_n].gelesen = 0; lokale[lokal_n].zeile = zeile; if (lokal_n + 1 > lokal_max) lokal_max = lokal_n + 1; return lokal_n++;
 }
+/* ---------- Texte aus texte_<sprache>.json (ab 1.1): im Skript texte.name. Deutsch ist die Grundlage, andere Sprachen ersetzen, was sie haben ---------- */
+static struct { char name[64]; int32_t text; char *grund; int ordner, zeile, benutzt; } *textnamen; static int textname_n;
+static char *textordner[16]; static int textordner_n; static char sprache[8] = "de";
+static int text_modus, text_ordner;	/* 0 = anlegen (de), 1 = ersetzen, 2 = nur pruefen */
+static const char *text_wandeln(const char *u, char *s, int platz)	/* UTF-8 in die Schrift des Spiels, wie fester_text. NULL = gut */
+{
+	static char f[120]; int n = 0;
+	while (*u) {
+		const char *const v = u; int c;
+		if (*u == '\r') { c = '@'; u++; }	/* \n im JSON: Zeilenwechsel im Textfenster */
+		else if ((c = suche437(&u)) < 0) { snprintf(f, sizeof(f), "dieses Zeichen kennt das Spiel nicht: %.4s", v); return f; }
+		if (n + 8 > platz) return "Text ist zu lang";
+		if (c == '%') { s[n++] = '%'; while (*u && strchr("-0123456789.l", *u)) s[n++] = *u++; if (*u) s[n++] = *u++; }
+		else if (c == 0xe1) { s[n++] = 'S'; s[n++] = 'S'; }
+		else s[n++] = (char)gross(c);
+	}
+	s[n] = 0; if (n > 420) { snprintf(f, sizeof(f), "Text passt in kein Fenster: %d Zeichen, höchstens 420", n); return f; }
+	return NULL;
+}
+static int textname_suche(const char *name, int ordner)	/* -1 = keiner. ordner -1 = jeder, der zuletzt geladene zuerst */
+{
+	int i; for (i = textname_n - 1; i >= 0; i--) if ((ordner < 0 || textnamen[i].ordner == ordner) && !strcmp(textnamen[i].name, name)) return i;
+	return -1;
+}
+const char *skript_textname(const char *name, const char *utf8, int zeile)
+{
+	static char f[160]; char s[1100]; const char *e = text_wandeln(utf8, s, sizeof(s)); int i;
+	if (e) return e;
+	if (strlen(name) > 50) return "Name ist zu lang, höchstens 50 Zeichen";
+	i = textname_suche(name, text_ordner);
+	if (text_modus == 0) {
+		if (i >= 0) { snprintf(f, sizeof(f), "%s steht schon in Zeile %d", name, textnamen[i].zeile); return f; }
+		textnamen = groesser(textnamen, textname_n, sizeof(*textnamen)); texte = groesser(texte, text_n, sizeof(*texte));
+		texte[text_n] = kopie(s, (int)strlen(s)); i = textname_n++;
+		snprintf(textnamen[i].name, sizeof(textnamen[0].name), "%s", name); textnamen[i].text = SKRIPT_TEXT + text_n++; textnamen[i].grund = texte[textnamen[i].text - SKRIPT_TEXT];
+		textnamen[i].ordner = text_ordner; textnamen[i].zeile = zeile; textnamen[i].benutzt = 0; return NULL;
+	}
+	if (i < 0) { snprintf(f, sizeof(f), "%s gibt es in texte_de.json nicht. Dort stehen alle Texte, die anderen Sprachen übersetzen sie", name); return f; }
+	if (text_modus == 1) texte[textnamen[i].text - SKRIPT_TEXT] = kopie(s, (int)strlen(s));
+	return NULL;
+}
+static int ist_textdatei(const char *n, char *spr)	/* texte_xx.json, ausser texte_de.json */
+{
+	const size_t l = strlen(n); if (l < 12 || l > 18 || strncmp(n, "texte_", 6) || strcmp(n + l - 5, ".json")) return 0;
+	snprintf(spr, 8, "%.*s", (int)(l - 11), n + 6); return strcmp(spr, "de") != 0;
+}
+static const char *texte_laden(const char *ordner)	/* NULL = gut */
+{
+	const char *f; int da; DIR *d; struct dirent *e; char spr[8];
+	static int env; if (!env++ && getenv("DSA_SPRACHE") && *getenv("DSA_SPRACHE")) snprintf(sprache, sizeof(sprache), "%s", getenv("DSA_SPRACHE"));
+	if (textordner_n == 16) return "zu viele Abenteuer mit Texten";
+	text_ordner = textordner_n; textordner[textordner_n++] = kopie(ordner, (int)strlen(ordner));
+	text_modus = 0; if ((f = daten_texte(ordner, "de", &da))) return f;
+	text_modus = 2;
+	if ((d = opendir(ordner))) {
+		while ((e = readdir(d))) if (ist_textdatei(e->d_name, spr)) {
+			if (!da) { closedir(d); return "texte_de.json fehlt. Andere Sprachen übersetzen nur, was dort steht"; }
+			if ((f = daten_texte(ordner, spr, &da))) { closedir(d); return f; }
+		}
+		closedir(d);
+	}
+	text_modus = 1; if (strcmp(sprache, "de") && (f = daten_texte(ordner, sprache, &da))) return f;
+	return NULL;
+}
+/* Sprache wechseln: erst alle Texte deutsch, dann was die Sprache hat. Fehlt eine Datei, bleibt es bei Deutsch */
+void skript_sprache(const char *spr)
+{
+	int i, da; snprintf(sprache, sizeof(sprache), "%s", spr);
+	for (i = 0; i < textname_n; i++) texte[textnamen[i].text - SKRIPT_TEXT] = textnamen[i].grund;
+	if (strcmp(sprache, "de")) for (i = 0; i < textordner_n; i++) { const char *f; text_ordner = i; text_modus = 1; if ((f = daten_texte(textordner[i], sprache, &da))) fprintf(stderr, "Skript: %s\n", f); }
+}
+const char *skript_sprache_jetzt(void) { return sprache; }
+
 /* Die Schrift des Spiels hat nur Grossbuchstaben. %s, %d usw. bleiben stehen. */
 static int fester_text(const char *v)
 {
@@ -513,6 +586,11 @@ static void grundwert(void)
 	if ((i = suche_alias(name)) >= 0) {
 		const int treffer = alias_treffer; alias_zugriff(1, 0);
 		platz(i); if (nimm(":=")) { alias_treffer = treffer; setzen_pruefen(i, name); ausdruck(); schreib(OP_SETZE_LIES); } else schreib(OP_MERKER); schreib(i); return;
+	}
+	if (!strncmp(name, "texte.", 6)) {	/* Text aus texte_de.json */
+		if (fassung < 101) fehler("texte.… gibt es erst ab dsa_script 1.1");
+		if ((i = textname_suche(name + 6, -1)) < 0) fehler("%s steht nicht in texte_de.json", name);
+		textnamen[i].benutzt = 1; schreib(OP_ZAHL); schreib(textnamen[i].text); return;
 	}
 	if (suche_name(name, &w)) { schreib(OP_ZAHL); schreib(w); return; }
 	if (suche_befehl(name) >= 0 || suche_funktion(name) >= 0) fehler("%s braucht Klammern: %s(...)", name, name);
@@ -1367,6 +1445,7 @@ int skript_lade_ordner(const char *ordner)
 		if (gut) namen[n++] = kopie(name, (int)strlen(name));
 	}
 	if (gut) { const char *f = daten_ressourcen(ordner); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); gut = 0; } }
+	if (gut) { const char *f = texte_laden(ordner); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); gut = 0; } }
 	if (!gut) fprintf(stderr, "Skript: %s\n", meldung);
 	else {
 		quellordner = ordner;
@@ -1380,6 +1459,7 @@ int skript_lade_ordner(const char *ordner)
 			}
 		}
 		quellordner = NULL;
+		if (gut) for (i = 0; i < textname_n; i++) if (textnamen[i].ordner == textordner_n - 1 && !textnamen[i].benutzt) { struct skript_quelle s; s.datei = "texte_de.json"; s.zeile = textnamen[i].zeile; pruefung_hinweis(s, "texte.%s wird nirgends benutzt", textnamen[i].name); }
 	}
 	if (gut) { const char *f = daten_gegenstandsbilder(); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); fprintf(stderr, "Skript: %s\n", meldung); gut = 0; } }
 	if (gut && (d = opendir(ordner))) {	/* vergessen? */
@@ -1639,6 +1719,7 @@ const struct abenteuer_zustand *skript_zustand(void)
 		ZUSTAND(rufe), ZUSTAND(ruf_n), ZUSTAND(funktion_alt), ZUSTAND(alias_alt), ZUSTAND(eintrag_alt), ZUSTAND(truhe_alt), ZUSTAND(weg_alt),
 		ZUSTAND(fassung), ZUSTAND(intern_frei), ZUSTAND(version), ZUSTAND(version_da), ZUSTAND(nutzungen), ZUSTAND(nutzung_n),
 		ZUSTAND(ereignis_streu), ZUSTAND(ereignis_max), ZUSTAND(ereignis_zahl), ZUSTAND(herkunft_nr),
+		ZUSTAND(textnamen), ZUSTAND(textname_n), ZUSTAND(textordner), ZUSTAND(textordner_n),	/* sprache nicht: die gewaehlte gilt auch nach dem Neuladen */
 		ZUSTAND_ENDE
 	};
 	return z;

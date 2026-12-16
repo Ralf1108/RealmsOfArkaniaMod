@@ -1,6 +1,6 @@
 # Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
 # Lösung: im Haus der Witwe den Auftrag annehmen, im Keller die Spinnen besiegen, den Ring aus der Truhe holen, zurück zur Witwe.
-dsa_script 1.0
+dsa_script 1.1
 abenteuer "Der Keller der Witwe"
 version 1
 
@@ -10,30 +10,30 @@ merker auftrag                        # 0 = noch nicht gefragt, 1 = angenommen
 merker ring_gefunden
 
 bei neues_spiel
-  ausgabe "Euer Weg führt in ein kleines Dorf. In einem Haus am Platz brennt noch Licht."
+  ausgabe texte.ankunft
 
 funktion witwe(satz)
   gesicht gesichter.alte_frau
-  dialog mit_gesicht, "Witwe Alruna", satz
+  dialog mit_gesicht, texte.witwe_alruna, satz
 
 ort dorf "Birkenau", 200, 150
   plan "dorf"
 
   stelle brunnen einmal
-    ausgabe "Am Brunnen hört ihr zwei Mägde flüstern: „Bei der Witwe Alruna rumort es nachts im Keller.“"
+    ausgabe texte.brunnen_geruecht
 
   gebäude "Haus der Witwe"
     wenn ring_gefunden
-      witwe "„Mein Ring! Dass ich den noch einmal sehe.“"
+      witwe texte.witwe_dank
       ap_jeder 20
-      abenteuer_ende "Die Witwe bewirtet euch, bis der Morgen graut.\n\nIhr habt das Abenteuer bestanden!"
+      abenteuer_ende texte.ende
     wenn nicht auftrag
       gesicht gesichter.alte_frau
-      antwort = dialog_pflicht(mit_gesicht, "Witwe Alruna", "„In meinem Keller sind Spinnen, groß wie Hunde. Und irgendwo da unten liegt mein Ehering. Helft ihr mir?“", "„Natürlich.“", "„Ein andermal.“")
+      antwort = dialog_pflicht(mit_gesicht, texte.witwe_alruna, texte.witwe_bitte, texte.natuerlich, texte.ein_andermal)
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
       auftrag = 1
-    wenn janein("Die Kellertür steht offen. Hinabsteigen?")
+    wenn janein(texte.kellertuer)
       dungeon_betreten keller
     zurück 1
 
@@ -45,13 +45,13 @@ dungeon keller "keller"
   stelle spuren einmal
     held = erster_held()
     wenn talentprobe(held, talente.faehrtensuchen, 0) > 0
-      ausgabe format("%s kniet nieder. Klebrige Fäden, ganz frisch. Sie führen nach Westen.", name(held))
+      ausgabe format(texte.spuren_gefunden, name(held))
       ap_jeder 2
     sonst
-      ausgabe "Es knirscht unter euren Füßen, mehr könnt ihr nicht erkennen."
+      ausgabe texte.spuren_nichts
 
   kampftext (kampf)
-    ausgabe "Aus der Dunkelheit glitzern viele Augen. Die Spinnen greifen an!"
+    ausgabe texte.spinnen_greifen_an
 
   truhe kiste
     ap 5
@@ -59,6 +59,6 @@ dungeon keller "keller"
     beute
       wenn nicht ring_gefunden
         ring_gefunden = 1
-        ausgabe "Zwischen Lumpen und alten Netzen glänzt ein schmaler Goldring."
+        ausgabe texte.ring_in_der_truhe
       sonst
-        ausgabe "Hier ist nichts mehr zu holen."
+        ausgabe texte.truhe_leer

@@ -158,6 +158,9 @@ const struct skript_truhe *skript_truhe(int nr);			/* NULL = Ende */
 
 #define SKRIPT_TEXT 0x40000000						/* ab hier sind Werte Texte */
 #define SKRIPT_EIGENE_BILDER 100					/* je Gruppe in ressourcen.json */
+const char *skript_textname(const char *name, const char *utf8, int zeile);	/* aus texte_<sprache>.json: Fehler oder NULL */
+void skript_sprache(const char *sprache);	/* de, en ...: Texte dieser Sprache, was fehlt, bleibt deutsch */
+const char *skript_sprache_jetzt(void);
 const char *skript_ressource(const char *gruppe, const char *name, const char *ordner, const char *datei);	/* aus ressourcen.json: Fehler oder NULL */
 const char *skript_ressource_pfad(char art, int32_t nummer, const char **name);	/* art 'a' Bild, 'h' Portraet: Datei des eigenen oder NULL */
 int32_t skript_text_neu(const char *s);					/* gilt bis zum Ende des Ereignisses */

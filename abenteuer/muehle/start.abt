@@ -1,7 +1,7 @@
 # Die Mühle am Schwarzbach: Beispiel für Dorf, Weg, Kreuzung und Dungeon mit mehreren Lösungen und einer Frist.
 # Den ersten Entwurf schrieb eine KI nur nach der Anleitung, danach auf die Bausteine (gruppenprobe, nimm_gruppe, bezahle ...) umgestellt.
 # Lösung: beim Müller den Auftrag annehmen, über die Kreuzung zur Mühle, Jelka auf Ebene 2 befreien (Wein, Schleichen oder Kampf), zurück zum Müller.
-dsa_script 1.0
+dsa_script 1.1
 abenteuer "Die Mühle am Schwarzbach"
 version 2
 
@@ -24,7 +24,7 @@ gegenstand pistole "Pistole"
 
 bei neues_spiel
   ankunft_tag = heute()
-  ausgabe "Es dämmert, als ihr das Dorf Schwarzbach erreicht. Die Leute sehen euch misstrauisch an."
+  ausgabe texte.es_daemmert_als_ihr
 
 funktion sprecher(porträt, name_text, satz)
   gesicht porträt
@@ -34,106 +34,106 @@ funktion jelka_befreien(text)
   ausgabe text
   jelka_frei = 1
   ap_jeder 20
-  ausgabe "Jelka ist frei! Zitternd schließt sie sich euch an. Bringt sie zu ihrem Vater."
+  ausgabe texte.jelka_ist_frei_zitternd
 
 funktion hauptmann_szene()
   gesicht gesichter.mann_blond_grimmig
   wenn stunde() >= 20 oder stunde() < 6
-    ausgabe "In der Kammer schnarcht der Räuberhauptmann. Neben ihm liegt Jelka, gefesselt."
-    wenn janein("Euch an dem Schlafenden vorbeischleichen und Jelka losbinden?")
+    ausgabe texte.in_der_kammer_schnarcht
+    wenn janein(texte.euch_an_dem_schlafenden)
       h = erster_held()
       wenn talentprobe(h, talente.schleichen, 0) > 0
-        jelka_befreien("Lautlos löst ihr Jelkas Fesseln. Der Hauptmann schnarcht weiter.")
+        jelka_befreien(texte.lautlos_loest_ihr_jelkas)
         zurück 0
-      ausgabe "Eine Diele knarrt. Der Hauptmann fährt hoch!"
+      ausgabe texte.eine_diele_knarrt_der
   sonst
-    ausgabe "Der Räuberhauptmann sitzt wach neben der gefesselten Jelka. „Wer wagt es?“"
+    ausgabe texte.der_raeuberhauptmann_sitzt_wach
     hat_wein = anzahl_gruppe(gegenstände.weinflasche) + anzahl_gruppe(gegenstände.schnapsflasche)
     wenn weinhinweis und hat_wein > 0
-      wenn janein("Die Alte sagte, er liebe Wein. Ihm einen Becher anbieten?")
+      wenn janein(texte.die_alte_sagte_er)
         wenn nicht nimm_gruppe(gegenstände.weinflasche)
           nimm_gruppe gegenstände.schnapsflasche
-        jelka_befreien("Der Hauptmann trinkt gierig, noch einen und noch einen. Bald sinkt er schnarchend nieder, und ihr befreit Jelka ohne Kampf.")
+        jelka_befreien(texte.der_hauptmann_trinkt_gierig)
         zurück 0
   wenn kampf(2) = 0
-    jelka_befreien("Der Hauptmann fällt. Ihr befreit Jelka.")
+    jelka_befreien(texte.der_hauptmann_faellt_ihr)
 
 funktion alte_frau()
   wenn weinhinweis
     zurück
-  sprecher gesichter.alte_frau, "Alte Frau", "„Ihr geht zur Mühle? Über den Hauptmann weiß ich etwas. Was ist euch das wert?“"
-  a = frage_pflicht("Der Alten etwas geben?", "Proviant geben", "5 Silber zahlen", "Nein")
+  sprecher gesichter.alte_frau, texte.alte_frau, texte.ihr_geht_zur_muehle
+  a = frage_pflicht(texte.der_alten_etwas_geben, texte.proviant_geben, texte.t_5_silber_zahlen, texte.nein)
   wenn a = 1
     weinhinweis = nimm_gruppe(gegenstände.proviantpaket)
   sonst wenn a = 2
     weinhinweis = bezahle(silber(5))
   wenn weinhinweis
-    sprecher gesichter.alte_frau, "Alte Frau", "„Dem Wein kann er nicht widerstehen. Der macht ihn weich wie Butter. Nehmt eine Flasche mit.“"
+    sprecher gesichter.alte_frau, texte.alte_frau, texte.dem_wein_kann_er
   sonst
-    ausgabe "Die Alte schweigt und wendet sich ab."
+    ausgabe texte.die_alte_schweigt_und
 
 ort dorf "Schwarzbach", 226, 172
   plan "dorf"
 
   stelle 12,4 einmal
-    ausgabe "Am Ende der Gasse liegt etwas im Dreck. Ihr findet eine Pistole!"
+    ausgabe texte.am_ende_der_gasse
     gib gegenstände.pistole
 
   gebäude "Zum Schwarzen Bach"
     wenn nicht wirt_erzaehlt
       wirt_erzaehlt = 1
-      sprecher gesichter.dicker_mann, "Wirt", "„Die Jelka, die Tochter vom Müller, ist seit drei Tagen weg. Man sagt, Räuber in der alten Mühle am Wald. Sprecht mit dem Müller.“"
+      sprecher gesichter.dicker_mann, texte.wirt, texte.die_jelka_die_tochter
     sonst
-      sprecher gesichter.dicker_mann, "Wirt", "„Noch immer keine Spur von Jelka.“"
+      sprecher gesichter.dicker_mann, texte.wirt, texte.noch_immer_keine_spur
 
   gebäude "Haus des Müllers"
     wenn auftrag und jelka_frei
       wenn halstuch
-        sprecher gesichter.mann_vollbart, "Müller", "„Das Halstuch meiner Jelka! Ihr habt wirklich jeden Stein umgedreht.“"
-      sprecher gesichter.mann_vollbart, "Müller", "„Jelka! Den Göttern sei Dank!“"
+        sprecher gesichter.mann_vollbart, texte.mueller, texte.das_halstuch_meiner_jelka
+      sprecher gesichter.mann_vollbart, texte.mueller, texte.jelka_den_goettern_sei
       gib_geld dukaten(preis)
-      ausgabe format("Der Müller zählt euch %d Dukaten auf den Tisch.", preis)
+      ausgabe format(texte.der_mueller_zaehlt_euch, preis)
       ap_jeder 30
-      abenteuer_ende "Schwarzbach feiert bis in die Nacht.\n\nIhr habt das Abenteuer bestanden!"
+      abenteuer_ende texte.schwarzbach_feiert_bis_in
       zurück 1
     wenn auftrag
-      sprecher gesichter.mann_vollbart, "Müller", "„Bringt mir meine Tochter zurück!“"
+      sprecher gesichter.mann_vollbart, texte.mueller, texte.bringt_mir_meine_tochter
       zurück 1
     gesicht gesichter.mann_vollbart
-    a = dialog_pflicht(mit_gesicht, "Müller", "„Findet meine Jelka, und ich zahle 10 Dukaten.“", "Annehmen", "Feilschen", "Ablehnen")
+    a = dialog_pflicht(mit_gesicht, texte.mueller, texte.findet_meine_jelka_und, texte.annehmen, texte.feilschen, texte.ablehnen)
     wenn a = 3
       zurück 1
     wenn a = 2
-      h = wähle_held_pflicht("Wer feilscht?")
+      h = wähle_held_pflicht(texte.wer_feilscht)
       wenn talentprobe(h, talente.feilschen, 0) > 0
         preis = 15
-        ausgabe "Der Müller seufzt: „Na gut, 15 Dukaten.“"
+        ausgabe texte.der_mueller_seufzt_na
       sonst
-        ausgabe "Der Müller bleibt hart: „10 Dukaten, mehr nicht.“"
+        ausgabe texte.der_mueller_bleibt_hart
     auftrag = 1
     zurück 1
 
 kreuzung wald "Wegkreuzung am Wald", 238, 185
   ankunft
     alte_frau()
-    wenn janein("Die alte Mühle betreten?")
+    wenn janein(texte.die_alte_muehle_betreten)
       dungeon_betreten muehle
 
 weg strasse
   von dorf nach wald
   länge 12
   stelle 6 einmal
-    wenn janein("Ein umgestürzter Karren versperrt halb den Weg. Untersuchen?")
+    wenn janein(texte.ein_umgestuerzter_karren_versperrt)
       h = gruppenprobe(talente.sinnesschaerfe, 0)
       wenn h >= 0
         halstuch = 1
-        ausgabe format("%s entdeckt im Gras ein Halstuch. Das muss Jelka gehören!", name(h))
+        ausgabe format(texte.entdeckt_im_gras_ein, name(h))
       sonst
-        ausgabe "Ihr findet nichts als Splitter."
+        ausgabe texte.ihr_findet_nichts_als
 
 bei weg_gesperrt strasse
   wenn nicht auftrag
-    ausgabe "Ohne Grund wollt ihr nicht in den Wald. Sprecht erst mit dem Müller."
+    ausgabe texte.ohne_grund_wollt_ihr
     zurück 1
 
 dungeon muehle "muehle"
@@ -143,13 +143,13 @@ dungeon muehle "muehle"
   stelle 0,4,9 einmal
     h = erster_held()
     wenn eigenschaftsprobe(h, eigenschaften.ge, 0) > 0
-      ausgabe "Ihr springt über eine Falltür."
+      ausgabe texte.ihr_springt_ueber_eine
     sonst
-      ausgabe format("%s stürzt durch eine Falltür!", name(h))
+      ausgabe format(texte.stuerzt_durch_eine_falltuer, name(h))
       schaden h, 1W6
 
   kampftext (kampf)
-    ausgabe "Räuber stürmen aus dem Dunkel."
+    ausgabe texte.raeuber_stuermen_aus_dem
 
   truhe 0,6,2
     ap 5
@@ -162,4 +162,4 @@ dungeon muehle "muehle"
 
 bei zeit_tag
   wenn nicht jelka_frei und heute() - ankunft_tag > 7
-    abenteuer_ende "Zu spät. Räuber haben Jelka verschleppt. Der Müller bricht zusammen.\n\nDas Abenteuer endet schlecht."
+    abenteuer_ende texte.zu_spaet_raeuber_haben

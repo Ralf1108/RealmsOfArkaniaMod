@@ -45,6 +45,8 @@ B(gleich) { return !strcmp(TXT(0), TXT(1)); }
 B(eingabe_text) { return skript_text_neu(g_text_input_buf); }
 B(gespraechstitel) { return skript_text_neu(g_dialog_title ? g_dialog_title : ""); }
 B(gespraechstitel_setze) { static char t[80]; snprintf(t, sizeof(t), "%s", TXT(0)); g_dialog_title = t; return 0; }
+B(sprache) { char s[8]; const char *t = TXT(0); int i; for (i = 0; t[i] && i < 7; i++) s[i] = (char)(t[i] >= 'A' && t[i] <= 'Z' ? t[i] + 32 : t[i]); s[i] = 0; skript_sprache(s); return 0; }
+B(sprache_jetzt) { char s[8]; const char *t = skript_sprache_jetzt(); int i; for (i = 0; t[i] && i < 7; i++) s[i] = (char)(t[i] >= 'a' && t[i] <= 'z' ? t[i] - 32 : t[i]); s[i] = 0; return skript_text_neu(s); }	/* gross wie jeder Text im Skript */
 B(gesicht_von) { memcpy(g_dtp2, get_hero(w[0])->pic, 0x400); return 0; }
 B(ohne_anfang) { const char *t = TXT(0), *a = TXT(1); const size_t l = strlen(a); return strncmp(t, a, l) ? w[0] : skript_text_neu(t + l); }
 B(schatzkarte) { g_abenteuer.schatzkarte(); return 0; }

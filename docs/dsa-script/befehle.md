@@ -24,6 +24,8 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `dialog_pflicht(porträt, name, text, antworten ...)` | Zahl | wie dialog, fragt aber, bis eine Antwort kommt |
 | `dialog_kurz(gesicht, text)` |  | ein Satz mit Porträt ohne Antworten |
 | `fürwort(geschlecht, fall)` | Text | ER, SIE, IHN ... |
+| `sprache(sprache)` (ab 1.1) |  | wählt die Sprache der Texte aus texte_<sprache>.json, zum Beispiel "en". Was dort fehlt, bleibt deutsch |
+| `sprache_jetzt()` (ab 1.1) | Text | Kürzel der gewählten Sprache, zum Beispiel DE |
 | `gesicht_von(held)` |  | nimmt das Porträt eines Helden für den nächsten Dialog |
 
 ## Bild und Ton

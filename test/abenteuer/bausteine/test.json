@@ -182,6 +182,28 @@
     "benutze": "gegenstände.heimkehr",
     "erwarte": "DIE GRUPPE ZIEHT WEITER"
    }
+  ],
+  "Sprache": [
+   {
+    "benutze": "gegenstände.feuerauge",
+    "erwarte": "FEUERAUGE GLÜHT"
+   },
+   {
+    "benutze": "gegenstände.wörterbuch",
+    "erwarte": "SPRACHE: EN"
+   },
+   {
+    "benutze": "gegenstände.feuerauge",
+    "erwarte": "FIRE EYE GLOWS"
+   },
+   {
+    "benutze": "gegenstände.wörterbuch",
+    "erwarte": "SPRACHE: DE"
+   },
+   {
+    "benutze": "gegenstände.feuerauge",
+    "erwarte": "FEUERAUGE GLÜHT"
+   }
   ]
  }
 }

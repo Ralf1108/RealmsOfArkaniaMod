@@ -44,6 +44,8 @@ fürwort = GUI_get_personal_pronoun zz > t | ER, SIE, IHN ... (geschlecht, fall)
 !lade_auskunft = load_informer_tlk z > - | lädt eine Auskunftsdatei (datei)
 !gesprächstitel = *gespraechstitel > t | Titel des laufenden Gesprächs
 !gesprächstitel_setze = *gespraechstitel_setze t > - | Titel des laufenden Gesprächs ändern (titel)
+sprache @1.1 = *sprache t > - | wählt die Sprache der Texte aus texte_<sprache>.json, zum Beispiel "en". Was dort fehlt, bleibt deutsch (sprache)
+sprache_jetzt @1.1 = *sprache_jetzt > t | Kürzel der gewählten Sprache, zum Beispiel DE
 gesicht_von = *gesicht_von h > - | nimmt das Porträt eines Helden für den nächsten Dialog (held)
 !ohne_anfang = *ohne_anfang tt > t | schneidet den Anfang ab, wenn der Text so beginnt (text, anfang)
 

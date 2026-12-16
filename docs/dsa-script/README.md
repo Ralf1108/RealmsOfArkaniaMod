@@ -21,6 +21,7 @@ In dieser Reihenfolge:
 | Stadtpläne, Dungeons und Kämpfe zeichnen | [Karten und Kämpfe](daten.md) |
 | eigene Gegenstände, Begleiter oder Monster | [Gegenstände und Figuren](gegenstaende-figuren.md) |
 | eigene Bilder, Porträts oder Stadtansichten | [Bilder](bilder.md) |
+| Texte in eine eigene Datei legen, übersetzen | [Texte und Sprachen](texte.md) |
 | prüfen und automatisch durchspielen | [Testen](testen.md) |
 | schreiben, während das Spiel läuft | [Im Editor](editor.md) |
 | eine neue Version herausgeben | [Versionen und Spielstände](spielstaende.md) |

@@ -2,7 +2,7 @@
 # Lösung: Vorratskiste (Wasser), geduckt durch die Pfeile, Harun im Westen Wasser geben, Obelisk im Nordosten (der Schatten),
 # durch den neuen Gang im Nordwesten die Treppe hinab, Sahir besiegen, Sonnenscheibe aus der Truhe, zurück zum Tor.
 
-dsa_script 1.0
+dsa_script 1.1
 abenteuer "Das Grab des Sonnenkönigs"
 version 1
 
@@ -31,7 +31,7 @@ funktion wasser_geben()
 
 funktion harun_sagt(satz)
   gesicht gesichter.alter_gelehrter
-  dialog mit_gesicht, "Harun", satz
+  dialog mit_gesicht, texte.harun, satz
 
 # Wer geschickt ist, weicht aus. Ergebnis: 1 = jemand wurde getroffen
 funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
@@ -44,75 +44,75 @@ funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
   zurück getroffen
 
 funktion pfeilfalle()
-  antwort = frage_pflicht("Feine Löcher ziehen sich in Brusthöhe durch beide Wände. Der Boden davor ist von Kratzern übersät.", "Geduckt hindurchkriechen", "So schnell wie möglich rennen")
+  antwort = frage_pflicht(texte.feine_loecher_ziehen_sich, texte.geduckt_hindurchkriechen, texte.so_schnell_wie_moeglich)
   getroffen = 0
   wenn antwort = 2
-    getroffen = alle_weichen_aus(3, "%s wird von einem Bronzepfeil getroffen!", 1, 6)
+    getroffen = alle_weichen_aus(3, texte.wird_von_einem_bronzepfeil, 1, 6)
   wenn nicht getroffen
-    ausgabe "Über euren Köpfen zischen Bronzepfeile von Wand zu Wand. Niemand wird getroffen."
+    ausgabe texte.ueber_euren_koepfen_zischen
   wenn antwort = 1
     ap_jeder 3
 
 funktion harun_treffen()
   wenn sonnenscheibe
-    harun_sagt "„Ihr habt sie! Die Sonnenscheibe! Geht voraus zum Tor, ich humple hinterher.“"
+    harun_sagt texte.ihr_habt_sie_die
     zurück
   wenn harun = 2
-    harun_sagt "„Was euch folgt, solange die Sonne scheint. Vergesst das nicht! Und holt mich, wenn das Tor offen ist.“"
+    harun_sagt texte.was_euch_folgt_solange
     zurück
   harun = 1
   wiederhole
     gesicht gesichter.alter_gelehrter
-    antwort = dialog(mit_gesicht, "Harun", "Ein alter Mann liegt im Sand, das Bein verbunden.\n„Menschen! Bei allen Sternen! Ich bin Harun, Gelehrter. Seit zwei Tagen sitze ich hier fest. Habt ihr Wasser?“", "Ihm Wasser geben", "„Was ist das für ein Ort?“", "Weitergehen")
+    antwort = dialog(mit_gesicht, texte.harun, texte.ein_alter_mann_liegt, texte.ihm_wasser_geben, texte.was_ist_das_fuer, texte.weitergehen)
     wenn antwort = 2
-      harun_sagt "„Das Grab von Sahir, dem Sonnenkönig. Er ließ sich mit der goldenen Sonnenscheibe bestatten. Sie ist der Schlüssel zum Tor. Doch der Weg zu ihm ist verborgen.“"
+      harun_sagt texte.das_grab_von_sahir
   bis antwort != 2
   wenn antwort != 1
     zurück
   wenn nicht wasser_geben()
-    harun_sagt "Ihr habt kein Wasser dabei.\n„Dann sucht danach. Die Grabräuber vor uns hatten eine Kiste mit Vorräten, gleich im ersten Raum.“"
+    harun_sagt texte.ihr_habt_kein_wasser
     zurück
-  harun_sagt "Er trinkt gierig.\n„Danke. Hört gut zu: Der Obelisk im Osten stellt eine Frage. Denkt nicht an Könige. Denkt an das, was euch folgt, solange die Sonne scheint. Und nehmt dies, ich kann damit nicht mehr viel anfangen.“"
+  harun_sagt texte.er_trinkt_gierig_danke
   harun = 2
   gib gegenstände.khunchomer
   ap_jeder 5
 
 funktion obelisk()
   wenn obelisk_gelöst
-    ausgabe "Der Obelisk schweigt. Seine Zeichen schimmern matt."
+    ausgabe texte.der_obelisk_schweigt_seine
     zurück
-  antwort = frage("Als ihr vor den Obelisken tretet, glühen seine Zeichen auf:\n\n„Am Morgen groß, am Mittag klein, am Abend groß. In der Nacht bin ich überall und nirgends. Wer bin ich?“", "Der König", "Der Schatten", "Der Sand", "Schweigen")
+  antwort = frage(texte.als_ihr_vor_den, texte.der_koenig, texte.der_schatten, texte.der_sand, texte.schweigen)
   wenn antwort = 2
     obelisk_gelöst = 1
     kartenfeld_setze 3, 3, kartenarten.gang, 1      # die Wand gibt den Gang frei
-    ausgabe "Die Zeichen leuchten golden. Weit im Westen knirscht Stein auf Stein. Dort muss sich etwas geöffnet haben."
+    ausgabe texte.die_zeichen_leuchten_golden
     ap_jeder 10
   sonst wenn antwort = 1 oder antwort = 3
-    ausgabe "Die Zeichen flammen rot auf. Glühender Sand rieselt von der Decke auf euch herab!"
+    ausgabe texte.die_zeichen_flammen_rot
     schaden_gruppe 1W4
 
 funktion ende()
-  ausgabe "Die Sonnenscheibe gleitet in die Vertiefung. Zwölf Strahlen aus Licht laufen über den Stein, und die Platte hebt sich. Draußen ist der Sturm vorbei."
-  harun_sagt "Harun stützt sich auf eure Schultern und lacht.\n„Einen König habt ihr zur Ruhe gebracht, und keiner wird es mir glauben!“\n\nMit der nächsten Karawane beginnt die lange Reise zurück nach Thorwal."
+  ausgabe texte.die_sonnenscheibe_gleitet_in
+  harun_sagt texte.harun_stuetzt_sich_auf
   ap_jeder 50
-  abenteuer_ende "Ihr habt das Abenteuer bestanden!\n\nJeder Held erhält 50 Abenteuerpunkte."
+  abenteuer_ende texte.ihr_habt_das_abenteuer
 
 dungeon grab "grab"
   eingang eingang, nord
   bilder marmor
 
   stelle eingang einmal
-    ausgabe "Seit drei Tagen zieht ihr mit einer Karawane durch die Wüste, als der Himmel sich gelb färbt. Ein Sandsturm! Blind vor Staub verliert ihr die anderen und stolpert durch ein halb verschüttetes Tor."
-    ausgabe "Hinter euch donnert eine Steinplatte herab. Der Sturm verstummt. In der Stille brennen Öllampen, als hätte sie eben jemand entzündet. In die Platte ist eine runde Vertiefung gemeißelt, so groß wie ein Teller."
+    ausgabe texte.seit_drei_tagen_zieht
+    ausgabe texte.hinter_euch_donnert_eine
 
   stelle tor
     wenn sonnenscheibe
       ende
     sonst
-      ausgabe "Die Steinplatte rührt sich nicht. Die runde Vertiefung in ihrer Mitte zeigt eine Sonne mit zwölf Strahlen. Hier fehlt etwas."
+      ausgabe texte.die_steinplatte_ruehrt_sich
 
   stelle gerippe
-    ausgabe "An der Wand lehnt das Gerippe eines Grabräubers. Seine Finger umklammern einen Fetzen Pergament:\n\n„Die Strahlen des Königs treffen jeden, der eilt. Wer sich bückt, lebt länger.“"
+    ausgabe texte.an_der_wand_lehnt
 
   stelle pfeile einmal
     pfeilfalle
@@ -125,35 +125,35 @@ dungeon grab "grab"
 
   stelle krug
     wenn nicht krug_leer
-      ausgabe "Hinter dem Obelisken steht ein Krug im Sand. Darin liegt, in Wachs versiegelt, ein Heiltrank."
+      ausgabe texte.hinter_dem_obelisken_steht
       krug_leer = gib(gegenstände.heiltrank)
 
   stelle sandfuge
     wenn nicht obelisk_gelöst
-      ausgabe "Am Ende des Gangs fällt feiner Sand aus einer Fuge. Dahinter scheint ein Hohlraum zu liegen, doch ihr findet keinen Griff."
+      ausgabe texte.am_ende_des_gangs
 
   stelle malerei
     wenn nicht sonnenscheibe
-      ausgabe "Die Luft wird kühl und schmeckt nach Staub und Harz. An den Wänden ist das Leben eines Königs gemalt: erst seine Siege, dann seine Einsamkeit."
+      ausgabe texte.die_luft_wird_kuehl
 
   stelle käfer einmal
-    ausgabe "Unter euren Schritten bricht eine dünne Platte. Hunderte schwarzer Käfer quellen hervor!"
-    wenn nicht alle_weichen_aus(0, "%s wird von den Käfern gebissen.", 2, 1)
-      ausgabe "Ihr springt zur Seite und streift die letzten Tiere ab."
+    ausgabe texte.unter_euren_schritten_bricht
+    wenn nicht alle_weichen_aus(0, texte.wird_von_den_kaefern, 2, 1)
+      ausgabe texte.ihr_springt_zur_seite
 
   kampftext (nummer)
     wenn nummer = 23
-      ausgabe "Der Raum ist zur Wüste hin eingestürzt. Zwischen Sand und dürren Büschen heben abgemagerte Wüstenhunde die Köpfe. Sie haben lange nichts gefressen."
+      ausgabe texte.der_raum_ist_zur
     sonst wenn nummer = 24
-      ausgabe "Drei Gerippe in zerfallenen Rüstungen lösen sich von der Wand. Ihre Kiefer klappern im Takt: „Nie-mand! Nie-mand! Nie-mand!“"
+      ausgabe texte.drei_gerippe_in_zerfallenen
     sonst wenn nummer = 27
       gesicht gesichter.totenkopf
-      dialog mit_gesicht, "Sahir", "Auf einem Thron aus Sandstein sitzt eine Gestalt in vergilbten Binden. Langsam hebt sie den Kopf.\n\n„Tausend Jahre Stille. Und nun ihr.“"
+      dialog mit_gesicht, texte.sahir, texte.auf_einem_thron_aus
 
   truhe 0,10,11
     ap 2
     beute
-      beute_text vorratskiste, "In der Kiste liegt die Ausrüstung der Grabräuber:", "Hier ist nichts mehr zu holen."
+      beute_text vorratskiste, texte.in_der_kiste_liegt, texte.hier_ist_nichts_mehr
 
   truhe 0,8,1
     ap 5
@@ -161,20 +161,20 @@ dungeon grab "grab"
     öffnen
       held = erster_held()
       wenn eigenschaftsprobe(held, eigenschaften.ge, 2) > 0
-        ausgabe format("Beim Öffnen klickt es leise. %s zieht die Hand gerade noch zurück.", name(held))
+        ausgabe format(texte.beim_oeffnen_klickt_es, name(held))
       sonst
-        ausgabe format("Beim Öffnen klickt es leise. Eine Nadel schnellt hervor und trifft %s.", name(held))
+        ausgabe format(texte.beim_oeffnen_klickt_es_2, name(held))
         schaden held, 1W6 + 1
       truhe_beute
       extra_beute = 1
     beute
-      beute_text waffenkiste, "Auf verblichener Seide liegen:", "Hier ist nichts mehr zu holen."
+      beute_text waffenkiste, texte.auf_verblichener_seide_liegen, texte.hier_ist_nichts_mehr
 
   truhe 1,11,8
     ap 20
     geld 3500
     beute
       wenn nicht sonnenscheibe
-        ausgabe "Unter dem Thron steht eine goldbeschlagene Truhe. Obenauf liegt eine Scheibe aus schwerem Gold, warm wie ein Stein in der Mittagssonne: die Sonnenscheibe des Sahir!"
+        ausgabe texte.unter_dem_thron_steht
         sonnenscheibe = 1
-      beute_text königstruhe, "Außerdem liegt in der Truhe:", "Hier ist nichts mehr zu holen."
+      beute_text königstruhe, texte.ausserdem_liegt_in_der, texte.hier_ist_nichts_mehr

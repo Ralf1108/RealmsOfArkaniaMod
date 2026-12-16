@@ -486,6 +486,32 @@
 "gruppe": "Text und Fragen"
 },
 {
+"name": "sprache",
+"ab": "1.1",
+"bis": "",
+"intern": false,
+"angaben": [
+"sprache"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "wählt die Sprache der Texte aus texte_<sprache>.json, zum Beispiel \"en\". Was dort fehlt, bleibt deutsch",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "sprache_jetzt",
+"ab": "1.1",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Kürzel der gewählten Sprache, zum Beispiel DE",
+"gruppe": "Text und Fragen"
+},
+{
 "name": "gesicht_von",
 "ab": "1.0",
 "bis": "",

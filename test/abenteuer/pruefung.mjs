@@ -33,6 +33,15 @@ const FAELLE = [
   ['kein Beginn', nur('dsa_script 1.0\nabenteuer "Probe"\n'), H + 'start.abt: wo das Abenteuer beginnt, steht nirgends'],
   ['Datei ohne Zeile', nur(KOPF, { 'wald.json': '{}' }), H + 'wald.json: keine Zeile im Skript nennt diese Datei'],
   ['Bild unbekannt', nur(KOPF, { 'MARBLSL.NVF': '' }), H + 'MARBLSL.NVF: im Spiel gibt es kein Bild mit diesem Namen'], ['Bild klein geschrieben', nur(KOPF, { 'marblesl.nvf': '' }), H + 'marblesl.nvf: der Dateiname muss in Großbuchstaben stehen'],
+  // Texte: texte_de.json, andere Sprachen übersetzen
+  ['Text aus texte_de.json', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo"}', 'texte_en.json': '{"gruss": "Hello"}' }), GUT],
+  ['Text fehlt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.grus\n', { 'texte_de.json': '{"gruss": "Hallo"}' }), F + 'start.abt, Zeile 6: texte.grus steht nicht in texte_de.json'],
+  ['Texte erst ab 1.1', nur(KOPF + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo"}' }), F + 'start.abt, Zeile 6: texte.… gibt es erst ab dsa_script 1.1'],
+  ['Text nur übersetzt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo"}', 'texte_en.json': '{"gruss": "Hello", "bye": "Bye"}' }), F + 'texte_en.json, Zeile 1: bye gibt es in texte_de.json nicht'],
+  ['Übersetzung ohne texte_de.json', nur(KOPF, { 'texte_en.json': '{"gruss": "Hello"}' }), F + 'texte_de.json fehlt. Andere Sprachen übersetzen nur, was dort steht'],
+  ['Text mit fremdem Zeichen', nur(K11, { 'texte_de.json': '{"gruss": "Hallo ☺"}' }), F + 'texte_de.json, Zeile 1: dieses Zeichen kennt das Spiel nicht'],
+  ['Text unbenutzt', nur(K11, { 'texte_de.json': '{\n "gruss": "Hallo"\n}' }), H + 'texte_de.json, Zeile 2: texte.gruss wird nirgends benutzt'],
+  ['Text doppelt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo", "gruss": "Moin"}' }), F + 'texte_de.json, Zeile 1:'],
   // eigene Bilder und Porträts: ressourcen.json
   ['eigenes Bild', eigen('bild bilder.halle\n  gesicht gesichter.wirt\n  bild_ende', R, { 'halle.png': png(208, 135), 'wirt.png': png(32, 32, 40) }), GUT],
   ['eigenes Bild zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(100, 100), 'wirt.png': png(32, 32) }), F + 'halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
