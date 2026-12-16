@@ -1,6 +1,5 @@
 {
  "notiz": "Alle Texte des Abenteuers, im Skript texte.name. Übersetzungen: texte_en.json und so weiter, was dort fehlt, bleibt deutsch.",
- "harun": "Harun",
  "feine_loecher_ziehen_sich": "Feine Löcher ziehen sich in Brusthöhe durch beide Wände. Der Boden davor ist von Kratzern übersät.",
  "geduckt_hindurchkriechen": "Geduckt hindurchkriechen",
  "so_schnell_wie_moeglich": "So schnell wie möglich rennen",
@@ -38,7 +37,6 @@
  "ihr_springt_zur_seite": "Ihr springt zur Seite und streift die letzten Tiere ab.",
  "der_raum_ist_zur": "Der Raum ist zur Wüste hin eingestürzt. Zwischen Sand und dürren Büschen heben abgemagerte Wüstenhunde die Köpfe. Sie haben lange nichts gefressen.",
  "drei_gerippe_in_zerfallenen": "Drei Gerippe in zerfallenen Rüstungen lösen sich von der Wand. Ihre Kiefer klappern im Takt: „Nie-mand! Nie-mand! Nie-mand!“",
- "sahir": "Sahir",
  "auf_einem_thron_aus": "Auf einem Thron aus Sandstein sitzt eine Gestalt in vergilbten Binden. Langsam hebt sie den Kopf.\n\n„Tausend Jahre Stille. Und nun ihr.“",
  "in_der_kiste_liegt": "In der Kiste liegt die Ausrüstung der Grabräuber:",
  "hier_ist_nichts_mehr": "Hier ist nichts mehr zu holen.",

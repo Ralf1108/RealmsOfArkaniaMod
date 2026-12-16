@@ -19,10 +19,10 @@
   ],
   "marken": {"p": "platz"},
   "gebäude": {
-    "M": {"art": "sonder", "nummer": 1, "name": "Haus des Müllers"},
-    "T": {"art": "kneipe", "name": "Zum Schwarzen Bach"},
+    "M": {"art": "sonder", "nummer": 1, "name": "namen.haus_des_muellers"},
+    "T": {"art": "kneipe", "name": "namen.zum_schwarzen_bach"},
     "W": {"art": "wegweiser", "nummer": 1}
   },
-  "haustür": ["Wir kaufen nichts!", "Niemand öffnet."],
-  "gerüchte": ["Die Müllerstochter ist seit drei Tagen fort.", "In der alten Mühle sollen Räuber hausen."]
+  "haustür": ["texte.haustuer_da", "texte.haustuer_niemand"],
+  "gerüchte": ["texte.geruecht_1", "texte.geruecht_2"]
 }

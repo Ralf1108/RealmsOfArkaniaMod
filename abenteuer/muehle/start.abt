@@ -17,7 +17,7 @@ merker ankunft_tag                   # für die Frist von sieben Tagen
 
 inhalt muehlenkiste = gegenstände.weinflasche, gegenstände.schnapsflasche
 
-gegenstand pistole "Pistole"
+gegenstand pistole namen.pistole
   wie gegenstände.armbrust
   gewicht 40
   artikel die
@@ -61,46 +61,46 @@ funktion hauptmann_szene()
 funktion alte_frau()
   wenn weinhinweis
     zurück
-  sprecher gesichter.alte_frau, texte.alte_frau, texte.ihr_geht_zur_muehle
+  sprecher gesichter.alte_frau, namen.alte_frau, texte.ihr_geht_zur_muehle
   a = frage_pflicht(texte.der_alten_etwas_geben, texte.proviant_geben, texte.t_5_silber_zahlen, texte.nein)
   wenn a = 1
     weinhinweis = nimm_gruppe(gegenstände.proviantpaket)
   sonst wenn a = 2
     weinhinweis = bezahle(silber(5))
   wenn weinhinweis
-    sprecher gesichter.alte_frau, texte.alte_frau, texte.dem_wein_kann_er
+    sprecher gesichter.alte_frau, namen.alte_frau, texte.dem_wein_kann_er
   sonst
     ausgabe texte.die_alte_schweigt_und
 
-ort dorf "Schwarzbach", 226, 172
+ort dorf namen.schwarzbach, 226, 172
   plan "dorf"
 
   stelle 12,4 einmal
     ausgabe texte.am_ende_der_gasse
     gib gegenstände.pistole
 
-  gebäude "Zum Schwarzen Bach"
+  gebäude namen.zum_schwarzen_bach
     wenn nicht wirt_erzaehlt
       wirt_erzaehlt = 1
-      sprecher gesichter.dicker_mann, texte.wirt, texte.die_jelka_die_tochter
+      sprecher gesichter.dicker_mann, namen.wirt, texte.die_jelka_die_tochter
     sonst
-      sprecher gesichter.dicker_mann, texte.wirt, texte.noch_immer_keine_spur
+      sprecher gesichter.dicker_mann, namen.wirt, texte.noch_immer_keine_spur
 
-  gebäude "Haus des Müllers"
+  gebäude namen.haus_des_muellers
     wenn auftrag und jelka_frei
       wenn halstuch
-        sprecher gesichter.mann_vollbart, texte.mueller, texte.das_halstuch_meiner_jelka
-      sprecher gesichter.mann_vollbart, texte.mueller, texte.jelka_den_goettern_sei
+        sprecher gesichter.mann_vollbart, namen.mueller, texte.das_halstuch_meiner_jelka
+      sprecher gesichter.mann_vollbart, namen.mueller, texte.jelka_den_goettern_sei
       gib_geld dukaten(preis)
       ausgabe format(texte.der_mueller_zaehlt_euch, preis)
       ap_jeder 30
       abenteuer_ende texte.schwarzbach_feiert_bis_in
       zurück 1
     wenn auftrag
-      sprecher gesichter.mann_vollbart, texte.mueller, texte.bringt_mir_meine_tochter
+      sprecher gesichter.mann_vollbart, namen.mueller, texte.bringt_mir_meine_tochter
       zurück 1
     gesicht gesichter.mann_vollbart
-    a = dialog_pflicht(mit_gesicht, texte.mueller, texte.findet_meine_jelka_und, texte.annehmen, texte.feilschen, texte.ablehnen)
+    a = dialog_pflicht(mit_gesicht, namen.mueller, texte.findet_meine_jelka_und, texte.annehmen, texte.feilschen, texte.ablehnen)
     wenn a = 3
       zurück 1
     wenn a = 2
@@ -113,7 +113,7 @@ ort dorf "Schwarzbach", 226, 172
     auftrag = 1
     zurück 1
 
-kreuzung wald "Wegkreuzung am Wald", 238, 185
+kreuzung wald namen.wegkreuzung_am_wald, 238, 185
   ankunft
     alte_frau()
     wenn janein(texte.die_alte_muehle_betreten)

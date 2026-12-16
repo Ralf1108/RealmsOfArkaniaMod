@@ -12,7 +12,9 @@ const char *daten_marken(const char *ordner, const char *name, const char *ort);
 const char *daten_stadtbilder(const char *datei);	/* Unterordner mit den Bildern dieser Stadt, NULL = die des Spiels */
 const char *daten_gegenstandsbild_datei(int i);	/* i ab 0: PNG aus ressourcen.json unter "gegenstände", NULL = keines mehr */
 const char *daten_gegenstandsbilder(void);	/* nach dem Skript: die Bilder aus ressourcen.json an die Gegenstaende. Ergebnis: Fehler oder NULL */
-const char *daten_texte(const char *ordner, const char *sprache, int *da);	/* texte_<sprache>.json, meldet jeden Text mit skript_textname(). Ergebnis: Fehler oder NULL */
+const char *daten_texte(const char *ordner, const char *datei, int *da);	/* texte_<sprache> oder namen (.json), meldet jeden Text mit skript_textname(). Ergebnis: Fehler oder NULL */
+void daten_verweise_zaehlen(const char *ordner);	/* texte.x und namen.x in den JSON-Dateien gelten als benutzt */
+void daten_sprache_neu(void);	/* nach einem Wechsel der Sprache: die Staedte neu */
 const char *daten_ressourcen(const char *ordner);	/* ressourcen.json, schon vor dem Skript: meldet jedes eigene Bild mit skript_ressource(). Ergebnis: Fehler oder NULL */
 const char *daten_eigene(int i, const uint8_t **b, int *n);	/* alle erzeugten Dateien der Reihe nach, NULL = keine mehr */
 int daten_datei(const char *name, uint32_t *laenge);	/* lesbar geoeffnet im Format des Spiels, zum Beispiel "grab.DNG", oder -1 */

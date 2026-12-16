@@ -12,6 +12,7 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 | weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
 | `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
 | `texte_de.json`, `texte_en.json` … | freiwillig, ab `dsa_script 1.1`: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
+| `namen.json` | freiwillig, ab `dsa_script 1.1`: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
 | `*.NVF` | freiwillig: eigene Wandbilder, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
 | `ressourcen.json`, `*.png` | freiwillig: eigene Ortsbilder, Porträts, Gegenstände und Landkarte, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts) |
 | Unterordner | freiwillig: je einer ist ein Bildersatz für Städte, siehe [bilder.md](bilder.md#bildersatz-einer-stadt). Ausnahme `quelle/`: Rohmaterial, kommt nicht ins Spiel |
@@ -37,7 +38,7 @@ In dieser Reihenfolge:
 
 Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `loesung.json` und `test.json` als Beispiel zum Anpassen und `versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten).
 
-`start.abt`, dazu gehören `dorf.json` und `keller.json`. Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, siehe [Texte und Sprachen](texte.md):
+`start.abt`, dazu gehören `dorf.json` und `keller.json`. Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, die Namen in `namen.json`, siehe [Texte und Sprachen](texte.md):
 
 ```
 # Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
@@ -56,22 +57,22 @@ bei neues_spiel
 
 funktion witwe(satz)
   gesicht gesichter.alte_frau
-  dialog mit_gesicht, texte.witwe_alruna, satz
+  dialog mit_gesicht, namen.witwe_alruna, satz
 
-ort dorf "Birkenau", 200, 150
+ort dorf namen.birkenau, 200, 150
   plan "dorf"
 
   stelle brunnen einmal
     ausgabe texte.brunnen_geruecht
 
-  gebäude "Haus der Witwe"
+  gebäude namen.haus_der_witwe
     wenn ring_gefunden
       witwe texte.witwe_dank
       ap_jeder 20
       abenteuer_ende texte.ende
     wenn nicht auftrag
       gesicht gesichter.alte_frau
-      antwort = dialog_pflicht(mit_gesicht, texte.witwe_alruna, texte.witwe_bitte, texte.natuerlich, texte.ein_andermal)
+      antwort = dialog_pflicht(mit_gesicht, namen.witwe_alruna, texte.witwe_bitte, texte.natuerlich, texte.ein_andermal)
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
       auftrag = 1
@@ -112,7 +113,6 @@ dungeon keller "keller"
 {
  "notiz": "Alle Texte des Abenteuers, im Skript texte.name. Übersetzungen: texte_en.json und so weiter, was dort fehlt, bleibt deutsch.",
  "ankunft": "Euer Weg führt in ein kleines Dorf. In einem Haus am Platz brennt noch Licht.",
- "witwe_alruna": "Witwe Alruna",
  "brunnen_geruecht": "Am Brunnen hört ihr zwei Mägde flüstern: „Bei der Witwe Alruna rumort es nachts im Keller.“",
  "witwe_dank": "„Mein Ring! Dass ich den noch einmal sehe.“",
  "ende": "Die Witwe bewirtet euch, bis der Morgen graut.\n\nIhr habt das Abenteuer bestanden!",
@@ -124,7 +124,26 @@ dungeon keller "keller"
  "spuren_nichts": "Es knirscht unter euren Füßen, mehr könnt ihr nicht erkennen.",
  "spinnen_greifen_an": "Aus der Dunkelheit glitzern viele Augen. Die Spinnen greifen an!",
  "ring_in_der_truhe": "Zwischen Lumpen und alten Netzen glänzt ein schmaler Goldring.",
- "truhe_leer": "Hier ist nichts mehr zu holen."
+ "truhe_leer": "Hier ist nichts mehr zu holen.",
+ "haustuer_da": "Wir kaufen nichts!",
+ "haustuer_niemand": "Niemand öffnet.",
+ "geruecht_1": "Die Witwe Alruna hat ihren Ehering verloren.",
+ "geruecht_2": "Spinnen im Keller? Da hilft nur Feuer, sag ich."
+}
+```
+
+Namen, die das Spiel zeigt (Ort, Gebäude, Personen), stehen in `namen.json` und heißen `namen.name`. Auch `dorf.json` und `keller.json` nennen sie so, ebenso die Texte an der Haustür und die Gerüchte:
+
+```json
+{
+ "notiz": "Namen, die das Spiel zeigt: Orte, Gebäude, Personen, Gegenstände. Im Skript und in den JSON-Dateien namen.name, ohne Übersetzung.",
+ "witwe_alruna": "Witwe Alruna",
+ "birkenau": "Birkenau",
+ "haus_der_witwe": "Haus der Witwe",
+ "zur_alten_birke": "Zur alten Birke",
+ "kraemerladen": "Krämerladen",
+ "zum_trockenen_krug": "Zum trockenen Krug",
+ "der_keller_der_witwe": "Der Keller der Witwe"
 }
 ```
 

@@ -10,7 +10,6 @@
  "die_alte_sagte_er": "Die Alte sagte, er liebe Wein. Ihm einen Becher anbieten?",
  "der_hauptmann_trinkt_gierig": "Der Hauptmann trinkt gierig, noch einen und noch einen. Bald sinkt er schnarchend nieder, und ihr befreit Jelka ohne Kampf.",
  "der_hauptmann_faellt_ihr": "Der Hauptmann fällt. Ihr befreit Jelka.",
- "alte_frau": "Alte Frau",
  "ihr_geht_zur_muehle": "„Ihr geht zur Mühle? Über den Hauptmann weiß ich etwas. Was ist euch das wert?“",
  "der_alten_etwas_geben": "Der Alten etwas geben?",
  "proviant_geben": "Proviant geben",
@@ -19,10 +18,8 @@
  "dem_wein_kann_er": "„Dem Wein kann er nicht widerstehen. Der macht ihn weich wie Butter. Nehmt eine Flasche mit.“",
  "die_alte_schweigt_und": "Die Alte schweigt und wendet sich ab.",
  "am_ende_der_gasse": "Am Ende der Gasse liegt etwas im Dreck. Ihr findet eine Pistole!",
- "wirt": "Wirt",
  "die_jelka_die_tochter": "„Die Jelka, die Tochter vom Müller, ist seit drei Tagen weg. Man sagt, Räuber in der alten Mühle am Wald. Sprecht mit dem Müller.“",
  "noch_immer_keine_spur": "„Noch immer keine Spur von Jelka.“",
- "mueller": "Müller",
  "das_halstuch_meiner_jelka": "„Das Halstuch meiner Jelka! Ihr habt wirklich jeden Stein umgedreht.“",
  "jelka_den_goettern_sei": "„Jelka! Den Göttern sei Dank!“",
  "der_mueller_zaehlt_euch": "Der Müller zählt euch %d Dukaten auf den Tisch.",
@@ -43,5 +40,9 @@
  "ihr_springt_ueber_eine": "Ihr springt über eine Falltür.",
  "stuerzt_durch_eine_falltuer": "%s stürzt durch eine Falltür!",
  "raeuber_stuermen_aus_dem": "Räuber stürmen aus dem Dunkel.",
- "zu_spaet_raeuber_haben": "Zu spät. Räuber haben Jelka verschleppt. Der Müller bricht zusammen.\n\nDas Abenteuer endet schlecht."
+ "zu_spaet_raeuber_haben": "Zu spät. Räuber haben Jelka verschleppt. Der Müller bricht zusammen.\n\nDas Abenteuer endet schlecht.",
+ "haustuer_da": "Wir kaufen nichts!",
+ "haustuer_niemand": "Niemand öffnet.",
+ "geruecht_1": "Die Müllerstochter ist seit drei Tagen fort.",
+ "geruecht_2": "In der alten Mühle sollen Räuber hausen."
 }

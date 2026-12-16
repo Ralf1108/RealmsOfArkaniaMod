@@ -10,17 +10,17 @@ beginn thorwal, 24, 11, süd      # Ort, Feld, Blick: gleich vor dem Südtor
 merker wagen_geplündert
 merker brunnen
 
-ort thorwal "Thorwal", 189, 152
+ort thorwal namen.thorwal, 189, 152
   plan orte.thorwal              # Stadtplan des Originals
 
-ort flomersheim "Flomersheim", 226, 172
+ort flomersheim namen.flomersheim, 226, 172
   plan "flomersheim"
   stelle 8,4                    # Straße vor dem Krämer
     wenn nicht brunnen
       brunnen = 1
       ausgabe texte.am_brunnen_von_flomersheim
 
-kreuzung galgenberg "Galgenberg", 238, 185
+kreuzung galgenberg namen.galgenberg, 238, 185
   ankunft
     ausgabe texte.hier_treffen_sich_zwei
 

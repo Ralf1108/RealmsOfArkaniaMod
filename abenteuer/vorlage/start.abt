@@ -14,22 +14,22 @@ bei neues_spiel
 
 funktion witwe(satz)
   gesicht gesichter.alte_frau
-  dialog mit_gesicht, texte.witwe_alruna, satz
+  dialog mit_gesicht, namen.witwe_alruna, satz
 
-ort dorf "Birkenau", 200, 150
+ort dorf namen.birkenau, 200, 150
   plan "dorf"
 
   stelle brunnen einmal
     ausgabe texte.brunnen_geruecht
 
-  gebäude "Haus der Witwe"
+  gebäude namen.haus_der_witwe
     wenn ring_gefunden
       witwe texte.witwe_dank
       ap_jeder 20
       abenteuer_ende texte.ende
     wenn nicht auftrag
       gesicht gesichter.alte_frau
-      antwort = dialog_pflicht(mit_gesicht, texte.witwe_alruna, texte.witwe_bitte, texte.natuerlich, texte.ein_andermal)
+      antwort = dialog_pflicht(mit_gesicht, namen.witwe_alruna, texte.witwe_bitte, texte.natuerlich, texte.ein_andermal)
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
       auftrag = 1

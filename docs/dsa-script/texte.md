@@ -28,9 +28,38 @@ bei neues_spiel
 - `"notiz"` ist ein Kommentar, JSON kennt sonst keine.
 - Texte direkt im Skript (`ausgabe "…"`) gehen weiter. Beides darf gemischt sein.
 - Die Prüfung beim Laden meldet einen Fehler, wenn ein `texte.name` in `texte_de.json` fehlt, und einen Hinweis, wenn ein Text nirgends benutzt wird.
-- Namen von Orten, Gebäuden, Gegenständen, Begleitern und Monstern (`ort dorf "Birkenau"`) stehen weiter im Skript. Sie lassen sich noch nicht übersetzen.
+- In den JSON-Dateien steht `"texte.name"` als Wert, wo ein Text hingehört, zum Beispiel bei `haustür` und `gerüchte` im Stadtplan.
 
 Alle Abenteuer in `abenteuer/` außer der Schicksalsklinge sind so gebaut. Die Schicksalsklinge liest ihre Texte aus den Dateien des Originalspiels, siehe [intern.md](intern.md).
+
+## namen.json
+
+Namen, die das Spiel zeigt, stehen in `namen.json`: Orte, Gebäude, Personen, Gegenstände, Begleiter, Monster, Dungeons. Sie werden nicht übersetzt, darum gibt es nur eine Datei.
+
+```json
+{
+ "birkenau": "Birkenau",
+ "haus_der_witwe": "Haus der Witwe",
+ "witwe_alruna": "Witwe Alruna"
+}
+```
+
+Im Skript und in den JSON-Dateien heißen sie `namen.` und der Name:
+
+```
+ort dorf namen.birkenau, 200, 150
+  gebäude namen.haus_der_witwe
+    sprecher gesichter.alte_frau, namen.witwe_alruna, texte.witwe_bitte
+```
+
+```json
+"W": {"art": "sonder", "nummer": 1, "name": "namen.haus_der_witwe"}
+```
+
+- Erlaubt bei `ort`, `kreuzung`, `gegenstand`, `begleiter`, `monster`, `gebäude` und überall, wo das Skript einen Text braucht. Im Stadtplan bei `name` der Gebäude, im Dungeon bei `name`.
+- Der Titel bei `abenteuer` bleibt in Anführungszeichen: Die Startseite und die Werkzeuge lesen ihn direkt aus `start.abt`.
+- Die Grenzen bleiben: ein Gegenstand höchstens 25 Zeichen, ein Monster 20, ein Begleiter 15.
+- Fehlt ein Name in `namen.json`, ist das ein Fehler, wird einer nirgends genannt, ein Hinweis.
 
 ## Andere Sprachen
 
@@ -62,6 +91,8 @@ bei neues_spiel
     sprache "en"
   ausgabe texte.ankunft
 ```
+
+Haustür und Gerüchte einer Stadt wechseln die Sprache, wenn die Gruppe die Stadt das nächste Mal betritt.
 
 Der Spielstand merkt sich die Sprache nicht: Beim nächsten Start gilt wieder `DSA_SPRACHE` oder Deutsch. Das Neuladen im laufenden Spiel behält die zuletzt gewählte.
 

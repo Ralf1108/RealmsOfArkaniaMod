@@ -31,7 +31,7 @@ funktion wasser_geben()
 
 funktion harun_sagt(satz)
   gesicht gesichter.alter_gelehrter
-  dialog mit_gesicht, texte.harun, satz
+  dialog mit_gesicht, namen.harun, satz
 
 # Wer geschickt ist, weicht aus. Ergebnis: 1 = jemand wurde getroffen
 funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
@@ -63,7 +63,7 @@ funktion harun_treffen()
   harun = 1
   wiederhole
     gesicht gesichter.alter_gelehrter
-    antwort = dialog(mit_gesicht, texte.harun, texte.ein_alter_mann_liegt, texte.ihm_wasser_geben, texte.was_ist_das_fuer, texte.weitergehen)
+    antwort = dialog(mit_gesicht, namen.harun, texte.ein_alter_mann_liegt, texte.ihm_wasser_geben, texte.was_ist_das_fuer, texte.weitergehen)
     wenn antwort = 2
       harun_sagt texte.das_grab_von_sahir
   bis antwort != 2
@@ -148,7 +148,7 @@ dungeon grab "grab"
       ausgabe texte.drei_gerippe_in_zerfallenen
     sonst wenn nummer = 27
       gesicht gesichter.totenkopf
-      dialog mit_gesicht, texte.sahir, texte.auf_einem_thron_aus
+      dialog mit_gesicht, namen.sahir, texte.auf_einem_thron_aus
 
   truhe 0,10,11
     ap 2

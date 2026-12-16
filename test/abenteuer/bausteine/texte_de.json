@@ -1,5 +1,7 @@
 {
  "notiz": "Texte des Abenteuers, im Skript texte.name",
  "feuerauge_glueht": "Das Feuerauge glüht in der Hand.",
- "sprache_gewaehlt": "Sprache: %s"
+ "sprache_gewaehlt": "Sprache: %s",
+ "haustuer_da": "Nein!",
+ "haustuer_niemand": "Niemand da."
 }

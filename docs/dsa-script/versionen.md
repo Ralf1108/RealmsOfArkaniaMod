@@ -32,6 +32,8 @@ Zugesagt sind [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](er
 | `kürzel` | Kürzel des Abenteuers. Jeder eigene Gegenstand heißt damit auch `gegenstände.<kürzel>.<name>` |
 | `kennt` | Gegenstand eines anderen Abenteuers, mit eigenem `benutzbar` und `bei gegenstand_benutzt`. Siehe [Gegenstände über Abenteuer hinweg](gegenstaende-figuren.md#gegenstände-über-abenteuer-hinweg) |
 | `texte.name`, `sprache`, `sprache_jetzt` | Texte aus `texte_de.json`, Übersetzungen in `texte_en.json` usw., siehe [Texte und Sprachen](texte.md) |
+| `namen.name` | Namen aus `namen.json`, im Skript und in den JSON-Dateien, ebenso `"texte.name"` in den JSON-Dateien, siehe [Texte und Sprachen](texte.md#namenjson) |
+| ausgeschriebene Eigenschaften | `eigenschaften.gewandtheit` neben `eigenschaften.ge` usw. Gilt auch in 1.0, neue feste Namen stören niemanden |
 | HELDEN ÜBERNEHMEN | `abenteuer_ende` legt die Gruppe ab, ein anderes Abenteuer nimmt sie beim Start auf, mit Steckbriefen der eigenen Gegenstände |
 
 Nicht an die Fassung gebunden, gilt also auch in 1.0: eigene Gegenstände in `inhalt` und eigene Gegenstandsbilder in `ressourcen.json`.

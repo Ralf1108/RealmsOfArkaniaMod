@@ -42,6 +42,12 @@ const FAELLE = [
   ['Text mit fremdem Zeichen', nur(K11, { 'texte_de.json': '{"gruss": "Hallo ☺"}' }), F + 'texte_de.json, Zeile 1: dieses Zeichen kennt das Spiel nicht'],
   ['Text unbenutzt', nur(K11, { 'texte_de.json': '{\n "gruss": "Hallo"\n}' }), H + 'texte_de.json, Zeile 2: texte.gruss wird nirgends benutzt'],
   ['Text doppelt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo", "gruss": "Moin"}' }), F + 'texte_de.json, Zeile 1:'],
+  // Namen: namen.json, im Skript und in den JSON-Dateien
+  ['Name fehlt im Skript', V(start, 'namen.birkenau', 'namen.birkenhain'), F + 'start.abt, Zeile 19: namen.birkenhain steht nicht in namen.json'],
+  ['Name fehlt im Stadtplan', V('dorf.json', 'namen.kraemerladen', 'namen.kraemer'), F + 'dorf.json, Zeile 24: namen.kraemer steht nicht in namen.json'],
+  ['Text fehlt im Stadtplan', V('dorf.json', 'texte.geruecht_2', 'texte.geruecht_3'), F + 'dorf.json, Zeile 30: texte.geruecht_3 steht nicht in texte_de.json'],
+  ['Name unbenutzt', V('namen.json', '"kraemerladen": "Krämerladen",', '"kraemerladen": "Krämerladen",\n "alt": "Alt",'), H + 'namen.json, Zeile 8: namen.alt wird nirgends benutzt'],
+  ['Namen erst ab 1.1', zeile('ausgabe namen.x'), F + 'start.abt, Zeile 6: namen.… gibt es erst ab dsa_script 1.1'],
   // eigene Bilder und Porträts: ressourcen.json
   ['eigenes Bild', eigen('bild bilder.halle\n  gesicht gesichter.wirt\n  bild_ende', R, { 'halle.png': png(208, 135), 'wirt.png': png(32, 32, 40) }), GUT],
   ['eigenes Bild zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(100, 100), 'wirt.png': png(32, 32) }), F + 'halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
@@ -120,7 +126,7 @@ const FAELLE = [
   ['Rastplatz als Zahl', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  stelle 10\n    rastplatz 1\n'), F + 'start.abt, Zeile 46: rastplatz: hier geht keine Zahl, nur ein Name wie rastplaetze.name. Alle Namen stehen in namen.md'],
   ['stelle im Haus', S(start, 'stelle 8,4', 'stelle 4,3'), F + 'start.abt, Zeile 18: stelle: auf Feld 4,3 von flomersheim ist keine Straße'], ['Beginn im Haus', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 4, 3, süd'), F + 'start.abt, Zeile 8: beginn: auf Feld 4,3 von flomersheim ist keine Straße'],
   ['Beginn auf der Straße', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 8, 4, süd'), GUT], ['Ort abgeschnitten', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n\nkreuzung galgenberg'), H + 'start.abt, Zeile 23: nach insel führt vom Beginn kein Weg'],
-  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald "Waldrand", 238, 185\n', 'kreuzung wald "Waldrand", 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8') } }, 'In Ordnung, 1 Hinweise'],
+  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald "Waldrand", 238, 185\n', 'kreuzung wald "Waldrand", 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'Der Keller der Witwe') } }, 'In Ordnung, 1 Hinweise'],
   // versionen.json (Vorlage: Version 1 festgehalten, Merker auftrag und ring_gefunden)
   ['Version unverändert', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\n'), GUT],
   ['neuer Merker ohne neue Version', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), F + 'start.abt, Zeile 5: Version 1 ist herausgegeben, seitdem haben sich geändert: Merker. Alte Spielstände passen nicht mehr: version 2 schreiben'],

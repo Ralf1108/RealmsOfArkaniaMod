@@ -92,7 +92,7 @@ export function sprachtest(S) {
   for (const f of fs.readdirSync(DOKU)) for (const [, text] of fs.readFileSync(new URL(f, DOKU), 'utf8').matchAll(/```\r?\n([^`]*?)```/g)) {
     if (!/^dsa_script/m.test(text) || text.trim().split('\n').length < 3) continue;
     beispiele++;
-    if (text.includes('gebäude "Haus der Witwe"')) { if (text !== fs.readFileSync(new URL('../../abenteuer/vorlage/start.abt', DOKU), 'utf8')) { schlecht++; console.log(`${f}: die Vorlage ist anders als abenteuer/vorlage/start.abt`); } continue; }   // braucht ihre Karten
+    if (text.includes('gebäude namen.haus_der_witwe')) { if (text !== fs.readFileSync(new URL('../../abenteuer/vorlage/start.abt', DOKU), 'utf8')) { schlecht++; console.log(`${f}: die Vorlage ist anders als abenteuer/vorlage/start.abt`); } continue; }   // braucht ihre Karten
     const ist = S.sprache(text); if (/^probe\.abt, Zeile/.test(ist)) { schlecht++; console.log(`${f}: ${ist}`); }
   }
   console.log(`Beispiele aus der Doku: ${beispiele}`);

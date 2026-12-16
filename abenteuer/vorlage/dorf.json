@@ -19,14 +19,14 @@
   ],
   "marken": {"p": "platz", "1": "brunnen"},
   "gebäude": {
-    "W": {"art": "sonder", "nummer": 1, "name": "Haus der Witwe"},
-    "H": {"art": "herberge", "name": "Zur alten Birke"},
-    "K": {"art": "krämer", "name": "Krämerladen"},
-    "T": {"art": "kneipe", "name": "Zum trockenen Krug"}
+    "W": {"art": "sonder", "nummer": 1, "name": "namen.haus_der_witwe"},
+    "H": {"art": "herberge", "name": "namen.zur_alten_birke"},
+    "K": {"art": "krämer", "name": "namen.kraemerladen"},
+    "T": {"art": "kneipe", "name": "namen.zum_trockenen_krug"}
   },
-  "haustür": ["Wir kaufen nichts!", "Niemand öffnet."],
+  "haustür": ["texte.haustuer_da", "texte.haustuer_niemand"],
   "gerüchte": [
-    "Die Witwe Alruna hat ihren Ehering verloren.",
-    "Spinnen im Keller? Da hilft nur Feuer, sag ich."
+    "texte.geruecht_1",
+    "texte.geruecht_2"
   ]
 }

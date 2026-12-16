@@ -94,6 +94,8 @@ Eine Marke gibt einem Feld der Karte einen Namen. In den Plan kommt ein kleiner 
 
 Der Name der Stadt steht im Skript bei `ort`, nicht hier.
 
+Ab `dsa_script 1.1` darf jeder Text hier auch `"texte.name"` aus `texte_de.json` sein, jeder Name `"namen.name"` aus `namen.json`, siehe [Texte und Sprachen](texte.md).
+
 | Zeichen | Feld |
 |---|---|
 | `.` | Straße, nur hier kann man gehen |

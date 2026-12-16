@@ -19,6 +19,6 @@
   ],
   "marken": {"p": "platz"},
   "gebäude": {"W": {"art": "wegweiser", "nummer": 1}},
-  "haustür": ["Nein!", "Niemand da."],
+  "haustür": ["texte.haustuer_da", "texte.haustuer_niemand"],
   "gerüchte": ["Nichts."]
 }

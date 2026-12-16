@@ -6,6 +6,7 @@
  * Jeder Fehler nennt Datei und Zeile und beendet das Spiel, damit nie halbe Daten gelten.
  */
 #include <ctype.h>
+#include <dirent.h>
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -201,20 +202,22 @@ static void schrift(struct puffer *z, const struct wert *k)
 {
 	char s[900]; int n;
 
-	art(k, TEXT); n = skript_schrift(k->text, s, sizeof(s));
+	const char *t, *f;
+	art(k, TEXT); t = skript_textverweis(k->text, &f); if (f) fehler(k->zeile, "%s", f);
+	n = skript_schrift(t ? t : k->text, s, sizeof(s));
 	if (n == -1) fehler(k->zeile, "ein Zeichen in diesem Text kennt das Spiel nicht: %.40s", k->text);
 	if (n < 0 || n > 420) fehler(k->zeile, "der Text passt in kein Fenster, höchstens 420 Zeichen");
 	fest(z, s);
 }
 
 static struct { char name[56]; struct puffer z; } fertig[2 * 52 + 3 * 15 + 1];
-static int fertig_n;
+static int fertig_n, ersetzen;	/* ersetzen: die Staedte neu, nach einem Wechsel der Sprache */
 static void ablegen(const char *name, const char *endung, struct puffer z)
 {
 	char n[56]; int i;
 
 	snprintf(n, sizeof(n), "%s.%s", name, endung);
-	for (i = 0; i < fertig_n; i++) if (!strcmp(fertig[i].name, n)) return;	/* zwei Orte mit demselben Plan */
+	for (i = 0; i < fertig_n; i++) if (!strcmp(fertig[i].name, n)) { if (ersetzen) fertig[i].z = z; return; }	/* zwei Orte mit demselben Plan */
 	if (fertig_n == (int)(sizeof(fertig) / sizeof(fertig[0]))) abort();
 	strcpy(fertig[fertig_n].name, n); fertig[fertig_n++].z = z;
 }
@@ -484,9 +487,11 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 	if ((k = feld(d, "bilder", TEXT))) {
 		for (i = 0; k->text[i]; i++) if (!islower((unsigned char)k->text[i]) && !isdigit((unsigned char)k->text[i]) && k->text[i] != '_') fehler(k->zeile, "bilder: der Name eines Unterordners, nur Kleinbuchstaben, Ziffern und _");
 		if (!i || i >= 64) fehler(k->zeile, "bilder: der Name eines Unterordners");
+		if (daten_stadtbilder(name)) goto fertig_bilder;
 		stadtbilder = realloc(stadtbilder, (size_t)(stadtbild_n + 1) * sizeof(*stadtbilder)); if (!stadtbilder) abort();
 		snprintf(stadtbilder[stadtbild_n].datei, 64, "%s", name); snprintf(stadtbilder[stadtbild_n++].ordner, 64, "%s", k->text);
 	}
+fertig_bilder:
 	if (ltx.n > STADTTEXT_MAX) fehler(d->zeile, "zu viel Text in der Stadt: %d Zeichen, höchstens %d. Sind es weniger als zehn Gerüchte, zählen sie mehrfach", ltx.n, STADTTEXT_MAX);
 	ablegen(name, "DAT", dat); ablegen(name, "LTX", ltx);
 }
@@ -567,23 +572,52 @@ const char *daten_ressourcen(const char *ordner)
 	}
 	weg(w); free(t); return NULL;
 }
-/* texte_<sprache>.json: {"name": "Text", ...}, jeder Eintrag geht an skript_textname(). *da = 0: die Datei gibt es nicht. Ergebnis: Fehler oder NULL */
-const char *daten_texte(const char *ordner, const char *sprache, int *da)
+/* texte_<sprache>.json oder namen.json: {"name": "Text", ...}, jeder Eintrag geht an skript_textname(). *da = 0: die Datei gibt es nicht. Ergebnis: Fehler oder NULL */
+const char *daten_texte(const char *ordner, const char *datei, int *da)
 {
 	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *k; const char *f; char name[40];
 
-	*da = 0; snprintf(name, sizeof(name), "texte_%s", sprache);
+	*da = 0; snprintf(name, sizeof(name), "%s", datei);
 	if (setjmp(sprung)) return meldung;
 	if (!(t = inhalt(ordner, name))) return NULL;
 	*da = 1; w = lies_json(t); art(w, OBJEKT);
 	for (k = w->kind; k; k = k->weiter) if (strcmp(k->name, "notiz")) { art(k, TEXT); if ((f = skript_textname(k->name, k->text, k->zeile))) fehler(k->zeile, "%s", f); }
 	weg(w); free(t); return NULL;
 }
+/* Welche texte. und namen. nennen die JSON-Dateien? Nur gezaehlt, damit die Pruefung keinen als unbenutzt meldet. Fehler meldet erst daten_laden() */
+void daten_verweise_zaehlen(const char *ordner)
+{
+	DIR *d; struct dirent *e; char *t, *p, *q, n[80]; const char *f;
+	if (!(d = opendir(ordner))) return;
+	while ((e = readdir(d))) {
+		const size_t l = strlen(e->d_name);
+		if (l < 6 || l > 60 || strcmp(e->d_name + l - 5, ".json") || !strncmp(e->d_name, "texte_", 6) || !strcmp(e->d_name, "namen.json")) continue;
+		snprintf(n, sizeof(n), "%.*s", (int)l - 5, e->d_name); if (!(t = inhalt(ordner, n))) continue;
+		for (p = t; (p = strchr(p, '"')); p = q + 1) {
+			if (!(q = strchr(p + 1, '"'))) break;
+			if (q - p < 70 && (!strncmp(p + 1, "texte.", 6) || !strncmp(p + 1, "namen.", 6))) { char v[72]; snprintf(v, sizeof(v), "%.*s", (int)(q - p - 1), p + 1); skript_textverweis(v, &f); }
+		}
+		free(t);
+	}
+	closedir(d);
+}
+/* Neue Sprache: die Staedte neu, ihre Haustuer und Geruechte koennen aus texte_<sprache>.json kommen. Wirkt beim naechsten Betreten */
+static char letzter_ordner[4200];
+void daten_sprache_neu(void)
+{
+	int i; char *t; struct wert *w; const struct skript_ort *o;
+	if (!letzter_ordner[0]) return;
+	if (setjmp(sprung)) { ersetzen = 0; fprintf(stderr, "Skript: %s\n", meldung); return; }
+	ersetzen = 1;
+	for (i = 1; (o = skript_ort(i)); i++) if (o->datei && (t = inhalt(letzter_ordner, o->datei))) { w = lies_json(t); stadt(w, o->datei, o->titel); weg(w); free(t); }
+	ersetzen = 0;
+}
 /* Fehler: Meldung als Ergebnis, sonst NULL */
 const char *daten_laden_versuch(const char *ordner)
 {
 	int i; char *t; struct wert *w; const struct skript_ort *o; const char *n;
 
+	snprintf(letzter_ordner, sizeof(letzter_ordner), "%s", ordner);
 	if (setjmp(sprung)) return meldung;
 	for (i = 1; (o = skript_ort(i)); i++) if (o->datei) {
 		if (!(t = inhalt(ordner, o->datei))) { snprintf(meldung, sizeof(meldung), "%s fehlt, der Stadtplan von %s", datei, o->name); return meldung; }

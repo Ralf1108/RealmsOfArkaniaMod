@@ -20,17 +20,17 @@
   "gebäude": {
     "W": {"art": "wegweiser", "nummer": 1, "notiz": "nach Thorwal"},
     "V": {"art": "wegweiser", "nummer": 2, "notiz": "zum Galgenberg"},
-    "H": {"art": "herberge", "name": "Zum müden Wanderer", "haus": 3},
-    "T": {"art": "kneipe", "name": "Rehkeule", "haus": 2},
-    "K": {"art": "krämer", "name": "Alrik Wagenknecht", "tür": "nord"},
-    "S": {"art": "schmied", "name": "Grimmo, Sohn des Garox", "haus": 4},
-    "G": {"art": "tempel", "gott": "peraine", "name": "Tempel der Peraine"},
-    "E": {"art": "heiler", "name": "Mutter Yasmina", "haus": 2},
+    "H": {"art": "herberge", "name": "namen.zum_mueden_wanderer", "haus": 3},
+    "T": {"art": "kneipe", "name": "namen.rehkeule", "haus": 2},
+    "K": {"art": "krämer", "name": "namen.alrik_wagenknecht", "tür": "nord"},
+    "S": {"art": "schmied", "name": "namen.grimmo_sohn_des_garox", "haus": 4},
+    "G": {"art": "tempel", "gott": "peraine", "name": "namen.tempel_der_peraine"},
+    "E": {"art": "heiler", "name": "namen.mutter_yasmina", "haus": 2},
     "M": {"art": "markt"}
   },
-  "haustür": ["Wir kaufen nichts!", "Auf euer Klopfen antwortet nur ein Hund."],
+  "haustür": ["texte.haustuer_da", "texte.haustuer_niemand"],
   "gerüchte": [
-    "Früher ging die Straße von Thorwal nach Serske. Jetzt endet sie bei uns.",
-    "Am Galgenberg soll es spuken."
+    "texte.geruecht_1",
+    "texte.geruecht_2"
   ]
 }
