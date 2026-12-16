@@ -2,7 +2,7 @@
  * ressourcen.c - eigene Bilder und Portraets eines Abenteuers als PNG, eingetragen in ressourcen.json
  *
  * Sie kommen zu denen des Spiels dazu und bekommen die Nummern dahinter: bilder.* ab 37, gesichter.* ab 71 (skript.c).
- * Ortsbild: 208 x 135 Bildpunkte, hoechstens 32 Farben. Daraus entsteht im Speicher ein ungepacktes ANIS-Bild ohne Bewegung.
+ * Ortsbild: 208 x 135 Bildpunkte, hoechstens 31 Farben und Schwarz. Farbe 0 bleibt Schwarz: Mit ihr malt das Spiel die Oberflaeche um das Bild. Daraus entsteht im Speicher ein ungepacktes ANIS-Bild ohne Bewegung.
  * Portraet: 32 x 32 Bildpunkte, jede Farbe wird zur naechsten der 32 festen Farben des Spiels (g_palette_general, seg120.c).
  * Beim Start prueft pruefung.c jedes Bild mit ressourcen_pruefen(), damit beim Spielen keines mehr scheitert.
  */
@@ -54,7 +54,7 @@ static uint8_t *lies(const char *pfad, int *b, int *h)
 /* Ortsbild als ANIS-Daten nach ziel (mindestens 12 + 208 * 135 + 6 + 96 Bytes). 0 = Fehler in meldung */
 static int ortsbild(const char *pfad, uint8_t *ziel)
 {
-	int b, h, i, j, farben = 0; uint32_t pal[32]; uint8_t *const bild = lies(pfad, &b, &h), *punkt = ziel + 12, *p;
+	int b, h, i, j, farben = 1; uint32_t pal[32] = { 0 }; uint8_t *const bild = lies(pfad, &b, &h), *punkt = ziel + 12, *p;
 
 	if (!bild) return 0;
 	if (b != ORT_B || h != ORT_H) { snprintf(meldung, sizeof(meldung), "ist %d x %d groß, ein Ortsbild muss %d x %d sein", b, h, ORT_B, ORT_H); stbi_image_free(bild); return 0; }
@@ -63,7 +63,7 @@ static int ortsbild(const char *pfad, uint8_t *ziel)
 		if (q[3] < 255) { snprintf(meldung, sizeof(meldung), "hat durchsichtige Stellen, ein Ortsbild muss ganz deckend sein"); stbi_image_free(bild); return 0; }
 		for (j = 0; j < farben && pal[j] != c; j++) { }
 		if (j == farben) {
-			if (farben == 32) { snprintf(meldung, sizeof(meldung), "hat mehr als 32 Farben. Umwandeln mit: python abenteuer/bild.py ort <Datei>"); stbi_image_free(bild); return 0; }
+			if (farben == 32) { snprintf(meldung, sizeof(meldung), "hat mehr als 31 Farben außer Schwarz. Umwandeln mit: python abenteuer/bild.py ort <Datei>"); stbi_image_free(bild); return 0; }
 			pal[farben++] = c;
 		}
 		punkt[i] = (uint8_t)j;

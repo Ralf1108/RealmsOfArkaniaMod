@@ -1,6 +1,6 @@
 """Bringt ein Bild in das Format, das ein Abenteuer in ressourcen.json eintragen kann.
 
-  python abenteuer/bild.py ort      <Eingabe> <Ausgabe.png>   Ortsbild: 208 x 135 Bildpunkte, höchstens 32 Farben
+  python abenteuer/bild.py ort      <Eingabe> <Ausgabe.png>   Ortsbild: 208 x 135 Bildpunkte, höchstens 31 Farben und Schwarz
   python abenteuer/bild.py portraet <Eingabe> <Ausgabe.png>   Porträt: 32 x 32 Bildpunkte in den 32 festen Farben des Spiels
   python abenteuer/bild.py karte    <Eingabe> <Ausgabe.png>   Landkarte: 320 x 200 Bildpunkte, höchstens 31 Farben
 
@@ -38,7 +38,8 @@ def farben(bild, groesse, n):
 
 
 def ort(bild):
-    return farben(bild, ORT, 32)
+    # Farbe 0 bleibt Schwarz, mit ihr malt das Spiel die Oberfläche um das Bild
+    return farben(bild, ORT, 31)
 
 
 def karte(bild):

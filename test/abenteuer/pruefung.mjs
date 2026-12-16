@@ -36,7 +36,8 @@ const FAELLE = [
   // eigene Bilder und Porträts: ressourcen.json
   ['eigenes Bild', eigen('bild bilder.halle\n  gesicht gesichter.wirt\n  bild_ende', R, { 'halle.png': png(208, 135), 'wirt.png': png(32, 32, 40) }), GUT],
   ['eigenes Bild zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(100, 100), 'wirt.png': png(32, 32) }), F + 'halle.png: ist 100 x 100 groß, ein Ortsbild muss 208 x 135 sein'],
-  ['eigenes Bild zu bunt', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(208, 135, 33), 'wirt.png': png(32, 32) }), F + 'halle.png: hat mehr als 32 Farben. Umwandeln mit: python abenteuer/bild.py ort <Datei>'],
+  ['eigenes Bild zu bunt', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(208, 135, 33), 'wirt.png': png(32, 32) }), F + 'halle.png: hat mehr als 31 Farben außer Schwarz. Umwandeln mit: python abenteuer/bild.py ort <Datei>'],
+  ['eigenes Bild mit Schwarz und 31 Farben', eigen('bild bilder.halle\n  gesicht gesichter.wirt\n  bild_ende', R, { 'halle.png': png(208, 135, 32), 'wirt.png': png(32, 32) }), GUT],
   ['eigenes Porträt zu groß', eigen('bild bilder.halle\n  gesicht gesichter.wirt', R, { 'halle.png': png(208, 135), 'wirt.png': png(64, 64) }), F + 'wirt.png: ist 64 x 64 groß, ein Porträt muss 32 x 32 sein'],
   ['eigenes Bild kein PNG', eigen('bild bilder.halle', '{"bilder": {"halle": "halle.png"}}', { 'halle.png': 'kein Bild' }), F + 'halle.png: ist kein lesbares PNG'],
   ['eigenes Bild fehlt', eigen('bild bilder.halle', '{"bilder": {"halle": "halle.png"}}', {}), F + 'ressourcen.json, Zeile 1: halle.png gibt es nicht'],
