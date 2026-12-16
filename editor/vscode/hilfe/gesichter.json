@@ -1,0 +1,292 @@
+{
+  "ritter": {
+    "text": "Wachen vor dem Haus von Ugdalf in Thorwal, außerdem eine Wache in Daspota (DASPOTA1.TLK). Achtung: dialog_kurz mit Bild 0 zeigt gar kein Bild.",
+    "code": "seg068.c, seg097.c"
+  },
+  "lachende_thorwalerin": {
+    "text": "Sterbende Abenteurerin auf dem Weg Daspota–Rybon (Reiseereignis 44, Hinweis auf den Daspota-Schatz), außerdem eine Wache in Daspota.",
+    "code": "seg110.c"
+  },
+  "soldat": {
+    "text": "Wache in Daspota (DASPOTA1.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "mann_mit_narbe": {
+    "text": "Alrik Derondan in der Kneipe von Phexcaer, außerdem der Tischler in Daspota.",
+    "code": "seg071.c"
+  },
+  "mann_mit_pelzkappe": {
+    "text": "Straßenhändler mit Bauchladen (Stadtereignis), Spieler in Daspota, Räuber im Wald (Reiseereignis 77) und Schäfer (Reiseereignis 122).",
+    "code": "seg067.c, seg112.c, seg114.c"
+  },
+  "kapuze_grau": {
+    "text": "Gestalt mit grauer Kapuze.",
+    "code": "-",
+    "unsicher": "Verwendung im Code und in den TLK-Dateien nicht gefunden."
+  },
+  "kapuze_braun": {
+    "text": "Tempeldiener im Phextempel von Phexcaer.",
+    "code": "seg071.c"
+  },
+  "kapuze_glühende_augen": {
+    "text": "Kapuzengestalt mit glühenden Augen.",
+    "code": "-",
+    "unsicher": "Verwendung im Code und in den TLK-Dateien nicht gefunden."
+  },
+  "kapuze_rot": {
+    "text": "Ektor Gremob im Phextempel von Phexcaer.",
+    "code": "seg071.c"
+  },
+  "mann_blond_schnauzbart": {
+    "text": "Abenteurer am Wegrand (Reiseereignis 33, Vilnheim–Phexcaer), außerdem der Lagerhalter in Daspota.",
+    "code": "seg110.c"
+  },
+  "jäger": {
+    "text": "Jäger in mehreren Reiseereignissen (z. B. 2, Berghütte bei Ottarje–Orvil, Jäger am Lager) und der Wirt im Schankraum (TAVERN.TLK).",
+    "code": "seg109.c, seg111.c, seg116.c"
+  },
+  "alter_seemann": {
+    "text": "Hafenmeister, einsamer Wanderer (Reiseereignis), Schmied und Händler (SCHMIED, GHANDEL, KHANDEL, WHANDEL.TLK, Schmied in Daspota).",
+    "code": "seg063.c, seg110.c"
+  },
+  "frau_mit_kapuze": {
+    "text": "Geweihte im Phextempel von Phexcaer, junge Frau (Stadtereignis) und Olimone (Reiseereignis).",
+    "code": "seg071.c, seg067.c, seg114.c"
+  },
+  "alter_mann_vollbart": {
+    "text": "Verwalter des Zeughauses in Thorwal, alter Mann in Daspota.",
+    "code": "seg068.c"
+  },
+  "mann_vollbart": {
+    "text": "Dramosch (Ugdalfs Auftrag, Thorwal), Wirt in Daspota, Krämer am Wegrand (Reiseereignis 127).",
+    "code": "seg068.c, seg115.c"
+  },
+  "alter_gelehrter": {
+    "text": "Segelmacher in Daspota (DASPOTA3.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "mann_dicke_brauen": {
+    "text": "Kontor des Handelshauses in Thorwal (Bank) und Herbergsvater (HERBERG.TLK).",
+    "code": "seg068.c"
+  },
+  "mann_augenklappe": {
+    "text": "Pirat in Daspota und Hirte (Reiseereignis 125).",
+    "code": "seg118.c"
+  },
+  "matrose": {
+    "text": "„Ein Mann“ in Daspota (DASPOTA2.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "mann_rotbart": {
+    "text": "Tätowierer in Daspota (DASPOTA1.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "kriegerin": {
+    "text": "Begleiterin Nariell (NSC).",
+    "code": "seg095.c"
+  },
+  "gardistin": {
+    "text": "Begleiterin Ardora von Greifenfurt (NSC), gefangen im Totenschiff.",
+    "code": "seg095.c, seg077.c"
+  },
+  "piratin": {
+    "text": "Begleiterin Harika (NSC).",
+    "code": "seg095.c"
+  },
+  "thorwaler_mit_helm": {
+    "text": "Begleiter Garsvik (NSC).",
+    "code": "seg095.c"
+  },
+  "dicker_mann": {
+    "text": "Begleiter Erwo (NSC).",
+    "code": "seg095.c"
+  },
+  "frau_stirnband": {
+    "text": "Begleiter Curian (NSC).",
+    "code": "seg095.c"
+  },
+  "mann_blond_grimmig": {
+    "text": "Informant Jurge Torfinsson (INFO1.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "alte_frau": {
+    "text": "Informant Hjore Ahrensson (INFO1.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "frau_streng": {
+    "text": "Informant Yasma Thinmarsdotter (INFO2.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "mann_grauer_schnauzbart": {
+    "text": "Informant Umbrik Siebenstein (INFO2.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "alter_mann_hager": {
+    "text": "Informant Isleif Olgardsson (INFO2.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "frau_blond": {
+    "text": "Informant Ragna Firunjasdotter (INFO3.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "krieger_blond": {
+    "text": "Informant Beorn Hjallasson (INFO3.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "junger_mann": {
+    "text": "Informant Asgrimm Thurboldsson (INFO5.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "frau_blaue_haare": {
+    "text": "Informant Eliane Windenbek (INFO4.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "mann_blond": {
+    "text": "Informant Olvir Gundridsson (INFO5.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "frau_rote_haare": {
+    "text": "Informant Swafnild Egilsdotter (INFO7.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "mann_schnauzbart": {
+    "text": "Informant Treborn Kolberg (INFO6.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "einhorn": {
+    "text": "Das Einhorn (INFO6.TLK und INFO7.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "elfe": {
+    "text": "Informantin Algrid Trondesdotter (INFO3.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "söldner": {
+    "text": "Informant Tiomar Swafnildsson (INFO4.TLK).",
+    "code": "seg030.c (Bild aus der TLK-Datei)"
+  },
+  "totenkopf": {
+    "text": "Ersetzt in der Heldenleiste das Bild eines toten Helden.",
+    "code": "seg029.c"
+  },
+  "frau_mit_stirnreif": {
+    "text": "Frau am Fuhrhof in Phexcaer, Schiffsbesatzung, die Gestrandete mitnimmt (Reiseereignis), Sonya und eine Hure in Daspota.",
+    "code": "seg070.c, seg115.c"
+  },
+  "bettler": {
+    "text": "Bettler in den Stadtereignissen 3 und 4, angeketteter Irrer in der Verfallenen Herberge, Betrunkener in Daspota und der Eremit (EREMIT.TLK).",
+    "code": "seg067.c, seg078.c"
+  },
+  "ork": {
+    "text": "Orks im Reiseereignis 84 (Oberorken–Einsiedlersee) und das Heerlager vor dem Endkampf.",
+    "code": "seg113.c, seg116.c"
+  },
+  "perle": {
+    "text": "Kleiner Schrein auf dem Plateau des Monolithen am Einsiedlersee (Reiseereignis 135).",
+    "code": "seg116.c"
+  },
+  "floß_in_seenot": {
+    "text": "Flößer mit verkeilten Baumstämmen (Reiseereignis 16, Nordvest–Kravik).",
+    "code": "seg115.c"
+  },
+  "felsnase": {
+    "text": "Rasende Kutsche in einem Stadtereignis.",
+    "code": "seg067.c",
+    "unsicher": "Bildinhalt laut Name eine Felsnase, das Spiel nutzt es für die Kutsche."
+  },
+  "erscheinung": {
+    "text": "Stadtereignis 5.",
+    "code": "seg067.c"
+  },
+  "wache_hält_auf": {
+    "text": "Überfall aus dem Hinterhalt (Reiseereignis 31, Vilnheim–Phexcaer) und Wegelagerer im Hohlweg (Reiseereignis 74).",
+    "code": "seg110.c, seg112.c"
+  },
+  "berg": {
+    "text": "Berglandschaft.",
+    "code": "-",
+    "unsicher": "Verwendung im Code nicht gefunden."
+  },
+  "schädelpfahl": {
+    "text": "Grenze zum Orkland: hier endet die Straße.",
+    "code": "seg110.c"
+  },
+  "waldweg": {
+    "text": "Enger Bergpfad und Hohlweg mit umgestürztem Baum (Reiseereignis 52).",
+    "code": "seg111.c, seg118.c"
+  },
+  "höhle": {
+    "text": "Höhleneingänge bei Reiseereignissen, z. B. vor Wolfs- und Goblinhöhle.",
+    "code": "seg111.c, seg112.c, seg113.c, seg115.c, seg118.c"
+  },
+  "wasserfall": {
+    "text": "Hindernis am Weg (Fluss, Brückenbau) und Hängebrücke (Reiseereignis 123).",
+    "code": "seg109.c, seg114.c"
+  },
+  "toter": {
+    "text": "Leiche am Weg (z. B. mit dem Einhornbrief, Reiseereignis 73) und die Leiche eines Zwerges in der Zwingfeste.",
+    "code": "seg110.c, seg112.c, seg087.c"
+  },
+  "reiter": {
+    "text": "Reiter (Reiseereignis 65, Orvil–Ala).",
+    "code": "seg111.c"
+  },
+  "schlucht": {
+    "text": "Pass, Klamm und schmaler Grat bei Reiseereignissen (z. B. 60 und 104), auch auf dem Weg zu Hyggeliks Ruine (F115.TLK).",
+    "code": "seg111.c, seg113.c, seg118.c"
+  },
+  "drache": {
+    "text": "Der Drache im Drachenhort und der Riesenlindwurm am Himmel (Reiseereignis 86).",
+    "code": "seg085.c, seg113.c"
+  },
+  "mauer_mit_durchgang": {
+    "text": "Mauer mit Durchgang.",
+    "code": "-",
+    "unsicher": "Verwendung im Code nicht gefunden."
+  },
+  "skelett_an_der_wand": {
+    "text": "Skelette in der Zwingfeste und in der Mine von Prem.",
+    "code": "seg087.c, seg091.c"
+  },
+  "jüngling": {
+    "text": "Hetmann Tronde in Thorwal.",
+    "code": "seg069.c"
+  },
+  "zombie": {
+    "text": "Hyggelik der Große (HYGGELIK.TLK), der in seiner Ruine als Untoter spricht.",
+    "code": "seg030.c (Bild aus der TLK-Datei)",
+    "unsicher": "Dass er dort als Untoter erscheint, ist aus dem Bildnamen geschlossen."
+  },
+  "irrer_alter": {
+    "text": "Eine Alte (F092.TLK) und ein Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+    "code": "seg025.c"
+  },
+  "zwerg": {
+    "text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+    "code": "seg025.c"
+  },
+  "frau_schwarze_haare": {
+    "text": "Bürgerin mit Geschichte im Bürgerhaus (STORY.LTX).",
+    "code": "seg025.c"
+  },
+  "krieger_mit_kettenhaube": {
+    "text": "Wache am Haus des Hetmanns in Thorwal, außerdem Bürger im Bürgerhaus (STORY.LTX).",
+    "code": "seg069.c, seg025.c"
+  },
+  "mann_blauäugig": {
+    "text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+    "code": "seg025.c"
+  },
+  "alter_mann_weiße_haare": {
+    "text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+    "code": "seg025.c"
+  },
+  "bauer_mit_hut": {
+    "text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+    "code": "seg025.c"
+  },
+  "im_türspalt": {
+    "text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+    "code": "seg025.c"
+  }
+}

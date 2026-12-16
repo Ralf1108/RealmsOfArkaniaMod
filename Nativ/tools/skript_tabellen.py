@@ -152,6 +152,11 @@ def editor(R, A):
         if '.' in n: g, _, k = n.partition('.'); G.setdefault(g, []).append([k, w, intern])
     D = {'erzeugt': 'Nativ/tools/skript_tabellen.py aus Nativ/abenteuer/befehle.txt, nicht von Hand ändern', 'befehle': B, 'merker': M, 'ereignisse': E,
          'namen': {g: sorted(L, key=lambda x: (x[1], x[0])) for g, L in G.items()}, 'truhenteile': [grund(e) | {'text': e.text} for e in R['truhen']]}
+    # selbst geschriebene Hilfe zu den festen Namen (editor/vscode/hilfe/*.json), gegenstaende_1/_2 werden eins
+    I = {}
+    for f in sorted((N.parent / 'editor/vscode/hilfe').glob('*.json')):
+        I.setdefault(f.stem.split('_')[0] if f.stem.startswith('gegenstaende') else f.stem, {}).update(json.loads(f.read_text(encoding='utf-8')))
+    D['inhalt'] = I
     (N.parent / 'editor/vscode').mkdir(parents=True, exist_ok=True)
     (N.parent / 'editor/vscode/befehle.json').write_text(json.dumps(D, ensure_ascii=False, indent=0), encoding='utf-8', newline='\n')
 

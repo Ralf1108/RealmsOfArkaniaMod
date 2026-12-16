@@ -97,3 +97,10 @@ Probe: Al'Anfa beginnen, das Feuerauge bekommen, das Abenteuer beenden und mit d
 Geprüft am 15.12.2026: die Regeln mit absichtlich falschen Abenteuern (125 Fälle, heute 155) und 128 Sprachfällen (heute 130), alle Abenteuer ohne Fehler, ein alter Spielstand in einer neuen Version, die Schicksalsklinge unverändert gegen die gespeicherten Vergleichswerte.
 
 Ungeprüft: das Werkzeug unter Linux und macOS, die Prüfung im Windows- und Linux-Bau des Spiels.
+
+## Werte und Bilder für die Hilfe im Editor (16.12.2026, geprüft)
+
+- Die großen Tabellen (Talente, Zauber, Waffen, Fernwaffen) stehen in `Nativ/src` nicht mehr, sie kommen zur Laufzeit aus `SCHICKM.EXE`: Datensegment ab Datei-Offset `0x173C0`, dazu die `ds:`-Adresse aus `datseg.c` (Talente `0x0ffe`, 4 Bytes; Zauber `0x099d`, 10 Bytes; Waffen `0x06b0`, 7 Bytes; Fernwaffen `0x0668`, 8 Bytes; Rüstungen `0x0877`, 2 Bytes; Benutzbares `0x08a9`, 3 Bytes). Gelesene Werte stimmen mit `Quelle/datseg.c` überein (Stichproben).
+- Gesichter: `IN_HEADS.NVF` (Archiv 179), je 32×32 Bytes roh, Farben 32–63, Palette `g_palette_general` (EXE `0x022671`, 6 Bit je Kanal).
+- Gegenstandsbilder: `GGSTS.NVF` (Archiv 13), 165 Bilder 16×16, jedes mit PP20 gepackt (Kopf: Typ, Anzahl u16, Breite, Höhe, dann je Bild die Länge u32), Farben 64–95, Palette `g_palette_unknown4` (EXE `0x022611`), Farbe 64 ist durchsichtig. Bildnummer aus `ITEMS.DAT` (Archiv 220, 12 Bytes je Gegenstand).
+- `MONSTER.DAT` (Archiv 218): 44 Bytes je Monster, Würfelformeln wie `dice_template()` (Bits 12–15 Anzahl, 8–11 Würfel 1=W6 2=W20 3=W3 sonst W4, unteres Byte Zuschlag).

@@ -12556,5 +12556,3018 @@ false
 "intern": false,
 "text": ""
 }
-]
+],
+"inhalt": {
+"eigenschaften": {
+"mut": {
+"text": "Positive Eigenschaft: Kühnheit und Entschlossenheit in Gefahr.",
+"im_spiel": "Teil vieler Talent- und Zauberproben und der Magieresistenz (KL+MU+Stufe)/3 − 2·AG. Direkte Proben: Beim verwesenden Tierkadaver auf Reisen muss sich der Held mit dem schlechtesten MU-Wurf übergeben (LE −2, MU −2 für einen Tag); ein gebannter Held braucht im Kampf MU +2, um sich zu bewegen. Viele Fallen und Schrecken senken MU für Stunden.",
+"nutzen": "Probe, ob ein Held sich einer Gefahr stellt oder zurückweicht.",
+"code": "seg050.c, seg033.c, seg111.c, seg087.c, seg078.c"
+},
+"mu": {
+"wie": "mut"
+},
+"klugheit": {
+"text": "Positive Eigenschaft: Verstand, Gedächtnis und Bildung.",
+"im_spiel": "Teil vieler Wissenstalente und der Magieresistenz (KL+MU+Stufe)/3 − 2·AG, dazu Teil des Fernkampf-Basiswerts (KL+GE+KK)/4. Direkt geprüft nur einmal: Mit KL +5 erhält der Anführer bei einem Informanten ein Kartenstück.",
+"nutzen": "Rätsel, Erinnerung an einen Hinweis oder schnelles Kombinieren.",
+"code": "seg050.c, seg103.c, seg046.c, seg072.c"
+},
+"kl": {
+"wie": "klugheit"
+},
+"charisma": {
+"text": "Positive Eigenschaft: Ausstrahlung, Auftreten und Überzeugungskraft.",
+"im_spiel": "Die häufigste direkte Eigenschaftsprobe in Gesprächen: beim Wirt in Taverne und Herberge, bei Händlern, bei Informanten und in Gesprächen auf Reisen, meist durch den ersten Helden. Flöhe aus Strohlagern, Fallen und ein verfluchter Helm senken CH.",
+"nutzen": "Gesprächsprobe, ob ein Nichtspieler hilft, etwas verrät oder einen Preis nachlässt.",
+"code": "seg054.c, seg055.c, seg060.c, seg072.c, seg111.c, seg112.c, seg116.c, seg120.c"
+},
+"ch": {
+"wie": "charisma"
+},
+"fingerfertigkeit": {
+"text": "Positive Eigenschaft: Geschick der Hände bei feiner Arbeit.",
+"im_spiel": "Nie direkt geprüft. Wirkt über Talente wie Schlösser, Taschendiebstahl, Falschspiel, Alchimie und Heilen Wunden.",
+"nutzen": "Feine Handarbeit: Mechanismus einstellen, Knoten lösen, etwas unbemerkt einstecken.",
+"code": "datseg.c"
+},
+"ff": {
+"wie": "fingerfertigkeit"
+},
+"gewandtheit": {
+"text": "Positive Eigenschaft: Beweglichkeit und Reaktion des ganzen Körpers.",
+"im_spiel": "Teil des AT/PA-Basiswerts (IN+KK+GE)/5 und des Fernkampf-Basiswerts. Häufigste Probe gegen Fallen: Bolzenfalle in der Kultstätte (GE +4), Stolperfallen in Hyggeliks Ruine, Furten und Abhänge auf Reisen. Misslingen kostet Lebenspunkte.",
+"nutzen": "Ausweichen vor einer Falle, einem Steinschlag oder einem Sturz.",
+"code": "seg047.c, seg084.c, seg086.c, seg089.c, seg109.c, seg113.c, seg114.c, seg117.c"
+},
+"ge": {
+"wie": "gewandtheit"
+},
+"intuition": {
+"text": "Positive Eigenschaft: Gespür und schnelle Eingebung.",
+"im_spiel": "Nie direkt geprüft. Teil des AT/PA-Basiswerts (IN+KK+GE)/5 und vieler Talente, etwa Sinnesschärfe und Gefahrensinn. Der Monolith am Einsiedlersee hebt IN einmal je Held dauerhaft um 1.",
+"nutzen": "Bauchgefühl: merkt der Held, dass etwas nicht stimmt?",
+"code": "seg047.c, seg116.c"
+},
+"in": {
+"wie": "intuition"
+},
+"körperkraft": {
+"text": "Positive Eigenschaft: Muskelkraft und Ausdauer.",
+"im_spiel": "Bestimmt die Tragkraft: Ab der Hälfte von KK × 100 Unzen Last verliert der Held im Kampf Bewegungspunkte, ab 110 % bleibt ihm nur einer. KK über der Schwelle der Waffe erhöht den Schaden; Teil von AT/PA- und Fernkampf-Basiswert. Direkte Proben: aus einer Klebefalle in der verfallenen Herberge losreißen (KK +4), Baumstämme freiräumen (KK +3).",
+"nutzen": "Tür aufbrechen, Last stemmen, sich losreißen.",
+"code": "seg032.c, seg033.c, seg041.c, seg046.c, seg047.c, seg078.c, seg115.c"
+},
+"kk": {
+"wie": "körperkraft"
+},
+"aberglaube": {
+"text": "Negative Eigenschaft: Furcht vor Omen, Flüchen und Übernatürlichem.",
+"im_spiel": "Nie direkt geprüft. Senkt die Magieresistenz um das Doppelte des Werts. Betrunkenheit und Angstgift erhöhen ihn vorübergehend; beim Stufenanstieg kann der Spieler versuchen, ihn zu senken.",
+"nutzen": "Probe, ob ein Held vor einem Fluch, Omen oder Geisterort zurückschreckt. Bei negativen Eigenschaften heißt eine gelungene Probe: die Schwäche schlägt zu.",
+"code": "seg050.c, seg047.c, seg121.c"
+},
+"ag": {
+"wie": "aberglaube"
+},
+"höhenangst": {
+"text": "Negative Eigenschaft: Angst an Abgründen, auf Brücken und in großer Höhe.",
+"im_spiel": "Gelingt die Probe, packt den Helden die Angst und er weigert sich weiterzugehen: Hängebrücke zwischen Orvil und Rovik, schmaler Grat an einer Klamm zwischen Skjal und Orvil, Grat zwischen Rybon und Thoss (−1).",
+"nutzen": "Brücke, Grat oder Klippe, an der ein Held stehen bleiben kann; gelungene Probe heißt, die Angst siegt.",
+"code": "seg113.c, seg114.c, seg115.c"
+},
+"ha": {
+"wie": "höhenangst"
+},
+"raumangst": {
+"text": "Negative Eigenschaft: Beklemmung in engen Gängen, Höhlen und kleinen Räumen.",
+"im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
+"nutzen": "Enger Stollen oder Kriechgang; gelungene Probe heißt, die Angst siegt.",
+"code": "seg047.c, seg050.c, seg121.c"
+},
+"ra": {
+"wie": "raumangst"
+},
+"goldgier": {
+"text": "Negative Eigenschaft: Gier nach Geld und Schätzen.",
+"im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
+"nutzen": "Glänzender Schatz, verdächtige Truhe oder Bestechung; gelungene Probe heißt, der Held greift zu.",
+"code": "seg047.c, seg050.c, seg121.c"
+},
+"gg": {
+"wie": "goldgier"
+},
+"totenangst": {
+"text": "Negative Eigenschaft: Grauen vor Untoten, Geistern und Leichen.",
+"im_spiel": "Einmal geprüft: Bei geisterhaften Erscheinungen in der Zwingfeste verliert jeder Held, dessen Probe misslingt, für sechs Stunden 2 MU. Magischer Silberschmuck (−2) und der Totenkopfgürtel (−4) senken TA, solange sie angelegt sind; ein Boron-Wunder senkt TA für vier Tage um 1.",
+"unsicher": "In der Zwingfeste trifft die Folge Helden mit misslungener Probe, anders als bei den Höhenangst-Proben. Ob das Absicht oder ein Fehler des Originals ist, ist nicht geklärt.",
+"nutzen": "Gruft, Friedhof oder Untoter; gelungene Probe heißt üblicherweise, die Angst siegt.",
+"code": "seg087.c, seg105.c, seg062.c"
+},
+"ta": {
+"wie": "totenangst"
+},
+"neugier": {
+"text": "Negative Eigenschaft: Drang, alles anzufassen, zu öffnen und zu untersuchen.",
+"im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
+"nutzen": "Seltsamer Hebel oder verbotene Tür; gelungene Probe heißt, der Held kann nicht widerstehen.",
+"code": "seg047.c, seg050.c, seg121.c"
+},
+"ng": {
+"wie": "neugier"
+},
+"jähzorn": {
+"text": "Negative Eigenschaft: Neigung, bei Beleidigung oder Spott die Beherrschung zu verlieren.",
+"im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
+"nutzen": "Provokation in Taverne oder Verhandlung; gelungene Probe heißt, der Held fährt aus der Haut.",
+"code": "seg047.c, seg050.c, seg121.c"
+},
+"jz": {
+"wie": "jähzorn"
+}
+},
+"gegenstaende": {
+"kein": {
+"text": "Kein Gegenstand: leerer Platz im Inventar bzw. die bloße Hand.",
+"wirkung": "Ohne Waffe in der rechten Hand kämpft der Held waffenlos.",
+"code": "common.h"
+},
+"schwert": {
+"text": "Gewöhnliches einhändiges Schwert.",
+"wirkung": "Startwaffe der Krieger.",
+"code": "seg106.c"
+},
+"knueppel": {
+"text": "Einfacher Holzknüppel, eine stumpfe Hiebwaffe."
+},
+"saebel": {
+"text": "Einhändiger Säbel mit gebogener Klinge.",
+"wirkung": "Thorwaler beginnen mit einem Säbel. Einer liegt auf dem Totenschiff.",
+"code": "seg106.c"
+},
+"messer": {
+"text": "Einfaches Messer, kurze Klingenwaffe.",
+"wirkung": "Waldelfen beginnen mit einem Messer.",
+"code": "seg106.c"
+},
+"speer": {
+"text": "Speer mit Holzschaft und Metallspitze.",
+"wirkung": "Das Spiel behandelt den Speer als Fernwaffe (Fehler des Originals, noch nicht behoben, FIX_0001): Er wird geworfen, die Probe geht auf Schusswaffen, nach dem Sieg kommt er zurück. Firnelfen beginnen damit.",
+"code": "seg041.c"
+},
+"kurzschwert": {
+"text": "Kurzes einhändiges Schwert."
+},
+"schild": {
+"text": "Holzschild für die linke Hand, schützt in der Parade."
+},
+"kriegsbeil_besonders": {
+"text": "Kriegsbeil in einer Sonderfassung der Schicksalsklinge.",
+"wirkung": "Anders als das gewöhnliche Kriegsbeil (Nr. 135) dürfen es auch Hexen, Druiden und Magier führen; die Werte der beiden Beile weichen voneinander ab (FIX_0392). Gilt auf manchen Reisen als Axt, etwa beim Brückenbau oder an einem umgestürzten Baum.",
+"code": "seg109.c"
+},
+"kurzbogen": {
+"text": "Kurzer Bogen, eine Schusswaffe.",
+"wirkung": "Fernkampf nur mit Pfeilen in der linken Hand, jeder Schuss verbraucht einen Pfeil.",
+"code": "seg041.c"
+},
+"pfeil": {
+"text": "Pfeil, Munition für Kurz- und Langbogen.",
+"wirkung": "Muss in der linken Hand liegen, jeder Schuss verbraucht einen. Jäger, Auelfen und Waldelfen beginnen mit 20 Pfeilen.",
+"code": "seg041.c"
+},
+"streitaxt": {
+"text": "Schwere Streitaxt.",
+"wirkung": "Gilt auf manchen Reisen als Axt, etwa beim Brückenbau oder an einem umgestürzten Baum.",
+"code": "seg109.c"
+},
+"armbrust": {
+"text": "Armbrust, eine Schusswaffe.",
+"wirkung": "Fernkampf nur mit Bolzen in der linken Hand, jeder Schuss verbraucht einen Bolzen. Eine liegt auf dem Totenschiff.",
+"code": "seg041.c"
+},
+"bolzen": {
+"text": "Bolzen, Munition für die Armbrust.",
+"wirkung": "Muss in der linken Hand liegen, jeder Schuss verbraucht einen.",
+"code": "seg041.c"
+},
+"dolch": {
+"text": "Gewöhnlicher Dolch.",
+"wirkung": "Startwaffe von Gauklern, Jägern, Kriegern, Streunern und Magiern. Ein aufgebrauchter Kukrisdolch wird wieder zu einem Dolch.",
+"code": "seg106.c"
+},
+"eisenschild": {
+"text": "Schild aus Eisen für die linke Hand, schwerer als der Holzschild."
+},
+"wurfbeil": {
+"text": "Kleines Beil zum Werfen (Franziska).",
+"wirkung": "Wurfwaffe: wird beim Fernangriff geworfen (Probe auf Wurfwaffen); geworfene Waffen bekommt die Gruppe nach einem gewonnenen Kampf zurück. Gilt auf manchen Reisen als Axt, etwa beim Brückenbau oder an einem umgestürzten Baum. Zusammen mit Schaufel, Hacke und Brecheisen beschleunigt es das Freiräumen verschütteter Gänge (Mine in Prem, Hyggeliks Ruine).",
+"code": "seg041.c"
+},
+"wurfstern": {
+"text": "Wurfstern, eine kleine Wurfwaffe.",
+"wirkung": "Wurfwaffe: wird beim Fernangriff geworfen (Probe auf Wurfwaffen); geworfene Waffen bekommt die Gruppe nach einem gewonnenen Kampf zurück.",
+"code": "seg041.c"
+},
+"zweihaender": {
+"text": "Großes zweihändiges Schwert.",
+"wirkung": "Braucht beide Hände, kein Schild möglich."
+},
+"langbogen": {
+"text": "Langer Bogen mit größerer Reichweite als der Kurzbogen.",
+"wirkung": "Fernkampf nur mit Pfeilen in der linken Hand, jeder Schuss verbraucht einen. Startwaffe von Jägern und Elfen.",
+"code": "seg041.c"
+},
+"morgenstern": {
+"text": "Morgenstern, eine Stachelkugel an Stiel oder Kette."
+},
+"vulkanglasdolch": {
+"text": "Dolch mit einer Klinge aus Vulkanglas.",
+"wirkung": "Startwaffe der Druiden.",
+"code": "seg106.c"
+},
+"fackel_brennend": {
+"text": "Brennende Fackel, Lichtquelle.",
+"wirkung": "Leuchtet 10 Viertelstunden (2,5 Stunden) und verschwindet dann aus dem Inventar.",
+"code": "seg002.c"
+},
+"bier": {
+"text": "Ein Bier.",
+"wirkung": "Stillt Durst und wird dabei verbraucht. Hat ein Held großen Durst (über 90), trinkt er von selbst zuerst Bier, dann Wasser. Macht nicht betrunken.",
+"code": "seg108.c"
+},
+"wurfhaken": {
+"text": "Wurfhaken (Enterhaken) mit Seilöse.",
+"unsicher": "Im Code keine eigene Wirkung gefunden; zum Klettern zählen nur Seil und Strickleiter."
+},
+"laterne": {
+"text": "Laterne, noch nicht angezündet.",
+"wirkung": "Anzünden über BENUTZEN: braucht Zunderkästchen und eine Flasche Lampenöl, dann leuchtet sie 100 Viertelstunden (25 Stunden), die leere Bronzeflasche bleibt. Danach erlischt sie und kann neu gefüllt werden.",
+"code": "seg107.c"
+},
+"brecheisen": {
+"text": "Brecheisen aus Eisen.",
+"wirkung": "Zusammen mit Schaufel, Hacke und Wurfbeil geht das Freiräumen verschütteter Gänge schneller (Mine in Prem: 2 statt 6 Stunden). Zwerge beginnen damit.",
+"code": "seg091.c"
+},
+"hammer": {
+"text": "Werkzeughammer.",
+"wirkung": "Beim Brückenbau auf Reisen nötig, zusammen mit einer Axt und zwei Seilen oder Strickleitern. Zwerge beginnen damit.",
+"code": "seg109.c"
+},
+"angelhaken": {
+"text": "Angelhaken.",
+"unsicher": "Im Code keine Verwendung gefunden; vermutlich nur Handelsware."
+},
+"schriftrolle": {
+"text": "Eine Schriftrolle.",
+"unsicher": "Im Code keine eigene Wirkung; Inhalt und Nutzen unklar. Liegt u. a. in Gorahs Hütte und auf dem Totenschiff."
+},
+"wasserschlauch": {
+"text": "Lederschlauch für Trinkwasser.",
+"wirkung": "Reicht für zwei Schlucke: erst halbleer, dann leer. Wird z. B. an Wasserfässern in Dungeons und beim Wassersuchen im Lager wieder gefüllt. Durstige Helden trinken von selbst daraus. Jeder Held beginnt mit einem.",
+"code": "seg108.c"
+},
+"glasflasche": {
+"text": "Leeres Glasfläschchen.",
+"wirkung": "Zutat für die meisten Tränke beim Brauen. Nach dem Trinken eines Tranks oder Elixiers und beim Brauen mit Wein oder Schnaps bleibt eine leere Glasflasche übrig.",
+"code": "seg104.c"
+},
+"strickleiter": {
+"text": "Strickleiter.",
+"wirkung": "Zählt wie ein Seil: hilft aus Fallgruben und an Abstiegen in Dungeons, beim Brückenbau auf Reisen werden zwei verbraucht.",
+"code": "seg075.c"
+},
+"wurfaxt": {
+"text": "Axt zum Werfen.",
+"wirkung": "Wurfwaffe: wird beim Fernangriff geworfen (Probe auf Wurfwaffen); geworfene Waffen bekommt die Gruppe nach einem gewonnenen Kampf zurück. Gilt auf manchen Reisen als Axt, etwa beim Brückenbau oder an einem umgestürzten Baum.",
+"code": "seg041.c"
+},
+"messingspiegel": {
+"text": "Kleiner Spiegel aus Messing.",
+"unsicher": "Im Code keine eigene Wirkung gefunden."
+},
+"dietriche": {
+"text": "Ein Satz Dietriche zum Öffnen von Schlössern.",
+"wirkung": "Nötig, um verschlossene Türen und Truhen per Schlösser-Probe zu knacken. Bei einem Patzer zerbrechen sie, an Türen auch beim vierten Versuch an derselben Stelle. Streuner beginnen damit.",
+"code": "seg092.c"
+},
+"schreibzeug": {
+"text": "Feder, Tinte und Papier.",
+"wirkung": "Teil der Startausrüstung des Magiers, sonst ohne Wirkung im Code.",
+"code": "seg106.c"
+},
+"harfe": {
+"text": "Harfe, ein Musikinstrument.",
+"wirkung": "Teil der Startausrüstung des Auelfen, sonst ohne Wirkung im Code.",
+"code": "seg106.c"
+},
+"trinkhorn": {
+"text": "Trinkhorn nach Thorwaler Art."
+},
+"silberschmuck": {
+"text": "Schmuckstück aus Silber, vor allem zum Verkaufen.",
+"wirkung": "Häufiger Fund in Truhen. Nicht zu verwechseln mit dem magischen Silberschmuck."
+},
+"kletterhaken": {
+"text": "Kletterhaken zum Einschlagen in Fels.",
+"wirkung": "Werden im Bündel zu 20 Stück gefunden.",
+"unsicher": "Im Code keine Verwendung beim Klettern gefunden; dort zählen nur Seil und Strickleiter.",
+"code": "seg105.c"
+},
+"oel": {
+"text": "Lampenöl in einer Bronzeflasche.",
+"wirkung": "Brennstoff für die Laterne (100 Viertelstunden), danach bleibt die Bronzeflasche. Zutat für Vomicum und Hylailer Feuer (2×).",
+"code": "seg107.c"
+},
+"bronzeflasche": {
+"text": "Leere Bronzeflasche.",
+"wirkung": "Zutat für Starken Heiltrank, Vomicum und Expurgicum. Bleibt nach Lampenöl und nach dem Starken Heiltrank übrig.",
+"code": "seg104.c"
+},
+"eisenhelm": {
+"text": "Helm aus Eisen."
+},
+"pike": {
+"text": "Lange Stangenwaffe mit Spitze."
+},
+"proviantpaket": {
+"text": "Proviant für eine Tagesration.",
+"wirkung": "Stillt Hunger. Hat ein Held großen Hunger (über 90), isst er von selbst ein Paket. Jeder Held beginnt mit zwei.",
+"code": "seg002.c"
+},
+"floete": {
+"text": "Flöte, ein Musikinstrument.",
+"wirkung": "Teil der Startausrüstung von Firn- und Waldelfen, sonst ohne Wirkung im Code.",
+"code": "seg106.c"
+},
+"alchimieset": {
+"text": "Grundausrüstung für die Alchimie.",
+"wirkung": "Ohne sie kann kein Held Tränke brauen; die Rezepte müssen zusätzlich im Gepäck sein.",
+"code": "seg104.c"
+},
+"hemd": {
+"text": "Einfaches Hemd.",
+"wirkung": "Heldinnen bekommen zum Start ein Hemd, außer Kriegerinnen und Magierinnen.",
+"code": "seg106.c"
+},
+"hose": {
+"text": "Einfache Hose.",
+"wirkung": "Jeder Held beginnt mit einer Hose.",
+"code": "seg106.c"
+},
+"schuhe": {
+"text": "Ein Paar Schuhe."
+},
+"stiefel": {
+"text": "Ein Paar Stiefel."
+},
+"schneeschuhe": {
+"text": "Schuhwerk für Schnee.",
+"unsicher": "Der Kommentar im Quelltext nennt Schnürschuhe; im Code keine Wirkung gegen Kälte gefunden."
+},
+"lederharnisch": {
+"text": "Lederrüstung für den Körper.",
+"wirkung": "Krieger beginnen damit angelegt.",
+"code": "seg106.c"
+},
+"schuppenruestung": {
+"text": "Rüstung aus überlappenden Metallschuppen."
+},
+"shurinknolleknollengift": {
+"text": "Waffengift aus der Shurinknolle.",
+"wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen (nicht Bogen oder Armbrust). Wirkt 5 Treffer lang mit +60 Schadenspunkten je Treffer, die Glasflasche bleibt. Krieger dürfen es nicht nutzen.",
+"code": "seg107.c"
+},
+"araxgift": {
+"text": "Waffengift Arax.",
+"wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen. Wirkt 5 Treffer lang mit +50 Schadenspunkten je Treffer, die Glasflasche bleibt. Krieger dürfen es nicht nutzen.",
+"code": "seg107.c"
+},
+"angstgift": {
+"text": "Waffengift, das Furcht auslöst.",
+"wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen. Für 5 Treffer: Ein getroffener Gegner bekommt Angst und flieht, statt zusätzlichen Schaden zu nehmen. Krieger dürfen es nicht nutzen.",
+"code": "seg041.c"
+},
+"schlafgift": {
+"text": "Waffengift, das betäuben soll.",
+"wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen. Wirkt im Spiel 5 Treffer lang mit +50 Schadenspunkten je Treffer, nicht als Schlaf. Krieger dürfen es nicht nutzen.",
+"code": "seg041.c"
+},
+"goldleim": {
+"text": "Waffengift Goldleim.",
+"wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen. Wirkt 5 Treffer lang mit +50 Schadenspunkten je Treffer, die Glasflasche bleibt. Krieger dürfen es nicht nutzen.",
+"code": "seg107.c"
+},
+"einbeere": {
+"text": "Vierblättrige Einbeere, ein Heilkraut.",
+"wirkung": "Essen heilt 1W6 LE. Zutat für den Heiltrank (2×), hilft beim Heilen von Dumpfschädel. Kräutersuche: 40 % Chance, bis 4 Stück, Pflanzenkunde-Probe +8. Hexen beginnen mit zwei.",
+"code": "seg108.c"
+},
+"wirselkraut": {
+"text": "Wirselkraut, ein starkes Heilkraut.",
+"wirkung": "Essen heilt 10 LE. Hilft beim Heilen von Frostschäden und Dumpfschädel, Zutat für Starken Heiltrank und Wunderkur (je 2×). Kräutersuche: 30 % Chance, bis 2 Stück, Pflanzenkunde-Probe +4. Druiden beginnen damit.",
+"code": "seg108.c"
+},
+"eitriger_kroetenschemel": {
+"text": "Giftiger Pilz.",
+"wirkung": "Ungenießbar: der Held weigert sich, ihn zu essen. Im Code sonst ohne Nutzen. Kräutersuche: 20 % Chance, bis 2 Stück, Pflanzenkunde-Probe +4.",
+"code": "seg108.c"
+},
+"gulmond_blatt": {
+"text": "Gulmondblatt, ein stärkendes Kraut.",
+"wirkung": "Essen gibt 2 LE und für 12 Stunden KK +2. Mit Jorugawurzel gegen Schlachtenfieber, Zutat für Schlaftrunk und Kraftelixier (2×). Kräutersuche: 15 % Chance, bis 3 Stück, Pflanzenkunde-Probe +8.",
+"code": "seg108.c"
+},
+"tarnele": {
+"text": "Tarnele, ein Kraut für erholsamen Schlaf.",
+"wirkung": "Essen verdoppelt die Erholung in der nächsten Nacht. Hilft gegen Dumpfschädel, Zutat für Heiltrank, Starken Heiltrank und Schlaftrunk. Kräutersuche: 45 % Chance, bis 5 Stück, Pflanzenkunde-Probe +4.",
+"code": "seg108.c"
+},
+"fackel": {
+"text": "Fackel, noch nicht angezündet.",
+"wirkung": "Anzünden über BENUTZEN (braucht ein Zunderkästchen) oder mit dem Zauber Brenne toter Stoff. Brennt dann 10 Viertelstunden (2,5 Stunden) und ist danach verbraucht.",
+"code": "seg107.c"
+},
+"streitkolben": {
+"text": "Streitkolben, eine schwere stumpfe Hiebwaffe.",
+"wirkung": "Startwaffe der Zwerge.",
+"code": "seg106.c"
+},
+"degen": {
+"text": "Degen, eine leichte Fechtwaffe."
+},
+"florett": {
+"text": "Florett, eine sehr leichte Fechtwaffe."
+},
+"kampfstab": {
+"text": "Langer Kampfstab aus Holz.",
+"wirkung": "Zählt zur Waffenart Speer, wird aber anders als der Speer nie geworfen.",
+"code": "seg039.c"
+},
+"kristallkugel": {
+"text": "Kristallkugel, wie sie Hexen und Seher nutzen.",
+"wirkung": "Ausgerüstet gibt sie Gefahrensinn +2. Liegt in Gorahs Hütte (Weg nach Orvil) und gehört zum Lohn des Drachen im Drachenhort.",
+"code": "seg105.c"
+},
+"peitsche": {
+"text": "Lederpeitsche."
+},
+"decke": {
+"text": "Wolldecke."
+},
+"schaufel": {
+"text": "Schaufel zum Graben.",
+"wirkung": "Freiräumen einer Schneewächte dauert mit Schaufel 5 statt 8 Stunden. Mit Hacke, Brecheisen und Wurfbeil geht das Freilegen verschütteter Gänge schneller (Mine in Prem, Hyggeliks Ruine).",
+"code": "seg118.c"
+},
+"goldschmuck": {
+"text": "Schmuckstück aus Gold, vor allem zum Verkaufen.",
+"wirkung": "50 Stück gehören zum verfluchten Gold in Hyggeliks Ruine.",
+"code": "seg089.c"
+},
+"robe_grün_1": {
+"text": "Einfache grüne Robe, Kleidung von Zauberkundigen.",
+"wirkung": "Magier beginnen damit angelegt.",
+"code": "seg106.c"
+},
+"robe_rot": {
+"text": "Teure rote Robe."
+},
+"topfhelm": {
+"text": "Geschlossener Topfhelm aus Metall."
+},
+"lederhelm": {
+"text": "Helm aus gehärtetem Leder."
+},
+"waffenrock": {
+"text": "Gepolsterter Waffenrock, leichter Körperschutz."
+},
+"kettenhemd": {
+"text": "Kettenhemd aus Metallringen."
+},
+"kroetenhaut": {
+"text": "Krötenhaut, eine Rüstung aus besonders behandeltem Leder."
+},
+"plattenzeug": {
+"text": "Arm- und Beinschienen aus Metallplatten."
+},
+"kettenzeug": {
+"text": "Arm- und Beinschutz aus Kettengeflecht."
+},
+"lederzeug": {
+"text": "Arm- und Beinschutz aus Leder."
+},
+"zunderkaestchen": {
+"text": "Kästchen mit Feuerstein und Zunder.",
+"wirkung": "Nötig, um Fackeln und Laternen über BENUTZEN anzuzünden; wird dabei nicht verbraucht. Selbst benutzt zündet es eine Fackel oder Laterne des Helden an.",
+"code": "seg107.c"
+},
+"schleifstein": {
+"text": "Schleifstein für Klingen.",
+"unsicher": "Im Code keine Wirkung gefunden."
+},
+"essbesteck": {
+"text": "Essbesteck."
+},
+"essgeschirr": {
+"text": "Essgeschirr."
+},
+"lakritze": {
+"text": "Lakritze, eine Süßigkeit.",
+"wirkung": "Zutat für Expurgicum und Hylailer Feuer.",
+"code": "seg104.c"
+},
+"bonbons": {
+"text": "Bonbons, eine Süßigkeit."
+},
+"weinflasche": {
+"text": "Eine Flasche Wein.",
+"wirkung": "Stillt Durst und macht betrunken (unter anderem MU, IN, KK +1, KL, CH, FF, GE −1). Zutat für den Schlaftrunk, dabei bleibt eine Glasflasche.",
+"code": "seg108.c"
+},
+"schnapsflasche": {
+"text": "Eine Flasche Schnaps.",
+"wirkung": "Stillt Durst und macht betrunken. Zutat für fast alle Tränke, dabei bleibt eine Glasflasche. Thorwaler beginnen mit einer.",
+"code": "seg104.c"
+},
+"hacke": {
+"text": "Spitzhacke.",
+"wirkung": "Mit Schaufel, Brecheisen und Wurfbeil geht das Freilegen verschütteter Gänge schneller. Eine rostige liegt in Hyggeliks Ruine.",
+"code": "seg091.c"
+},
+"praios_amulett": {
+"text": "Amulett mit dem Zeichen des Sonnengottes Praios.",
+"wirkung": "Liegt in Truhen der Spinnenhöhle.",
+"unsicher": "Laut Kommentar magisch, aber im Code keine Wirkung gefunden."
+},
+"laute": {
+"text": "Laute, ein Musikinstrument."
+},
+"wintermantel": {
+"text": "Warmer Mantel für den Winter.",
+"unsicher": "Im Code kein Schutz gegen Kälte oder Frostschäden gefunden."
+},
+"netz": {
+"text": "Fangnetz, eine Waffe.",
+"wirkung": "Mit dem Dreizack eine mögliche Opfergabe an Efferd in der Piratenhöhle auf Manrek (dort ablegen).",
+"code": "seg105.c"
+},
+"wurfmesser": {
+"text": "Messer zum Werfen.",
+"wirkung": "Wurfwaffe: wird beim Fernangriff geworfen (Probe auf Wurfwaffen); geworfene Waffen bekommt die Gruppe nach einem gewonnenen Kampf zurück. Gaukler beginnen mit zwei.",
+"code": "seg041.c"
+},
+"sichel": {
+"text": "Sichel, ein Erntewerkzeug als Waffe."
+},
+"sense": {
+"text": "Sense, ein Erntewerkzeug als Zweihandwaffe."
+},
+"kriegshammer": {
+"text": "Schwerer Kriegshammer."
+},
+"dreizack": {
+"text": "Dreizack, eine Stoßwaffe.",
+"wirkung": "Mit dem Netz eine mögliche Opfergabe an Efferd in der Piratenhöhle auf Manrek (dort ablegen).",
+"code": "seg105.c"
+},
+"hellebarde": {
+"text": "Hellebarde, eine Stangenwaffe mit Beil und Spitze.",
+"wirkung": "Zählt im Spiel als Axt, aber nicht als Werkzeug beim Brückenbau."
+},
+"dreschflegel": {
+"text": "Dreschflegel, ein Bauernwerkzeug als Waffe."
+},
+"zweililien": {
+"text": "Zweililien, ein Stab mit Klingen an beiden Enden."
+},
+"ochsenherde": {
+"text": "Ochsenherde, eine sehr schwere Zweihandwaffe.",
+"unsicher": "Genaue Bauart nicht im Code; nur die Werte aus den Tabellen sind sicher."
+},
+"basiliskenzunge": {
+"text": "Basiliskenzunge, eine Klingenwaffe.",
+"unsicher": "Bauart nicht im Code; vermutlich ein langer Dolch."
+},
+"ogerfaenger": {
+"text": "Ogerfänger, eine schwere Waffe.",
+"unsicher": "Bauart nicht im Code; nur die Werte aus den Tabellen sind sicher."
+},
+"mengbilar": {
+"text": "Mengbilar, ein Dolch aus dem Süden.",
+"wirkung": "Ein aufgebrauchter Kukris-Mengbilar wird wieder zu einem gewöhnlichen Mengbilar.",
+"code": "seg041.c"
+},
+"schwerer_dolch": {
+"text": "Schwerer Dolch mit breiter Klinge."
+},
+"rondrakamm": {
+"text": "Rondrakamm, ein Zweihandschwert der Rondra-Geweihten."
+},
+"entermesser": {
+"text": "Entermesser, ein kurzer Säbel der Seeleute."
+},
+"bastardschwert": {
+"text": "Bastardschwert, ein Anderthalbhänder.",
+"wirkung": "Liegt in einer Truhe bei einer verfallenen Hütte am Weg von Ala. Nicht zu verwechseln mit dem magischen Bastardschwert.",
+"code": "seg112.c"
+},
+"tuzakmesser": {
+"text": "Tuzakmesser, ein langes Schwert aus Maraskan."
+},
+"rabenschnabel": {
+"text": "Rabenschnabel, ein Streithammer mit Dorn."
+},
+"brabakbengel": {
+"text": "Brabakbengel, eine schwere Keule mit Metallbeschlag."
+},
+"rapier": {
+"text": "Rapier, eine schlanke Stichwaffe.",
+"wirkung": "Startwaffe von Streunern und Auelfen.",
+"code": "seg106.c"
+},
+"khunchomer": {
+"text": "Khunchomer, ein tulamidischer Säbel."
+},
+"doppelkhunchomer": {
+"text": "Doppelkhunchomer, ein großer zweihändiger Säbel."
+},
+"schleuder": {
+"text": "Schleuder für Steine.",
+"wirkung": "Im Spiel unbrauchbar: Die nötigen Steine gibt es nicht, der Fernangriff scheitert immer (noch nicht behoben, FIX_0393).",
+"code": "seg041.c"
+},
+"seil": {
+"text": "Seil.",
+"wirkung": "Hilft aus Fallgruben und an Abstiegen in Dungeons, fängt Abstürze beim Klettern auf Reisen ab, beim Brückenbau werden zwei verbraucht (Seile und Strickleitern zählen zusammen).",
+"code": "seg075.c"
+},
+"shurinknolle": {
+"text": "Shurinknolle, eine giftige Knolle.",
+"wirkung": "Giftig, der Held isst sie nicht. Zutat für Gegengift, Vomicum, Expurgicum (2×) und Miasthmaticum. Kräutersuche: 12 % Chance, bis 2 Stück, Pflanzenkunde-Probe +8.",
+"code": "seg104.c"
+},
+"belmart_blatt": {
+"text": "Belmartblatt, ein Kraut gegen Gift.",
+"wirkung": "Essen heilt eine Vergiftung durch eines der fünf Waffengifte (Shurin, Arax, Angst, Schlaf, Goldleim). Hilft gegen Dumpfschädel, Zutat für die Wunderkur. Kräutersuche: 12 % Chance, bis 3 Stück, Pflanzenkunde-Probe +8.",
+"code": "seg108.c"
+},
+"donfstengel": {
+"text": "Donfstengel, ein Heilkraut.",
+"wirkung": "Roh ungenießbar. Einziges Kraut gegen Paralyse, hilft auch gegen Dumpfschädel. Zutat für Wunderkur und Mutelixier. Kräutersuche: 10 % Chance, bis 2 Stück, Pflanzenkunde-Probe +9.",
+"code": "seg104.c"
+},
+"menchalkaktus": {
+"text": "Menchalkaktus, ein starkes Gegengift.",
+"wirkung": "Essen heilt eine bestehende Vergiftung, auch durch starke Gifte. Hilft gegen Dumpfschädel, Zutat für Gegengift (2×).",
+"code": "seg108.c"
+},
+"alraune": {
+"text": "Alraune, eine giftige Zauberwurzel.",
+"wirkung": "Giftig, der Held isst sie nicht. Zutat für viele Tränke, z. B. Zaubertrank (2×), Starker Zaubertrank (3×), Expurgicum (2×). Kräutersuche: 5 % Chance, bis 1 Stück, Pflanzenkunde-Probe +15.",
+"code": "seg104.c"
+},
+"atmonbluete": {
+"text": "Atmonblüte, ein belebendes Kraut.",
+"wirkung": "Essen gibt für 5 Stunden +2 auf alle Körpertalente (Akrobatik bis Zechen).",
+"code": "seg108.c"
+},
+"ilmenblatt": {
+"text": "Blatt einer Heilpflanze, Zutat für die Alchimie.",
+"wirkung": "Roh nicht essbar. Zutat für Miasthmaticum und Mutelixier.",
+"code": "seg104.c"
+},
+"finagebaemchen": {
+"text": "Kleines Kraut, Zutat für Elixiere.",
+"wirkung": "Roh nicht essbar. Zutat für Mut- und Kraftelixier; beim Heilen von Dumpfschädel reicht es als Heilkraut.",
+"code": "seg104.c"
+},
+"jorugawurzel": {
+"text": "Seltene Heilwurzel.",
+"wirkung": "Roh nicht essbar. Heilkraut gegen Dumpfschädel und Tollwut, zusammen mit Gulmondblatt gegen Schlachtenfieber; Zutat der Wunderkur. Kann an einigen Reisestellen gesammelt werden.",
+"code": "seg104.c"
+},
+"thonnysbluete": {
+"text": "Blüte mit magischer Kraft.",
+"wirkung": "Wer kein Magier ist, braucht sie zum Meditieren (LE in AE umwandeln). Zutat für Zaubertrank und starken Zaubertrank.",
+"unsicher": "Essen scheint im Code keine Wirkung zu haben.",
+"code": "seg098.c"
+},
+"lotusbluete": {
+"text": "Giftige Blüte.",
+"wirkung": "Gilt als giftig: Helden weigern sich, sie zu essen. Sonst keine Verwendung im Code.",
+"code": "seg108.c"
+},
+"zauberstab": {
+"text": "Stab des Magiers, Startausrüstung jedes Magiers.",
+"wirkung": "Unzerbrechlich. Trägt die Stabzauber des Magiers, ihre Stufe zeigt die Beschreibung an.",
+"code": "seg106.c"
+},
+"skraja": {
+"text": "Kurzes thorwalsches Beil, Startwaffe der Thorwaler."
+},
+"kriegsbeil": {
+"text": "Einhändiges Kampfbeil.",
+"wirkung": "Gilt auf Reisen als Axt, etwa zum Fällen eines Baums oder für den Brückenbau.",
+"code": "seg109.c"
+},
+"orknase": {
+"text": "Schwere Axt der Orks.",
+"wirkung": "Nur mit Fehlerbehebung (M302de_ORIGINAL_BUGFIX) als Axt für Reiseereignisse anerkannt. Liegt in der Zwingfeste.",
+"code": "seg109.c"
+},
+"schneidzahn": {
+"text": "Wurfbeil.",
+"wirkung": "Wurfwaffe: geht beim Werfen aus der Hand und liegt nach dem Kampf am Boden.",
+"code": "seg041.c"
+},
+"robbentoeter": {
+"text": "Jagdwaffe der Firnelfen, ihre Startwaffe."
+},
+"wolfsmesser": {
+"text": "Langes Jagdmesser."
+},
+"hexenbesen": {
+"text": "Besen der Hexe, Startausrüstung jeder Hexe, als Stumpfwaffe nutzbar.",
+"wirkung": "Unzerbrechlich.",
+"code": "seg042.c"
+},
+"lotusgift": {
+"text": "Starkes Waffengift.",
+"wirkung": "Benutzen vergiftet die Waffe in der rechten Hand für 5 Treffer, jeder Treffer macht 100 Schadenspunkte mehr (10 × Giftstärke 10). Gibt ein Glasfläschchen zurück.",
+"code": "seg107.c"
+},
+"kukris": {
+"text": "Sehr starkes Waffengift.",
+"wirkung": "Benutzen vergiftet die Waffe in der rechten Hand für 5 Treffer, jeder Treffer macht 120 Schadenspunkte mehr (Giftstärke 12). Gibt ein Glasfläschchen zurück.",
+"code": "seg107.c"
+},
+"bannstaub": {
+"text": "Das stärkste Waffengift des Spiels.",
+"wirkung": "Benutzen vergiftet die Waffe in der rechten Hand für 5 Treffer, jeder Treffer macht 150 Schadenspunkte mehr (Giftstärke 15). Gibt ein Glasfläschchen zurück.",
+"code": "seg107.c"
+},
+"kroetenschemelgift": {
+"text": "Waffengift aus dem Krötenschemel-Pilz.",
+"wirkung": "Benutzen vergiftet die Waffe in der rechten Hand für 5 Treffer, jeder Treffer macht 40 Schadenspunkte mehr (Giftstärke 4). Gibt ein Glasfläschchen zurück.",
+"code": "seg107.c"
+},
+"heiltrank": {
+"text": "Einfacher Heiltrank.",
+"wirkung": "Gibt bis zu 10 verlorene LE zurück (fest, nicht gewürfelt). Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"starker_heiltrank": {
+"text": "Starker Heiltrank.",
+"wirkung": "Heilt 1W20+10 LE, höchstens bis zum Maximum. Die Bronzeflasche bleibt.",
+"code": "seg108.c"
+},
+"mu_elixier": {
+"text": "Elixier für Mut.",
+"wirkung": "MU +5 für eine Stunde. Das Glasfläschchen bleibt. Mit Fix 404 erneuert ein zweites Elixier nur die Dauer.",
+"code": "seg108.c"
+},
+"kl_elixier": {
+"text": "Elixier für Klugheit.",
+"wirkung": "KL +5 für eine Stunde. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"ch_elixier": {
+"text": "Elixier für Charisma.",
+"wirkung": "CH +5 für eine Stunde. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"ff_elixier": {
+"text": "Elixier für Fingerfertigkeit.",
+"wirkung": "FF +5 für eine Stunde. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"ge_elixier": {
+"text": "Elixier für Gewandtheit.",
+"wirkung": "GE +5 für eine Stunde. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"in_elixier": {
+"text": "Elixier für Intuition.",
+"wirkung": "IN +5 für eine Stunde. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"kk_elixier": {
+"text": "Elixier für Körperkraft.",
+"wirkung": "KK +5 für eine Stunde. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"zaubertrank": {
+"text": "Trank, der Astralenergie zurückgibt.",
+"wirkung": "Nur für Zauberkundige (Hexe, Druide, Magier, Elfen): bis zu 10 AE zurück. Bei anderen ohne Wirkung, aber verbraucht.",
+"code": "seg108.c"
+},
+"zaubertrank_stark": {
+"text": "Starker Zaubertrank.",
+"wirkung": "Nur für Zauberkundige: bis zu 30 AE zurück. Bei anderen ohne Wirkung, aber verbraucht.",
+"code": "seg108.c"
+},
+"olginwurzel": {
+"text": "Heilwurzel.",
+"wirkung": "Roh nicht essbar. Beim Heilen von Dumpfschädel reicht sie als Heilkraut.",
+"code": "seg104.c"
+},
+"kairanhalm": {
+"text": "Seltener Halm mit magischer Kraft.",
+"wirkung": "Roh nicht essbar. Zutat für Zaubertrank, starken Zaubertrank und Miasthmaticum. Kann an einer Reisestelle gesammelt werden.",
+"code": "seg104.c"
+},
+"bastardschwert_magisch": {
+"text": "Magisches Bastardschwert aus Daspota.",
+"wirkung": "Die Analyse lobt es, laut Kommentar im Code ist es aber kaum besser als ein gewöhnliches.",
+"code": "seg099.c"
+},
+"orknase_magisch": {
+"text": "Magische Orknase aus Daspota: mehr Wucht, schlechtere Handhabung.",
+"wirkung": "Unzerbrechlich. Mit Fehlerbehebung auch als Axt für Reiseereignisse anerkannt.",
+"code": "seg042.c"
+},
+"kurzschwert_magisch": {
+"text": "Magisches Kurzschwert aus Daspota.",
+"wirkung": "Verbessert die Attacke (laut Kommentar AT +2) und ist unzerbrechlich.",
+"code": "seg042.c"
+},
+"sichel_magisch": {
+"text": "Druidische Sichel aus Daspota.",
+"wirkung": "Schon im Gepäck: Pflanzenkunde +3.",
+"code": "seg105.c"
+},
+"amulett_anti_ignifaxius": {
+"text": "Amulett mit sechs blauen Steinen, soll gegen Ignifaxius schützen.",
+"wirkung": "Die Analyse nennt Schutz vor Ignifaxius, im Code ist aber keine Wirkung zu finden.",
+"code": "seg099.c"
+},
+"amulett_mr_bonus": {
+"text": "Schutzamulett mit gelbem Stern.",
+"wirkung": "Schon im Gepäck: MR +5.",
+"code": "seg105.c"
+},
+"knochen_mit_rune": {
+"text": "Knochen mit eingeritzter Rune, aus Gorahs Truhe.",
+"wirkung": "Beweis für Umbrik Siebenstein: Er nimmt ihn und gibt dafür sein Empfehlungsschreiben an Tiomar. Wird nicht als Kampfbeute angeboten.",
+"code": "seg072.c"
+},
+"ring_rot": {
+"text": "Roter Schutzring, bei Thorwalern beliebt.",
+"wirkung": "An der Hand getragen MR +2. Benutzen wirkt Arcano Psychostabilis auf einen Helden, 5 Ladungen.",
+"code": "seg107.c"
+},
+"expurgicum": {
+"text": "Alchimistisches Mittel für die Waffe.",
+"wirkung": "Benutzen bestreicht die Waffe in der rechten Hand: Der nächste Treffer macht 1W6+2 Schaden mehr. Die Bronzeflasche bleibt.",
+"code": "seg041.c"
+},
+"rezept_fuer_expurgicum": {
+"text": "Rezept für Expurgicum.",
+"wirkung": "Mit Alchimieset: Bronzeflasche, Lakritze, 2 Shurinknollen, 2 Alraunen. Probe +8, 0 AE, 48 Stunden.",
+"code": "seg104.c"
+},
+"vomicum": {
+"text": "Starkes alchimistisches Mittel für die Waffe.",
+"wirkung": "Benutzen bestreicht die Waffe in der rechten Hand: Der nächste Treffer macht 1W20+5 Schaden mehr. Die Bronzeflasche bleibt.",
+"code": "seg041.c"
+},
+"rezept_fuer_vomicum": {
+"text": "Rezept für Vomicum.",
+"wirkung": "Mit Alchimieset: Bronzeflasche, Lampenöl, Shurinknolle, Alraune. Probe +5, 0 AE, 8 Stunden. Liegt in einer Truhe in einer verfallenen Hütte am Weg bei Ala.",
+"code": "seg104.c"
+},
+"dokument_einhorn": {
+"text": "Schreiben über das Einhorn.",
+"wirkung": "Lesen zeigt einen Hinweis, wie das Einhorn helfen kann.",
+"code": "seg107.c"
+},
+"silberner_stirnreif_1": {
+"text": "Silberner Stirnreif elfischer Machart.",
+"wirkung": "Kann am Kopf getragen werden. Benutzen wirkt Armatrutz auf einen Helden, 3 Ladungen.",
+"code": "seg107.c"
+},
+"saebel_magisch": {
+"text": "Magischer Säbel gegen Untote.",
+"wirkung": "Gegen Skelette und Zombies 1 Schadenspunkt mehr.",
+"unsicher": "Laut Kommentar im Spiel wohl nicht zu finden.",
+"code": "seg041.c"
+},
+"amulett_feuerbann": {
+"text": "Amulett mit dem Hexenzauber Feuerbann.",
+"wirkung": "Soll Feuerschaden größtenteils abfangen, im Code ist aber keine Wirkung zu finden.",
+"code": "seg099.c"
+},
+"amulett_flim_flam": {
+"text": "Amulett mit dem Zauber Flim Flam Funkel, aus dem Totenschiff.",
+"wirkung": "Benutzen wirkt Flim Flam (Licht), 6 Ladungen.",
+"code": "seg107.c"
+},
+"amulett_travia": {
+"text": "Goldenes Kreuz aus der Wolfshöhle.",
+"wirkung": "Wer es trägt, muss weder essen noch trinken.",
+"code": "seg002.c"
+},
+"schuldbuch": {
+"text": "Schuldbuch eines Verstorbenen, aus der Wolfshöhle.",
+"wirkung": "Beim ersten Lesen 15 AP für jeden Helden, und der Informant Hjore Ahrensson wird bekannt. Hjore fragt im Gespräch danach.",
+"code": "seg107.c"
+},
+"rote_mondscheibe": {
+"text": "Rote Scheibe aus der Orkhöhle.",
+"wirkung": "Ohne Wirkung im Code, laut Kommentar eine falsche Spur."
+},
+"zweihaender_magisch": {
+"text": "Magischer Zweihänder aus der Orkhöhle.",
+"wirkung": "Laut Analyse unzerbrechlich.",
+"code": "seg099.c"
+},
+"orkdokument": {
+"text": "Aufmarschplan der Orks.",
+"wirkung": "Lesen braucht eine Sprachen-Probe +4; beim ersten Erfolg 20 AP für die Gruppe. Wer ihn gelesen hat, kann vor der Entscheidungsschlacht bis zum richtigen Tag warten.",
+"code": "seg107.c"
+},
+"gegengift": {
+"text": "Trank gegen Gifte.",
+"wirkung": "Heilt Shurinknollengift, Arax, Angstgift und Schlafgift, nicht die stärkeren Gifte. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"das_schwert_grimring": {
+"text": "Hyggeliks Schwert, Ziel der Hauptgeschichte.",
+"wirkung": "Unzerbrechlich, gegen Orks 5 Schaden mehr, im Endkampf noch einmal 5 mehr. Wer es trägt, führt das Duell gegen den Orkhäuptling.",
+"code": "seg116.c"
+},
+"totenkopfguertel": {
+"text": "Magischer Gürtel mit Totenkopf.",
+"wirkung": "Getragen TA −4. Schon im Gepäck machen Skelette und Zombies dem Träger keinen Schaden.",
+"code": "seg041.c"
+},
+"kraftguertel": {
+"text": "Gürtel der Kraft aus der Drachenhöhle.",
+"wirkung": "Getragen KK +5.",
+"code": "seg105.c"
+},
+"magischer_brotbeutel": {
+"text": "Beutel, der nie leer wird.",
+"wirkung": "Hat jemand in der Gruppe ihn, muss die Gruppe nicht essen.",
+"unsicher": "Laut Kommentar im Spiel nicht zu finden; Benutzen läuft fehlerhaft in die Wirkung des Staubbeutels.",
+"code": "seg002.c"
+},
+"magischer_wasserschlauch": {
+"text": "Wasserschlauch, der nie leer wird.",
+"wirkung": "Hat jemand in der Gruppe ihn, muss die Gruppe unterwegs nicht trinken.",
+"unsicher": "Laut Kommentar im Spiel nicht zu finden.",
+"code": "seg002.c"
+},
+"rezept_fuer_heiltrank": {
+"text": "Rezept für einen Heiltrank.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, 2 Einbeeren, Tarnele, Schnaps. Probe +2, 5 AE, 8 Stunden.",
+"code": "seg104.c"
+},
+"schreiben_von_jadra": {
+"text": "Schreiben von Jadra, erhält man im Magistrat von Thorwal.",
+"wirkung": "Öffnet den Zugang zum Zeughaus in Thorwal.",
+"code": "seg068.c"
+},
+"amulett_einfach": {
+"text": "Goldenes Kreuz ohne Zauber.",
+"wirkung": "Keine Wirkung.",
+"code": "seg099.c"
+},
+"lobpreisungen": {
+"text": "Finsteres Buch: die 13 Lobpreisungen des Namenlosen.",
+"wirkung": "Lesen zeigt nur den Titel.",
+"code": "seg107.c"
+},
+"mitgliederliste": {
+"text": "Mitgliederliste des Kults des Namenlosen.",
+"wirkung": "Lesen zeigt nur, worum es sich handelt.",
+"code": "seg107.c"
+},
+"dokument_2": {
+"text": "Unlesbares Dokument.",
+"unsicher": "Im Code keine Verwendung gefunden; Zweck unklar."
+},
+"seekarte": {
+"text": "Seekarten einer unbekannten Gegend, aus der Piratenhöhle.",
+"wirkung": "Lesen zeigt nur eine Beschreibung.",
+"code": "seg107.c"
+},
+"kukrisdolch": {
+"text": "Mit Kukris vergifteter Dolch.",
+"wirkung": "Der erste Treffer gegen einen Gegner macht 1000 Schaden, danach wird er zum gewöhnlichen Dolch.",
+"code": "seg041.c"
+},
+"schlüssel_gelb": {
+"text": "Gelber Schlüssel, Beute aus Kämpfen in der Zwingfeste.",
+"unsicher": "Im C-Code keine Sonderbehandlung gefunden."
+},
+"goldener_schluessel": {
+"text": "Goldener Schlüssel aus einem Geheimfach im Daspota-Schatz.",
+"unsicher": "Im C-Code keine Verwendung gefunden. Nicht zu verwechseln mit goldschluessel."
+},
+"helm_verflucht": {
+"text": "Verfluchter Helm.",
+"wirkung": "Getragen CH −1.",
+"code": "seg105.c"
+},
+"kettenhemd_verflucht": {
+"text": "Verfluchtes Kettenhemd aus der Drachenhöhle.",
+"wirkung": "Gegen Skelette und Zombies 3 Schadenspunkte weniger, aber getragen kostet es jede Stunde 1 LE.",
+"code": "seg002.c"
+},
+"kettenhemd_magisch": {
+"text": "Magisches, auffallend leichtes Kettenhemd aus dem Daspota-Schatz."
+},
+"schwert_magisch": {
+"text": "Magisches Schwert aus der Drachenhöhle.",
+"wirkung": "Die Analyse nennt es wirksam gegen Untote, im Code ist aber keine Wirkung zu finden.",
+"code": "seg099.c"
+},
+"kukris_mengbilar": {
+"text": "Mit Kukris vergifteter Mengbilar.",
+"wirkung": "Der erste Treffer gegen einen Gegner macht 1000 Schaden, danach wird er zum gewöhnlichen Mengbilar.",
+"code": "seg041.c"
+},
+"platinschluessel": {
+"text": "Platinschlüssel aus dem Drachenhort.",
+"wirkung": "Befreit den gefangenen Drachen. Er belohnt mit 2 Heiltränken, Zaubertrank, magischem Wurfdolch, Kristallkugel und 200 Dukaten.",
+"code": "seg085.c"
+},
+"rezept_fuer_gegengift": {
+"text": "Rezept für Gegengift.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, 2 Menchal, Alraune, Shurinknolle. Probe +5, 10 AE, 24 Stunden.",
+"code": "seg104.c"
+},
+"rezept_fuer_hylailer_feuer": {
+"text": "Rezept für Hylailer Feuer.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, 2 Schnaps, Lakritze, 2 Lampenöl. Probe +5, 0 AE, 8 Stunden.",
+"code": "seg104.c"
+},
+"rezept_fuer_kraftelixier": {
+"text": "Rezept für ein Kraftelixier.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, Finage, Alraune, 2 Gulmondblätter. Probe +8, 15 AE, 48 Stunden.",
+"code": "seg104.c"
+},
+"rezept_fuer_mutelixier": {
+"text": "Rezept für ein Mutelixier.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, Finage, Alraune, Donf, Ilmenblatt. Probe +7, 12 AE, 48 Stunden.",
+"code": "seg104.c"
+},
+"rezept_fuer_zaubertrank": {
+"text": "Rezept für einen Zaubertrank.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, 2 Alraunen, 2 Kairan, Thonnys. Probe +8, 7 AE, 48 Stunden.",
+"code": "seg104.c"
+},
+"ring_blau": {
+"text": "Blauer Ring aus der Zwingfeste.",
+"wirkung": "Nicht magisch, keine Wirkung im Code.",
+"code": "seg087.c"
+},
+"schlüssel_silbern": {
+"text": "Silberner Schlüssel.",
+"unsicher": "Im C-Code keine Verwendung und kein Fundort gefunden."
+},
+"eisenschluessel_1": {
+"text": "Eisenschlüssel aus der Piratenhöhle.",
+"wirkung": "Schließt die Tür zur Schatzkammer der Piratenhöhle auf (mit Fix 432 auf dem richtigen Feld).",
+"code": "seg076.c"
+},
+"eisenschluessel_2": {
+"text": "Zweiter Eisenschlüssel, Beute in der Piratenhöhle.",
+"unsicher": "Im C-Code keine Sonderbehandlung gefunden."
+},
+"roter_schluessel": {
+"text": "Roter Schlüssel, Beute in der Kultstätte des Namenlosen.",
+"unsicher": "Im C-Code keine Sonderbehandlung gefunden."
+},
+"bronzeschluessel": {
+"text": "Bronzeschlüssel aus der Orkhöhle.",
+"wirkung": "Öffnet dort Truhen ohne Schlösser-Probe, eine davon enthält 853 Silbertaler.",
+"code": "seg083.c"
+},
+"silberhelm": {
+"text": "Magischer Silberhelm aus der Wolfshöhle.",
+"wirkung": "Laut Kommentar darf ihn jede Heldenklasse tragen.",
+"code": "seg080.c"
+},
+"silberstreitkolben": {
+"text": "Silberner Streitkolben aus der verfallenen Herberge.",
+"wirkung": "Gegen Skelette 4 Schadenspunkte mehr.",
+"code": "seg041.c"
+},
+"silberschmuck_magisch": {
+"text": "Magischer Silberschmuck, Schutz gegen Untote.",
+"wirkung": "Getragen TA −2.",
+"code": "seg105.c"
+},
+"speer_magisch": {
+"text": "Magischer Speer aus der Spinnenhöhle.",
+"wirkung": "Soll Macht über Spinnentiere haben, im Code ist aber keine Wirkung zu finden.",
+"code": "seg099.c"
+},
+"stirnreif_mr_bonus": {
+"text": "Stirnreif mit dauerhaftem Arcano Psychostabilis.",
+"wirkung": "Am Kopf getragen MR +2.",
+"code": "seg105.c"
+},
+"wurfdolch_magisch": {
+"text": "Magischer Wurfdolch.",
+"wirkung": "Erleichtert das Zielen. Geht beim Werfen aus der Hand. Teil der Belohnung des Drachen.",
+"code": "seg041.c"
+},
+"goldschluessel": {
+"text": "Goldschlüssel aus dem Totenschiff.",
+"wirkung": "Öffnet dort eine Truhe. Nicht zu verwechseln mit goldener_schluessel.",
+"code": "seg077.c"
+},
+"ring_grün": {
+"text": "Grüner Ring gegen magisches Feuer, aus der Drachenhöhle.",
+"wirkung": "Mit Fix 218 schützt er am Hebel im Drachenhort vor verbrannten Händen, sonst ist keine Wirkung zu finden.",
+"code": "seg085.c"
+},
+"beutel": {
+"text": "Beutel mit magischem Staub.",
+"wirkung": "In der ersten Ebene der Ruine des Schwarzmagiers öffnet er einen Durchgang. Benutzt man ihn woanders, ist er trotzdem verbraucht und der Weg später versperrt.",
+"code": "seg107.c"
+},
+"buch_piraten": {
+"text": "Alte Bücher über die Beute der Daspota-Piraten.",
+"wirkung": "Lesen zeigt nur eine Beschreibung.",
+"code": "seg107.c"
+},
+"antikrankheitselixier": {
+"text": "Elixier gegen Krankheiten.",
+"wirkung": "Heilt die Krankheit des Helden, egal welche. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"buch_kaisersprueche_hals": {
+"text": "Buch „Kaisersprüche Hals“ aus dem Daspota-Schatz.",
+"wirkung": "Lesen zeigt nur den Titel.",
+"code": "seg107.c"
+},
+"kristall": {
+"text": "Kristall aus der Spinnenhöhle.",
+"wirkung": "Mit genau 4 Kristallen im Rucksack des ersten Helden öffnet sich dort eine Truhe ohne Falle. Am Altar kann man sie ablegen, das löst einen Kampf aus.",
+"code": "seg079.c"
+},
+"mu_elixier_schlecht": {
+"text": "Verdorbenes Mutelixier.",
+"wirkung": "MU −7 für eine Stunde. Liegt in der Ruine des Schwarzmagiers.",
+"code": "seg108.c"
+},
+"kl_elixier_schlecht": {
+"text": "Verdorbenes Klugheitselixier.",
+"wirkung": "KL −7 für eine Stunde.",
+"code": "seg108.c"
+},
+"ch_elixier_schlecht": {
+"text": "Verdorbenes Charismaelixier.",
+"wirkung": "CH −7 für eine Stunde.",
+"code": "seg108.c"
+},
+"ff_elixier_schlecht": {
+"text": "Verdorbenes Elixier der Fingerfertigkeit.",
+"wirkung": "FF −7 für eine Stunde.",
+"code": "seg108.c"
+},
+"ge_elixier_schlecht": {
+"text": "Verdorbenes Gewandtheitselixier.",
+"wirkung": "GE −7 für eine Stunde.",
+"code": "seg108.c"
+},
+"in_elixier_schlecht": {
+"text": "Verdorbenes Intuitionselixier.",
+"wirkung": "IN −7 für eine Stunde.",
+"code": "seg108.c"
+},
+"kk_elixier_schlecht": {
+"text": "Verdorbenes Kraftelixier.",
+"wirkung": "KK −7 für eine Stunde.",
+"code": "seg108.c"
+},
+"robe_grün_2": {
+"text": "Grüne Robe.",
+"unsicher": "Laut Kommentar wohl nicht im Spiel zu finden."
+},
+"goldener_schild": {
+"text": "Goldener Schild aus dem Tempel des Namenlosen.",
+"unsicher": "Laut Kommentar darf ihn jede Heldenklasse tragen; im Code nicht geprüft."
+},
+"empfehlungsschreiben_hetmann": {
+"text": "Empfehlungsschreiben von Hetmann Tronde.",
+"wirkung": "Öffnet das Zeughaus in Thorwal, und der Informant Jurge Torfinsson spricht anders mit der Gruppe.",
+"code": "seg072.c"
+},
+"wunderkur": {
+"text": "Seltenes Allheilmittel.",
+"wirkung": "Füllt die LE ganz auf und hebt die Senkung der Höchst-LE durch Hunger auf. Heilt Dumpfschädel und Blaue Keuche sowie die schwächeren Gifte bis Krötenschemel. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"schlaftrunk": {
+"text": "Trank für tiefen Schlaf.",
+"wirkung": "Doppelte Erholung in den nächsten drei Nächten. Das Glasfläschchen bleibt.",
+"code": "seg108.c"
+},
+"miasthmaticum": {
+"text": "Fläschchen mit Giftnebel.",
+"wirkung": "Nur im Kampf, aus der linken Hand: 1W6+4 Schaden am Ziel, dann verbraucht.",
+"code": "seg043.c"
+},
+"hylailer_feuer": {
+"text": "Alchimistisches Brandgeschoss.",
+"wirkung": "Nur im Kampf, aus der linken Hand: 20 Schaden am Ziel, dann verbraucht.",
+"code": "seg043.c"
+},
+"rezept_fuer_starken_heiltrank": {
+"text": "Rezept für einen starken Heiltrank, von Olimone im Sumpf.",
+"wirkung": "Mit Alchimieset: Bronzeflasche, 2 Wirselkräuter, Tarnele, Schnaps, Alraune. Probe +5, 12 AE, 24 Stunden.",
+"code": "seg104.c"
+},
+"rezept_fuer_wunderkur": {
+"text": "Rezept für eine Wunderkur.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, 2 Wirselkräuter, Donf, Belmart, Alraune, Joruga. Probe +10, 25 AE, 72 Stunden.",
+"code": "seg104.c"
+},
+"rezept_fuer_schlaftrunk": {
+"text": "Rezept für einen Schlaftrunk.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, Wein, Gulmondblatt, Tarnele. Probe +2, 2 AE, 8 Stunden.",
+"code": "seg104.c"
+},
+"rezept_fuer_starker_zaubertrank": {
+"text": "Rezept für einen starken Zaubertrank.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, 3 Alraunen, 3 Kairan, Thonnys. Probe +12, 15 AE, 120 Stunden.",
+"code": "seg104.c"
+},
+"rezept_fuer_miasthmaticum": {
+"text": "Rezept für Miasthmaticum.",
+"wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, Kairan, Ilmenblatt, Shurinknolle, Alraune. Probe +6, 0 AE, 48 Stunden.",
+"code": "seg104.c"
+},
+"silberner_stirnreif_2": {
+"text": "Silberner Stirnreif elfischer Machart, aus der Spinnenhöhle.",
+"wirkung": "Kann am Kopf getragen werden. Benutzen wirkt Armatrutz auf einen Helden, 3 Ladungen.",
+"code": "seg107.c"
+},
+"buch_heptagon": {
+"text": "Zauberbuch aus der Spinnenhöhle.",
+"wirkung": "Lesen erhöht den Zauber Heptagon und Krötenei um 2, das Buch ist danach weg.",
+"code": "seg107.c"
+},
+"empfehlungsschreiben_siebenstein": {
+"text": "Empfehlungsschreiben von Umbrik Siebenstein an Tiomar.",
+"wirkung": "Zeigt man es Tiomar Swafnildsson, gibt er ein Kartenteil.",
+"code": "seg072.c"
+},
+"schwarze_statuette": {
+"text": "Schwarze Figur aus der Kultstätte des Namenlosen.",
+"wirkung": "Beweis für die Informantin Eliane Windenbeck.",
+"code": "seg072.c"
+},
+"laterne_brennend": {
+"text": "Brennende Laterne, Licht im Dungeon.",
+"wirkung": "Brennt ab und erlischt. Benutzen mit Lampenöl füllt sie neu (Zähler 100); die Bronzeflasche bleibt.",
+"code": "seg107.c"
+},
+"dukaten": {
+"text": "Goldmünzen in Truhen.",
+"wirkung": "Werden nicht ins Gepäck gelegt, sondern als Geld gutgeschrieben: 1 Dukat = 100 Heller.",
+"code": "seg092.c"
+},
+"200_pfeile": {
+"text": "Bündel aus 200 Pfeilen.",
+"wirkung": "Wird beim Verteilen in 200 einzelne Pfeile umgewandelt.",
+"code": "seg105.c"
+},
+"50_bolzen": {
+"text": "Bündel aus 50 Armbrustbolzen.",
+"wirkung": "Wird beim Verteilen in 50 einzelne Bolzen umgewandelt.",
+"code": "seg105.c"
+},
+"20_kletterhaken": {
+"text": "Bündel aus 20 Kletterhaken.",
+"wirkung": "Wird beim Verteilen in 20 einzelne Kletterhaken umgewandelt.",
+"code": "seg105.c"
+}
+},
+"gesichter": {
+"ritter": {
+"text": "Wachen vor dem Haus von Ugdalf in Thorwal, außerdem eine Wache in Daspota (DASPOTA1.TLK). Achtung: dialog_kurz mit Bild 0 zeigt gar kein Bild.",
+"code": "seg068.c, seg097.c"
+},
+"lachende_thorwalerin": {
+"text": "Sterbende Abenteurerin auf dem Weg Daspota–Rybon (Reiseereignis 44, Hinweis auf den Daspota-Schatz), außerdem eine Wache in Daspota.",
+"code": "seg110.c"
+},
+"soldat": {
+"text": "Wache in Daspota (DASPOTA1.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"mann_mit_narbe": {
+"text": "Alrik Derondan in der Kneipe von Phexcaer, außerdem der Tischler in Daspota.",
+"code": "seg071.c"
+},
+"mann_mit_pelzkappe": {
+"text": "Straßenhändler mit Bauchladen (Stadtereignis), Spieler in Daspota, Räuber im Wald (Reiseereignis 77) und Schäfer (Reiseereignis 122).",
+"code": "seg067.c, seg112.c, seg114.c"
+},
+"kapuze_grau": {
+"text": "Gestalt mit grauer Kapuze.",
+"code": "-",
+"unsicher": "Verwendung im Code und in den TLK-Dateien nicht gefunden."
+},
+"kapuze_braun": {
+"text": "Tempeldiener im Phextempel von Phexcaer.",
+"code": "seg071.c"
+},
+"kapuze_glühende_augen": {
+"text": "Kapuzengestalt mit glühenden Augen.",
+"code": "-",
+"unsicher": "Verwendung im Code und in den TLK-Dateien nicht gefunden."
+},
+"kapuze_rot": {
+"text": "Ektor Gremob im Phextempel von Phexcaer.",
+"code": "seg071.c"
+},
+"mann_blond_schnauzbart": {
+"text": "Abenteurer am Wegrand (Reiseereignis 33, Vilnheim–Phexcaer), außerdem der Lagerhalter in Daspota.",
+"code": "seg110.c"
+},
+"jäger": {
+"text": "Jäger in mehreren Reiseereignissen (z. B. 2, Berghütte bei Ottarje–Orvil, Jäger am Lager) und der Wirt im Schankraum (TAVERN.TLK).",
+"code": "seg109.c, seg111.c, seg116.c"
+},
+"alter_seemann": {
+"text": "Hafenmeister, einsamer Wanderer (Reiseereignis), Schmied und Händler (SCHMIED, GHANDEL, KHANDEL, WHANDEL.TLK, Schmied in Daspota).",
+"code": "seg063.c, seg110.c"
+},
+"frau_mit_kapuze": {
+"text": "Geweihte im Phextempel von Phexcaer, junge Frau (Stadtereignis) und Olimone (Reiseereignis).",
+"code": "seg071.c, seg067.c, seg114.c"
+},
+"alter_mann_vollbart": {
+"text": "Verwalter des Zeughauses in Thorwal, alter Mann in Daspota.",
+"code": "seg068.c"
+},
+"mann_vollbart": {
+"text": "Dramosch (Ugdalfs Auftrag, Thorwal), Wirt in Daspota, Krämer am Wegrand (Reiseereignis 127).",
+"code": "seg068.c, seg115.c"
+},
+"alter_gelehrter": {
+"text": "Segelmacher in Daspota (DASPOTA3.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"mann_dicke_brauen": {
+"text": "Kontor des Handelshauses in Thorwal (Bank) und Herbergsvater (HERBERG.TLK).",
+"code": "seg068.c"
+},
+"mann_augenklappe": {
+"text": "Pirat in Daspota und Hirte (Reiseereignis 125).",
+"code": "seg118.c"
+},
+"matrose": {
+"text": "„Ein Mann“ in Daspota (DASPOTA2.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"mann_rotbart": {
+"text": "Tätowierer in Daspota (DASPOTA1.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"kriegerin": {
+"text": "Begleiterin Nariell (NSC).",
+"code": "seg095.c"
+},
+"gardistin": {
+"text": "Begleiterin Ardora von Greifenfurt (NSC), gefangen im Totenschiff.",
+"code": "seg095.c, seg077.c"
+},
+"piratin": {
+"text": "Begleiterin Harika (NSC).",
+"code": "seg095.c"
+},
+"thorwaler_mit_helm": {
+"text": "Begleiter Garsvik (NSC).",
+"code": "seg095.c"
+},
+"dicker_mann": {
+"text": "Begleiter Erwo (NSC).",
+"code": "seg095.c"
+},
+"frau_stirnband": {
+"text": "Begleiter Curian (NSC).",
+"code": "seg095.c"
+},
+"mann_blond_grimmig": {
+"text": "Informant Jurge Torfinsson (INFO1.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"alte_frau": {
+"text": "Informant Hjore Ahrensson (INFO1.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"frau_streng": {
+"text": "Informant Yasma Thinmarsdotter (INFO2.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"mann_grauer_schnauzbart": {
+"text": "Informant Umbrik Siebenstein (INFO2.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"alter_mann_hager": {
+"text": "Informant Isleif Olgardsson (INFO2.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"frau_blond": {
+"text": "Informant Ragna Firunjasdotter (INFO3.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"krieger_blond": {
+"text": "Informant Beorn Hjallasson (INFO3.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"junger_mann": {
+"text": "Informant Asgrimm Thurboldsson (INFO5.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"frau_blaue_haare": {
+"text": "Informant Eliane Windenbek (INFO4.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"mann_blond": {
+"text": "Informant Olvir Gundridsson (INFO5.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"frau_rote_haare": {
+"text": "Informant Swafnild Egilsdotter (INFO7.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"mann_schnauzbart": {
+"text": "Informant Treborn Kolberg (INFO6.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"einhorn": {
+"text": "Das Einhorn (INFO6.TLK und INFO7.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"elfe": {
+"text": "Informantin Algrid Trondesdotter (INFO3.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"söldner": {
+"text": "Informant Tiomar Swafnildsson (INFO4.TLK).",
+"code": "seg030.c (Bild aus der TLK-Datei)"
+},
+"totenkopf": {
+"text": "Ersetzt in der Heldenleiste das Bild eines toten Helden.",
+"code": "seg029.c"
+},
+"frau_mit_stirnreif": {
+"text": "Frau am Fuhrhof in Phexcaer, Schiffsbesatzung, die Gestrandete mitnimmt (Reiseereignis), Sonya und eine Hure in Daspota.",
+"code": "seg070.c, seg115.c"
+},
+"bettler": {
+"text": "Bettler in den Stadtereignissen 3 und 4, angeketteter Irrer in der Verfallenen Herberge, Betrunkener in Daspota und der Eremit (EREMIT.TLK).",
+"code": "seg067.c, seg078.c"
+},
+"ork": {
+"text": "Orks im Reiseereignis 84 (Oberorken–Einsiedlersee) und das Heerlager vor dem Endkampf.",
+"code": "seg113.c, seg116.c"
+},
+"perle": {
+"text": "Kleiner Schrein auf dem Plateau des Monolithen am Einsiedlersee (Reiseereignis 135).",
+"code": "seg116.c"
+},
+"floß_in_seenot": {
+"text": "Flößer mit verkeilten Baumstämmen (Reiseereignis 16, Nordvest–Kravik).",
+"code": "seg115.c"
+},
+"felsnase": {
+"text": "Rasende Kutsche in einem Stadtereignis.",
+"code": "seg067.c",
+"unsicher": "Bildinhalt laut Name eine Felsnase, das Spiel nutzt es für die Kutsche."
+},
+"erscheinung": {
+"text": "Stadtereignis 5.",
+"code": "seg067.c"
+},
+"wache_hält_auf": {
+"text": "Überfall aus dem Hinterhalt (Reiseereignis 31, Vilnheim–Phexcaer) und Wegelagerer im Hohlweg (Reiseereignis 74).",
+"code": "seg110.c, seg112.c"
+},
+"berg": {
+"text": "Berglandschaft.",
+"code": "-",
+"unsicher": "Verwendung im Code nicht gefunden."
+},
+"schädelpfahl": {
+"text": "Grenze zum Orkland: hier endet die Straße.",
+"code": "seg110.c"
+},
+"waldweg": {
+"text": "Enger Bergpfad und Hohlweg mit umgestürztem Baum (Reiseereignis 52).",
+"code": "seg111.c, seg118.c"
+},
+"höhle": {
+"text": "Höhleneingänge bei Reiseereignissen, z. B. vor Wolfs- und Goblinhöhle.",
+"code": "seg111.c, seg112.c, seg113.c, seg115.c, seg118.c"
+},
+"wasserfall": {
+"text": "Hindernis am Weg (Fluss, Brückenbau) und Hängebrücke (Reiseereignis 123).",
+"code": "seg109.c, seg114.c"
+},
+"toter": {
+"text": "Leiche am Weg (z. B. mit dem Einhornbrief, Reiseereignis 73) und die Leiche eines Zwerges in der Zwingfeste.",
+"code": "seg110.c, seg112.c, seg087.c"
+},
+"reiter": {
+"text": "Reiter (Reiseereignis 65, Orvil–Ala).",
+"code": "seg111.c"
+},
+"schlucht": {
+"text": "Pass, Klamm und schmaler Grat bei Reiseereignissen (z. B. 60 und 104), auch auf dem Weg zu Hyggeliks Ruine (F115.TLK).",
+"code": "seg111.c, seg113.c, seg118.c"
+},
+"drache": {
+"text": "Der Drache im Drachenhort und der Riesenlindwurm am Himmel (Reiseereignis 86).",
+"code": "seg085.c, seg113.c"
+},
+"mauer_mit_durchgang": {
+"text": "Mauer mit Durchgang.",
+"code": "-",
+"unsicher": "Verwendung im Code nicht gefunden."
+},
+"skelett_an_der_wand": {
+"text": "Skelette in der Zwingfeste und in der Mine von Prem.",
+"code": "seg087.c, seg091.c"
+},
+"jüngling": {
+"text": "Hetmann Tronde in Thorwal.",
+"code": "seg069.c"
+},
+"zombie": {
+"text": "Hyggelik der Große (HYGGELIK.TLK), der in seiner Ruine als Untoter spricht.",
+"code": "seg030.c (Bild aus der TLK-Datei)",
+"unsicher": "Dass er dort als Untoter erscheint, ist aus dem Bildnamen geschlossen."
+},
+"irrer_alter": {
+"text": "Eine Alte (F092.TLK) und ein Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+"code": "seg025.c"
+},
+"zwerg": {
+"text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+"code": "seg025.c"
+},
+"frau_schwarze_haare": {
+"text": "Bürgerin mit Geschichte im Bürgerhaus (STORY.LTX).",
+"code": "seg025.c"
+},
+"krieger_mit_kettenhaube": {
+"text": "Wache am Haus des Hetmanns in Thorwal, außerdem Bürger im Bürgerhaus (STORY.LTX).",
+"code": "seg069.c, seg025.c"
+},
+"mann_blauäugig": {
+"text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+"code": "seg025.c"
+},
+"alter_mann_weiße_haare": {
+"text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+"code": "seg025.c"
+},
+"bauer_mit_hut": {
+"text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+"code": "seg025.c"
+},
+"im_türspalt": {
+"text": "Bürger mit Geschichte im Bürgerhaus (STORY.LTX).",
+"code": "seg025.c"
+}
+},
+"goetter": {
+"praios": {
+"text": "Götterfürst, Gott der Sonne, des Gesetzes und der Wahrheit, Feind aller Magie.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 9 % (+2 je 1000 Punkte Ansehen): MU +1 für 1 Tag, MR +99 für einen Helden 3 Tage, Fluch oder Verwandlung aufheben; höchster Wurf erweckt einen Toten. Nur für Gruppen ohne Zauberkundige (im Original wirkungslos geprüft, Original-Bug 43, Fix 61). Einen regulären Praiostempel gibt es im Spiel nicht (nur durch Original-Bug 24).",
+"code": "seg062.c, seg061.c, seg067.c"
+},
+"rondra": {
+"text": "Göttin des Kampfes, der Ehre und des Sturms.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 9 % (+15 je 1000 Punkte Ansehen): Schwerter +1 und AT mit Schwertern +1 für 3 Tage, 6 Stunden keine Magie (für Helden und Gegner), eine Waffe wird magisch; höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+},
+"efferd": {
+"text": "Gott des Wassers, des Meeres und der Seefahrt.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 10 % (+10 je 1000 Punkte Ansehen): 3 Tage immer Wasser finden, 3 Tage Schutz auf dem Wasser, Schwimmen +2 für 4 Tage; höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+},
+"travia": {
+"text": "Göttin der Gastfreundschaft, des Herdfeuers und der Familie.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 17 % (+20 je 1000 Punkte Ansehen): ganze Gruppe ohne Hunger und Durst, ein Held erhält 1W6 + 2 LE, 7 Tage Schutz beim Rasten in der Nacht; höchster Wurf erweckt einen Toten. Hat die meisten Tempel (15).",
+"code": "seg062.c, seg061.c"
+},
+"boron": {
+"text": "Gott des Todes, des Schlafs und des Vergessens.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 6 % (+5 je 1000 Punkte Ansehen): Schutz vor Untoten (wirkt laut Code nirgends), einen Toten erwecken, Totenangst −1 für 4 Tage. Ansehen steigt beim Segnen von Leichen (+20) und sinkt beim Plündern (−20).",
+"code": "seg062.c, seg003.c"
+},
+"hesinde": {
+"text": "Göttin der Weisheit, des Wissens und der Magie.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 10 % (+10 je 1000 Punkte Ansehen): Analüs +1 für 4 Tage, Fluch oder Verwandlung eines Helden aufheben, MR +5 für alle 3 Tage; höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+},
+"firun": {
+"text": "Gott des Winters und der Jagd.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 10 % (+1 je 1000 Punkte Ansehen): Jagdglück im Lager für 3 oder 7 Tage, 7 Tage ohne Hunger und Durst (im Original nur ein Held, Fix 63: alle); höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+},
+"tsa": {
+"text": "Göttin des Lebens, der Geburt und der Erneuerung.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 18 % (+15 je 1000 Punkte Ansehen): ein Held erhält 2W6 LE, die ganze Gruppe wird voll geheilt, oder ein Toter kehrt zurück (Würfe 16 bis 18).",
+"code": "seg062.c"
+},
+"phex": {
+"text": "Gott der Diebe, der Händler und des Glücks.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 10 % (+3 je 1000 Punkte Ansehen), Gaben nur ab mehr als 500 Punkten Ansehen: Taschendiebstahl und Schlösser +1, Feilschen +1 oder FF +1, je 3 Tage; höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+},
+"peraine": {
+"text": "Göttin der Heilkunst und des Ackerbaus.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 19 % (+15 je 1000 Punkte Ansehen): ein Held erhält 1W6 oder 2W6 LE, ein Held wird von seiner Krankheit befreit; höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+},
+"ingerimm": {
+"text": "Gott des Feuers, des Handwerks und der Schmiede.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 8 % (+5 je 1000 Punkte Ansehen): Bruchfaktor aller Waffen der Gruppe −2, eine Waffe wird magisch, eine zerbrochene Waffe wird wiederhergestellt; höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+},
+"rahja": {
+"text": "Göttin der Liebe, des Rausches und der Schönheit.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 15 % (+10 je 1000 Punkte Ansehen): Betören und Tanzen +2 für 7 Tage, CH +1 für 3 Tage, Betören und Tanzen +1 für immer; höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+},
+"swafnir": {
+"text": "Thorwalscher Gott in Gestalt eines Pottwals, Sohn von Efferd und Rondra, Schutzherr der Seefahrer.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Gewährt keine Wunder (Chance 0 %); Spenden in seinen 12 Tempeln erhöhen nur das Ansehen.",
+"code": "seg062.c, seg061.c"
+},
+"ifirn": {
+"text": "Tochter Firuns, Göttin der Gnade im Winter und Schützerin der Jäger und Verirrten.",
+"im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunder wie bei Firun: Jagdglück für 3 oder 7 Tage, 7 Tage satt; Chance 10 % (+1 je 1000 Punkte Ansehen), höchster Wurf erweckt einen Toten.",
+"code": "seg062.c"
+}
+},
+"krankheiten": {
+"kein": {
+"text": "Keine Krankheit.",
+"wirkung": "Der Held ist gesund. Allgemein: Kranke erholen sich beim Rasten nicht. Heilkunde Krankheiten braucht erst eine Probe zum Erkennen, dann eine mit der Stärke der Krankheit als Zuschlag; Erfolg heilt und gibt die übrigen Punkte als LE, Misserfolg kostet 3 LE, neuer Versuch erst nach 4 Stunden. Heiler: Grundpreis Stärke × 10 S, Erfolg (120 − 10 × Güte) % plus Zuschlag der Krankheit.",
+"code": "seg047.c, seg049.c"
+},
+"wundfieber": {
+"text": "Fieber aus einer verschmutzten oder schlecht versorgten Wunde.",
+"wirkung": "Täglich LE-Verlust von 2W6 − (Krankheitstage − 1), am Anfang also am schlimmsten, und KK −1 je Tag. Nach mehr als 13 Tagen klingt es ab, die KK kehrt um 1 je Tag zurück. Nicht ansteckend. Entsteht mit 35 %, wenn Heilkunde Wunden misslingt, und mit 65 % beim Rattenbiss in der Goblinhöhle. Heilkunde Krankheiten hilft nicht (misslingt immer, 3 Schaden). Heilen: Heiler (Stärke 6, 60 S, Erfolg −10 %), Antikrankheitselixier, Peraine-Wunder.",
+"code": "seg119.c, seg103.c, seg104.c, seg053.c, seg080.c"
+},
+"dumpfschaedel": {
+"text": "Leichte, fiebrige Erkältung, die den Kopf benebelt.",
+"wirkung": "Zu Beginn AT und PA −2 mit allen Waffen, GE −2, KK −5 (bis zur Genesung). Täglich 1W6 − 1 LE, bis die Krankheitstage 1W3 + 4 übersteigen. Ab dem 3. Tag steckt der Held jeden anderen in der Gruppe täglich mit 20 % an. Täglich 4 % (mit Fix 265: 5 %), dass daraus Blaue Keuche wird. Entsteht bei Reiseereignissen meist mit (20 − KK) %. Heilen: Heilkunde Krankheiten (Zuschlag 4) mit einem Kraut aus Belmart, Wirselkraut, Einbeere, Tarnele, Donf, Finage, Menchal, Olgin oder Joruga; Wunderkur, Antikrankheitselixier, Heiler (40 S, Erfolg +20 %), Peraine.",
+"code": "seg119.c, seg104.c, seg108.c, seg053.c, seg110.c"
+},
+"blaue_keuche": {
+"text": "Schwere Lungenkrankheit, die Verschlimmerung des Dumpfschädels.",
+"wirkung": "Zu Beginn AT und PA −4, KK und GE halbiert (bis zur Genesung). Täglich 1W6 + 2 LE und 20 % Ansteckung je Gruppenmitglied. Ab dem 4. Tag täglich 25 %, dass sie endet, aber mit bleibendem Schaden: KK −1 und LE-Maximum − Tage/3. Heilkunde Krankheiten hilft nicht (misslingt immer, 3 Schaden). Heilen: Wunderkur, Antikrankheitselixier, Heiler (Stärke 9, 90 S, Erfolg −20 %), Peraine.",
+"code": "seg119.c, seg104.c, seg108.c, seg053.c"
+},
+"paralyse": {
+"text": "Fortschreitende Lähmung der Glieder.",
+"wirkung": "Täglich GE −1W6 und KK −1W6, bis die Krankheitstage 1W3 + 4 übersteigen; danach kehrt je Tag 1 Punkt zurück (im Original nicht, Original-Bug 44, Fix 269). Nicht ansteckend. Kein Ereignis der Schicksalsklinge löst sie aus. Heilen: Heilkunde Krankheiten (Zuschlag 8) mit Donf; Antikrankheitselixier, Heiler (80 S, Erfolg −30 %), Peraine.",
+"code": "seg119.c, seg104.c, seg053.c"
+},
+"schlachtenfieber": {
+"text": "Lebensgefährliches Fieber, das nach Schlachten umgeht (Schlachtfeldfieber).",
+"wirkung": "Ab dem 4. Tag KK −5 (Lippen werden gelb), täglich 1W6 + Tage − 1 LE (Elfen 2W6 + Tage − 1) und 5 % Ansteckung je Gruppenmitglied. Ab dem 8. Tag täglich 20 % Tod (Elfen 30 %), sonst Genesung. Im Original nie ganz gesund (Original-Bug 45, Fix 270). Kein Ereignis der Schicksalsklinge löst es aus. Heilen: Heilkunde Krankheiten (Zuschlag 8) mit Joruga und Gulmond zusammen; Antikrankheitselixier, Heiler (80 S, Erfolg −20 %), Peraine.",
+"code": "seg119.c, seg104.c, seg053.c"
+},
+"frostschaeden": {
+"text": "Erfrierungen an Händen und Füßen.",
+"wirkung": "Täglich 1W6 LE, KK −1 und GE −1 (bis zur Genesung), dazu mit (Tage × 5) % GE −1 für immer. Endet nie von selbst, nur durch Heilung; danach je Tag 1 Punkt zurück (im Original nicht, Original-Bug 44, Fix 269). Nicht ansteckend. Kein Ereignis der Schicksalsklinge löst sie aus. Heilen: Heilkunde Krankheiten (Zuschlag 7) mit Wirselkraut; Antikrankheitselixier, Heiler (70 S, Erfolg ±0), Peraine.",
+"code": "seg119.c, seg104.c, seg053.c"
+},
+"tollwut": {
+"text": "Durch Biss übertragene Raserei, die tödlich enden kann.",
+"wirkung": "Täglich (Krankheitstage, höchstens 3)W6 LE, KK −2 (bis zur Genesung) und 10 % Ansteckung je Gruppenmitglied. Ab dem 3. Tag verfällt der Held in Raserei. Endet, wenn die Krankheitstage 1W6 + 6 übersteigen. Kein Ereignis der Schicksalsklinge löst sie aus. Heilen: Heilkunde Krankheiten (Zuschlag 10) mit Joruga; Antikrankheitselixier, Heiler (100 S, Erfolg −30 %), Peraine.",
+"code": "seg119.c, seg104.c, seg053.c"
+}
+},
+"monster": {
+"kein": {
+"text": "Kein Gegner: leerer Platz in einer Kampfliste.",
+"im_spiel": "Ein Kampf füllt nur Plätze mit einer Nummer ungleich 0.",
+"code": "seg039.c"
+},
+"oger": {
+"text": "Riesiger, sehr starker und wenig kluger Menschenfresser.",
+"im_spiel": "Gilt im Fernkampf als großes Ziel. Kommt bei Zufallsbegegnungen auf Landreisen, bei Überfällen im Lager (Wildnis und Dungeon), in der Orkbehausung und im Reiseereignis 84 (Oberorken–Einsiedlersee) vor.",
+"code": "seg039.c, seg117.c, Spieldaten/fight_lst.cpp"
+},
+"ork_stufe_1": {
+"text": "Kriegerischer, schwarzpelziger Ork aus dem Orkland, einfacher Kämpfer.",
+"im_spiel": "Das Schwert Grimring macht gegen Orks 5 Schadenspunkte mehr; nach der Zerstörung der Orkstatue (Reiseereignis 71) haben Zwerge gegen Orks AT, PA und Schaden je +1. Kommt bei Zufallsbegegnungen, Wegkämpfen und Überfällen im Lager vor.",
+"code": "seg041.c, seg042.c, seg043.c"
+},
+"goblin_stufe_1": {
+"text": "Kleiner, rotpelziger Verwandter der Orks, eher feige als tapfer.",
+"im_spiel": "Kommt in der Goblinhöhle, bei Zufallsbegegnungen auf Landreisen und bei Überfällen im Dungeonlager vor.",
+"code": "seg117.c, Spieldaten/fight_lst.cpp"
+},
+"heshthot_stufe_1": {
+"text": "Niederer Dämon, den ein Beschwörer aus den Niederhöllen ruft.",
+"im_spiel": "Nur mit magischen Waffen verwundbar, gewöhnliche Waffen machen keinen Schaden. Kommt in Gorahs Lager vor (flieht als einziger nicht, wenn Gorah fällt) und in der Kultstätte des Namenlosen.",
+"code": "seg041.c"
+},
+"saebelzahntiger": {
+"text": "Große Raubkatze mit langen, säbelartigen Eckzähnen.",
+"im_spiel": "Gilt als Tier: Bannbaladin und Eisenrost wirken nicht, Herr über das Tierreich wirkt. Greift zweimal je Runde an. Zufallsbegegnung auf Landreisen.",
+"code": "seg099.c, seg100.c, seg117.c"
+},
+"skelett_stufe_1": {
+"text": "Durch Totenbeschwörung bewegtes Knochengerippe, ein Untoter.",
+"im_spiel": "Band und Fessel, Bannbaladin, Böser Blick, Große Verwirrung, Horriphobus, Somnigravis und Zwingtanz wirken nicht. Silberstreitkolben +4 Schaden, magischer Säbel +1; Totenkopfgürtel hebt seine Treffer auf. In Totenschiff, Verfallener Herberge, Ruine des Schwarzmagiers, Drachenhort, Mine in Prem, Zwingfeste und Hyggeliks Ruine.",
+"code": "seg041.c, seg099.c"
+},
+"waldschrat": {
+"text": "Großes, urtümliches Waldwesen, halb Baum, halb Riese.",
+"im_spiel": "Steht nur in Kampflisten, die der Code nicht direkt aufruft (Spinnenhöhle F051_16 und unbenutzte Zufallskämpfe).",
+"unsicher": "Ob er im Spiel überhaupt auftritt, ist nicht geprüft. Die Beschreibung des Wesens ist allgemein gehalten.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"mumie_stufe_1": {
+"text": "Einbalsamierter, wiedererweckter Leichnam, ein Untoter.",
+"im_spiel": "Ignifaxius macht gegen Mumien doppelten Schaden. In Totenschiff, Verfallener Herberge, Drachenhort und Hyggeliks Ruine.",
+"code": "seg100.c"
+},
+"harpyie": {
+"text": "Mischwesen aus Frau und Raubvogel, das aus der Luft angreift.",
+"im_spiel": "Im Reiseereignis 99 (Rybon–Thoss) fliehen die vier Harpyien nach 8 bis 12 Runden. Außerdem in Reiseereignis 101, Gorahs Lager, bei Zufallsbegegnungen und Lagerüberfällen in der Wildnis.",
+"code": "seg037.c, seg113.c"
+},
+"waldspinne": {
+"text": "Große, giftige Spinne der Wälder.",
+"im_spiel": "Gilt als Tier und als kleines Ziel. Zufallsbegegnung auf Landreisen.",
+"code": "seg117.c"
+},
+"grosse_schroeter": {
+"text": "Riesiger Käfer mit kräftigen Kieferzangen.",
+"im_spiel": "Gilt als Tier und als kleines Ziel, greift zweimal je Runde an. Kommt in der Goblinhöhle vor.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"pirat_stufe_1": {
+"text": "Seeräuber, einfacher Kämpfer.",
+"im_spiel": "Beim Piratenüberfall auf See (Kampf S001) und in der Zwingfeste.",
+"code": "seg117.c"
+},
+"steuermann": {
+"text": "Steuermann eines Piratenschiffs.",
+"im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge, ist also frei für eigene Kämpfe.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"kapitaen": {
+"text": "Kapitän eines Piratenschiffs.",
+"im_spiel": "Kann auch mit Wurfwaffen angreifen. Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "Spieldaten/monster_dat.cpp"
+},
+"streuner_stufe_1": {
+"text": "Herumtreiber und Gauner, schwacher Gegner.",
+"im_spiel": "Steht nur in einem Zufallskampf, den der Code nicht aufruft.",
+"unsicher": "Kein Auftritt im Spiel gefunden.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"zombie": {
+"text": "Wandelnder, verwesender Leichnam, ein Untoter.",
+"im_spiel": "Magischer Säbel +1 Schaden; Totenkopfgürtel hebt seine Treffer auf, das verfluchte Kettenhemd fängt 3 Punkte mehr ab. In Totenschiff, Verfallener Herberge, Drachenhort, Hyggeliks Ruine und bei Überfällen im Dungeonlager.",
+"code": "seg041.c"
+},
+"heshthot_stufe_2": {
+"text": "Niederer Dämon, stärkere Form des Heshthot.",
+"im_spiel": "Nur mit magischen Waffen verwundbar. Greift zweimal je Runde an. Im Totenschiff und in der Zwingfeste.",
+"code": "seg041.c"
+},
+"druide_stufe_2": {
+"text": "Zauberkundiger Druide.",
+"im_spiel": "Wirkt Verwandlung beenden, Blitz dich find und Eisenrost. Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "datseg.c (g_mon_spellbooks), seg037.c"
+},
+"druide_stufe_3": {
+"text": "Erfahrener Druide.",
+"im_spiel": "Wirkt Verwandlung beenden, Blitz dich find, Böser Blick und Horriphobus. Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "datseg.c (g_mon_spellbooks), seg037.c"
+},
+"thorwaler_stufe_1": {
+"text": "Kämpfer aus Thorwal, einfacher Seefahrer.",
+"im_spiel": "Kommt in der Piratenhöhle vor.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"thorwaler_stufe_3": {
+"text": "Erfahrener Kämpfer aus Thorwal.",
+"im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"thorwaler_stufe_5": {
+"text": "Kampferprobter Thorwaler.",
+"im_spiel": "Verteidigt mit Stadtgardisten die Ottaskin der Windzwinger in Thorwal (Kampf THOR8).",
+"code": "seg069.c"
+},
+"thorwaler_stufe_6": {
+"text": "Sehr erfahrener Thorwaler.",
+"im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"goblin_stufe_2": {
+"text": "Erfahrener Goblin.",
+"im_spiel": "Kommt in der Goblinhöhle vor.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"goblin_stufe_3": {
+"text": "Goblin-Anführer oder Veteran.",
+"im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"ork_stufe_2": {
+"text": "Erfahrener Ork-Krieger.",
+"im_spiel": "Grimring +5 Schaden, Zwerge nach der Orkstatue AT, PA und Schaden +1. In der Orkbehausung, der Ruine des Schwarzmagiers, bei Reiseereignissen und Lagerüberfällen im Dungeon.",
+"code": "seg041.c, seg042.c, seg043.c"
+},
+"ork_stufe_3": {
+"text": "Kampferprobter Ork.",
+"im_spiel": "Grimring +5 Schaden, Zwerge nach der Orkstatue AT, PA und Schaden +1. In der Orkbehausung, der Ruine des Schwarzmagiers, bei Reiseereignissen und im Endkampf, dort gefesselt, bis der Tumult beginnt.",
+"code": "seg039.c, seg041.c"
+},
+"pirat_stufe_2": {
+"text": "Erfahrener Seeräuber.",
+"im_spiel": "Im Daspota-Schatz, im Drachenhort, in der Piratenhöhle und in der Zwingfeste.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"pirat_stufe_3": {
+"text": "Kampferprobter Seeräuber.",
+"im_spiel": "Kann auch mit Wurfwaffen angreifen. In den Räuberhäusern von Daspota, im Daspota-Schatz, im Drachenhort und in der Piratenhöhle.",
+"code": "seg066.c, Spieldaten/monster_dat.cpp"
+},
+"streuner_stufe_2": {
+"text": "Gauner und Taschendieb.",
+"im_spiel": "Kommt in Phexcaer vor.",
+"code": "seg070.c, seg071.c"
+},
+"streuner_stufe_3": {
+"text": "Erfahrener Gauner.",
+"im_spiel": "Kommt in Phexcaer vor (Kampf PHEX24).",
+"code": "seg070.c"
+},
+"streuner_stufe_4": {
+"text": "Gefährlicher Gauner, Mitglied der Räuberbande.",
+"im_spiel": "Greift auch mit Schusswaffen an. In den Räuberhäusern von Daspota.",
+"code": "seg066.c"
+},
+"skelett_stufe_2": {
+"text": "Stärkeres belebtes Gerippe, ein Untoter.",
+"im_spiel": "Wie Skelett: viele Beherrschungszauber wirken nicht, Silberstreitkolben +4 Schaden, Totenkopfgürtel schützt. Im Totenschiff, in der Verfallenen Herberge und in der Zwingfeste.",
+"code": "seg041.c, seg099.c"
+},
+"folterknecht": {
+"text": "Grobschlächtiger Kerkerknecht.",
+"im_spiel": "Kommt in der Verfallenen Herberge vor.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"grimwolf_stufe_1": {
+"text": "Großer, grauer Wolf, jagt im Rudel.",
+"im_spiel": "Gilt als Tier. Im Reiseereignis 122 (Orvil–Rovik, 13 Wölfe) flieht das Rudel, sobald höchstens 3 übrig sind. Außerdem in der Wolfshöhle, in Gorahs Lager und bei Zufallsbegegnungen.",
+"code": "seg037.c, seg114.c"
+},
+"grimwolf_stufe_3": {
+"text": "Großer, erfahrener Leitwolf.",
+"im_spiel": "Gilt als Tier. Kommt in der Wolfshöhle vor.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"hoehlenspinne_stufe_1": {
+"text": "Große Spinne, die in Höhlen jagt.",
+"im_spiel": "Gilt als Tier und als kleines Ziel. Kommt in der Spinnenhöhle vor.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"hoehlenspinne_stufe_2": {
+"text": "Größere Höhlenspinne.",
+"im_spiel": "Gilt als Tier und als kleines Ziel. Kommt in der Spinnenhöhle vor.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"hoehlenspinne_stufe_3": {
+"text": "Sehr große, alte Höhlenspinne.",
+"im_spiel": "Gilt als Tier und als kleines Ziel. Kommt in der Spinnenhöhle vor.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"krieger": {
+"text": "Bewaffneter Kämpfer.",
+"im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"stadtgardist_stufe_3": {
+"text": "Wache einer Stadt.",
+"im_spiel": "Kommt in Thorwal an der Ottaskin der Windzwinger vor (Kampf THOR8).",
+"code": "seg069.c"
+},
+"stadtgardist_stufe_4": {
+"text": "Erfahrener Stadtgardist.",
+"im_spiel": "Kommt in Thorwal an der Ottaskin der Windzwinger vor (Kampf THOR8).",
+"code": "seg069.c"
+},
+"stadtgardist_stufe_5": {
+"text": "Ranghoher Stadtgardist.",
+"im_spiel": "Kommt in Thorwal an der Ottaskin der Windzwinger vor (Kampf THOR8).",
+"code": "seg069.c"
+},
+"kriegsveteran": {
+"text": "Alter, sehr erfahrener Kämpfer.",
+"im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"mumie_stufe_2": {
+"text": "Stärkere Mumie, ein Untoter.",
+"im_spiel": "Ignifaxius macht doppelten Schaden. Kommt im Totenschiff vor.",
+"code": "seg100.c"
+},
+"magier_stufe_3": {
+"text": "Gildenmagier, Zauberkundiger.",
+"im_spiel": "Wirkt Fulminictus, Paralü und Ignifaxius. Kommt in der Verfallenen Herberge vor.",
+"code": "datseg.c (g_mon_spellbooks), seg037.c"
+},
+"magier_stufe_6": {
+"text": "Mächtiger Magier.",
+"im_spiel": "Wirkt Fulminictus, Ignifaxius, Saft Kraft Monstermacht, Plumbumbarum und Blitz dich find. Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "datseg.c (g_mon_spellbooks), seg037.c"
+},
+"zauberer_stufe_3": {
+"text": "Zauberer, Diener eines Schwarzmagiers.",
+"im_spiel": "Wirkt Fulminictus, Paralü und Blitz dich find. Kommt in der Ruine des Schwarzmagiers vor.",
+"code": "datseg.c (g_mon_spellbooks), seg082.c"
+},
+"zauberer_stufe_6": {
+"text": "Mächtiger Zauberer.",
+"im_spiel": "Wirkt Fulminictus, Paralü, Blitz dich find, Saft Kraft Monstermacht und Horriphobus. Kommt in der Ruine des Schwarzmagiers vor.",
+"code": "datseg.c (g_mon_spellbooks), seg082.c"
+},
+"zwerg": {
+"text": "Zwergenkrieger.",
+"im_spiel": "Gilt als kleines Ziel. Kommt in der Zwergenfeste von Oberorken vor.",
+"code": "seg090.c"
+},
+"lindwurm": {
+"text": "Drachenartiges Ungeheuer.",
+"im_spiel": "Sehr großes Ziel, greift dreimal je Runde an. Steht in den Kampflisten DOBE22 und F080, die das Spiel nicht aufruft.",
+"unsicher": "Laut Kommentar in common.h kommt er im Spiel nicht vor; der Riesenlindwurm im Reiseereignis 86 ist nur zu sehen, kein Kampf.",
+"code": "common.h, seg113.c"
+},
+"hoehlendrache": {
+"text": "Drache, der in Höhlen haust.",
+"im_spiel": "Sehr großes Ziel. Steht nur in der Kampfliste F129_30 (Drachenhort), die das Spiel nicht aufruft; der Drache im Drachenhort ist ein Gespräch, kein Kampf.",
+"unsicher": "Laut Kommentar in common.h kommt er im Spiel nicht vor.",
+"code": "common.h, seg085.c"
+},
+"kultist_stufe_2": {
+"text": "Anhänger des Namenlosen Gottes.",
+"im_spiel": "Kommt in der Kultstätte des Namenlosen auf Hjalland vor.",
+"code": "seg084.c"
+},
+"kultist_stufe_3_1": {
+"text": "Kultist der Spinnendiener.",
+"im_spiel": "Kommt in der Spinnenhöhle vor.",
+"code": "seg079.c"
+},
+"kultist_stufe_3_2": {
+"text": "Kultist des Namenlosen, im Aussehen eines Thorwalers.",
+"im_spiel": "Kommt in der Kultstätte des Namenlosen vor.",
+"code": "seg084.c"
+},
+"kultist_stufe_4": {
+"text": "Erfahrener Kultist des Namenlosen.",
+"im_spiel": "Greift auch mit Schusswaffen an. Im Kampf F126_08 flieht er; wird er dort getötet, setzt das Spiel gs_dng09_cultist_flag auf 0.",
+"code": "seg039.c, seg041.c, seg084.c"
+},
+"priester_stufe_2": {
+"text": "Priester eines finsteren Kults.",
+"im_spiel": "Wirkt Balsam, Verwandlung beenden und Eisenrost. Kommt in der Kultstätte des Namenlosen vor.",
+"code": "datseg.c (g_mon_spellbooks), seg084.c"
+},
+"priester_stufe_3": {
+"text": "Erfahrener Kultpriester.",
+"im_spiel": "Wirkt Balsam, Verwandlung beenden, Axxeleratus und Blitz dich find. Kommt in der Spinnenhöhle vor.",
+"code": "datseg.c (g_mon_spellbooks), seg079.c"
+},
+"hohepriester": {
+"text": "Oberhaupt eines finsteren Kults.",
+"im_spiel": "Wirkt Balsam, Paralü, Axxeleratus, Saft Kraft Monstermacht und Fulminictus. In der Spinnenhöhle und in der Kultstätte des Namenlosen.",
+"code": "datseg.c (g_mon_spellbooks), seg079.c, seg084.c"
+},
+"estorik": {
+"text": "Estorik, Anführer der Piraten.",
+"im_spiel": "Flieht nie. Endgegner im Daspota-Schatz (Kampf F094_22).",
+"code": "seg081.c"
+},
+"piratenboss": {
+"text": "Anführer einer Piratenbande.",
+"im_spiel": "Kann mit Wurfwaffen angreifen. Kommt im Drachenhort vor (Kampf F129_29, dort liegt der Platinschlüssel).",
+"code": "seg085.c, common.h"
+},
+"pirat_stufe_5": {
+"text": "Sehr erfahrener Seeräuber.",
+"im_spiel": "Kann mit Wurfwaffen angreifen. In den Räuberhäusern von Daspota und in der Piratenhöhle.",
+"code": "seg066.c, seg086.c"
+},
+"magier_stufe_4": {
+"text": "Erfahrener Magier.",
+"im_spiel": "Wirkt Fulminictus, Ignifaxius, Saft Kraft Monstermacht und Armatrutz. Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "datseg.c (g_mon_spellbooks), seg037.c"
+},
+"zwergenveteran": {
+"text": "Alter, sehr erfahrener Zwergenkrieger.",
+"im_spiel": "Gilt als kleines Ziel. Kommt in der Zwergenfeste von Oberorken vor.",
+"code": "seg090.c"
+},
+"raeuber_stufe_2": {
+"text": "Wegelagerer.",
+"im_spiel": "Kommt in der Zwingfeste von Thorwal vor.",
+"code": "seg087.c"
+},
+"raeuber_stufe_3": {
+"text": "Erfahrener Räuber.",
+"im_spiel": "In der Zwingfeste und bei den Wegelagerern zwischen Felsteyn und Orkanger (Reiseereignisse 74 bis 77).",
+"code": "seg087.c, seg112.c"
+},
+"raeuber_stufe_5": {
+"text": "Gefährlicher Räuber.",
+"im_spiel": "Bei den Räubern zwischen Felsteyn und Orkanger (Reiseereignisse 75 und 77).",
+"code": "seg112.c"
+},
+"raeuber_stufe_6": {
+"text": "Räuber mit Schusswaffe.",
+"im_spiel": "Greift auch mit Schusswaffen an. In der Zwingfeste und im Reiseereignis 74 (Felsteyn–Orkanger).",
+"code": "seg087.c, seg112.c"
+},
+"raeuber_stufe_8": {
+"text": "Räuberhauptmann.",
+"im_spiel": "Greift auch mit Schusswaffen an. Bei den Räubern zwischen Felsteyn und Orkanger (Reiseereignisse 75 und 77).",
+"code": "seg112.c"
+},
+"gorah": {
+"text": "Gorah, zauberkundiger Herr eines Lagers mit Tieren und einem Dämon.",
+"im_spiel": "Wirkt Verwandlung beenden, Blitz dich find, Horriphobus, Bannbaladin und Fulminictus. Wartet die ersten 5 Runden ab; fällt er, fliehen alle außer dem Heshthot. Nur mit Umbriks Auftrag (Reiseereignis 64).",
+"code": "seg037.c, seg041.c, seg111.c"
+},
+"steppenhund": {
+"text": "Wilder, im Rudel jagender Hund.",
+"im_spiel": "Gilt als Tier. Im Reiseereignis 66 (Orvil–Ala) und bei Zufallsbegegnungen.",
+"code": "seg111.c, seg117.c"
+},
+"orkchampion": {
+"text": "Stärkster Kämpfer der Orks, Gegner im Zweikampf des Finales.",
+"im_spiel": "Im Endkampf F144: Fällt er vor dem Tumult, endet der Kampf; die übrigen Orks stehen bis dahin gefesselt.",
+"code": "seg039.c, seg041.c, seg116.c"
+},
+"pirat_stufe_10": {
+"text": "Gefürchteter Seeräuber, Anführer.",
+"im_spiel": "Flieht nie. Kommt in Daspota vor (Kampf DASP1B).",
+"code": "seg066.c"
+},
+"stadtgardist_stufe_2": {
+"text": "Junger Stadtgardist.",
+"im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+"code": "Spieldaten/fight_lst.cpp"
+},
+"waldloewe": {
+"text": "Großkatze der Wälder.",
+"im_spiel": "Gilt als Tier. In Gorahs Lager und bei Überfällen im Lager in der Wildnis.",
+"code": "seg051.c, seg111.c"
+},
+"spinnendaemon": {
+"text": "Dämon in Gestalt einer riesigen Spinne.",
+"im_spiel": "Nur mit magischen Waffen verwundbar, gilt als Tier und kleines Ziel. Erscheint in der Spinnenhöhle nach dem Zerschlagen der Kultstätte (Kampf F051_14C).",
+"code": "seg041.c, seg079.c"
+},
+"heshthot_schwach": {
+"text": "Schreckgestalt eines Heshthot.",
+"im_spiel": "Nur mit magischen Waffen verwundbar, seine Treffer kosten aber keine LE. Drachenhort (Kampf F129_17); lehnt die Gruppe den Kampf ab, flieht sie in Panik und verliert 1W6 LE.",
+"code": "seg043.c, seg085.c"
+}
+},
+"talente": {
+"waffenlos": {
+"text": "Kampf ohne Waffe: Faustschläge, Tritte und Ringen.",
+"im_spiel": "Keine Talentprobe. Beim Stufenanstieg geht jeder gewonnene Punkt wahlweise auf Attacke oder Parade dieser Kampfart; diese Werte gelten im Kampf, wenn der Held keine Waffe führt.",
+"nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+"code": "seg050.c, seg033.c, seg042.c, seg103.c"
+},
+"hiebwaffen": {
+"text": "Kampf mit Keulen, Streitkolben, Hämmern und ähnlichen Hiebwaffen.",
+"im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg verteilt der Spieler auf Attacke oder Parade dieser Kampfart; sie wirken im Kampf mit einer passenden Waffe.",
+"nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+"code": "seg050.c, seg033.c, seg103.c"
+},
+"stichwaffen": {
+"text": "Kampf mit Dolchen, Degen und anderen Waffen, die vor allem zustechen.",
+"im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg verteilt der Spieler auf Attacke oder Parade dieser Kampfart; sie wirken im Kampf mit einer passenden Waffe.",
+"nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+"code": "seg050.c, seg033.c, seg103.c"
+},
+"schwerter": {
+"text": "Kampf mit Schwertern, Säbeln und verwandten Klingen.",
+"im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg gehen auf Attacke oder Parade dieser Kampfart. Ein Wunder im Rondra-Tempel hebt den Wert für drei Tage um 1.",
+"nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+"code": "seg050.c, seg033.c, seg062.c, seg103.c"
+},
+"aexte": {
+"text": "Kampf mit Beilen und Äxten.",
+"im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg verteilt der Spieler auf Attacke oder Parade dieser Kampfart; sie wirken im Kampf mit einer passenden Waffe.",
+"nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+"code": "seg050.c, seg033.c, seg103.c"
+},
+"speere": {
+"text": "Kampf mit Speeren und anderen langen Stangenwaffen.",
+"im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg gehen auf Attacke oder Parade dieser Kampfart. Fehler des Originals: Wird ein Speer geworfen, würfelt das Spiel auf Schusswaffen statt auf Wurfwaffen.",
+"nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+"code": "seg050.c, seg033.c, seg041.c, seg103.c"
+},
+"zweihaender": {
+"text": "Kampf mit schweren Waffen, die beide Hände brauchen, etwa Zweihandschwert oder Zweihandaxt.",
+"im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg verteilt der Spieler auf Attacke oder Parade dieser Kampfart; sie wirken im Kampf mit einer passenden Waffe.",
+"nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+"code": "seg050.c, seg033.c, seg103.c"
+},
+"schusswaffen": {
+"text": "Umgang mit Bogen und Armbrust.",
+"im_spiel": "Sonderprobe mit einem W20 gegen (KL+GE+KK)/4 plus Talentwert. Entscheidet im Kampf über Treffer, erschwert durch Entfernung, erleichtert bei großen Zielen. Außerhalb des Kampfs bei Jagden auf Reisen (z. B. dreimal +12 bei der Nashornjagd) und als Schuss aus dem Hinterhalt nach gelungenem Anschleichen. Der Zauber Scharfes Auge gibt kurz +3.",
+"nutzen": "Treffsicherer Schuss außerhalb des Kampfs, etwa bei einer Jagd oder um ein Seil zu durchtrennen.",
+"code": "seg041.c, seg103.c, seg109.c, seg114.c, seg117.c, seg100.c"
+},
+"wurfwaffen": {
+"text": "Umgang mit Wurfmessern, Wurfbeilen, Wurfsternen und ähnlichem.",
+"im_spiel": "Sonderprobe mit einem W20 gegen (KL+GE+KK)/4 plus Talentwert, im Kampf beim Werfen, erschwert durch Entfernung. Außerhalb des Kampfs prüft die Schicksalsklinge es nicht. Der Zauber Scharfes Auge gibt kurz +3.",
+"nutzen": "Gezielter Wurf außerhalb des Kampfs, etwa auf einen Hebel oder eine Laterne.",
+"code": "seg041.c, seg103.c, seg046.c, seg100.c"
+},
+"akrobatik": {
+"text": "Sprünge, Saltos und Kunststücke mit dem ganzen Körper.",
+"im_spiel": "In Taverne und auf dem Markt über das Talentmenü: Gelingt die Probe, spenden die Zuschauer 10 bis 200 Heller; danach ist acht Stunden Pause. Auf Reisen beim Sprung über eine Klamm.",
+"nutzen": "Gewagter Sprung oder Balanceakt, oder ein Auftritt vor Publikum für Geld.",
+"code": "seg103.c, seg113.c"
+},
+"klettern": {
+"text": "An Felsen, Mauern, Seilen und Bäumen hinauf- und hinabsteigen.",
+"im_spiel": "Häufige Probe für jeden Helden einzeln: im Totenschiff, in der Spinnenhöhle (+2), in der Orkhöhle und der Zwingfeste, an Felswänden und Pässen auf Reisen, am Monolithen beim Einsiedlersee. Misslingen kostet meist Lebenspunkte durch einen Sturz.",
+"nutzen": "Steilwand, Mauer oder Schacht, bei dem jeder Held einzeln stürzen kann.",
+"code": "seg077.c, seg079.c, seg083.c, seg087.c, seg111.c, seg113.c, seg114.c, seg116.c, seg118.c"
+},
+"koerperbeherrschung": {
+"text": "Gleichgewicht halten, sich abrollen, im letzten Moment ausweichen.",
+"im_spiel": "Im Versteck des Daspota-Schatzes: Sprung über eine Grube, erschwert um den Rüstungsschutz, und zusammen mit Gefahrensinn das Ausweichen vor einer herabsausenden Klinge.",
+"nutzen": "Ausweichen vor einer Falle oder Sprung, bei dem schwere Rüstung hindert.",
+"code": "seg081.c"
+},
+"reiten": {
+"text": "Ein Reittier lenken und sich im Sattel halten.",
+"im_spiel": "Im Spiel selbst nicht geprüft. Die Atmonblüte hebt es wie alle Körpertalente für fünf Stunden um 2.",
+"nutzen": "Ritt durch schwieriges Gelände oder Flucht zu Pferd.",
+"code": "datseg.c, seg108.c"
+},
+"schleichen": {
+"text": "Sich lautlos bewegen, ohne bemerkt zu werden.",
+"im_spiel": "Meist muss jeder Held der Gruppe bestehen, sonst wird die Gruppe entdeckt: am Drachenhort (+3 und Rüstungsschutz), in der Wolfshöhle, der Mine in Prem (-4 bzw. -1), beim Anschleichen an Tiere und Lager auf Reisen. Gelingt es allen, folgt oft ein Schuss aus dem Hinterhalt. Der Zauber Silentium gibt fünf Minuten +10.",
+"nutzen": "Unbemerkt an Wachen, Tieren oder einem Lager vorbei, meist als Probe für alle Helden.",
+"code": "seg080.c, seg085.c, seg091.c, seg109.c, seg111.c, seg112.c, seg114.c, seg117.c, seg101.c"
+},
+"schwimmen": {
+"text": "Sich im Wasser über Wasser halten, tauchen und gegen Strömung ankommen.",
+"im_spiel": "Beim Tauchen durch den überfluteten Gang der Zwingfeste (dort auch +8), an Flüssen und Furten auf Reisen, wenn ein Seeungeheuer einen Helden über Bord reißt, und auf dem Weg zu Hyggeliks Ruine (+5). Misslingen kostet Lebenspunkte, an Flüssen auch Gepäck und die Gefahr von Dumpfschädel. Ein Efferd-Wunder gibt vier Tage +2.",
+"nutzen": "Fluss, Hafenbecken oder gefluteter Gang, den jeder Held einzeln schaffen muss.",
+"code": "seg087.c, seg088.c, seg110.c, seg112.c, seg117.c, seg062.c"
+},
+"selbstbeherrschung": {
+"text": "Schmerz, Angst und Versuchung widerstehen und die Fassung bewahren.",
+"im_spiel": "Im Spiel selbst nicht geprüft. Die Atmonblüte hebt es wie alle Körpertalente für fünf Stunden um 2.",
+"nutzen": "Folter, Schmerz oder Verlockung standhalten.",
+"code": "datseg.c, seg108.c"
+},
+"tanzen": {
+"text": "Höfische und volkstümliche Tänze beherrschen.",
+"im_spiel": "Keine Probe. Ein Rahja-Wunder hebt es für sieben Tage um 2 oder, seltener, dauerhaft um 1.",
+"nutzen": "Auftritt auf einem Fest oder Eindruck machen auf dem Ball.",
+"code": "seg062.c"
+},
+"verstecken": {
+"text": "Sich selbst oder etwas so verbergen, dass Suchende es übersehen.",
+"im_spiel": "Beim Einbruch in ein Bürgerhaus muss jeder Held Verstecken -2 bestehen, sonst kann die Wache kommen. Im Gespräch mit einer alten Frau auf einer Reise (Ereignis 92) zählt das Spiel, wie viele Helden sich mit -5 verstecken können.",
+"nutzen": "Der Gruppe vor einer Patrouille oder einem Monster ein Versteck suchen lassen.",
+"code": "seg025.c, seg116.c"
+},
+"zechen": {
+"text": "Viel Alkohol vertragen, ohne betrunken zu werden.",
+"im_spiel": "Beim Wetttrinken in der Taverne, erschwert mit jeder Runde, und beim Trinken mit dem Informanten Tiomar.",
+"nutzen": "Trinkgelage, bei dem ein Held einen Gesprächspartner unter den Tisch trinken soll.",
+"code": "seg060.c, seg072.c"
+},
+"bekehren": {
+"text": "Andere vom eigenen Glauben oder einer Überzeugung überzeugen.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Einen Zweifler oder Ketzer im Gespräch umstimmen.",
+"code": "datseg.c"
+},
+"betoeren": {
+"text": "Mit Charme und Verführung jemanden für sich einnehmen.",
+"im_spiel": "Keine Probe. Ein Rahja-Wunder hebt es für sieben Tage um 2 oder, seltener, dauerhaft um 1.",
+"nutzen": "Eine Wache ablenken oder jemandem ein Geheimnis entlocken.",
+"code": "seg062.c"
+},
+"feilschen": {
+"text": "Beim Kaufen und Verkaufen einen guten Preis aushandeln.",
+"im_spiel": "Beim Händler: Die Probe wird leichter bei wenigen Waren und hohem Preis, schwerer bei großem Nachlass. Auch im Gespräch mit Händlern. Ein Phex-Wunder gibt drei Tage +1.",
+"nutzen": "Preis bei einem Händler oder Lösegeld im Gespräch drücken.",
+"code": "seg055.c, seg056.c, seg057.c, seg103.c, seg062.c"
+},
+"gassenwissen": {
+"text": "Sich in Städten auskennen: wo man Hehler, Diebe und Gerüchte findet.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "In einer Stadt einen Hehler, ein Versteck oder ein Gerücht aufspüren.",
+"code": "datseg.c"
+},
+"luegen": {
+"text": "Überzeugend die Unwahrheit sagen.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Eine Wache oder einen Wirt mit einer erfundenen Geschichte täuschen.",
+"code": "datseg.c"
+},
+"menschenkenntnis": {
+"text": "Absichten und Lügen anderer durchschauen.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Erkennen, ob ein Auftraggeber oder Zeuge die Wahrheit sagt.",
+"code": "datseg.c"
+},
+"schaetzen": {
+"text": "Den Wert von Waren, Schmuck und Schätzen einschätzen.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Einen Fund richtig bewerten oder eine Fälschung erkennen.",
+"code": "datseg.c"
+},
+"faehrtensuchen": {
+"text": "Spuren lesen und Wild aufspüren.",
+"im_spiel": "Im Lager in der Wildnis bei der Jagd: Gelingt die Probe, ist der Hunger der Gruppe gestillt und es gibt Proviant. Auf Reisen, um Spuren zu folgen, etwa der eines Tatzelwurms, oft mit kleiner Erschwernis.",
+"nutzen": "Einer Spur zu einem Versteck folgen oder unterwegs Nahrung jagen.",
+"code": "seg051.c, seg109.c, seg110.c, seg111.c, seg112.c, seg113.c, seg114.c, seg116.c, seg118.c"
+},
+"fesseln": {
+"text": "Knoten knüpfen und jemanden sicher binden oder sich befreien.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Einen Gefangenen sicher binden oder sich aus Fesseln winden.",
+"code": "datseg.c"
+},
+"orientierung": {
+"text": "Richtung und Weg finden, auch ohne Karte.",
+"im_spiel": "Im dunklen Dungeon zeigt die Karte sich nur nach Orientierung +6. Auf Reisen oft durch den ersten Helden, um im Wald, Sumpf oder Gebirge den Weg wiederzufinden; Misslingen kostet Zeit.",
+"nutzen": "Weg durch Wald, Nebel oder Labyrinth finden, sonst geht Zeit verloren.",
+"code": "seg074.c, seg110.c, seg111.c, seg113.c, seg114.c, seg115.c, seg116.c, seg117.c, seg118.c"
+},
+"pflanzenkunde": {
+"text": "Pflanzen und Kräuter erkennen und wissen, wo sie wachsen.",
+"im_spiel": "Im Lager bei der Kräutersuche, je Kraut mit eigener Erschwernis, die mit längerer Suche sinkt. Auf Reisen an vielen Kräuterplätzen. Eine magische Sichel im Gepäck gibt +3.",
+"nutzen": "Heilkraut oder seltene Zutat am Wegrand finden.",
+"code": "seg051.c, seg105.c, seg109.c, seg110.c, seg112.c, seg113.c, seg114.c, seg115.c, seg116.c"
+},
+"tierkunde": {
+"text": "Wissen über Tiere, ihr Verhalten und ihre Gefährlichkeit.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Ein Tier richtig einschätzen oder eine Spur einem Tier zuordnen.",
+"code": "datseg.c"
+},
+"wildnisleben": {
+"text": "In der Wildnis zurechtkommen: Wasser finden, Lager aufschlagen, Gefahren meiden.",
+"im_spiel": "Am häufigsten geprüfte Probe der Reise: Im Lager zur Wassersuche (füllt Schläuche, stillt Durst), auf Reisen fast immer, um einen Rastplatz oder eine Quelle zu entdecken, meist mit kleiner Erschwernis.",
+"nutzen": "Gute Lagerstelle oder Wasser am Weg finden.",
+"code": "seg051.c, seg109.c, seg110.c, seg111.c, seg112.c, seg113.c, seg114.c, seg115.c, seg116.c, seg117.c, seg118.c"
+},
+"alchimie": {
+"text": "Tränke und Elixiere nach Rezept brauen.",
+"im_spiel": "Im Lager und in der Herberge über das Talentmenü: Brauen nach einem Rezept, das die Gruppe besitzt, erschwert je nach Rezept.",
+"nutzen": "Einen Trank brauen lassen oder eine unbekannte Flüssigkeit untersuchen.",
+"code": "seg103.c, seg104.c"
+},
+"alte_sprachen": {
+"text": "Ausgestorbene und gelehrte Sprachen und Schriften lesen.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Eine alte Inschrift oder Schriftrolle entziffern.",
+"code": "datseg.c"
+},
+"geographie": {
+"text": "Länder, Städte und Wege Aventuriens kennen.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Wissen, wohin ein Weg führt oder wo ein Ort liegt.",
+"code": "datseg.c"
+},
+"geschichte": {
+"text": "Wissen über vergangene Zeiten, Herrscher und Ereignisse.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Ein altes Wappen, eine Ruine oder eine Sage richtig deuten.",
+"code": "datseg.c"
+},
+"goetter_kulte": {
+"text": "Götter, Kulte und ihre Zeichen kennen.",
+"im_spiel": "In der Orkhöhle: Nur mit gelungener Probe erkennen die Helden die Götzenbilder als Brazoragh (+4) und Tairach (+6).",
+"nutzen": "Ein Heiligtum, Symbol oder Ritual einem Gott oder Kult zuordnen.",
+"code": "seg083.c"
+},
+"kriegskunst": {
+"text": "Taktik und Wissen um Schlachten und Hinterhalte.",
+"im_spiel": "Auf Reisen bei Hinterhalten: Wählt die Gruppe die Flucht, entscheidet eine Probe des ersten Helden (zwischen +2 und +8), ob sie gelingt oder doch gekämpft wird.",
+"nutzen": "Einem Hinterhalt entkommen oder eine Falle des Gegners durchschauen.",
+"code": "seg110.c, seg112.c, seg113.c"
+},
+"lesen": {
+"text": "Lesen und Schreiben der eigenen Sprache.",
+"im_spiel": "Im Versteck des Daspota-Schatzes: Nur wer lesen kann, versteht die Bücher in einer Truhe als Aufzeichnungen der Piraten.",
+"nutzen": "Einen Brief, ein Buch oder eine Notiz nur bei gelungener Probe verständlich machen.",
+"code": "seg081.c"
+},
+"magiekunde": {
+"text": "Wissen über Zauber, magische Wesen und Artefakte.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Ein magisches Artefakt oder eine Zauberfalle erkennen.",
+"code": "datseg.c"
+},
+"sprachen": {
+"text": "Fremde Sprachen sprechen und verstehen.",
+"im_spiel": "In der Orkhöhle, um das Rätsel an einer Truhe zu verstehen (+2), und beim Lesen des Orkdokuments (+4, gibt einmal Abenteuerpunkte).",
+"nutzen": "Ein Gespräch mit Fremden oder ein fremdsprachiges Schreiben verstehen.",
+"code": "seg083.c, seg107.c"
+},
+"abrichten": {
+"text": "Tiere zähmen und ihnen Kunststücke beibringen.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Einen Wachhund beruhigen oder ein Tier als Helfer gewinnen.",
+"code": "datseg.c"
+},
+"fahrzeuge": {
+"text": "Wagen, Karren und Boote lenken.",
+"im_spiel": "Im Spiel selbst nicht geprüft.",
+"nutzen": "Einen Wagen oder ein Boot sicher durch schwieriges Gelände oder Gewässer steuern.",
+"code": "datseg.c"
+},
+"falschspiel": {
+"text": "Beim Glücksspiel unbemerkt betrügen.",
+"im_spiel": "In der Taverne über das Talentmenü: Gelingt es, gewinnt die Gruppe 500 bis 1000 Heller; misslingt es, fliegt sie auf und die Taverne merkt es sich. Im Spielhaus von Phexcaer mit +3.",
+"nutzen": "Ein Glücksspiel mit Gewinn oder handfestem Ärger ausgehen lassen.",
+"code": "seg103.c, seg070.c"
+},
+"heilen_gift": {
+"text": "Gifte erkennen und ihre Wirkung aufhalten.",
+"im_spiel": "Über das Talentmenü: erste Probe zum Erkennen, zweite erschwert um die Stärke des Gifts; danach kann der Heiler gegen Erschwernis Lebenspunkte zurückgeben. Je Patient nur alle vier Stunden.",
+"nutzen": "Einen vergifteten Helden oder Fremden retten.",
+"code": "seg103.c"
+},
+"heilen_krankheiten": {
+"text": "Krankheiten erkennen und behandeln.",
+"im_spiel": "Über das Talentmenü, erschwert um die Stärke der Krankheit; der Heiler braucht passende Kräuter. Bei Wundfieber und Blauer Keuche misslingt die Heilung immer. Je Patient nur alle vier Stunden.",
+"nutzen": "Einen kranken Nichtspieler oder Helden behandeln.",
+"code": "seg103.c, seg104.c"
+},
+"heilen_wunden": {
+"text": "Verletzungen versorgen und Blutungen stillen.",
+"im_spiel": "Über das Talentmenü: zwei Proben, bei Erfolg erhält der Patient so viele Lebenspunkte wie der Talentwert, misslingt es, kann er Schaden nehmen. Je Patient nur einmal am Tag.",
+"nutzen": "Einen Verletzten versorgen, etwa nach einem Unfall oder Kampf.",
+"code": "seg103.c"
+},
+"musizieren": {
+"text": "Singen und ein Instrument spielen.",
+"im_spiel": "In der Taverne über das Talentmenü: Gelingt die Probe, gibt das Publikum 100 bis 300 Heller; danach acht Stunden Pause.",
+"nutzen": "Mit Musik Geld verdienen oder ein Publikum für sich gewinnen.",
+"code": "seg103.c"
+},
+"schloesser": {
+"text": "Schlösser mit Dietrich oder Werkzeug öffnen und Fallenmechanik verstehen.",
+"im_spiel": "An jeder verschlossenen Dungeontür und Truhe, erschwert je nach Schloss. Dazu Geheimtüren in vielen Dungeons, Trittplatten im Drachenhort (+7) und die Speerfalle in der Zwergenfeste. Ein Phex-Wunder gibt drei Tage +1.",
+"nutzen": "Verschlossene Tür, Truhe oder Falle, die man öffnen oder entschärfen will.",
+"code": "seg076.c, seg092.c, seg078.c, seg082.c, seg083.c, seg084.c, seg085.c, seg086.c, seg087.c, seg090.c, seg062.c"
+},
+"taschendiebstahl": {
+"text": "Unbemerkt fremde Taschen leeren.",
+"im_spiel": "Auf dem Markt und beim Händler über das Talentmenü: Gelingt es, gewinnt die Gruppe 500 bis 1000 Heller; wird der Held erwischt, verliert die Gruppe ihr ganzes Geld. Ein Phex-Wunder gibt drei Tage +1.",
+"nutzen": "Einem Nichtspieler einen Schlüssel oder Brief abnehmen.",
+"code": "seg103.c, seg062.c"
+},
+"gefahrensinn": {
+"text": "Ein Gespür für drohende Gefahr und Fallen.",
+"im_spiel": "Warnt vor Fallen in Dungeons: Säuregrube in der Spinnenhöhle (+4), Fallen im Versteck des Daspota-Schatzes (+5), in der Kultstätte des Namenlosen (+2). Auf Reisen bei einem auffliegenden Krähenschwarm; misslingt es, verliert der Held Gegenstände. Eine angelegte Kristallkugel gibt +2.",
+"nutzen": "Die Gruppe rechtzeitig vor einer Falle oder einem Hinterhalt warnen.",
+"code": "seg079.c, seg081.c, seg084.c, seg115.c, seg105.c"
+},
+"sinnesschaerfe": {
+"text": "Scharfe Augen und Ohren: Verborgenes bemerken.",
+"im_spiel": "Die meistgeprüfte Probe: findet Geheimtüren, Hebel und Trittplatten in fast allen Dungeons (meist +4 bis +8), Funde am Wegrand auf Reisen und warnt in der Stadt vor Taschendieben. Im Anfängermodus würfelt immer der Held mit dem besten Wert. Der Zauber Adleraug gibt kurz +7.",
+"nutzen": "Geheimtür, versteckter Gegenstand oder ein Hinweis, den man übersehen kann.",
+"code": "seg078.c, seg084.c, seg085.c, seg086.c, seg087.c, seg090.c, seg067.c, seg110.c, seg112.c, seg103.c, seg099.c"
+}
+},
+"typen": {
+"kein": {
+"text": "Kein Held: leerer Platz in der Gruppe.",
+"im_spiel": "Der Code überspringt Plätze mit Typ 0 überall (Rasten, Krankheit, Kampf).",
+"code": "seg002.c, seg119.c"
+},
+"gaukler": {
+"text": "Fahrender Künstler, Akrobat und Spaßmacher.",
+"im_spiel": "Kein Zauberer. Startet mit Dolch und zwei Wurfmessern. 20 Talentsteigerungen je Stufe.",
+"code": "seg106.c, seg050.c"
+},
+"jaeger": {
+"text": "Waldläufer, der von der Jagd lebt.",
+"im_spiel": "Kein Zauberer. Startet mit Langbogen, Dolch und 20 Pfeilen in der Hand. 20 Talentsteigerungen je Stufe.",
+"code": "seg106.c, seg050.c"
+},
+"krieger": {
+"text": "Ausgebildeter Kämpfer, im Umgang mit Waffen und Rüstung geschult.",
+"im_spiel": "Kein Zauberer. Startet mit Schwert, Dolch und angelegtem Lederharnisch (Kriegerinnen ohne das zusätzliche Hemd). 20 Talentsteigerungen je Stufe.",
+"code": "seg106.c, seg050.c"
+},
+"streuner": {
+"text": "Herumtreiber und Gauner, geschickt in Stadt und Gasse.",
+"im_spiel": "Kein Zauberer. Startet mit Rapier, Dolch und Dietrichen. 20 Talentsteigerungen je Stufe.",
+"code": "seg106.c, seg050.c"
+},
+"thorwaler": {
+"text": "Seefahrer und Krieger aus Thorwal, rau und trinkfest.",
+"im_spiel": "Kein Zauberer. Startet mit Skraja, Säbel und einer Flasche Schnaps. 20 Talentsteigerungen je Stufe.",
+"code": "seg106.c, seg050.c"
+},
+"zwerg": {
+"text": "Kleiner, zäher Angehöriger des Zwergenvolks, Bergbauer und Handwerker.",
+"im_spiel": "Kein Zauberer. Startet mit Streitkolben, Brecheisen und Hammer. Gilt für Fernkampf gegen ihn als kleines Ziel. Nach Zerstörung der Orkstatue (Reiseereignis 71) gegen Orks AT, PA und Schaden je +1.",
+"code": "seg106.c, seg041.c, seg042.c, seg043.c"
+},
+"hexe": {
+"text": "Zauberin mit naturnaher, gefühlsbetonter Magie.",
+"im_spiel": "Zauberkundig. Startet mit Hexenbesen und zwei Einbeeren. Hexenzauber lassen sich je Stufe zweimal steigern. 20 Talent- und 25 Zaubersteigerungen je Stufe, 5 davon tauschbar.",
+"code": "seg106.c, seg050.c"
+},
+"druide": {
+"text": "Zauberkundiger mit erdverbundener, eigenwilliger Magie.",
+"im_spiel": "Zauberkundig. Startet mit Vulkanglasdolch, Wirselkraut und Jorugawurzel. Druidenzauber lassen sich je Stufe zweimal steigern. 20 Talent- und 25 Zaubersteigerungen je Stufe, 5 davon tauschbar.",
+"code": "seg106.c, seg050.c"
+},
+"magier": {
+"text": "An einer Akademie ausgebildeter Gelehrter der Magie.",
+"im_spiel": "Zauberkundig, mit Schule: Magier- und Schulzauber zweimal, besondere Zauber der Schule dreimal je Stufe steigerbar. 15 Talent- und 40 Zaubersteigerungen je Stufe, im Fortgeschrittenen-Modus 10 davon gegen 3 bis 8 AE tauschbar. Stabzauber: ab Stufe 3 wird der Stab zum Seil, ab 4 kostet jeder Zauber 2 AE weniger. Meditiert ohne Thonnysblüte. Startet mit Zauberstab, Dolch, Schreibzeug und grüner Robe.",
+"code": "seg050.c, seg002.c, seg098.c, seg106.c"
+},
+"auelf": {
+"text": "Elf aus den Auen, dem Leben der Menschen am nächsten.",
+"im_spiel": "Zauberkundig. Elfenzauber zweimal je Stufe steigerbar, 20 Talent- und 20 Zaubersteigerungen, kein Tausch. Schlachtenfieber trifft Elfen härter. Startet mit Langbogen, Rapier, Harfe und 20 Pfeilen.",
+"code": "seg050.c, seg106.c, seg119.c"
+},
+"firnelf": {
+"text": "Elf aus dem eisigen Norden, Jäger im Schnee.",
+"im_spiel": "Zauberkundig. Elfenzauber zweimal je Stufe steigerbar, 20 Talent- und 20 Zaubersteigerungen, kein Tausch. Schlachtenfieber trifft Elfen härter. Startet mit Robbentöter, Speer und Flöte.",
+"code": "seg050.c, seg106.c, seg119.c"
+},
+"waldelf": {
+"text": "Elf aus den tiefen Wäldern, scheu und naturverbunden.",
+"im_spiel": "Zauberkundig. Elfenzauber zweimal je Stufe steigerbar, 20 Talent- und 20 Zaubersteigerungen, kein Tausch. Schlachtenfieber trifft Elfen härter. Startet mit Langbogen, Messer, Flöte und 20 Pfeilen.",
+"code": "seg050.c, seg106.c, seg119.c"
+}
+},
+"zauber": {
+"kein": {
+"text": "kein Zauber"
+},
+"beherrschung_brechen": {
+"text": "Befreit einen Helden, der unter fremder Herrschaft steht (etwa durch einen Bösen Blick der Gegner), sodass er wieder selbst entscheidet. Kosten zufällig 8 bis 20 AsP (4 mal 2 bis 5).",
+"im_spiel": "Ist das Ziel nicht beherrscht oder reichen die AsP nicht, misslingt der Zauber (halbe Kosten). Auf sich selbst unmöglich, dann ohne Kosten.",
+"nutzen": "Gegenmittel, wenn Gegner im Abenteuer Helden beherrschen.",
+"code": "seg099.c spell_beherrschung()"
+},
+"destructibo_arcanitas": {
+"text": "Sollte einen Gegenstand entzaubern. Im Spiel nicht umgesetzt: Nach gelungener Probe meldet das Spiel immer „misslungen“ und zieht die halben AsP ab.",
+"im_spiel": "Wirkungslos. Die Schicksalsklinge fragt die Probe nur in einem Ereignis ab (Kristall in einem Dungeon, 20 AsP und dauerhaft 3 AsP-Maximum).",
+"nutzen": "Als zauberprobe im Skript, um einen Bann oder ein magisches Hindernis aufzulösen.",
+"code": "seg099.c spell_destructibo()"
+},
+"gardianum_paradei": {
+"text": "Der Zauberer wählt, wie viele AsP er in einen Schutzschirm steckt, und zahlt genau diese. Im Bau mit Fehlerbehebung fängt der Schirm (AsP plus Stufe des Zauberers) Schaden aus Kampfzaubern der Gegner ab, bis er aufgebraucht ist.",
+"im_spiel": "Im Original wirkungslos, der Wert wird nie gelesen (Fix 192). Der Schirm gilt nur im laufenden Kampf, zu Kampfbeginn wird er geleert.",
+"nutzen": "Als zauberprobe gegen einen magischen Angriff oder eine Falle mit Zauberenergie.",
+"code": "seg099.c spell_gardianum()"
+},
+"illusionen_zerstoeren": {
+"text": "Lässt einen Gegner verschwinden, der nur eine Illusion ist. Kosten zweimal (Stufe des Gegners minus Stufe des Zauberers), mindestens 5 AsP.",
+"im_spiel": "Ist der Gegner echt, meldet das Spiel das und nimmt 2 AsP. Reichen die AsP nicht, misslingt er (halbe Kosten).",
+"nutzen": "Als zauberprobe, um eine Trugwand oder ein Trugbild zu durchschauen.",
+"code": "seg099.c spell_illusionen()"
+},
+"verwandlung_beenden": {
+"text": "Hebt eine Versteinerung eines Helden auf (Kosten W10 mal 5 AsP) oder nimmt einen Verwandlungsfluch, wobei alle Eigenschaften wieder um 1 steigen (normale Kosten).",
+"im_spiel": "Liegt nichts davon auf dem Ziel, kostet er nichts. Bei Versteinerung und zu wenig AsP misslingt er (halbe Kosten).",
+"nutzen": "Als zauberprobe, um einen versteinerten oder verwandelten Menschen im Abenteuer zu erlösen.",
+"code": "seg099.c spell_verwandlung()"
+},
+"band_und_fessel": {
+"text": "Fesselt ein Ziel. Ein Gegner kann sich für den Rest des Kampfes nicht mehr bewegen und hat PA −2. Ein Held muss in jeder Runde eine MU-Probe +2 schaffen, sonst bleibt er gefesselt und verliert für 7 Stunden 2 MU.",
+"im_spiel": "Wirkt nicht auf Skelette (misslungen) und nicht auf sich selbst. Nur gefesselte Gegner beenden den Kampf, sie gelten mit Fehlerbehebung als besiegt.",
+"nutzen": "Als zauberprobe, um einen Wächter oder Flüchtenden festzuhalten.",
+"code": "seg099.c spell_band()"
+},
+"bannbaladin": {
+"text": "Besänftigt einen denkenden Gegner, er greift im Kampf nicht mehr an und pariert nicht mehr.",
+"im_spiel": "Auf Tiere wirkungslos und ohne Kosten, auf Skelette misslingt er. In der Schicksalsklinge auch in Reiseereignissen abgefragt.",
+"nutzen": "Als zauberprobe, um eine Wache, einen Händler oder einen Gegner im Gespräch umzustimmen.",
+"code": "seg099.c spell_bannbaladin()"
+},
+"boeser_blick": {
+"text": "Verhext einen Gegner, der danach auf Seiten der Helden kämpft, mit 2 Angriffen je Runde.",
+"im_spiel": "Auf Skelette misslingt er (halbe Kosten).",
+"nutzen": "Als zauberprobe, um einen Gegner oder ein Tier gegen die eigenen Leute zu wenden.",
+"code": "seg099.c spell_boeser_blick()"
+},
+"grosse_gier": {
+"text": "Mit Fehlerbehebung (Fix 382): Ein Gegner wird von Gier gepackt und verlässt den Kampfplatz wie bei Horriphobus.",
+"im_spiel": "Im Original nicht umgesetzt, immer „misslungen“. Auch mit Fix wirkt er nicht auf Tiere.",
+"nutzen": "Als zauberprobe, um eine gierige Figur mit Schätzen abzulenken.",
+"code": "seg099.c spell_grosse_gier()"
+},
+"grosse_verwirrung": {
+"text": "Verwirrt einen Gegner, AT und PA sinken für den Rest des Kampfes um je 2. Kosten fest 8 AsP.",
+"im_spiel": "Auf Skelette misslingt er (halbe Kosten).",
+"code": "seg099.c spell_grosse_ver()"
+},
+"herr_ueber_das_tierreich": {
+"text": "Besänftigt ein Tier, es greift nicht mehr an. Kosten so viele AsP, wie das Tier an Abenteuerpunkten wert ist.",
+"im_spiel": "Auf Nicht-Tiere wirkungslos und ohne Kosten, bei zu wenig AsP misslingt er.",
+"nutzen": "Als zauberprobe, um ein wildes Tier oder ein Reittier zu beruhigen.",
+"code": "seg099.c spell_herrdertiere()"
+},
+"horriphobus": {
+"text": "Versetzt einen Gegner in Angst, er flieht aus dem Kampf und kämpft auch nicht mehr für die Helden.",
+"im_spiel": "Auf Skelette misslingt er (halbe Kosten).",
+"nutzen": "Als zauberprobe, um einen Gegner zu verscheuchen.",
+"code": "seg099.c spell_horriphobus()"
+},
+"magischer_raub": {
+"text": "Sollte einem Ziel Astralenergie entziehen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe gegen einen feindlichen Magier.",
+"code": "seg099.c spell_magischerraub()"
+},
+"respondami_veritar": {
+"text": "Sollte zeigen, ob jemand die Wahrheit sagt. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe im Gespräch, um eine Lüge zu erkennen.",
+"code": "seg099.c spell_respondami()"
+},
+"sanftmut": {
+"text": "Wirkt im Kampf genau wie Herr über das Tierreich: besänftigt ein Tier, Kosten so viele AsP, wie es an Abenteuerpunkten wert ist.",
+"im_spiel": "Auf Nicht-Tiere wirkungslos. Die Schicksalsklinge nutzt ihn auch, um einen tollwütigen Helden zu beruhigen (15 AsP).",
+"nutzen": "Als zauberprobe, um ein aufgebrachtes Tier oder einen Rasenden zu beruhigen.",
+"code": "seg099.c spell_sanftmut()"
+},
+"somnigravis_tausendschlaf": {
+"text": "Schläfert ein Ziel ein. Ein schlafender Gegner handelt nicht mehr, bis er angegriffen wird.",
+"im_spiel": "Auf Skelette misslingt er, auf sich selbst unmöglich (ohne Kosten).",
+"nutzen": "Als zauberprobe, um eine Wache einzuschläfern.",
+"code": "seg099.c spell_somnigravis()"
+},
+"zwingtanz": {
+"text": "Zwingt einen Gegner zum Tanzen: Er handelt nicht mehr und hat PA −3.",
+"im_spiel": "Auf Skelette misslingt er (halbe Kosten).",
+"nutzen": "Als zauberprobe, um eine Person zu blamieren oder aufzuhalten.",
+"code": "seg099.c spell_zwingtanz()"
+},
+"furor_blut_und_sulphurdampf": {
+"text": "Sollte einen Dämon beschwören. Im Spiel nicht umgesetzt: Nach gelungener Probe meldet das Spiel immer „misslungen“ (halbe Kosten).",
+"im_spiel": "Wirkungslos.",
+"code": "seg099.c spell_furor_blut()"
+},
+"geister_austreiben": {
+"text": "Sollte Geister vertreiben. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um einen Spuk an einem Ort zu beenden.",
+"code": "seg099.c spell_geister_bannen()"
+},
+"geister_beschwoeren": {
+"text": "Sollte einen Geist herbeirufen. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+"im_spiel": "Wirkungslos.",
+"nutzen": "Als zauberprobe, um einen Toten zu befragen.",
+"code": "seg099.c spell_geister_rufen()"
+},
+"heptagon_und_kroetenei": {
+"text": "Sollte einen Dämon beschwören. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+"im_spiel": "Wirkungslos. In der Schicksalsklinge steigert ein Buch den Zauberwert um 2.",
+"code": "seg099.c spell_heptagon()"
+},
+"kraehenruf": {
+"text": "Ruft Krähen gegen einen Gegner. Es gibt Stufe des Zauberers plus 2 Versuche, jeder trifft zu 40 % und muss dann die Parade des Ziels überwinden (W20 über PA). Jeder Treffer macht 1 Schaden.",
+"im_spiel": "Schaden also meist gering, gegen Gegner mit hoher PA fast nichts.",
+"code": "seg099.c spell_kraehenruf()"
+},
+"skelettarius_kryptaduft": {
+"text": "Erweckt einen toten Gegner auf dem Kampffeld als Zombie, der für die Helden kämpft.",
+"im_spiel": "Ist das Ziel nicht tot, kostet er nichts. Nur im Kampf.",
+"nutzen": "Als zauberprobe an einem Grab oder einer Leiche.",
+"code": "seg099.c spell_skelettarius()"
+},
+"elementare_beschwoeren": {
+"text": "Sollte einen Elementargeist rufen. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+"im_spiel": "Wirkungslos.",
+"code": "seg099.c spell_elementare()"
+},
+"nihilatio_gravitas": {
+"text": "Sollte die Schwerkraft aufheben. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um eine Schlucht zu überwinden oder etwas Schweres zu heben.",
+"code": "seg099.c spell_nihilatio()"
+},
+"solidirid_farbenspiel": {
+"text": "Sollte eine Brücke aus Licht erschaffen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um einen Abgrund oder Fluss zu überqueren.",
+"code": "seg099.c spell_solidirid()"
+},
+"axxeleratus_blitzgeschwind": {
+"text": "Beschleunigt einen Helden für 1 Minute (etwa 10 Kampfrunden): AT und PA der geführten Waffe +2, 4 Bewegungspunkte mehr und eine zweite Aktion je Runde.",
+"im_spiel": "Ist er schon aktiv, misslingt er (halbe Kosten).",
+"nutzen": "Als zauberprobe für einen Wettlauf oder eine Flucht.",
+"code": "seg099.c spell_axxeleratus()"
+},
+"foramen_foraminor": {
+"text": "Öffnet die verschlossene Tür direkt vor der Gruppe in einem Dungeon. Der Zauberer erhält 1 AP.",
+"im_spiel": "Wirkt nur vor einer Dungeontür, sonst geschieht nichts (volle Kosten). Türen können die Probe erschweren. Im Original nur über das Türmenü (Fix 197).",
+"nutzen": "Als zauberprobe, um ein Schloss, eine Truhe oder ein Tor zu öffnen.",
+"code": "seg099.c spell_foramen()"
+},
+"motoricus_motilitich": {
+"text": "Sollte Gegenstände durch Gedankenkraft bewegen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um einen fernen Hebel zu ziehen oder einen Schlüssel zu holen.",
+"code": "seg099.c spell_motoricus()"
+},
+"spurlos_trittlos_faehrtenlos": {
+"text": "Sollte Spuren verwischen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um Verfolger abzuschütteln.",
+"code": "seg099.c spell_spurlos()"
+},
+"transversalis_teleport": {
+"text": "Versetzt die Gruppe auf ein schon entdecktes freies Feld der Karte des Dungeons oder der Stadt. Kosten 15 AsP.",
+"im_spiel": "Nur in Dungeon oder Stadt, nicht unterwegs. Wand, Haus oder Wasser als Ziel misslingt, das eigene Feld kostet nichts.",
+"code": "seg099.c spell_transversalis()"
+},
+"ueber_eis_und_ueber_schnee": {
+"text": "Sollte sicheres Gehen auf Eis und Schnee ermöglichen. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+"im_spiel": "Wirkungslos.",
+"nutzen": "Als zauberprobe für einen Gletscher oder zugefrorenen See.",
+"code": "seg099.c spell_ueber_eis()"
+},
+"balsam_salabunde": {
+"text": "Heilt so viele LE, wie der Zauberer AsP einsetzt, höchstens die fehlenden LE. Wer weniger als 7 AsP angibt, zahlt trotzdem 7.",
+"im_spiel": "Im automatischen Kampf und bei Begleitern im Kampf heilt er ohne Frage die Hälfte der fehlenden LE. Fehlen weniger als 7 LE und man gibt mehr an, sinken die Kosten unter 7.",
+"nutzen": "Als zauberprobe, um einen Verwundeten im Abenteuer zu retten.",
+"code": "seg099.c spell_balsam()"
+},
+"hexenspeichel": {
+"text": "Heilt einen anderen Helden, je LE 2 AsP, höchstens die fehlenden LE und so viel, wie die AsP reichen (Fix 199).",
+"im_spiel": "Nicht auf sich selbst (dann ohne Kosten). Im Original kann man damit mehr AsP ausgeben, als man hat.",
+"nutzen": "Als zauberprobe, um eine Wunde zu versorgen.",
+"code": "seg099.c spell_hexenspeichel()"
+},
+"klarum_purum_kraeutersud": {
+"text": "Heilt eine Vergiftung, das Gift wirkt nicht weiter. Kosten so viele AsP, wie das Gift stark ist.",
+"im_spiel": "Ist das Ziel nicht vergiftet, kostet er nichts. Bei zu wenig AsP misslingt er.",
+"nutzen": "Als zauberprobe, um ein vergiftetes Wasser oder einen vergifteten Menschen zu heilen.",
+"code": "seg099.c spell_klarum_purum()"
+},
+"ruhe_koerper_ruhe_geist": {
+"text": "In der nächsten Nacht erholt sich das Ziel doppelt: LE und AsP aus dem Schlaf werden verdoppelt.",
+"im_spiel": "Wirkt nicht, wenn das Ziel krank oder vergiftet ist.",
+"code": "seg099.c spell_ruhe_koerper()"
+},
+"tiere_besprechen": {
+"text": "Sollte Tiere heilen. Im Spiel nicht umgesetzt: Der Zauberer gibt nur an, wie viele AsP er einsetzt, und verliert sie ohne Wirkung.",
+"im_spiel": "Wirkungslos.",
+"nutzen": "Als zauberprobe, um ein verletztes Pferd oder Tier zu heilen.",
+"code": "seg099.c spell_tiere_heilen()"
+},
+"adleraug_und_luchsenohr": {
+"text": "Schärft die Sinne des Zauberers: Sinnesschärfe +7 für 6 Minuten.",
+"im_spiel": "Wirkt nur auf den Zaubernden selbst.",
+"nutzen": "Als zauberprobe, um eine versteckte Tür oder ein fernes Geräusch zu bemerken.",
+"code": "seg099.c spell_adleraug()"
+},
+"analues_arcanstruktur": {
+"text": "Untersucht einen Gegenstand im Gepäck des Zauberers und nennt seine magische Wirkung. Jeder bekannte Gegenstand verlangt ein Mindestergebnis der Probe, sonst bleibt die Wirkung unklar.",
+"im_spiel": "Nur Gegenstände aus einer festen Liste der Schicksalsklinge werden erklärt. Scheitert er am Mindestergebnis, zahlt man mit Fix 201 die halben AsP. In der Akademie von Thorwal erkennt er alles.",
+"nutzen": "Als zauberprobe, um ein Artefakt oder eine Inschrift zu deuten.",
+"code": "seg099.c spell_analues()"
+},
+"eigenschaften_seid_gelesen": {
+"text": "Zeigt die Werte eines Gegners: Stufe, AT, PA, RS, Zahl der Angriffe, Trefferpunkte, LE und AsP.",
+"im_spiel": "Die MR und der Fernkampfschaden fehlen. Im Original zeigt er nur 80 % des Schadens (mit Fix 202 voll).",
+"nutzen": "Als zauberprobe, um mehr über eine Person oder ein Wesen zu erfahren.",
+"code": "seg100.c spell_eigenschaften()"
+},
+"exposami_creatur": {
+"text": "Nennt die Gegner, die im laufenden Kampf erst später hinzukommen, mit Anzahl.",
+"im_spiel": "Zeigt keine schon sichtbaren Gegner. Sind keine weiteren unterwegs, sagt er das.",
+"nutzen": "Als zauberprobe, um verborgene Wesen in der Nähe zu spüren.",
+"code": "seg100.c spell_exposami()"
+},
+"odem_arcanum": {
+"text": "Zeigt, ob ein gewählter Gegenstand im Gepäck des Zauberers magisch ist.",
+"im_spiel": "Sagt nicht, welche Wirkung er hat (dafür Analues). Die Schicksalsklinge fragt ihn auch in einem Dungeonraum für einen Hinweis ab.",
+"nutzen": "Als zauberprobe, um Magie an einem Ort oder Gegenstand zu entdecken.",
+"code": "seg100.c spell_odem_arcanum()"
+},
+"penetrizzel_holz_und_stein": {
+"text": "Deckt die Karte rund um die Gruppe auf, 5 mal 5 Felder.",
+"im_spiel": "Wirkt auf die Automap, also in Dungeon und Stadt.",
+"nutzen": "Als zauberprobe, um durch eine Wand zu sehen oder einen geheimen Raum zu finden.",
+"code": "seg100.c spell_penetrizzel()"
+},
+"sensibar_wahr_und_klar": {
+"text": "Sollte Gefühle anderer erspüren. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um Absichten oder Stimmung einer Person zu erkennen.",
+"code": "seg100.c spell_sensibar()"
+},
+"chamaelioni_mimikry": {
+"text": "Der Zauberer verschwimmt mit dem Hintergrund: Angriffe von Gegnern auf ihn haben AT −5 bis zum Ende des Kampfes.",
+"im_spiel": "Nur auf sich selbst, endet mit dem Kampf.",
+"nutzen": "Als zauberprobe, um sich zu verstecken oder unbemerkt vorbeizukommen.",
+"code": "seg100.c spell_chamaelioni()"
+},
+"duplicatus_doppelpein": {
+"text": "Erschafft einen Doppelgänger des Zauberers: Gegner greifen ihn bis zum Ende des Kampfes mit halbierter AT an.",
+"im_spiel": "Nur auf sich selbst, endet mit dem Kampf.",
+"nutzen": "Als zauberprobe, um Verfolger oder Wachen zu täuschen.",
+"code": "seg100.c spell_duplicatus()"
+},
+"harmlose_gestalt": {
+"text": "Sollte den Zauberer harmlos erscheinen lassen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um an misstrauischen Wachen vorbeizukommen.",
+"code": "seg100.c spell_harmlos()"
+},
+"hexenknoten": {
+"text": "Setzt im Kampf ein Hindernis auf das Feld vor dem Zauberer, das den Weg versperrt.",
+"im_spiel": "Das Feld muss frei sein, sonst misslingt er. Ab dem zweiten Wirken kann die Grafik falsch sein (Fehler des Originals).",
+"nutzen": "Als zauberprobe, um einen Durchgang zu versperren.",
+"code": "seg100.c spell_hexenknoten()"
+},
+"blitz_dich_find": {
+"text": "Blendet ein Ziel für 3 Kampfrunden. Ein geblendeter Gegner setzt seine Züge aus und hat PA −5, ein Held setzt aus.",
+"im_spiel": "Nicht auf sich selbst (ohne Kosten).",
+"nutzen": "Als zauberprobe, um eine Wache kurz zu blenden und vorbeizuschlüpfen.",
+"code": "seg100.c spell_blitz()"
+},
+"ecliptifactus": {
+"text": "Der Schatten des Zauberers kämpft mit: Seine Treffer machen für die gewählte Zahl Kampfrunden doppelten Schaden. Kosten 2 AsP je Runde plus 5.",
+"im_spiel": "Endet mit dem Kampf. Reichen die AsP nicht, kostet er nichts.",
+"code": "seg100.c spell_ecliptifactus()"
+},
+"eisenrost_und_gruener_span": {
+"text": "Zerstört die Waffe des Ziels. Ein Gegner kämpft danach mit bloßen Händen, ein Held verliert die Waffe in der rechten Hand.",
+"im_spiel": "Auf Tiere wirkungslos (mit Fix 205 ohne Kosten), unzerbrechliche Waffen widerstehen. Ohne Waffe oder bei unzerbrechlicher misslingt er.",
+"nutzen": "Als zauberprobe, um ein Gitter, Schloss oder eine Kette rosten zu lassen.",
+"code": "seg100.c spell_eisenrost()"
+},
+"fulminictus_donnerkeil": {
+"text": "Trifft das Ziel mit 3W6 plus Stufe des Zauberers Schaden, ohne Abzug durch Rüstung. Kosten gleich dem Schaden.",
+"im_spiel": "Hat der Zauberer weniger AsP als der Wurf, sinkt der Schaden auf seine AsP. Nicht auf sich selbst.",
+"code": "seg100.c spell_fulminictus()"
+},
+"ignifaxius_flammenstrahl": {
+"text": "Feuerstrahl mit wählbarer Stufe bis Stufe des Zauberers plus 1: Schaden Stufe mal W6, Kosten gleich dem Schaden. Senkt RS des Ziels um ein Zehntel des Schadens und AT und PA um die halbe Stufe.",
+"im_spiel": "Schaden höchstens so viel wie die AsP. Mumien nehmen doppelten Schaden, ohne dass es mehr kostet. Bei Helden gilt der AT/PA-Abzug 1 Stunde, Feuerbann halbiert den Schaden (Fix 213).",
+"nutzen": "Als zauberprobe, um etwas in Brand zu setzen oder ein Hindernis zu sprengen.",
+"code": "seg100.c spell_ignifaxius()"
+},
+"plumbumbarum_und_narretei": {
+"text": "Macht den Waffenarm schwer: AT −3, bei Gegnern bis zum Ende des Kampfes, bei Helden für 5 Kampfrunden.",
+"im_spiel": "Nicht auf sich selbst.",
+"code": "seg100.c spell_plumbumbarum()"
+},
+"radau": {
+"text": "Wirkt im Spiel genau wie Krähenruf: Stufe plus 2 Versuche, je 40 % Chance, müssen die PA überwinden, je Treffer 1 Schaden.",
+"im_spiel": "Gleiche Funktion wie Krähenruf.",
+"nutzen": "Als zauberprobe, um Lärm zu machen und Wachen abzulenken.",
+"code": "seg100.c spell_radau()"
+},
+"saft_kraft_monstermacht": {
+"text": "Macht einen Helden zur Kampfmaschine für W20 Kampfrunden: AT +5, PA −5, 5 Trefferpunkte mehr. Kosten gleich der gewürfelten Rundenzahl.",
+"nutzen": "Als zauberprobe für eine Kraftprobe, etwa ein Tor aufstemmen.",
+"code": "seg100.c spell_saft_kraft()"
+},
+"scharfes_auge_und_sichre_hand": {
+"text": "Verbessert das Zielen: Wurfwaffen und Schusswaffen +3 für 3 Kampfrunden.",
+"nutzen": "Als zauberprobe für einen schwierigen Schuss oder Wurf.",
+"code": "seg100.c spell_scharfes_auge()"
+},
+"hexenblick": {
+"text": "Sollte andere Zauberkundige erkennen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um eine verkleidete Hexe oder einen Magier zu erkennen.",
+"code": "seg100.c spell_hexenblick()"
+},
+"nekropathia_modernd_leich": {
+"text": "Sollte mit Toten sprechen lassen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um einen Toten nach einem Geheimnis zu fragen.",
+"code": "seg100.c spell_necropathia()"
+},
+"adler_wolf_und_hammerhai": {
+"text": "Sollte den Zauberer in ein Tier verwandeln. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+"im_spiel": "Wirkungslos.",
+"nutzen": "Als zauberprobe, um als Tier zu fliegen, zu schwimmen oder eine Spur zu verfolgen.",
+"code": "seg101.c spell_adler()"
+},
+"arcano_psychostabilis": {
+"text": "Erhöht die Magieresistenz eines Helden um 2 für 1 Stunde.",
+"nutzen": "Als zauberprobe, um einem Fluch oder einer Beherrschung zu widerstehen.",
+"code": "seg101.c spell_arcano()"
+},
+"armatrutz": {
+"text": "Erhöht den Rüstungsschutz des Zauberers für 5 Minuten um einen gewählten Wert, höchstens 9. Kosten: Wert mal Wert AsP (z. B. RS +3 kostet 9).",
+"im_spiel": "Nur auf sich selbst. Das Höchstmaß hängt von den AsP ab, im Original erlaubt es einen Punkt zu viel (Fix 207).",
+"code": "seg101.c spell_armatrutz()"
+},
+"ch_steigern": {
+"text": "Erhöht das Charisma eines anderen Helden für 2 Stunden um 2.",
+"im_spiel": "Nicht auf sich selbst und nicht, wenn CH schon magisch erhöht ist.",
+"nutzen": "Als zauberprobe vor einem wichtigen Gespräch oder Handel.",
+"code": "seg101.c spell_inc_ch()"
+},
+"feuerbann": {
+"text": "Schützt den Zauberer vor magischem Feuer: Mit Fehlerbehebung halbiert er Feuerschaden (Ignifaxius) für Stufe mal 1 Stunde (Fix 213).",
+"im_spiel": "Nur auf sich selbst, nicht doppelt (dann ohne Kosten). Im Original hält er Stufe mal 5 Minuten und wirkt gar nicht.",
+"nutzen": "Als zauberprobe, um durch Feuer oder einen brennenden Raum zu gehen.",
+"code": "seg101.c spell_feuerbann()"
+},
+"ff_steigern": {
+"text": "Erhöht die Fingerfertigkeit eines anderen Helden für 2 Stunden um 2.",
+"im_spiel": "Nicht auf sich selbst und nicht, wenn FF schon magisch erhöht ist.",
+"nutzen": "Als zauberprobe vor einem Schloss oder einer Taschenspielerei.",
+"code": "seg101.c spell_inc_ff()"
+},
+"ge_steigern": {
+"text": "Erhöht die Gewandtheit eines anderen Helden für 2 Stunden um 2.",
+"im_spiel": "Nicht auf sich selbst und nicht, wenn GE schon magisch erhöht ist.",
+"nutzen": "Als zauberprobe vor einer Kletterpartie oder einem Sprung.",
+"code": "seg101.c spell_inc_ge()"
+},
+"in_steigern": {
+"text": "Erhöht die Intuition eines anderen Helden für 2 Stunden um 2.",
+"im_spiel": "Nicht auf sich selbst und nicht, wenn IN schon magisch erhöht ist.",
+"code": "seg101.c spell_inc_in()"
+},
+"kk_steigern": {
+"text": "Erhöht die Körperkraft eines anderen Helden für 2 Stunden um 2.",
+"im_spiel": "Nicht auf sich selbst und nicht, wenn KK schon magisch erhöht ist.",
+"nutzen": "Als zauberprobe, um einen Felsen zu bewegen oder eine Tür aufzubrechen.",
+"code": "seg101.c spell_inc_kk()"
+},
+"kl_steigern": {
+"text": "Erhöht die Klugheit eines anderen Helden für 2 Stunden um 2.",
+"im_spiel": "Nicht auf sich selbst und nicht, wenn KL schon magisch erhöht ist.",
+"nutzen": "Als zauberprobe vor einem Rätsel.",
+"code": "seg101.c spell_inc_kl()"
+},
+"mu_steigern": {
+"text": "Erhöht den Mut eines anderen Helden für 2 Stunden um 2.",
+"im_spiel": "Nicht auf sich selbst und nicht, wenn MU schon magisch erhöht ist. Die Schicksalsklinge fragt ihn auch bei einer gefährlichen Flussquerung ab.",
+"nutzen": "Als zauberprobe, um eine Mutprobe zu bestehen.",
+"code": "seg101.c spell_inc_mu()"
+},
+"mutabili_hybridil": {
+"text": "Sollte den Körper verwandeln. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+"im_spiel": "Wirkungslos.",
+"code": "seg101.c spell_mutabili()"
+},
+"paralue_paralein": {
+"text": "Versteinert das Ziel. Ein Gegner fällt für den Kampf aus. Ein Held bleibt auch nach dem Kampf versteinert, bis Verwandlung beenden ihn erlöst.",
+"im_spiel": "Nicht auf sich selbst. Im Original scheitert er still, wenn das vorige Zauberziel der Zaubernde selbst war (Fix 208).",
+"nutzen": "Als zauberprobe, um ein Wesen erstarren zu lassen.",
+"code": "seg101.c spell_paralue()"
+},
+"salander_mutanderer": {
+"text": "Verwandelt einen Gegner in einen Fliegenpilz, er ist damit aus dem Kampf. Kosten 3 mal MR des Gegners, mindestens 25 AsP.",
+"im_spiel": "Reichen die AsP nicht, geschieht nichts und es kostet nichts. Bei großen Gegnern (zwei Felder) kann es seltsam aussehen.",
+"nutzen": "Als zauberprobe, um einen Gegner zu verwandeln statt zu bekämpfen.",
+"code": "seg101.c spell_salander()"
+},
+"in_see_und_fluss": {
+"text": "Sollte den Zauberer zum Wasserwesen machen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um unter Wasser zu tauchen oder einen Fluss zu durchqueren.",
+"code": "seg101.c spell_see()"
+},
+"visibili_vanitar": {
+"text": "Macht unsichtbar, so viele Spielrunden wie gewählt (je 5 Minuten), Kosten 5 AsP je Runde. Sind alle Helden der Gruppe unsichtbar, fallen Kämpfe aus.",
+"im_spiel": "Mit Fix 186 wird die ganze Gruppe unsichtbar, im Original nur der Zauberer (Kämpfe fallen dann nur aus, wenn er allein ist). Nicht doppelt, bei zu wenig AsP ohne Kosten.",
+"nutzen": "Als zauberprobe, um unbemerkt an Wachen vorbeizukommen.",
+"code": "seg101.c spell_visibili()"
+},
+"abvenenum_pest_und_galle": {
+"text": "Sollte Gift aus Speisen und Getränken ziehen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um vergiftetes Essen oder Wasser genießbar zu machen.",
+"code": "seg101.c spell_abvenenum()"
+},
+"aeolitus_windgebraus": {
+"text": "Sollte einen Windstoß erzeugen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um Nebel oder Gas wegzublasen oder ein Feuer zu löschen.",
+"code": "seg101.c spell_aeolitus()"
+},
+"brenne_toter_stoff": {
+"text": "Entzündet eine Fackel oder eine Laterne im Gepäck des Zauberers. Kosten W20 AsP.",
+"im_spiel": "Die Laterne braucht Öl (eine Flasche wird verbraucht). Ohne Fackel oder Laterne kostet er nichts. Dieselbe Funktion nutzt das Zunderkästchen.",
+"nutzen": "Als zauberprobe, um ein Lagerfeuer, eine Lunte oder Holz zu entzünden.",
+"code": "seg101.c spell_brenne()"
+},
+"claudibus_clavistibor": {
+"text": "Sollte eine Tür magisch verschließen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um eine Tür hinter sich vor Verfolgern zu verschließen.",
+"code": "seg101.c spell_claudibus()"
+},
+"dunkelheit": {
+"text": "Verdunkelt die Umgebung für Stufe plus 3 Stunden: Dungeons werden ganz dunkel, im Kampf haben alle AT und PA −4.",
+"im_spiel": "Hebt das Licht von Flim Flam und Fackeln im Dungeon auf.",
+"nutzen": "Als zauberprobe, um sich im Dunkeln zu verbergen.",
+"code": "seg101.c spell_dunkelheit()"
+},
+"weiches_erstarre": {
+"text": "Sollte Weiches hart werden lassen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um Sumpf oder Wasser begehbar zu machen.",
+"code": "seg101.c spell_erstarre()"
+},
+"flim_flam_funkel": {
+"text": "Macht Licht für Stufe plus 3 Stunden: Dungeons sind hell wie mit Fackel.",
+"im_spiel": "Dunkelheit hat Vorrang.",
+"nutzen": "Als zauberprobe, um einen dunklen Raum zu erhellen.",
+"code": "seg101.c spell_flim_flam()"
+},
+"hartes_schmelze": {
+"text": "Sollte Hartes weich werden lassen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe, um eine Wand, ein Gitter oder Eis zu erweichen.",
+"code": "seg101.c spell_schmelze()"
+},
+"silentium_silentille": {
+"text": "Die ganze Gruppe schleicht lautlos: Schleichen +10 für 5 Minuten. Kosten fest 5 AsP.",
+"im_spiel": "Die Schicksalsklinge fragt ihn auch in einem Reiseereignis ab.",
+"nutzen": "Als zauberprobe, um sich ungehört anzuschleichen.",
+"code": "seg101.c spell_silentium()"
+},
+"sturmgebruell_besaenftge_dich": {
+"text": "Sollte einen Sturm besänftigen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+"im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+"nutzen": "Als zauberprobe auf einer Seereise oder bei einem Unwetter.",
+"code": "seg101.c spell_sturmgebr()"
+}
+},
+"zustaende": {
+"main": {
+"text": "Normales Spiel läuft. Nur in diesem Zustand (und nach dem Sieg) steigen Helden außerhalb von Kämpfen eine Stufe auf.",
+"code": "seg002.c"
+},
+"dead": {
+"text": "Alle Helden sind tot oder handlungsunfähig (oder nur der NSC kann noch handeln): Das Spiel zeigt den Game-Over-Bildschirm und dann das Laden-Menü.",
+"code": "seg002.c, seg032.c"
+},
+"unknown": {
+"text": "Unbenannter Zustand. Das Spiel behandelt ihn wie eine Niederlage und öffnet das Laden-Menü.",
+"unsicher": "Im Code wird er nirgends gesetzt.",
+"code": "seg002.c"
+},
+"quit": {
+"text": "Der Spieler hat das Spiel über das Menü verlassen (nach der Frage „Wollen Sie das Spiel wirklich verlassen?“).",
+"code": "seg025.c, seg061.c"
+},
+"timeup": {
+"text": "Die Zeit ist abgelaufen: In der Schicksalsklinge ab dem 17. Tag des 10. Monats im Jahr 17. Das Spiel zeigt die Meldung und dann das Laden-Menü.",
+"code": "seg002.c"
+},
+"outro": {
+"text": "Nach dem Abspann: Das Spiel öffnet das Laden-Menü.",
+"code": "seg002.c"
+},
+"figquit": {
+"text": "Ein Kampf wurde über VERLASSEN / LADEN abgebrochen: Das Spiel öffnet das Laden-Menü.",
+"code": "seg033.c, seg032.c, seg002.c"
+},
+"victory": {
+"text": "Der Endkampf ist gewonnen: Helden können noch aufsteigen, Speichern legt den Spielstand für die Fortsetzung (DSA 2) an, ohne AP-Abzug. Danach zeigt das Spiel den Abspann und beendet sich.",
+"code": "seg116.c, seg002.c, seg026.c"
+}
+}
+}
 }

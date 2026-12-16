@@ -80,7 +80,7 @@ function vorschlaege(vor, info, L, leer = false) {
   if (gp) {   // gegenstände.| : die Namen der Gruppe
     const g = L.gruppen.get(ascii(gp[1]));
     if (!g) return { teil: gp[2] || '', liste: [] };
-    for (const [n, w, intern] of L.namen[g]) if (!intern || info.intern) R.push({ label: n, art: 'name', detail: `${g}.${n} = ${w}` });
+    for (const [n, w, intern] of L.namen[g]) if (!intern || info.intern) R.push({ label: n, art: 'name', detail: `${g}.${n} = ${w}`, doku: inhaltHilfe(g, n, w, L, {}) || undefined });   // ohne Bilder, die zeigt erst die Hilfe
     for (const e of info.eigene) if (GRUPPE_EIGEN[e.art] === ascii(g)) R.push({ label: e.name, art: 'eigen', detail: e.zeile_text, doku: e.kommentar });
     return { teil: gp[2] || '', liste: R };
   }
@@ -167,7 +167,7 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
     const g = L.gruppen.get(ascii(p[0]));
     if (g) {
       const n = L.namen[g].find(x => ascii(x[0]) === ascii(p.slice(1).join('.')));
-      if (n) return `**${g}.${n[0]}** = ${n[1]}${n[2] ? '\n\ninnerer Name, braucht `nutzt intern`' : ''}`;
+      if (n) { const x = inhaltHilfe(g, n[0], n[1], L, info); return `**${g}.${n[0]}** = ${n[1]}${n[2] ? '\n\ninnerer Name, braucht `nutzt intern`' : ''}` + (x ? '\n\n' + x : ''); }
       const e = eigen(info, p[p.length - 1]); if (e && GRUPPE_EIGEN[e.art] === ascii(g)) return eigenHilfe(e);
       return null;
     }
@@ -192,15 +192,18 @@ function eigenHilfe(e) { return '```\n' + e.zeile_text + '\n```\n' + (e.kommenta
 /* --- Texte der Schicksalsklinge: text(n), text2(n), spieltext(n) zeigen in Textdateien von SCHICK.DAT. Die Texte gehören zum Originalspiel,
  * sie werden nur gelesen, nie gespeichert. Welche Datei an einer Stelle geladen ist, entscheidet das Spiel im Lauf: textQuellen() rät es aus dem Skript --- */
 const CP437 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
-let SPIEL = null;   // { b: Inhalt von SCHICK.DAT, texte: Map Nummer -> [Text] }
-function spielDaten(b) { SPIEL = b && b.length > 8 ? { b, texte: new Map() } : null; return !!SPIEL; }
-function spielDatenAus(ordner) {   // nur mit fs: SCHICK.DAT aus dem Spielordner
+let SPIEL = null;   // { b: Inhalt von SCHICK.DAT, exe: SCHICKM.EXE oder null, texte: Map Nummer -> [Text], cache }
+function spielDaten(b, exe) { SPIEL = b && b.length > 8 ? { b, exe: exe && exe.length === 556208 ? exe : null, texte: new Map(), cache: {} } : null; return !!SPIEL; }
+function spielDatenAus(ordner) {   // nur mit fs: SCHICK.DAT und SCHICKM.EXE aus dem Spielordner
   if (!fs) return false;
   for (const o of [ordner, process.env.DSA_GAME_DIR, 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania'].filter(Boolean)) {
-    try { return spielDaten(fs.readFileSync(path.join(o, 'SCHICK.DAT'))); } catch { /* weiter suchen */ }
+    let b; try { b = fs.readFileSync(path.join(o, 'SCHICK.DAT')); } catch { continue; }
+    let e = null; try { e = fs.readFileSync(path.join(o, 'SCHICKM.EXE')); } catch { /* ohne Tabellen */ }
+    return spielDaten(b, e);
   }
   return false;
 }
+const spielOrdnerDatei = nr => { const b = SPIEL.b, u32 = i => b[i] | b[i + 1] << 8 | b[i + 2] << 16 | (b[i + 3] << 24 >>> 0); const a = u32(nr * 4), e = u32(nr * 4 + 4); return a < e && e <= b.length ? b.subarray(a, e) : null; };
 function originalTexte(nr) {
   if (!SPIEL) return null;
   if (!SPIEL.texte.has(nr)) {
@@ -321,6 +324,144 @@ function originalHilfe(wort, zeile, info, L, wo) {
   return kopf + Q.slice(0, 4).map(q => { const T = originalTexte(q); return `\n\n*${dateiName(q, L)}:*\n\n` + (T && T[n] !== undefined ? zitat(T[n]) : '(gibt es dort nicht)'); }).join('') + (Q.length > 1 ? '\n\nWelche gilt, hängt vom Ablauf ab.' : '');
 }
 
+/* --- Hilfe zu festen Namen des Spiels (talente.x, zauber.x, gegenstände.x, monster.x, gesichter.x …).
+ * Die Zahlen und Bilder gehören zum Originalspiel: sie kommen zur Laufzeit aus SCHICKM.EXE (Tabellen, Paletten) und SCHICK.DAT
+ * (ITEMS.DAT, MONSTER.DAT, Bilder), nie ins Repo. Die Beschreibungen sind selbst geschrieben, nach dem Quelltext: hilfe/*.json,
+ * von skript_tabellen.py als "inhalt" in befehle.json übernommen --- */
+const EXE_DS = 0x173C0;   // Anfang des Datensegments in SCHICKM.EXE, wie Nativ/tools/prepare_sources.py
+const ATTR = ['MU', 'KL', 'CH', 'FF', 'GE', 'IN', 'KK', 'AG', 'HA', 'RA', 'GG', 'TA', 'NG', 'JZ'];
+const WAFFENART = ['waffenlos', 'Hiebwaffe', 'Stichwaffe', 'Schwert', 'Axt', 'Speer', 'Zweihänder', 'Schusswaffe', 'Wurfwaffe'];
+const RUESTPLATZ = { 0: 'Kopf', 1: 'Arme', 2: 'Körper', 5: 'Beine', 6: 'Füße', 9: 'linke Hand (Schild)' };
+const HERKUNFT = ['Druide', 'Magier', 'Hexe', 'Auelf', 'Firnelf', 'Waldelf'];
+const ZIEL = ['kein Ziel', 'ein Gegner', 'ein Held', 'Held oder Gegner', 'ein leeres Feld'];
+const ENTFERNUNG = ['extrem nah (1–5 Schritt)', 'sehr nah (5–10)', 'nah (10–15)', 'mittel (15–25)', 'weit (25–40)', 'sehr weit (40–60)', 'extrem weit (61–100)'];
+function pp20(p) {   // PowerPacker wie decomp_pp20() in seg009.c
+  const plen = p.length, unplen = p[plen - 4] << 16 | p[plen - 3] << 8 | p[plen - 2], skip = p[plen - 1], off = p.subarray(4, 8);
+  const src = p.subarray(8, plen - 4), d = new Uint8Array(unplen);
+  let bs = src.length, out = unplen, bits = 0, buf = 0, n = 0;
+  const rd = k => { while (bits < k) { if (bs <= 0) throw new Error('PP20'); buf |= src[--bs] << bits; bits += 8; } let v = 0; bits -= k; while (k--) { v = v << 1 | (buf & 1); buf >>>= 1; } return v; };
+  rd(skip);
+  while (n < unplen) {
+    if (!rd(1)) { let t = 1, x; do { x = rd(2); t += x; } while (x === 3); while (t--) { d[--out] = rd(8); n++; } if (n === unplen) break; }
+    let x = rd(2), ob = off[x], t = x + 2, o;
+    if (x === 3) { if (!rd(1)) ob = 7; o = rd(ob); do { x = rd(3); t += x; } while (x === 7); } else o = rd(ob);
+    while (t--) { d[out - 1] = d[out + o]; out--; n++; }
+  }
+  return d;
+}
+function spielTabellen() {   // aus SCHICKM.EXE, gelesen wie schick_load_tables_from_exe()
+  if (!SPIEL?.exe) return null;
+  if (SPIEL.cache.tab) return SPIEL.cache.tab;
+  const e = SPIEL.exe, s8 = i => e[i] << 24 >> 24, ds = o => EXE_DS + o, T = {};
+  T.talente = Array.from({ length: 52 }, (_, i) => [0, 1, 2, 3].map(k => s8(ds(0xffe) + i * 4 + k)));
+  T.zauber = Array.from({ length: 87 }, (_, i) => Array.from({ length: 10 }, (_, k) => s8(ds(0x99d) + i * 10 + k)));
+  T.waffen = Array.from({ length: 65 }, (_, i) => Array.from({ length: 7 }, (_, k) => s8(ds(0x6b0) + i * 7 + k)));
+  T.fern = Array.from({ length: 9 }, (_, i) => Array.from({ length: 8 }, (_, k) => s8(ds(0x668) + i * 8 + k)));
+  T.ruestung = Array.from({ length: 25 }, (_, i) => [s8(ds(0x877) + i * 2), s8(ds(0x877) + i * 2 + 1)]);
+  T.benutzbar = Array.from({ length: 14 }, (_, i) => [s8(ds(0x8a9) + i * 3 + 1), s8(ds(0x8a9) + i * 3 + 2)]);
+  const pal = o => Array.from({ length: 32 }, (_, i) => [0, 1, 2].map(k => e[o + i * 3 + k] * 255 / 63 | 0));
+  T.pal_kopf = pal(0x022671); T.pal_gegenstand = pal(0x022611);   // g_palette_general (Farben 32–63), g_palette_unknown4 (64–95)
+  return SPIEL.cache.tab = T;
+}
+function gegenstandDaten(nr) {   // ITEMS.DAT (Datei 220), 12 Bytes je Gegenstand
+  const d = SPIEL && spielOrdnerDatei(220); if (!d || nr * 12 + 12 > d.length) return null;
+  const o = nr * 12, s16 = i => (d[i] | d[i + 1] << 8) << 16 >> 16, f = d[o + 2];
+  return { bild: s16(o), ruestung: f & 1, waffe: f & 2, benutzbar: f & 4, nahrung: f & 8, stapel: f & 16, kraut: f & 32, persoenlich: f & 64,
+    art: d[o + 3] << 24 >> 24, werte: d[o + 4] << 24 >> 24, gewicht: s16(o + 5), preis: d[o + 7] * s16(o + 8), haendler: d[o + 10], magisch: d[o + 11] };
+}
+function monsterDaten(nr) {   // MONSTER.DAT (Datei 218), 44 Bytes je Monster
+  const d = SPIEL && spielOrdnerDatei(218); if (!d) return null;
+  for (let o = 0; o + 44 <= d.length; o += 44) if (d[o] === nr) {
+    const u16 = i => d[i] | d[i + 1] << 8, s8 = i => d[i] << 24 >> 24;
+    return { rs: s8(o + 2), le: u16(o + 17), ae: u16(o + 19), mr: u16(o + 21), ap: s8(o + 23), attacken: s8(o + 24), at: s8(o + 25), pa: s8(o + 26),
+      schaden1: u16(o + 27), schaden2: u16(o + 29), bp: s8(o + 31), magie: s8(o + 32), stufe: s8(o + 34), groesse: s8(o + 35), tier: s8(o + 36),
+      schuesse: s8(o + 37), schuss: u16(o + 38), wuerfe: s8(o + 40), wurf: u16(o + 41), flucht: s8(o + 43) };
+  }
+  return null;
+}
+function wuerfel(v) {   // gepackte Formel wie dice_template(): n W m + x
+  const n = v >> 12 & 15, m = [4, 6, 20, 3][v >> 8 & 15] || 4, x = v << 24 >> 24;
+  return (n ? `${n}W${m}` : '') + (x ? (x > 0 && n ? '+' : '') + x : n ? '' : '0');
+}
+function spielBild(art, nr) {   // {w, h, rgba} oder null
+  const T = spielTabellen(); if (!T) return null;
+  const key = art + nr; if (SPIEL.cache[key] !== undefined) return SPIEL.cache[key];
+  let w, h, px, pal, basis;
+  try {
+    if (art === 'kopf') { const d = spielOrdnerDatei(179); if (!d || nr * 1024 + 1024 > d.length) return null; w = h = 32; px = d.subarray(nr * 1024, nr * 1024 + 1024); pal = T.pal_kopf; basis = 32; }
+    else {
+      const g = spielOrdnerDatei(13); if (!g) return null;
+      const n = g[1] | g[2] << 8; if (nr < 0 || nr >= n) return null;
+      let o = 7 + 4 * n; for (let i = 0; i < nr; i++) o += g[7 + 4 * i] | g[8 + 4 * i] << 8 | g[9 + 4 * i] << 16;
+      const sz = g[7 + 4 * nr] | g[8 + 4 * nr] << 8 | g[9 + 4 * nr] << 16;
+      w = h = 16; px = pp20(g.subarray(o, o + sz)); pal = T.pal_gegenstand; basis = 64;
+    }
+  } catch { return SPIEL.cache[key] = null; }
+  const rgba = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) { const c = pal[px[i] - basis]; if (!c || (art !== 'kopf' && px[i] === basis)) continue; rgba.set([...c, 255], i * 4); }
+  return SPIEL.cache[key] = { w, h, rgba };
+}
+const unzen = u => u >= 40 ? `${u} Unzen (${(u / 40).toFixed(u % 40 ? 1 : 0).replace('.', ',')} Stein)` : `${u} Unzen`;
+const geld = h => [[100, 'D'], [10, 'S'], [1, 'H']].reduce((r, [w, z]) => { const n = Math.floor(h / w); h -= n * w; return n ? r.concat(n + ' ' + z) : r; }, []).join(' ') || '0';
+const probe = a => a.map(x => ATTR[x] || '?').join('/');
+function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
+  const g = ascii(gruppe), H = L.inhalt?.[g === 'gegenstaende' ? 'gegenstaende' : g] || {}, k = ascii(name);
+  let h = H[k] || H[name]; if (h?.wie) h = H[ascii(h.wie)] || H[h.wie] || h;
+  const T = spielTabellen(), R = [], bild = (art, n) => { const b = spielBild(art, n), u = b && info.rohBildUrl?.(`${art}_${n}`, b); return u ? `![${name}](${u})` : ''; };
+  const text = () => { if (h?.text) R.push(h.text); for (const f of ['wirkung', 'im_spiel']) if (h?.[f]) R.push(h[f]); if (h?.nutzen) R.push(`*Im Abenteuer:* ${h.nutzen}`); if (h?.unsicher) R.push(`*Unsicher:* ${h.unsicher}`); };
+  if (g === 'talente') {
+    const t = T?.talente[nr];
+    if (t) R.push(t[0] || t[1] || t[2] ? `Probe: **${probe(t.slice(0, 3))}**, höchstens ${t[3]} Steigerungen je Stufe` : `Kampftalent: keine Probe auf drei Eigenschaften, höchstens ${t[3]} Steigerung je Stufe`);
+    text();
+  } else if (g === 'zauber') {
+    const z = T?.zauber[nr];
+    if (z && nr) R.push(`Probe: **${probe(z.slice(1, 4))}** · ${HERKUNFT[z[0]] || '?'} · ${z[4] < 0 ? 'Kosten veränderlich' : z[4] + ' AsP'} · ${z[5] < 0 ? 'nicht im Kampf' : z[5] > 0 ? 'nur im Kampf' : 'im Kampf und außerhalb'}` +
+      (z[5] >= 0 ? ` · Ziel im Kampf: ${ZIEL[z[7]] || '?'}${z[7] ? z[8] > 0 ? ', auf Entfernung' : ', nur Nachbarfeld' : ''}` : ''));
+    text();
+  } else if (g === 'gegenstaende') {
+    const d = gegenstandDaten(nr), b = d && bild('gegenstand', d.bild);
+    if (b) R.push(b);
+    text();
+    if (d && T) {
+      const z = [];
+      if (d.waffe) {
+        const w = T.waffen[d.werte];
+        z.push(`**${WAFFENART[d.art] || 'Waffe'}**`);
+        if (w) {
+          z.push(`Schaden ${w[0]}W6${w[1] ? (w[1] > 0 ? '+' : '') + w[1] : ''}`);
+          if (w[2] !== 99) z.push(`KK-Zuschlag ab ${w[2]}`);
+          z.push(`BF ${w[3]}`);
+          if (w[5] || w[6]) z.push(`AT ${w[5] >= 0 ? '+' : ''}${w[5]} / PA ${w[6] >= 0 ? '+' : ''}${w[6]}`);
+          const f = w[4] >= 0 && T.fern[w[4]];
+          if (f) { const r = f[0].slice ? f : f; const mods = f.slice(0, 7), weit = mods.reduce((m, v, i) => v !== -99 ? i : m, -1);
+            z.push(`Reichweite bis ${ENTFERNUNG[weit] || '?'}`, `Schaden je Entfernung ${mods.filter(v => v !== -99).map(v => (v >= 0 ? '+' : '') + v).join(' / ')}`, `Grundzuschlag der Probe ${f[7]}`); }
+        }
+      }
+      if (d.ruestung) { const r = T.ruestung[d.werte]; z.push(`**Rüstung** am ${RUESTPLATZ[d.art] || 'Körper'}`); if (r) z.push(`RS ${r[0]}`, `BE ${r[1]}`); }
+      if (d.nahrung) z.push(`**${d.art ? 'Essen' : 'Getränk'}**, sättigt ${d.werte} %`);
+      if (d.kraut) z.push(`**${d.art ? 'Trank' : 'Kraut oder Gift'}**`);
+      if (d.benutzbar && !d.kraut) { const u = T.benutzbar[d.werte]; z.push('benutzbar' + (u && d.magisch && u[0] > 1 ? `, ${u[0]} Ladungen` : '')); }
+      if (d.magisch) z.push('magisch');
+      if (d.stapel) z.push('stapelbar');
+      if (d.persoenlich) z.push('lässt sich nicht ablegen');
+      z.push(`Gewicht ${unzen(d.gewicht)}`, `Preis ${geld(d.preis)}`);
+      R.push(z.join(' · '));
+    }
+  } else if (g === 'monster') {
+    const m = monsterDaten(nr);
+    text();
+    if (m) R.push([`LE ${wuerfel(m.le)}`, m.ae ? `AE ${wuerfel(m.ae)}` : '', `RS ${m.rs}`, `AT ${m.at} / PA ${m.pa}`, `${m.attacken > 1 ? m.attacken + ' Attacken, ' : ''}Schaden ${wuerfel(m.schaden1)}${m.schaden2 && m.attacken > 1 ? ' und ' + wuerfel(m.schaden2) : ''}`,
+      m.schuesse ? `${m.schuesse} Schüsse, ${wuerfel(m.schuss)}` : '', m.wuerfe ? `${m.wuerfe} Würfe, ${wuerfel(m.wurf)}` : '', `MR ${wuerfel(m.mr)}`, `BP ${m.bp}`, `Stufe ${m.stufe}`, `${m.ap} AP`,
+      m.tier ? 'Tier' : '', m.magie ? 'zaubert' : '', m.flucht ? `flieht bei LE ${m.flucht}` : ''].filter(Boolean).join(' · '));
+  } else if (g === 'gesichter') {
+    const b = bild('kopf', nr); if (b) R.push(b);
+    text();
+  } else { if (!h) return null; text(); }
+  if (!R.length) return null;
+  if (!T && /^(talente|zauber|gegenstaende|monster|gesichter)$/.test(g)) R.push('*Werte und Bilder zeigt die Hilfe, wenn der Spielordner mit SCHICK.DAT und SCHICKM.EXE bekannt ist.*');
+  return R.join('\n\n');
+}
+
 /* --- Definition: eigener Name oder lade "datei" --- */
 function definition(wort, zeile, info) {
   const l = /^\s*lade\s+"([^"]+)"/.exec(zeile); if (l) return { datei: path.join(info.ordner, l[1] + '.abt'), zeile: 1 };
@@ -418,5 +559,5 @@ function repoVon(ordner) {
   return null;
 }
 
-const KERN = { ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, textQuellen, originalTexte, STICHWORT, WORT };
+const KERN = { ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

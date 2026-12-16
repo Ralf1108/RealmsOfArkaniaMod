@@ -1,0 +1,548 @@
+{
+  "kein": {
+    "text": "Kein Gegenstand: leerer Platz im Inventar bzw. die bloße Hand.",
+    "wirkung": "Ohne Waffe in der rechten Hand kämpft der Held waffenlos.",
+    "code": "common.h"
+  },
+  "schwert": {
+    "text": "Gewöhnliches einhändiges Schwert.",
+    "wirkung": "Startwaffe der Krieger.",
+    "code": "seg106.c"
+  },
+  "knueppel": {
+    "text": "Einfacher Holzknüppel, eine stumpfe Hiebwaffe."
+  },
+  "saebel": {
+    "text": "Einhändiger Säbel mit gebogener Klinge.",
+    "wirkung": "Thorwaler beginnen mit einem Säbel. Einer liegt auf dem Totenschiff.",
+    "code": "seg106.c"
+  },
+  "messer": {
+    "text": "Einfaches Messer, kurze Klingenwaffe.",
+    "wirkung": "Waldelfen beginnen mit einem Messer.",
+    "code": "seg106.c"
+  },
+  "speer": {
+    "text": "Speer mit Holzschaft und Metallspitze.",
+    "wirkung": "Das Spiel behandelt den Speer als Fernwaffe (Fehler des Originals, noch nicht behoben, FIX_0001): Er wird geworfen, die Probe geht auf Schusswaffen, nach dem Sieg kommt er zurück. Firnelfen beginnen damit.",
+    "code": "seg041.c"
+  },
+  "kurzschwert": {
+    "text": "Kurzes einhändiges Schwert."
+  },
+  "schild": {
+    "text": "Holzschild für die linke Hand, schützt in der Parade."
+  },
+  "kriegsbeil_besonders": {
+    "text": "Kriegsbeil in einer Sonderfassung der Schicksalsklinge.",
+    "wirkung": "Anders als das gewöhnliche Kriegsbeil (Nr. 135) dürfen es auch Hexen, Druiden und Magier führen; die Werte der beiden Beile weichen voneinander ab (FIX_0392). Gilt auf manchen Reisen als Axt, etwa beim Brückenbau oder an einem umgestürzten Baum.",
+    "code": "seg109.c"
+  },
+  "kurzbogen": {
+    "text": "Kurzer Bogen, eine Schusswaffe.",
+    "wirkung": "Fernkampf nur mit Pfeilen in der linken Hand, jeder Schuss verbraucht einen Pfeil.",
+    "code": "seg041.c"
+  },
+  "pfeil": {
+    "text": "Pfeil, Munition für Kurz- und Langbogen.",
+    "wirkung": "Muss in der linken Hand liegen, jeder Schuss verbraucht einen. Jäger, Auelfen und Waldelfen beginnen mit 20 Pfeilen.",
+    "code": "seg041.c"
+  },
+  "streitaxt": {
+    "text": "Schwere Streitaxt.",
+    "wirkung": "Gilt auf manchen Reisen als Axt, etwa beim Brückenbau oder an einem umgestürzten Baum.",
+    "code": "seg109.c"
+  },
+  "armbrust": {
+    "text": "Armbrust, eine Schusswaffe.",
+    "wirkung": "Fernkampf nur mit Bolzen in der linken Hand, jeder Schuss verbraucht einen Bolzen. Eine liegt auf dem Totenschiff.",
+    "code": "seg041.c"
+  },
+  "bolzen": {
+    "text": "Bolzen, Munition für die Armbrust.",
+    "wirkung": "Muss in der linken Hand liegen, jeder Schuss verbraucht einen.",
+    "code": "seg041.c"
+  },
+  "dolch": {
+    "text": "Gewöhnlicher Dolch.",
+    "wirkung": "Startwaffe von Gauklern, Jägern, Kriegern, Streunern und Magiern. Ein aufgebrauchter Kukrisdolch wird wieder zu einem Dolch.",
+    "code": "seg106.c"
+  },
+  "eisenschild": {
+    "text": "Schild aus Eisen für die linke Hand, schwerer als der Holzschild."
+  },
+  "wurfbeil": {
+    "text": "Kleines Beil zum Werfen (Franziska).",
+    "wirkung": "Wurfwaffe: wird beim Fernangriff geworfen (Probe auf Wurfwaffen); geworfene Waffen bekommt die Gruppe nach einem gewonnenen Kampf zurück. Gilt auf manchen Reisen als Axt, etwa beim Brückenbau oder an einem umgestürzten Baum. Zusammen mit Schaufel, Hacke und Brecheisen beschleunigt es das Freiräumen verschütteter Gänge (Mine in Prem, Hyggeliks Ruine).",
+    "code": "seg041.c"
+  },
+  "wurfstern": {
+    "text": "Wurfstern, eine kleine Wurfwaffe.",
+    "wirkung": "Wurfwaffe: wird beim Fernangriff geworfen (Probe auf Wurfwaffen); geworfene Waffen bekommt die Gruppe nach einem gewonnenen Kampf zurück.",
+    "code": "seg041.c"
+  },
+  "zweihaender": {
+    "text": "Großes zweihändiges Schwert.",
+    "wirkung": "Braucht beide Hände, kein Schild möglich."
+  },
+  "langbogen": {
+    "text": "Langer Bogen mit größerer Reichweite als der Kurzbogen.",
+    "wirkung": "Fernkampf nur mit Pfeilen in der linken Hand, jeder Schuss verbraucht einen. Startwaffe von Jägern und Elfen.",
+    "code": "seg041.c"
+  },
+  "morgenstern": {
+    "text": "Morgenstern, eine Stachelkugel an Stiel oder Kette."
+  },
+  "vulkanglasdolch": {
+    "text": "Dolch mit einer Klinge aus Vulkanglas.",
+    "wirkung": "Startwaffe der Druiden.",
+    "code": "seg106.c"
+  },
+  "fackel_brennend": {
+    "text": "Brennende Fackel, Lichtquelle.",
+    "wirkung": "Leuchtet 10 Viertelstunden (2,5 Stunden) und verschwindet dann aus dem Inventar.",
+    "code": "seg002.c"
+  },
+  "bier": {
+    "text": "Ein Bier.",
+    "wirkung": "Stillt Durst und wird dabei verbraucht. Hat ein Held großen Durst (über 90), trinkt er von selbst zuerst Bier, dann Wasser. Macht nicht betrunken.",
+    "code": "seg108.c"
+  },
+  "wurfhaken": {
+    "text": "Wurfhaken (Enterhaken) mit Seilöse.",
+    "unsicher": "Im Code keine eigene Wirkung gefunden; zum Klettern zählen nur Seil und Strickleiter."
+  },
+  "laterne": {
+    "text": "Laterne, noch nicht angezündet.",
+    "wirkung": "Anzünden über BENUTZEN: braucht Zunderkästchen und eine Flasche Lampenöl, dann leuchtet sie 100 Viertelstunden (25 Stunden), die leere Bronzeflasche bleibt. Danach erlischt sie und kann neu gefüllt werden.",
+    "code": "seg107.c"
+  },
+  "brecheisen": {
+    "text": "Brecheisen aus Eisen.",
+    "wirkung": "Zusammen mit Schaufel, Hacke und Wurfbeil geht das Freiräumen verschütteter Gänge schneller (Mine in Prem: 2 statt 6 Stunden). Zwerge beginnen damit.",
+    "code": "seg091.c"
+  },
+  "hammer": {
+    "text": "Werkzeughammer.",
+    "wirkung": "Beim Brückenbau auf Reisen nötig, zusammen mit einer Axt und zwei Seilen oder Strickleitern. Zwerge beginnen damit.",
+    "code": "seg109.c"
+  },
+  "angelhaken": {
+    "text": "Angelhaken.",
+    "unsicher": "Im Code keine Verwendung gefunden; vermutlich nur Handelsware."
+  },
+  "schriftrolle": {
+    "text": "Eine Schriftrolle.",
+    "unsicher": "Im Code keine eigene Wirkung; Inhalt und Nutzen unklar. Liegt u. a. in Gorahs Hütte und auf dem Totenschiff."
+  },
+  "wasserschlauch": {
+    "text": "Lederschlauch für Trinkwasser.",
+    "wirkung": "Reicht für zwei Schlucke: erst halbleer, dann leer. Wird z. B. an Wasserfässern in Dungeons und beim Wassersuchen im Lager wieder gefüllt. Durstige Helden trinken von selbst daraus. Jeder Held beginnt mit einem.",
+    "code": "seg108.c"
+  },
+  "glasflasche": {
+    "text": "Leeres Glasfläschchen.",
+    "wirkung": "Zutat für die meisten Tränke beim Brauen. Nach dem Trinken eines Tranks oder Elixiers und beim Brauen mit Wein oder Schnaps bleibt eine leere Glasflasche übrig.",
+    "code": "seg104.c"
+  },
+  "strickleiter": {
+    "text": "Strickleiter.",
+    "wirkung": "Zählt wie ein Seil: hilft aus Fallgruben und an Abstiegen in Dungeons, beim Brückenbau auf Reisen werden zwei verbraucht.",
+    "code": "seg075.c"
+  },
+  "wurfaxt": {
+    "text": "Axt zum Werfen.",
+    "wirkung": "Wurfwaffe: wird beim Fernangriff geworfen (Probe auf Wurfwaffen); geworfene Waffen bekommt die Gruppe nach einem gewonnenen Kampf zurück. Gilt auf manchen Reisen als Axt, etwa beim Brückenbau oder an einem umgestürzten Baum.",
+    "code": "seg041.c"
+  },
+  "messingspiegel": {
+    "text": "Kleiner Spiegel aus Messing.",
+    "unsicher": "Im Code keine eigene Wirkung gefunden."
+  },
+  "dietriche": {
+    "text": "Ein Satz Dietriche zum Öffnen von Schlössern.",
+    "wirkung": "Nötig, um verschlossene Türen und Truhen per Schlösser-Probe zu knacken. Bei einem Patzer zerbrechen sie, an Türen auch beim vierten Versuch an derselben Stelle. Streuner beginnen damit.",
+    "code": "seg092.c"
+  },
+  "schreibzeug": {
+    "text": "Feder, Tinte und Papier.",
+    "wirkung": "Teil der Startausrüstung des Magiers, sonst ohne Wirkung im Code.",
+    "code": "seg106.c"
+  },
+  "harfe": {
+    "text": "Harfe, ein Musikinstrument.",
+    "wirkung": "Teil der Startausrüstung des Auelfen, sonst ohne Wirkung im Code.",
+    "code": "seg106.c"
+  },
+  "trinkhorn": {
+    "text": "Trinkhorn nach Thorwaler Art."
+  },
+  "silberschmuck": {
+    "text": "Schmuckstück aus Silber, vor allem zum Verkaufen.",
+    "wirkung": "Häufiger Fund in Truhen. Nicht zu verwechseln mit dem magischen Silberschmuck."
+  },
+  "kletterhaken": {
+    "text": "Kletterhaken zum Einschlagen in Fels.",
+    "wirkung": "Werden im Bündel zu 20 Stück gefunden.",
+    "unsicher": "Im Code keine Verwendung beim Klettern gefunden; dort zählen nur Seil und Strickleiter.",
+    "code": "seg105.c"
+  },
+  "oel": {
+    "text": "Lampenöl in einer Bronzeflasche.",
+    "wirkung": "Brennstoff für die Laterne (100 Viertelstunden), danach bleibt die Bronzeflasche. Zutat für Vomicum und Hylailer Feuer (2×).",
+    "code": "seg107.c"
+  },
+  "bronzeflasche": {
+    "text": "Leere Bronzeflasche.",
+    "wirkung": "Zutat für Starken Heiltrank, Vomicum und Expurgicum. Bleibt nach Lampenöl und nach dem Starken Heiltrank übrig.",
+    "code": "seg104.c"
+  },
+  "eisenhelm": {
+    "text": "Helm aus Eisen."
+  },
+  "pike": {
+    "text": "Lange Stangenwaffe mit Spitze."
+  },
+  "proviantpaket": {
+    "text": "Proviant für eine Tagesration.",
+    "wirkung": "Stillt Hunger. Hat ein Held großen Hunger (über 90), isst er von selbst ein Paket. Jeder Held beginnt mit zwei.",
+    "code": "seg002.c"
+  },
+  "floete": {
+    "text": "Flöte, ein Musikinstrument.",
+    "wirkung": "Teil der Startausrüstung von Firn- und Waldelfen, sonst ohne Wirkung im Code.",
+    "code": "seg106.c"
+  },
+  "alchimieset": {
+    "text": "Grundausrüstung für die Alchimie.",
+    "wirkung": "Ohne sie kann kein Held Tränke brauen; die Rezepte müssen zusätzlich im Gepäck sein.",
+    "code": "seg104.c"
+  },
+  "hemd": {
+    "text": "Einfaches Hemd.",
+    "wirkung": "Heldinnen bekommen zum Start ein Hemd, außer Kriegerinnen und Magierinnen.",
+    "code": "seg106.c"
+  },
+  "hose": {
+    "text": "Einfache Hose.",
+    "wirkung": "Jeder Held beginnt mit einer Hose.",
+    "code": "seg106.c"
+  },
+  "schuhe": {
+    "text": "Ein Paar Schuhe."
+  },
+  "stiefel": {
+    "text": "Ein Paar Stiefel."
+  },
+  "schneeschuhe": {
+    "text": "Schuhwerk für Schnee.",
+    "unsicher": "Der Kommentar im Quelltext nennt Schnürschuhe; im Code keine Wirkung gegen Kälte gefunden."
+  },
+  "lederharnisch": {
+    "text": "Lederrüstung für den Körper.",
+    "wirkung": "Krieger beginnen damit angelegt.",
+    "code": "seg106.c"
+  },
+  "schuppenruestung": {
+    "text": "Rüstung aus überlappenden Metallschuppen."
+  },
+  "shurinknolleknollengift": {
+    "text": "Waffengift aus der Shurinknolle.",
+    "wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen (nicht Bogen oder Armbrust). Wirkt 5 Treffer lang mit +60 Schadenspunkten je Treffer, die Glasflasche bleibt. Krieger dürfen es nicht nutzen.",
+    "code": "seg107.c"
+  },
+  "araxgift": {
+    "text": "Waffengift Arax.",
+    "wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen. Wirkt 5 Treffer lang mit +50 Schadenspunkten je Treffer, die Glasflasche bleibt. Krieger dürfen es nicht nutzen.",
+    "code": "seg107.c"
+  },
+  "angstgift": {
+    "text": "Waffengift, das Furcht auslöst.",
+    "wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen. Für 5 Treffer: Ein getroffener Gegner bekommt Angst und flieht, statt zusätzlichen Schaden zu nehmen. Krieger dürfen es nicht nutzen.",
+    "code": "seg041.c"
+  },
+  "schlafgift": {
+    "text": "Waffengift, das betäuben soll.",
+    "wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen. Wirkt im Spiel 5 Treffer lang mit +50 Schadenspunkten je Treffer, nicht als Schlaf. Krieger dürfen es nicht nutzen.",
+    "code": "seg041.c"
+  },
+  "goldleim": {
+    "text": "Waffengift Goldleim.",
+    "wirkung": "Über BENUTZEN auf die Nahkampfwaffe in der rechten Hand streichen. Wirkt 5 Treffer lang mit +50 Schadenspunkten je Treffer, die Glasflasche bleibt. Krieger dürfen es nicht nutzen.",
+    "code": "seg107.c"
+  },
+  "einbeere": {
+    "text": "Vierblättrige Einbeere, ein Heilkraut.",
+    "wirkung": "Essen heilt 1W6 LE. Zutat für den Heiltrank (2×), hilft beim Heilen von Dumpfschädel. Kräutersuche: 40 % Chance, bis 4 Stück, Pflanzenkunde-Probe +8. Hexen beginnen mit zwei.",
+    "code": "seg108.c"
+  },
+  "wirselkraut": {
+    "text": "Wirselkraut, ein starkes Heilkraut.",
+    "wirkung": "Essen heilt 10 LE. Hilft beim Heilen von Frostschäden und Dumpfschädel, Zutat für Starken Heiltrank und Wunderkur (je 2×). Kräutersuche: 30 % Chance, bis 2 Stück, Pflanzenkunde-Probe +4. Druiden beginnen damit.",
+    "code": "seg108.c"
+  },
+  "eitriger_kroetenschemel": {
+    "text": "Giftiger Pilz.",
+    "wirkung": "Ungenießbar: der Held weigert sich, ihn zu essen. Im Code sonst ohne Nutzen. Kräutersuche: 20 % Chance, bis 2 Stück, Pflanzenkunde-Probe +4.",
+    "code": "seg108.c"
+  },
+  "gulmond_blatt": {
+    "text": "Gulmondblatt, ein stärkendes Kraut.",
+    "wirkung": "Essen gibt 2 LE und für 12 Stunden KK +2. Mit Jorugawurzel gegen Schlachtenfieber, Zutat für Schlaftrunk und Kraftelixier (2×). Kräutersuche: 15 % Chance, bis 3 Stück, Pflanzenkunde-Probe +8.",
+    "code": "seg108.c"
+  },
+  "tarnele": {
+    "text": "Tarnele, ein Kraut für erholsamen Schlaf.",
+    "wirkung": "Essen verdoppelt die Erholung in der nächsten Nacht. Hilft gegen Dumpfschädel, Zutat für Heiltrank, Starken Heiltrank und Schlaftrunk. Kräutersuche: 45 % Chance, bis 5 Stück, Pflanzenkunde-Probe +4.",
+    "code": "seg108.c"
+  },
+  "fackel": {
+    "text": "Fackel, noch nicht angezündet.",
+    "wirkung": "Anzünden über BENUTZEN (braucht ein Zunderkästchen) oder mit dem Zauber Brenne toter Stoff. Brennt dann 10 Viertelstunden (2,5 Stunden) und ist danach verbraucht.",
+    "code": "seg107.c"
+  },
+  "streitkolben": {
+    "text": "Streitkolben, eine schwere stumpfe Hiebwaffe.",
+    "wirkung": "Startwaffe der Zwerge.",
+    "code": "seg106.c"
+  },
+  "degen": {
+    "text": "Degen, eine leichte Fechtwaffe."
+  },
+  "florett": {
+    "text": "Florett, eine sehr leichte Fechtwaffe."
+  },
+  "kampfstab": {
+    "text": "Langer Kampfstab aus Holz.",
+    "wirkung": "Zählt zur Waffenart Speer, wird aber anders als der Speer nie geworfen.",
+    "code": "seg039.c"
+  },
+  "kristallkugel": {
+    "text": "Kristallkugel, wie sie Hexen und Seher nutzen.",
+    "wirkung": "Ausgerüstet gibt sie Gefahrensinn +2. Liegt in Gorahs Hütte (Weg nach Orvil) und gehört zum Lohn des Drachen im Drachenhort.",
+    "code": "seg105.c"
+  },
+  "peitsche": {
+    "text": "Lederpeitsche."
+  },
+  "decke": {
+    "text": "Wolldecke."
+  },
+  "schaufel": {
+    "text": "Schaufel zum Graben.",
+    "wirkung": "Freiräumen einer Schneewächte dauert mit Schaufel 5 statt 8 Stunden. Mit Hacke, Brecheisen und Wurfbeil geht das Freilegen verschütteter Gänge schneller (Mine in Prem, Hyggeliks Ruine).",
+    "code": "seg118.c"
+  },
+  "goldschmuck": {
+    "text": "Schmuckstück aus Gold, vor allem zum Verkaufen.",
+    "wirkung": "50 Stück gehören zum verfluchten Gold in Hyggeliks Ruine.",
+    "code": "seg089.c"
+  },
+  "robe_grün_1": {
+    "text": "Einfache grüne Robe, Kleidung von Zauberkundigen.",
+    "wirkung": "Magier beginnen damit angelegt.",
+    "code": "seg106.c"
+  },
+  "robe_rot": {
+    "text": "Teure rote Robe."
+  },
+  "topfhelm": {
+    "text": "Geschlossener Topfhelm aus Metall."
+  },
+  "lederhelm": {
+    "text": "Helm aus gehärtetem Leder."
+  },
+  "waffenrock": {
+    "text": "Gepolsterter Waffenrock, leichter Körperschutz."
+  },
+  "kettenhemd": {
+    "text": "Kettenhemd aus Metallringen."
+  },
+  "kroetenhaut": {
+    "text": "Krötenhaut, eine Rüstung aus besonders behandeltem Leder."
+  },
+  "plattenzeug": {
+    "text": "Arm- und Beinschienen aus Metallplatten."
+  },
+  "kettenzeug": {
+    "text": "Arm- und Beinschutz aus Kettengeflecht."
+  },
+  "lederzeug": {
+    "text": "Arm- und Beinschutz aus Leder."
+  },
+  "zunderkaestchen": {
+    "text": "Kästchen mit Feuerstein und Zunder.",
+    "wirkung": "Nötig, um Fackeln und Laternen über BENUTZEN anzuzünden; wird dabei nicht verbraucht. Selbst benutzt zündet es eine Fackel oder Laterne des Helden an.",
+    "code": "seg107.c"
+  },
+  "schleifstein": {
+    "text": "Schleifstein für Klingen.",
+    "unsicher": "Im Code keine Wirkung gefunden."
+  },
+  "essbesteck": {
+    "text": "Essbesteck."
+  },
+  "essgeschirr": {
+    "text": "Essgeschirr."
+  },
+  "lakritze": {
+    "text": "Lakritze, eine Süßigkeit.",
+    "wirkung": "Zutat für Expurgicum und Hylailer Feuer.",
+    "code": "seg104.c"
+  },
+  "bonbons": {
+    "text": "Bonbons, eine Süßigkeit."
+  },
+  "weinflasche": {
+    "text": "Eine Flasche Wein.",
+    "wirkung": "Stillt Durst und macht betrunken (unter anderem MU, IN, KK +1, KL, CH, FF, GE −1). Zutat für den Schlaftrunk, dabei bleibt eine Glasflasche.",
+    "code": "seg108.c"
+  },
+  "schnapsflasche": {
+    "text": "Eine Flasche Schnaps.",
+    "wirkung": "Stillt Durst und macht betrunken. Zutat für fast alle Tränke, dabei bleibt eine Glasflasche. Thorwaler beginnen mit einer.",
+    "code": "seg104.c"
+  },
+  "hacke": {
+    "text": "Spitzhacke.",
+    "wirkung": "Mit Schaufel, Brecheisen und Wurfbeil geht das Freilegen verschütteter Gänge schneller. Eine rostige liegt in Hyggeliks Ruine.",
+    "code": "seg091.c"
+  },
+  "praios_amulett": {
+    "text": "Amulett mit dem Zeichen des Sonnengottes Praios.",
+    "wirkung": "Liegt in Truhen der Spinnenhöhle.",
+    "unsicher": "Laut Kommentar magisch, aber im Code keine Wirkung gefunden."
+  },
+  "laute": {
+    "text": "Laute, ein Musikinstrument."
+  },
+  "wintermantel": {
+    "text": "Warmer Mantel für den Winter.",
+    "unsicher": "Im Code kein Schutz gegen Kälte oder Frostschäden gefunden."
+  },
+  "netz": {
+    "text": "Fangnetz, eine Waffe.",
+    "wirkung": "Mit dem Dreizack eine mögliche Opfergabe an Efferd in der Piratenhöhle auf Manrek (dort ablegen).",
+    "code": "seg105.c"
+  },
+  "wurfmesser": {
+    "text": "Messer zum Werfen.",
+    "wirkung": "Wurfwaffe: wird beim Fernangriff geworfen (Probe auf Wurfwaffen); geworfene Waffen bekommt die Gruppe nach einem gewonnenen Kampf zurück. Gaukler beginnen mit zwei.",
+    "code": "seg041.c"
+  },
+  "sichel": {
+    "text": "Sichel, ein Erntewerkzeug als Waffe."
+  },
+  "sense": {
+    "text": "Sense, ein Erntewerkzeug als Zweihandwaffe."
+  },
+  "kriegshammer": {
+    "text": "Schwerer Kriegshammer."
+  },
+  "dreizack": {
+    "text": "Dreizack, eine Stoßwaffe.",
+    "wirkung": "Mit dem Netz eine mögliche Opfergabe an Efferd in der Piratenhöhle auf Manrek (dort ablegen).",
+    "code": "seg105.c"
+  },
+  "hellebarde": {
+    "text": "Hellebarde, eine Stangenwaffe mit Beil und Spitze.",
+    "wirkung": "Zählt im Spiel als Axt, aber nicht als Werkzeug beim Brückenbau."
+  },
+  "dreschflegel": {
+    "text": "Dreschflegel, ein Bauernwerkzeug als Waffe."
+  },
+  "zweililien": {
+    "text": "Zweililien, ein Stab mit Klingen an beiden Enden."
+  },
+  "ochsenherde": {
+    "text": "Ochsenherde, eine sehr schwere Zweihandwaffe.",
+    "unsicher": "Genaue Bauart nicht im Code; nur die Werte aus den Tabellen sind sicher."
+  },
+  "basiliskenzunge": {
+    "text": "Basiliskenzunge, eine Klingenwaffe.",
+    "unsicher": "Bauart nicht im Code; vermutlich ein langer Dolch."
+  },
+  "ogerfaenger": {
+    "text": "Ogerfänger, eine schwere Waffe.",
+    "unsicher": "Bauart nicht im Code; nur die Werte aus den Tabellen sind sicher."
+  },
+  "mengbilar": {
+    "text": "Mengbilar, ein Dolch aus dem Süden.",
+    "wirkung": "Ein aufgebrauchter Kukris-Mengbilar wird wieder zu einem gewöhnlichen Mengbilar.",
+    "code": "seg041.c"
+  },
+  "schwerer_dolch": {
+    "text": "Schwerer Dolch mit breiter Klinge."
+  },
+  "rondrakamm": {
+    "text": "Rondrakamm, ein Zweihandschwert der Rondra-Geweihten."
+  },
+  "entermesser": {
+    "text": "Entermesser, ein kurzer Säbel der Seeleute."
+  },
+  "bastardschwert": {
+    "text": "Bastardschwert, ein Anderthalbhänder.",
+    "wirkung": "Liegt in einer Truhe bei einer verfallenen Hütte am Weg von Ala. Nicht zu verwechseln mit dem magischen Bastardschwert.",
+    "code": "seg112.c"
+  },
+  "tuzakmesser": {
+    "text": "Tuzakmesser, ein langes Schwert aus Maraskan."
+  },
+  "rabenschnabel": {
+    "text": "Rabenschnabel, ein Streithammer mit Dorn."
+  },
+  "brabakbengel": {
+    "text": "Brabakbengel, eine schwere Keule mit Metallbeschlag."
+  },
+  "rapier": {
+    "text": "Rapier, eine schlanke Stichwaffe.",
+    "wirkung": "Startwaffe von Streunern und Auelfen.",
+    "code": "seg106.c"
+  },
+  "khunchomer": {
+    "text": "Khunchomer, ein tulamidischer Säbel."
+  },
+  "doppelkhunchomer": {
+    "text": "Doppelkhunchomer, ein großer zweihändiger Säbel."
+  },
+  "schleuder": {
+    "text": "Schleuder für Steine.",
+    "wirkung": "Im Spiel unbrauchbar: Die nötigen Steine gibt es nicht, der Fernangriff scheitert immer (noch nicht behoben, FIX_0393).",
+    "code": "seg041.c"
+  },
+  "seil": {
+    "text": "Seil.",
+    "wirkung": "Hilft aus Fallgruben und an Abstiegen in Dungeons, fängt Abstürze beim Klettern auf Reisen ab, beim Brückenbau werden zwei verbraucht (Seile und Strickleitern zählen zusammen).",
+    "code": "seg075.c"
+  },
+  "shurinknolle": {
+    "text": "Shurinknolle, eine giftige Knolle.",
+    "wirkung": "Giftig, der Held isst sie nicht. Zutat für Gegengift, Vomicum, Expurgicum (2×) und Miasthmaticum. Kräutersuche: 12 % Chance, bis 2 Stück, Pflanzenkunde-Probe +8.",
+    "code": "seg104.c"
+  },
+  "belmart_blatt": {
+    "text": "Belmartblatt, ein Kraut gegen Gift.",
+    "wirkung": "Essen heilt eine Vergiftung durch eines der fünf Waffengifte (Shurin, Arax, Angst, Schlaf, Goldleim). Hilft gegen Dumpfschädel, Zutat für die Wunderkur. Kräutersuche: 12 % Chance, bis 3 Stück, Pflanzenkunde-Probe +8.",
+    "code": "seg108.c"
+  },
+  "donfstengel": {
+    "text": "Donfstengel, ein Heilkraut.",
+    "wirkung": "Roh ungenießbar. Einziges Kraut gegen Paralyse, hilft auch gegen Dumpfschädel. Zutat für Wunderkur und Mutelixier. Kräutersuche: 10 % Chance, bis 2 Stück, Pflanzenkunde-Probe +9.",
+    "code": "seg104.c"
+  },
+  "menchalkaktus": {
+    "text": "Menchalkaktus, ein starkes Gegengift.",
+    "wirkung": "Essen heilt eine bestehende Vergiftung, auch durch starke Gifte. Hilft gegen Dumpfschädel, Zutat für Gegengift (2×).",
+    "code": "seg108.c"
+  },
+  "alraune": {
+    "text": "Alraune, eine giftige Zauberwurzel.",
+    "wirkung": "Giftig, der Held isst sie nicht. Zutat für viele Tränke, z. B. Zaubertrank (2×), Starker Zaubertrank (3×), Expurgicum (2×). Kräutersuche: 5 % Chance, bis 1 Stück, Pflanzenkunde-Probe +15.",
+    "code": "seg104.c"
+  },
+  "atmonbluete": {
+    "text": "Atmonblüte, ein belebendes Kraut.",
+    "wirkung": "Essen gibt für 5 Stunden +2 auf alle Körpertalente (Akrobatik bis Zechen).",
+    "code": "seg108.c"
+  }
+}

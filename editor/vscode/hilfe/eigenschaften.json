@@ -1,0 +1,101 @@
+{
+  "mut": {
+    "text": "Positive Eigenschaft: Kühnheit und Entschlossenheit in Gefahr.",
+    "im_spiel": "Teil vieler Talent- und Zauberproben und der Magieresistenz (KL+MU+Stufe)/3 − 2·AG. Direkte Proben: Beim verwesenden Tierkadaver auf Reisen muss sich der Held mit dem schlechtesten MU-Wurf übergeben (LE −2, MU −2 für einen Tag); ein gebannter Held braucht im Kampf MU +2, um sich zu bewegen. Viele Fallen und Schrecken senken MU für Stunden.",
+    "nutzen": "Probe, ob ein Held sich einer Gefahr stellt oder zurückweicht.",
+    "code": "seg050.c, seg033.c, seg111.c, seg087.c, seg078.c"
+  },
+  "mu": { "wie": "mut" },
+  "klugheit": {
+    "text": "Positive Eigenschaft: Verstand, Gedächtnis und Bildung.",
+    "im_spiel": "Teil vieler Wissenstalente und der Magieresistenz (KL+MU+Stufe)/3 − 2·AG, dazu Teil des Fernkampf-Basiswerts (KL+GE+KK)/4. Direkt geprüft nur einmal: Mit KL +5 erhält der Anführer bei einem Informanten ein Kartenstück.",
+    "nutzen": "Rätsel, Erinnerung an einen Hinweis oder schnelles Kombinieren.",
+    "code": "seg050.c, seg103.c, seg046.c, seg072.c"
+  },
+  "kl": { "wie": "klugheit" },
+  "charisma": {
+    "text": "Positive Eigenschaft: Ausstrahlung, Auftreten und Überzeugungskraft.",
+    "im_spiel": "Die häufigste direkte Eigenschaftsprobe in Gesprächen: beim Wirt in Taverne und Herberge, bei Händlern, bei Informanten und in Gesprächen auf Reisen, meist durch den ersten Helden. Flöhe aus Strohlagern, Fallen und ein verfluchter Helm senken CH.",
+    "nutzen": "Gesprächsprobe, ob ein Nichtspieler hilft, etwas verrät oder einen Preis nachlässt.",
+    "code": "seg054.c, seg055.c, seg060.c, seg072.c, seg111.c, seg112.c, seg116.c, seg120.c"
+  },
+  "ch": { "wie": "charisma" },
+  "fingerfertigkeit": {
+    "text": "Positive Eigenschaft: Geschick der Hände bei feiner Arbeit.",
+    "im_spiel": "Nie direkt geprüft. Wirkt über Talente wie Schlösser, Taschendiebstahl, Falschspiel, Alchimie und Heilen Wunden.",
+    "nutzen": "Feine Handarbeit: Mechanismus einstellen, Knoten lösen, etwas unbemerkt einstecken.",
+    "code": "datseg.c"
+  },
+  "ff": { "wie": "fingerfertigkeit" },
+  "gewandtheit": {
+    "text": "Positive Eigenschaft: Beweglichkeit und Reaktion des ganzen Körpers.",
+    "im_spiel": "Teil des AT/PA-Basiswerts (IN+KK+GE)/5 und des Fernkampf-Basiswerts. Häufigste Probe gegen Fallen: Bolzenfalle in der Kultstätte (GE +4), Stolperfallen in Hyggeliks Ruine, Furten und Abhänge auf Reisen. Misslingen kostet Lebenspunkte.",
+    "nutzen": "Ausweichen vor einer Falle, einem Steinschlag oder einem Sturz.",
+    "code": "seg047.c, seg084.c, seg086.c, seg089.c, seg109.c, seg113.c, seg114.c, seg117.c"
+  },
+  "ge": { "wie": "gewandtheit" },
+  "intuition": {
+    "text": "Positive Eigenschaft: Gespür und schnelle Eingebung.",
+    "im_spiel": "Nie direkt geprüft. Teil des AT/PA-Basiswerts (IN+KK+GE)/5 und vieler Talente, etwa Sinnesschärfe und Gefahrensinn. Der Monolith am Einsiedlersee hebt IN einmal je Held dauerhaft um 1.",
+    "nutzen": "Bauchgefühl: merkt der Held, dass etwas nicht stimmt?",
+    "code": "seg047.c, seg116.c"
+  },
+  "in": { "wie": "intuition" },
+  "körperkraft": {
+    "text": "Positive Eigenschaft: Muskelkraft und Ausdauer.",
+    "im_spiel": "Bestimmt die Tragkraft: Ab der Hälfte von KK × 100 Unzen Last verliert der Held im Kampf Bewegungspunkte, ab 110 % bleibt ihm nur einer. KK über der Schwelle der Waffe erhöht den Schaden; Teil von AT/PA- und Fernkampf-Basiswert. Direkte Proben: aus einer Klebefalle in der verfallenen Herberge losreißen (KK +4), Baumstämme freiräumen (KK +3).",
+    "nutzen": "Tür aufbrechen, Last stemmen, sich losreißen.",
+    "code": "seg032.c, seg033.c, seg041.c, seg046.c, seg047.c, seg078.c, seg115.c"
+  },
+  "kk": { "wie": "körperkraft" },
+  "aberglaube": {
+    "text": "Negative Eigenschaft: Furcht vor Omen, Flüchen und Übernatürlichem.",
+    "im_spiel": "Nie direkt geprüft. Senkt die Magieresistenz um das Doppelte des Werts. Betrunkenheit und Angstgift erhöhen ihn vorübergehend; beim Stufenanstieg kann der Spieler versuchen, ihn zu senken.",
+    "nutzen": "Probe, ob ein Held vor einem Fluch, Omen oder Geisterort zurückschreckt. Bei negativen Eigenschaften heißt eine gelungene Probe: die Schwäche schlägt zu.",
+    "code": "seg050.c, seg047.c, seg121.c"
+  },
+  "ag": { "wie": "aberglaube" },
+  "höhenangst": {
+    "text": "Negative Eigenschaft: Angst an Abgründen, auf Brücken und in großer Höhe.",
+    "im_spiel": "Gelingt die Probe, packt den Helden die Angst und er weigert sich weiterzugehen: Hängebrücke zwischen Orvil und Rovik, schmaler Grat an einer Klamm zwischen Skjal und Orvil, Grat zwischen Rybon und Thoss (−1).",
+    "nutzen": "Brücke, Grat oder Klippe, an der ein Held stehen bleiben kann; gelungene Probe heißt, die Angst siegt.",
+    "code": "seg113.c, seg114.c, seg115.c"
+  },
+  "ha": { "wie": "höhenangst" },
+  "raumangst": {
+    "text": "Negative Eigenschaft: Beklemmung in engen Gängen, Höhlen und kleinen Räumen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
+    "nutzen": "Enger Stollen oder Kriechgang; gelungene Probe heißt, die Angst siegt.",
+    "code": "seg047.c, seg050.c, seg121.c"
+  },
+  "ra": { "wie": "raumangst" },
+  "goldgier": {
+    "text": "Negative Eigenschaft: Gier nach Geld und Schätzen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
+    "nutzen": "Glänzender Schatz, verdächtige Truhe oder Bestechung; gelungene Probe heißt, der Held greift zu.",
+    "code": "seg047.c, seg050.c, seg121.c"
+  },
+  "gg": { "wie": "goldgier" },
+  "totenangst": {
+    "text": "Negative Eigenschaft: Grauen vor Untoten, Geistern und Leichen.",
+    "im_spiel": "Einmal geprüft: Bei geisterhaften Erscheinungen in der Zwingfeste verliert jeder Held, dessen Probe misslingt, für sechs Stunden 2 MU. Magischer Silberschmuck (−2) und der Totenkopfgürtel (−4) senken TA, solange sie angelegt sind; ein Boron-Wunder senkt TA für vier Tage um 1.",
+    "unsicher": "In der Zwingfeste trifft die Folge Helden mit misslungener Probe, anders als bei den Höhenangst-Proben. Ob das Absicht oder ein Fehler des Originals ist, ist nicht geklärt.",
+    "nutzen": "Gruft, Friedhof oder Untoter; gelungene Probe heißt üblicherweise, die Angst siegt.",
+    "code": "seg087.c, seg105.c, seg062.c"
+  },
+  "ta": { "wie": "totenangst" },
+  "neugier": {
+    "text": "Negative Eigenschaft: Drang, alles anzufassen, zu öffnen und zu untersuchen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
+    "nutzen": "Seltsamer Hebel oder verbotene Tür; gelungene Probe heißt, der Held kann nicht widerstehen.",
+    "code": "seg047.c, seg050.c, seg121.c"
+  },
+  "ng": { "wie": "neugier" },
+  "jähzorn": {
+    "text": "Negative Eigenschaft: Neigung, bei Beleidigung oder Spott die Beherrschung zu verlieren.",
+    "im_spiel": "Im Spiel selbst nicht geprüft. Nur Betrunkenheit, Angstgift und der Stufenanstieg verändern den Wert.",
+    "nutzen": "Provokation in Taverne oder Verhandlung; gelungene Probe heißt, der Held fährt aus der Haut.",
+    "code": "seg047.c, seg050.c, seg121.c"
+  },
+  "jz": { "wie": "jähzorn" }
+}

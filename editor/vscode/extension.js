@@ -11,8 +11,23 @@ const WORTBEREICH = new RegExp(`[${'A-Za-z0-9_äöüÄÖÜß'}]+(?:\\.[${'A-Za-z
 
 function info(dok) {
   const o = K.ordnerVon(dok.uri.fsPath) || path.dirname(dok.uri.fsPath);
-  if (!infos.has(o)) { const i = K.abenteuer(o); i.bildUrl = d => vscode.Uri.file(path.join(o, d)).toString(); infos.set(o, i); }   // bildUrl: Vorschau in der Hilfe zu ressourcen.x
+  if (!infos.has(o)) { const i = K.abenteuer(o); i.bildUrl = d => vscode.Uri.file(path.join(o, d)).toString(); i.rohBildUrl = rohBildUrl; infos.set(o, i); }   // bildUrl: Vorschau in der Hilfe zu ressourcen.x
   return infos.get(o);
+}
+
+/* Bilder des Spiels (Gesichter, Gegenstände) für die Hilfe: als PNG in einen Ordner auf Zeit, vergrößert. Sie stammen aus SCHICK.DAT und bleiben auf diesem Rechner */
+const BILDORDNER = path.join(require('os').tmpdir(), 'dsa-script-hilfe');
+function rohBildUrl(name, b) {
+  const f = path.join(BILDORDNER, name + '.png');
+  if (!fs.existsSync(f)) {
+    const z = b.w < 32 ? 3 : 2, w = b.w * z, h = b.h * z, roh = Buffer.alloc((w * 4 + 1) * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = ((y / z | 0) * b.w + (x / z | 0)) * 4; roh.set(b.rgba.subarray(q, q + 4), y * (w * 4 + 1) + 1 + x * 4); }
+    const zlib = require('zlib'), crc = s => { let c = ~0; for (const x of s) { c ^= x; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (0xEDB88320 & -(c & 1)); } return ~c >>> 0; };
+    const stueck = (art, d) => { const l = Buffer.alloc(4), a = Buffer.concat([Buffer.from(art), d]), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(a)); return Buffer.concat([l, a, c]); };
+    const kopf = Buffer.alloc(13); kopf.writeUInt32BE(w, 0); kopf.writeUInt32BE(h, 4); kopf[8] = 8; kopf[9] = 6;
+    try { fs.mkdirSync(BILDORDNER, { recursive: true }); fs.writeFileSync(f, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), stueck('IHDR', kopf), stueck('IDAT', zlib.deflateSync(roh)), stueck('IEND', Buffer.alloc(0))])); } catch { return null; }
+  }
+  return vscode.Uri.file(f).toString();
 }
 
 function repo(ordner) {

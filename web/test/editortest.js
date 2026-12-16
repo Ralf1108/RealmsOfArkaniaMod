@@ -75,6 +75,17 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     const t = document.querySelector('.monaco-hover:not(.hidden) .monaco-hover-content')?.textContent || ('KEIN HOVER ' + [...new Set([...document.querySelectorAll('[class*=hover]')].map(x => x.className))].join(' | ')); e.trigger('test', 'editor.action.hideHover', {}); return t;
   });
   pruefe(/Euer Weg führt/.test(hover) && /texte_de\.json/.test(hover), 'Hilfe zu texte.ankunft zeigt den Text: ' + hover.slice(0, 80));
+  // Hilfe zu einem festen Namen: Beschreibung, Werte aus SCHICKM.EXE und ITEMS.DAT, Bild aus SCHICK.DAT
+  const fest = await p.evaluate(async () => {
+    const e = monaco.editor.getEditors()[0], m = e.getModel(), z = m.getLineCount() + 1;
+    e.executeEdits('test', [{ range: new monaco.Range(z - 1, m.getLineMaxColumn(z - 1), z - 1, m.getLineMaxColumn(z - 1)), text: '\n# gegenstände.schwert' }]);
+    e.focus(); e.setPosition({ lineNumber: z, column: 18 }); e.trigger('test', 'editor.action.showHover', { focus: false });
+    let h; for (let i = 0; i < 40; i++) { h = document.querySelector('.monaco-hover:not(.hidden) .monaco-hover-content'); if (/Gewicht/.test(h?.textContent || '')) break; await new Promise(r => setTimeout(r, 100)); }
+    const img = h?.querySelector('img'); for (let i = 0; i < 20 && img && !img.naturalWidth; i++) await new Promise(r => setTimeout(r, 100));
+    const r = { text: h?.textContent || 'KEIN HOVER', breite: img?.naturalWidth || 0 };
+    e.trigger('test', 'editor.action.hideHover', {}); e.trigger('test', 'undo', {}); return r;
+  });
+  pruefe(/Schaden 1W6\+4/.test(fest.text) && /Gewicht 80 Unzen/.test(fest.text) && fest.breite === 48, `Hilfe zu gegenstände.schwert mit Werten und Bild (${fest.breite} px): ` + fest.text.slice(0, 80));
   // namen.json: Zähler über jedem Eintrag, Klick zeigt die Verweise
   await p.click('#ed-dateien button:text-is("namen.json")'); await p.waitForTimeout(1500);
   const zaehler = await p.$$eval('.codelens-decoration', L => L.map(x => x.textContent));

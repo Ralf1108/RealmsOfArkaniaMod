@@ -1,0 +1,619 @@
+{
+  "ilmenblatt": {
+    "text": "Blatt einer Heilpflanze, Zutat für die Alchimie.",
+    "wirkung": "Roh nicht essbar. Zutat für Miasthmaticum und Mutelixier.",
+    "code": "seg104.c"
+  },
+  "finagebaemchen": {
+    "text": "Kleines Kraut, Zutat für Elixiere.",
+    "wirkung": "Roh nicht essbar. Zutat für Mut- und Kraftelixier; beim Heilen von Dumpfschädel reicht es als Heilkraut.",
+    "code": "seg104.c"
+  },
+  "jorugawurzel": {
+    "text": "Seltene Heilwurzel.",
+    "wirkung": "Roh nicht essbar. Heilkraut gegen Dumpfschädel und Tollwut, zusammen mit Gulmondblatt gegen Schlachtenfieber; Zutat der Wunderkur. Kann an einigen Reisestellen gesammelt werden.",
+    "code": "seg104.c"
+  },
+  "thonnysbluete": {
+    "text": "Blüte mit magischer Kraft.",
+    "wirkung": "Wer kein Magier ist, braucht sie zum Meditieren (LE in AE umwandeln). Zutat für Zaubertrank und starken Zaubertrank.",
+    "unsicher": "Essen scheint im Code keine Wirkung zu haben.",
+    "code": "seg098.c"
+  },
+  "lotusbluete": {
+    "text": "Giftige Blüte.",
+    "wirkung": "Gilt als giftig: Helden weigern sich, sie zu essen. Sonst keine Verwendung im Code.",
+    "code": "seg108.c"
+  },
+  "zauberstab": {
+    "text": "Stab des Magiers, Startausrüstung jedes Magiers.",
+    "wirkung": "Unzerbrechlich. Trägt die Stabzauber des Magiers, ihre Stufe zeigt die Beschreibung an.",
+    "code": "seg106.c"
+  },
+  "skraja": {
+    "text": "Kurzes thorwalsches Beil, Startwaffe der Thorwaler."
+  },
+  "kriegsbeil": {
+    "text": "Einhändiges Kampfbeil.",
+    "wirkung": "Gilt auf Reisen als Axt, etwa zum Fällen eines Baums oder für den Brückenbau.",
+    "code": "seg109.c"
+  },
+  "orknase": {
+    "text": "Schwere Axt der Orks.",
+    "wirkung": "Nur mit Fehlerbehebung (M302de_ORIGINAL_BUGFIX) als Axt für Reiseereignisse anerkannt. Liegt in der Zwingfeste.",
+    "code": "seg109.c"
+  },
+  "schneidzahn": {
+    "text": "Wurfbeil.",
+    "wirkung": "Wurfwaffe: geht beim Werfen aus der Hand und liegt nach dem Kampf am Boden.",
+    "code": "seg041.c"
+  },
+  "robbentoeter": {
+    "text": "Jagdwaffe der Firnelfen, ihre Startwaffe."
+  },
+  "wolfsmesser": {
+    "text": "Langes Jagdmesser."
+  },
+  "hexenbesen": {
+    "text": "Besen der Hexe, Startausrüstung jeder Hexe, als Stumpfwaffe nutzbar.",
+    "wirkung": "Unzerbrechlich.",
+    "code": "seg042.c"
+  },
+  "lotusgift": {
+    "text": "Starkes Waffengift.",
+    "wirkung": "Benutzen vergiftet die Waffe in der rechten Hand für 5 Treffer, jeder Treffer macht 100 Schadenspunkte mehr (10 × Giftstärke 10). Gibt ein Glasfläschchen zurück.",
+    "code": "seg107.c"
+  },
+  "kukris": {
+    "text": "Sehr starkes Waffengift.",
+    "wirkung": "Benutzen vergiftet die Waffe in der rechten Hand für 5 Treffer, jeder Treffer macht 120 Schadenspunkte mehr (Giftstärke 12). Gibt ein Glasfläschchen zurück.",
+    "code": "seg107.c"
+  },
+  "bannstaub": {
+    "text": "Das stärkste Waffengift des Spiels.",
+    "wirkung": "Benutzen vergiftet die Waffe in der rechten Hand für 5 Treffer, jeder Treffer macht 150 Schadenspunkte mehr (Giftstärke 15). Gibt ein Glasfläschchen zurück.",
+    "code": "seg107.c"
+  },
+  "kroetenschemelgift": {
+    "text": "Waffengift aus dem Krötenschemel-Pilz.",
+    "wirkung": "Benutzen vergiftet die Waffe in der rechten Hand für 5 Treffer, jeder Treffer macht 40 Schadenspunkte mehr (Giftstärke 4). Gibt ein Glasfläschchen zurück.",
+    "code": "seg107.c"
+  },
+  "heiltrank": {
+    "text": "Einfacher Heiltrank.",
+    "wirkung": "Gibt bis zu 10 verlorene LE zurück (fest, nicht gewürfelt). Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "starker_heiltrank": {
+    "text": "Starker Heiltrank.",
+    "wirkung": "Heilt 1W20+10 LE, höchstens bis zum Maximum. Die Bronzeflasche bleibt.",
+    "code": "seg108.c"
+  },
+  "mu_elixier": {
+    "text": "Elixier für Mut.",
+    "wirkung": "MU +5 für eine Stunde. Das Glasfläschchen bleibt. Mit Fix 404 erneuert ein zweites Elixier nur die Dauer.",
+    "code": "seg108.c"
+  },
+  "kl_elixier": {
+    "text": "Elixier für Klugheit.",
+    "wirkung": "KL +5 für eine Stunde. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "ch_elixier": {
+    "text": "Elixier für Charisma.",
+    "wirkung": "CH +5 für eine Stunde. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "ff_elixier": {
+    "text": "Elixier für Fingerfertigkeit.",
+    "wirkung": "FF +5 für eine Stunde. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "ge_elixier": {
+    "text": "Elixier für Gewandtheit.",
+    "wirkung": "GE +5 für eine Stunde. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "in_elixier": {
+    "text": "Elixier für Intuition.",
+    "wirkung": "IN +5 für eine Stunde. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "kk_elixier": {
+    "text": "Elixier für Körperkraft.",
+    "wirkung": "KK +5 für eine Stunde. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "zaubertrank": {
+    "text": "Trank, der Astralenergie zurückgibt.",
+    "wirkung": "Nur für Zauberkundige (Hexe, Druide, Magier, Elfen): bis zu 10 AE zurück. Bei anderen ohne Wirkung, aber verbraucht.",
+    "code": "seg108.c"
+  },
+  "zaubertrank_stark": {
+    "text": "Starker Zaubertrank.",
+    "wirkung": "Nur für Zauberkundige: bis zu 30 AE zurück. Bei anderen ohne Wirkung, aber verbraucht.",
+    "code": "seg108.c"
+  },
+  "olginwurzel": {
+    "text": "Heilwurzel.",
+    "wirkung": "Roh nicht essbar. Beim Heilen von Dumpfschädel reicht sie als Heilkraut.",
+    "code": "seg104.c"
+  },
+  "kairanhalm": {
+    "text": "Seltener Halm mit magischer Kraft.",
+    "wirkung": "Roh nicht essbar. Zutat für Zaubertrank, starken Zaubertrank und Miasthmaticum. Kann an einer Reisestelle gesammelt werden.",
+    "code": "seg104.c"
+  },
+  "bastardschwert_magisch": {
+    "text": "Magisches Bastardschwert aus Daspota.",
+    "wirkung": "Die Analyse lobt es, laut Kommentar im Code ist es aber kaum besser als ein gewöhnliches.",
+    "code": "seg099.c"
+  },
+  "orknase_magisch": {
+    "text": "Magische Orknase aus Daspota: mehr Wucht, schlechtere Handhabung.",
+    "wirkung": "Unzerbrechlich. Mit Fehlerbehebung auch als Axt für Reiseereignisse anerkannt.",
+    "code": "seg042.c"
+  },
+  "kurzschwert_magisch": {
+    "text": "Magisches Kurzschwert aus Daspota.",
+    "wirkung": "Verbessert die Attacke (laut Kommentar AT +2) und ist unzerbrechlich.",
+    "code": "seg042.c"
+  },
+  "sichel_magisch": {
+    "text": "Druidische Sichel aus Daspota.",
+    "wirkung": "Schon im Gepäck: Pflanzenkunde +3.",
+    "code": "seg105.c"
+  },
+  "amulett_anti_ignifaxius": {
+    "text": "Amulett mit sechs blauen Steinen, soll gegen Ignifaxius schützen.",
+    "wirkung": "Die Analyse nennt Schutz vor Ignifaxius, im Code ist aber keine Wirkung zu finden.",
+    "code": "seg099.c"
+  },
+  "amulett_mr_bonus": {
+    "text": "Schutzamulett mit gelbem Stern.",
+    "wirkung": "Schon im Gepäck: MR +5.",
+    "code": "seg105.c"
+  },
+  "knochen_mit_rune": {
+    "text": "Knochen mit eingeritzter Rune, aus Gorahs Truhe.",
+    "wirkung": "Beweis für Umbrik Siebenstein: Er nimmt ihn und gibt dafür sein Empfehlungsschreiben an Tiomar. Wird nicht als Kampfbeute angeboten.",
+    "code": "seg072.c"
+  },
+  "ring_rot": {
+    "text": "Roter Schutzring, bei Thorwalern beliebt.",
+    "wirkung": "An der Hand getragen MR +2. Benutzen wirkt Arcano Psychostabilis auf einen Helden, 5 Ladungen.",
+    "code": "seg107.c"
+  },
+  "expurgicum": {
+    "text": "Alchimistisches Mittel für die Waffe.",
+    "wirkung": "Benutzen bestreicht die Waffe in der rechten Hand: Der nächste Treffer macht 1W6+2 Schaden mehr. Die Bronzeflasche bleibt.",
+    "code": "seg041.c"
+  },
+  "rezept_fuer_expurgicum": {
+    "text": "Rezept für Expurgicum.",
+    "wirkung": "Mit Alchimieset: Bronzeflasche, Lakritze, 2 Shurinknollen, 2 Alraunen. Probe +8, 0 AE, 48 Stunden.",
+    "code": "seg104.c"
+  },
+  "vomicum": {
+    "text": "Starkes alchimistisches Mittel für die Waffe.",
+    "wirkung": "Benutzen bestreicht die Waffe in der rechten Hand: Der nächste Treffer macht 1W20+5 Schaden mehr. Die Bronzeflasche bleibt.",
+    "code": "seg041.c"
+  },
+  "rezept_fuer_vomicum": {
+    "text": "Rezept für Vomicum.",
+    "wirkung": "Mit Alchimieset: Bronzeflasche, Lampenöl, Shurinknolle, Alraune. Probe +5, 0 AE, 8 Stunden. Liegt in einer Truhe in einer verfallenen Hütte am Weg bei Ala.",
+    "code": "seg104.c"
+  },
+  "dokument_einhorn": {
+    "text": "Schreiben über das Einhorn.",
+    "wirkung": "Lesen zeigt einen Hinweis, wie das Einhorn helfen kann.",
+    "code": "seg107.c"
+  },
+  "silberner_stirnreif_1": {
+    "text": "Silberner Stirnreif elfischer Machart.",
+    "wirkung": "Kann am Kopf getragen werden. Benutzen wirkt Armatrutz auf einen Helden, 3 Ladungen.",
+    "code": "seg107.c"
+  },
+  "saebel_magisch": {
+    "text": "Magischer Säbel gegen Untote.",
+    "wirkung": "Gegen Skelette und Zombies 1 Schadenspunkt mehr.",
+    "unsicher": "Laut Kommentar im Spiel wohl nicht zu finden.",
+    "code": "seg041.c"
+  },
+  "amulett_feuerbann": {
+    "text": "Amulett mit dem Hexenzauber Feuerbann.",
+    "wirkung": "Soll Feuerschaden größtenteils abfangen, im Code ist aber keine Wirkung zu finden.",
+    "code": "seg099.c"
+  },
+  "amulett_flim_flam": {
+    "text": "Amulett mit dem Zauber Flim Flam Funkel, aus dem Totenschiff.",
+    "wirkung": "Benutzen wirkt Flim Flam (Licht), 6 Ladungen.",
+    "code": "seg107.c"
+  },
+  "amulett_travia": {
+    "text": "Goldenes Kreuz aus der Wolfshöhle.",
+    "wirkung": "Wer es trägt, muss weder essen noch trinken.",
+    "code": "seg002.c"
+  },
+  "schuldbuch": {
+    "text": "Schuldbuch eines Verstorbenen, aus der Wolfshöhle.",
+    "wirkung": "Beim ersten Lesen 15 AP für jeden Helden, und der Informant Hjore Ahrensson wird bekannt. Hjore fragt im Gespräch danach.",
+    "code": "seg107.c"
+  },
+  "rote_mondscheibe": {
+    "text": "Rote Scheibe aus der Orkhöhle.",
+    "wirkung": "Ohne Wirkung im Code, laut Kommentar eine falsche Spur."
+  },
+  "zweihaender_magisch": {
+    "text": "Magischer Zweihänder aus der Orkhöhle.",
+    "wirkung": "Laut Analyse unzerbrechlich.",
+    "code": "seg099.c"
+  },
+  "orkdokument": {
+    "text": "Aufmarschplan der Orks.",
+    "wirkung": "Lesen braucht eine Sprachen-Probe +4; beim ersten Erfolg 20 AP für die Gruppe. Wer ihn gelesen hat, kann vor der Entscheidungsschlacht bis zum richtigen Tag warten.",
+    "code": "seg107.c"
+  },
+  "gegengift": {
+    "text": "Trank gegen Gifte.",
+    "wirkung": "Heilt Shurinknollengift, Arax, Angstgift und Schlafgift, nicht die stärkeren Gifte. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "das_schwert_grimring": {
+    "text": "Hyggeliks Schwert, Ziel der Hauptgeschichte.",
+    "wirkung": "Unzerbrechlich, gegen Orks 5 Schaden mehr, im Endkampf noch einmal 5 mehr. Wer es trägt, führt das Duell gegen den Orkhäuptling.",
+    "code": "seg116.c"
+  },
+  "totenkopfguertel": {
+    "text": "Magischer Gürtel mit Totenkopf.",
+    "wirkung": "Getragen TA −4. Schon im Gepäck machen Skelette und Zombies dem Träger keinen Schaden.",
+    "code": "seg041.c"
+  },
+  "kraftguertel": {
+    "text": "Gürtel der Kraft aus der Drachenhöhle.",
+    "wirkung": "Getragen KK +5.",
+    "code": "seg105.c"
+  },
+  "magischer_brotbeutel": {
+    "text": "Beutel, der nie leer wird.",
+    "wirkung": "Hat jemand in der Gruppe ihn, muss die Gruppe nicht essen.",
+    "unsicher": "Laut Kommentar im Spiel nicht zu finden; Benutzen läuft fehlerhaft in die Wirkung des Staubbeutels.",
+    "code": "seg002.c"
+  },
+  "magischer_wasserschlauch": {
+    "text": "Wasserschlauch, der nie leer wird.",
+    "wirkung": "Hat jemand in der Gruppe ihn, muss die Gruppe unterwegs nicht trinken.",
+    "unsicher": "Laut Kommentar im Spiel nicht zu finden.",
+    "code": "seg002.c"
+  },
+  "rezept_fuer_heiltrank": {
+    "text": "Rezept für einen Heiltrank.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, 2 Einbeeren, Tarnele, Schnaps. Probe +2, 5 AE, 8 Stunden.",
+    "code": "seg104.c"
+  },
+  "schreiben_von_jadra": {
+    "text": "Schreiben von Jadra, erhält man im Magistrat von Thorwal.",
+    "wirkung": "Öffnet den Zugang zum Zeughaus in Thorwal.",
+    "code": "seg068.c"
+  },
+  "amulett_einfach": {
+    "text": "Goldenes Kreuz ohne Zauber.",
+    "wirkung": "Keine Wirkung.",
+    "code": "seg099.c"
+  },
+  "lobpreisungen": {
+    "text": "Finsteres Buch: die 13 Lobpreisungen des Namenlosen.",
+    "wirkung": "Lesen zeigt nur den Titel.",
+    "code": "seg107.c"
+  },
+  "mitgliederliste": {
+    "text": "Mitgliederliste des Kults des Namenlosen.",
+    "wirkung": "Lesen zeigt nur, worum es sich handelt.",
+    "code": "seg107.c"
+  },
+  "dokument_2": {
+    "text": "Unlesbares Dokument.",
+    "unsicher": "Im Code keine Verwendung gefunden; Zweck unklar."
+  },
+  "seekarte": {
+    "text": "Seekarten einer unbekannten Gegend, aus der Piratenhöhle.",
+    "wirkung": "Lesen zeigt nur eine Beschreibung.",
+    "code": "seg107.c"
+  },
+  "kukrisdolch": {
+    "text": "Mit Kukris vergifteter Dolch.",
+    "wirkung": "Der erste Treffer gegen einen Gegner macht 1000 Schaden, danach wird er zum gewöhnlichen Dolch.",
+    "code": "seg041.c"
+  },
+  "schlüssel_gelb": {
+    "text": "Gelber Schlüssel, Beute aus Kämpfen in der Zwingfeste.",
+    "unsicher": "Im C-Code keine Sonderbehandlung gefunden."
+  },
+  "goldener_schluessel": {
+    "text": "Goldener Schlüssel aus einem Geheimfach im Daspota-Schatz.",
+    "unsicher": "Im C-Code keine Verwendung gefunden. Nicht zu verwechseln mit goldschluessel."
+  },
+  "helm_verflucht": {
+    "text": "Verfluchter Helm.",
+    "wirkung": "Getragen CH −1.",
+    "code": "seg105.c"
+  },
+  "kettenhemd_verflucht": {
+    "text": "Verfluchtes Kettenhemd aus der Drachenhöhle.",
+    "wirkung": "Gegen Skelette und Zombies 3 Schadenspunkte weniger, aber getragen kostet es jede Stunde 1 LE.",
+    "code": "seg002.c"
+  },
+  "kettenhemd_magisch": {
+    "text": "Magisches, auffallend leichtes Kettenhemd aus dem Daspota-Schatz."
+  },
+  "schwert_magisch": {
+    "text": "Magisches Schwert aus der Drachenhöhle.",
+    "wirkung": "Die Analyse nennt es wirksam gegen Untote, im Code ist aber keine Wirkung zu finden.",
+    "code": "seg099.c"
+  },
+  "kukris_mengbilar": {
+    "text": "Mit Kukris vergifteter Mengbilar.",
+    "wirkung": "Der erste Treffer gegen einen Gegner macht 1000 Schaden, danach wird er zum gewöhnlichen Mengbilar.",
+    "code": "seg041.c"
+  },
+  "platinschluessel": {
+    "text": "Platinschlüssel aus dem Drachenhort.",
+    "wirkung": "Befreit den gefangenen Drachen. Er belohnt mit 2 Heiltränken, Zaubertrank, magischem Wurfdolch, Kristallkugel und 200 Dukaten.",
+    "code": "seg085.c"
+  },
+  "rezept_fuer_gegengift": {
+    "text": "Rezept für Gegengift.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, 2 Menchal, Alraune, Shurinknolle. Probe +5, 10 AE, 24 Stunden.",
+    "code": "seg104.c"
+  },
+  "rezept_fuer_hylailer_feuer": {
+    "text": "Rezept für Hylailer Feuer.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, 2 Schnaps, Lakritze, 2 Lampenöl. Probe +5, 0 AE, 8 Stunden.",
+    "code": "seg104.c"
+  },
+  "rezept_fuer_kraftelixier": {
+    "text": "Rezept für ein Kraftelixier.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, Finage, Alraune, 2 Gulmondblätter. Probe +8, 15 AE, 48 Stunden.",
+    "code": "seg104.c"
+  },
+  "rezept_fuer_mutelixier": {
+    "text": "Rezept für ein Mutelixier.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, Finage, Alraune, Donf, Ilmenblatt. Probe +7, 12 AE, 48 Stunden.",
+    "code": "seg104.c"
+  },
+  "rezept_fuer_zaubertrank": {
+    "text": "Rezept für einen Zaubertrank.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, 2 Alraunen, 2 Kairan, Thonnys. Probe +8, 7 AE, 48 Stunden.",
+    "code": "seg104.c"
+  },
+  "ring_blau": {
+    "text": "Blauer Ring aus der Zwingfeste.",
+    "wirkung": "Nicht magisch, keine Wirkung im Code.",
+    "code": "seg087.c"
+  },
+  "schlüssel_silbern": {
+    "text": "Silberner Schlüssel.",
+    "unsicher": "Im C-Code keine Verwendung und kein Fundort gefunden."
+  },
+  "eisenschluessel_1": {
+    "text": "Eisenschlüssel aus der Piratenhöhle.",
+    "wirkung": "Schließt die Tür zur Schatzkammer der Piratenhöhle auf (mit Fix 432 auf dem richtigen Feld).",
+    "code": "seg076.c"
+  },
+  "eisenschluessel_2": {
+    "text": "Zweiter Eisenschlüssel, Beute in der Piratenhöhle.",
+    "unsicher": "Im C-Code keine Sonderbehandlung gefunden."
+  },
+  "roter_schluessel": {
+    "text": "Roter Schlüssel, Beute in der Kultstätte des Namenlosen.",
+    "unsicher": "Im C-Code keine Sonderbehandlung gefunden."
+  },
+  "bronzeschluessel": {
+    "text": "Bronzeschlüssel aus der Orkhöhle.",
+    "wirkung": "Öffnet dort Truhen ohne Schlösser-Probe, eine davon enthält 853 Silbertaler.",
+    "code": "seg083.c"
+  },
+  "silberhelm": {
+    "text": "Magischer Silberhelm aus der Wolfshöhle.",
+    "wirkung": "Laut Kommentar darf ihn jede Heldenklasse tragen.",
+    "code": "seg080.c"
+  },
+  "silberstreitkolben": {
+    "text": "Silberner Streitkolben aus der verfallenen Herberge.",
+    "wirkung": "Gegen Skelette 4 Schadenspunkte mehr.",
+    "code": "seg041.c"
+  },
+  "silberschmuck_magisch": {
+    "text": "Magischer Silberschmuck, Schutz gegen Untote.",
+    "wirkung": "Getragen TA −2.",
+    "code": "seg105.c"
+  },
+  "speer_magisch": {
+    "text": "Magischer Speer aus der Spinnenhöhle.",
+    "wirkung": "Soll Macht über Spinnentiere haben, im Code ist aber keine Wirkung zu finden.",
+    "code": "seg099.c"
+  },
+  "stirnreif_mr_bonus": {
+    "text": "Stirnreif mit dauerhaftem Arcano Psychostabilis.",
+    "wirkung": "Am Kopf getragen MR +2.",
+    "code": "seg105.c"
+  },
+  "wurfdolch_magisch": {
+    "text": "Magischer Wurfdolch.",
+    "wirkung": "Erleichtert das Zielen. Geht beim Werfen aus der Hand. Teil der Belohnung des Drachen.",
+    "code": "seg041.c"
+  },
+  "goldschluessel": {
+    "text": "Goldschlüssel aus dem Totenschiff.",
+    "wirkung": "Öffnet dort eine Truhe. Nicht zu verwechseln mit goldener_schluessel.",
+    "code": "seg077.c"
+  },
+  "ring_grün": {
+    "text": "Grüner Ring gegen magisches Feuer, aus der Drachenhöhle.",
+    "wirkung": "Mit Fix 218 schützt er am Hebel im Drachenhort vor verbrannten Händen, sonst ist keine Wirkung zu finden.",
+    "code": "seg085.c"
+  },
+  "beutel": {
+    "text": "Beutel mit magischem Staub.",
+    "wirkung": "In der ersten Ebene der Ruine des Schwarzmagiers öffnet er einen Durchgang. Benutzt man ihn woanders, ist er trotzdem verbraucht und der Weg später versperrt.",
+    "code": "seg107.c"
+  },
+  "buch_piraten": {
+    "text": "Alte Bücher über die Beute der Daspota-Piraten.",
+    "wirkung": "Lesen zeigt nur eine Beschreibung.",
+    "code": "seg107.c"
+  },
+  "antikrankheitselixier": {
+    "text": "Elixier gegen Krankheiten.",
+    "wirkung": "Heilt die Krankheit des Helden, egal welche. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "buch_kaisersprueche_hals": {
+    "text": "Buch „Kaisersprüche Hals“ aus dem Daspota-Schatz.",
+    "wirkung": "Lesen zeigt nur den Titel.",
+    "code": "seg107.c"
+  },
+  "kristall": {
+    "text": "Kristall aus der Spinnenhöhle.",
+    "wirkung": "Mit genau 4 Kristallen im Rucksack des ersten Helden öffnet sich dort eine Truhe ohne Falle. Am Altar kann man sie ablegen, das löst einen Kampf aus.",
+    "code": "seg079.c"
+  },
+  "mu_elixier_schlecht": {
+    "text": "Verdorbenes Mutelixier.",
+    "wirkung": "MU −7 für eine Stunde. Liegt in der Ruine des Schwarzmagiers.",
+    "code": "seg108.c"
+  },
+  "kl_elixier_schlecht": {
+    "text": "Verdorbenes Klugheitselixier.",
+    "wirkung": "KL −7 für eine Stunde.",
+    "code": "seg108.c"
+  },
+  "ch_elixier_schlecht": {
+    "text": "Verdorbenes Charismaelixier.",
+    "wirkung": "CH −7 für eine Stunde.",
+    "code": "seg108.c"
+  },
+  "ff_elixier_schlecht": {
+    "text": "Verdorbenes Elixier der Fingerfertigkeit.",
+    "wirkung": "FF −7 für eine Stunde.",
+    "code": "seg108.c"
+  },
+  "ge_elixier_schlecht": {
+    "text": "Verdorbenes Gewandtheitselixier.",
+    "wirkung": "GE −7 für eine Stunde.",
+    "code": "seg108.c"
+  },
+  "in_elixier_schlecht": {
+    "text": "Verdorbenes Intuitionselixier.",
+    "wirkung": "IN −7 für eine Stunde.",
+    "code": "seg108.c"
+  },
+  "kk_elixier_schlecht": {
+    "text": "Verdorbenes Kraftelixier.",
+    "wirkung": "KK −7 für eine Stunde.",
+    "code": "seg108.c"
+  },
+  "robe_grün_2": {
+    "text": "Grüne Robe.",
+    "unsicher": "Laut Kommentar wohl nicht im Spiel zu finden."
+  },
+  "goldener_schild": {
+    "text": "Goldener Schild aus dem Tempel des Namenlosen.",
+    "unsicher": "Laut Kommentar darf ihn jede Heldenklasse tragen; im Code nicht geprüft."
+  },
+  "empfehlungsschreiben_hetmann": {
+    "text": "Empfehlungsschreiben von Hetmann Tronde.",
+    "wirkung": "Öffnet das Zeughaus in Thorwal, und der Informant Jurge Torfinsson spricht anders mit der Gruppe.",
+    "code": "seg072.c"
+  },
+  "wunderkur": {
+    "text": "Seltenes Allheilmittel.",
+    "wirkung": "Füllt die LE ganz auf und hebt die Senkung der Höchst-LE durch Hunger auf. Heilt Dumpfschädel und Blaue Keuche sowie die schwächeren Gifte bis Krötenschemel. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "schlaftrunk": {
+    "text": "Trank für tiefen Schlaf.",
+    "wirkung": "Doppelte Erholung in den nächsten drei Nächten. Das Glasfläschchen bleibt.",
+    "code": "seg108.c"
+  },
+  "miasthmaticum": {
+    "text": "Fläschchen mit Giftnebel.",
+    "wirkung": "Nur im Kampf, aus der linken Hand: 1W6+4 Schaden am Ziel, dann verbraucht.",
+    "code": "seg043.c"
+  },
+  "hylailer_feuer": {
+    "text": "Alchimistisches Brandgeschoss.",
+    "wirkung": "Nur im Kampf, aus der linken Hand: 20 Schaden am Ziel, dann verbraucht.",
+    "code": "seg043.c"
+  },
+  "rezept_fuer_starken_heiltrank": {
+    "text": "Rezept für einen starken Heiltrank, von Olimone im Sumpf.",
+    "wirkung": "Mit Alchimieset: Bronzeflasche, 2 Wirselkräuter, Tarnele, Schnaps, Alraune. Probe +5, 12 AE, 24 Stunden.",
+    "code": "seg104.c"
+  },
+  "rezept_fuer_wunderkur": {
+    "text": "Rezept für eine Wunderkur.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, 2 Wirselkräuter, Donf, Belmart, Alraune, Joruga. Probe +10, 25 AE, 72 Stunden.",
+    "code": "seg104.c"
+  },
+  "rezept_fuer_schlaftrunk": {
+    "text": "Rezept für einen Schlaftrunk.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, Wein, Gulmondblatt, Tarnele. Probe +2, 2 AE, 8 Stunden.",
+    "code": "seg104.c"
+  },
+  "rezept_fuer_starker_zaubertrank": {
+    "text": "Rezept für einen starken Zaubertrank.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, 3 Alraunen, 3 Kairan, Thonnys. Probe +12, 15 AE, 120 Stunden.",
+    "code": "seg104.c"
+  },
+  "rezept_fuer_miasthmaticum": {
+    "text": "Rezept für Miasthmaticum.",
+    "wirkung": "Mit Alchimieset: Glasfläschchen, Schnaps, Kairan, Ilmenblatt, Shurinknolle, Alraune. Probe +6, 0 AE, 48 Stunden.",
+    "code": "seg104.c"
+  },
+  "silberner_stirnreif_2": {
+    "text": "Silberner Stirnreif elfischer Machart, aus der Spinnenhöhle.",
+    "wirkung": "Kann am Kopf getragen werden. Benutzen wirkt Armatrutz auf einen Helden, 3 Ladungen.",
+    "code": "seg107.c"
+  },
+  "buch_heptagon": {
+    "text": "Zauberbuch aus der Spinnenhöhle.",
+    "wirkung": "Lesen erhöht den Zauber Heptagon und Krötenei um 2, das Buch ist danach weg.",
+    "code": "seg107.c"
+  },
+  "empfehlungsschreiben_siebenstein": {
+    "text": "Empfehlungsschreiben von Umbrik Siebenstein an Tiomar.",
+    "wirkung": "Zeigt man es Tiomar Swafnildsson, gibt er ein Kartenteil.",
+    "code": "seg072.c"
+  },
+  "schwarze_statuette": {
+    "text": "Schwarze Figur aus der Kultstätte des Namenlosen.",
+    "wirkung": "Beweis für die Informantin Eliane Windenbeck.",
+    "code": "seg072.c"
+  },
+  "laterne_brennend": {
+    "text": "Brennende Laterne, Licht im Dungeon.",
+    "wirkung": "Brennt ab und erlischt. Benutzen mit Lampenöl füllt sie neu (Zähler 100); die Bronzeflasche bleibt.",
+    "code": "seg107.c"
+  },
+  "dukaten": {
+    "text": "Goldmünzen in Truhen.",
+    "wirkung": "Werden nicht ins Gepäck gelegt, sondern als Geld gutgeschrieben: 1 Dukat = 100 Heller.",
+    "code": "seg092.c"
+  },
+  "200_pfeile": {
+    "text": "Bündel aus 200 Pfeilen.",
+    "wirkung": "Wird beim Verteilen in 200 einzelne Pfeile umgewandelt.",
+    "code": "seg105.c"
+  },
+  "50_bolzen": {
+    "text": "Bündel aus 50 Armbrustbolzen.",
+    "wirkung": "Wird beim Verteilen in 50 einzelne Bolzen umgewandelt.",
+    "code": "seg105.c"
+  },
+  "20_kletterhaken": {
+    "text": "Bündel aus 20 Kletterhaken.",
+    "wirkung": "Wird beim Verteilen in 20 einzelne Kletterhaken umgewandelt.",
+    "code": "seg105.c"
+  }
+}

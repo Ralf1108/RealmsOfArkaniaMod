@@ -1,0 +1,72 @@
+{
+  "praios": {
+    "text": "Götterfürst, Gott der Sonne, des Gesetzes und der Wahrheit, Feind aller Magie.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 9 % (+2 je 1000 Punkte Ansehen): MU +1 für 1 Tag, MR +99 für einen Helden 3 Tage, Fluch oder Verwandlung aufheben; höchster Wurf erweckt einen Toten. Nur für Gruppen ohne Zauberkundige (im Original wirkungslos geprüft, Original-Bug 43, Fix 61). Einen regulären Praiostempel gibt es im Spiel nicht (nur durch Original-Bug 24).",
+    "code": "seg062.c, seg061.c, seg067.c"
+  },
+  "rondra": {
+    "text": "Göttin des Kampfes, der Ehre und des Sturms.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 9 % (+15 je 1000 Punkte Ansehen): Schwerter +1 und AT mit Schwertern +1 für 3 Tage, 6 Stunden keine Magie (für Helden und Gegner), eine Waffe wird magisch; höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  },
+  "efferd": {
+    "text": "Gott des Wassers, des Meeres und der Seefahrt.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 10 % (+10 je 1000 Punkte Ansehen): 3 Tage immer Wasser finden, 3 Tage Schutz auf dem Wasser, Schwimmen +2 für 4 Tage; höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  },
+  "travia": {
+    "text": "Göttin der Gastfreundschaft, des Herdfeuers und der Familie.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 17 % (+20 je 1000 Punkte Ansehen): ganze Gruppe ohne Hunger und Durst, ein Held erhält 1W6 + 2 LE, 7 Tage Schutz beim Rasten in der Nacht; höchster Wurf erweckt einen Toten. Hat die meisten Tempel (15).",
+    "code": "seg062.c, seg061.c"
+  },
+  "boron": {
+    "text": "Gott des Todes, des Schlafs und des Vergessens.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 6 % (+5 je 1000 Punkte Ansehen): Schutz vor Untoten (wirkt laut Code nirgends), einen Toten erwecken, Totenangst −1 für 4 Tage. Ansehen steigt beim Segnen von Leichen (+20) und sinkt beim Plündern (−20).",
+    "code": "seg062.c, seg003.c"
+  },
+  "hesinde": {
+    "text": "Göttin der Weisheit, des Wissens und der Magie.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 10 % (+10 je 1000 Punkte Ansehen): Analüs +1 für 4 Tage, Fluch oder Verwandlung eines Helden aufheben, MR +5 für alle 3 Tage; höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  },
+  "firun": {
+    "text": "Gott des Winters und der Jagd.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 10 % (+1 je 1000 Punkte Ansehen): Jagdglück im Lager für 3 oder 7 Tage, 7 Tage ohne Hunger und Durst (im Original nur ein Held, Fix 63: alle); höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  },
+  "tsa": {
+    "text": "Göttin des Lebens, der Geburt und der Erneuerung.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 18 % (+15 je 1000 Punkte Ansehen): ein Held erhält 2W6 LE, die ganze Gruppe wird voll geheilt, oder ein Toter kehrt zurück (Würfe 16 bis 18).",
+    "code": "seg062.c"
+  },
+  "phex": {
+    "text": "Gott der Diebe, der Händler und des Glücks.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 10 % (+3 je 1000 Punkte Ansehen), Gaben nur ab mehr als 500 Punkten Ansehen: Taschendiebstahl und Schlösser +1, Feilschen +1 oder FF +1, je 3 Tage; höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  },
+  "peraine": {
+    "text": "Göttin der Heilkunst und des Ackerbaus.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 19 % (+15 je 1000 Punkte Ansehen): ein Held erhält 1W6 oder 2W6 LE, ein Held wird von seiner Krankheit befreit; höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  },
+  "ingerimm": {
+    "text": "Gott des Feuers, des Handwerks und der Schmiede.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 8 % (+5 je 1000 Punkte Ansehen): Bruchfaktor aller Waffen der Gruppe −2, eine Waffe wird magisch, eine zerbrochene Waffe wird wiederhergestellt; höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  },
+  "rahja": {
+    "text": "Göttin der Liebe, des Rausches und der Schönheit.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunderchance 15 % (+10 je 1000 Punkte Ansehen): Betören und Tanzen +2 für 7 Tage, CH +1 für 3 Tage, Betören und Tanzen +1 für immer; höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  },
+  "swafnir": {
+    "text": "Thorwalscher Gott in Gestalt eines Pottwals, Sohn von Efferd und Rondra, Schutzherr der Seefahrer.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Gewährt keine Wunder (Chance 0 %); Spenden in seinen 12 Tempeln erhöhen nur das Ansehen.",
+    "code": "seg062.c, seg061.c"
+  },
+  "ifirn": {
+    "text": "Tochter Firuns, Göttin der Gnade im Winter und Schützerin der Jäger und Verirrten.",
+    "im_spiel": "Spende im Tempel: 1 Punkt Ansehen je Silberstück. Wunder erbitten geht ab 100 Punkten und kostet 10 Punkte. Wunder wie bei Firun: Jagdglück für 3 oder 7 Tage, 7 Tage satt; Chance 10 % (+1 je 1000 Punkte Ansehen), höchster Wurf erweckt einen Toten.",
+    "code": "seg062.c"
+  }
+}

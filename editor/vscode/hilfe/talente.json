@@ -1,0 +1,314 @@
+{
+  "waffenlos": {
+    "text": "Kampf ohne Waffe: Faustschläge, Tritte und Ringen.",
+    "im_spiel": "Keine Talentprobe. Beim Stufenanstieg geht jeder gewonnene Punkt wahlweise auf Attacke oder Parade dieser Kampfart; diese Werte gelten im Kampf, wenn der Held keine Waffe führt.",
+    "nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+    "code": "seg050.c, seg033.c, seg042.c, seg103.c"
+  },
+  "hiebwaffen": {
+    "text": "Kampf mit Keulen, Streitkolben, Hämmern und ähnlichen Hiebwaffen.",
+    "im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg verteilt der Spieler auf Attacke oder Parade dieser Kampfart; sie wirken im Kampf mit einer passenden Waffe.",
+    "nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+    "code": "seg050.c, seg033.c, seg103.c"
+  },
+  "stichwaffen": {
+    "text": "Kampf mit Dolchen, Degen und anderen Waffen, die vor allem zustechen.",
+    "im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg verteilt der Spieler auf Attacke oder Parade dieser Kampfart; sie wirken im Kampf mit einer passenden Waffe.",
+    "nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+    "code": "seg050.c, seg033.c, seg103.c"
+  },
+  "schwerter": {
+    "text": "Kampf mit Schwertern, Säbeln und verwandten Klingen.",
+    "im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg gehen auf Attacke oder Parade dieser Kampfart. Ein Wunder im Rondra-Tempel hebt den Wert für drei Tage um 1.",
+    "nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+    "code": "seg050.c, seg033.c, seg062.c, seg103.c"
+  },
+  "aexte": {
+    "text": "Kampf mit Beilen und Äxten.",
+    "im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg verteilt der Spieler auf Attacke oder Parade dieser Kampfart; sie wirken im Kampf mit einer passenden Waffe.",
+    "nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+    "code": "seg050.c, seg033.c, seg103.c"
+  },
+  "speere": {
+    "text": "Kampf mit Speeren und anderen langen Stangenwaffen.",
+    "im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg gehen auf Attacke oder Parade dieser Kampfart. Fehler des Originals: Wird ein Speer geworfen, würfelt das Spiel auf Schusswaffen statt auf Wurfwaffen.",
+    "nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+    "code": "seg050.c, seg033.c, seg041.c, seg103.c"
+  },
+  "zweihaender": {
+    "text": "Kampf mit schweren Waffen, die beide Hände brauchen, etwa Zweihandschwert oder Zweihandaxt.",
+    "im_spiel": "Keine Talentprobe. Steigerungen beim Stufenanstieg verteilt der Spieler auf Attacke oder Parade dieser Kampfart; sie wirken im Kampf mit einer passenden Waffe.",
+    "nutzen": "Für Skripte ungeeignet: talentprobe liefert bei Nahkampftalenten immer 0, also misslungen.",
+    "code": "seg050.c, seg033.c, seg103.c"
+  },
+  "schusswaffen": {
+    "text": "Umgang mit Bogen und Armbrust.",
+    "im_spiel": "Sonderprobe mit einem W20 gegen (KL+GE+KK)/4 plus Talentwert. Entscheidet im Kampf über Treffer, erschwert durch Entfernung, erleichtert bei großen Zielen. Außerhalb des Kampfs bei Jagden auf Reisen (z. B. dreimal +12 bei der Nashornjagd) und als Schuss aus dem Hinterhalt nach gelungenem Anschleichen. Der Zauber Scharfes Auge gibt kurz +3.",
+    "nutzen": "Treffsicherer Schuss außerhalb des Kampfs, etwa bei einer Jagd oder um ein Seil zu durchtrennen.",
+    "code": "seg041.c, seg103.c, seg109.c, seg114.c, seg117.c, seg100.c"
+  },
+  "wurfwaffen": {
+    "text": "Umgang mit Wurfmessern, Wurfbeilen, Wurfsternen und ähnlichem.",
+    "im_spiel": "Sonderprobe mit einem W20 gegen (KL+GE+KK)/4 plus Talentwert, im Kampf beim Werfen, erschwert durch Entfernung. Außerhalb des Kampfs prüft die Schicksalsklinge es nicht. Der Zauber Scharfes Auge gibt kurz +3.",
+    "nutzen": "Gezielter Wurf außerhalb des Kampfs, etwa auf einen Hebel oder eine Laterne.",
+    "code": "seg041.c, seg103.c, seg046.c, seg100.c"
+  },
+  "akrobatik": {
+    "text": "Sprünge, Saltos und Kunststücke mit dem ganzen Körper.",
+    "im_spiel": "In Taverne und auf dem Markt über das Talentmenü: Gelingt die Probe, spenden die Zuschauer 10 bis 200 Heller; danach ist acht Stunden Pause. Auf Reisen beim Sprung über eine Klamm.",
+    "nutzen": "Gewagter Sprung oder Balanceakt, oder ein Auftritt vor Publikum für Geld.",
+    "code": "seg103.c, seg113.c"
+  },
+  "klettern": {
+    "text": "An Felsen, Mauern, Seilen und Bäumen hinauf- und hinabsteigen.",
+    "im_spiel": "Häufige Probe für jeden Helden einzeln: im Totenschiff, in der Spinnenhöhle (+2), in der Orkhöhle und der Zwingfeste, an Felswänden und Pässen auf Reisen, am Monolithen beim Einsiedlersee. Misslingen kostet meist Lebenspunkte durch einen Sturz.",
+    "nutzen": "Steilwand, Mauer oder Schacht, bei dem jeder Held einzeln stürzen kann.",
+    "code": "seg077.c, seg079.c, seg083.c, seg087.c, seg111.c, seg113.c, seg114.c, seg116.c, seg118.c"
+  },
+  "koerperbeherrschung": {
+    "text": "Gleichgewicht halten, sich abrollen, im letzten Moment ausweichen.",
+    "im_spiel": "Im Versteck des Daspota-Schatzes: Sprung über eine Grube, erschwert um den Rüstungsschutz, und zusammen mit Gefahrensinn das Ausweichen vor einer herabsausenden Klinge.",
+    "nutzen": "Ausweichen vor einer Falle oder Sprung, bei dem schwere Rüstung hindert.",
+    "code": "seg081.c"
+  },
+  "reiten": {
+    "text": "Ein Reittier lenken und sich im Sattel halten.",
+    "im_spiel": "Im Spiel selbst nicht geprüft. Die Atmonblüte hebt es wie alle Körpertalente für fünf Stunden um 2.",
+    "nutzen": "Ritt durch schwieriges Gelände oder Flucht zu Pferd.",
+    "code": "datseg.c, seg108.c"
+  },
+  "schleichen": {
+    "text": "Sich lautlos bewegen, ohne bemerkt zu werden.",
+    "im_spiel": "Meist muss jeder Held der Gruppe bestehen, sonst wird die Gruppe entdeckt: am Drachenhort (+3 und Rüstungsschutz), in der Wolfshöhle, der Mine in Prem (-4 bzw. -1), beim Anschleichen an Tiere und Lager auf Reisen. Gelingt es allen, folgt oft ein Schuss aus dem Hinterhalt. Der Zauber Silentium gibt fünf Minuten +10.",
+    "nutzen": "Unbemerkt an Wachen, Tieren oder einem Lager vorbei, meist als Probe für alle Helden.",
+    "code": "seg080.c, seg085.c, seg091.c, seg109.c, seg111.c, seg112.c, seg114.c, seg117.c, seg101.c"
+  },
+  "schwimmen": {
+    "text": "Sich im Wasser über Wasser halten, tauchen und gegen Strömung ankommen.",
+    "im_spiel": "Beim Tauchen durch den überfluteten Gang der Zwingfeste (dort auch +8), an Flüssen und Furten auf Reisen, wenn ein Seeungeheuer einen Helden über Bord reißt, und auf dem Weg zu Hyggeliks Ruine (+5). Misslingen kostet Lebenspunkte, an Flüssen auch Gepäck und die Gefahr von Dumpfschädel. Ein Efferd-Wunder gibt vier Tage +2.",
+    "nutzen": "Fluss, Hafenbecken oder gefluteter Gang, den jeder Held einzeln schaffen muss.",
+    "code": "seg087.c, seg088.c, seg110.c, seg112.c, seg117.c, seg062.c"
+  },
+  "selbstbeherrschung": {
+    "text": "Schmerz, Angst und Versuchung widerstehen und die Fassung bewahren.",
+    "im_spiel": "Im Spiel selbst nicht geprüft. Die Atmonblüte hebt es wie alle Körpertalente für fünf Stunden um 2.",
+    "nutzen": "Folter, Schmerz oder Verlockung standhalten.",
+    "code": "datseg.c, seg108.c"
+  },
+  "tanzen": {
+    "text": "Höfische und volkstümliche Tänze beherrschen.",
+    "im_spiel": "Keine Probe. Ein Rahja-Wunder hebt es für sieben Tage um 2 oder, seltener, dauerhaft um 1.",
+    "nutzen": "Auftritt auf einem Fest oder Eindruck machen auf dem Ball.",
+    "code": "seg062.c"
+  },
+  "verstecken": {
+    "text": "Sich selbst oder etwas so verbergen, dass Suchende es übersehen.",
+    "im_spiel": "Beim Einbruch in ein Bürgerhaus muss jeder Held Verstecken -2 bestehen, sonst kann die Wache kommen. Im Gespräch mit einer alten Frau auf einer Reise (Ereignis 92) zählt das Spiel, wie viele Helden sich mit -5 verstecken können.",
+    "nutzen": "Der Gruppe vor einer Patrouille oder einem Monster ein Versteck suchen lassen.",
+    "code": "seg025.c, seg116.c"
+  },
+  "zechen": {
+    "text": "Viel Alkohol vertragen, ohne betrunken zu werden.",
+    "im_spiel": "Beim Wetttrinken in der Taverne, erschwert mit jeder Runde, und beim Trinken mit dem Informanten Tiomar.",
+    "nutzen": "Trinkgelage, bei dem ein Held einen Gesprächspartner unter den Tisch trinken soll.",
+    "code": "seg060.c, seg072.c"
+  },
+  "bekehren": {
+    "text": "Andere vom eigenen Glauben oder einer Überzeugung überzeugen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Einen Zweifler oder Ketzer im Gespräch umstimmen.",
+    "code": "datseg.c"
+  },
+  "betoeren": {
+    "text": "Mit Charme und Verführung jemanden für sich einnehmen.",
+    "im_spiel": "Keine Probe. Ein Rahja-Wunder hebt es für sieben Tage um 2 oder, seltener, dauerhaft um 1.",
+    "nutzen": "Eine Wache ablenken oder jemandem ein Geheimnis entlocken.",
+    "code": "seg062.c"
+  },
+  "feilschen": {
+    "text": "Beim Kaufen und Verkaufen einen guten Preis aushandeln.",
+    "im_spiel": "Beim Händler: Die Probe wird leichter bei wenigen Waren und hohem Preis, schwerer bei großem Nachlass. Auch im Gespräch mit Händlern. Ein Phex-Wunder gibt drei Tage +1.",
+    "nutzen": "Preis bei einem Händler oder Lösegeld im Gespräch drücken.",
+    "code": "seg055.c, seg056.c, seg057.c, seg103.c, seg062.c"
+  },
+  "gassenwissen": {
+    "text": "Sich in Städten auskennen: wo man Hehler, Diebe und Gerüchte findet.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "In einer Stadt einen Hehler, ein Versteck oder ein Gerücht aufspüren.",
+    "code": "datseg.c"
+  },
+  "luegen": {
+    "text": "Überzeugend die Unwahrheit sagen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Eine Wache oder einen Wirt mit einer erfundenen Geschichte täuschen.",
+    "code": "datseg.c"
+  },
+  "menschenkenntnis": {
+    "text": "Absichten und Lügen anderer durchschauen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Erkennen, ob ein Auftraggeber oder Zeuge die Wahrheit sagt.",
+    "code": "datseg.c"
+  },
+  "schaetzen": {
+    "text": "Den Wert von Waren, Schmuck und Schätzen einschätzen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Einen Fund richtig bewerten oder eine Fälschung erkennen.",
+    "code": "datseg.c"
+  },
+  "faehrtensuchen": {
+    "text": "Spuren lesen und Wild aufspüren.",
+    "im_spiel": "Im Lager in der Wildnis bei der Jagd: Gelingt die Probe, ist der Hunger der Gruppe gestillt und es gibt Proviant. Auf Reisen, um Spuren zu folgen, etwa der eines Tatzelwurms, oft mit kleiner Erschwernis.",
+    "nutzen": "Einer Spur zu einem Versteck folgen oder unterwegs Nahrung jagen.",
+    "code": "seg051.c, seg109.c, seg110.c, seg111.c, seg112.c, seg113.c, seg114.c, seg116.c, seg118.c"
+  },
+  "fesseln": {
+    "text": "Knoten knüpfen und jemanden sicher binden oder sich befreien.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Einen Gefangenen sicher binden oder sich aus Fesseln winden.",
+    "code": "datseg.c"
+  },
+  "orientierung": {
+    "text": "Richtung und Weg finden, auch ohne Karte.",
+    "im_spiel": "Im dunklen Dungeon zeigt die Karte sich nur nach Orientierung +6. Auf Reisen oft durch den ersten Helden, um im Wald, Sumpf oder Gebirge den Weg wiederzufinden; Misslingen kostet Zeit.",
+    "nutzen": "Weg durch Wald, Nebel oder Labyrinth finden, sonst geht Zeit verloren.",
+    "code": "seg074.c, seg110.c, seg111.c, seg113.c, seg114.c, seg115.c, seg116.c, seg117.c, seg118.c"
+  },
+  "pflanzenkunde": {
+    "text": "Pflanzen und Kräuter erkennen und wissen, wo sie wachsen.",
+    "im_spiel": "Im Lager bei der Kräutersuche, je Kraut mit eigener Erschwernis, die mit längerer Suche sinkt. Auf Reisen an vielen Kräuterplätzen. Eine magische Sichel im Gepäck gibt +3.",
+    "nutzen": "Heilkraut oder seltene Zutat am Wegrand finden.",
+    "code": "seg051.c, seg105.c, seg109.c, seg110.c, seg112.c, seg113.c, seg114.c, seg115.c, seg116.c"
+  },
+  "tierkunde": {
+    "text": "Wissen über Tiere, ihr Verhalten und ihre Gefährlichkeit.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Ein Tier richtig einschätzen oder eine Spur einem Tier zuordnen.",
+    "code": "datseg.c"
+  },
+  "wildnisleben": {
+    "text": "In der Wildnis zurechtkommen: Wasser finden, Lager aufschlagen, Gefahren meiden.",
+    "im_spiel": "Am häufigsten geprüfte Probe der Reise: Im Lager zur Wassersuche (füllt Schläuche, stillt Durst), auf Reisen fast immer, um einen Rastplatz oder eine Quelle zu entdecken, meist mit kleiner Erschwernis.",
+    "nutzen": "Gute Lagerstelle oder Wasser am Weg finden.",
+    "code": "seg051.c, seg109.c, seg110.c, seg111.c, seg112.c, seg113.c, seg114.c, seg115.c, seg116.c, seg117.c, seg118.c"
+  },
+  "alchimie": {
+    "text": "Tränke und Elixiere nach Rezept brauen.",
+    "im_spiel": "Im Lager und in der Herberge über das Talentmenü: Brauen nach einem Rezept, das die Gruppe besitzt, erschwert je nach Rezept.",
+    "nutzen": "Einen Trank brauen lassen oder eine unbekannte Flüssigkeit untersuchen.",
+    "code": "seg103.c, seg104.c"
+  },
+  "alte_sprachen": {
+    "text": "Ausgestorbene und gelehrte Sprachen und Schriften lesen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Eine alte Inschrift oder Schriftrolle entziffern.",
+    "code": "datseg.c"
+  },
+  "geographie": {
+    "text": "Länder, Städte und Wege Aventuriens kennen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Wissen, wohin ein Weg führt oder wo ein Ort liegt.",
+    "code": "datseg.c"
+  },
+  "geschichte": {
+    "text": "Wissen über vergangene Zeiten, Herrscher und Ereignisse.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Ein altes Wappen, eine Ruine oder eine Sage richtig deuten.",
+    "code": "datseg.c"
+  },
+  "goetter_kulte": {
+    "text": "Götter, Kulte und ihre Zeichen kennen.",
+    "im_spiel": "In der Orkhöhle: Nur mit gelungener Probe erkennen die Helden die Götzenbilder als Brazoragh (+4) und Tairach (+6).",
+    "nutzen": "Ein Heiligtum, Symbol oder Ritual einem Gott oder Kult zuordnen.",
+    "code": "seg083.c"
+  },
+  "kriegskunst": {
+    "text": "Taktik und Wissen um Schlachten und Hinterhalte.",
+    "im_spiel": "Auf Reisen bei Hinterhalten: Wählt die Gruppe die Flucht, entscheidet eine Probe des ersten Helden (zwischen +2 und +8), ob sie gelingt oder doch gekämpft wird.",
+    "nutzen": "Einem Hinterhalt entkommen oder eine Falle des Gegners durchschauen.",
+    "code": "seg110.c, seg112.c, seg113.c"
+  },
+  "lesen": {
+    "text": "Lesen und Schreiben der eigenen Sprache.",
+    "im_spiel": "Im Versteck des Daspota-Schatzes: Nur wer lesen kann, versteht die Bücher in einer Truhe als Aufzeichnungen der Piraten.",
+    "nutzen": "Einen Brief, ein Buch oder eine Notiz nur bei gelungener Probe verständlich machen.",
+    "code": "seg081.c"
+  },
+  "magiekunde": {
+    "text": "Wissen über Zauber, magische Wesen und Artefakte.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Ein magisches Artefakt oder eine Zauberfalle erkennen.",
+    "code": "datseg.c"
+  },
+  "sprachen": {
+    "text": "Fremde Sprachen sprechen und verstehen.",
+    "im_spiel": "In der Orkhöhle, um das Rätsel an einer Truhe zu verstehen (+2), und beim Lesen des Orkdokuments (+4, gibt einmal Abenteuerpunkte).",
+    "nutzen": "Ein Gespräch mit Fremden oder ein fremdsprachiges Schreiben verstehen.",
+    "code": "seg083.c, seg107.c"
+  },
+  "abrichten": {
+    "text": "Tiere zähmen und ihnen Kunststücke beibringen.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Einen Wachhund beruhigen oder ein Tier als Helfer gewinnen.",
+    "code": "datseg.c"
+  },
+  "fahrzeuge": {
+    "text": "Wagen, Karren und Boote lenken.",
+    "im_spiel": "Im Spiel selbst nicht geprüft.",
+    "nutzen": "Einen Wagen oder ein Boot sicher durch schwieriges Gelände oder Gewässer steuern.",
+    "code": "datseg.c"
+  },
+  "falschspiel": {
+    "text": "Beim Glücksspiel unbemerkt betrügen.",
+    "im_spiel": "In der Taverne über das Talentmenü: Gelingt es, gewinnt die Gruppe 500 bis 1000 Heller; misslingt es, fliegt sie auf und die Taverne merkt es sich. Im Spielhaus von Phexcaer mit +3.",
+    "nutzen": "Ein Glücksspiel mit Gewinn oder handfestem Ärger ausgehen lassen.",
+    "code": "seg103.c, seg070.c"
+  },
+  "heilen_gift": {
+    "text": "Gifte erkennen und ihre Wirkung aufhalten.",
+    "im_spiel": "Über das Talentmenü: erste Probe zum Erkennen, zweite erschwert um die Stärke des Gifts; danach kann der Heiler gegen Erschwernis Lebenspunkte zurückgeben. Je Patient nur alle vier Stunden.",
+    "nutzen": "Einen vergifteten Helden oder Fremden retten.",
+    "code": "seg103.c"
+  },
+  "heilen_krankheiten": {
+    "text": "Krankheiten erkennen und behandeln.",
+    "im_spiel": "Über das Talentmenü, erschwert um die Stärke der Krankheit; der Heiler braucht passende Kräuter. Bei Wundfieber und Blauer Keuche misslingt die Heilung immer. Je Patient nur alle vier Stunden.",
+    "nutzen": "Einen kranken Nichtspieler oder Helden behandeln.",
+    "code": "seg103.c, seg104.c"
+  },
+  "heilen_wunden": {
+    "text": "Verletzungen versorgen und Blutungen stillen.",
+    "im_spiel": "Über das Talentmenü: zwei Proben, bei Erfolg erhält der Patient so viele Lebenspunkte wie der Talentwert, misslingt es, kann er Schaden nehmen. Je Patient nur einmal am Tag.",
+    "nutzen": "Einen Verletzten versorgen, etwa nach einem Unfall oder Kampf.",
+    "code": "seg103.c"
+  },
+  "musizieren": {
+    "text": "Singen und ein Instrument spielen.",
+    "im_spiel": "In der Taverne über das Talentmenü: Gelingt die Probe, gibt das Publikum 100 bis 300 Heller; danach acht Stunden Pause.",
+    "nutzen": "Mit Musik Geld verdienen oder ein Publikum für sich gewinnen.",
+    "code": "seg103.c"
+  },
+  "schloesser": {
+    "text": "Schlösser mit Dietrich oder Werkzeug öffnen und Fallenmechanik verstehen.",
+    "im_spiel": "An jeder verschlossenen Dungeontür und Truhe, erschwert je nach Schloss. Dazu Geheimtüren in vielen Dungeons, Trittplatten im Drachenhort (+7) und die Speerfalle in der Zwergenfeste. Ein Phex-Wunder gibt drei Tage +1.",
+    "nutzen": "Verschlossene Tür, Truhe oder Falle, die man öffnen oder entschärfen will.",
+    "code": "seg076.c, seg092.c, seg078.c, seg082.c, seg083.c, seg084.c, seg085.c, seg086.c, seg087.c, seg090.c, seg062.c"
+  },
+  "taschendiebstahl": {
+    "text": "Unbemerkt fremde Taschen leeren.",
+    "im_spiel": "Auf dem Markt und beim Händler über das Talentmenü: Gelingt es, gewinnt die Gruppe 500 bis 1000 Heller; wird der Held erwischt, verliert die Gruppe ihr ganzes Geld. Ein Phex-Wunder gibt drei Tage +1.",
+    "nutzen": "Einem Nichtspieler einen Schlüssel oder Brief abnehmen.",
+    "code": "seg103.c, seg062.c"
+  },
+  "gefahrensinn": {
+    "text": "Ein Gespür für drohende Gefahr und Fallen.",
+    "im_spiel": "Warnt vor Fallen in Dungeons: Säuregrube in der Spinnenhöhle (+4), Fallen im Versteck des Daspota-Schatzes (+5), in der Kultstätte des Namenlosen (+2). Auf Reisen bei einem auffliegenden Krähenschwarm; misslingt es, verliert der Held Gegenstände. Eine angelegte Kristallkugel gibt +2.",
+    "nutzen": "Die Gruppe rechtzeitig vor einer Falle oder einem Hinterhalt warnen.",
+    "code": "seg079.c, seg081.c, seg084.c, seg115.c, seg105.c"
+  },
+  "sinnesschaerfe": {
+    "text": "Scharfe Augen und Ohren: Verborgenes bemerken.",
+    "im_spiel": "Die meistgeprüfte Probe: findet Geheimtüren, Hebel und Trittplatten in fast allen Dungeons (meist +4 bis +8), Funde am Wegrand auf Reisen und warnt in der Stadt vor Taschendieben. Im Anfängermodus würfelt immer der Held mit dem besten Wert. Der Zauber Adleraug gibt kurz +7.",
+    "nutzen": "Geheimtür, versteckter Gegenstand oder ein Hinweis, den man übersehen kann.",
+    "code": "seg078.c, seg084.c, seg085.c, seg086.c, seg087.c, seg090.c, seg067.c, seg110.c, seg112.c, seg103.c, seg099.c"
+  }
+}

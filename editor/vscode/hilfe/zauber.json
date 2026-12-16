@@ -1,0 +1,497 @@
+{
+  "kein": { "text": "kein Zauber" },
+  "beherrschung_brechen": {
+    "text": "Befreit einen Helden, der unter fremder Herrschaft steht (etwa durch einen Bösen Blick der Gegner), sodass er wieder selbst entscheidet. Kosten zufällig 8 bis 20 AsP (4 mal 2 bis 5).",
+    "im_spiel": "Ist das Ziel nicht beherrscht oder reichen die AsP nicht, misslingt der Zauber (halbe Kosten). Auf sich selbst unmöglich, dann ohne Kosten.",
+    "nutzen": "Gegenmittel, wenn Gegner im Abenteuer Helden beherrschen.",
+    "code": "seg099.c spell_beherrschung()"
+  },
+  "destructibo_arcanitas": {
+    "text": "Sollte einen Gegenstand entzaubern. Im Spiel nicht umgesetzt: Nach gelungener Probe meldet das Spiel immer „misslungen“ und zieht die halben AsP ab.",
+    "im_spiel": "Wirkungslos. Die Schicksalsklinge fragt die Probe nur in einem Ereignis ab (Kristall in einem Dungeon, 20 AsP und dauerhaft 3 AsP-Maximum).",
+    "nutzen": "Als zauberprobe im Skript, um einen Bann oder ein magisches Hindernis aufzulösen.",
+    "code": "seg099.c spell_destructibo()"
+  },
+  "gardianum_paradei": {
+    "text": "Der Zauberer wählt, wie viele AsP er in einen Schutzschirm steckt, und zahlt genau diese. Im Bau mit Fehlerbehebung fängt der Schirm (AsP plus Stufe des Zauberers) Schaden aus Kampfzaubern der Gegner ab, bis er aufgebraucht ist.",
+    "im_spiel": "Im Original wirkungslos, der Wert wird nie gelesen (Fix 192). Der Schirm gilt nur im laufenden Kampf, zu Kampfbeginn wird er geleert.",
+    "nutzen": "Als zauberprobe gegen einen magischen Angriff oder eine Falle mit Zauberenergie.",
+    "code": "seg099.c spell_gardianum()"
+  },
+  "illusionen_zerstoeren": {
+    "text": "Lässt einen Gegner verschwinden, der nur eine Illusion ist. Kosten zweimal (Stufe des Gegners minus Stufe des Zauberers), mindestens 5 AsP.",
+    "im_spiel": "Ist der Gegner echt, meldet das Spiel das und nimmt 2 AsP. Reichen die AsP nicht, misslingt er (halbe Kosten).",
+    "nutzen": "Als zauberprobe, um eine Trugwand oder ein Trugbild zu durchschauen.",
+    "code": "seg099.c spell_illusionen()"
+  },
+  "verwandlung_beenden": {
+    "text": "Hebt eine Versteinerung eines Helden auf (Kosten W10 mal 5 AsP) oder nimmt einen Verwandlungsfluch, wobei alle Eigenschaften wieder um 1 steigen (normale Kosten).",
+    "im_spiel": "Liegt nichts davon auf dem Ziel, kostet er nichts. Bei Versteinerung und zu wenig AsP misslingt er (halbe Kosten).",
+    "nutzen": "Als zauberprobe, um einen versteinerten oder verwandelten Menschen im Abenteuer zu erlösen.",
+    "code": "seg099.c spell_verwandlung()"
+  },
+  "band_und_fessel": {
+    "text": "Fesselt ein Ziel. Ein Gegner kann sich für den Rest des Kampfes nicht mehr bewegen und hat PA −2. Ein Held muss in jeder Runde eine MU-Probe +2 schaffen, sonst bleibt er gefesselt und verliert für 7 Stunden 2 MU.",
+    "im_spiel": "Wirkt nicht auf Skelette (misslungen) und nicht auf sich selbst. Nur gefesselte Gegner beenden den Kampf, sie gelten mit Fehlerbehebung als besiegt.",
+    "nutzen": "Als zauberprobe, um einen Wächter oder Flüchtenden festzuhalten.",
+    "code": "seg099.c spell_band()"
+  },
+  "bannbaladin": {
+    "text": "Besänftigt einen denkenden Gegner, er greift im Kampf nicht mehr an und pariert nicht mehr.",
+    "im_spiel": "Auf Tiere wirkungslos und ohne Kosten, auf Skelette misslingt er. In der Schicksalsklinge auch in Reiseereignissen abgefragt.",
+    "nutzen": "Als zauberprobe, um eine Wache, einen Händler oder einen Gegner im Gespräch umzustimmen.",
+    "code": "seg099.c spell_bannbaladin()"
+  },
+  "boeser_blick": {
+    "text": "Verhext einen Gegner, der danach auf Seiten der Helden kämpft, mit 2 Angriffen je Runde.",
+    "im_spiel": "Auf Skelette misslingt er (halbe Kosten).",
+    "nutzen": "Als zauberprobe, um einen Gegner oder ein Tier gegen die eigenen Leute zu wenden.",
+    "code": "seg099.c spell_boeser_blick()"
+  },
+  "grosse_gier": {
+    "text": "Mit Fehlerbehebung (Fix 382): Ein Gegner wird von Gier gepackt und verlässt den Kampfplatz wie bei Horriphobus.",
+    "im_spiel": "Im Original nicht umgesetzt, immer „misslungen“. Auch mit Fix wirkt er nicht auf Tiere.",
+    "nutzen": "Als zauberprobe, um eine gierige Figur mit Schätzen abzulenken.",
+    "code": "seg099.c spell_grosse_gier()"
+  },
+  "grosse_verwirrung": {
+    "text": "Verwirrt einen Gegner, AT und PA sinken für den Rest des Kampfes um je 2. Kosten fest 8 AsP.",
+    "im_spiel": "Auf Skelette misslingt er (halbe Kosten).",
+    "code": "seg099.c spell_grosse_ver()"
+  },
+  "herr_ueber_das_tierreich": {
+    "text": "Besänftigt ein Tier, es greift nicht mehr an. Kosten so viele AsP, wie das Tier an Abenteuerpunkten wert ist.",
+    "im_spiel": "Auf Nicht-Tiere wirkungslos und ohne Kosten, bei zu wenig AsP misslingt er.",
+    "nutzen": "Als zauberprobe, um ein wildes Tier oder ein Reittier zu beruhigen.",
+    "code": "seg099.c spell_herrdertiere()"
+  },
+  "horriphobus": {
+    "text": "Versetzt einen Gegner in Angst, er flieht aus dem Kampf und kämpft auch nicht mehr für die Helden.",
+    "im_spiel": "Auf Skelette misslingt er (halbe Kosten).",
+    "nutzen": "Als zauberprobe, um einen Gegner zu verscheuchen.",
+    "code": "seg099.c spell_horriphobus()"
+  },
+  "magischer_raub": {
+    "text": "Sollte einem Ziel Astralenergie entziehen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe gegen einen feindlichen Magier.",
+    "code": "seg099.c spell_magischerraub()"
+  },
+  "respondami_veritar": {
+    "text": "Sollte zeigen, ob jemand die Wahrheit sagt. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe im Gespräch, um eine Lüge zu erkennen.",
+    "code": "seg099.c spell_respondami()"
+  },
+  "sanftmut": {
+    "text": "Wirkt im Kampf genau wie Herr über das Tierreich: besänftigt ein Tier, Kosten so viele AsP, wie es an Abenteuerpunkten wert ist.",
+    "im_spiel": "Auf Nicht-Tiere wirkungslos. Die Schicksalsklinge nutzt ihn auch, um einen tollwütigen Helden zu beruhigen (15 AsP).",
+    "nutzen": "Als zauberprobe, um ein aufgebrachtes Tier oder einen Rasenden zu beruhigen.",
+    "code": "seg099.c spell_sanftmut()"
+  },
+  "somnigravis_tausendschlaf": {
+    "text": "Schläfert ein Ziel ein. Ein schlafender Gegner handelt nicht mehr, bis er angegriffen wird.",
+    "im_spiel": "Auf Skelette misslingt er, auf sich selbst unmöglich (ohne Kosten).",
+    "nutzen": "Als zauberprobe, um eine Wache einzuschläfern.",
+    "code": "seg099.c spell_somnigravis()"
+  },
+  "zwingtanz": {
+    "text": "Zwingt einen Gegner zum Tanzen: Er handelt nicht mehr und hat PA −3.",
+    "im_spiel": "Auf Skelette misslingt er (halbe Kosten).",
+    "nutzen": "Als zauberprobe, um eine Person zu blamieren oder aufzuhalten.",
+    "code": "seg099.c spell_zwingtanz()"
+  },
+  "furor_blut_und_sulphurdampf": {
+    "text": "Sollte einen Dämon beschwören. Im Spiel nicht umgesetzt: Nach gelungener Probe meldet das Spiel immer „misslungen“ (halbe Kosten).",
+    "im_spiel": "Wirkungslos.",
+    "code": "seg099.c spell_furor_blut()"
+  },
+  "geister_austreiben": {
+    "text": "Sollte Geister vertreiben. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um einen Spuk an einem Ort zu beenden.",
+    "code": "seg099.c spell_geister_bannen()"
+  },
+  "geister_beschwoeren": {
+    "text": "Sollte einen Geist herbeirufen. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+    "im_spiel": "Wirkungslos.",
+    "nutzen": "Als zauberprobe, um einen Toten zu befragen.",
+    "code": "seg099.c spell_geister_rufen()"
+  },
+  "heptagon_und_kroetenei": {
+    "text": "Sollte einen Dämon beschwören. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+    "im_spiel": "Wirkungslos. In der Schicksalsklinge steigert ein Buch den Zauberwert um 2.",
+    "code": "seg099.c spell_heptagon()"
+  },
+  "kraehenruf": {
+    "text": "Ruft Krähen gegen einen Gegner. Es gibt Stufe des Zauberers plus 2 Versuche, jeder trifft zu 40 % und muss dann die Parade des Ziels überwinden (W20 über PA). Jeder Treffer macht 1 Schaden.",
+    "im_spiel": "Schaden also meist gering, gegen Gegner mit hoher PA fast nichts.",
+    "code": "seg099.c spell_kraehenruf()"
+  },
+  "skelettarius_kryptaduft": {
+    "text": "Erweckt einen toten Gegner auf dem Kampffeld als Zombie, der für die Helden kämpft.",
+    "im_spiel": "Ist das Ziel nicht tot, kostet er nichts. Nur im Kampf.",
+    "nutzen": "Als zauberprobe an einem Grab oder einer Leiche.",
+    "code": "seg099.c spell_skelettarius()"
+  },
+  "elementare_beschwoeren": {
+    "text": "Sollte einen Elementargeist rufen. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+    "im_spiel": "Wirkungslos.",
+    "code": "seg099.c spell_elementare()"
+  },
+  "nihilatio_gravitas": {
+    "text": "Sollte die Schwerkraft aufheben. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um eine Schlucht zu überwinden oder etwas Schweres zu heben.",
+    "code": "seg099.c spell_nihilatio()"
+  },
+  "solidirid_farbenspiel": {
+    "text": "Sollte eine Brücke aus Licht erschaffen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um einen Abgrund oder Fluss zu überqueren.",
+    "code": "seg099.c spell_solidirid()"
+  },
+  "axxeleratus_blitzgeschwind": {
+    "text": "Beschleunigt einen Helden für 1 Minute (etwa 10 Kampfrunden): AT und PA der geführten Waffe +2, 4 Bewegungspunkte mehr und eine zweite Aktion je Runde.",
+    "im_spiel": "Ist er schon aktiv, misslingt er (halbe Kosten).",
+    "nutzen": "Als zauberprobe für einen Wettlauf oder eine Flucht.",
+    "code": "seg099.c spell_axxeleratus()"
+  },
+  "foramen_foraminor": {
+    "text": "Öffnet die verschlossene Tür direkt vor der Gruppe in einem Dungeon. Der Zauberer erhält 1 AP.",
+    "im_spiel": "Wirkt nur vor einer Dungeontür, sonst geschieht nichts (volle Kosten). Türen können die Probe erschweren. Im Original nur über das Türmenü (Fix 197).",
+    "nutzen": "Als zauberprobe, um ein Schloss, eine Truhe oder ein Tor zu öffnen.",
+    "code": "seg099.c spell_foramen()"
+  },
+  "motoricus_motilitich": {
+    "text": "Sollte Gegenstände durch Gedankenkraft bewegen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um einen fernen Hebel zu ziehen oder einen Schlüssel zu holen.",
+    "code": "seg099.c spell_motoricus()"
+  },
+  "spurlos_trittlos_faehrtenlos": {
+    "text": "Sollte Spuren verwischen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um Verfolger abzuschütteln.",
+    "code": "seg099.c spell_spurlos()"
+  },
+  "transversalis_teleport": {
+    "text": "Versetzt die Gruppe auf ein schon entdecktes freies Feld der Karte des Dungeons oder der Stadt. Kosten 15 AsP.",
+    "im_spiel": "Nur in Dungeon oder Stadt, nicht unterwegs. Wand, Haus oder Wasser als Ziel misslingt, das eigene Feld kostet nichts.",
+    "code": "seg099.c spell_transversalis()"
+  },
+  "ueber_eis_und_ueber_schnee": {
+    "text": "Sollte sicheres Gehen auf Eis und Schnee ermöglichen. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+    "im_spiel": "Wirkungslos.",
+    "nutzen": "Als zauberprobe für einen Gletscher oder zugefrorenen See.",
+    "code": "seg099.c spell_ueber_eis()"
+  },
+  "balsam_salabunde": {
+    "text": "Heilt so viele LE, wie der Zauberer AsP einsetzt, höchstens die fehlenden LE. Wer weniger als 7 AsP angibt, zahlt trotzdem 7.",
+    "im_spiel": "Im automatischen Kampf und bei Begleitern im Kampf heilt er ohne Frage die Hälfte der fehlenden LE. Fehlen weniger als 7 LE und man gibt mehr an, sinken die Kosten unter 7.",
+    "nutzen": "Als zauberprobe, um einen Verwundeten im Abenteuer zu retten.",
+    "code": "seg099.c spell_balsam()"
+  },
+  "hexenspeichel": {
+    "text": "Heilt einen anderen Helden, je LE 2 AsP, höchstens die fehlenden LE und so viel, wie die AsP reichen (Fix 199).",
+    "im_spiel": "Nicht auf sich selbst (dann ohne Kosten). Im Original kann man damit mehr AsP ausgeben, als man hat.",
+    "nutzen": "Als zauberprobe, um eine Wunde zu versorgen.",
+    "code": "seg099.c spell_hexenspeichel()"
+  },
+  "klarum_purum_kraeutersud": {
+    "text": "Heilt eine Vergiftung, das Gift wirkt nicht weiter. Kosten so viele AsP, wie das Gift stark ist.",
+    "im_spiel": "Ist das Ziel nicht vergiftet, kostet er nichts. Bei zu wenig AsP misslingt er.",
+    "nutzen": "Als zauberprobe, um ein vergiftetes Wasser oder einen vergifteten Menschen zu heilen.",
+    "code": "seg099.c spell_klarum_purum()"
+  },
+  "ruhe_koerper_ruhe_geist": {
+    "text": "In der nächsten Nacht erholt sich das Ziel doppelt: LE und AsP aus dem Schlaf werden verdoppelt.",
+    "im_spiel": "Wirkt nicht, wenn das Ziel krank oder vergiftet ist.",
+    "code": "seg099.c spell_ruhe_koerper()"
+  },
+  "tiere_besprechen": {
+    "text": "Sollte Tiere heilen. Im Spiel nicht umgesetzt: Der Zauberer gibt nur an, wie viele AsP er einsetzt, und verliert sie ohne Wirkung.",
+    "im_spiel": "Wirkungslos.",
+    "nutzen": "Als zauberprobe, um ein verletztes Pferd oder Tier zu heilen.",
+    "code": "seg099.c spell_tiere_heilen()"
+  },
+  "adleraug_und_luchsenohr": {
+    "text": "Schärft die Sinne des Zauberers: Sinnesschärfe +7 für 6 Minuten.",
+    "im_spiel": "Wirkt nur auf den Zaubernden selbst.",
+    "nutzen": "Als zauberprobe, um eine versteckte Tür oder ein fernes Geräusch zu bemerken.",
+    "code": "seg099.c spell_adleraug()"
+  },
+  "analues_arcanstruktur": {
+    "text": "Untersucht einen Gegenstand im Gepäck des Zauberers und nennt seine magische Wirkung. Jeder bekannte Gegenstand verlangt ein Mindestergebnis der Probe, sonst bleibt die Wirkung unklar.",
+    "im_spiel": "Nur Gegenstände aus einer festen Liste der Schicksalsklinge werden erklärt. Scheitert er am Mindestergebnis, zahlt man mit Fix 201 die halben AsP. In der Akademie von Thorwal erkennt er alles.",
+    "nutzen": "Als zauberprobe, um ein Artefakt oder eine Inschrift zu deuten.",
+    "code": "seg099.c spell_analues()"
+  },
+  "eigenschaften_seid_gelesen": {
+    "text": "Zeigt die Werte eines Gegners: Stufe, AT, PA, RS, Zahl der Angriffe, Trefferpunkte, LE und AsP.",
+    "im_spiel": "Die MR und der Fernkampfschaden fehlen. Im Original zeigt er nur 80 % des Schadens (mit Fix 202 voll).",
+    "nutzen": "Als zauberprobe, um mehr über eine Person oder ein Wesen zu erfahren.",
+    "code": "seg100.c spell_eigenschaften()"
+  },
+  "exposami_creatur": {
+    "text": "Nennt die Gegner, die im laufenden Kampf erst später hinzukommen, mit Anzahl.",
+    "im_spiel": "Zeigt keine schon sichtbaren Gegner. Sind keine weiteren unterwegs, sagt er das.",
+    "nutzen": "Als zauberprobe, um verborgene Wesen in der Nähe zu spüren.",
+    "code": "seg100.c spell_exposami()"
+  },
+  "odem_arcanum": {
+    "text": "Zeigt, ob ein gewählter Gegenstand im Gepäck des Zauberers magisch ist.",
+    "im_spiel": "Sagt nicht, welche Wirkung er hat (dafür Analues). Die Schicksalsklinge fragt ihn auch in einem Dungeonraum für einen Hinweis ab.",
+    "nutzen": "Als zauberprobe, um Magie an einem Ort oder Gegenstand zu entdecken.",
+    "code": "seg100.c spell_odem_arcanum()"
+  },
+  "penetrizzel_holz_und_stein": {
+    "text": "Deckt die Karte rund um die Gruppe auf, 5 mal 5 Felder.",
+    "im_spiel": "Wirkt auf die Automap, also in Dungeon und Stadt.",
+    "nutzen": "Als zauberprobe, um durch eine Wand zu sehen oder einen geheimen Raum zu finden.",
+    "code": "seg100.c spell_penetrizzel()"
+  },
+  "sensibar_wahr_und_klar": {
+    "text": "Sollte Gefühle anderer erspüren. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um Absichten oder Stimmung einer Person zu erkennen.",
+    "code": "seg100.c spell_sensibar()"
+  },
+  "chamaelioni_mimikry": {
+    "text": "Der Zauberer verschwimmt mit dem Hintergrund: Angriffe von Gegnern auf ihn haben AT −5 bis zum Ende des Kampfes.",
+    "im_spiel": "Nur auf sich selbst, endet mit dem Kampf.",
+    "nutzen": "Als zauberprobe, um sich zu verstecken oder unbemerkt vorbeizukommen.",
+    "code": "seg100.c spell_chamaelioni()"
+  },
+  "duplicatus_doppelpein": {
+    "text": "Erschafft einen Doppelgänger des Zauberers: Gegner greifen ihn bis zum Ende des Kampfes mit halbierter AT an.",
+    "im_spiel": "Nur auf sich selbst, endet mit dem Kampf.",
+    "nutzen": "Als zauberprobe, um Verfolger oder Wachen zu täuschen.",
+    "code": "seg100.c spell_duplicatus()"
+  },
+  "harmlose_gestalt": {
+    "text": "Sollte den Zauberer harmlos erscheinen lassen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um an misstrauischen Wachen vorbeizukommen.",
+    "code": "seg100.c spell_harmlos()"
+  },
+  "hexenknoten": {
+    "text": "Setzt im Kampf ein Hindernis auf das Feld vor dem Zauberer, das den Weg versperrt.",
+    "im_spiel": "Das Feld muss frei sein, sonst misslingt er. Ab dem zweiten Wirken kann die Grafik falsch sein (Fehler des Originals).",
+    "nutzen": "Als zauberprobe, um einen Durchgang zu versperren.",
+    "code": "seg100.c spell_hexenknoten()"
+  },
+  "blitz_dich_find": {
+    "text": "Blendet ein Ziel für 3 Kampfrunden. Ein geblendeter Gegner setzt seine Züge aus und hat PA −5, ein Held setzt aus.",
+    "im_spiel": "Nicht auf sich selbst (ohne Kosten).",
+    "nutzen": "Als zauberprobe, um eine Wache kurz zu blenden und vorbeizuschlüpfen.",
+    "code": "seg100.c spell_blitz()"
+  },
+  "ecliptifactus": {
+    "text": "Der Schatten des Zauberers kämpft mit: Seine Treffer machen für die gewählte Zahl Kampfrunden doppelten Schaden. Kosten 2 AsP je Runde plus 5.",
+    "im_spiel": "Endet mit dem Kampf. Reichen die AsP nicht, kostet er nichts.",
+    "code": "seg100.c spell_ecliptifactus()"
+  },
+  "eisenrost_und_gruener_span": {
+    "text": "Zerstört die Waffe des Ziels. Ein Gegner kämpft danach mit bloßen Händen, ein Held verliert die Waffe in der rechten Hand.",
+    "im_spiel": "Auf Tiere wirkungslos (mit Fix 205 ohne Kosten), unzerbrechliche Waffen widerstehen. Ohne Waffe oder bei unzerbrechlicher misslingt er.",
+    "nutzen": "Als zauberprobe, um ein Gitter, Schloss oder eine Kette rosten zu lassen.",
+    "code": "seg100.c spell_eisenrost()"
+  },
+  "fulminictus_donnerkeil": {
+    "text": "Trifft das Ziel mit 3W6 plus Stufe des Zauberers Schaden, ohne Abzug durch Rüstung. Kosten gleich dem Schaden.",
+    "im_spiel": "Hat der Zauberer weniger AsP als der Wurf, sinkt der Schaden auf seine AsP. Nicht auf sich selbst.",
+    "code": "seg100.c spell_fulminictus()"
+  },
+  "ignifaxius_flammenstrahl": {
+    "text": "Feuerstrahl mit wählbarer Stufe bis Stufe des Zauberers plus 1: Schaden Stufe mal W6, Kosten gleich dem Schaden. Senkt RS des Ziels um ein Zehntel des Schadens und AT und PA um die halbe Stufe.",
+    "im_spiel": "Schaden höchstens so viel wie die AsP. Mumien nehmen doppelten Schaden, ohne dass es mehr kostet. Bei Helden gilt der AT/PA-Abzug 1 Stunde, Feuerbann halbiert den Schaden (Fix 213).",
+    "nutzen": "Als zauberprobe, um etwas in Brand zu setzen oder ein Hindernis zu sprengen.",
+    "code": "seg100.c spell_ignifaxius()"
+  },
+  "plumbumbarum_und_narretei": {
+    "text": "Macht den Waffenarm schwer: AT −3, bei Gegnern bis zum Ende des Kampfes, bei Helden für 5 Kampfrunden.",
+    "im_spiel": "Nicht auf sich selbst.",
+    "code": "seg100.c spell_plumbumbarum()"
+  },
+  "radau": {
+    "text": "Wirkt im Spiel genau wie Krähenruf: Stufe plus 2 Versuche, je 40 % Chance, müssen die PA überwinden, je Treffer 1 Schaden.",
+    "im_spiel": "Gleiche Funktion wie Krähenruf.",
+    "nutzen": "Als zauberprobe, um Lärm zu machen und Wachen abzulenken.",
+    "code": "seg100.c spell_radau()"
+  },
+  "saft_kraft_monstermacht": {
+    "text": "Macht einen Helden zur Kampfmaschine für W20 Kampfrunden: AT +5, PA −5, 5 Trefferpunkte mehr. Kosten gleich der gewürfelten Rundenzahl.",
+    "nutzen": "Als zauberprobe für eine Kraftprobe, etwa ein Tor aufstemmen.",
+    "code": "seg100.c spell_saft_kraft()"
+  },
+  "scharfes_auge_und_sichre_hand": {
+    "text": "Verbessert das Zielen: Wurfwaffen und Schusswaffen +3 für 3 Kampfrunden.",
+    "nutzen": "Als zauberprobe für einen schwierigen Schuss oder Wurf.",
+    "code": "seg100.c spell_scharfes_auge()"
+  },
+  "hexenblick": {
+    "text": "Sollte andere Zauberkundige erkennen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um eine verkleidete Hexe oder einen Magier zu erkennen.",
+    "code": "seg100.c spell_hexenblick()"
+  },
+  "nekropathia_modernd_leich": {
+    "text": "Sollte mit Toten sprechen lassen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um einen Toten nach einem Geheimnis zu fragen.",
+    "code": "seg100.c spell_necropathia()"
+  },
+  "adler_wolf_und_hammerhai": {
+    "text": "Sollte den Zauberer in ein Tier verwandeln. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+    "im_spiel": "Wirkungslos.",
+    "nutzen": "Als zauberprobe, um als Tier zu fliegen, zu schwimmen oder eine Spur zu verfolgen.",
+    "code": "seg101.c spell_adler()"
+  },
+  "arcano_psychostabilis": {
+    "text": "Erhöht die Magieresistenz eines Helden um 2 für 1 Stunde.",
+    "nutzen": "Als zauberprobe, um einem Fluch oder einer Beherrschung zu widerstehen.",
+    "code": "seg101.c spell_arcano()"
+  },
+  "armatrutz": {
+    "text": "Erhöht den Rüstungsschutz des Zauberers für 5 Minuten um einen gewählten Wert, höchstens 9. Kosten: Wert mal Wert AsP (z. B. RS +3 kostet 9).",
+    "im_spiel": "Nur auf sich selbst. Das Höchstmaß hängt von den AsP ab, im Original erlaubt es einen Punkt zu viel (Fix 207).",
+    "code": "seg101.c spell_armatrutz()"
+  },
+  "ch_steigern": {
+    "text": "Erhöht das Charisma eines anderen Helden für 2 Stunden um 2.",
+    "im_spiel": "Nicht auf sich selbst und nicht, wenn CH schon magisch erhöht ist.",
+    "nutzen": "Als zauberprobe vor einem wichtigen Gespräch oder Handel.",
+    "code": "seg101.c spell_inc_ch()"
+  },
+  "feuerbann": {
+    "text": "Schützt den Zauberer vor magischem Feuer: Mit Fehlerbehebung halbiert er Feuerschaden (Ignifaxius) für Stufe mal 1 Stunde (Fix 213).",
+    "im_spiel": "Nur auf sich selbst, nicht doppelt (dann ohne Kosten). Im Original hält er Stufe mal 5 Minuten und wirkt gar nicht.",
+    "nutzen": "Als zauberprobe, um durch Feuer oder einen brennenden Raum zu gehen.",
+    "code": "seg101.c spell_feuerbann()"
+  },
+  "ff_steigern": {
+    "text": "Erhöht die Fingerfertigkeit eines anderen Helden für 2 Stunden um 2.",
+    "im_spiel": "Nicht auf sich selbst und nicht, wenn FF schon magisch erhöht ist.",
+    "nutzen": "Als zauberprobe vor einem Schloss oder einer Taschenspielerei.",
+    "code": "seg101.c spell_inc_ff()"
+  },
+  "ge_steigern": {
+    "text": "Erhöht die Gewandtheit eines anderen Helden für 2 Stunden um 2.",
+    "im_spiel": "Nicht auf sich selbst und nicht, wenn GE schon magisch erhöht ist.",
+    "nutzen": "Als zauberprobe vor einer Kletterpartie oder einem Sprung.",
+    "code": "seg101.c spell_inc_ge()"
+  },
+  "in_steigern": {
+    "text": "Erhöht die Intuition eines anderen Helden für 2 Stunden um 2.",
+    "im_spiel": "Nicht auf sich selbst und nicht, wenn IN schon magisch erhöht ist.",
+    "code": "seg101.c spell_inc_in()"
+  },
+  "kk_steigern": {
+    "text": "Erhöht die Körperkraft eines anderen Helden für 2 Stunden um 2.",
+    "im_spiel": "Nicht auf sich selbst und nicht, wenn KK schon magisch erhöht ist.",
+    "nutzen": "Als zauberprobe, um einen Felsen zu bewegen oder eine Tür aufzubrechen.",
+    "code": "seg101.c spell_inc_kk()"
+  },
+  "kl_steigern": {
+    "text": "Erhöht die Klugheit eines anderen Helden für 2 Stunden um 2.",
+    "im_spiel": "Nicht auf sich selbst und nicht, wenn KL schon magisch erhöht ist.",
+    "nutzen": "Als zauberprobe vor einem Rätsel.",
+    "code": "seg101.c spell_inc_kl()"
+  },
+  "mu_steigern": {
+    "text": "Erhöht den Mut eines anderen Helden für 2 Stunden um 2.",
+    "im_spiel": "Nicht auf sich selbst und nicht, wenn MU schon magisch erhöht ist. Die Schicksalsklinge fragt ihn auch bei einer gefährlichen Flussquerung ab.",
+    "nutzen": "Als zauberprobe, um eine Mutprobe zu bestehen.",
+    "code": "seg101.c spell_inc_mu()"
+  },
+  "mutabili_hybridil": {
+    "text": "Sollte den Körper verwandeln. Im Spiel nicht umgesetzt: immer „misslungen“ (halbe Kosten).",
+    "im_spiel": "Wirkungslos.",
+    "code": "seg101.c spell_mutabili()"
+  },
+  "paralue_paralein": {
+    "text": "Versteinert das Ziel. Ein Gegner fällt für den Kampf aus. Ein Held bleibt auch nach dem Kampf versteinert, bis Verwandlung beenden ihn erlöst.",
+    "im_spiel": "Nicht auf sich selbst. Im Original scheitert er still, wenn das vorige Zauberziel der Zaubernde selbst war (Fix 208).",
+    "nutzen": "Als zauberprobe, um ein Wesen erstarren zu lassen.",
+    "code": "seg101.c spell_paralue()"
+  },
+  "salander_mutanderer": {
+    "text": "Verwandelt einen Gegner in einen Fliegenpilz, er ist damit aus dem Kampf. Kosten 3 mal MR des Gegners, mindestens 25 AsP.",
+    "im_spiel": "Reichen die AsP nicht, geschieht nichts und es kostet nichts. Bei großen Gegnern (zwei Felder) kann es seltsam aussehen.",
+    "nutzen": "Als zauberprobe, um einen Gegner zu verwandeln statt zu bekämpfen.",
+    "code": "seg101.c spell_salander()"
+  },
+  "in_see_und_fluss": {
+    "text": "Sollte den Zauberer zum Wasserwesen machen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um unter Wasser zu tauchen oder einen Fluss zu durchqueren.",
+    "code": "seg101.c spell_see()"
+  },
+  "visibili_vanitar": {
+    "text": "Macht unsichtbar, so viele Spielrunden wie gewählt (je 5 Minuten), Kosten 5 AsP je Runde. Sind alle Helden der Gruppe unsichtbar, fallen Kämpfe aus.",
+    "im_spiel": "Mit Fix 186 wird die ganze Gruppe unsichtbar, im Original nur der Zauberer (Kämpfe fallen dann nur aus, wenn er allein ist). Nicht doppelt, bei zu wenig AsP ohne Kosten.",
+    "nutzen": "Als zauberprobe, um unbemerkt an Wachen vorbeizukommen.",
+    "code": "seg101.c spell_visibili()"
+  },
+  "abvenenum_pest_und_galle": {
+    "text": "Sollte Gift aus Speisen und Getränken ziehen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um vergiftetes Essen oder Wasser genießbar zu machen.",
+    "code": "seg101.c spell_abvenenum()"
+  },
+  "aeolitus_windgebraus": {
+    "text": "Sollte einen Windstoß erzeugen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um Nebel oder Gas wegzublasen oder ein Feuer zu löschen.",
+    "code": "seg101.c spell_aeolitus()"
+  },
+  "brenne_toter_stoff": {
+    "text": "Entzündet eine Fackel oder eine Laterne im Gepäck des Zauberers. Kosten W20 AsP.",
+    "im_spiel": "Die Laterne braucht Öl (eine Flasche wird verbraucht). Ohne Fackel oder Laterne kostet er nichts. Dieselbe Funktion nutzt das Zunderkästchen.",
+    "nutzen": "Als zauberprobe, um ein Lagerfeuer, eine Lunte oder Holz zu entzünden.",
+    "code": "seg101.c spell_brenne()"
+  },
+  "claudibus_clavistibor": {
+    "text": "Sollte eine Tür magisch verschließen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um eine Tür hinter sich vor Verfolgern zu verschließen.",
+    "code": "seg101.c spell_claudibus()"
+  },
+  "dunkelheit": {
+    "text": "Verdunkelt die Umgebung für Stufe plus 3 Stunden: Dungeons werden ganz dunkel, im Kampf haben alle AT und PA −4.",
+    "im_spiel": "Hebt das Licht von Flim Flam und Fackeln im Dungeon auf.",
+    "nutzen": "Als zauberprobe, um sich im Dunkeln zu verbergen.",
+    "code": "seg101.c spell_dunkelheit()"
+  },
+  "weiches_erstarre": {
+    "text": "Sollte Weiches hart werden lassen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um Sumpf oder Wasser begehbar zu machen.",
+    "code": "seg101.c spell_erstarre()"
+  },
+  "flim_flam_funkel": {
+    "text": "Macht Licht für Stufe plus 3 Stunden: Dungeons sind hell wie mit Fackel.",
+    "im_spiel": "Dunkelheit hat Vorrang.",
+    "nutzen": "Als zauberprobe, um einen dunklen Raum zu erhellen.",
+    "code": "seg101.c spell_flim_flam()"
+  },
+  "hartes_schmelze": {
+    "text": "Sollte Hartes weich werden lassen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe, um eine Wand, ein Gitter oder Eis zu erweichen.",
+    "code": "seg101.c spell_schmelze()"
+  },
+  "silentium_silentille": {
+    "text": "Die ganze Gruppe schleicht lautlos: Schleichen +10 für 5 Minuten. Kosten fest 5 AsP.",
+    "im_spiel": "Die Schicksalsklinge fragt ihn auch in einem Reiseereignis ab.",
+    "nutzen": "Als zauberprobe, um sich ungehört anzuschleichen.",
+    "code": "seg101.c spell_silentium()"
+  },
+  "sturmgebruell_besaenftge_dich": {
+    "text": "Sollte einen Sturm besänftigen. Im Spiel nicht umgesetzt: Die Funktion ist leer.",
+    "im_spiel": "Wirkungslos, nach gelungener Probe werden trotzdem die vollen AsP abgezogen.",
+    "nutzen": "Als zauberprobe auf einer Seereise oder bei einem Unwetter.",
+    "code": "seg101.c spell_sturmgebr()"
+  }
+}

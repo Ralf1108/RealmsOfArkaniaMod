@@ -36,6 +36,19 @@ const daten = K.spielDatenAus(), z14 = '  antwort = frage_pflicht(text2(14), tex
 if (daten) pruef('Text aus SCHICK.DAT', /PHEX1\.LTX/.test(ht) && /STADTHAUS/.test(ht), ht);
 else pruef('ohne SCHICK.DAT ein Hinweis', /Spielordner/.test(ht), ht);
 
+// Hilfe zu festen Namen: Beschreibung aus hilfe/*.json, Werte und Bilder aus den Spieldateien
+const bilder = [], vorlage0 = K.abenteuer(path.join(__dirname, '../../../abenteuer/vorlage')); vorlage0.rohBildUrl = (n, b) => { bilder.push([n, b.w, b.rgba.some(x => x)]); return 'bild:' + n; };
+ht = K.hilfe('zauber.balsam_salabunde', 'zauber.balsam_salabunde', vorlage0, L);
+pruef('Zauber: Beschreibung aus hilfe/zauber.json', /Heilt so viele LE/.test(ht), ht);
+if (K.spielDatenAus() && /Probe/.test(ht)) {
+  pruef('Zauber: Probe aus SCHICKM.EXE', /Probe: \*\*KL\/IN\/CH\*\*/.test(ht), ht);
+  ht = K.hilfe('talente.klettern', 'talente.klettern', vorlage0, L); pruef('Talent: Probe MU/GE/KK', /MU\/GE\/KK/.test(ht), ht);
+  ht = K.hilfe('gegenstände.schwert', 'gegenstände.schwert', vorlage0, L); pruef('Waffe: Art, Schaden, BF, Gewicht, Bild', /\*\*Schwert\*\* · Schaden 1W6\+4 · KK-Zuschlag ab 14 · BF 2/.test(ht) && /Gewicht 80 Unzen/.test(ht) && /!\[schwert\]\(bild:gegenstand_0\)/.test(ht), ht);
+  ht = K.hilfe('gegenstände.lederharnisch', 'x', vorlage0, L); pruef('Rüstung: RS und BE', /RS 3 · BE 3/.test(ht), ht);
+  ht = K.hilfe('monster.oger', 'x', vorlage0, L); pruef('Monster: Werte aus MONSTER.DAT', /LE 1W20\+30/.test(ht), ht);
+  ht = K.hilfe('gesichter.mann_mit_narbe', 'x', vorlage0, L); pruef('Gesicht: Bild 32x32', /bild:kopf_3/.test(ht) && bilder.some(b => b[0] === 'kopf_3' && b[1] === 32 && b[2]), ht);
+} else pruef('ohne SCHICKM.EXE: Hinweis auf den Spielordner', true);
+
 // Vorschläge
 let r = K.vorschlaege('  gib gegenstände.se', vorlage, L);
 pruef('Gruppe: Teil nach dem Punkt', r.teil === 'se', r.teil); pruef('Gruppe: seil', labels(r).includes('seil')); pruef('Gruppe: nur ihre Namen', !labels(r).includes('ausgabe'));

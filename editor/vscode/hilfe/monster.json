@@ -1,0 +1,396 @@
+{
+  "kein": {
+    "text": "Kein Gegner: leerer Platz in einer Kampfliste.",
+    "im_spiel": "Ein Kampf füllt nur Plätze mit einer Nummer ungleich 0.",
+    "code": "seg039.c"
+  },
+  "oger": {
+    "text": "Riesiger, sehr starker und wenig kluger Menschenfresser.",
+    "im_spiel": "Gilt im Fernkampf als großes Ziel. Kommt bei Zufallsbegegnungen auf Landreisen, bei Überfällen im Lager (Wildnis und Dungeon), in der Orkbehausung und im Reiseereignis 84 (Oberorken–Einsiedlersee) vor.",
+    "code": "seg039.c, seg117.c, Spieldaten/fight_lst.cpp"
+  },
+  "ork_stufe_1": {
+    "text": "Kriegerischer, schwarzpelziger Ork aus dem Orkland, einfacher Kämpfer.",
+    "im_spiel": "Das Schwert Grimring macht gegen Orks 5 Schadenspunkte mehr; nach der Zerstörung der Orkstatue (Reiseereignis 71) haben Zwerge gegen Orks AT, PA und Schaden je +1. Kommt bei Zufallsbegegnungen, Wegkämpfen und Überfällen im Lager vor.",
+    "code": "seg041.c, seg042.c, seg043.c"
+  },
+  "goblin_stufe_1": {
+    "text": "Kleiner, rotpelziger Verwandter der Orks, eher feige als tapfer.",
+    "im_spiel": "Kommt in der Goblinhöhle, bei Zufallsbegegnungen auf Landreisen und bei Überfällen im Dungeonlager vor.",
+    "code": "seg117.c, Spieldaten/fight_lst.cpp"
+  },
+  "heshthot_stufe_1": {
+    "text": "Niederer Dämon, den ein Beschwörer aus den Niederhöllen ruft.",
+    "im_spiel": "Nur mit magischen Waffen verwundbar, gewöhnliche Waffen machen keinen Schaden. Kommt in Gorahs Lager vor (flieht als einziger nicht, wenn Gorah fällt) und in der Kultstätte des Namenlosen.",
+    "code": "seg041.c"
+  },
+  "saebelzahntiger": {
+    "text": "Große Raubkatze mit langen, säbelartigen Eckzähnen.",
+    "im_spiel": "Gilt als Tier: Bannbaladin und Eisenrost wirken nicht, Herr über das Tierreich wirkt. Greift zweimal je Runde an. Zufallsbegegnung auf Landreisen.",
+    "code": "seg099.c, seg100.c, seg117.c"
+  },
+  "skelett_stufe_1": {
+    "text": "Durch Totenbeschwörung bewegtes Knochengerippe, ein Untoter.",
+    "im_spiel": "Band und Fessel, Bannbaladin, Böser Blick, Große Verwirrung, Horriphobus, Somnigravis und Zwingtanz wirken nicht. Silberstreitkolben +4 Schaden, magischer Säbel +1; Totenkopfgürtel hebt seine Treffer auf. In Totenschiff, Verfallener Herberge, Ruine des Schwarzmagiers, Drachenhort, Mine in Prem, Zwingfeste und Hyggeliks Ruine.",
+    "code": "seg041.c, seg099.c"
+  },
+  "waldschrat": {
+    "text": "Großes, urtümliches Waldwesen, halb Baum, halb Riese.",
+    "im_spiel": "Steht nur in Kampflisten, die der Code nicht direkt aufruft (Spinnenhöhle F051_16 und unbenutzte Zufallskämpfe).",
+    "unsicher": "Ob er im Spiel überhaupt auftritt, ist nicht geprüft. Die Beschreibung des Wesens ist allgemein gehalten.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "mumie_stufe_1": {
+    "text": "Einbalsamierter, wiedererweckter Leichnam, ein Untoter.",
+    "im_spiel": "Ignifaxius macht gegen Mumien doppelten Schaden. In Totenschiff, Verfallener Herberge, Drachenhort und Hyggeliks Ruine.",
+    "code": "seg100.c"
+  },
+  "harpyie": {
+    "text": "Mischwesen aus Frau und Raubvogel, das aus der Luft angreift.",
+    "im_spiel": "Im Reiseereignis 99 (Rybon–Thoss) fliehen die vier Harpyien nach 8 bis 12 Runden. Außerdem in Reiseereignis 101, Gorahs Lager, bei Zufallsbegegnungen und Lagerüberfällen in der Wildnis.",
+    "code": "seg037.c, seg113.c"
+  },
+  "waldspinne": {
+    "text": "Große, giftige Spinne der Wälder.",
+    "im_spiel": "Gilt als Tier und als kleines Ziel. Zufallsbegegnung auf Landreisen.",
+    "code": "seg117.c"
+  },
+  "grosse_schroeter": {
+    "text": "Riesiger Käfer mit kräftigen Kieferzangen.",
+    "im_spiel": "Gilt als Tier und als kleines Ziel, greift zweimal je Runde an. Kommt in der Goblinhöhle vor.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "pirat_stufe_1": {
+    "text": "Seeräuber, einfacher Kämpfer.",
+    "im_spiel": "Beim Piratenüberfall auf See (Kampf S001) und in der Zwingfeste.",
+    "code": "seg117.c"
+  },
+  "steuermann": {
+    "text": "Steuermann eines Piratenschiffs.",
+    "im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge, ist also frei für eigene Kämpfe.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "kapitaen": {
+    "text": "Kapitän eines Piratenschiffs.",
+    "im_spiel": "Kann auch mit Wurfwaffen angreifen. Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "Spieldaten/monster_dat.cpp"
+  },
+  "streuner_stufe_1": {
+    "text": "Herumtreiber und Gauner, schwacher Gegner.",
+    "im_spiel": "Steht nur in einem Zufallskampf, den der Code nicht aufruft.",
+    "unsicher": "Kein Auftritt im Spiel gefunden.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "zombie": {
+    "text": "Wandelnder, verwesender Leichnam, ein Untoter.",
+    "im_spiel": "Magischer Säbel +1 Schaden; Totenkopfgürtel hebt seine Treffer auf, das verfluchte Kettenhemd fängt 3 Punkte mehr ab. In Totenschiff, Verfallener Herberge, Drachenhort, Hyggeliks Ruine und bei Überfällen im Dungeonlager.",
+    "code": "seg041.c"
+  },
+  "heshthot_stufe_2": {
+    "text": "Niederer Dämon, stärkere Form des Heshthot.",
+    "im_spiel": "Nur mit magischen Waffen verwundbar. Greift zweimal je Runde an. Im Totenschiff und in der Zwingfeste.",
+    "code": "seg041.c"
+  },
+  "druide_stufe_2": {
+    "text": "Zauberkundiger Druide.",
+    "im_spiel": "Wirkt Verwandlung beenden, Blitz dich find und Eisenrost. Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "datseg.c (g_mon_spellbooks), seg037.c"
+  },
+  "druide_stufe_3": {
+    "text": "Erfahrener Druide.",
+    "im_spiel": "Wirkt Verwandlung beenden, Blitz dich find, Böser Blick und Horriphobus. Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "datseg.c (g_mon_spellbooks), seg037.c"
+  },
+  "thorwaler_stufe_1": {
+    "text": "Kämpfer aus Thorwal, einfacher Seefahrer.",
+    "im_spiel": "Kommt in der Piratenhöhle vor.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "thorwaler_stufe_3": {
+    "text": "Erfahrener Kämpfer aus Thorwal.",
+    "im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "thorwaler_stufe_5": {
+    "text": "Kampferprobter Thorwaler.",
+    "im_spiel": "Verteidigt mit Stadtgardisten die Ottaskin der Windzwinger in Thorwal (Kampf THOR8).",
+    "code": "seg069.c"
+  },
+  "thorwaler_stufe_6": {
+    "text": "Sehr erfahrener Thorwaler.",
+    "im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "goblin_stufe_2": {
+    "text": "Erfahrener Goblin.",
+    "im_spiel": "Kommt in der Goblinhöhle vor.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "goblin_stufe_3": {
+    "text": "Goblin-Anführer oder Veteran.",
+    "im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "ork_stufe_2": {
+    "text": "Erfahrener Ork-Krieger.",
+    "im_spiel": "Grimring +5 Schaden, Zwerge nach der Orkstatue AT, PA und Schaden +1. In der Orkbehausung, der Ruine des Schwarzmagiers, bei Reiseereignissen und Lagerüberfällen im Dungeon.",
+    "code": "seg041.c, seg042.c, seg043.c"
+  },
+  "ork_stufe_3": {
+    "text": "Kampferprobter Ork.",
+    "im_spiel": "Grimring +5 Schaden, Zwerge nach der Orkstatue AT, PA und Schaden +1. In der Orkbehausung, der Ruine des Schwarzmagiers, bei Reiseereignissen und im Endkampf, dort gefesselt, bis der Tumult beginnt.",
+    "code": "seg039.c, seg041.c"
+  },
+  "pirat_stufe_2": {
+    "text": "Erfahrener Seeräuber.",
+    "im_spiel": "Im Daspota-Schatz, im Drachenhort, in der Piratenhöhle und in der Zwingfeste.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "pirat_stufe_3": {
+    "text": "Kampferprobter Seeräuber.",
+    "im_spiel": "Kann auch mit Wurfwaffen angreifen. In den Räuberhäusern von Daspota, im Daspota-Schatz, im Drachenhort und in der Piratenhöhle.",
+    "code": "seg066.c, Spieldaten/monster_dat.cpp"
+  },
+  "streuner_stufe_2": {
+    "text": "Gauner und Taschendieb.",
+    "im_spiel": "Kommt in Phexcaer vor.",
+    "code": "seg070.c, seg071.c"
+  },
+  "streuner_stufe_3": {
+    "text": "Erfahrener Gauner.",
+    "im_spiel": "Kommt in Phexcaer vor (Kampf PHEX24).",
+    "code": "seg070.c"
+  },
+  "streuner_stufe_4": {
+    "text": "Gefährlicher Gauner, Mitglied der Räuberbande.",
+    "im_spiel": "Greift auch mit Schusswaffen an. In den Räuberhäusern von Daspota.",
+    "code": "seg066.c"
+  },
+  "skelett_stufe_2": {
+    "text": "Stärkeres belebtes Gerippe, ein Untoter.",
+    "im_spiel": "Wie Skelett: viele Beherrschungszauber wirken nicht, Silberstreitkolben +4 Schaden, Totenkopfgürtel schützt. Im Totenschiff, in der Verfallenen Herberge und in der Zwingfeste.",
+    "code": "seg041.c, seg099.c"
+  },
+  "folterknecht": {
+    "text": "Grobschlächtiger Kerkerknecht.",
+    "im_spiel": "Kommt in der Verfallenen Herberge vor.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "grimwolf_stufe_1": {
+    "text": "Großer, grauer Wolf, jagt im Rudel.",
+    "im_spiel": "Gilt als Tier. Im Reiseereignis 122 (Orvil–Rovik, 13 Wölfe) flieht das Rudel, sobald höchstens 3 übrig sind. Außerdem in der Wolfshöhle, in Gorahs Lager und bei Zufallsbegegnungen.",
+    "code": "seg037.c, seg114.c"
+  },
+  "grimwolf_stufe_3": {
+    "text": "Großer, erfahrener Leitwolf.",
+    "im_spiel": "Gilt als Tier. Kommt in der Wolfshöhle vor.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "hoehlenspinne_stufe_1": {
+    "text": "Große Spinne, die in Höhlen jagt.",
+    "im_spiel": "Gilt als Tier und als kleines Ziel. Kommt in der Spinnenhöhle vor.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "hoehlenspinne_stufe_2": {
+    "text": "Größere Höhlenspinne.",
+    "im_spiel": "Gilt als Tier und als kleines Ziel. Kommt in der Spinnenhöhle vor.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "hoehlenspinne_stufe_3": {
+    "text": "Sehr große, alte Höhlenspinne.",
+    "im_spiel": "Gilt als Tier und als kleines Ziel. Kommt in der Spinnenhöhle vor.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "krieger": {
+    "text": "Bewaffneter Kämpfer.",
+    "im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "stadtgardist_stufe_3": {
+    "text": "Wache einer Stadt.",
+    "im_spiel": "Kommt in Thorwal an der Ottaskin der Windzwinger vor (Kampf THOR8).",
+    "code": "seg069.c"
+  },
+  "stadtgardist_stufe_4": {
+    "text": "Erfahrener Stadtgardist.",
+    "im_spiel": "Kommt in Thorwal an der Ottaskin der Windzwinger vor (Kampf THOR8).",
+    "code": "seg069.c"
+  },
+  "stadtgardist_stufe_5": {
+    "text": "Ranghoher Stadtgardist.",
+    "im_spiel": "Kommt in Thorwal an der Ottaskin der Windzwinger vor (Kampf THOR8).",
+    "code": "seg069.c"
+  },
+  "kriegsveteran": {
+    "text": "Alter, sehr erfahrener Kämpfer.",
+    "im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "mumie_stufe_2": {
+    "text": "Stärkere Mumie, ein Untoter.",
+    "im_spiel": "Ignifaxius macht doppelten Schaden. Kommt im Totenschiff vor.",
+    "code": "seg100.c"
+  },
+  "magier_stufe_3": {
+    "text": "Gildenmagier, Zauberkundiger.",
+    "im_spiel": "Wirkt Fulminictus, Paralü und Ignifaxius. Kommt in der Verfallenen Herberge vor.",
+    "code": "datseg.c (g_mon_spellbooks), seg037.c"
+  },
+  "magier_stufe_6": {
+    "text": "Mächtiger Magier.",
+    "im_spiel": "Wirkt Fulminictus, Ignifaxius, Saft Kraft Monstermacht, Plumbumbarum und Blitz dich find. Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "datseg.c (g_mon_spellbooks), seg037.c"
+  },
+  "zauberer_stufe_3": {
+    "text": "Zauberer, Diener eines Schwarzmagiers.",
+    "im_spiel": "Wirkt Fulminictus, Paralü und Blitz dich find. Kommt in der Ruine des Schwarzmagiers vor.",
+    "code": "datseg.c (g_mon_spellbooks), seg082.c"
+  },
+  "zauberer_stufe_6": {
+    "text": "Mächtiger Zauberer.",
+    "im_spiel": "Wirkt Fulminictus, Paralü, Blitz dich find, Saft Kraft Monstermacht und Horriphobus. Kommt in der Ruine des Schwarzmagiers vor.",
+    "code": "datseg.c (g_mon_spellbooks), seg082.c"
+  },
+  "zwerg": {
+    "text": "Zwergenkrieger.",
+    "im_spiel": "Gilt als kleines Ziel. Kommt in der Zwergenfeste von Oberorken vor.",
+    "code": "seg090.c"
+  },
+  "lindwurm": {
+    "text": "Drachenartiges Ungeheuer.",
+    "im_spiel": "Sehr großes Ziel, greift dreimal je Runde an. Steht in den Kampflisten DOBE22 und F080, die das Spiel nicht aufruft.",
+    "unsicher": "Laut Kommentar in common.h kommt er im Spiel nicht vor; der Riesenlindwurm im Reiseereignis 86 ist nur zu sehen, kein Kampf.",
+    "code": "common.h, seg113.c"
+  },
+  "hoehlendrache": {
+    "text": "Drache, der in Höhlen haust.",
+    "im_spiel": "Sehr großes Ziel. Steht nur in der Kampfliste F129_30 (Drachenhort), die das Spiel nicht aufruft; der Drache im Drachenhort ist ein Gespräch, kein Kampf.",
+    "unsicher": "Laut Kommentar in common.h kommt er im Spiel nicht vor.",
+    "code": "common.h, seg085.c"
+  },
+  "kultist_stufe_2": {
+    "text": "Anhänger des Namenlosen Gottes.",
+    "im_spiel": "Kommt in der Kultstätte des Namenlosen auf Hjalland vor.",
+    "code": "seg084.c"
+  },
+  "kultist_stufe_3_1": {
+    "text": "Kultist der Spinnendiener.",
+    "im_spiel": "Kommt in der Spinnenhöhle vor.",
+    "code": "seg079.c"
+  },
+  "kultist_stufe_3_2": {
+    "text": "Kultist des Namenlosen, im Aussehen eines Thorwalers.",
+    "im_spiel": "Kommt in der Kultstätte des Namenlosen vor.",
+    "code": "seg084.c"
+  },
+  "kultist_stufe_4": {
+    "text": "Erfahrener Kultist des Namenlosen.",
+    "im_spiel": "Greift auch mit Schusswaffen an. Im Kampf F126_08 flieht er; wird er dort getötet, setzt das Spiel gs_dng09_cultist_flag auf 0.",
+    "code": "seg039.c, seg041.c, seg084.c"
+  },
+  "priester_stufe_2": {
+    "text": "Priester eines finsteren Kults.",
+    "im_spiel": "Wirkt Balsam, Verwandlung beenden und Eisenrost. Kommt in der Kultstätte des Namenlosen vor.",
+    "code": "datseg.c (g_mon_spellbooks), seg084.c"
+  },
+  "priester_stufe_3": {
+    "text": "Erfahrener Kultpriester.",
+    "im_spiel": "Wirkt Balsam, Verwandlung beenden, Axxeleratus und Blitz dich find. Kommt in der Spinnenhöhle vor.",
+    "code": "datseg.c (g_mon_spellbooks), seg079.c"
+  },
+  "hohepriester": {
+    "text": "Oberhaupt eines finsteren Kults.",
+    "im_spiel": "Wirkt Balsam, Paralü, Axxeleratus, Saft Kraft Monstermacht und Fulminictus. In der Spinnenhöhle und in der Kultstätte des Namenlosen.",
+    "code": "datseg.c (g_mon_spellbooks), seg079.c, seg084.c"
+  },
+  "estorik": {
+    "text": "Estorik, Anführer der Piraten.",
+    "im_spiel": "Flieht nie. Endgegner im Daspota-Schatz (Kampf F094_22).",
+    "code": "seg081.c"
+  },
+  "piratenboss": {
+    "text": "Anführer einer Piratenbande.",
+    "im_spiel": "Kann mit Wurfwaffen angreifen. Kommt im Drachenhort vor (Kampf F129_29, dort liegt der Platinschlüssel).",
+    "code": "seg085.c, common.h"
+  },
+  "pirat_stufe_5": {
+    "text": "Sehr erfahrener Seeräuber.",
+    "im_spiel": "Kann mit Wurfwaffen angreifen. In den Räuberhäusern von Daspota und in der Piratenhöhle.",
+    "code": "seg066.c, seg086.c"
+  },
+  "magier_stufe_4": {
+    "text": "Erfahrener Magier.",
+    "im_spiel": "Wirkt Fulminictus, Ignifaxius, Saft Kraft Monstermacht und Armatrutz. Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "datseg.c (g_mon_spellbooks), seg037.c"
+  },
+  "zwergenveteran": {
+    "text": "Alter, sehr erfahrener Zwergenkrieger.",
+    "im_spiel": "Gilt als kleines Ziel. Kommt in der Zwergenfeste von Oberorken vor.",
+    "code": "seg090.c"
+  },
+  "raeuber_stufe_2": {
+    "text": "Wegelagerer.",
+    "im_spiel": "Kommt in der Zwingfeste von Thorwal vor.",
+    "code": "seg087.c"
+  },
+  "raeuber_stufe_3": {
+    "text": "Erfahrener Räuber.",
+    "im_spiel": "In der Zwingfeste und bei den Wegelagerern zwischen Felsteyn und Orkanger (Reiseereignisse 74 bis 77).",
+    "code": "seg087.c, seg112.c"
+  },
+  "raeuber_stufe_5": {
+    "text": "Gefährlicher Räuber.",
+    "im_spiel": "Bei den Räubern zwischen Felsteyn und Orkanger (Reiseereignisse 75 und 77).",
+    "code": "seg112.c"
+  },
+  "raeuber_stufe_6": {
+    "text": "Räuber mit Schusswaffe.",
+    "im_spiel": "Greift auch mit Schusswaffen an. In der Zwingfeste und im Reiseereignis 74 (Felsteyn–Orkanger).",
+    "code": "seg087.c, seg112.c"
+  },
+  "raeuber_stufe_8": {
+    "text": "Räuberhauptmann.",
+    "im_spiel": "Greift auch mit Schusswaffen an. Bei den Räubern zwischen Felsteyn und Orkanger (Reiseereignisse 75 und 77).",
+    "code": "seg112.c"
+  },
+  "gorah": {
+    "text": "Gorah, zauberkundiger Herr eines Lagers mit Tieren und einem Dämon.",
+    "im_spiel": "Wirkt Verwandlung beenden, Blitz dich find, Horriphobus, Bannbaladin und Fulminictus. Wartet die ersten 5 Runden ab; fällt er, fliehen alle außer dem Heshthot. Nur mit Umbriks Auftrag (Reiseereignis 64).",
+    "code": "seg037.c, seg041.c, seg111.c"
+  },
+  "steppenhund": {
+    "text": "Wilder, im Rudel jagender Hund.",
+    "im_spiel": "Gilt als Tier. Im Reiseereignis 66 (Orvil–Ala) und bei Zufallsbegegnungen.",
+    "code": "seg111.c, seg117.c"
+  },
+  "orkchampion": {
+    "text": "Stärkster Kämpfer der Orks, Gegner im Zweikampf des Finales.",
+    "im_spiel": "Im Endkampf F144: Fällt er vor dem Tumult, endet der Kampf; die übrigen Orks stehen bis dahin gefesselt.",
+    "code": "seg039.c, seg041.c, seg116.c"
+  },
+  "pirat_stufe_10": {
+    "text": "Gefürchteter Seeräuber, Anführer.",
+    "im_spiel": "Flieht nie. Kommt in Daspota vor (Kampf DASP1B).",
+    "code": "seg066.c"
+  },
+  "stadtgardist_stufe_2": {
+    "text": "Junger Stadtgardist.",
+    "im_spiel": "Steht in keiner Kampfliste der Schicksalsklinge.",
+    "code": "Spieldaten/fight_lst.cpp"
+  },
+  "waldloewe": {
+    "text": "Großkatze der Wälder.",
+    "im_spiel": "Gilt als Tier. In Gorahs Lager und bei Überfällen im Lager in der Wildnis.",
+    "code": "seg051.c, seg111.c"
+  },
+  "spinnendaemon": {
+    "text": "Dämon in Gestalt einer riesigen Spinne.",
+    "im_spiel": "Nur mit magischen Waffen verwundbar, gilt als Tier und kleines Ziel. Erscheint in der Spinnenhöhle nach dem Zerschlagen der Kultstätte (Kampf F051_14C).",
+    "code": "seg041.c, seg079.c"
+  },
+  "heshthot_schwach": {
+    "text": "Schreckgestalt eines Heshthot.",
+    "im_spiel": "Nur mit magischen Waffen verwundbar, seine Treffer kosten aber keine LE. Drachenhort (Kampf F129_17); lehnt die Gruppe den Kampf ab, flieht sie in Panik und verliert 1W6 LE.",
+    "code": "seg043.c, seg085.c"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "kein": {
+    "text": "Keine Krankheit.",
+    "wirkung": "Der Held ist gesund. Allgemein: Kranke erholen sich beim Rasten nicht. Heilkunde Krankheiten braucht erst eine Probe zum Erkennen, dann eine mit der Stärke der Krankheit als Zuschlag; Erfolg heilt und gibt die übrigen Punkte als LE, Misserfolg kostet 3 LE, neuer Versuch erst nach 4 Stunden. Heiler: Grundpreis Stärke × 10 S, Erfolg (120 − 10 × Güte) % plus Zuschlag der Krankheit.",
+    "code": "seg047.c, seg049.c"
+  },
+  "wundfieber": {
+    "text": "Fieber aus einer verschmutzten oder schlecht versorgten Wunde.",
+    "wirkung": "Täglich LE-Verlust von 2W6 − (Krankheitstage − 1), am Anfang also am schlimmsten, und KK −1 je Tag. Nach mehr als 13 Tagen klingt es ab, die KK kehrt um 1 je Tag zurück. Nicht ansteckend. Entsteht mit 35 %, wenn Heilkunde Wunden misslingt, und mit 65 % beim Rattenbiss in der Goblinhöhle. Heilkunde Krankheiten hilft nicht (misslingt immer, 3 Schaden). Heilen: Heiler (Stärke 6, 60 S, Erfolg −10 %), Antikrankheitselixier, Peraine-Wunder.",
+    "code": "seg119.c, seg103.c, seg104.c, seg053.c, seg080.c"
+  },
+  "dumpfschaedel": {
+    "text": "Leichte, fiebrige Erkältung, die den Kopf benebelt.",
+    "wirkung": "Zu Beginn AT und PA −2 mit allen Waffen, GE −2, KK −5 (bis zur Genesung). Täglich 1W6 − 1 LE, bis die Krankheitstage 1W3 + 4 übersteigen. Ab dem 3. Tag steckt der Held jeden anderen in der Gruppe täglich mit 20 % an. Täglich 4 % (mit Fix 265: 5 %), dass daraus Blaue Keuche wird. Entsteht bei Reiseereignissen meist mit (20 − KK) %. Heilen: Heilkunde Krankheiten (Zuschlag 4) mit einem Kraut aus Belmart, Wirselkraut, Einbeere, Tarnele, Donf, Finage, Menchal, Olgin oder Joruga; Wunderkur, Antikrankheitselixier, Heiler (40 S, Erfolg +20 %), Peraine.",
+    "code": "seg119.c, seg104.c, seg108.c, seg053.c, seg110.c"
+  },
+  "blaue_keuche": {
+    "text": "Schwere Lungenkrankheit, die Verschlimmerung des Dumpfschädels.",
+    "wirkung": "Zu Beginn AT und PA −4, KK und GE halbiert (bis zur Genesung). Täglich 1W6 + 2 LE und 20 % Ansteckung je Gruppenmitglied. Ab dem 4. Tag täglich 25 %, dass sie endet, aber mit bleibendem Schaden: KK −1 und LE-Maximum − Tage/3. Heilkunde Krankheiten hilft nicht (misslingt immer, 3 Schaden). Heilen: Wunderkur, Antikrankheitselixier, Heiler (Stärke 9, 90 S, Erfolg −20 %), Peraine.",
+    "code": "seg119.c, seg104.c, seg108.c, seg053.c"
+  },
+  "paralyse": {
+    "text": "Fortschreitende Lähmung der Glieder.",
+    "wirkung": "Täglich GE −1W6 und KK −1W6, bis die Krankheitstage 1W3 + 4 übersteigen; danach kehrt je Tag 1 Punkt zurück (im Original nicht, Original-Bug 44, Fix 269). Nicht ansteckend. Kein Ereignis der Schicksalsklinge löst sie aus. Heilen: Heilkunde Krankheiten (Zuschlag 8) mit Donf; Antikrankheitselixier, Heiler (80 S, Erfolg −30 %), Peraine.",
+    "code": "seg119.c, seg104.c, seg053.c"
+  },
+  "schlachtenfieber": {
+    "text": "Lebensgefährliches Fieber, das nach Schlachten umgeht (Schlachtfeldfieber).",
+    "wirkung": "Ab dem 4. Tag KK −5 (Lippen werden gelb), täglich 1W6 + Tage − 1 LE (Elfen 2W6 + Tage − 1) und 5 % Ansteckung je Gruppenmitglied. Ab dem 8. Tag täglich 20 % Tod (Elfen 30 %), sonst Genesung. Im Original nie ganz gesund (Original-Bug 45, Fix 270). Kein Ereignis der Schicksalsklinge löst es aus. Heilen: Heilkunde Krankheiten (Zuschlag 8) mit Joruga und Gulmond zusammen; Antikrankheitselixier, Heiler (80 S, Erfolg −20 %), Peraine.",
+    "code": "seg119.c, seg104.c, seg053.c"
+  },
+  "frostschaeden": {
+    "text": "Erfrierungen an Händen und Füßen.",
+    "wirkung": "Täglich 1W6 LE, KK −1 und GE −1 (bis zur Genesung), dazu mit (Tage × 5) % GE −1 für immer. Endet nie von selbst, nur durch Heilung; danach je Tag 1 Punkt zurück (im Original nicht, Original-Bug 44, Fix 269). Nicht ansteckend. Kein Ereignis der Schicksalsklinge löst sie aus. Heilen: Heilkunde Krankheiten (Zuschlag 7) mit Wirselkraut; Antikrankheitselixier, Heiler (70 S, Erfolg ±0), Peraine.",
+    "code": "seg119.c, seg104.c, seg053.c"
+  },
+  "tollwut": {
+    "text": "Durch Biss übertragene Raserei, die tödlich enden kann.",
+    "wirkung": "Täglich (Krankheitstage, höchstens 3)W6 LE, KK −2 (bis zur Genesung) und 10 % Ansteckung je Gruppenmitglied. Ab dem 3. Tag verfällt der Held in Raserei. Endet, wenn die Krankheitstage 1W6 + 6 übersteigen. Kein Ereignis der Schicksalsklinge löst sie aus. Heilen: Heilkunde Krankheiten (Zuschlag 10) mit Joruga; Antikrankheitselixier, Heiler (100 S, Erfolg −30 %), Peraine.",
+    "code": "seg119.c, seg104.c, seg053.c"
+  }
+}

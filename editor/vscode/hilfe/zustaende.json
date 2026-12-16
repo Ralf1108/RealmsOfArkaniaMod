@@ -1,0 +1,35 @@
+{
+  "main": {
+    "text": "Normales Spiel läuft. Nur in diesem Zustand (und nach dem Sieg) steigen Helden außerhalb von Kämpfen eine Stufe auf.",
+    "code": "seg002.c"
+  },
+  "dead": {
+    "text": "Alle Helden sind tot oder handlungsunfähig (oder nur der NSC kann noch handeln): Das Spiel zeigt den Game-Over-Bildschirm und dann das Laden-Menü.",
+    "code": "seg002.c, seg032.c"
+  },
+  "unknown": {
+    "text": "Unbenannter Zustand. Das Spiel behandelt ihn wie eine Niederlage und öffnet das Laden-Menü.",
+    "unsicher": "Im Code wird er nirgends gesetzt.",
+    "code": "seg002.c"
+  },
+  "quit": {
+    "text": "Der Spieler hat das Spiel über das Menü verlassen (nach der Frage „Wollen Sie das Spiel wirklich verlassen?“).",
+    "code": "seg025.c, seg061.c"
+  },
+  "timeup": {
+    "text": "Die Zeit ist abgelaufen: In der Schicksalsklinge ab dem 17. Tag des 10. Monats im Jahr 17. Das Spiel zeigt die Meldung und dann das Laden-Menü.",
+    "code": "seg002.c"
+  },
+  "outro": {
+    "text": "Nach dem Abspann: Das Spiel öffnet das Laden-Menü.",
+    "code": "seg002.c"
+  },
+  "figquit": {
+    "text": "Ein Kampf wurde über VERLASSEN / LADEN abgebrochen: Das Spiel öffnet das Laden-Menü.",
+    "code": "seg033.c, seg032.c, seg002.c"
+  },
+  "victory": {
+    "text": "Der Endkampf ist gewonnen: Helden können noch aufsteigen, Speichern legt den Spielstand für die Fortsetzung (DSA 2) an, ohne AP-Abzug. Danach zeigt das Spiel den Abspann und beendet sich.",
+    "code": "seg116.c, seg002.c, seg026.c"
+  }
+}

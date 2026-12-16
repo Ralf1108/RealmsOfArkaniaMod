@@ -66,12 +66,20 @@ const Editor = (() => {
   }
 
   // Wissen über das Abenteuer für Vorschläge, Hilfe und Gehe zu: aus den offenen Modellen, sonst aus den Dateien
+  const rohBilder = new Map();
   function infoNeu() {
     const texte = {};
     for (const n of dateien().filter(n => /\.(abt|json)$/.test(n) && !n.includes('/'))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
     info = DSAKern.abenteuer(ordner, texte);
     info.bildUrl = d => {   // Vorschau in der Hilfe zu ressourcen.x: das Bild als data:-Adresse
       try { const b = M.FS.readFile(pfad(d)); if (b.length > 200000) return null; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return 'data:image/png;base64,' + btoa(s); } catch { return null; }
+    };
+    info.rohBildUrl = (name, b) => {   // Bilder des Spiels (Gesichter, Gegenstände) aus SCHICK.DAT: vergrößert als data:-Adresse
+      if (rohBilder.has(name)) return rohBilder.get(name);
+      const z = b.w < 32 ? 3 : 2, c = document.createElement('canvas'), k = c.getContext('2d'); c.width = b.w * z; c.height = b.h * z;
+      const q = document.createElement('canvas'); q.width = b.w; q.height = b.h; q.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.rgba), b.w, b.h), 0, 0);
+      k.imageSmoothingEnabled = false; k.drawImage(q, 0, 0, c.width, c.height);
+      const u = c.toDataURL(); rohBilder.set(name, u); return u;
     };
   }
 
@@ -292,7 +300,7 @@ const Editor = (() => {
     monaco = await monacoLaden();
     if (!L) spracheAnmelden(await (await fetch('editor/befehle.json')).json());
     infoNeu();
-    try { if (opt.spieldaten) DSAKern.spielDaten(M.FS.readFile(opt.spieldaten)); } catch { /* ohne SCHICK.DAT keine Texte der Schicksalsklinge */ }
+    try { if (opt.spieldaten) { let exe = null; try { exe = M.FS.readFile(opt.spieldaten.replace(/SCHICK\.DAT$/, 'SCHICKM.EXE')); } catch { /* ohne Tabellen */ } DSAKern.spielDaten(M.FS.readFile(opt.spieldaten), exe); } } catch { /* ohne SCHICK.DAT keine Texte der Schicksalsklinge */ }
     ed = monaco.editor.create($('ed-monaco'), { theme: 'dsa', automaticLayout: true, fontSize: 14, minimap: { enabled: false }, tabSize: 2, insertSpaces: true, detectIndentation: false, wordWrap: 'on', scrollBeyondLastLine: false, editContext: false, unicodeHighlight: { ambiguousCharacters: false } });
     ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, speichern);
     zeigen(dateien().includes('start.abt') ? 'start.abt' : dateien().find(n => TEXT.test(n)));

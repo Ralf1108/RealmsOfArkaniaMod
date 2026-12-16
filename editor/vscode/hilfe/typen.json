@@ -1,0 +1,67 @@
+{
+  "kein": {
+    "text": "Kein Held: leerer Platz in der Gruppe.",
+    "im_spiel": "Der Code überspringt Plätze mit Typ 0 überall (Rasten, Krankheit, Kampf).",
+    "code": "seg002.c, seg119.c"
+  },
+  "gaukler": {
+    "text": "Fahrender Künstler, Akrobat und Spaßmacher.",
+    "im_spiel": "Kein Zauberer. Startet mit Dolch und zwei Wurfmessern. 20 Talentsteigerungen je Stufe.",
+    "code": "seg106.c, seg050.c"
+  },
+  "jaeger": {
+    "text": "Waldläufer, der von der Jagd lebt.",
+    "im_spiel": "Kein Zauberer. Startet mit Langbogen, Dolch und 20 Pfeilen in der Hand. 20 Talentsteigerungen je Stufe.",
+    "code": "seg106.c, seg050.c"
+  },
+  "krieger": {
+    "text": "Ausgebildeter Kämpfer, im Umgang mit Waffen und Rüstung geschult.",
+    "im_spiel": "Kein Zauberer. Startet mit Schwert, Dolch und angelegtem Lederharnisch (Kriegerinnen ohne das zusätzliche Hemd). 20 Talentsteigerungen je Stufe.",
+    "code": "seg106.c, seg050.c"
+  },
+  "streuner": {
+    "text": "Herumtreiber und Gauner, geschickt in Stadt und Gasse.",
+    "im_spiel": "Kein Zauberer. Startet mit Rapier, Dolch und Dietrichen. 20 Talentsteigerungen je Stufe.",
+    "code": "seg106.c, seg050.c"
+  },
+  "thorwaler": {
+    "text": "Seefahrer und Krieger aus Thorwal, rau und trinkfest.",
+    "im_spiel": "Kein Zauberer. Startet mit Skraja, Säbel und einer Flasche Schnaps. 20 Talentsteigerungen je Stufe.",
+    "code": "seg106.c, seg050.c"
+  },
+  "zwerg": {
+    "text": "Kleiner, zäher Angehöriger des Zwergenvolks, Bergbauer und Handwerker.",
+    "im_spiel": "Kein Zauberer. Startet mit Streitkolben, Brecheisen und Hammer. Gilt für Fernkampf gegen ihn als kleines Ziel. Nach Zerstörung der Orkstatue (Reiseereignis 71) gegen Orks AT, PA und Schaden je +1.",
+    "code": "seg106.c, seg041.c, seg042.c, seg043.c"
+  },
+  "hexe": {
+    "text": "Zauberin mit naturnaher, gefühlsbetonter Magie.",
+    "im_spiel": "Zauberkundig. Startet mit Hexenbesen und zwei Einbeeren. Hexenzauber lassen sich je Stufe zweimal steigern. 20 Talent- und 25 Zaubersteigerungen je Stufe, 5 davon tauschbar.",
+    "code": "seg106.c, seg050.c"
+  },
+  "druide": {
+    "text": "Zauberkundiger mit erdverbundener, eigenwilliger Magie.",
+    "im_spiel": "Zauberkundig. Startet mit Vulkanglasdolch, Wirselkraut und Jorugawurzel. Druidenzauber lassen sich je Stufe zweimal steigern. 20 Talent- und 25 Zaubersteigerungen je Stufe, 5 davon tauschbar.",
+    "code": "seg106.c, seg050.c"
+  },
+  "magier": {
+    "text": "An einer Akademie ausgebildeter Gelehrter der Magie.",
+    "im_spiel": "Zauberkundig, mit Schule: Magier- und Schulzauber zweimal, besondere Zauber der Schule dreimal je Stufe steigerbar. 15 Talent- und 40 Zaubersteigerungen je Stufe, im Fortgeschrittenen-Modus 10 davon gegen 3 bis 8 AE tauschbar. Stabzauber: ab Stufe 3 wird der Stab zum Seil, ab 4 kostet jeder Zauber 2 AE weniger. Meditiert ohne Thonnysblüte. Startet mit Zauberstab, Dolch, Schreibzeug und grüner Robe.",
+    "code": "seg050.c, seg002.c, seg098.c, seg106.c"
+  },
+  "auelf": {
+    "text": "Elf aus den Auen, dem Leben der Menschen am nächsten.",
+    "im_spiel": "Zauberkundig. Elfenzauber zweimal je Stufe steigerbar, 20 Talent- und 20 Zaubersteigerungen, kein Tausch. Schlachtenfieber trifft Elfen härter. Startet mit Langbogen, Rapier, Harfe und 20 Pfeilen.",
+    "code": "seg050.c, seg106.c, seg119.c"
+  },
+  "firnelf": {
+    "text": "Elf aus dem eisigen Norden, Jäger im Schnee.",
+    "im_spiel": "Zauberkundig. Elfenzauber zweimal je Stufe steigerbar, 20 Talent- und 20 Zaubersteigerungen, kein Tausch. Schlachtenfieber trifft Elfen härter. Startet mit Robbentöter, Speer und Flöte.",
+    "code": "seg050.c, seg106.c, seg119.c"
+  },
+  "waldelf": {
+    "text": "Elf aus den tiefen Wäldern, scheu und naturverbunden.",
+    "im_spiel": "Zauberkundig. Elfenzauber zweimal je Stufe steigerbar, 20 Talent- und 20 Zaubersteigerungen, kein Tausch. Schlachtenfieber trifft Elfen härter. Startet mit Langbogen, Messer, Flöte und 20 Pfeilen.",
+    "code": "seg050.c, seg106.c, seg119.c"
+  }
+}
