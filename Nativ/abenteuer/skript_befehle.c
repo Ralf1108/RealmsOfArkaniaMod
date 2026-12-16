@@ -19,6 +19,7 @@
 #include "seg025.h"
 #include "seg026.h"
 #include "seg027.h"
+#include "seg028.h"
 #include "seg029.h"
 #include "seg051.h"
 #include "seg047.h"
@@ -291,6 +292,15 @@ B(musik)	/* nur die Musikstuecke, eine andere Datei aus einer Variablen bliebe s
 	return 0;
 }
 B(versetze) { gs_x = w[0]; gs_y = w[1]; gs_viewdir = w[2]; DNG_update_pos(); return 0; }
+/* Wie versetze, aber auf jede Ebene: so lassen sich Raeume auf eigene Ebenen legen und per Skript verbinden */
+B(springe)
+{
+	const int e = (w[0] >> 12) & 15, x = (w[0] >> 8) & 15, y = w[0] & 15;
+	if (!gs_dungeon_id) { skript_abbruch("springe geht nur im Dungeon"); return 0; }
+	if (w[0] < 0 || w[0] > 0xffff || w[1] < 0 || w[1] > 3) { skript_abbruch("springe: dieses Feld oder diese Blickrichtung gibt es nicht"); return 0; }
+	if (e != gs_dungeon_level) { g_dng_level_changed = 1; gs_dungeon_level = e; load_area_description(1); }
+	gs_x = x; gs_y = y; gs_viewdir = w[1]; DNG_update_pos(); return 0;
+}
 /* Woher kam die Gruppe? h[0]: 1 = Stadt, 2 = Kreuzung, 3 = unterwegs. h[1] Ort, dann Feld und Blick davor. Auf der Landkarte betritt sie ihn erst, wenn die Reise so weit ist */
 B(dungeon_betreten)
 {

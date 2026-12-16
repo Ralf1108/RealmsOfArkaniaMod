@@ -1,24 +1,150 @@
 {
-  "tests": {
-    "umkehren": [
-      {"stadt": [10, 4]},
-      {"hinein": [10, 3], "antworte": {"VON HAUSEN": "WALDRAND", "KRÄUTERSUCHE": "RHENAYA", "WIE VIELE STUNDEN": "2", "VORRÄTE": "HJALDIS"}, "pruefe": {"umgekehrt": 1, "dauer": 23, "ort": 1}},
-      {"warte": 48},
-      {"hinein": [10, 3], "antworte": {"VON HAUSEN": "WALDRAND", "VON WALDRAND": "HAUSEN"}, "erwarte": "TAG 3", "pruefe": {"ort": 1}}
-    ],
-    "eigener Gegenstand": [
-      {"benutze": "gegenstände.feuerauge", "erwarte": "FEUERAUGE GLÜHT", "pruefe": {"benutzt": 1}},
-      {"benutze": "gegenstände.feuerauge", "pruefe": {"benutzt": 2}},
-      {"benutze": "gegenstände.scherbe", "erwarte": "EINE SCHERBE", "pruefe": {"benutzt": 2}}
-    ],
-    "Rastplatz": [
-      {"benutze": "gegenstände.zelt", "pruefe": {"lager_stunde": 8}}
-    ],
-    "eigener Begleiter": [
-      {"benutze": "gegenstände.pfeife", "erwarte": "POKALLOS IST DABEI", "pruefe": {"dabei": 1, "begleiter_le": 25, "begleiter_mu": 14, "begleiter_stufe": 3}},
-      {"warte": 30},
-      {"benutze": "gegenstände.pfeife", "erwarte": "SCHÄNKE", "pruefe": {"dabei": 0}},
-      {"benutze": "gegenstände.pfeife", "erwarte": "POKALLOS IST DABEI", "pruefe": {"dabei": 1, "begleiter_le": 25}}
+ "tests": {
+  "umkehren": [
+   {
+    "stadt": [
+     10,
+     4
     ]
-  }
+   },
+   {
+    "hinein": [
+     10,
+     3
+    ],
+    "antworte": {
+     "VON HAUSEN": "WALDRAND",
+     "KRÄUTERSUCHE": "RHENAYA",
+     "WIE VIELE STUNDEN": "2",
+     "VORRÄTE": "HJALDIS"
+    },
+    "pruefe": {
+     "umgekehrt": 1,
+     "dauer": 23,
+     "ort": 1
+    }
+   },
+   {
+    "warte": 48
+   },
+   {
+    "hinein": [
+     10,
+     3
+    ],
+    "antworte": {
+     "VON HAUSEN": "WALDRAND",
+     "VON WALDRAND": "HAUSEN"
+    },
+    "erwarte": "TAG 3",
+    "pruefe": {
+     "ort": 1
+    }
+   }
+  ],
+  "eigener Gegenstand": [
+   {
+    "benutze": "gegenstände.feuerauge",
+    "erwarte": "FEUERAUGE GLÜHT",
+    "pruefe": {
+     "benutzt": 1
+    }
+   },
+   {
+    "benutze": "gegenstände.feuerauge",
+    "pruefe": {
+     "benutzt": 2
+    }
+   },
+   {
+    "benutze": "gegenstände.scherbe",
+    "erwarte": "EINE SCHERBE",
+    "pruefe": {
+     "benutzt": 2
+    }
+   }
+  ],
+  "Rastplatz": [
+   {
+    "benutze": "gegenstände.zelt",
+    "pruefe": {
+     "lager_stunde": 8
+    }
+   }
+  ],
+  "eigener Begleiter": [
+   {
+    "benutze": "gegenstände.pfeife",
+    "erwarte": "POKALLOS IST DABEI",
+    "pruefe": {
+     "dabei": 1,
+     "begleiter_le": 25,
+     "begleiter_mu": 14,
+     "begleiter_stufe": 3
+    }
+   },
+   {
+    "warte": 30
+   },
+   {
+    "benutze": "gegenstände.pfeife",
+    "erwarte": "SCHÄNKE",
+    "pruefe": {
+     "dabei": 0
+    }
+   },
+   {
+    "benutze": "gegenstände.pfeife",
+    "erwarte": "POKALLOS IST DABEI",
+    "pruefe": {
+     "dabei": 1,
+     "begleiter_le": 25
+    }
+   }
+  ],
+  "springe": [
+   {
+    "stadt": [
+     5,
+     4
+    ]
+   },
+   {
+    "stadt": [
+     4,
+     4
+    ],
+    "pruefe": {
+     "dungeon_nr": 1
+    }
+   },
+   {
+    "geh": [
+     0,
+     7,
+     10
+    ],
+    "ebene": 1,
+    "pruefe": {
+     "x": 3,
+     "y": 4,
+     "blick": 1
+    }
+   },
+   {
+    "geh": [
+     1,
+     5,
+     4
+    ],
+    "ebene": 0,
+    "pruefe": {
+     "x": 7,
+     "y": 12,
+     "blick": 2,
+     "gesprungen": 154
+    }
+   }
+  ]
+ }
 }

@@ -173,6 +173,7 @@ gegner_zahl = FIG_count_active_enemies > z | kämpfende Gegner
 
 ## Dungeon
 versetze = *versetze zzz > - | stellt die Gruppe auf ein anderes Feld derselben Ebene (x, y, blick)
+springe @1.1 = *springe zz > - | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder eine Marke (feld, blick)
 versetze_stadt = *versetze_stadt zzzz > - | stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen (ort, x, y, blick)
 flucht_nach = *flucht_nach z > - | wohin eine Flucht aus dem nächsten Kampf führt, in jede Richtung (feld)
 !position_neu = DNG_update_pos > - | nach eigener Änderung von x, y, blick

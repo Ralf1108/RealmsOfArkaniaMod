@@ -103,6 +103,13 @@ static void ein_dungeon(int d)
 	if (s->eingang[3] >= g.ebenen) fehler(s->q, "eingang: Ebene %d gibt es nicht, der Dungeon hat %d", s->eingang[3], g.ebenen);
 	else if (!begehbar(s->eingang[3], s->eingang[0], s->eingang[1])) fehler(s->q, "eingang: auf Feld %d,%d,%d kann niemand stehen", s->eingang[3], s->eingang[0], s->eingang[1]);
 	else laufe(s->eingang[3], s->eingang[0], s->eingang[1]);
+	{	/* springe fuehrt auf jede Ebene: von seinem Ziel aus ist alles erreichbar, was man dort zu Fuss erreicht. Welcher Dungeon gemeint ist, weiss die Pruefung nicht, also gilt es fuer alle */
+		const struct skript_aufruf *a;
+		for (i = 0; (a = skript_aufruf(i)); i++) if (!strcmp(a->befehl, "springe") && (a->fest & 1)) {
+			e = a->wert[0] >> 12 & 15; x = a->wert[0] >> 8 & 15; y = a->wert[0] & 15;
+			if (e < g.ebenen && begehbar(e, x, y)) laufe(e, x, y);
+		}
+	}
 	for (i = 0; skript_eintrag(i, &art, &f, &q); i++) if (art == EV_dungeon_stelle && f >> 16 == d) {
 		e = f >> 12 & 15; x = f >> 8 & 15; y = f & 15; stellen++;
 		if (e >= g.ebenen) fehler(q, "stelle: Ebene %d gibt es nicht, der Dungeon hat %d", e, g.ebenen);

@@ -74,6 +74,8 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 | `bilder holz`, `marmor`, `stein` | Aussehen der Wände |
 | `abblenden` | Bild beim Betreten langsam aufblenden |
 
+Treppen und Gruben verbinden benachbarte Ebenen. Ab `dsa_script 1.1` bringt `springe feld(ebene, x, y), blick` die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt.
+
 ## Marken
 
 Statt Feldnummern abzuzählen, gibt man dem Feld in der Karte einen Namen ([daten.md](daten.md#marken)) und benutzt ihn im Skript:

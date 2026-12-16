@@ -82,9 +82,9 @@ static struct { const char *name; int wert; } streu[STREU]; static int streu_fer
 static unsigned int name_streu(const char *s) { unsigned int h = 5381; while (*s) h = h * 33 + (unsigned char)*s++; return h; }
 static void streu_neu(const char *name, int wert) { unsigned int h = name_streu(name); while (streu[h % STREU].name) h++; streu[h % STREU].name = name; streu[h % STREU].wert = wert; }
 /* Fassung der Schnittstelle, mit der das Abenteuer arbeiten will: 100 = 1.0. Neue Fassung: hier eintragen, siehe docs/dsa-script/versionen.md */
-static const int fassungen[] = { 100,
+static const int fassungen[] = { 100, 101,
 #ifdef SKRIPT_PRUEFUNG
-	101, 200,
+	200,
 #endif
 	0 };
 static int fassung = 100, intern_frei = 1;
@@ -438,7 +438,7 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 }
 static void aufruf(const char *name, int klammer)
 {
-	const int b = suche_befehl(name), f = b < 0 ? suche_funktion(name) : -1; int n;
+	const int b = suche_befehl(name), f = b < 0 ? suche_funktion(name) : -1, ab = code_n; int n;
 	if (b < 0 && f < 0) unbekannt(name);
 	{ const char *const vor = im_befehl; im_befehl = b >= 0 ? skript_befehle[b].name : funktionen[f].name; n = parameter(b >= 0 ? skript_befehle[b].muster : NULL, b >= 0 ? skript_befehle[b].arten : "", klammer, name); im_befehl = vor; }
 	if (f >= 0 && n != funktionen[f].parameter) fehler("%s braucht %d Angaben, nicht %d", name, funktionen[f].parameter, n);
@@ -446,6 +446,9 @@ static void aufruf(const char *name, int klammer)
 	else {
 		gelesen.befehl = skript_befehle[b].name; if (!strcmp(name, "format") && gelesen.fest & 1) vorlage_pruefen(&gelesen, n);
 		rufe = groesser(rufe, ruf_n, sizeof(*rufe)); rufe[ruf_n++] = gelesen;
+		if (!strcmp(name, "feld") && n >= 3 && n <= 4 && (gelesen.fest & ((1 << n) - 1)) == (1 << n) - 1) {	/* feste Felder gleich ausrechnen, dann kennt die Pruefung sie, etwa bei springe */
+			const int32_t *v = gelesen.wert; code_n = ab; schreib(OP_ZAHL); schreib((v[0] << 12) + (v[1] << 8) + v[2] + (n > 3 ? v[3] << 4 : 0)); return;
+		}
 	}
 	schreib(b >= 0 ? OP_BEFEHL : OP_FUNKTION); schreib(b >= 0 ? b : funktionen[f].eintrag); schreib(n);
 }

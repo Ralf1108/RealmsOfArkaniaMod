@@ -20,3 +20,13 @@ Die Zeile muss in `start.abt` stehen und gilt für alle Dateien des Abenteuers. 
 | Fehler behoben | keine | verhalten sich richtig statt falsch |
 
 Zugesagt sind [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und die Sprache selbst ([sprache.md](sprache.md)). Die 1.0 ist seit 16.12.2026 festgeschrieben: `Nativ/abenteuer/schnittstelle_1.0.txt`. Was dort steht, ändert sich nicht mehr, Neues kommt als 1.1.
+
+## 1.1, noch offen
+
+1.1 ist begonnen und noch nicht festgeschrieben: Was hier steht, kann sich bis dahin ändern. Ein Abenteuer, das es nutzt, schreibt `dsa_script 1.1`.
+
+| Neu | Wofür |
+|---|---|
+| `springe(feld, blick)` | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. So lassen sich Räume auf eigene Ebenen legen und durch das Skript verbinden, etwa eine Drehzelle, deren Tür je nach Stellung in einen anderen Gang führt. `versetze` bleibt auf derselben Ebene |
+
+Feste Felder wie `feld(1, 3, 4)` rechnet die Übersetzung gleich aus. Darum weiß die Prüfung, wohin ein `springe` führt, und meldet die Felder dort nicht als unerreichbar.

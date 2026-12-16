@@ -100,7 +100,7 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
   const breite = () => M._spiel_breite(), tun = k => M._spiel_tun(3, k);
   const stadt = (zx, zy) => {   // nur über Straßen, in einzelnen Schritten
     for (let n = 0; n < 200; n++) {
-      const [, x, y] = wo(); if (x === zx && y === zy) { tun(0); return; }
+      const [, x, y] = wo(); if (x === zx && y === zy) { tun(0); if (wert('dungeon_nr')) M._spiel_tun(0, 0); return; }   // eine Stelle kann in einen Dungeon führen
       const B = breite(), von = new Map([[y * B + x, null]]), rand = [[x, y]], K = M._spiel_karte();
       while (rand.length) { const [a, b] = rand.shift(); RICHTUNG.forEach(([dx, dy], r) => { const p = a + dx, q = b + dy, k = q * B + p; if (p < 0 || q < 0 || p >= B || q > 15 || von.has(k) || M.HEAPU8[K + k]) return; von.set(k, [a, b, r]); rand.push([p, q]); }); }
       if (!von.has(zy * B + zx)) throw new Error(`keine Straße von ${x},${y} nach ${zx},${zy}`);
