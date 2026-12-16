@@ -5,7 +5,7 @@
 ## Bauen und starten
 
 ```
-python web/bauen_web.py              # Ergebnis: web/dist/ (Emscripten aus ../emsdk oder EMSDK=...)
+python web/bauen_web.py              # Ergebnis: web/dist/ (Emscripten aus ../emsdk oder EMSDK=..., auf diesem Rechner D:/Projects/DSA1/src/emsdk)
 python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 ```
 
@@ -35,7 +35,9 @@ Auf der Startseite „Editor neben dem Spiel“ ankreuzen: rechts Monaco (der Ed
 - Nach jedem Neuladen steht im Spiel drei Sekunden lang „NEU GELADEN.“ in der Ortszeile, dann wieder der Ortsname (`neuladen.c`, gilt auch für F9 und das Beobachten in der Windows-Fassung).
 - „ZIP herunterladen“: der Stand im Speicher als `<ordner>.zip`, darin der Ordner.
 - Gemerkter Stand: nach jedem Speichern oder Hochladen legt `start.js` alle Dateien des Abenteuers in IndexedDB (`dsa-editor`, Schlüssel `zuletzt`, nur ein Stand). Beim Laden der Seite steht er als „… (bearbeitet, Datum)“ in der Liste, schon gewählt, Editor an, mit Knopf „Stand verwerfen“. Er überlebt also auch versehentliches Neuladen; die Seite warnt nur noch bei ungespeicherten Änderungen im Editor.
-- Spiel beendet (auch abgestürzt): Editor zu, Ungespeichertes wird in den Speicher geschrieben und gemerkt. Die Startseite bietet „Neu starten“ (lädt die Seite neu, Emscripten läuft nach `exit` nicht wieder an) und „Abenteuer als ZIP herunterladen“. Die letzten Fehlerzeilen zeigt sie nur bei einem Ende mit Fehler.
+- Spiel beendet (auch abgestürzt): Editor zu, Ungespeichertes wird in den Speicher geschrieben, gemerkt und in der Liste als „bearbeitet“ gewählt. Die letzten Fehlerzeilen zeigt die Seite nur bei einem Ende mit Fehler. „Spiel starten“ bleibt drückbar: Emscripten läuft nach `exit` nicht wieder an, darum legt die Seite die Wahl (Abenteuer, Editor, Intro, ein gewähltes ZIP-Abenteuer samt Dateien) unter dem Schlüssel `neustart` in IndexedDB, lädt sich neu und startet dort gleich.
+- „Als ZIP herunterladen“ rechts neben der Auswahl: jedes Abenteuer der Liste, ein bearbeitetes oder gewähltes aus dem Speicher, die mitgelieferten vom Server.
+- Jeder Knopf hat einen Tooltip (`title`), der Editortest prüft das.
 - „Eigenes Abenteuer als ZIP wählen“ (Startseite, auch ohne Editor): `seite/zip.js` liest ZIP mit oder ohne Packen (deflate über `DecompressionStream`) und schreibt ungepackt. `start.abt` darf in einem Ordner der ZIP liegen, der wird zum Namen des Abenteuers; `quelle/` und tiefere Ordner fallen weg wie beim Bauen. `ergänzt` holt das andere Abenteuer vom Server.
 - Mit Editor nimmt nur das Spielbild Tasten an (`_dsa_web_tasten_am_bild`, setzt den SDL-Hint vor `main`).
 
@@ -46,7 +48,7 @@ Gelernt (geprüft):
 - `TextDecoder('ibm850')` gibt es im Browser nicht.
 - `python -m http.server` bricht unter Playwright manchmal ab (Verbindung zurückgesetzt, WASM nicht geladen). Ein kleiner Node-Server hält.
 
-Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Ausblenden, Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, den Hinweis im Spiel (Ortszeile vorher und nachher), Hochladen per Knopf und per Ziehen, Beenden (`_dsa_web_beenden`, nur für Tests: SDL_QUIT wie beim Schließen des Fensters) mit ZIP und Neustart mit dem gemerkten Stand, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Bestanden in PC- und Handygröße am 16.12.2026. Ungeprüft: Firefox, Safari, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
+Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Ausblenden, Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, den Hinweis im Spiel (Ortszeile vorher und nachher), Hochladen per Knopf und per Ziehen, Beenden (`_dsa_web_beenden`, nur für Tests: SDL_QUIT wie beim Schließen des Fensters), ZIP neben der Auswahl, Tooltips, Spiel starten nach dem Ende mit dem gemerkten Stand, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Bestanden in PC- und Handygröße am 16.12.2026. Ungeprüft: Firefox, Safari, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
 
 ## Regeln
 
