@@ -1,6 +1,6 @@
 # Plan: Abenteuer bearbeiten, während das Spiel läuft
 
-Stand 16.12.2026. Nichts davon ist gebaut. Was hier über den Code steht, stammt aus dem Lesen von `Nativ/abenteuer/skript.c`, `skript.h`, `abenteuer.c`, `abenteuer/pruefen.mjs` und `web/seite/start.js`, nicht aus Versuchen.
+Stand 16.12.2026. Stufe 1 ist gebaut, Stufe 2 und 3 nicht. Was unter „Was es schon gibt“ über den Code steht, stammt aus dem Lesen von `Nativ/abenteuer/skript.c`, `skript.h`, `abenteuer.c`, `abenteuer/pruefen.mjs` und `web/seite/start.js`, nicht aus Versuchen.
 
 ## Ziel
 
@@ -20,7 +20,7 @@ Heute heißt jede Änderung: Spiel beenden, prüfen, neu starten, Spielstand lad
 | Alle Befehle und Merker mit Angaben und Beschreibung | `Nativ/abenteuer/befehle.txt`, `Nativ/tools/skript_tabellen.py` | Grundlage für Vorschläge und Hilfe im Editor |
 | Windows-Bau | `Nativ/build/SCHICK_PORT.EXE --abenteuer <ordner>` | Das Spiel läuft in einem eigenen Fenster neben dem Editor |
 
-Eigene Gegenstände und Monster haben Nummern ab 254 und 79. Ändert sich ihre Reihenfolge beim Neuladen, verschieben sich die Nummern im Gepäck. Das löst der [Plan: Gegenstände über Abenteuer hinweg](../dsa-script.md#plan-gegenstände-über-abenteuer-hinweg), Punkt 2 (Nummern beim Laden neu vergeben). Bis dahin gilt: eigene Gegenstände beim Arbeiten nur hinten anfügen.
+Eigene Gegenstände haben Nummern ab 254. Seit „Gegenstände über Abenteuer hinweg“ (16.12.2026) vergibt das Laden eines Spielstands sie über den vollen Namen neu, und das Neuladen nutzt denselben Weg. Eigene Gegenstände dürfen beim Arbeiten also umsortiert werden.
 
 ## Entscheidung: Visual Studio Code statt Browser
 
@@ -39,18 +39,29 @@ VS Code ist kostenlos und hat schon alles außer der Sprache. Zu bauen ist nur, 
 
 ## Stufen
 
-### Stufe 1: Neuladen im Spiel
+### Stufe 1: Neuladen im Spiel (gebaut am 16.12.2026)
 
-1. **Taste und Beobachten.** Eine Taste lädt neu (welche, ist noch offen: frei sein muss sie im Spiel und im Browser). Dazu ein Schalter, mit dem das Spiel den Ordner beobachtet und nach jedem Speichern selbst neu lädt.
-2. **Nur an einem ruhigen Punkt.** Ein laufendes Ereignis, das auf eine Antwort wartet, steckt mitten im Programmablauf, im Browser unter Asyncify. Die Taste setzt deshalb nur einen Wunsch, die Hauptschleife führt ihn aus, wenn kein Ereignis läuft.
-3. **Neu laden.**
-   - Merker mit `skript_sichern()` in einen Puffer schreiben.
-   - Alle Skripttabellen auf den Stand nach dem Basisabenteuer (`ergänzt`) zurücksetzen. Die Zähler aus `lade_alle()` merken sich dafür nach dem Basisabenteuer ihren Stand. Dazu kommen, was `daten.c`, `ressourcen.c` und `welt.c` aus dem Abenteuer aufgebaut haben.
-   - `skript_lade_ordner()` wie beim Start.
-   - Merker mit `skript_lesen()` zurück.
-4. **Bei einem Fehler weiterspielen.** Schlägt das Laden fehl, zeigt das Spiel die Meldung mit Datei und Zeile und läuft mit der alten Fassung weiter. Dazu das Neue erst mit der Prüfung ansehen und nur bei Erfolg tauschen, oder die alten Texte im Speicher halten und bei einem Fehler wieder laden. Was einfacher ist, zeigt der Code.
-5. **Ort neu betreten.** Karten, Stadtpläne, Kämpfe und Ortsbilder baut `daten.c` beim Betreten. Damit Änderungen daran zu sehen sind, betritt das Spiel den aktuellen Ort neu, ohne dessen Ereignisse beim Betreten noch einmal auszulösen (offen: geht das überall?).
-6. **Test.** Ein neuer Fall in `pruefe.mjs`: Abenteuer laden, Merker setzen, ein geändertes Skript neu laden, Merker und Lage vergleichen. Dazu ein Fall mit einem Fehler im neuen Skript.
+Bedienung für Autoren: [abenteuer-bauen.md, Neu laden](dsa-script/abenteuer-bauen.md#neu-laden-während-das-spiel-läuft). Code: `Nativ/abenteuer/neuladen.c`, Test: `pruefe.mjs --neuladen`.
+
+**Auslöser:** F9 (`dsa_platform_sdl2.cpp` setzt `abenteuer_neuladen_taste`) oder, mit `DSA_BEOBACHTEN=1`, eine geänderte Datei im Ordner. Das Spiel vergleicht höchstens einmal je Sekunde Name, Größe und Zeit aller Dateien, eine Ebene Unterordner eingeschlossen, und lädt erst, wenn der Ordner eine Sekunde lang gleich bleibt.
+
+**Ruhige Stelle:** zu Beginn eines Durchgangs von `game_loop()` (`Quelle/seg002.c`), wenn kein Kampf läuft und die Gruppe in einem Ort oder Dungeon steht. In Gebäuden und auf Reisen laufen eigene Schleifen, dort wartet der Wunsch.
+
+**Ablauf:** Neu laden ist Speichern und Laden ohne Datei dazwischen. Das Laden eines Spielstands kann eigenständige Abenteuer schon in einer neueren Fassung öffnen (`paket.c`), genau das wird hier genutzt.
+1. `load_area_description(0)` schreibt Karte, Automap und Orte des Gebiets nach `TEMP`, `abenteuer_sichern()` den Stand des Abenteuers nach `TEMP/PHEX2.LTX`.
+2. Jedes Modul nennt in einer Liste die Variablen, die das geladene Abenteuer bestimmen (`zustand.h`: `skript.c`, `skript_abenteuer.c`, `daten.c`, `welt.c`, `ressourcen.c`, `abenteuer.c`, `pruefung.c`). Ihr Abbild vom Programmstart wird eingesetzt, das aktuelle beiseitegelegt. Dann lädt `abenteuer_neu_einlesen()` wie beim Start: ergänztes Abenteuer, Skripte, JSON-Dateien, Prüfung.
+3. Gelungen: `abenteuer_lesen()` und `abenteuer_geladen()` wie nach dem Laden eines Spielstands. Fehler: das beiseitegelegte Abbild zurück, dazu die Tabellen des Spiels, die das Laden füllt (Orte und Wege der Landkarte), Meldung im Spiel.
+
+**Fehler, die sonst das Spiel beenden** (`stirb()` in `welt.c`, zu viele Wegweiser in `skript_abenteuer.c`), rufen vorher `abenteuer_neuladen_fehler()`. Während des Neuladens kehrt das mit `longjmp` zurück. `daten_laden_versuch()` und `pruefung_versuch()` geben Fehler zurück statt zu beenden.
+
+**Speicher:** Die alte Fassung wird nie freigegeben, Zeiger darauf können noch im Spiel stehen. Das kostet einige hundert KB je Neuladen.
+
+**Geprüft:** `pruefe.mjs --neuladen` mit dem Abenteuer aus `test/abenteuer/umstellung/`: unverändert neu laden, Fehler im Skript, neue Fassung mit `umstellung`, verschobenen Dungeonnummern und geänderter Karte. Die Windows-Exe startet mit `DSA_BEOBACHTEN=1` und meldet den beobachteten Ordner. **Nicht geprüft:** F9 und Beobachten von Hand im Windows-Spiel, eigene Welt mit geänderten Wegen, die Browser-Fassung.
+
+**Grenzen:**
+- Ein Abenteuer, das die Schicksalsklinge ergänzt, hat keinen eigenen Stand. Neu geladen werden nur seine Skripte, Merker gehören dort dem Spiel und bleiben ohnehin.
+- Wird ein Bild (PNG) geändert, ohne neu zu laden, und ist es kaputt, beendet das Spiel sich beim Anzeigen wie bisher. Neu laden prüft alle Bilder vorher.
+- Fallen Wege der eigenen Welt weg, bleiben ihre alten Einträge in der Tabelle des Spiels stehen, erreichbar sind sie nicht mehr.
 
 ### Stufe 2: Erweiterung für VS Code
 
@@ -72,10 +83,11 @@ Erst wenn das trägt, lohnt ein Sprachserver (LSP), etwa für „Gehe zu Definit
 
 ## Offene Punkte und Risiken
 
-- Hält das Spiel irgendwo Zeiger auf Texte oder Tabellen des alten Skripts, etwa in einem offenen Menü? Vor Stufe 1 durchsuchen.
+- Zeiger auf Texte oder Tabellen des alten Skripts: Neu geladen wird nur in der Hauptschleife, also ohne offenes Menü oder laufendes Ereignis, und der alte Speicher bleibt liegen. Ein Zeiger auf die alte Fassung zeigt also auf Gültiges, nur Veraltetes. Nicht vollständig durchsucht.
+- Neue Variablen in den Modulen gehören in deren Liste für `zustand.h`. Fehlt eine, behält sie nach dem Neuladen den alten Wert. `pruefe.mjs --neuladen` merkt das nur, wenn der Test sie berührt.
 - Merker, die beim Bearbeiten umbenannt werden, verlieren ihren Wert. Wie bei einer neuen Version, nur ohne `umstellung`.
 - Die Grenze `GESPEICHERT` für gesicherte Merker gilt auch beim Neuladen.
-- Was ändert sich am Weltzustand, wenn Orte, Wege oder die Landkarte wegfallen, auf denen die Gruppe gerade steht? Dann an einen sicheren Ort setzen und melden.
+- Fällt der Ort oder Dungeon weg, in dem die Gruppe steht, setzt `abenteuer_geladen()` sie an den Anfang, wie beim Laden eines Spielstands.
 - Wie lange `pruefen.mjs` für ein Abenteuer braucht, ist nicht gemessen. Bei mehr als etwa einer Sekunde nur beim Speichern prüfen, nicht beim Tippen.
 
 ## Arbeitsweise

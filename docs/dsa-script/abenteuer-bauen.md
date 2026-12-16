@@ -220,6 +220,24 @@ Wer ein Abenteuer kopiert, um ein neues zu bauen, löscht `versionen.json`. Hat 
 | Browser | Auswahl „Abenteuer“ auf der Startseite. `web/bauen_web.py` nimmt jeden Ordner aus `abenteuer/` mit |
 | Windows, Linux | `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner, sonst `abenteuer/schicksalsklinge` im Spielordner oder beim Programm |
 
+### Neu laden, während das Spiel läuft
+
+Das Spiel im Fenster starten, daneben den Ordner im Editor öffnen:
+
+```powershell
+$env:DSA_GAME_DIR = "C:\Program Files\GOG Galaxy\Games\Realms of Arkania"
+$env:DSA_SAVE_DIR = "D:\Spielstaende"
+$env:DSA_BEOBACHTEN = "1"
+Nativ\build\SCHICK_PORT.EXE --abenteuer abenteuer\muehle --fenstermodus
+```
+
+- **F9** lädt das Abenteuer neu. Mit `DSA_BEOBACHTEN=1` geschieht das auch von selbst, sobald eine Datei im Ordner gespeichert ist und eine Sekunde lang gleich bleibt.
+- Neu geladen wird erst an einer ruhigen Stelle: in einem Ort oder Dungeon, ohne Kampf und ohne laufendes Ereignis. In einem Gebäude oder unterwegs auf der Karte wartet das Spiel, bis die Gruppe wieder auf der Straße oder im Dungeon steht.
+- Danach ist alles so wie nach Speichern und Laden mit der neuen Fassung: Merker, Gegenstände und Lage bleiben, Orte und Dungeons finden ihren Platz über den Namen, Karten kommen aus den heutigen Dateien, darauf was der Spieler verändert hat. Steht die Gruppe auf einem Feld, das es nicht mehr gibt, kommt sie an den Eingang. Wer `version` erhöht, bekommt die Blöcke `umstellung`.
+- Hat das Skript einen Fehler, zeigt das Spiel ihn mit Datei und Zeile, und die alte Fassung läuft weiter.
+- Ein umbenannter Merker verliert beim Neuladen seinen Wert, wie bei einer neuen Version ohne `umstellung`.
+- Im Fenster der Eingabeaufforderung steht nach jedem Neuladen eine Zeile „Neu geladen“ mit der Dauer.
+
 ## Testen
 
 ```
