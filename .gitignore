@@ -22,6 +22,7 @@ DREHEN_AUS.txt
 # Browser-Fassung: Bauergebnisse
 web/build/
 web/dist/
+web/pages/
 *.DAT
 *.dat
 *.OGG

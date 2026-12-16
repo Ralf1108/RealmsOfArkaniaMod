@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Baut die Browser-Fassung (WebAssembly) aus Nativ/ mit Emscripten.
 
-    python web/bauen_web.py [--stufe 0|1|2] [--debug]
+    python web/bauen_web.py [--stufe 0|1|2] [--debug] [--oeffentlich]
+
+--oeffentlich: nur Abenteuer und Dateien, die im Repo eingecheckt sind (keine privaten), nach web/pages/ statt web/dist/.
 
 Emscripten: EMSDK=<Ordner> oder ../emsdk neben diesem Repo. Ergebnis: web/dist/ (statische Dateien, ohne Spieldaten)."""
 import argparse, json, os, re, shutil, subprocess, sys
@@ -10,8 +12,9 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parent; ROOT = WEB.parent; N = ROOT / 'Nativ'
 EMSDK = Path(os.environ.get('EMSDK', ROOT.parent / 'emsdk')); EM = EMSDK / 'upstream' / 'emscripten'
-A = argparse.ArgumentParser(); A.add_argument('--stufe', type=int, default=2); A.add_argument('--debug', action='store_true'); a = A.parse_args()
-BAU = WEB / 'build' / f'stufe{a.stufe}{"d" if a.debug else ""}'; DIST = WEB / 'dist'
+A = argparse.ArgumentParser(); A.add_argument('--stufe', type=int, default=2); A.add_argument('--debug', action='store_true'); A.add_argument('--oeffentlich', action='store_true'); a = A.parse_args()
+BAU = WEB / 'build' / f'stufe{a.stufe}{"d" if a.debug else ""}'; DIST = WEB / ('pages' if a.oeffentlich else 'dist')
+if a.oeffentlich: shutil.rmtree(DIST, ignore_errors=True)
 BAU.mkdir(parents=True, exist_ok=True); DIST.mkdir(exist_ok=True)
 ENV = {**os.environ, 'EM_CONFIG': str(EMSDK / '.emscripten')}
 OPT = ['-O1', '-g2'] if a.debug else ['-O2']
@@ -59,6 +62,9 @@ shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):
     dateien = sorted(p.name for p in d.iterdir() if p.is_file() and p.name not in ('loesung.json', 'test.json', 'versionen.json', 'nutzung.json')) if d.is_dir() else []
     dateien += sorted(p.relative_to(d).as_posix() for u in d.iterdir() if u.is_dir() and u.name != 'quelle' for p in u.rglob('*') if p.is_file() and len(p.relative_to(d).parts) <= 3) if d.is_dir() else []   # Bildersatz einer Stadt, bilder/ mit bilder/wand/, quelle/ nur zum Bauen
+    if a.oeffentlich:   # nur, was im Repo steht: private Abenteuer und lokale Dateien bleiben draußen
+        im_repo = set(subprocess.run(['git', 'ls-files', '--', f'abenteuer/{d.name}'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8').stdout.split('\n'))
+        dateien = [n for n in dateien if f'abenteuer/{d.name}/{n}' in im_repo]
     if 'start.abt' not in dateien: continue
     start = (d / 'start.abt').read_text(encoding='utf-8')   # Einstieg jedes Abenteuers
     if a.stufe < 2 and d.name == 'schicksalsklinge': dateien = [n for n in dateien if not n.endswith('.abt')]   # Stufe 0 und 1: C-Code, die Skripte enthalten alle Korrekturen

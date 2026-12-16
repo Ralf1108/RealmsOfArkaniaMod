@@ -11,6 +11,10 @@ python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 
 `--stufe 0|1|2` wählt die Fehlerkorrekturen (Original, wichtig, alle; Standard 2). Stufe 2 lädt die Schicksalsklinge als Skript, 0 und 1 enthalten ihren C-Code. `--debug` schaltet Prüfungen ein. Nach geänderten Schaltern `web/build/` löschen.
 
+## Im Netz (GitHub Pages)
+
+`python web/veroeffentlichen.py` baut mit `--oeffentlich` nach `web/pages/` (nur Abenteuer und Dateien, die im Repo eingecheckt sind, also keine privaten; keine Spieldaten) und schiebt das Ergebnis als einen Commit in den Branch `gh-pages` von origin. GitHub Pages zeigt ihn unter https://ralf1108.github.io/RealmsOfArkaniaMod/. Die Seite braucht keine besonderen Kopfzeilen (keine Threads), alle Adressen sind relativ, darum geht der Unterordner. Nur nach Freigabe ausführen: es veröffentlicht.
+
 ## Aufbau
 
 - `bauen_web.py`: Übersetzen und Linken. `-fpack-struct=1` nur für die Spielmodule, nicht für die Plattformdateien.
