@@ -13,7 +13,7 @@ python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 
 ## Im Netz (GitHub Pages)
 
-`python web/veroeffentlichen.py` baut mit `--oeffentlich` nach `web/pages/` (nur Abenteuer und Dateien, die im Repo eingecheckt sind, also keine privaten; keine Spieldaten) und schiebt das Ergebnis als einen Commit in den Branch `gh-pages` von origin. GitHub Pages zeigt ihn unter https://ralf1108.github.io/RealmsOfArkaniaMod/. Die Seite braucht keine besonderen Kopfzeilen (keine Threads), alle Adressen sind relativ, darum geht der Unterordner. Nur nach Freigabe ausführen: es veröffentlicht.
+https://ralf1108.github.io/RealmsOfArkaniaMod/ baut die Action `.github/workflows/pages.yml` bei jedem Push nach `modularisierung`, der Spiel, Abenteuer, Editor oder Seite ändert (auch von Hand: Actions → „Browser-Fassung“ → Run workflow). Sie installiert Emscripten 7.0.5 (zwischengespeichert), holt Monaco mit `npm ci` und baut `python web/bauen_web.py --oeffentlich` nach `web/pages/`: nur Abenteuer und Dateien, die im Repo eingecheckt sind, keine Spieldaten. Quelle in den Einstellungen: Pages → „GitHub Actions“. Die Seite braucht keine besonderen Kopfzeilen (keine Threads), alle Adressen sind relativ, darum geht der Unterordner. Rauchtest und Editortest brauchen Spieldaten und laufen nur lokal, gegen die echte Seite mit `SEITE=https://ralf1108.github.io/RealmsOfArkaniaMod/`.
 
 ## Aufbau
 
