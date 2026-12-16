@@ -2,7 +2,7 @@
 
 Erzeugt von `Nativ/tools/skript_tabellen.py` aus `Nativ/abenteuer/befehle.txt`, nicht von Hand ändern. `ä` und `ae`, `ö` und `oe`, `ü` und `ue`, `ß` und `ss` sind in Namen gleich.
 
-Sie stehen für Nummern des Spiels: `gib gegenstände.seil` ist dasselbe wie `gib 121`.
+Sie stehen für Nummern des Spiels: `gegenstände.seil` statt 121. Im Skript gehen nur die Namen, eine Zahl an ihrer Stelle ist ein Fehler (außer bei der Blickrichtung).
 
 ## jahreszeiten
 

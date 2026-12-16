@@ -114,7 +114,7 @@ def beschreibung(R, A, GS, T):
     D = ['# Befehle und Merker', '', KOPF, '', 'Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](versionen.md). Einführung: [sprache.md](sprache.md), feste Namen wie `gegenstände.seil`: [namen.md](namen.md).', *befehle(oeffentlich)]
     D += ['', '## Merker', '', 'Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Setzen beim Laden als Fehler, dafür gibt es Befehle: `versetze`, `zeit`, `schaden`, `heilung`.', '', *merker([e for e in R['merker'] if not e.intern]), '', '## Fertige Truhenteile', '', ', '.join(f'`{e.name}`' for e in T), '']
     (DOCS / 'befehle.md').write_text('\n'.join(D), encoding='utf-8', newline='\n')
-    D = ['# Feste Namen', '', KOPF, '', 'Sie stehen für Nummern des Spiels: `gib gegenstände.seil` ist dasselbe wie `gib 121`.', '']; G = {}
+    D = ['# Feste Namen', '', KOPF, '', 'Sie stehen für Nummern des Spiels: `gegenstände.seil` statt 121. Im Skript gehen nur die Namen, eine Zahl an ihrer Stelle ist ein Fehler (außer bei der Blickrichtung).', '']; G = {}
     for n, w, intern in A.values():
         if not intern: G.setdefault(n.partition('.')[0] if '.' in n else '', []).append((w, n))
     for g, L in G.items(): D += [f'## {g or "Ohne Vorsatz"}', '', ', '.join(f'`{n}` {w}' for w, n in sorted(L)), '']

@@ -1,6 +1,6 @@
 // Spielt ein eigenes Abenteuer durch: node abenteuer/spielen.mjs <Ordner>
 //   loesung.json: der kürzeste Weg zum Sieg, nur Handlungen. Am Ende muss abenteuer_ende gelaufen sein.
-//   test.json: benannte Tests, dazu erwarte und pruefe. Beides beschrieben in docs/dsa-script/abenteuer-bauen.md, Abschnitt Durchspielen
+//   test.json: benannte Tests, dazu erwarte und pruefe. Beides beschrieben in docs/dsa-script/testen.md, Abschnitt Durchspielen
 // Laufen, Türen, Treppen, Truhen, Speichern und Laden macht das Spiel selbst. Nur Bedienung kommt von hier.
 import fs from 'node:fs'; import path from 'node:path';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -41,7 +41,7 @@ export async function loesung(lade, skriptzeilen, laufzeitfehler, ordner) {
   lade_ordner = lade; zeilen_alle = skriptzeilen;
   const name = ordner.replace(/[\\/]+$/, '').split(/[\\/]/).pop(), falsch = []; process.exitCode = 1;
   const [L, sonstL] = lies(ordner, 'loesung.json', falsch), [T, sonstT] = lies(ordner, 'test.json', falsch);
-  if (!L && !T) return console.log(`In ${ordner} fehlen loesung.json und test.json. Beschreibung: docs/dsa-script/abenteuer-bauen.md, Abschnitt Durchspielen`);
+  if (!L && !T) return console.log(`In ${ordner} fehlen loesung.json und test.json. Beschreibung: docs/dsa-script/testen.md, Abschnitt Durchspielen`);
   if (falsch.length) return console.log(falsch.join('\n'));
   const i = process.argv.indexOf('--test'), nur = i > 0 ? process.argv[i + 1] : null; let schlecht = 0, n = 0;
   const alle = [...(L ?? []).map(([w, S]) => [w, S, sonstL, true]), ...(T ?? []).map(([w, S]) => [w, S, sonstT, false])];

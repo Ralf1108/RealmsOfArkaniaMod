@@ -1,5 +1,5 @@
 /*
- * pruefung.h - prueft ein Abenteuer als Ganzes. Beschreibung fuer Autoren: dsa-script.md
+ * pruefung.h - prueft ein Abenteuer als Ganzes. Beschreibung fuer Autoren: docs/dsa-script/testen.md
  */
 #ifndef PRUEFUNG_H
 #define PRUEFUNG_H

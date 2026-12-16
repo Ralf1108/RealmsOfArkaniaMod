@@ -1,77 +1,82 @@
 # Bilder
 
-Was ein Bild erfüllen muss, damit das Spiel es richtig zeigt. Grundlage ist der Code des Originals und die Bilder in `SCHICK.DAT`. Alle Einzelheiten mit Fundstellen stehen in [bilder-original.md](../bilder-original.md).
+Eigene Bilder sind normale PNG-Dateien im Ordner deines Abenteuers. So geht es:
 
-Stand 15.12.2026. **Geprüft** heißt: im Code gelesen und an den Originalbildern nachgezählt. **Ausprobiert** im Spiel sind die Wandbilder der Dungeons, eigene Ortsbilder und Porträts als PNG und ein Bildersatz je Stadt.
+1. **Umwandeln:** `python abenteuer/bild.py ort mein_bild.jpg abenteuer/mein_abenteuer/tempel_alt.png` bringt ein Bild auf die richtige Größe und Farbzahl. Einmal vorher: `pip install pillow`.
+2. **Eintragen:** in `ressourcen.json` einen Namen geben.
+3. **Benutzen:** im Skript `bild bilder.tempel_alt`.
 
-## Grundregeln
-
-- Der Bildschirm hat 320 × 200 Punkte und 256 Farben. Ein Bildpunkt ist eine Farbnummer von 0 bis 255, kein RGB-Wert.
-- Welche Farbe hinter einer Nummer steht, legt die Palette fest. Ihre Werte reichen je Grundfarbe von 0 bis 63, nicht bis 255.
-- Die 256 Nummern sind fest aufgeteilt. Jede Bildart hat ihren eigenen Bereich und darf nur Farben daraus benutzen. Ein Bild mit fremden Nummern zeigt falsche Farben oder übermalt die Oberfläche.
-- Durchsichtig ist eine feste Nummer, je nach Bildart **0** oder **128**. Es gibt keine halbe Durchsichtigkeit.
-- Die Größe ist bei den meisten Bildarten fest. Die Lage auf dem Bildschirm und die Bedeutung jeder Bildnummer stehen im Code. Ein Ersatzbild muss Nummer und Größe behalten.
-
-## Farbbereiche
-
-Gemessen an den Originalbildern und im Code bestätigt:
-
-| Nummern | Wofür | Palette kommt aus |
+| Was | `bild.py` mit | Größe |
 |---|---|---|
-| 0 bis 31 | Szene: Ortsbild, Stadtboden, Landkarte, Buch, Schatzkarte, im Kampf die Figuren | Bilddatei bzw. Tabelle im Code |
-| 32 bis 63 | Porträts und Köpfe | Code |
-| 64 bis 95 | Gegenstandsbilder | Code |
-| 96 bis 127 | im Kampf der Hintergrund | Kampfhintergrund |
-| 128 bis 191 | 3D-Ansicht: Stadtgebäude und Himmel bzw. Dungeonwände | Bilddatei |
-| 200 bis 223 | Schrift und Textfenster | Code |
-| 224 bis 255 | Spielmaske, Kompass, Uhr | Code |
+| Ortsbild, zum Beispiel beim Betreten eines Hauses | `ort` | 208 × 135 |
+| Porträt für Gespräche | `portraet` | 32 × 32 |
+| Gegenstand im Gepäck | `gegenstand` | 16 × 16 |
+| Landkarte | `karte` | 320 × 200 |
 
-Ein Bild aus mehreren Teilen teilt sich den Bereich. Ein Vollbild (Abspann, Ende des Spiels) darf 0 bis 63 bzw. 0 bis 95 benutzen. Die Farben der Oberfläche ab 200 bleiben dabei stehen.
+Häuser und Himmel einer Stadt: [Bildersatz einer Stadt](#bildersatz-einer-stadt). Wände im Dungeon und alle technischen Einzelheiten: [bilder-technik.md](bilder-technik.md).
 
-## Bildplätze
+## Eigene Bilder und Porträts
 
-Ersetzen kann ein Abenteuer heute jede Bilddatei aus `SCHICK.DAT`. Dafür legt es eine gleichnamige Datei in seinen Ordner. Ausnahmen sind Heldenporträts, Intro und Heldenerschaffung. Die Datei gilt dann für das ganze Abenteuer. Je Ort geht ein eigener Satz nur für die Stadtbilder, siehe [Bildersatz einer Stadt](daten.md#bildersatz-einer-stadt). Bei Dungeons gibt es die Wahl `holz`, `marmor` oder `stein`.
+Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. `ressourcen.json` gibt jedem PNG im Ordner des Abenteuers einen Namen:
 
-Ortsbilder und Porträts ersetzt man besser nicht, sondern ergänzt sie als PNG, siehe unten.
+```json
+{
+ "karte": "karte.png",
+ "bilder": {"borontempel": "borontempel.png"},
+ "gesichter": {"gubbruz": "gubbruz.png"},
+ "gegenstände": {"feuerauge": "feuerauge.png"}
+}
+```
 
-| Datei | Inhalt | Größe | Farben | Durchsichtig |
-|---|---|---|---|---|
-| `SHIPSL.NVF`, `MARBLESL.NVF`, `STONESL.NVF` | Dungeonwände, 58 Bilder, siehe [daten.md](daten.md#bilder) | Decke 208 × 79, Boden 208 × 56, die übrigen wie im Original | 128 bis 191, Palette 64 Farben in der Datei | 128 |
-| `KARTE.DAT` | Landkarte | 320 × 200 | 0 bis 31, Palette 32 Farben in der Datei. Nummer 28 ist die rote Reisespur, mit ihr malt das Spiel auch die Punkte eigener Orte | – |
-| `ANIS` | Ortsbilder (Tempel, Händler, Kneipe, Reiseereignisse), 36 Stück, mit Bewegung | 208 × 135 | 0 bis 31 | – |
-| `KDBACK.DAT` bis `KSBACK.DAT`, `KDLBACK.DAT` bis `KSLBACK.DAT` | Kampfhintergründe, 8 Stück | 320 × 200 | 96 bis 127, Palette in der Datei | – |
-| `MONSTER`, `MFIGS`, `WFIGS` | Figuren im Kampf | je Bild 32 × 40 | 0 bis 31 | 0 |
-| `GGSTS.NVF` | Gegenstände, 165 Bilder | 16 × 16 | 64 bis 95 | – |
-| `IN_HEADS.NVF` | Köpfe in Gesprächen, 71 Stück | 32 × 32 | 32 bis 63 | – |
-| `TEMPICON` | Gottessymbole im Tempel, 13 Stück | 41 × 23 | 0 bis 31 | – |
-| `TDIVERSE.NVF`, `HOUSE1.NVF` bis `HOUSE4.NVF`, `TFLOOR1.NVF`, `TFLOOR2.NVF` | Städte: Himmel, Häuser, Boden | Himmel 208 × 67, Boden 208 × 68, sonst wie im Original | Häuser und Himmel 128 bis 191, Boden 0 bis 31 | Häuser 128, Boden 0 |
-| `SKARTE.NVF`, Befehl `teilebild` | Schatzkarte aus bis zu 10 Teilen | wie im Original | 0 bis 31, Palette in der Datei | – |
-| `SKULL.NVF`, `OUTRO1.NVF` bis `OUTRO3.NVF` | Ende des Spiels, Abspann | 320 × 200 bzw. wie im Original | 0 bis 63, Palette in der Datei | – |
+Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesicht gesichter.gubbruz`, ebenso bei `dialog_kurz` und überall, wo ein Porträt steht.
 
-### Grenzen
+| Gruppe | Größe | Farben | Nummern |
+|---|---|---|---|
+| `bilder` | 208 x 135, ganz deckend | höchstens 31 beliebige und Schwarz. Schwarz ist immer Farbe 0, mit ihr malt das Spiel die Oberfläche um das Bild | ab 37, hinter den 36 des Spiels |
+| `gesichter` | 32 x 32 | jede Farbe wird zur nächsten der 32 festen Porträtfarben des Spiels | ab 71, hinter den 71 des Spiels |
+| `gegenstände` | 16 x 16, durchsichtig erlaubt | jede Farbe wird zur nächsten der 31 Farben der Gegenstandsbilder, durchsichtig bleibt durchsichtig | nur für Gegenstände aus `gegenstand`. Die Datei reist unverändert im Spielstand und in der Übergabe mit |
+| `karte` | 320 x 200, ganz deckend | höchstens 31 beliebige, die 32. ist die rote Reisespur des Spiels | ersetzt die Landkarte des Spiels |
 
-Feste Puffer im Code. Eine größere Datei überschreibt anderen Speicher, ohne dass das Spiel es merkt:
+- **Namen:** Kleinbuchstaben, Ziffern und `_`. Einen Namen, den es im Spiel schon gibt, etwa `bilder.tempel`, meldet die Prüfung als Fehler. Je Gruppe gehen 100 eigene.
+- **Umwandeln:** `python abenteuer/bild.py ort <Bild> <Ausgabe.png>` schneidet jedes Bild mittig zu, verkleinert es und setzt es auf 31 Farben. `python abenteuer/bild.py portraet <Bild> <Ausgabe.png>` macht ein Porträt in den Farben des Spiels, `gegenstand` und `karte` ebenso. Braucht `pip install pillow`.
+- **Prüfung:** Beim Start liest das Spiel jedes eingetragene PNG ganz. Falsche Größe, zu viele Farben oder ein unlesbares PNG sind Fehler mit Dateinamen. Ein PNG, das `ressourcen.json` nicht nennt, gibt einen Hinweis.
+- **Landkarte:** ein einziges Bild, kein Name. Das Spiel zeigt es überall, wo es die Landkarte zeigt: auf Reisen, an Kreuzungen und Wegweisern. Eigene Orte malt es als rote Punkte an ihre Lage aus dem Skript, die Reisespur ebenfalls rot. Namen der Orte, Flüsse und Gebirge malt man selbst ins Bild. Umwandeln: `python abenteuer/bild.py karte <Bild> <Ausgabe.png>`. Größer als der Bildschirm geht noch nicht.
+- **Ortsbilder bewegen sich nicht.** Die des Spiels haben bewegte Teile, etwa Flammen. Eigene sind ein einziges Standbild.
+- Das Spiel liest PNG mit `stb_image` (`Nativ/third_party/stb_image/`), umgewandelt wird beim Laden in `Nativ/abenteuer/ressourcen.c`.
 
-| Datei | höchstens |
-|---|---|
-| `GGSTS.NVF` | 16771 Bytes, genau die Größe des Originals |
-| `WEAPONS.NVF`, `SPELLOBJ.NVF`, `FIGHTOBJ.NVF` | 6483, 3935, 16919 Bytes, ebenso |
-| eine Kampffigur | 20000 Bytes |
-| Kampfhintergrund, gepackt | 30000 Bytes |
-| `SKARTE.NVF` und `teilebild` | 30000 Bytes, 10 Teile |
-| `TEMPICON` | 7000 Bytes |
-| Ortsbilder `ANIS` | 36 Stück, je 10 bewegte Bereiche mit 20 Bildern |
-| Städte: alle Stadtbilder zusammen | etwa 223000 Bytes (gerechnet, nicht ausprobiert) |
+## Bildersatz einer Stadt
 
-Die Dungeonwände dürfen größer sein als im Original, dafür hat das Basissystem eigenen Speicher.
+Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Was dort fehlt, kommt aus dem Spiel. Andere Städte behalten ihre Bilder. Jeder Unterordner des Abenteuers außer `quelle/` gilt als Bildersatz und wird geprüft.
 
-## PNG
+**Wechsel während des Spiels:** Der Block `bilder` beim Ort im Skript sagt, welcher Satz gerade gilt:
 
-**Gebaut für Ortsbilder und Porträts**, zusätzlich zu denen des Spiels: [Eigene Bilder und Porträts](daten.md#eigene-bilder-und-porträts). Stadtbilder gehen über `abenteuer/stadtbilder.py` als PNG mit Farbtabelle, das Spiel liest dann NVF. Für alle übrigen Bildplätze ist PNG **geplant**. Die Regeln dafür stehen hier, damit Bilder von Anfang an passen:
+```
+merker brand
 
-- Name wie der Bildplatz, mit `.png`, zum Beispiel `karte.png`. Bei mehreren Bildern nummeriert: `wand_00.png` bis `wand_57.png`.
-- Die Größe muss genau stimmen. Sonst meldet die Prüfung einen **Fehler** mit dem Sollmaß.
-- Ein Bild darf höchstens so viele verschiedene Farben haben, wie sein Bereich fasst, zum Beispiel 32 für die Landkarte. Sonst meldet die Prüfung einen **Fehler** und schlägt vor, das Bild auf diese Zahl Farben zu reduzieren. Das Spiel rechnet nicht selbst um, damit das Bild genau so aussieht, wie es geprüft wurde.
-- Völlig durchsichtige Punkte werden zur Farbe „durchsichtig“ des Bildplatzes. Halb durchsichtige Punkte sind ein **Fehler**.
-- Die Palette entsteht aus den Farben des Bildes. Bilder, die sich einen Bereich teilen, zum Beispiel alle Dungeonwände, dürfen zusammen nicht mehr Farben haben als der Bereich.
-- Die Prüfung ist dieselbe im Werkzeug und beim Start des Spiels.
+ort alanfa "Al'Anfa", 250, 190
+  plan "alanfa"
+  bilder
+    wenn brand
+      zurück "alanfa_brand"
+  stelle 3,12
+    brand = 1
+```
+
+`zurück "ordner"` nimmt diesen Satz, `zurück ""` die Bilder des Spiels, ohne `zurück` gilt der aus dem Stadtplan. Das Spiel fragt den Block bei jedem Schritt in der Stadt. Ändert sich die Antwort, lädt es die Bilder sofort neu, die Gruppe sieht den Wechsel ohne die Stadt zu verlassen. Weil die Antwort an Merkern hängt, gilt sie nach dem Laden eines Spielstands wieder. Ob es den genannten Ordner gibt, prüft erst das Spiel: Fehlt er, zeigt es die Bilder des Spiels.
+
+| Datei | Inhalt | Bilder |
+|---|---|---|
+| `HOUSE1.NVF` bis `HOUSE4.NVF` | die vier Hausformen, `a` bis `d` und `"haus"`, von vorn und von der Seite in mehreren Entfernungen | je 20 |
+| `TDIVERSE.NVF` | Himmel, Wegweiser, Tempel. Am Ende die Farben für Gebäude und Himmel | 9 |
+| `TFLOOR1.NVF`, `TFLOOR2.NVF` | Boden: Straße, Wiese, Wasser. Am Ende die Farben des Bodens. Der Port nutzt nur `TFLOOR2.NVF` | je 31 |
+| `FINGER.NVF`, `LTURM.NVF` | Schild an Gasthaus und Kneipe, Turm am Händler | je 4 |
+
+Zahl und Größe der Bilder müssen bleiben wie im Spiel, denn wo das Spiel sie hinzeichnet, steht fest im Code. Die Prüfung meldet jede Abweichung als Fehler.
+
+**Farben:** Alle Gebäudebilder teilen sich 32 Farben (0x80 bis 0x9f, 0x80 ist durchsichtig), der Himmel hat 32 eigene (0xa0 bis 0xbf), der Boden 32 (0x00 bis 0x1f). Nachts blendet das Spiel wie immer zu seinen Nachtfarben, am Morgen zurück zu denen des Satzes.
+
+**Werkzeug:** `python abenteuer/stadtbilder.py auspacken <PNG-Ordner>` packt die Bilder des Spiels als PNG mit Farbtabelle aus, zum Beispiel `HOUSE1_00.png`. Bearbeiten, dabei zählt die Nummer der Farbe. `python abenteuer/stadtbilder.py einpacken <PNG-Ordner> <Abenteuer>/alanfa_bilder` packt jede Datei ein, von der alle Bilder da sind. Die Farben nimmt es aus `TDIVERSE_00.png` (Gebäude, Himmel) und `TFLOOR2_00.png` (Boden). Am einfachsten ist ein anderer Farbton: nur diese beiden Farbtabellen ändern.
+
+Ausgepackte Bilder sind Originaldaten. Ein Satz, der auf ihnen beruht, darf nicht veröffentlicht werden. Für ein Abenteuer zum Weitergeben braucht es selbst gemalte Bilder in denselben Maßen.
+
+Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türkises Wasser, violetter Himmel. Im Browser gesehen: die Ankunft, der Wechsel zu einem verrußten Satz mitten in der Stadt durch einen Merker und die Rückkehr nach Kuslik mit den Bildern des Spiels. Ungeprüft: der Morgen nach einer Nacht in der Stadt.

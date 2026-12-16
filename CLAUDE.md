@@ -9,10 +9,15 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Thema | Datei |
 |---|---|
 | Analyse: Module, Extension Points, Stufenplan | [docs/modularisierung.md](docs/modularisierung.md) |
+| Startseite für Anfänger: kurz halten, Einzelheiten in die Unterseiten | [README.md](README.md), [docs/installieren.md](docs/installieren.md), [docs/dsa-script/erste-schritte.md](docs/dsa-script/erste-schritte.md) |
+| Übersicht für Entwickler | [docs/README.md](docs/README.md) |
+| README des Hauptprojekts, unverändert | [README_HAUPTPROJEKT.md](README_HAUPTPROJEKT.md) |
 | Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
 | Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
 | Eigene Welt statt Thorwal: Stand, offen ist die eigene Landkarte | [docs/welt.md](docs/welt.md) |
-| **DSA Script**: Abenteuer schreiben und prüfen, Regeln für die Sprache, Gelerntes. Alles Neue dazu dort festhalten, nicht hier | [dsa-script.md](dsa-script.md) |
+| **DSA Script**: Anleitung für Autoren, Übersicht aller Seiten | [docs/dsa-script/README.md](docs/dsa-script/README.md) |
+| An der Sprache arbeiten: Regeln und Tests | [dsa-script.md](dsa-script.md) |
+| Gelerntes, geprüft und ungeprüft. Neues dort festhalten, nicht hier | [docs/gelerntes.md](docs/gelerntes.md) |
 | Alle Bilder des Originals: Format, Größe, Palette, Durchsichtigkeit, Puffer | [docs/bilder-original.md](docs/bilder-original.md) |
 | Gefundene Fehler des Originals, für den Upstream | [docs/originalfehler.md](docs/originalfehler.md) |
 | Automatische Tests | [test/README.md](test/README.md) |
@@ -27,7 +32,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und die Schicksalsklinge dahinter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
 - `abenteuer/schicksalsklinge/*.abt`: die Schicksalsklinge als Skript. Der Standardbau (Stufe 2) enthält ihren C-Code nicht mehr, Stufe 0 und 1 nutzen nur ihn. Liste: `Nativ/tools/module.py`.
 - `abenteuer/sonnenkoenig/`: eigenständiges Abenteuer, ein Dungeon.
-- `abenteuer/vorlage/`: kleinstes vollständiges Abenteuer zum Kopieren, steht auch in `docs/dsa-script/abenteuer-bauen.md` (gleich halten). Ihre `versionen.json` wird beim Kopieren nicht mitgenommen.
+- `abenteuer/vorlage/`: kleinstes vollständiges Abenteuer zum Kopieren, steht auch in `docs/dsa-script/abenteuer-bauen.md` (gleich halten). `docs/dsa-script/erste-schritte.md` baut darauf auf: nach Änderungen an der Vorlage nachspielen. Ihre `versionen.json` wird beim Kopieren nicht mitgenommen.
 - `abenteuer/muehle/`: Beispielabenteuer „Die Mühle am Schwarzbach“, Dorf bis Dungeon, vier Enden. Entwurf von einer KI.
 - `abenteuer/suedweg/`: Testabenteuer für die eigene Welt: Thorwal, neuer Weg, eigene Stadt Flomersheim.
 - DSA Script, Dateiformate und Schnittstelle: vor jeder Änderung [dsa-script.md](dsa-script.md) lesen.
@@ -35,7 +40,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 ## Regeln
 
-- Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits. Seit 15.12.2026 liegt `modularisierung` auf `origin` (Ralf1108/RealmsOfArkaniaMod) und ist dort Standardbranch, das README zeigt oben den Fork-Abschnitt. Pushen weiter nur mit Freigabe.
+- Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits. Seit 15.12.2026 liegt `modularisierung` auf `origin` (Ralf1108/RealmsOfArkaniaMod) und ist dort Standardbranch, seit 16.12. ist das README unsere Startseite, das des Hauptprojekts liegt in `README_HAUPTPROJEKT.md`. Pushen weiter nur mit Freigabe.
 - Spielcode in `Quelle/` hinter `#if !defined(__BORLANDC__)` ändern, danach `python Nativ/tools/quellen_neu.py`. Der Borland-Build muss bytegleich bleiben.
 - Nach jeder Änderung am Spielcode: `python test/abenteuer/bauen.py` und `node test/abenteuer/pruefe.mjs`, muss BESTANDEN melden. Ebenso ohne Abenteuer: `pruefe.mjs --leer`. Änderbare Teile: `pruefe.mjs --ergaenzung`. Gegen den C-Code des Originals: `bauen.py --mit-c --ziel c`, dann `pruefe.mjs --gegen c`. Die Sprache: `pruefe.mjs --sprache`, die JSON-Dateien: `pruefe.mjs --daten`, das Prüfwerkzeug: `pruefe.mjs --pruefung`, alte Spielstände in neuer Version: `pruefe.mjs --umstellung`, neu laden im laufenden Spiel: `pruefe.mjs --neuladen`, alle Abenteuer: `node abenteuer/pruefen.mjs`. Und das Wüstengrab: `pruefe.mjs --loesung --abenteuer abenteuer/sonnenkoenig`, ebenso `abenteuer/muehle`, `abenteuer/suedweg`, `abenteuer/vorlage`, `test/abenteuer/bausteine` und `test/abenteuer/uebergabe` (Übergabe der Gruppe, Truhen mit eigenen Gegenständen, Spielstand über 64 KB). Je Abenteuer stehen die kürzeste Lösung in `loesung.json` und weitere Tests in `test.json`. `versionen.json` schreibt nur `pruefen.mjs --version-festhalten`, bei einer herausgegebenen Version. `nutzung.json` schreibt `pruefen.mjs --nutzung`, nach Änderungen an Proben neu schreiben.
 - Nach jedem größeren Schritt: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.

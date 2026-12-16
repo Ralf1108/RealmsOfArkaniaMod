@@ -1,6 +1,8 @@
-# Eigene Welt: Stand und nächste Schritte
+# Eigene Welt: Umsetzung im Spiel
 
-Stand 14.12.2026: Orte, Wege, Kreuzungen, Städte und Dungeons mit Namen laufen, zu sehen in `abenteuer/suedweg/`. Ziel: Ein Abenteuer spielt irgendwo in Aventurien, nicht in Thorwal.
+Für Entwickler. Orte und Wege schreiben: [dsa-script/welt.md](dsa-script/welt.md).
+
+Stand 16.12.2026: Orte, Wege, Kreuzungen, Städte und Dungeons mit Namen laufen, zu sehen in `abenteuer/suedweg/`. Ziel: Ein Abenteuer spielt irgendwo in Aventurien, nicht in Thorwal.
 
 ## Was bleibt fest, was gehört dem Abenteuer
 
@@ -21,7 +23,7 @@ Sprache und Stadtpläne: [dsa-script/welt.md](dsa-script/welt.md).
 | Teil | Im Spiel | Stand |
 |---|---|---|
 | 1. Orte, Wege, Kreuzungen, `stelle` am Weg | `Nativ/abenteuer/welt.c` füllt `g_town_positions`, `g_land_routes`, `g_tevents_tab`, Wegweiser, Ortsnamen und Wegverlauf | **fertig** |
-| 2. Dungeons mit Namen, `stelle` im Dungeon | Dateiname aus dem Skript statt `F061`, Haken in `open_and_seek_dat()` | **fertig**, `stelle` im Dungeon übersetzt, nicht ausprobiert |
+| 2. Dungeons mit Namen, `stelle` im Dungeon | Dateiname aus dem Skript statt `F061`, Haken in `open_and_seek_dat()` | **fertig**, auch `stelle` im Dungeon (Mühle, Vorlage) |
 | 3. Stadtplan aus JSON, `stelle` im Ort | `Nativ/abenteuer/daten.c` | **fertig** |
 | 4. Landkarte aus `.png`, Ausschnitt folgt der Gruppe | `welt_karte()` nach `load_map()`, Umwandlung in `ressourcen.c` | **eigene Karte fertig** (15.12., im Browser gesehen), Ausschnitt offen |
 | 5. Testabenteuer, automatisch durchgespielt | `abenteuer/suedweg/` | **fertig** |

@@ -41,7 +41,7 @@ VS Code ist kostenlos und hat schon alles außer der Sprache. Zu bauen ist nur, 
 
 ### Stufe 1: Neuladen im Spiel (gebaut am 16.12.2026)
 
-Bedienung für Autoren: [abenteuer-bauen.md, Neu laden](dsa-script/abenteuer-bauen.md#neu-laden-während-das-spiel-läuft). Code: `Nativ/abenteuer/neuladen.c`, Test: `pruefe.mjs --neuladen`.
+Bedienung für Autoren: [editor.md](dsa-script/editor.md). Code: `Nativ/abenteuer/neuladen.c`, Test: `pruefe.mjs --neuladen`.
 
 **Auslöser:** F9 (`dsa_platform_sdl2.cpp` setzt `abenteuer_neuladen_taste`) oder, mit `DSA_BEOBACHTEN=1`, eine geänderte Datei im Ordner. Das Spiel vergleicht höchstens einmal je Sekunde Name, Größe und Zeit aller Dateien, eine Ebene Unterordner eingeschlossen, und lädt erst, wenn der Ordner eine Sekunde lang gleich bleibt.
 
@@ -89,7 +89,6 @@ Ordner `editor/vscode/`, Bedienung und Einstellungen in seiner [README](../edito
 - Zeiger auf Texte oder Tabellen des alten Skripts: Neu geladen wird nur in der Hauptschleife, also ohne offenes Menü oder laufendes Ereignis, und der alte Speicher bleibt liegen. Ein Zeiger auf die alte Fassung zeigt also auf Gültiges, nur Veraltetes. Nicht vollständig durchsucht.
 - Neue Variablen in den Modulen gehören in deren Liste für `zustand.h`. Fehlt eine, behält sie nach dem Neuladen den alten Wert. `pruefe.mjs --neuladen` merkt das nur, wenn der Test sie berührt.
 - Merker, die beim Bearbeiten umbenannt werden, verlieren ihren Wert. Wie bei einer neuen Version, nur ohne `umstellung`.
-- Die Grenze `GESPEICHERT` für gesicherte Merker gilt auch beim Neuladen.
 - Fällt der Ort oder Dungeon weg, in dem die Gruppe steht, setzt `abenteuer_geladen()` sie an den Anfang, wie beim Laden eines Spielstands.
 - Wie lange `pruefen.mjs` für ein Abenteuer braucht, ist nicht gemessen. Bei mehr als etwa einer Sekunde nur beim Speichern prüfen, nicht beim Tippen.
 

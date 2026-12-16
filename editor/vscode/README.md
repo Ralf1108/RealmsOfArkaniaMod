@@ -19,7 +19,7 @@ Abenteuer für die Schicksalsklinge (RealmsOfArkaniaMod) schreiben, während das
 3. Im Spiel eine Gruppe wählen und loslaufen. In VS Code ändern und speichern: Steht die Gruppe in einem Ort oder Dungeon, lädt das Spiel neu und behält Merker, Gepäck und Lage. In Gebäuden und auf Reisen wartet es, bis die Gruppe wieder draußen ist. F9 im Spiel lädt von Hand.
 4. Hat das Skript einen Fehler, zeigt ihn VS Code im Text und das Spiel im Fenster. Das Spiel läuft mit der alten Fassung weiter.
 
-Mehr: `docs/dsa-script/abenteuer-bauen.md`, Abschnitt „Neu laden, während das Spiel läuft“, und `docs/live-skript.md`.
+Mehr: `docs/dsa-script/editor.md` und `docs/live-skript.md`.
 
 ## Einstellungen
 

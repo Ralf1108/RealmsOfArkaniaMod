@@ -1,5 +1,5 @@
 // versionen.json: was die Spielstände jeder herausgegebenen Version eines Abenteuers enthalten. Schreibt und liest nur das Werkzeug pruefen.mjs.
-// Damit merkt die Prüfung eine vergessene Erhöhung von version und Merker, deren Wert eine neue Version verliert. Beschreibung: docs/dsa-script/abenteuer-bauen.md
+// Damit merkt die Prüfung eine vergessene Erhöhung von version und Merker, deren Wert eine neue Version verliert. Beschreibung: docs/dsa-script/spielstaende.md
 import fs from 'node:fs'; import path from 'node:path';
 const ascii = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 const ARTEN = { merker: 'Merker', inhalt: 'Inhalte', einmal: 'Einmal-Stellen', ort: 'Orte', kreuzung: 'Kreuzungen', dungeon: 'Dungeons', kampf: 'Kämpfe', gegenstand: 'eigene Gegenstände' };

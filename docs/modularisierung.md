@@ -142,7 +142,7 @@ Zwei Fehler des Originals behoben, weil sie fremden Speicher lasen: Zauberprobe 
 
 Dabei fielen drei Fehler des Originals auf, behoben und beschrieben in [originalfehler.md](originalfehler.md).
 
-Nicht geprüft: Windows-, Linux- und Borland-Bau (kein Compiler auf dem Rechner). `CMakeLists.txt` und `bauen_port.py` sind angepasst, aber nur Dateiliste und Kopieren der Skripte ausprobiert. Stufe 0 und 1 sind seit Schritt 2 nicht neu geprüft.
+Damals nicht geprüft: Windows-, Linux- und Borland-Bau. Windows läuft seit 16.12.2026. `CMakeLists.txt` und `bauen_port.py` sind angepasst, aber nur Dateiliste und Kopieren der Skripte ausprobiert. Stufe 0 und 1 sind seit Schritt 2 nicht neu geprüft.
 
 ### Schnittstelle (Schritt 1)
 
