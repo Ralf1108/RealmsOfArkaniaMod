@@ -152,7 +152,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await bild('beendet');
   const [dl2] = await Promise.all([p.waitForEvent('download'), p.click('#zip-holen')]);
   const ziel2 = path.join(BILDER, 'editor_beendet.zip'); await dl2.saveAs(ziel2);
-  pruefe(/ungespeichert beim Beenden/.test(py(`import zipfile; print(zipfile.ZipFile(r'${ziel2.replace(/\\/g, '/')}').read('vorlage/start.abt').decode('utf-8')[:40])`).toString()), 'ZIP neben der Auswahl, mit der ungespeicherten Änderung');
+  pruefe(/ungespeichert beim Beenden/.test(py(`import zipfile; print(zipfile.ZipFile(r'${ziel2.replace(/\\/g, '/')}').read('vorlage/start.abt').decode('utf-8')[:40])`).toString()), 'ZIP des gemerkten Stands, mit der ungespeicherten Änderung');
   const ohneTipp = await p.evaluate(() => [...document.querySelectorAll(':is(#start, #leiste, #ed-kopf) :is(button, label.knopf, a.knopf)')].filter(k => !k.title).map(k => k.textContent.trim()));
   pruefe(!ohneTipp.length, 'Tooltips an allen Knöpfen' + (ohneTipp.length ? ', fehlen: ' + ohneTipp.join(', ') : ''));
   await p.click('#los');   // lädt die Seite neu und startet dort gleich
