@@ -39,11 +39,21 @@ const finde = (m, wort, info) => { const L = m.get(ascii(wort)) || []; return L.
 /* --- das Abenteuer im Ordner: Fassung, nutzt intern, eigene Namen --- */
 const KOPF = new RegExp(`^(merker|variable|zahl|funktion|ort|kreuzung|weg|dungeon|gegenstand|begleiter|monster|inhalt)\\s+(${WORT})(\\s*\\([^)]*\\))?([^#]*)(#.*)?$`);
 function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien im Ordner
-  const info = { ordner, fassung: 100, intern: false, eigene: [], dateien: [] };
-  let namen = [];
-  try { namen = (texte ? Object.keys(texte) : fs.readdirSync(ordner)).filter(n => n.endsWith('.abt')).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
+  const info = { ordner, fassung: 100, intern: false, eigene: [], dateien: [], zeilen: {}, texte: new Map(), sprachen: {} };
+  let namen = [], alle = [];
+  try { alle = texte ? Object.keys(texte) : fs.readdirSync(ordner); namen = alle.filter(n => n.endsWith('.abt')).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
+  for (const n of alle) {   // texte_de.json und Übersetzungen
+    const s = /^texte_(\w+)\.json$/.exec(n); if (!s) continue;
+    try {
+      const roh = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'), d = JSON.parse(roh), z = roh.split(/\r?\n/);
+      for (const [k, v] of Object.entries(d)) if (k !== 'notiz' && typeof v === 'string') {
+        if (s[1] === 'de') info.texte.set(ascii(k), { name: k, text: v, zeile: z.findIndex(l => l.includes(JSON.stringify(k))) + 1 });
+        else (info.sprachen[s[1]] ??= new Map()).set(ascii(k), v);
+      }
+    } catch { /* kaputtes JSON meldet die Prüfung */ }
+  }
   for (const n of namen) {
-    const t = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'), z = t.split(/\r?\n/); info.dateien.push(n);
+    const t = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'), z = t.split(/\r?\n/); info.dateien.push(n); info.zeilen[n] = z;
     if (n === 'start.abt') { const v = /^dsa_script\s+(\d+\.\d+)/m.exec(t); if (v) info.fassung = fassung(v[1]); info.intern = /^nutzt\s+intern\b/m.test(t); }
     z.forEach((s, i) => {
       const m = KOPF.exec(s); if (!m) return;
@@ -58,6 +68,10 @@ const eigen = (info, wort) => info.eigene.find(e => ascii(e.name) === ascii(wort
 /* --- Vorschläge: vor = Text der Zeile bis zum Cursor, leer = ausgelöst durch ein Leerzeichen --- */
 function vorschlaege(vor, info, L, leer = false) {
   const R = [], gp = new RegExp(`(${WORT})\\.(${WORT})?$`).exec(vor);
+  if (gp && ascii(gp[1]) === 'texte') {   // texte.| : die Namen aus texte_de.json
+    for (const e of info.texte.values()) R.push({ label: e.name, art: 'text', detail: e.text.slice(0, 60), doku: e.text });
+    return { teil: gp[2] || '', liste: R };
+  }
   if (gp) {   // gegenstände.| : die Namen der Gruppe
     const g = L.gruppen.get(ascii(gp[1]));
     if (!g) return { teil: gp[2] || '', liste: [] };
@@ -84,6 +98,7 @@ function vorschlaege(vor, info, L, leer = false) {
   for (const e of L.merker) if (gilt(e, info) && !gesehen.has(ascii(e.name))) { gesehen.add(ascii(e.name)); R.push({ label: e.name, art: 'merker', detail: e.lesen ? 'Merker des Spiels, nur lesen' : 'Merker des Spiels', doku: e.text }); }
   for (const [k, d] of Object.entries(STICHWORT)) if (!gesehen.has(ascii(k))) { gesehen.add(ascii(k)); R.push({ label: k, art: 'stichwort', doku: d }); }
   for (const g of Object.keys(L.namen)) if (L.namen[g].some(x => !x[2] || info.intern)) R.push({ label: g + '.', art: 'gruppe', detail: `feste Namen, ${L.namen[g].length}`, nochmal: true });
+  if (info.texte.size) R.push({ label: 'texte.', art: 'gruppe', detail: `Texte aus texte_de.json, ${info.texte.size}`, nochmal: true });
   for (const e of info.eigene) if (!GRUPPE_EIGEN[e.art] && !gesehen.has(ascii(e.name))) {
     gesehen.add(ascii(e.name));
     const a = (e.angaben || []).map((x, i) => `\${${i + 1}:${x}}`);
@@ -128,8 +143,14 @@ function aufruf(vor, L, info) {
 }
 
 /* --- Hilfe zum Wort unter der Maus, als Markdown --- */
-function hilfe(wort, zeile, info, L) {
+function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalte (ab 0)}: Stelle des Worts, für text(n) der Schicksalsklinge
   const p = wort.split('.');
+  if (p.length > 1 && ascii(p[0]) === 'texte') {
+    const e = info.texte.get(ascii(p.slice(1).join('.')));
+    if (!e) return `**${wort}**\n\nsteht nicht in texte_de.json`;
+    return `**${wort}**\n\n${zitat(e.text)}` + Object.entries(info.sprachen).map(([s, m]) => m.has(ascii(e.name)) ? `\n\n*${s}:* ${zitat(m.get(ascii(e.name)))}` : '').join('') + `\n\ntexte_de.json, Zeile ${e.zeile}`;
+  }
+  const o = wo && originalHilfe(wort, zeile, info, L, wo); if (o) return o;
   if (p.length > 1) {
     const g = L.gruppen.get(ascii(p[0]));
     if (g) {
@@ -156,9 +177,142 @@ function ereignisHilfe(e) {
 }
 function eigenHilfe(e) { return '```\n' + e.zeile_text + '\n```\n' + (e.kommentar ? e.kommentar + '\n\n' : '') + `${e.datei}, Zeile ${e.zeile}`; }
 
+/* --- Texte der Schicksalsklinge: text(n), text2(n), spieltext(n) zeigen in Textdateien von SCHICK.DAT. Die Texte gehören zum Originalspiel,
+ * sie werden nur gelesen, nie gespeichert. Welche Datei an einer Stelle geladen ist, entscheidet das Spiel im Lauf: textQuellen() rät es aus dem Skript --- */
+const CP437 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
+let SPIEL = null;   // { b: Inhalt von SCHICK.DAT, texte: Map Nummer -> [Text] }
+function spielDaten(b) { SPIEL = b && b.length > 8 ? { b, texte: new Map() } : null; return !!SPIEL; }
+function spielDatenAus(ordner) {   // nur mit fs: SCHICK.DAT aus dem Spielordner
+  if (!fs) return false;
+  for (const o of [ordner, process.env.DSA_GAME_DIR, 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania'].filter(Boolean)) {
+    try { return spielDaten(fs.readFileSync(path.join(o, 'SCHICK.DAT'))); } catch { /* weiter suchen */ }
+  }
+  return false;
+}
+function originalTexte(nr) {
+  if (!SPIEL) return null;
+  if (!SPIEL.texte.has(nr)) {
+    const b = SPIEL.b, u32 = i => b[i] | b[i + 1] << 8 | b[i + 2] << 16 | (b[i + 3] << 24 >>> 0);
+    if (nr * 4 + 8 > b.length) return null;
+    const a = u32(nr * 4), e = u32(nr * 4 + 4); if (!(a < e && e <= b.length)) return null;
+    let s = ''; for (let i = a; i < e; i++) s += b[i] < 128 ? String.fromCharCode(b[i]) : CP437[b[i] - 128];
+    SPIEL.texte.set(nr, s.replace(/</g, '„').replace(/>/g, '“').split('\0'));   // < und > sind im Spiel die deutschen Anführungszeichen
+  }
+  return SPIEL.texte.get(nr);
+}
+
+// kleiner Rechner für die Ausdrücke in lade_text2 wahl(haus < 41, dateien.thorwal1_ltx, …): Ergebnis sind alle möglichen Werte, null = unbekannt
+function rechne(text, bind, L) {
+  const T = text.match(new RegExp(`\\d+|${WORT}(?:\\.${WORT})*|<=|>=|!=|[=<>()+,-]`, 'g')) || []; let i = 0;
+  const art = (a, b, f) => { if (!a || !b) return null; const R = new Set(); for (const x of a) for (const y of b) { R.add(f(x, y)); if (R.size > 40) return null; } return [...R]; };
+  const vgl = (a, b, f) => art(a, b, (x, y) => +f(x, y)) || [0, 1];
+  function grund() {
+    const t = T[i++]; if (t === undefined) return null;
+    if (t === '(') { const v = oder(); i++; return v; }
+    if (/^\d+$/.test(t)) return [+t];
+    if (t === '-') { const v = grund(); return v && v.map(x => -x); }
+    if (t === 'nicht') { const v = grund(); return v && [...new Set(v.map(x => +!x))]; }
+    if (ascii(t) === 'wahl' && T[i] === '(') {
+      i++; const c = oder(); i++; const a = oder(); i++; const b = oder(); i++;
+      if (c && c.every(Boolean)) return a; if (c && !c.some(Boolean)) return b;
+      return a && b ? [...new Set([...a, ...b])] : null;
+    }
+    if (T[i] === '(') { let tief = 0; do { if (T[i] === '(') tief++; else if (T[i] === ')') tief--; i++; } while (tief && i < T.length); return null; }   // anderer Aufruf: unbekannt
+    if (bind[ascii(t)]) return bind[ascii(t)];
+    const p = t.split('.'); if (p.length === 2) { const g = L.gruppen.get(ascii(p[0])); const n = g && L.namen[g].find(x => ascii(x[0]) === ascii(p[1])); if (n) return [n[1]]; }
+    return null;
+  }
+  function summe() { let v = grund(); while (T[i] === '+' || T[i] === '-') { const o = T[i++], w = grund(); v = art(v, w, o === '+' ? (x, y) => x + y : (x, y) => x - y); } return v; }
+  function vergleich() {
+    const v = summe(), o = T[i]; const F = { '=': (x, y) => x === y, '!=': (x, y) => x !== y, '<': (x, y) => x < y, '>': (x, y) => x > y, '<=': (x, y) => x <= y, '>=': (x, y) => x >= y }[o];
+    if (!F) return v; i++; return vgl(v, summe(), F);
+  }
+  function und() { let v = vergleich(); while (T[i] === 'und') { i++; const w = vergleich(); v = art(v, w, (x, y) => +(!!x && !!y)) || [0, 1]; } return v; }
+  function oder() { let v = und(); while (T[i] === 'oder') { i++; const w = und(); v = art(v, w, (x, y) => +(!!x || !!y)) || [0, 1]; } return v; }
+  try { return oder(); } catch { return null; }
+}
+
+const einzug = s => s.length - s.trimStart().length, leer = s => !s.trim() || s.trimStart().startsWith('#');
+function oben(z, i) { for (let j = i; j >= 0; j--) if (!leer(z[j]) && !einzug(z[j])) return j; return -1; }   // Kopf des Blocks
+function bindungen(z, i, L, bind) {   // aus den umgebenden "wenn x = 5" und "wenn x = 5 oder x = 7"
+  const B = { ...bind }; let tief = einzug(z[i]);
+  for (let j = i - 1; j >= 0 && tief > 0; j--) {
+    if (leer(z[j]) || einzug(z[j]) >= tief) continue;
+    tief = einzug(z[j]);
+    const w = /^\s*(?:sonst\s+)?wenn\s+(.*?)\s*(#.*)?$/.exec(z[j]); if (!w) continue;
+    const teile = w[1].split(/\s+oder\s+/), namen = new Set(), werte = [];
+    for (const t of teile) { const m = new RegExp(`^(${WORT})\\s*=\\s*(.+)$`).exec(t.trim()); if (!m) { namen.clear(); break; } namen.add(ascii(m[1])); const v = rechne(m[2], B, L); if (!v) { namen.clear(); break; } werte.push(...v); }
+    if (namen.size === 1) { const n = [...namen][0]; if (!B[n]) B[n] = werte; }
+  }
+  return B;
+}
+function ladendeFunktionen(info, re) {   // Funktionen, die selbst eine Textdatei laden, etwa pause_traveling: Name -> Ausdruck
+  const F = new Map();
+  for (const zz of Object.values(info.zeilen)) { let f = null; for (const s of zz) { const k = new RegExp(`^funktion\\s+(${WORT})\\s*(?:\\(([^)]*)\\))?`).exec(s); if (k) f = { name: k[1], angaben: (k[2] || '').split(',').map(x => ascii(x.trim())).filter(Boolean) }; else if (!leer(s) && !einzug(s)) f = null; else if (f) { const m = re.exec(s); if (m) F.set(ascii(f.name), { ausdruck: m[1], angaben: f.angaben }); } } }
+  return F;
+}
+function geladen(z, i, art, info) {   // letztes lade_text / lade_text2 auf dem Weg zu Zeile i im selben Block, auch in einer gerufenen Funktion
+  const re = new RegExp(`^\\s*${art === 'text2' ? 'lade_text2' : 'lade_text'}\\s+(.+?)\\s*(#.*)?$`); let tief = einzug(z[i]);
+  const F = (info.lader ??= {})[art] ??= ladendeFunktionen(info, re);
+  for (let j = i - 1; j >= 0; j--) {
+    if (leer(z[j])) continue;
+    const e = einzug(z[j]); if (!e) return null;
+    if (e > tief) continue; tief = e;
+    const m = re.exec(z[j]); if (m) return { ausdruck: m[1], zeile: j };
+    const f = new RegExp(`^\\s*(${WORT})\\b(?!\\s*=)\\s*(.*?)\\s*(#.*)?$`).exec(z[j]); if (f && F.has(ascii(f[1]))) { const g = F.get(ascii(f[1])); return { ausdruck: g.ausdruck, angaben: g.angaben, werte: f[2] ? f[2].replace(/^\(|\)$/g, '').split(',') : [], zeile: j }; }
+  }
+  return null;
+}
+// Nummern der Textdateien, die an Zeile i von datei für text/text2/spieltext geladen sein können
+function textQuellen(info, L, datei, i, art, bind = {}, tiefe = 0, gesehen = new Set()) {
+  const D = n => L.namen.dateien?.find(x => x[0] === n)?.[1];
+  if (art === 'spieltext') return [D('text_ltx')];
+  const z = info.zeilen[datei]; if (!z || tiefe > 5) return [];
+  const B = bindungen(z, i, L, bind), g = geladen(z, i, art, info);
+  const k = oben(z, i), kopf = k >= 0 ? z[k] : '', ereignis = /^bei\s+reiseereignis\s+(\d+)\b/.exec(kopf);
+  if (g && g.angaben) g.angaben.forEach((a, n) => { let v = g.werte[n] !== undefined ? rechne(g.werte[n], B, L) : null; if (v && v.length === 1 && v[0] === -1 && ereignis) v = [+ereignis[1]]; B[a] = v; });   // -1 = das laufende Reiseereignis
+  if (g) { const v = rechne(g.ausdruck, B, L); return v || (g.ausdruck.match(/dateien\.\w+/g) || []).map(n => D(n.slice(8))).filter(x => x !== undefined); }
+  let m;
+  if ((m = /^dungeon\s+(\d+)\b/.exec(kopf)) && art === 'text') return [D('dngs_dtx') + +m[1]];
+  if ((m = /^bei\s+reiseereignis\s+(\d+)\b/.exec(kopf))) {
+    if (art === 'text') return [D('feature_ltx')];
+    for (const [n, zz] of Object.entries(info.zeilen)) { const f = zz.findIndex(s => /^funktion\s+TRV_load_textfile\b/.test(s)); if (f >= 0) { const e = zz.findIndex((s, j) => j > f && /^\s*lade_text2\b/.test(s)); if (e > 0) return textQuellen(info, L, n, e + 1, art, { nummer: [+m[1]] }, tiefe + 1, gesehen); } }
+  }
+  const R = new Set();
+  if ((m = new RegExp(`^funktion\\s+(${WORT})`).exec(kopf)) && !gesehen.has(m[1])) {   // wer ruft die Funktion?
+    gesehen.add(m[1]); const ruf = new RegExp(`^\\s*(?:${m[1]}\\b(?!\\s*=)|.*\\b${m[1]}\\s*\\()`);
+    for (const [n, zz] of Object.entries(info.zeilen)) zz.forEach((s, j) => { if (j !== k && ruf.test(s.replace(/#.*$/, '')) && oben(zz, j) !== j) for (const x of textQuellen(info, L, n, j, art, {}, tiefe + 1, gesehen)) R.add(x); });
+  }
+  if (!R.size && art === 'text') {   // im Ort: die Textdatei der Stadt
+    const ort = B.ort || ((m = /^(\w+)\.abt$/.exec(datei)) && rechne('orte.' + m[1], {}, L));
+    if (ort) for (const o of ort) R.add(D('city_ltx') + o);
+  }
+  return [...R];
+}
+function dateiName(nr, L) {
+  const D = L.namen.dateien || [], f = D.find(x => x[1] === nr && !/^(dngs|city)_/.test(x[0]));
+  if (f) return f[0].toUpperCase().replace(/_([A-Z]+)$/, '.$1');
+  const city = D.find(x => x[0] === 'city_ltx')?.[1], dtx = D.find(x => x[0] === 'dngs_dtx')?.[1];
+  if (nr > city && nr < city + 60) { const o = L.namen.orte?.find(x => x[1] === nr - city); return (o ? o[0].toUpperCase() : `ORT ${nr - city}`) + '.LTX'; }
+  if (nr > dtx && nr < dtx + 20) return `Dungeon ${nr - dtx} (DTX)`;
+  return `Datei ${nr}`;
+}
+const zitat = t => t.split(/@|\n|\r/).map(z => '> ' + z).join('  \n');
+function originalHilfe(wort, zeile, info, L, wo) {
+  let art, n; const vor = zeile.slice(0, wo.spalte), nach = zeile.slice(wo.spalte + wort.length);
+  if (/^\d+$/.test(wort)) { const m = /\b(text2|text|spieltext)\(\s*$/.exec(vor); if (m) { art = m[1]; n = +wort; } }
+  else if (/^(text2|text|spieltext)$/.test(wort)) { const m = /^\(\s*(\d+)\s*\)/.exec(nach); if (m) { art = wort; n = +m[1]; } }
+  if (!art) return null;
+  const Q = textQuellen(info, L, wo.datei, wo.zeile, art), kopf = `**${art}(${n})**`;
+  if (!SPIEL) return `${kopf}: Text aus den Dateien des Originalspiels. Zum Anzeigen den Spielordner mit SCHICK.DAT angeben.`;
+  if (!Q.length) return `${kopf}: welche Textdatei hier geladen ist, lässt sich aus dem Skript nicht ablesen.`;
+  return kopf + Q.slice(0, 4).map(q => { const T = originalTexte(q); return `\n\n*${dateiName(q, L)}:*\n\n` + (T && T[n] !== undefined ? zitat(T[n]) : '(gibt es dort nicht)'); }).join('') + (Q.length > 1 ? '\n\nWelche gilt, hängt vom Ablauf ab.' : '');
+}
+
 /* --- Definition: eigener Name oder lade "datei" --- */
 function definition(wort, zeile, info) {
   const l = /^\s*lade\s+"([^"]+)"/.exec(zeile); if (l) return { datei: path.join(info.ordner, l[1] + '.abt'), zeile: 1 };
+  const t = /^texte\.(.+)$/i.exec(wort); if (t) { const e = info.texte.get(ascii(t[1])); return e ? { datei: path.join(info.ordner, 'texte_de.json'), zeile: e.zeile } : null; }
   const e = eigen(info, wort.split('.').pop()); return e ? { datei: path.join(info.ordner, e.datei), zeile: e.zeile } : null;
 }
 
@@ -185,5 +339,5 @@ function repoVon(ordner) {
   return null;
 }
 
-const KERN = { ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, meldungen, ordnerVon, repoVon, STICHWORT, WORT };
+const KERN = { ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, textQuellen, originalTexte, STICHWORT, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

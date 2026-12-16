@@ -10,6 +10,19 @@ Mit der Zeile `ergänzt "schicksalsklinge"` ändert der Ordner nur einzelne Teil
 
 Ohne beide Zeilen läuft der Ordner als Hauptspiel mit den normalen Spielständen. Das nutzt nur die Schicksalsklinge selbst.
 
+## Texte der Schicksalsklinge
+
+Ihre Texte gehören zum Originalspiel und liegen nicht im Repo. Das Skript nennt sie nur mit Nummer: `text(n)` und `text2(n)` aus der Textdatei, die gerade geladen ist, `spieltext(n)` aus `TEXT.LTX`. Rund 1.440 verschiedene Texte an rund 2.100 Stellen. Welche Datei gilt, entscheidet das Spiel im Lauf:
+
+| Stelle | `text` | `text2` |
+|---|---|---|
+| `dungeon n` | Textdatei des Dungeons (`DNGS.DTX` + n) | – |
+| `bei reiseereignis n` | `FEATURE.LTX` | `FEATURE1.LTX` bis `FEATURE9.LTX`, so wie `TRV_load_textfile` sie wählt |
+| Ort, Sondergebäude | Textdatei der Stadt (`CITY.LTX` + Ort) | `THORWAL1/2.LTX`, `PHEX1/2.LTX` je nach Haus, siehe `bei sondergebäude` in `handlung.abt` |
+| sonst | das letzte `lade_text` oder `lade_text2` davor, auch in einer gerufenen Funktion wie `pause_traveling` | ebenso |
+
+Die Editoren zeigen den Text, wenn die Maus über `text2(14)` steht. Sie lesen ihn aus der `SCHICK.DAT` des Spielers und raten die Datei mit diesen Regeln aus dem Skript (`textQuellen` in `editor/vscode/kern.js`). Geprüft am 16.12.2026: Von 2.088 Stellen ergeben 2.050 genau eine Datei, eine Stelle zwei, 35 keine (Gespräche und Ereignisse, deren Datei das Spiel selbst lädt). Stichproben passen zum Inhalt, etwa `text2(70)` beim Hjaldingard-Turm, wie der Kommentar in `schicksalsklinge.c`. Ungeprüft: alle anderen Stellen einzeln.
+
 ## Die Schnittstelle ändern
 
 Alles steht in `Nativ/abenteuer/befehle.txt`:

@@ -3,7 +3,7 @@
 const vscode = require('vscode'), path = require('path'), fs = require('fs'), { spawn } = require('child_process');
 const K = require('./kern');
 
-let L, kanal, meldungen, leiste, spiel = null, protokoll = '';
+let L, kanal, meldungen, leiste, spiel = null, protokoll = '', geladenAus = null;
 const infos = new Map(), laeufe = new Map(), stand = new Map();   // je Ordner: eigene Namen, laufende Prüfung, letztes Ergebnis
 const cfg = () => vscode.workspace.getConfiguration('dsaScript');
 const SPRACHE = { language: 'dsa-script' };
@@ -28,7 +28,7 @@ async function einrichten(text) {
 }
 
 /* ---------- Vorschläge, Hilfe, Angaben, Definition ---------- */
-const ART = { befehl: 'Function', merker: 'Variable', stichwort: 'Keyword', ereignis: 'Event', name: 'EnumMember', gruppe: 'Module', teil: 'Value' };
+const ART = { befehl: 'Function', merker: 'Variable', stichwort: 'Keyword', ereignis: 'Event', name: 'EnumMember', gruppe: 'Module', teil: 'Value', text: 'Text' };
 const EIGEN = { funktion: 'Function', merker: 'Variable', variable: 'Variable', zahl: 'Constant', ort: 'Class', kreuzung: 'Class', weg: 'Class', dungeon: 'Class', gegenstand: 'EnumMember', begleiter: 'EnumMember', monster: 'EnumMember', inhalt: 'Struct' };
 
 function vorschlaege(dok, pos, _t, ctx) {
@@ -52,7 +52,8 @@ function vorschlaege(dok, pos, _t, ctx) {
 
 function hilfe(dok, pos) {
   const b = dok.getWordRangeAtPosition(pos, WORTBEREICH); if (!b) return;
-  const t = K.hilfe(dok.getText(b), dok.lineAt(pos.line).text, info(dok), L);
+  const i = info(dok); if (spielordner() !== geladenAus) { geladenAus = spielordner(); K.spielDatenAus(geladenAus); }   // SCHICK.DAT für text(n) der Schicksalsklinge
+  const t = K.hilfe(dok.getText(b), dok.lineAt(pos.line).text, i, L, { datei: path.relative(i.ordner, dok.uri.fsPath).replace(/\\/g, '/'), zeile: pos.line, spalte: b.start.character });
   return t ? new vscode.Hover(new vscode.MarkdownString(t), b) : undefined;
 }
 
@@ -162,7 +163,7 @@ function activate(ctx) {
     vscode.languages.registerDefinitionProvider(SPRACHE, { provideDefinition: definition }),
     vscode.workspace.onDidSaveTextDocument(d => {
       const o = K.ordnerVon(d.uri.fsPath); if (!o) return;
-      if (d.uri.fsPath.endsWith('.abt')) infos.delete(o);
+      if (d.uri.fsPath.endsWith('.abt') || /texte_\w+\.json$/.test(d.uri.fsPath)) infos.delete(o);
       if (cfg().get('pruefenBeimSpeichern') && /\.(abt|json|png)$/i.test(d.uri.fsPath)) pruefen(o);
     }),
     vscode.window.onDidChangeActiveTextEditor(zeigeLeiste),

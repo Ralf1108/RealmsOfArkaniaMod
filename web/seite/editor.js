@@ -28,7 +28,7 @@ const Editor = (() => {
       const t = new TextDecoder().decode(M.FS.readFile(pfad(n)));
       e = { model: monaco.editor.createModel(t, sprache(n), uri(n)), gespeichert: 0 };
       e.gespeichert = e.model.getAlternativeVersionId();
-      e.model.onDidChangeContent(() => { liste(); if (n.endsWith('.abt')) infoNeu(); });
+      e.model.onDidChangeContent(() => { liste(); if (n.endsWith('.abt') || /^texte_\w+\.json$/.test(n)) infoNeu(); });
       modelle.set(n, e);
     }
     return e;
@@ -68,7 +68,7 @@ const Editor = (() => {
   // Wissen über das Abenteuer für Vorschläge, Hilfe und Gehe zu: aus den offenen Modellen, sonst aus den Dateien
   function infoNeu() {
     const texte = {};
-    for (const n of dateien().filter(n => n.endsWith('.abt') && !n.includes('/'))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
+    for (const n of dateien().filter(n => n.endsWith('.abt') && !n.includes('/') || /^texte_\w+\.json$/.test(n))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
     info = DSAKern.abenteuer(ordner, texte);
   }
 
@@ -186,7 +186,7 @@ const Editor = (() => {
     monaco.languages.registerHoverProvider('dsa', {
       provideHover(model, pos) {
         const w = model.getWordAtPosition(pos); if (!w) return null;
-        const h = DSAKern.hilfe(w.word, model.getLineContent(pos.lineNumber), info, L);
+        const h = DSAKern.hilfe(w.word, model.getLineContent(pos.lineNumber), info, L, { datei: nameVon(model.uri), zeile: pos.lineNumber - 1, spalte: w.startColumn - 1 });
         return h ? { contents: [{ value: h }], range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: w.startColumn, endColumn: w.endColumn } } : null;
       },
     });
@@ -237,6 +237,7 @@ const Editor = (() => {
     monaco = await monacoLaden();
     if (!L) spracheAnmelden(await (await fetch('editor/befehle.json')).json());
     infoNeu();
+    try { if (opt.spieldaten) DSAKern.spielDaten(M.FS.readFile(opt.spieldaten)); } catch { /* ohne SCHICK.DAT keine Texte der Schicksalsklinge */ }
     ed = monaco.editor.create($('ed-monaco'), { theme: 'dsa', automaticLayout: true, fontSize: 14, minimap: { enabled: false }, tabSize: 2, insertSpaces: true, detectIndentation: false, wordWrap: 'on', scrollBeyondLastLine: false, editContext: false, unicodeHighlight: { ambiguousCharacters: false } });
     ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, speichern);
     zeigen(dateien().includes('start.abt') ? 'start.abt' : dateien().find(n => TEXT.test(n)));

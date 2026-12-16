@@ -186,7 +186,7 @@ function editorStarten(a) {
   document.querySelector('#leiste [data-editor]').hidden = false;
   document.querySelector('#leiste [data-editor]').addEventListener('click', () => umschalten(false));
   $('ed-zum-spiel').addEventListener('click', () => umschalten(true));
-  Editor.starten({ M, ordner: '/abenteuer/' + a.ordner, titel: a.titel, herunterladen: () => zipHerunterladen(a), veraendert: () => { VERAENDERT = true; standMerken(a).catch(e => console.warn('Stand nicht gemerkt', e)); } })
+  Editor.starten({ M, ordner: '/abenteuer/' + a.ordner, spieldaten: ORDNER + '/SCHICK.DAT', titel: a.titel, herunterladen: () => zipHerunterladen(a), veraendert: () => { VERAENDERT = true; standMerken(a).catch(e => console.warn('Stand nicht gemerkt', e)); } })
     .catch(e => { $('ed-status').textContent = 'Editor geht nicht: ' + e.message; $('ed-status').className = 'schlecht'; });
 }
 

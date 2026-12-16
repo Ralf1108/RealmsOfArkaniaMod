@@ -8,10 +8,33 @@ const pruef = (was, gut, zeig) => { if (!gut) { schlecht++; console.log('FEHLER:
 const labels = r => r.liste.map(v => v.label);
 
 const vorlage = K.abenteuer(path.join(REPO, 'abenteuer/vorlage'));
-pruef('Fassung', vorlage.fassung === 100, vorlage.fassung);
+pruef('Fassung', vorlage.fassung === 101, vorlage.fassung);
 pruef('eigene Namen', ['auftrag', 'ring_gefunden', 'witwe', 'dorf', 'keller'].every(n => vorlage.eigene.some(e => e.name === n)), vorlage.eigene.map(e => e.name));
 pruef('Funktion mit Angaben', vorlage.eigene.find(e => e.name === 'witwe').angaben.join() === 'satz');
 pruef('Kommentar', vorlage.eigene.find(e => e.name === 'auftrag').kommentar.startsWith('0 = noch nicht'));
+
+// Texte aus texte_de.json
+pruef('Texte gelesen', vorlage.texte.get('ankunft')?.text.startsWith('Euer Weg'), [...vorlage.texte.keys()]);
+let t = K.vorschlaege('  ausgabe texte.an', vorlage, L); pruef('texte.: Namen aus texte_de.json', t.teil === 'an' && labels(t).includes('ankunft') && !labels(t).includes('seil'), labels(t));
+pruef('texte. als Gruppe', labels(K.vorschlaege('  aus', vorlage, L)).includes('texte.'));
+let ht = K.hilfe('texte.ankunft', '  ausgabe texte.ankunft', vorlage, L); pruef('Hilfe zu texte.ankunft zeigt den Text', /Euer Weg führt/.test(ht) && /texte_de\.json, Zeile \d+/.test(ht), ht);
+pruef('Hilfe zu unbekanntem Text', /steht nicht in texte_de\.json/.test(K.hilfe('texte.gibtsnicht', '', vorlage, L)));
+const dt = K.definition('texte.ankunft', '  ausgabe texte.ankunft', vorlage); pruef('Gehe zu texte_de.json', dt && dt.datei.endsWith('texte_de.json') && dt.zeile > 1, dt);
+const bs = K.abenteuer(path.join(REPO, 'test/abenteuer/bausteine'));
+pruef('Übersetzung in der Hilfe', /\*en:\* > The fire eye/.test(K.hilfe('texte.feuerauge_glueht', '', bs, L)), K.hilfe('texte.feuerauge_glueht', '', bs, L));
+
+// Texte der Schicksalsklinge: welche Datei gilt wo (ohne Spieldaten prüfbar), der Text selbst nur mit SCHICK.DAT
+const sk = K.abenteuer(path.join(REPO, 'abenteuer/schicksalsklinge')), D = n => L.namen.dateien.find(x => x[0] === n)[1];
+const stelle = (d, s) => sk.zeilen[d].findIndex(z => z.includes(s));
+pruef('text2 in Phexcaer: über den Aufruf im Sondergebäude', K.textQuellen(sk, L, 'phexcaer.abt', stelle('phexcaer.abt', 'text2(14)'), 'text2').join() === String(D('phex1_ltx')));
+pruef('text2 in Thorwal, Haus 35: wahl(haus < 41, …)', K.textQuellen(sk, L, 'handlung.abt', stelle('handlung.abt', 'text2(70)'), 'text2').join() === String(D('thorwal1_ltx')));
+pruef('text2 im Reiseereignis 53: FEATURE3', K.textQuellen(sk, L, 'reise_053_066.abt', stelle('reise_053_066.abt', 'text2('), 'text2').join() === String(D('feature3_ltx')));
+pruef('text im Dungeon 1', K.textQuellen(sk, L, 'dng01_totenschiff.abt', stelle('dng01_totenschiff.abt', 'ausgabe text('), 'text').join() === String(D('dngs_dtx') + 1));
+pruef('text2 nach pause_traveling: WILD.LTX', K.textQuellen(sk, L, 'reise_begegnungen.abt', stelle('reise_begegnungen.abt', 'frage_pflicht(text2(0)'), 'text2').join() === String(D('wild_ltx')));
+pruef('spieltext: TEXT.LTX', K.textQuellen(sk, L, 'dng01_totenschiff.abt', 0, 'spieltext').join() === String(D('text_ltx')));
+const daten = K.spielDatenAus(), z14 = '  antwort = frage_pflicht(text2(14), text2(15))'; ht = K.hilfe('14', z14, sk, L, { datei: 'phexcaer.abt', zeile: stelle('phexcaer.abt', 'text2(14)'), spalte: z14.indexOf('14') });
+if (daten) pruef('Text aus SCHICK.DAT', /PHEX1\.LTX/.test(ht) && /STADTHAUS/.test(ht), ht);
+else pruef('ohne SCHICK.DAT ein Hinweis', /Spielordner/.test(ht), ht);
 
 // Vorschläge
 let r = K.vorschlaege('  gib gegenstände.se', vorlage, L);
@@ -29,7 +52,8 @@ pruef('eigener Merker', r.liste.some(v => v.label === 'auftrag' && v.art === 'ei
 pruef('Stichwort', labels(r).includes('wenn')); pruef('Gruppe als Vorschlag', labels(r).includes('gegenstände.'));
 r = K.vorschlaege('  wenn janein(', vorlage, L); pruef('Befehl im Ausdruck mit Klammern', r.liste.find(v => v.label === 'janein')?.snippet === 'janein(${1:frage})');
 pruef('leere Zeile: alles', labels(K.vorschlaege('    ', vorlage, L)).includes('ausgabe'));
-pruef('ab 1.1 fehlt in 1.0', !labels(K.vorschlaege('  ', vorlage, L)).includes('springe') && labels(K.vorschlaege('  ', vorlage, L)).includes('gib'));
+const alt = { ...vorlage, fassung: 100 };   // ein Abenteuer mit dsa_script 1.0
+pruef('ab 1.1 fehlt in 1.0', !labels(K.vorschlaege('  ', alt, L)).includes('springe') && labels(K.vorschlaege('  ', alt, L)).includes('gib'));
 pruef('nach Leerzeichen nichts', K.vorschlaege('  ausgabe ', vorlage, L, true).liste.length === 0);
 pruef('nach bei und Leerzeichen: Ereignisse', K.vorschlaege('bei ', vorlage, L, true).liste.length > 10);
 const neu = { ...vorlage, fassung: 101, intern: true };
@@ -52,7 +76,7 @@ h = K.hilfe('gegenstände.seil', '  gib gegenstände.seil', vorlage, L); pruef('
 h = K.hilfe('zeit_tag', 'bei zeit_tag', vorlage, L); pruef('Hilfe Ereignis', h && h.includes('Mitternacht'), h);
 h = K.hilfe('auftrag', '  wenn auftrag', vorlage, L); pruef('Hilfe eigener Merker', h && h.includes('merker auftrag') && h.includes('start.abt, Zeile'), h);
 h = K.hilfe('x', '  wenn x = 3', vorlage, L); pruef('Hilfe Merker des Spiels', h && h.includes('nur lesen'), h);
-h = K.hilfe('springe', '  springe 1', vorlage, L); pruef('Hilfe: noch nicht in 1.0', h && h.includes('noch nicht'), h);
+h = K.hilfe('springe', '  springe 1', alt, L); pruef('Hilfe: noch nicht in 1.0', h && h.includes('noch nicht'), h);
 h = K.hilfe('wenn', '  wenn a', vorlage, L); pruef('Hilfe Stichwort', h && h.includes('Bedingung'));
 
 // Definition

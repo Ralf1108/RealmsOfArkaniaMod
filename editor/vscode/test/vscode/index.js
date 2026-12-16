@@ -22,7 +22,7 @@ exports.run = async function () {
     const art = (wort, nr = 0) => (T.filter(t => t.c.trim() === wort)[nr] || {}).t || '';
     const farbe = { ausgabe: 'support.function', wenn: 'keyword.control', merker: 'storage.type', '# 0 = noch nicht gefragt, 1 = angenommen': 'comment', dorf: 'entity.name', seil: '', 'gesichter': 'support.class', alte_frau: 'variable.other.constant', zurück: 'keyword.control', ort: 'storage.type' };
     for (const [w, sc] of Object.entries(farbe)) if (sc) pruef('Farbe ' + w, art(w).includes(sc), art(w));
-    pruef('Farbe Text', T.some(t => t.c.startsWith('"Euer Weg') && t.t.includes('string.quoted')), T.find(t => t.c.includes('Euer Weg')));
+    pruef('Farbe Text', T.some(t => t.c.startsWith('"Der Keller') && t.t.includes('string.quoted')), T.find(t => t.c.includes('Der Keller')));
 
     // erste Prüfung beim Öffnen: in Ordnung
     const leiste = await bis(() => ext.exports.stand(ordner), 30);
@@ -45,12 +45,15 @@ exports.run = async function () {
     const s = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', uri, ende(), ',');
     pruef('Angaben zu dialog', s && s.signatures[0].label.startsWith('dialog(porträt') && s.activeParameter === 2, s && { l: s.signatures[0]?.label, a: s.activeParameter });
 
-    const za = suche(/^\s*ausgabe "/);
+    const za = suche(/^\s*ausgabe texte\.ankunft/);
     const h = await vscode.commands.executeCommand('vscode.executeHoverProvider', uri, new vscode.Position(za, dok.lineAt(za).firstNonWhitespaceCharacterIndex + 2));
     const ht = h.flatMap(x => x.contents.map(c => c.value || String(c))).join('\n');
     pruef('Hilfe zu ausgabe', ht.includes('Textfenster'), ht);
+    const h2 = await vscode.commands.executeCommand('vscode.executeHoverProvider', uri, new vscode.Position(za, dok.lineAt(za).text.indexOf('ankunft')));
+    const ht2 = h2.flatMap(x => x.contents.map(c => c.value || String(c))).join('\n');
+    pruef('Hilfe zu texte.ankunft zeigt den Text', ht2.includes('Euer Weg'), ht2);
 
-    const zw = suche(/^\s+witwe "/);
+    const zw = suche(/^\s+witwe /);
     const d = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', uri, new vscode.Position(zw, dok.lineAt(zw).firstNonWhitespaceCharacterIndex + 1));
     pruef('Gehe zur Funktion witwe', d.length && d[0].range.start.line === suche(/^funktion witwe/), d.map(x => x.range?.start.line ?? x.targetRange?.start.line));
 

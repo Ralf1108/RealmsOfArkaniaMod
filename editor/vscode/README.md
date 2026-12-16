@@ -7,6 +7,7 @@ Abenteuer für die Schicksalsklinge (RealmsOfArkaniaMod) schreiben, während das
 - **Farben** für `.abt`-Dateien: Befehle, Stichwörter, Texte, Kommentare, Namen wie `gegenstände.seil`.
 - **Vorschläge** beim Tippen (Strg+Leertaste): alle Befehle mit ihren Angaben, Merker, Stichwörter und die eigenen Namen des Abenteuers (Merker, Funktionen, Orte, Dungeons, Gegenstände). Nach `gegenstände.` die Gegenstände, nach `bei ` die Ereignisse. Was es erst in einer neueren Fassung gibt (`dsa_script 1.1`) oder nur mit `nutzt intern`, fehlt.
 - **Hilfe**, wenn die Maus über einem Wort steht, und die **Angaben** eines Befehls beim Tippen von `(` und `,`.
+- **Texte:** Nach `texte.` alle Namen aus `texte_de.json`, über `texte.name` der Text samt Übersetzungen, F12 springt in die Datei. In der Schicksalsklinge zeigt die Maus über `text2(14)` den Text aus der `SCHICK.DAT` des Spielordners (Einstellung `dsaScript.spielordner`, sonst `DSA_GAME_DIR`, sonst der Ordner von GOG).
 - **Gehe zu Definition** (F12) bei eigenen Funktionen, Merkern, Orten und bei `lade "datei"`.
 - **Bausteine** für häufige Blöcke: `abenteuer`, `ort`, `dungeon`, `stelle`, `truhe`, `gebäude`, `funktion`, `frage`, `dialog`, `gegenstand`, `weg`, …
 - **Prüfung beim Speichern:** `abenteuer/pruefen.mjs` läuft im Hintergrund, Fehler sind rot unterstrichen, Hinweise gelb. Unten in der Leiste steht das Ergebnis, ein Klick prüft neu.
