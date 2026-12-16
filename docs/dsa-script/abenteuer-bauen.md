@@ -238,6 +238,8 @@ Nativ\build\SCHICK_PORT.EXE --abenteuer abenteuer\muehle --fenstermodus
 - Ein umbenannter Merker verliert beim Neuladen seinen Wert, wie bei einer neuen Version ohne `umstellung`.
 - Im Fenster der Eingabeaufforderung steht nach jedem Neuladen eine Zeile „Neu geladen“ mit der Dauer.
 
+Bequemer geht es mit der Erweiterung für VS Code in `editor/vscode/`: Farben, Vorschläge, Hilfe, Fehler beim Speichern und ein Knopf, der das Spiel so startet. Installieren mit `python editor/vscode/packen.py --einbauen`, Bedienung in [ihrer README](../../editor/vscode/README.md).
+
 ## Testen
 
 ```

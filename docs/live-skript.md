@@ -1,6 +1,6 @@
 # Plan: Abenteuer bearbeiten, während das Spiel läuft
 
-Stand 16.12.2026. Stufe 1 ist gebaut, Stufe 2 und 3 nicht. Was unter „Was es schon gibt“ über den Code steht, stammt aus dem Lesen von `Nativ/abenteuer/skript.c`, `skript.h`, `abenteuer.c`, `abenteuer/pruefen.mjs` und `web/seite/start.js`, nicht aus Versuchen.
+Stand 16.12.2026. Stufe 1 und 2 sind gebaut, Stufe 3 nicht. Was unter „Was es schon gibt“ über den Code steht, stammt aus dem Lesen von `Nativ/abenteuer/skript.c`, `skript.h`, `abenteuer.c`, `abenteuer/pruefen.mjs` und `web/seite/start.js`, nicht aus Versuchen.
 
 ## Ziel
 
@@ -63,17 +63,20 @@ Bedienung für Autoren: [abenteuer-bauen.md, Neu laden](dsa-script/abenteuer-bau
 - Wird ein Bild (PNG) geändert, ohne neu zu laden, und ist es kaputt, beendet das Spiel sich beim Anzeigen wie bisher. Neu laden prüft alle Bilder vorher.
 - Fallen Wege der eigenen Welt weg, bleiben ihre alten Einträge in der Tabelle des Spiels stehen, erreichbar sind sie nicht mehr.
 
-### Stufe 2: Erweiterung für VS Code
+### Stufe 2: Erweiterung für VS Code (gebaut am 16.12.2026)
 
-Eigener Ordner im Repo, etwa `editor/vscode/`.
+Ordner `editor/vscode/`, Bedienung und Einstellungen in seiner [README](../editor/vscode/README.md). Reines JavaScript ohne fremde Pakete und ohne Übersetzen. `kern.js` enthält alles, was VS Code nicht braucht, `extension.js` verbindet es mit dem Editor.
 
-- **Farben:** Grammatik für `.abt` (Schlüsselwörter, Texte, Zahlen, Kommentare, `bei …`-Blöcke).
-- **Vorschläge und Hilfe:** `skript_tabellen.py` schreibt zusätzlich eine JSON-Liste aller Befehle und Merker mit Angaben, Beschreibung und Fassung (`@1.1`). Die Erweiterung schlägt daraus vor und zeigt die Beschreibung, wenn die Maus über einem Wort steht. Eigene Namen aus dem Abenteuer (Orte, Merker, Funktionen) kommen später dazu.
-- **Fehler:** Beim Speichern `node abenteuer/pruefen.mjs <ordner>` aufrufen, die Zeilen „Fehler: Datei, Zeile n: …“ und „Hinweis: …“ als Markierungen zeigen. Die Prüfung braucht den Bau aus `test/abenteuer/bauen.py` und die Spieldaten in `DSA_GAME_DIR`.
-- **Spiel starten:** ein Befehl in VS Code, der `SCHICK_PORT.EXE --abenteuer <ordner>` mit Beobachten startet.
-- **Vorlagen:** Bausteine für häufige Blöcke, etwa Ort, Ereignis, Frage, Truhe.
+- **Farben:** TextMate-Grammatik `syntaxes/dsa-script.tmLanguage.json`. Einrücken nach Blockzeilen und Falten nach Einrückung in `language-configuration.json`.
+- **Vorschläge, Hilfe, Angaben:** `Nativ/tools/skript_tabellen.py` schreibt `editor/vscode/befehle.json` mit allen Befehlen, Merkern, Ereignissen (Beschreibung aus `ereignisse.md`), Namen und Teilen von Truhen. Was die Fassung aus `dsa_script` noch nicht kennt oder `nutzt intern` braucht, schlägt die Erweiterung nicht vor. Eigene Namen (Merker, Funktionen mit Angaben, Orte, Wege, Dungeons, Gegenstände) liest sie aus den `.abt`-Dateien des Ordners, dazu „Gehe zu Definition“.
+- **Prüfung:** nach jedem Speichern einer `.abt`-, `.json`- oder `.png`-Datei `abenteuer/pruefen.mjs <ordner>` mit dem Node von VS Code (`ELECTRON_RUN_AS_NODE`). Fehler rot, Hinweise gelb, Ergebnis in der Statusleiste. Eine neue Prüfung bricht die laufende ab.
+- **Spiel:** `SCHICK_PORT.EXE --abenteuer <ordner> --fenstermodus` mit `DSA_BEOBACHTEN=1`, Ausgabe im Bereich „DSA Script“. Speichern löst so das Neuladen aus Stufe 1 aus.
+- **Bausteine:** `snippets/dsa-script.json`.
+- **Installieren:** `python editor/vscode/packen.py --einbauen` packt eine `.vsix` ohne npm und schreibt das Repo als Vorgabe für `dsaScript.repo` hinein.
 
-Erst wenn das trägt, lohnt ein Sprachserver (LSP), etwa für „Gehe zu Definition“ bei eigenen Funktionen und Merkern.
+**Geprüft:** `node editor/vscode/test/kern_test.js` (Vorschläge, Hilfe, Angaben, eigene Namen, Meldungen, Grammatik, Einrücken). `node editor/vscode/test/vscode_test.js` startet ein echtes VS Code mit leerem Profil: Sprache, Farben (über den inneren Befehl `_workbench.captureSyntaxTokens`), Vorschläge, Bausteine, Angaben, Hilfe, Definition, Fehler nach Speichern und wieder weg, mit `DSA_PROGRAMM` auch Spiel starten und beenden. **Nicht geprüft:** eine längere Sitzung von Hand, Linux und macOS.
+
+**Grenzen:** Die eigenen Namen kommen aus einfachen Mustern je Zeile, nicht aus dem Übersetzer des Spiels. Werte, die erst in einem Block entstehen (`held = …`), kennt die Erweiterung nicht. Ein Sprachserver mit dem Übersetzer des Spiels (als WebAssembly) würde das lösen, lohnt aber erst, wenn das hier nicht reicht.
 
 ### Stufe 3: Komfort (Ideen)
 
