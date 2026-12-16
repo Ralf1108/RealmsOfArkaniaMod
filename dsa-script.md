@@ -111,6 +111,7 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 - **So früh wie möglich prüfen:** Was beim Laden feststeht, gehört in die Prüfung beim Laden, nicht erst in den Ablauf. Sicher falsch ist ein Fehler, nur verdächtig ist ein Hinweis.
 - **Jede neue Regel** bekommt einen Fall in `test/abenteuer/pruefung.mjs` und darf in der Schicksalsklinge keinen Fehler melden. Meldet sie dort einen, ist meist die Regel falsch.
 - **Karten** liest `pruefung.c` so, wie das Spiel sie sieht. Deshalb gilt dieselbe Regel für eigene und für Originalkarten.
+- **Die Sprache beschreibt das Abenteuer, nicht das Spiel von heute:** Grenzen des alten Codes, etwa vier Hausformen, ein Byte je Gegenstand in Truhen oder 20 Einträge in einer Auswahl, gehören nicht in die Sprache. Das Skript darf mehr verlangen. Kann das Spiel es noch nicht, meldet die Prüfung einen **Hinweis**, und das Spiel nimmt einen Ersatz, zum Beispiel wieder die erste Hausform. Es gibt keinen Fehler und keinen Absturz. Später kann das Spiel aufholen, ohne dass sich ein Abenteuer ändert.
 - **Quelle/** bleibt unberührt, wenn es anders geht. Das Werkzeug schaltet die Prüfung deshalb mit der Umgebungsvariablen `DSA_PRUEFEN` ein und nicht mit einem neuen Schalter im Spiel.
 
 Tests nach einer Änderung, alle müssen BESTANDEN melden:
@@ -162,6 +163,20 @@ Ihre Skripte wurden am 15.12.2026 auf Wiederholungen durchgesehen.
 | Wasserfass, Leiche durchsuchen, Grube mit Seil | bleiben innen. `stelle … einmal` mit `beute_text` und `grube` reicht |
 
 Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl für Zufallszahl dem Original gleichen.
+
+## Plan: Gegenstände über Abenteuer hinweg
+
+Stand 16.12.2026. Ziel: Ein Held bringt einen eigenen Gegenstand, etwa das Feuerauge aus Al'Anfa, in ein anderes Abenteuer mit, und dort funktioniert er.
+
+**Grundsatz:** Namen gelten überall, Nummern nur in einem Spielstand. Der Gegenstand reist mit einem Steckbrief. Was er bewirkt, entscheidet das Abenteuer, in dem er gerade ist.
+
+1. **Kürzel und volle Namen.** Jedes eigenständige Abenteuer hat ein Kürzel, ohne Angabe der Name seines Ordners: `kürzel al_anfa`. Ein eigener Gegenstand heißt dann überall `al_anfa.feuerauge`, im eigenen Skript reicht weiter `gegenstände.feuerauge`.
+2. **Nummern beim Laden.** Der Spielstand führt eine Tabelle „Nummer = voller Name, Steckbrief“. Beim Laden vergibt das Spiel die Nummern neu und stellt Helden und Truhen um. Damit dürfen eigene Gegenstände im Skript auch umsortiert oder entfernt werden. Truhen eigener Abenteuer speichern Gegenstände nicht mehr als ein Byte, sodass auch eigene hineinpassen. Die Truhen der Schicksalsklinge bleiben, wie sie sind, weil sie im Spielstand des Originals stehen.
+3. **Heldenübergabe.** Am Ende eines Abenteuers (`abenteuer_ende`) schreibt das Spiel die Gruppe in eine Datei neben die Spielstände. Darin stehen die Helden und zu jedem eigenen Gegenstand sein Steckbrief: voller Name, Anzeigename, Artikel, Vorbild, Gewicht, Preis und das eigene Bild. Ein anderes Abenteuer bietet beim Start „Helden übernehmen“ an. Das abgebende Abenteuer muss dafür nicht mehr vorhanden sein.
+4. **`kennt`.** Ein Abenteuer nennt fremde Gegenstände, auf die es reagiert: `kennt al_anfa.feuerauge`. Danach gehen `gegenstände.al_anfa.feuerauge`, `bei gegenstand_benutzt` und alle Befehle mit Gegenständen. Unbekannte fremde Gegenstände bleiben gewöhnliche Gegenstände nach ihrem Vorbild. Das Skript des abgebenden Abenteuers läuft nie mit, ein Nur-Ressourcen-Laden gibt es bewusst nicht, weil Merker, Orte und Ereignisse zweier Abenteuer kollidieren würden.
+5. **Eigene Gegenstandsbilder.** In `ressourcen.json` unter `"gegenstände"`: PNG mit 16×16 Bildpunkten. Das Spiel bildet sie auf die 32 Farben der Gegenstandsbilder ab. Das Bild reist im Steckbrief mit.
+
+Probe: Al'Anfa beginnen, das Feuerauge bekommen, das Abenteuer beenden und mit derselben Gruppe die Mühle beginnen. Das Feuerauge muss im Gepäck liegen und mit seinem Bild zu sehen sein.
 
 ## Was wir gelernt haben
 
