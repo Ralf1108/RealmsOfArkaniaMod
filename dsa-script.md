@@ -164,9 +164,9 @@ Ihre Skripte wurden am 15.12.2026 auf Wiederholungen durchgesehen.
 
 Die Skripte der Schicksalsklinge bleiben, wie sie sind: Sie müssen Zufallszahl für Zufallszahl dem Original gleichen.
 
-## Plan: Gegenstände über Abenteuer hinweg
+## Gegenstände über Abenteuer hinweg
 
-Stand 16.12.2026. Ziel: Ein Held bringt einen eigenen Gegenstand, etwa das Feuerauge aus Al'Anfa, in ein anderes Abenteuer mit, und dort funktioniert er.
+**Gebaut am 16.12.2026**, alle fünf Punkte. Beschrieben in [sprache.md](docs/dsa-script/sprache.md#gegenstände-über-abenteuer-hinweg), geprüft mit `test/abenteuer/uebergabe` (Gruppe aus `test/abenteuer/bausteine`) und im Browser mit Al'Anfa und der Mühle. Abweichend vom Plan: Das Kürzel kommt ohne Angabe aus dem Titel, nicht aus dem Ordner, und das Bild reist als PNG-Datei, nicht umgewandelt. Ziel war: Ein Held bringt einen eigenen Gegenstand, etwa das Feuerauge aus Al'Anfa, in ein anderes Abenteuer mit, und dort funktioniert er.
 
 **Grundsatz:** Namen gelten überall, Nummern nur in einem Spielstand. Der Gegenstand reist mit einem Steckbrief. Was er bewirkt, entscheidet das Abenteuer, in dem er gerade ist.
 
@@ -201,6 +201,11 @@ Probe: Al'Anfa beginnen, das Feuerauge bekommen, das Abenteuer beenden und mit d
 - **Schwarz in eigenen Ortsbildern:** Farbe 0 der Ortsbilder malt das Spiel auch um das Bild herum. Ein eigenes Bild, dessen erste Farbe Weiß war, machte den ganzen Rand weiß. Jetzt ist Farbe 0 immer Schwarz, ein eigenes Bild hat dafür höchstens 31 andere Farben. Gesehen im Browser bei Al'Anfa.
 - **Ein Abenteuer aus vielen Räumen:** Al'Anfa Teil 3 legt jeden Gang auf eine eigene Ebene und verbindet sie mit `springe`. Der Block `bilder` im Dungeon gibt jeder Ebene ihr Aussehen. Das Prüfwerkzeug beendet `geh`, sobald eine `stelle` die Gruppe versetzt. So lassen sich auch Rutschen und verschlossene Türen durchspielen.
 
+- **Kürzel aus dem Titel, nicht aus dem Ordner:** Zuerst kam das Kürzel aus dem Namen des Ordners. Im Browser und im Test heißt der aber immer `ABENTEUER`, so bekamen alle Abenteuer dasselbe Kürzel `abenteuer`. Der Titel steht dagegen überall gleich. Er wird erst in `vereinbarungen()` gelesen, die vollen Namen braucht es aber vorher, darum sucht `volle_namen()` die Zeile `abenteuer "…"` selbst.
+- **Bild roh speichern:** Im Spielstand und in der Übergabe steht die PNG-Datei unverändert, umgewandelt wird bei jedem Laden. Wie das Spiel Bilder zeigt, darf sich so später ändern. Grenze: Der Spielstand des Originals nimmt jede Datei aus `TEMP/` nur bis 64 KB auf (`uint16_t` in `seg026.c`). Darum höchstens 4 KB je Bild, und wird es eng, reist der Gegenstand mit dem Bild seines Vorbilds.
+- **Farben der Gegenstandsbilder:** Alle Gegenstandsbilder teilen sich 31 feste Farben (`g_palette_unknown4`). Dunkelrot fehlt darin, ein dunkelrotes PNG wird rotbraun. `python abenteuer/bild.py gegenstand` zeigt vorher genau, was das Spiel daraus macht.
+- **Die Truhen der Schicksalsklinge:** Beim Umbau auf 2 Bytes je Gegenstand liefen Truhen, deren Inhalt ein Merker des Spiels ist, ins Leere: Der neue Weg kennt nur eigene `inhalt`. Gefunden hat es der Vollvergleich (50 Abweichungen, nur Truhen). Jetzt nimmt `truhe_beute()` für Merker des Spiels wieder den alten Weg mit 1 Byte.
+- **Grenzen des Spiels sind Hinweise:** Mehr als vier Hausformen schreibt die Sprache einfach hin (`"haus": 5`). Das Spiel von heute zeigt Form 1, die Prüfung sagt es als Hinweis (`daten_hinweis()`). So muss kein Abenteuer geändert werden, wenn das Spiel mehr kann.
 - **`anzahl_gruppe` zählte Stapel, nicht Stücke:** Drei Proviantpakete auf einem Platz galten als eins, so rechnet das Original. Gefunden hat es erst der Test von `nimm_gruppe`. Jetzt zählen `anzahl_held` und `anzahl_gruppe` Stücke, die alte Zählung heißt `stapel_held` und `stapel_gruppe` und ist innen.
 - **Kampfprüfung kam zu spät:** Das Spiel liest die Liste der Kämpfe erst beim ersten Kampf. Eine Prüfung an dieser Stelle merkt beim Start nichts. Jetzt läuft sie gleich nach dem Laden.
 - **Wer sicher gehen will, baut den Fehler ein:** Aufgefallen ist das nur, weil ein absichtlich falsch gesetzter Gegner keine Meldung auslöste.

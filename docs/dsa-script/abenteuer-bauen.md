@@ -332,6 +332,7 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"stadt": [x, y]` | in der Stadt dorthin laufen, nur über Straßen |
 | `"hinein": [x, y]` | das Haus oder den Wegweiser auf dem Nachbarfeld betreten. Ein Wegweiser führt auf die Reise, sie läuft bis zur Ankunft |
 | `"truhe": [x, y]` | die Truhe auf dem Nachbarfeld öffnen und alles nehmen |
+| `"übernimm": "../anderes"` | erst ein anderes Abenteuer bis `abenteuer_ende` spielen, nach seiner `loesung.json`, dann hier mit HELDEN ÜBERNEHMEN beginnen. Mit einem Test von dort: `["../anderes", "Name des Tests"]`. Steht als erster Schritt |
 | `"antworte": {"Teil der Frage": "Teil der Antwort"}` | gilt für diesen Schritt, alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
 | `"erwarte": "TEXT"` | nur in `test.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
 | `"pruefe": {"merker": 1}` | nur in `test.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |

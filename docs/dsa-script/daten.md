@@ -104,7 +104,7 @@ Der Name der Stadt steht im Skript bei `ort`, nicht hier.
 |---|---|
 | `art` | **Pflicht**, siehe nächste Tabelle |
 | `name` | Aufschrift, **Pflicht** außer bei `markt` und `wegweiser`. Mit diesem Namen spricht das Skript das Haus an: `gebäude "Rehkeule"` |
-| `haus` | Aussehen 1 bis 4, sonst 1. Tempel haben ihr eigenes |
+| `haus` | Aussehen ab 1, ohne Angabe 1. Tempel haben ihr eigenes. Das Spiel von heute kennt 4 Hausformen: Für eine höhere Zahl zeigt es Form 1, die Prüfung gibt einen Hinweis |
 | `tür` | Richtung der Tür. Ohne Angabe nimmt das Spiel die erste Straße in der Reihenfolge süd, ost, west, nord |
 | `gott` | nur `tempel`, **Pflicht** |
 | `nummer` | `wegweiser`: die Zahl hinter dem Ort bei `von ... nach`, sonst wird durchgezählt. `sonder`: 1 bis 255, **Pflicht** |
@@ -330,7 +330,8 @@ Eigene Bilder kommen zu denen des Spiels dazu, sie ersetzen keines. `ressourcen.
 {
  "karte": "karte.png",
  "bilder": {"borontempel": "borontempel.png"},
- "gesichter": {"gubbruz": "gubbruz.png"}
+ "gesichter": {"gubbruz": "gubbruz.png"},
+ "gegenstände": {"feuerauge": "feuerauge.png"}
 }
 ```
 
@@ -340,6 +341,7 @@ Im Skript heißen sie dann wie die des Spiels: `bild bilder.borontempel`, `gesic
 |---|---|---|---|
 | `bilder` | 208 x 135, ganz deckend | höchstens 31 beliebige und Schwarz. Schwarz ist immer Farbe 0, mit ihr malt das Spiel die Oberfläche um das Bild | ab 37, hinter den 36 des Spiels |
 | `gesichter` | 32 x 32 | jede Farbe wird zur nächsten der 32 festen Porträtfarben des Spiels | ab 71, hinter den 71 des Spiels |
+| `gegenstände` | 16 x 16, durchsichtig erlaubt | jede Farbe wird zur nächsten der 31 Farben der Gegenstandsbilder, durchsichtig bleibt durchsichtig. Höchstens 4 KB | nur für Gegenstände aus `gegenstand`. Die Datei reist unverändert im Spielstand und in der Übergabe mit |
 | `karte` | 320 x 200, ganz deckend | höchstens 31 beliebige, die 32. ist die rote Reisespur des Spiels | ersetzt die Landkarte des Spiels |
 
 - **Namen:** Kleinbuchstaben, Ziffern und `_`. Einen Namen, den es im Spiel schon gibt, etwa `bilder.tempel`, meldet die Prüfung als Fehler. Je Gruppe gehen 100 eigene.
@@ -393,8 +395,8 @@ Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türki
 | Landkarte | eigene als PNG, siehe oben. Größer als der Bildschirm, mit Ausschnitt, der der Gruppe folgt, geht noch nicht |
 | Startgruppe | kommt aus dem Spiel |
 | Musik | die 12 Stücke des Spiels. Das Skript wählt eines mit `musik musikstücke.kampf`, bis das Spiel beim nächsten Haus, Ort, Dungeon oder Kampf selbst wechselt. Eigene Stücke gehen noch nicht |
-| Aussehen der Städte | ein eigener Satz je Stadt geht, siehe oben. Mehr als vier Hausformen gibt es nicht |
-| Gegenstände | eigene mit Name, Gewicht, Preis und Wirkung, Bild und Art von einem des Spiels, siehe [sprache.md](sprache.md#eigene-gegenstände). Eigene Bilder für Gegenstände gehen noch nicht |
+| Aussehen der Städte | ein eigener Satz je Stadt geht, siehe oben. Mehr als vier Hausformen zeigt das Spiel noch nicht, `"haus": 5` gibt Form 1 und einen Hinweis |
+| Gegenstände | eigene mit Name, Gewicht, Preis und Wirkung, Bild und Art von einem des Spiels, siehe [sprache.md](sprache.md#eigene-gegenstände). Eigene Bilder als PNG in `ressourcen.json` |
 | Begleiter | eigene mit Name, Porträt, Stufe, LE, AE und Eigenschaften, alles Übrige von einem der sechs Begleiter des Spiels, siehe [sprache.md](sprache.md#eigene-begleiter) |
 | Monster | eigene mit Name und Werten, Figur und Zauber von einem Monster des Spiels, siehe [sprache.md](sprache.md#eigene-monster) |
 | Waren der Läden | fest im Basissystem |

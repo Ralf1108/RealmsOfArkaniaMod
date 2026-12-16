@@ -29,5 +29,10 @@ Zugesagt sind [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](er
 |---|---|
 | `springe(feld, blick)` | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. So lassen sich Räume auf eigene Ebenen legen und durch das Skript verbinden, etwa eine Drehzelle, deren Tür je nach Stellung in einen anderen Gang führt. `versetze` bleibt auf derselben Ebene |
 | `bilder` als Block im Dungeon | wählt den Satz der Wände nach Merkern, etwa je Ebene: `zurück "holz"`, `"marmor"` oder `"stein"`. Ändert sich die Antwort, lädt das Spiel die Wände sofort neu |
+| `kürzel` | Kürzel des Abenteuers. Jeder eigene Gegenstand heißt damit auch `gegenstände.<kürzel>.<name>` |
+| `kennt` | Gegenstand eines anderen Abenteuers, mit eigenem `benutzbar` und `bei gegenstand_benutzt`. Siehe [Gegenstände über Abenteuer hinweg](sprache.md#gegenstände-über-abenteuer-hinweg) |
+| HELDEN ÜBERNEHMEN | `abenteuer_ende` legt die Gruppe ab, ein anderes Abenteuer nimmt sie beim Start auf, mit Steckbriefen der eigenen Gegenstände |
+
+Nicht an die Fassung gebunden, gilt also auch in 1.0: eigene Gegenstände in `inhalt` und eigene Gegenstandsbilder in `ressourcen.json`.
 
 Feste Felder wie `feld(1, 3, 4)` rechnet die Übersetzung gleich aus. Darum weiß die Prüfung, wohin ein `springe` führt, und meldet die Felder dort nicht als unerreichbar.

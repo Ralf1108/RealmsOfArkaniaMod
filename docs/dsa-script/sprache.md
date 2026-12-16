@@ -38,6 +38,7 @@ dungeon grab "grab"                   # Karte in grab.json
 |---|---|
 | `dsa_script 1.0` | **Pflicht**: mit welcher Fassung der Sprache das Abenteuer arbeitet, siehe [versionen.md](versionen.md) |
 | `abenteuer "Titel"` | **Pflicht** für ein neues Abenteuer |
+| `kürzel al_anfa` | ab 1.1: Kürzel des Abenteuers, nur Kleinbuchstaben, Ziffern und `_`. Ohne die Zeile kommt es aus dem Titel: „Die Mühle am Schwarzbach“ wird `die_muehle_am_schwarzbach`. Siehe [Gegenstände über Abenteuer hinweg](#gegenstände-über-abenteuer-hinweg) |
 | `version 2` | Version des Abenteuers, ohne die Zeile 1. Siehe [Neue Version](abenteuer-bauen.md#neue-version-alte-spielstände) |
 | `umstellung 2` | Block: bringt Spielstände der Version 1 auf Version 2 |
 | `lade "thorwal"` | lädt `thorwal.abt` aus demselben Ordner |
@@ -47,8 +48,9 @@ dungeon grab "grab"                   # Karte in grab.json
 | `variable tür = 0`, `variable liste[4] = 1, 2` | wird **nicht** gespeichert: Nach dem Laden eines Spielstands oder einem Neustart beginnt sie wieder mit ihrem Anfangswert. Für Tabellen und Zwischenstände einer Sitzung. Darf auch Text sein |
 | `zahl preis = 20` | fester Wert |
 | `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
-| `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe |
+| `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe, auch mit eigenen Gegenständen |
 | `gegenstand feuerauge "Feuerauge"` | Block: eigener Gegenstand, siehe [Eigene Gegenstände](#eigene-gegenstände) |
+| `kennt al_anfa.feuerauge "Feuerauge"` | ab 1.1, Block: Gegenstand eines anderen Abenteuers, siehe [Gegenstände über Abenteuer hinweg](#gegenstände-über-abenteuer-hinweg) |
 | `begleiter pokallos "Pokallos"` | Block: eigener Begleiter, siehe [Eigene Begleiter](#eigene-begleiter) |
 | `monster gubbruz "Ogerfürst"` | Block: eigenes Monster, siehe [Eigene Monster](#eigene-monster) |
 | `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
@@ -56,7 +58,7 @@ dungeon grab "grab"                   # Karte in grab.json
 | `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
 | `bei ereignis [nummer] [(angaben)]` | Block: jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
-`nutzt`, `abenteuer`, `version`, `ergänzt` und `lade` stehen nur in `start.abt` und gelten für alle Dateien. `dsa_script` muss dort stehen. Weitere Dateien dürfen die Zeile wiederholen, dann muss die Fassung gleich sein.
+`nutzt`, `abenteuer`, `kürzel`, `version`, `ergänzt` und `lade` stehen nur in `start.abt` und gelten für alle Dateien. `dsa_script` muss dort stehen. Weitere Dateien dürfen die Zeile wiederholen, dann muss die Fassung gleich sein.
 
 Die Reihenfolge ist egal, auch über Dateien hinweg.
 
@@ -159,8 +161,35 @@ Im Skript heißt er dann `gegenstände.feuerauge`, wie die des Spiels: `gib`, `n
 - **Vom Vorbild** kommen Bild, Art und Werte: Wie eine Waffe trifft, wie eine Rüstung schützt, ob er sich stapeln lässt. Ein Schwert als Vorbild gibt eine Waffe mit eigenem Namen.
 - **Benutzen:** Ohne `benutzbar` sagt das Spiel „… kann nicht benutzt werden“, auch wenn das Vorbild eine Wirkung hat. Mit `benutzbar` läuft der Block `bei gegenstand_benutzt`. Kräuter und Tränke als Vorbild wirken wie dieses.
 - **Händler** führen eigene Gegenstände nicht. Verkaufen kann man sie zum Preis aus dem Skript.
-- **Truhen:** Eigene Gegenstände gehen noch nicht in `inhalt`. Verteilen mit `gib`.
-- **Nummern** ab 254, der Reihe nach, höchstens 64. Die Helden tragen sie unter dieser Nummer im Spielstand. Neue deshalb nur hinten anfügen und keinen entfernen, siehe [Neue Version](abenteuer-bauen.md#neue-version-alte-spielstände).
+- **Truhen:** Eigene Gegenstände gehen in `inhalt` wie die des Spiels. Mehr als 20 Dinge in einer Truhe zeigt das Spiel seitenweise.
+- **Bild:** Ein eigenes Bild, 16 × 16 Bildpunkte als PNG, steht in `ressourcen.json` unter `"gegenstände"`, siehe [daten.md](daten.md#eigene-bilder-und-porträts). Ohne Eintrag das Bild des Vorbilds.
+- **Voller Name:** Jeder eigene Gegenstand heißt auch `gegenstände.<kürzel>.<name>`, etwa `gegenstände.al_anfa.feuerauge`. Unter diesem Namen kennen ihn andere Abenteuer.
+- **Nummern** vergibt das Spiel beim Laden. Im Spielstand steht zu jedem eigenen Gegenstand ein Steckbrief mit dem vollen Namen, darüber findet das Laden ihn wieder. Umsortieren und Entfernen schadet alten Spielständen also nicht: Ein entfernter Gegenstand bleibt bei den Helden, so wie er war.
+
+## Gegenstände über Abenteuer hinweg
+
+Ab 1.1. Endet ein Abenteuer mit `abenteuer_ende`, legt das Spiel die Gruppe ab. Ein anderes Abenteuer kann sie beim Start mit **HELDEN ÜBERNEHMEN** aufnehmen, mit allem, was sie trägt. Die Wahl erscheint nur, wenn es abgelegte Gruppen gibt. Begleiter bleiben im alten Abenteuer.
+
+Zu jedem eigenen Gegenstand reist ein **Steckbrief** mit: voller Name, Vorbild, Gewicht, Preis, Name im Spiel und das Bild als die PNG-Datei selbst, nicht umgewandelt. So zeigt das neue Abenteuer ihn richtig, auch ohne das alte. Was **Benutzen** bewirkt, reist nicht mit, denn das hängt an Merkern des alten Abenteuers. Ohne Weiteres ist ein fremder Gegenstand darum ein gewöhnlicher nach seinem Vorbild.
+
+Soll er im neuen Abenteuer etwas können, nennt es ihn mit `kennt`:
+
+```
+dsa_script 1.1
+abenteuer "Die Mühle am Schwarzbach"
+
+kennt al_anfa.feuerauge "Feuerauge"   # voller Name: Kürzel des anderen Abenteuers und Name
+  wie gegenstände.kristall            # Pflicht: so sieht er aus, wenn er ohne Steckbrief kommt
+  benutzbar
+
+bei gegenstand_benutzt gegenstände.al_anfa.feuerauge
+  ausgabe "Das Feuerauge zeigt euch den Weg."
+```
+
+- Bringt die Gruppe ihn mit, gelten Aussehen und Werte aus dem Steckbrief, `benutzbar` und der Block aus diesem Abenteuer.
+- Kommt er nicht mit, ist er ein Gegenstand wie aus `gegenstand`: `gib gegenstände.al_anfa.feuerauge` geht auch so.
+- Das eigene Kürzel geht nach `kennt` nicht, dafür gibt es `gegenstand`.
+- Im Test: Schritt `übernimm`, siehe [abenteuer-bauen.md](abenteuer-bauen.md#durchspielen).
 
 ## Eigene Begleiter
 
