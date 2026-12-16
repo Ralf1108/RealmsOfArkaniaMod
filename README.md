@@ -1,5 +1,9 @@
 # Realms of Arkania Mod: Basisspiel und Abenteuer getrennt
 
+![Ein eigenes Abenteuer bearbeiten: oben links die Erweiterung DSA Script in VS Code, unten links das Skript der Mühle mit einer neuen Pistole, rechts das Spiel mit der Pistole im Gepäck und das Bild dazu](docs/dsa-script/Example%20-%20Develop%20own%20adventures.png)
+
+*Links VS Code mit der Erweiterung DSA Script und dem Skript, rechts das Spiel daneben: speichern, und das Abenteuer ist neu geladen. Hier kam eine Pistole mit eigenem Bild ins Gepäck. Anleitung: [Im Editor, während das Spiel läuft](#im-editor-während-das-spiel-läuft).*
+
 > **Dies ist ein Fork** von [MeowMuhMuhCow/schicksalsklinge](https://github.com/MeowMuhMuhCow/schicksalsklinge), dem rekonstruierten Quelltext von „Das Schwarze Auge 1: Die Schicksalsklinge“. Die Arbeit läuft im Branch `modularisierung`, `main` bleibt gleich dem Hauptprojekt. Unten folgt dessen README unverändert.
 
 ## Worum es geht
