@@ -391,6 +391,7 @@ static void dateien(const char *ordner)
 			const char *pfad; int32_t nr; int k;
 			if ((pfad = ressourcen_karte_pfad()) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;
 			for (k = 0; k < 2; k++) for (nr = k ? 71 : 37; !da && nr < (k ? 71 : 37) + SKRIPT_EIGENE_BILDER; nr++) if ((pfad = skript_ressource_pfad(k ? 'h' : 'a', nr, NULL)) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;
+			for (k = 0; !da && (pfad = daten_gegenstandsbild_datei(k)); k++) da = !strcmp(pfad, n);
 			if (!da) hinweis(q, "ressourcen.json nennt dieses Bild nicht, es bleibt ungenutzt");
 		}
 	}
@@ -403,6 +404,7 @@ void pruefung(const char *ordner)
 
 	kaempfe(); dungeons(); welt(); aufrufe(); stadtbilder(ordner);
 	{ const char *m, *datei; struct skript_quelle q; q.zeile = 0; for (i = 0; (m = ressourcen_pruefen(i, &datei)); i++) if (*m) { q.datei = datei; fehler(q, "%s", m); } }
+	{ const char *m, *datei; int z; struct skript_quelle q; for (i = 0; (m = daten_hinweis(i, &datei, &z)); i++) { q.datei = datei; q.zeile = z; hinweis(q, "%s", m); } }
 	if (pruefung_nur) {
 		skript_ungenutztes(); dateien(ordner); skript_nutzung();
 		if (skript_titel()) {	/* fuer versionen.json, siehe abenteuer/pruefen.mjs */

@@ -45,7 +45,9 @@ static int32_t beginn[13]; static int beginn_da;
 static struct skript_weg *wege; static int weg_n;
 const int32_t *skript_beginn(void) { return beginn_da ? beginn : NULL; }
 static struct skript_ort orte[53]; static int ort_n;
-static struct skript_gegenstand gegenstaende[SKRIPT_EIGENE_GEGENSTAENDE]; static int gegenstand_n;
+static struct skript_gegenstand gegenstaende[SKRIPT_EIGENE_GEGENSTAENDE], gegenstaende_skript[SKRIPT_EIGENE_GEGENSTAENDE]; static int gegenstand_n, gegenstand_skript_n;	/* _skript: wie im Skript beschrieben, dahinter kommen mitgebrachte */
+static char kuerzel[32], kuerzel_gesetzt;
+const char *skript_kuerzel(void) { return kuerzel; }
 static struct skript_begleiter begleiter[SKRIPT_EIGENE_BEGLEITER]; static int begleiter_n;
 static struct skript_monster monster[SKRIPT_EIGENE_MONSTER]; static int monster_n;
 static struct skript_landweg landwege[60]; static int landweg_n;
@@ -57,12 +59,30 @@ const struct skript_ort *skript_ort(int nr) { return nr >= 1 && nr <= ort_n ? &o
 const struct skript_monster *skript_monster(int nr) { nr -= SKRIPT_MONSTER_ERSTER; return nr >= 0 && nr < monster_n ? &monster[nr] : NULL; }
 int skript_eigener_name(const char *name, int32_t *wert)
 {
-	int i; for (i = 0; i < gegenstand_n; i++) if (!strcmp(gegenstaende[i].name, name)) { *wert = SKRIPT_GEGENSTAND_ERSTER + i; return 1; }
+	int i; for (i = 0; i < gegenstand_n; i++) if (gegenstaende[i].name && !strcmp(gegenstaende[i].name, name)) { *wert = SKRIPT_GEGENSTAND_ERSTER + i; return 1; }
 	for (i = 0; i < monster_n; i++) if (!strcmp(monster[i].name, name)) { *wert = SKRIPT_MONSTER_ERSTER + i; return 1; }
 	return 0;
 }
 const struct skript_begleiter *skript_begleiter(int nr) { return nr >= 1 && nr <= begleiter_n ? &begleiter[nr - 1] : NULL; }
 const struct skript_gegenstand *skript_gegenstand(int nr) { nr -= SKRIPT_GEGENSTAND_ERSTER; return nr >= 0 && nr < gegenstand_n ? &gegenstaende[nr] : NULL; }
+int skript_gegenstand_voll(const char *voll) { int i; for (i = 0; i < gegenstand_n; i++) if (gegenstaende[i].voll && !strcmp(gegenstaende[i].voll, voll)) return SKRIPT_GEGENSTAND_ERSTER + i; return 0; }
+void skript_gegenstaende_zuruecksetzen(void) { gegenstand_n = gegenstand_skript_n; memcpy(gegenstaende, gegenstaende_skript, sizeof(gegenstaende[0]) * (size_t)gegenstand_n); }
+int skript_gegenstand_steckbrief(const struct skript_gegenstand *s)
+{
+	int nr = skript_gegenstand_voll(s->voll); struct skript_gegenstand *g;
+	if (nr) {
+		g = &gegenstaende[nr - SKRIPT_GEGENSTAND_ERSTER];
+		if (g->fremd == 1) { g->titel = s->titel; g->wie = s->wie; g->gewicht = s->gewicht; g->preis = s->preis; g->artikel = s->artikel; if (s->bild) { g->bild = s->bild; g->png = s->png; g->png_n = s->png_n; } }
+		return nr;
+	}
+	if (gegenstand_n == SKRIPT_EIGENE_GEGENSTAENDE) return 0;
+	g = &gegenstaende[gegenstand_n]; *g = *s; g->name = NULL; g->fremd = 2; g->benutzbar = 0;
+	return SKRIPT_GEGENSTAND_ERSTER + gegenstand_n++;
+}
+void skript_gegenstandsbild(const char *name, uint8_t *bild, uint8_t *png, int32_t png_n)
+{
+	int i; for (i = 0; i < gegenstand_skript_n; i++) if (!gegenstaende_skript[i].fremd && !strcmp(gegenstaende_skript[i].name + 13, name)) { gegenstaende_skript[i].bild = gegenstaende[i].bild = bild; gegenstaende_skript[i].png = gegenstaende[i].png = png; gegenstaende_skript[i].png_n = gegenstaende[i].png_n = png_n; }
+}
 const struct skript_landweg *skript_landweg(int nr) { return nr >= 1 && nr <= landweg_n ? &landwege[nr] : NULL; }
 const struct skript_stelle *skript_stelle(int nr) { return nr < stelle_n ? &stellen[nr] : NULL; }
 const char *skript_dungeondatei(int d) { return d >= 1 && d <= eigener_dungeon_n ? eigene_dungeons[d].datei : NULL; }
@@ -129,6 +149,7 @@ static void fehler(const char *muster, ...)
 }
 
 static struct skript_quelle hier(void) { struct skript_quelle s; s.datei = dateien[datei_n - 1]; s.zeile = zeile; return s; }
+static void dort(struct skript_quelle s) { int i; for (i = datei_erste; i < 256 && dateien[i]; i++) if (!strcmp(dateien[i], s.datei)) { datei_n = i + 1; break; } zeile = s.zeile; }	/* fuer eine Meldung zu einer frueheren Stelle */
 
 static int namenszeichen(int c) { return isalnum(c) || c == '_' || c == '.' || c >= 0x80; }
 
@@ -744,11 +765,11 @@ static void kopfzeilen(int n, char **namen, char **inhalte)
 	static const char wie[] = "Schreib dsa_script 1.0"; int i, f = 0, hier;
 	fassung = 0; intern_frei = 0;
 	for (i = 0; i < n; i++) {
-		static const char *const nur[] = { "nutzt", "abenteuer", "version", "ergänzt", "ergaenzt", "lade" }; int j;
+		static const char *const nur[] = { "nutzt", "abenteuer", "version", "ergänzt", "ergaenzt", "lade", "kürzel", "kuerzel" }; int j;
 		const char *p = inhalte[i]; dateien[datei_n] = namen[i]; datei_n++;	/* nur fuer die Meldung */
 		if (!strncmp(p, "\xef\xbb\xbf", 3)) p += 3;
 		for (zeile = 1, hier = 0; ; zeile++) {
-			if (i) for (j = 0; j < 6; j++) { const char *v = p; if (wort(&v, nur[j])) fehler("%s steht nur in start.abt und gilt für alle Dateien", nur[j]); }
+			if (i) for (j = 0; j < 8; j++) { const char *v = p; if (wort(&v, nur[j])) fehler("%s steht nur in start.abt und gilt für alle Dateien", nur[j]); }
 			if (wort(&p, "dsa_script")) {
 				int h, m, l = 0, k;
 				if (sscanf(p, "%d.%d%n", &h, &m, &l) < 2 || !l || h < 0 || h > 99 || m < 0 || m > 99 || !zeilenrest_leer(p + l)) fehler("Fassung nicht verstanden. %s", wie);
@@ -782,19 +803,24 @@ static char *dateiname(const char *wofuer)
 	n = kopie(tok_text, (int)strlen(tok_text)); lies(); return n;
 }
 /* vor allem anderen: die Namen, damit sie ueberall gelten, egal in welcher Datei sie stehen */
-/* gegenstand name "Anzeige" mit Block: wie, gewicht, preis, artikel, benutzbar */
-static void gegenstand_block(void)
+/* gegenstand name "Anzeige" mit Block: wie, gewicht, preis, artikel, benutzbar.
+ * kennt kuerzel.name "Anzeige" ebenso: ein Gegenstand aus einem anderen Abenteuer. Bringt ihn ein Held mit, gelten Bild und Werte von dort,
+ * sonst die hier beschriebenen. benutzbar gilt immer von hier */
+static void gegenstand_block(int kennt)
 {
-	struct skript_gegenstand g; char n[120]; int32_t w;
-	memset(&g, 0, sizeof(g)); g.q = hier(); g.wie = -1; g.gewicht = g.preis = g.artikel = -1;
-	if (gegenstand_n == SKRIPT_EIGENE_GEGENSTAENDE) fehler("höchstens %d eigene Gegenstände", SKRIPT_EIGENE_GEGENSTAENDE);
-	if (tok != T_NAME) fehler("gegenstand: hier fehlt ein Name");
+	struct skript_gegenstand g; char n[120]; int32_t w; const char *const wofuer = kennt ? "kennt" : "gegenstand"; int punkte = 0;
+	memset(&g, 0, sizeof(g)); g.q = hier(); g.wie = -1; g.gewicht = g.preis = g.artikel = -1; g.fremd = kennt;
+	if (kennt && fassung < 101) fehler("kennt gibt es erst ab dsa_script 1.1");
+	if (gegenstand_n == SKRIPT_EIGENE_GEGENSTAENDE) fehler("höchstens %d eigene und mit kennt genannte Gegenstände", SKRIPT_EIGENE_GEGENSTAENDE);
+	if (tok != T_NAME) fehler(kennt ? "kennt: hier fehlt der volle Name, zum Beispiel kennt al_anfa.feuerauge" : "gegenstand: hier fehlt ein Name");
 	snprintf(n, sizeof(n), "gegenstaende.%s", tok_text); ohne_umlaute(n);
-	{ const char *p; for (p = n + 13; *p; p++) if (!islower((unsigned char)*p) && !isdigit((unsigned char)*p) && *p != '_') fehler("gegenstand: im Namen nur Kleinbuchstaben, Ziffern und _"); }
+	{ const char *p; for (p = n + 13; *p; p++) if (*p == '.' && kennt && p > n + 13 && p[1]) punkte++; else if (!islower((unsigned char)*p) && !isdigit((unsigned char)*p) && *p != '_') fehler("%s: im Namen nur Kleinbuchstaben, Ziffern und _%s", wofuer, kennt ? ", dazu ein Punkt zwischen Kürzel und Name" : ""); }
+	if (kennt && punkte != 1) fehler("kennt: hier gehört der volle Name hin, Kürzel des Abenteuers und Name, zum Beispiel kennt al_anfa.feuerauge");
+	if (kennt) g.voll = kopie(n + 13, (int)strlen(n + 13));
 	if (suche_name(n, &w)) fehler("%s gibt es schon%s", n, w < SKRIPT_GEGENSTAND_ERSTER ? " im Spiel, bitte einen anderen Namen" : "");
 	g.name = kopie(n, (int)strlen(n)); lies();
-	if (tok != T_TEXT) fehler("gegenstand: hier fehlt der Name, den das Spiel zeigt, in Anführungszeichen");
-	if (strlen(tok_text) > 25) fehler("gegenstand: höchstens 25 Zeichen im Namen, sonst passt er nicht in die Listen des Spiels");
+	if (tok != T_TEXT) fehler("%s: hier fehlt der Name, den das Spiel zeigt, in Anführungszeichen", wofuer);
+	if (strlen(tok_text) > 25) fehler("%s: höchstens 25 Zeichen im Namen, sonst passt er nicht in die Listen des Spiels", wofuer);
 	{ const int t = fester_text(tok_text); g.titel = texte[t - SKRIPT_TEXT]; } lies(); zeilenende();
 	if (tok == T_EIN) {
 		lies();
@@ -804,13 +830,13 @@ static void gegenstand_block(void)
 			else if (nimm("preis")) { einzahl("preis", &w); if (w < 0 || w > 3276700) fehler("preis: in Hellern, 0 bis 3276700"); g.preis = w; }
 			else if (nimm("artikel")) { if (nimm("der")) g.artikel = 0; else if (nimm("die")) g.artikel = 1; else if (nimm("das")) g.artikel = 2; else fehler("artikel: der, die oder das"); }
 			else if (nimm("benutzbar")) g.benutzbar = 1;
-			else fehler("in einem Gegenstand gibt es nur wie, gewicht, preis, artikel und benutzbar, nicht %s", tok_text);
+			else fehler("in %s gibt es nur wie, gewicht, preis, artikel und benutzbar, nicht %s", kennt ? "kennt" : "einem Gegenstand", tok_text);
 			zeilenende();
 		}
 		blockende();
 	}
 	if (g.wie < 0) { zeile = g.q.zeile; fehler("%s: es fehlt die Zeile wie, zum Beispiel wie gegenstände.seil. Von ihm kommen Bild und Art", g.name); }
-	gegenstaende[gegenstand_n] = g; eigener_name(g.name, SKRIPT_GEGENSTAND_ERSTER + gegenstand_n); gegenstand_n++;
+	gegenstaende[gegenstand_n] = g; if (!kennt) eigener_name(g.name, SKRIPT_GEGENSTAND_ERSTER + gegenstand_n); gegenstand_n++;	/* kennt: in volle_namen(), dort ist das Kuerzel bekannt */
 }
 /* begleiter name "Anzeige" mit Block: wie vorlagen.*, gesicht, geschlecht, stufe, le, ae, mu bis kk */
 static void begleiter_block(void)
@@ -924,7 +950,16 @@ static void weltnamen(void)
 			if (o.x < 0 || o.x > 318 || o.y < 0 || o.y > 198) fehler("%s liegt nicht auf der Karte (0 bis 318, 0 bis 198)", o.name);
 			orte[++ort_n] = o; eigener_name(o.name, ort_n); im_ort = !kreuzung;
 		} else if (anfang && nimm("gegenstand")) {
-			gegenstand_block(); vorher = T_ZEILE;
+			gegenstand_block(0); vorher = T_ZEILE;
+		} else if (anfang && ist("kennt")) {
+			nimm("kennt"); gegenstand_block(1); vorher = T_ZEILE;
+		} else if (anfang && nimm("kuerzel")) {
+			const char *p; if (fassung < 101) fehler("kürzel gibt es erst ab dsa_script 1.1");
+			if (kuerzel_gesetzt++) fehler("kürzel steht schon im Abenteuer");
+			if (tok != T_NAME) fehler("kürzel: hier fehlt ein Name, zum Beispiel kürzel al_anfa");
+			for (p = tok_text; *p; p++) if (!islower((unsigned char)*p) && !isdigit((unsigned char)*p) && *p != '_') fehler("kürzel: nur Kleinbuchstaben ohne Umlaute, Ziffern und _");
+			if (strlen(tok_text) > 30) fehler("kürzel: höchstens 30 Zeichen");
+			strcpy(kuerzel, tok_text); lies(); zeilenende(); vorher = T_ZEILE;
 		} else if (anfang && nimm("begleiter")) {
 			begleiter_block(); vorher = T_ZEILE;
 		} else if (anfang && nimm("monster")) {
@@ -1047,9 +1082,10 @@ static void vereinbarungen(void)
 			if (nimm("=")) do { if (i >= w) fehler("%s: zu viele Werte", n); einzahl(n, (int32_t *)eigene[eigen_n - 1].p + i++); } while (nimm(","));
 			zeilenende();
 		} else if (nimm("inhalt")) {	/* Gegenstaende einer eigenen Truhe */
-			char *n = neuer_name("inhalt"); uint8_t b[64]; int32_t w; int i = 0; brauche("=");
-			do { if (i >= 63) fehler("%s: zu viele Gegenstände", n); { char z[200]; name_gelesen = NULL; einzahl(n, &w); if (w < 1) fehler("%s: hier fehlt ein Gegenstand", n); if (!art_passt("inhalt", 'g', w, name_gelesen, z, sizeof(z))) fehler("%s", z); if (w >= SKRIPT_GEGENSTAND_ERSTER) fehler("%s: eigene Gegenstände gehen noch nicht in eine Truhe, bitte mit gib verteilen", n); } b[i++] = (uint8_t)w; } while (nimm(","));
-			b[i++] = 0xff; variable_neu(n, 1, i, 2, 1); memcpy(eigene[eigen_n - 1].p, b, (size_t)i); zeilenende();
+			/* zwei Bytes je Gegenstand, Ende 0xffff: so passen auch eigene hinein. Die Truhen der Schicksalsklinge bleiben bei einem Byte (seg092.c) */
+			char *n = neuer_name("inhalt"); static uint16_t b[SKRIPT_INHALT + 1]; int32_t w; int i = 0; brauche("=");
+			do { if (i >= SKRIPT_INHALT) fehler("%s: höchstens %d Gegenstände", n, SKRIPT_INHALT); { char z[200]; name_gelesen = NULL; einzahl(n, &w); if (w < 1) fehler("%s: hier fehlt ein Gegenstand", n); if (!art_passt("inhalt", 'g', w, name_gelesen, z, sizeof(z))) fehler("%s", z); } b[i++] = (uint16_t)w; } while (nimm(","));
+			b[i++] = 0xffff; variable_neu(n, 2, i, 2, 1); memcpy(eigene[eigen_n - 1].p, b, sizeof(b[0]) * (size_t)i); zeilenende();
 		} else if (nimm("beginn")) {	/* Stadt, Ortsart, Nummer, x, y, x und y davor, Blick, Stunde, Wochentag, Tag, Monat, Jahr */
 			/* Ort, Feld, Blick [, Stunde, Wochentag, Tag, Monat, Jahr]. Alle 13 Werte nur mit nutzt intern */
 			static const struct { const char *was; int32_t von, bis, sonst; } teil[5] = { { "Stunde", 0, 23, 8 }, { "Wochentag", 0, 6, 4 }, { "Tag", 1, 30, 1 }, { "Monat", 1, 12, 1 }, { "Jahr", 0, 99, 15 } }; int32_t w[13]; int i, n = 0; beginn_q = hier();
@@ -1095,8 +1131,8 @@ static void ereignisse(void)
 		if (nimm("weg")) { weg_block(); continue; }
 		if ((ist("wegweiser") || ist("hafen")) && titel && !intern_frei) fehler("%s gehört zum Inneren des Spiels. Eigene Wege entstehen mit ort und weg", tok_text);
 		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
-		else if (nimm("gegenstand") || nimm("monster") || (ist("begleiter") && (nur_eigenstaendig("begleiter"), nimm("begleiter")))) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); if (tok == T_EIN) { int t = 0; do { if (tok == T_EIN) t++; if (tok == T_AUS) t--; lies(); } while (t && tok != T_ENDE); } }
-		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("version") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		else if (nimm("gegenstand") || nimm("kennt") || nimm("monster") || (ist("begleiter") && (nur_eigenstaendig("begleiter"), nimm("begleiter")))) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); if (tok == T_EIN) { int t = 0; do { if (tok == T_EIN) t++; if (tok == T_AUS) t--; lies(); } while (t && tok != T_ENDE); } }
+		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("version") || ist("kuerzel") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("umstellung")) {
 			int32_t v; nur_eigenstaendig("umstellung"); einzahl("umstellung", &v); if (v < 2) fehler("umstellung: ab 2, denn die erste Version des Abenteuers ist 1");
 			if (v > version) fehler("umstellung %d: das Abenteuer hat erst version %d", (int)v, version);
@@ -1121,7 +1157,7 @@ static void ereignisse(void)
 				n = s->angaben + (s->nummer && k == SKRIPT_ALLE);
 				e = eintrag_neu(a, k, 1); if ((eintraege[e].parameter = namensliste()) > n) fehler("bei %s: höchstens %d Angaben", skript_ereignisnamen[a], n); eintrag_block(e);
 			}
-		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, lade, beginn, ort, kreuzung, weg, wegweiser, hafen, merker, zahl, variable, inhalt, gegenstand, begleiter, monster, funktion, dungeon und bei");
+		} else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, ergänzt, lade, beginn, ort, kreuzung, weg, wegweiser, hafen, merker, zahl, variable, inhalt, gegenstand, kennt, kürzel, begleiter, monster, funktion, dungeon und bei");
 	}
 }
 
@@ -1133,22 +1169,28 @@ static void anfang_merken(void) { int i; for (i = 0; i < eigen_n; i++) if (!eige
 void skript_anfangswerte(void) { int i; for (i = 0; i < eigen_n; i++) memcpy(eigene[i].p, eigen_zusatz[i].anfang, (size_t)eigen_zusatz[i].bytes); }
 int skript_sichern(char *z, int platz)
 {
-	int i, k, n = 0; z[0] = 0;
+	int i, k, n = sprintf(z, "*inhalt2\n");	/* Inhalte mit zwei Bytes je Gegenstand, seit 16.12.2026. Davor endete eine Liste mit 255 */
 	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern && n < platz - 110 - 12 * eigene[i].anzahl) {
 		n += sprintf(z + n, "%s", eigene[i].name);
-		for (k = 0; k < eigene[i].anzahl; k++) n += sprintf(z + n, " %d", eigene[i].groesse == 1 ? ((const uint8_t *)eigene[i].p)[k] : (int)((const int32_t *)eigene[i].p)[k]);
+		for (k = 0; k < eigene[i].anzahl; k++) n += sprintf(z + n, " %d", eigene[i].groesse == 1 ? ((const uint8_t *)eigene[i].p)[k] : eigene[i].groesse == 2 ? ((const uint16_t *)eigene[i].p)[k] : (int)((const int32_t *)eigene[i].p)[k]);
 		z[n++] = '\n'; z[n] = 0;
 	}
 	return n;
 }
 void skript_lesen(const char *t)
 {
+	const int alt = strncmp(t, "*inhalt2\n", 9) && !strstr(t, "\n*inhalt2\n");	/* Inhalte noch mit einem Byte je Gegenstand */
 	skript_anfangswerte();
 	while (*t) {
 		const size_t l = strcspn(t, " \n"), ganz = strcspn(t, "\n"); int i, k; const char *p = t + l; char *e;
 		for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern && strlen(eigene[i].name) == l && !strncmp(eigene[i].name, t, l)) {
 			const int n = eigene[i].anzahl - (eigen_zusatz[i].sichern == 2);	/* das Endezeichen eines Inhalts bleibt */
-			for (k = 0; k < n && *p == ' '; k++, p = e) { const long v = strtol(p, &e, 10); if (eigene[i].groesse == 1) ((uint8_t *)eigene[i].p)[k] = (uint8_t)v; else ((int32_t *)eigene[i].p)[k] = (int32_t)v; }
+			for (k = 0; k < n && *p == ' '; k++, p = e) {
+				const long v = strtol(p, &e, 10);
+				if (eigene[i].groesse == 1) ((uint8_t *)eigene[i].p)[k] = (uint8_t)v;
+				else if (eigene[i].groesse == 2) ((uint16_t *)eigene[i].p)[k] = (uint16_t)(alt && eigen_zusatz[i].sichern == 2 && v == 255 ? 0xffff : v);
+				else ((int32_t *)eigene[i].p)[k] = (int32_t)v;
+			}
 			break;
 		}
 		t += ganz; if (*t) t++;
@@ -1200,6 +1242,31 @@ void skript_marke(const char *ort, const char *name, int32_t feld)	/* Aufruf wae
 	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = kopie(n, (int)strlen(n)); konstanten[konstante_n++].wert = feld;
 }
 
+/* Kuerzel des Abenteuers, ohne Angabe aus dem Titel: "Die Mühle am Schwarzbach" wird die_muehle_am_schwarzbach. Jeder eigene Gegenstand heisst damit auch gegenstaende.kuerzel.name, ueberall gleich: kuerzel.name */
+static void volle_namen(char *const *inhalte, int n_dateien)
+{
+	char n[160]; int i;
+	if (!kuerzel_gesetzt) {
+		/* aus dem Titel, nicht aus dem Ordner: der heisst je nach Spiel anders, im Browser und im Test ABENTEUER */
+		/* der Titel steht erst nach vereinbarungen() fest, darum hier selbst gesucht: die Zeile abenteuer "..." am Zeilenanfang */
+		char s[120] = ""; const char *o; int l = 0, d;
+		for (d = 0; d < n_dateien && !s[0]; d++) for (o = inhalte[d]; o && *o; o = strchr(o, '\n'), o = o ? o + 1 : NULL)
+			if (!strncmp(o, "abenteuer \"", 11)) { const char *const e = strchr(o + 11, '"'); if (e && e - (o + 11) < (long)sizeof(s)) { memcpy(s, o + 11, (size_t)(e - (o + 11))); s[e - (o + 11)] = 0; } break; }
+		ohne_umlaute(s);
+		for (o = s; *o && l < 30; o++) if (isalnum((unsigned char)*o)) kuerzel[l++] = (char)tolower((unsigned char)*o); else if (l && kuerzel[l - 1] != '_') kuerzel[l++] = '_';
+		while (l && kuerzel[l - 1] == '_') l--;
+		kuerzel[l] = 0; if (!l) strcpy(kuerzel, "abenteuer");
+	}
+	for (i = 0; i < gegenstand_n; i++) {
+		struct skript_gegenstand *const g = &gegenstaende[i];
+		if (g->fremd) {
+			if (!strncmp(g->voll, kuerzel, strlen(kuerzel)) && g->voll[strlen(kuerzel)] == '.') { dort(g->q); fehler("kennt %s: das ist das Kürzel dieses Abenteuers, eigene Gegenstände entstehen mit gegenstand", g->voll); }
+			eigener_name(g->name, SKRIPT_GEGENSTAND_ERSTER + i); continue;
+		}
+		snprintf(n, sizeof(n), "%s.%s", kuerzel, g->name + 13); g->voll = kopie(n, (int)strlen(n));
+		snprintf(n, sizeof(n), "gegenstaende.%s", g->voll); eigener_name(kopie(n, (int)strlen(n)), SKRIPT_GEGENSTAND_ERSTER + i);
+	}
+}
 /* Alle Texte zusammen uebersetzen; bei einem Fehler gilt keiner davon */
 static int lade_alle(int n, char **namen, char **inhalte)
 {
@@ -1207,10 +1274,11 @@ static int lade_alle(int n, char **namen, char **inhalte)
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
 	streu_suche("", 0, 1); meldung[0] = 0; d0 = datei_erste = datei_n; funktion_alt = f0; alias_alt = a0; ruf_n = 0; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
 	if (setjmp(fehlersprung)) { fassung = fassung0; intern_frei = intern0; datei_n = d0; code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
-	version = 1; version_da = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = gegenstand_n = begleiter_n = monster_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
+	version = 1; version_da = 0; kuerzel_gesetzt = 0; kuerzel[0] = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = gegenstand_n = begleiter_n = monster_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
 	kopfzeilen(n, namen, inhalte);
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); weltnamen(); }
 	datei_n = d0;
+	volle_namen(inhalte, n);
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); vereinbarungen(); }
 	for (i = 0; i < n; i++) { datei_n = d0 + i + 1; datei_beginnen(inhalte[i]); ereignisse(); }
 	if (titel) {
@@ -1219,6 +1287,8 @@ static int lade_alle(int n, char **namen, char **inhalte)
 		if (l > GESPEICHERT) fehler("zu viele Merker und Inhalte: %d Werte, höchstens %d", l, GESPEICHERT);
 	}
 	else for (l = v0; l < eigen_n; l++) if (eigen_zusatz[l].sichern == 1) fehler("eigene Merker (%s) gibt es nur in eigenständigen Abenteuern, siehe abenteuer \"Titel\"", eigene[l].name);
+	for (l = 0; l < gegenstand_n; l++) if (gegenstaende[l].fremd && !titel) { dort(gegenstaende[l].q); fehler("kennt gibt es nur in eigenständigen Abenteuern, siehe abenteuer \"Titel\""); }
+	gegenstand_skript_n = gegenstand_n; memcpy(gegenstaende_skript, gegenstaende, sizeof(gegenstaende[0]) * (size_t)gegenstand_n);
 	anfang_merken(); ereignisse_ordnen(); return 1;
 }
 int skript_lade_text(const char *quelltext, const char *dateiname) { char *n = (char *)dateiname, *t = (char *)quelltext; return lade_alle(1, &n, &t); }
@@ -1307,6 +1377,7 @@ int skript_lade_ordner(const char *ordner)
 		}
 		quellordner = NULL;
 	}
+	if (gut) { const char *f = daten_gegenstandsbilder(); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); fprintf(stderr, "Skript: %s\n", meldung); gut = 0; } }
 	if (gut && (d = opendir(ordner))) {	/* vergessen? */
 		while ((e = readdir(d))) if (ist_skript(e->d_name)) { for (i = 0; i < n && strcmp(namen[i], e->d_name); i++) { } if (i == n) { struct skript_quelle s; s.datei = e->d_name; s.zeile = 0; pruefung_hinweis(s, "wird nicht geladen, in start.abt fehlt lade \"%.*s\"", (int)strlen(e->d_name) - 4, e->d_name); } }
 		closedir(d);
@@ -1416,6 +1487,23 @@ uint8_t *skript_merker_zeiger(int32_t w)
 	const struct skript_merker *k = skript_merker(w & 4095); w >>= 12;
 	if (w >= 0 && w < k->anzahl && k->groesse == 1) return (uint8_t *)k->p + w;
 	skript_abbruch("dieser Merker passt hier nicht"); return NULL;
+}
+void skript_inhalte_umstellen(const int *neu)	/* neu[nr - 254] = heutige Nummer, 0 = gibt es nicht mehr: dann faellt er heraus */
+{
+	int i, k, j;
+	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern == 2) {
+		uint16_t *const l = (uint16_t *)eigene[i].p;
+		for (k = j = 0; k < eigene[i].anzahl && l[k] != 0xffff; k++) {
+			const int g = l[k] >= SKRIPT_GEGENSTAND_ERSTER && l[k] < SKRIPT_GEGENSTAND_ERSTER + SKRIPT_EIGENE_GEGENSTAENDE ? neu[l[k] - SKRIPT_GEGENSTAND_ERSTER] : l[k];
+			if (g) l[j++] = (uint16_t)g;
+		}
+		for (; j < eigene[i].anzahl && j <= k; j++) l[j] = 0xffff;
+	}
+}
+uint16_t *skript_inhalt_zeiger(int32_t w)
+{
+	const int m = w & 4095; const struct skript_merker *k; if (m < merker_n || m - merker_n >= eigen_n) return NULL;
+	k = skript_merker(m); return eigen_zusatz[m - merker_n].sichern == 2 && !(w >> 12) ? (uint16_t *)k->p : NULL;
 }
 static int32_t merker_lies(int m, int32_t i)
 {

@@ -3,7 +3,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const WURZEL = path.join(import.meta.dirname, '../..'), KOPF = 'dsa_script 1.0\nabenteuer "Probe"\nbei neues_spiel\n  nichts\n', GUT = 'In Ordnung, 0 Hinweise', H = 'Hinweis: ', F = 'Fehler: ';
 const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } }), zeile = (z, kopf = '') => nur(KOPF + kopf + 'bei zeit_tag\n  ' + z + '\n');   // z steht in Zeile 6, mit Kopfzeile in 7
 const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
-const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch });
+const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF.replace('1.0', '1.1');
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
 // kleines PNG, farben = Zahl verschiedener Farben (Graustufen und Rot)
 import zlib from 'node:zlib';
@@ -49,7 +49,21 @@ const FAELLE = [
   ['eigener Gegenstand heißt wie einer des Spiels', nur(KOPF + 'gegenstand seil "Seil"\n  wie gegenstände.seil\n'), F + 'start.abt, Zeile 5: gegenstaende.seil gibt es schon im Spiel, bitte einen anderen Namen'],
   ['eigener Gegenstand Zeile unbekannt', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  farbe 3\n'), F + 'start.abt, Zeile 7: in einem Gegenstand gibt es nur wie, gewicht, preis, artikel und benutzbar, nicht farbe'],
   ['eigener Gegenstand wie eigener', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\ngegenstand zweites "Zweites"\n  wie gegenstände.feuerauge\n'), F + 'start.abt, Zeile 12: wie: hier gehört ein Gegenstand des Spiels hin, zum Beispiel gegenstände.seil'],
-  ['eigener Gegenstand in Truhe', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\ninhalt kiste = gegenstände.feuerauge\n'), F + 'start.abt, Zeile 11: kiste: eigene Gegenstände gehen noch nicht in eine Truhe, bitte mit gib verteilen'],
+  ['eigener Gegenstand in Truhe', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\ninhalt kiste = gegenstände.feuerauge\nbei zeit_tag\n  beute kiste\n'), GUT],
+  // Grenzen des heutigen Spiels: Hinweis und Ersatz statt Fehler
+  ['fünfte Hausform', S(stadt, '"haus": 4}', '"haus": 5}'), H + 'flomersheim.json, Zeile 26: Gebäude S: haus 5 gibt es in diesem Spiel noch nicht, es kennt 4 Hausformen. Bis dahin zeigt es Form 1\n  In Ordnung, 1 Hinweise'],
+  // über Abenteuer hinweg (1.1): kürzel, kennt, eigene Gegenstandsbilder
+  ['kürzel und kennt', nur(K11 + 'kürzel probe\nkennt al_anfa.feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  benutzbar\nbei gegenstand_benutzt gegenstände.al_anfa.feuerauge\n  nichts\n'), GUT],
+  ['kennt vor 1.1', nur(KOPF + 'kennt al_anfa.feuerauge "Feuerauge"\n  wie gegenstände.kristall\n'), F + 'start.abt, Zeile 5: kennt gibt es erst ab dsa_script 1.1'],
+  ['kennt ohne Kürzel', nur(K11 + 'kennt feuerauge "Feuerauge"\n  wie gegenstände.kristall\n'), F + 'start.abt, Zeile 5: kennt: hier gehört der volle Name hin, Kürzel des Abenteuers und Name, zum Beispiel kennt al_anfa.feuerauge'],
+  ['kennt das eigene Kürzel', nur(K11 + 'kürzel probe\nkennt probe.feuerauge "Feuerauge"\n  wie gegenstände.kristall\n'), F + 'start.abt, Zeile 6: kennt probe.feuerauge: das ist das Kürzel dieses Abenteuers, eigene Gegenstände entstehen mit gegenstand'],
+  ['kennt ohne wie', nur(K11 + 'kennt al_anfa.feuerauge "Feuerauge"\n  benutzbar\n'), F + 'start.abt, Zeile 5: gegenstaende.al_anfa.feuerauge: es fehlt die Zeile wie, zum Beispiel wie gegenstände.seil. Von ihm kommen Bild und Art'],
+  ['kürzel falsch', nur(K11 + 'kürzel Al-Anfa\n'), F + 'start.abt, Zeile 5: kürzel: nur Kleinbuchstaben ohne Umlaute, Ziffern und _'],
+  ['kürzel in der zweiten Datei', nur(K11 + 'lade "zwei"\n', { 'zwei.abt': 'kürzel probe\n' }), F + 'zwei.abt, Zeile 1: kürzel steht nur in start.abt und gilt für alle Dateien'],
+  ['voller Name eines eigenen Gegenstands', nur(K11 + 'kürzel probe\ngegenstand stein "Stein"\n  wie gegenstände.kristall\nbei zeit_tag\n  gib gegenstände.probe.stein\n  gib gegenstände.stein\n'), GUT],
+  ['Gegenstandsbild', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"gegenstände": {"stein": "stein.png"}}', 'stein.png': png(16, 16, 40) }), GUT],
+  ['Gegenstandsbild zu groß', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"gegenstände": {"stein": "stein.png"}}', 'stein.png': png(24, 24) }), F + 'stein.png: ist 24 x 24 groß, ein Gegenstandsbild muss 16 x 16 sein'],
+  ['Gegenstandsbild ohne Gegenstand', nur(K11, { 'ressourcen.json': '{"gegenstände": {"stein": "stein.png"}}', 'stein.png': png(16, 16) }), F + 'ressourcen.json, Zeile 1: gegenstaende.stein gibt es im Skript nicht. Ein Bild bekommen nur Gegenstände aus gegenstand'],
   ['eigener Gegenstand Tippfehler', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\nbei zeit_tag\n  gib gegenstände.feueraug\n'), F + 'start.abt, Zeile 12: unbekannt: gegenstaende.feueraug. Meinst du gegenstaende.feuerauge?'],
   // eigene Begleiter
   ['eigener Begleiter', nur(KOPF + 'begleiter pokallos \"Pokallos\"\n  wie vorlagen.thorwaler\n  gesicht gesichter.zwerg\n  le 25\nbei zeit_tag\n  wenn begleiter_kommt(begleiter.pokallos)\n    begleiter_geht "Lebt wohl"\n'), GUT],

@@ -22,6 +22,7 @@ bei neues_spiel
   gib gegenstände.scherbe
   gib gegenstände.pfeife
   gib gegenstände.zelt
+  gib gegenstände.heimkehr
 
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
 gegenstand feuerauge "Feuerauge"
@@ -71,6 +72,14 @@ bei gegenstand_benutzt gegenstände.pfeife
     begleiter_mu = held.eigenschaft[6, eigenschaften.mu]
     begleiter_stufe = held.stufe[6]
     ausgabe format("LE %d, MU %d, Stufe %d", begleiter_le, begleiter_mu, begleiter_stufe)
+
+# beendet das Abenteuer: die Gruppe geht mit ihren Gegenständen in die Übergabe, Probe in test/abenteuer/uebergabe
+gegenstand heimkehr "Heimkehr"
+  wie gegenstände.kristall
+  benutzbar
+
+bei gegenstand_benutzt gegenstände.heimkehr
+  abenteuer_ende "Die Gruppe zieht weiter."
 
 bei gegenstand_benutzt gegenstände.feuerauge
   benutzt = benutzt + 1

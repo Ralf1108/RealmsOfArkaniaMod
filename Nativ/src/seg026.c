@@ -936,7 +936,12 @@ signed int load_game_state(void)
 		hero_i = (struct struct_hero*)g_renderbuf_ptr;
 
 		do {
+#if !defined(__BORLANDC__)
+			/* eigenes Abenteuer: Gegenstaende auf ihre heutigen Nummern, beim Neubeginn vielleicht die Helden aus der Uebergabe */
+			length_hero = abenteuer_held_lesen(handle_sg, hero_i);
+#else
 			length_hero = _read(handle_sg, (uint8_t*)hero_i, sizeof(struct struct_hero));
+#endif
 
 			if (length_hero != 0) {
 

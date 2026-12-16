@@ -1,0 +1,61 @@
+{
+ "tests": {
+  "Gruppe aus den Bausteinen": [
+   {
+    "übernimm": [
+     "../bausteine",
+     "Ende mit Übergabe"
+    ]
+   },
+   {
+    "benutze": "gegenstände.bausteine.feuerauge",
+    "erwarte": "LEUCHTET DAS FEUERAUGE BLAU",
+    "pruefe": {
+     "benutzt": 1
+    }
+   }
+  ],
+  "ohne Übergabe: kennt gibt den Gegenstand selbst": [
+   {
+    "stadt": [
+     10,
+     4
+    ]
+   },
+   {
+    "benutze": "gegenstände.bausteine.feuerauge",
+    "erwarte": "LEUCHTET DAS FEUERAUGE BLAU",
+    "pruefe": {
+     "benutzt": 1
+    }
+   }
+  ],
+  "eigener Gegenstand in der Truhe": [
+   {
+    "stadt": [
+     6,
+     4
+    ],
+    "antworte": {
+     "TRUHE": [
+      "ALTE MÜNZE",
+      "SEIL"
+     ]
+    }
+   },
+   {
+    "stadt": [
+     8,
+     4
+    ]
+   },
+   {
+    "stadt": [
+     6,
+     4
+    ],
+    "erwarte": "TRUHE IST LEER"
+   }
+  ]
+ }
+}

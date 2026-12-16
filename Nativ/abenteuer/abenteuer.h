@@ -148,6 +148,8 @@ int abenteuer_monster_bekannt(int monster);
 int abenteuer_monster_genus(int monster);
 void abenteuer_wegkampf(void);	/* Vorgabe: Überfall auf eigenen Wegen */	/* Geschlecht eines eigenen Monsters: 0 der, 1 die, 2 das */	/* Platz in gs_known_monsters: eigene zaehlen als ihr Vorbild */	/* nach dem Laden von ITEMS.DAT: eigene Gegenstaende ab 254 einrichten */
 void ressourcen_karte(const char *pfad);
+const char *ressourcen_gegenstandsbild(const uint8_t *png, int32_t n, uint8_t *ziel);	/* PNG 16 x 16 als 256 Bytes in den Farben der Gegenstandsbilder. NULL = gut, sonst Fehler */
+int abenteuer_gegenstandsbild(signed int bild, uint8_t *ziel);	/* Bildnummer aus ITEMS.DAT: 1 = ziel enthaelt ein eigenes Bild, 16 x 16 */
 const char *ressourcen_karte_pfad(void);	/* eigene Landkarte aus ressourcen.json, NULL = die des Spiels */
 int abenteuer_eigene_karte(uint8_t *karte);	/* 1 = Bild und Farben in karte (wie KARTE.DAT) ersetzt */
 int abenteuer_eigenes_ortsbild(signed int nr, uint8_t *ziel);	/* ressourcen.json: 1 = ziel enthaelt das Bild wie ein Eintrag aus ANIS, 0 = eines des Spiels */
@@ -157,7 +159,11 @@ int abenteuer_stadtbilder_anders(void);	/* in der Stadt: 1 = der Block bilder ne
 int abenteuer_stadtbilder_wechsel(void);	/* 1 = die Stadt hat andere Bilder als die zuletzt geladenen (eigener Satz, \"bilder\" im Stadtplan) */
 const char *ressourcen_pruefen(int i, const char **datei);	/* i ab 0: "" = gut, sonst Fehler. NULL = keine weiteren */
 int abenteuer_eigenstaendig(void);		/* 1 = baut nicht auf der Schicksalsklinge auf */
-int abenteuer_neu_beginnen(void);
+struct struct_hero;
+int abenteuer_neu_beginnen(void);		/* 1 = mit START.GAM beginnen, dazu vielleicht eine Gruppe aus der Uebergabe */
+int abenteuer_held_lesen(int datei, struct struct_hero *held);	/* einen Helden beim Laden lesen, Gegenstaende auf heutige Nummern. 0 = keiner mehr */
+int abenteuer_uebernommen(void);		/* Helden aus der Uebergabe beim letzten Neubeginn, 0 = keine */
+void abenteuer_uebergeben(void);		/* bei abenteuer_ende: die Gruppe fuer andere Abenteuer aufheben */
 int abenteuer_startstand(void);
 void abenteuer_anfang(void);
 void abenteuer_sichern(void);			/* eigene Merker als Datei nach TEMP, bevor der Spielstand sie einsammelt */

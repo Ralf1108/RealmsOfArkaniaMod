@@ -11,5 +11,6 @@ int abenteuer_skript_laden(const char *ordner, const struct abenteuer *basis);
 uint8_t *wege_original(int hafen, int nr);			/* wege_original.c: Liste der Spieldatei, NULL = gibt es nicht */
 extern struct struct_chest *skript_truhe_jetzt;				/* die Truhe, die gerade offen ist */
 struct struct_chest *skript_truhe_suchen(int dungeon, int feld);	/* NULL = gibt es nicht */
+void skript_truhe_leeren(uint16_t *liste, char *voll, char *leer);	/* inhalt eines eigenen Abenteuers zum Nehmen anbieten */
 
 #endif

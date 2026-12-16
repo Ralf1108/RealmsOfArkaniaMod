@@ -1,0 +1,34 @@
+# Testabenteuer für die Übergabe: übernimmt die Gruppe aus den Bausteinen mit ihren eigenen Gegenständen.
+# Gespielt von: pruefe.mjs --loesung --abenteuer test/abenteuer/uebergabe
+dsa_script 1.1
+abenteuer "Übergabe"
+kürzel uebergabe
+
+beginn dorf, platz, nord
+
+merker benutzt
+merker geschenkt
+
+# das Feuerauge der Bausteine: bringt es ein Held mit, gelten Bild und Werte von dort, sonst diese
+kennt bausteine.feuerauge "Feuerauge"
+  wie gegenstände.kristall
+  benutzbar
+
+bei gegenstand_benutzt gegenstände.bausteine.feuerauge
+  benutzt = benutzt + 1
+  ausgabe "Hier leuchtet das Feuerauge blau."
+
+# eigener Gegenstand in einer Truhe: zwei Bytes je Gegenstand
+gegenstand muenze "Alte Münze"
+  wie gegenstände.kristall
+
+inhalt kiste = gegenstände.muenze, gegenstände.seil
+
+ort dorf "Weiden", 226, 172
+  plan "dorf"
+  stelle 10,4
+    wenn nicht geschenkt
+      geschenkt = 1
+      gib gegenstände.bausteine.feuerauge
+  stelle 6,4
+    beute kiste

@@ -176,6 +176,12 @@
      "*dungeonbilder": 2
     }
    }
+  ],
+  "Ende mit Übergabe": [
+   {
+    "benutze": "gegenstände.heimkehr",
+    "erwarte": "DIE GRUPPE ZIEHT WEITER"
+   }
   ]
  }
 }

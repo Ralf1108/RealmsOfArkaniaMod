@@ -35,6 +35,14 @@ static const uint8_t allgemein[32][3] = {
 	{ 0x3c, 0x38, 0x00 }, { 0x34, 0x2c, 0x00 }, { 0x28, 0x20, 0x00 }, { 0x3c, 0x18, 0x10 }, { 0x30, 0x10, 0x08 }, { 0x24, 0x0c, 0x04 }, { 0x10, 0x08, 0x04 }, { 0x3c, 0x3c, 0x3c }
 };
 
+/* die Farben der Gegenstandsbilder (GGSTS.NVF), 0 bis 63 je Anteil, im Spiel 0x40 bis 0x5f. 0x40 gilt als durchsichtig (Mauszeiger) */
+static const uint8_t gegenstandsfarben[32][3] = {
+	{ 0x00, 0x00, 0x00 }, { 0x38, 0x30, 0x28 }, { 0x30, 0x24, 0x1c }, { 0x24, 0x18, 0x10 }, { 0x20, 0x14, 0x0c }, { 0x18, 0x0c, 0x08 }, { 0x14, 0x08, 0x04 }, { 0x0c, 0x04, 0x00 },
+	{ 0x3c, 0x38, 0x00 }, { 0x38, 0x28, 0x00 }, { 0x30, 0x1c, 0x00 }, { 0x2c, 0x14, 0x00 }, { 0x3c, 0x24, 0x00 }, { 0x3c, 0x0c, 0x00 }, { 0x3c, 0x00, 0x08 }, { 0x3c, 0x00, 0x20 },
+	{ 0x00, 0x10, 0x00 }, { 0x00, 0x14, 0x00 }, { 0x00, 0x1c, 0x00 }, { 0x04, 0x20, 0x00 }, { 0x04, 0x28, 0x00 }, { 0x1c, 0x38, 0x3c }, { 0x14, 0x2c, 0x34 }, { 0x0c, 0x1c, 0x30 },
+	{ 0x04, 0x0c, 0x28 }, { 0x00, 0x00, 0x24 }, { 0x10, 0x10, 0x10 }, { 0x14, 0x14, 0x14 }, { 0x1c, 0x1c, 0x1c }, { 0x24, 0x24, 0x24 }, { 0x30, 0x30, 0x30 }, { 0x3c, 0x3c, 0x3c }
+};
+
 static char meldung[300];
 
 /* Liest das PNG ganz. NULL = Fehler in meldung */
@@ -94,6 +102,26 @@ static int kopf(const char *pfad, uint8_t *ziel)
 	}
 	stbi_image_free(bild);
 	return 1;
+}
+
+/* Gegenstandsbild: 16 x 16, 256 Bytes nach ziel. Durchsichtige Stellen werden 0x40, alle anderen die naechste der uebrigen 31 Farben.
+ * NULL = gut, sonst der Fehler */
+const char *ressourcen_gegenstandsbild(const uint8_t *png, int32_t n, uint8_t *ziel)
+{
+	int b, h, i, j, k; uint8_t *const bild = stbi_load_from_memory(png, (int)n, &b, &h, &k, 4);
+
+	if (!bild) { snprintf(meldung, sizeof(meldung), "ist kein lesbares PNG"); return meldung; }
+	if (b != 16 || h != 16) { snprintf(meldung, sizeof(meldung), "ist %d x %d groß, ein Gegenstandsbild muss 16 x 16 sein", b, h); stbi_image_free(bild); return meldung; }
+	for (i = 0; i < 256; i++) {
+		const uint8_t *const q = bild + 4 * i; long best = -1; int wahl = 0;
+		if (q[3] >= 128) for (j = 1; j < 32; j++) {
+			const long r = q[0] - gegenstandsfarben[j][0] * 4L, g = q[1] - gegenstandsfarben[j][1] * 4L, bl = q[2] - gegenstandsfarben[j][2] * 4L, d = 3 * r * r + 4 * g * g + 2 * bl * bl;
+			if (best < 0 || d < best) { best = d; wahl = j; }
+		}
+		ziel[i] = (uint8_t)(0x40 + wahl);
+	}
+	stbi_image_free(bild);
+	return NULL;
 }
 
 /* Landkarte: 320 x 200, hoechstens 31 Farben. Farbe 28 bleibt die rote Reisespur des Spiels, mit ihr malt es auch die Orte.

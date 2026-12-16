@@ -9,6 +9,8 @@
 void daten_laden(const char *ordner);			/* alle Dateien, die das Skript nennt, dazu kaempfe.json. Fehler: Meldung und Ende */
 const char *daten_marken(const char *ordner, const char *name, const char *ort);	/* schon vor dem Skript: meldet jede Marke der Karte mit skript_marke(). Ergebnis: Fehler oder NULL. Fehlt die Datei, sagt das erst daten_laden() */
 const char *daten_stadtbilder(const char *datei);	/* Unterordner mit den Bildern dieser Stadt, NULL = die des Spiels */
+const char *daten_gegenstandsbild_datei(int i);	/* i ab 0: PNG aus ressourcen.json unter "gegenstände", NULL = keines mehr */
+const char *daten_gegenstandsbilder(void);	/* nach dem Skript: die Bilder aus ressourcen.json an die Gegenstaende. Ergebnis: Fehler oder NULL */
 const char *daten_ressourcen(const char *ordner);	/* ressourcen.json, schon vor dem Skript: meldet jedes eigene Bild mit skript_ressource(). Ergebnis: Fehler oder NULL */
 const char *daten_eigene(int i, const uint8_t **b, int *n);	/* alle erzeugten Dateien der Reihe nach, NULL = keine mehr */
 int daten_datei(const char *name, uint32_t *laenge);	/* lesbar geoeffnet im Format des Spiels, zum Beispiel "grab.DNG", oder -1 */
@@ -20,4 +22,5 @@ int daten_kampf_zeile(int nummer, const char **datei);	/* wo der Kampf steht, 0 
 #ifdef SKRIPT_PRUEFUNG
 const char *daten_probe(const char *art, const char *json);	/* Tests: "stadt", "dungeon" oder "kaempfe" uebersetzen, "" = in Ordnung */
 #endif
+const char *daten_hinweis(int i, const char **datei, int *zeile);	/* i ab 0: Ersatz, den das Spiel nimmt, weil es etwas noch nicht kann. NULL = keiner mehr */
 #endif

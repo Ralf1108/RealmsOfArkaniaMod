@@ -38,6 +38,17 @@ static void fehler(int zeile, const char *muster, ...)
 	va_start(a, muster); vsnprintf(meldung + n, sizeof(meldung) - (size_t)n, muster, a); va_end(a);
 	longjmp(sprung, 1);
 }
+/* Hinweise: was die Sprache erlaubt, das Spiel von heute aber noch nicht kann. Es nimmt dann einen Ersatz, die Pruefung nennt ihn */
+static struct { char datei[64], text[240]; int zeile; } dhinweise[64]; static int dhinweis_n;
+static void hinweis(int zeile, const char *muster, ...)
+{
+	char z[240]; va_list a; int i;
+	va_start(a, muster); vsnprintf(z, sizeof(z), muster, a); va_end(a);
+	for (i = 0; i < dhinweis_n; i++) if (dhinweise[i].zeile == zeile && !strcmp(dhinweise[i].datei, datei) && !strcmp(dhinweise[i].text, z)) return;
+	if (dhinweis_n == 64) return;
+	snprintf(dhinweise[dhinweis_n].datei, sizeof(dhinweise[0].datei), "%s", datei); snprintf(dhinweise[dhinweis_n].text, sizeof(dhinweise[0].text), "%s", z); dhinweise[dhinweis_n++].zeile = zeile;
+}
+const char *daten_hinweis(int i, const char **datei, int *zeile) { if (i >= dhinweis_n) return NULL; *datei = dhinweise[i].datei; *zeile = dhinweise[i].zeile; return dhinweise[i].text; }
 static void *platz(size_t n) { void *q = calloc(n ? n : 1, 1); if (!q) abort(); return q; }
 
 /* ==================== JSON ==================== */
@@ -442,7 +453,11 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 		if (a == A_MARKT) { raus(&dat, 0); raus(&orte, 1); wort(&orte, 0); continue; }
 		if ((t = tuer(k, x, y)) < 0) fehler(k->zeile, "%s auf Feld %d,%d: daneben ist keine Straße", k->name, x, y);
 		if (a == A_WEGWEISER) { raus(&dat, 0xc0); weiser++; raus(&orte, zahl(k, "nummer", 1, 99, weiser)); wort(&orte, (x + schritt[t][0]) << 8 | t << 4 | (y + schritt[t][1])); continue; }
-		raus(&dat, (a == A_TEMPEL ? 0x10 : 0x20 * zahl(k, "haus", 1, 4, 1)) | t);
+		{	/* Hausformen: die Sprache zaehlt sie nicht, das Spiel von heute hat vier. Mehr zeigt es als Form 1 */
+			int h = a == A_TEMPEL ? 1 : zahl(k, "haus", 1, 999, 1);
+			if (h > 4) { const struct wert *const z = feld(k, "haus", ZAHL); hinweis(z ? z->zeile : k->zeile, "Gebäude %s: haus %d gibt es in diesem Spiel noch nicht, es kennt 4 Hausformen. Bis dahin zeigt es Form 1", k->name, h); h = 1; }
+			raus(&dat, (a == A_TEMPEL ? 0x10 : 0x20 * h) | t);
+		}
 		if (haeuser[i].nr < 0) {	/* mehrere Felder mit demselben Buchstaben sind dasselbe Gebaeude */
 			if (a == A_TEMPEL) haeuser[i].nr = tempel[auswahl(muss(k, "gott", TEXT), goetter)];
 			else if (a == A_SONDER) haeuser[i].nr = zahl(k, "nummer", 1, 255, 0);
@@ -506,16 +521,43 @@ static void png_da(const struct wert *k, const char *ordner, const char *name)
 	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, k->text);
 	if (!(da = fopen(pfad, "rb"))) fehler(k->zeile, "%s gibt es nicht", k->text); fclose(da);
 }
+/* eigene Gegenstandsbilder: erst nach dem Skript, denn erst dann sind die Gegenstaende bekannt */
+static struct { char name[60], pfad[4400], datei[200]; int zeile; } gbild[SKRIPT_EIGENE_GEGENSTAENDE]; static int gbild_n;
+const char *daten_gegenstandsbild_datei(int i) { return i < gbild_n ? gbild[i].datei : NULL; }
+const char *daten_gegenstandsbilder(void)
+{
+	char n[80]; int32_t w; int i; const char *e; const struct skript_gegenstand *g;
+	for (i = 0; i < gbild_n; i++) {
+		uint8_t *const b = malloc(256), *png; long l; FILE *f; if (!b) abort();
+		snprintf(n, sizeof(n), "gegenstaende.%s", gbild[i].name); skript_ohne_umlaute(n);
+		if (!skript_eigener_name(n, &w) || !(g = skript_gegenstand(w)) || g->fremd) { snprintf(meldung, sizeof(meldung), "ressourcen.json, Zeile %d: %s gibt es im Skript nicht. Ein Bild bekommen nur Gegenstände aus gegenstand", gbild[i].zeile, n); return meldung; }
+		/* die Datei bleibt, wie sie ist: sie reist im Spielstand mit, umgewandelt wird bei jedem Laden neu */
+		if (!(f = fopen(gbild[i].pfad, "rb"))) { snprintf(meldung, sizeof(meldung), "ressourcen.json, Zeile %d: %s gibt es nicht", gbild[i].zeile, gbild[i].datei); return meldung; }
+		fseek(f, 0, SEEK_END); l = ftell(f); rewind(f);
+		if (l <= 0 || l > 4096) { fclose(f); snprintf(meldung, sizeof(meldung), "%s: %s", gbild[i].datei, l <= 0 ? "ist leer" : "ist größer als 4 KB. Für 16 x 16 Bildpunkte reicht viel weniger, bitte ohne eingebettete Angaben speichern"); return meldung; }
+		if (!(png = malloc((size_t)l))) abort(); l = (long)fread(png, 1, (size_t)l, f); fclose(f);
+		if ((e = ressourcen_gegenstandsbild(png, (int32_t)l, b))) { snprintf(meldung, sizeof(meldung), "%s: %s", gbild[i].datei, e); return meldung; }
+		skript_gegenstandsbild(n + 13, b, png, (int32_t)l);
+	}
+	return NULL;
+}
 const char *daten_ressourcen(const char *ordner)
 {
 	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *g, *k; const char *f; char pfad[4400];
 
-	ressourcen_karte(NULL);
+	ressourcen_karte(NULL); gbild_n = 0;
 	if (setjmp(sprung)) return meldung;
 	if (!(t = inhalt(ordner, "ressourcen"))) return NULL;
-	w = lies_json(t); schluessel(w, "karte bilder gesichter");
+	w = lies_json(t); schluessel(w, "karte bilder gesichter gegenstände gegenstaende");
 	for (g = w->kind; g; g = g->weiter) if (!strcmp(g->name, "karte")) {
 		png_da(g, ordner, "karte"); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, g->text); ressourcen_karte(pfad);
+	} else if (!strcmp(g->name, "gegenstände") || !strcmp(g->name, "gegenstaende")) {
+		art(g, OBJEKT);
+		for (k = g->kind; k; k = k->weiter) if (strcmp(k->name, "notiz")) {
+			png_da(k, ordner, k->name);
+			if (gbild_n == SKRIPT_EIGENE_GEGENSTAENDE) fehler(k->zeile, "zu viele Gegenstandsbilder");
+			snprintf(gbild[gbild_n].name, sizeof(gbild[0].name), "%s", k->name); snprintf(gbild[gbild_n].datei, sizeof(gbild[0].datei), "%s", k->text); snprintf(gbild[gbild_n].pfad, sizeof(gbild[0].pfad), "%s/%s", ordner, k->text); gbild[gbild_n++].zeile = k->zeile;
+		}
 	} else if (strcmp(g->name, "notiz")) {
 		art(g, OBJEKT);
 		for (k = g->kind; k; k = k->weiter) if (strcmp(k->name, "notiz")) {

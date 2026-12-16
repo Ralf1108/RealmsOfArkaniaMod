@@ -63,9 +63,23 @@ const struct skript_gebaeude *skript_gebaeude(int nr);
 const struct skript_ort *skript_ort(int nr);
 /* eigene Gegenstaende: Nummern ab 254, hinter denen des Spiels. Alles Uebrige uebernehmen sie vom Gegenstand bei wie */
 #define SKRIPT_GEGENSTAND_ERSTER 254
-#define SKRIPT_EIGENE_GEGENSTAENDE 64
-struct skript_gegenstand { char *name, *titel; int32_t wie, gewicht, preis, artikel, benutzbar; struct skript_quelle q; };	/* gewicht in Unzen, preis in Hellern, -1 = wie beim Vorbild. artikel 0 der, 1 die, 2 das */
+#define SKRIPT_EIGENE_GEGENSTAENDE 256	/* eigene, mit kennt genannte und mitgebrachte zusammen */
+/* name: im Skript (gegenstaende.x oder gegenstaende.kuerzel.x), NULL bei einem mitgebrachten, den das Skript nicht kennt.
+ * voll: ueberall gleich, kuerzel.x. fremd: 0 eigener, 1 mit kennt genannt, 2 nur mitgebracht.
+ * bild: 256 Bytes in den Farben der Gegenstandsbilder (0x40 bis 0x5f, 0x40 = durchsichtig), NULL = das Bild des Vorbilds */
+struct skript_gegenstand { char *name, *titel, *voll; int32_t wie, gewicht, preis, artikel, benutzbar; int fremd; uint8_t *bild, *png; int32_t png_n; struct skript_quelle q; };	/* bild: 16 x 16 fuers Spiel, png: die Datei, wie sie war. Nur sie reist im Spielstand mit */	/* gewicht in Unzen, preis in Hellern, -1 = wie beim Vorbild. artikel 0 der, 1 die, 2 das */
 const struct skript_gegenstand *skript_gegenstand(int nr);
+const char *skript_kuerzel(void);				/* des Abenteuers, ohne Angabe der Name seines Ordners */
+int skript_gegenstand_voll(const char *voll);		/* Nummer zum vollen Namen, 0 = keiner */
+/* Steckbrief eines Gegenstands, etwa aus einem Spielstand oder mit einem Helden aus einem anderen Abenteuer gekommen.
+ * Ergebnis: seine Nummer hier. Ein eigener bleibt, wie das Skript ihn beschreibt. Einer mit kennt bekommt Bild und Werte des Steckbriefs,
+ * benutzbar bleibt vom Skript. Sonst kommt er neu dazu. 0 = kein Platz mehr */
+int skript_gegenstand_steckbrief(const struct skript_gegenstand *s);
+void skript_gegenstaende_zuruecksetzen(void);		/* nur noch die des Skripts, mit ihren Werten aus dem Skript */
+void skript_gegenstandsbild(const char *name, uint8_t *bild, uint8_t *png, int32_t png_n);	/* aus ressourcen.json, nach dem Laden des Skripts */
+#define SKRIPT_INHALT 1000	/* hoechstens so viele Gegenstaende in einem inhalt */
+uint16_t *skript_inhalt_zeiger(int32_t w);
+void skript_inhalte_umstellen(const int *neu);		/* Gegenstaende in allen inhalt: neu[nr - 254] ist die heutige Nummer, 0 = faellt heraus */		/* Merker eines inhalt: Gegenstaende mit 0xffff am Ende. NULL = dieser Merker ist kein inhalt */
 /* eigene Begleiter: Platz 7 der Gruppe, Vorlage ist einer der sechs Begleiter des Spiels, darueber eigene Werte. -1 = wie die Vorlage */
 #define SKRIPT_EIGENE_BEGLEITER 16
 struct skript_begleiter { char *name, *titel; int32_t vorlage, gesicht, geschlecht, stufe, le, ae, eigenschaft[7]; struct skript_quelle q; };

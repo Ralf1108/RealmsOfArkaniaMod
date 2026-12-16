@@ -188,6 +188,13 @@ void welt_karte(uint8_t *karte)
 	for (i = 1; (o = skript_ort(i)); i++) for (a = 0; a < (o->kreuzung ? 1 : 4); a++) karte[(o->y + a / 2) * 320 + o->x + a % 2] = ROT;
 }
 
+#define EIGENES_BILD 1000	/* Bildnummern eigener Gegenstandsbilder, GGSTS.NVF hat 165 */
+int abenteuer_gegenstandsbild(signed int bild, uint8_t *ziel)
+{
+	const struct skript_gegenstand *const g = bild >= EIGENES_BILD ? skript_gegenstand(SKRIPT_GEGENSTAND_ERSTER + bild - EIGENES_BILD) : NULL;
+	if (!g || !g->bild) return 0;
+	memcpy(ziel, g->bild, 256); return 1;
+}
 /* Eigene Gegenstaende: Werte, Bild und Art vom Vorbild (wie), dazu Name, Gewicht, Preis und Artikel aus dem Skript.
  * Benutzen geht nur mit benutzbar, dann fragt use_item() (seg107.c) das Skript. Kein Haendler fuehrt sie (commonness 0) */
 void abenteuer_gegenstaende(void)
@@ -205,6 +212,7 @@ void abenteuer_gegenstaende(void)
 		if (g->benutzbar) { s->flags.usable = 1; s->flags.herb_potion = 0; }
 		else if (!s->flags.herb_potion) s->flags.usable = 0;	/* das Vorbild wuerde seine eigene Wirkung ausloesen */
 		s->commonness = 0;
+		if (g->bild) s->item_sprite_id = (int16_t)(EIGENES_BILD + i - SKRIPT_GEGENSTAND_ERSTER);
 		g_itemsname[i] = g->titel;
 		g_item_name_genders[i] = (signed char)(g->artikel >= 0 ? g->artikel : g_item_name_genders[g->wie]);
 	}

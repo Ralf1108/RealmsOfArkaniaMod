@@ -2,15 +2,15 @@
 //   loesung.json: der kürzeste Weg zum Sieg, nur Handlungen. Am Ende muss abenteuer_ende gelaufen sein.
 //   test.json: benannte Tests, dazu erwarte und pruefe. Beides beschrieben in docs/dsa-script/abenteuer-bauen.md, Abschnitt Durchspielen
 // Laufen, Türen, Treppen, Truhen, Speichern und Laden macht das Spiel selbst. Nur Bedienung kommt von hier.
-import fs from 'node:fs';
+import fs from 'node:fs'; import path from 'node:path';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const HANDLUNG = ['geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2 };
+const HANDLUNG = ['übernimm', 'geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2 };
 
 /* Zeilen mit Anweisungen, die kein Weg erreicht hat. Angaben wie eingang oder plan zählen nicht */
 const ANGABE = /^(sonst$|gelände |begegnungen |überfälle |tempo |über |stelle |gebäude |gebaeude |truhe |eingang |ausgang |plan |von |länge |laenge |kampftext\b|ankunft|schritt$|bilder |abblenden|schloss |öffnen\b|oeffnen\b|falle\b|beute$|inhalt |proviant |geld \d|ap \d+$|wiederhole$|nichts$|bis |abbruch$|weiter$)/;
 function unerreicht(ordner, erreicht) {
   return fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).flatMap(f => {
-    let kampf = -1; const z = fs.readFileSync(`${ordner}/${f}`, 'utf8').split('\n').flatMap((t, i) => { const tief = t.search(/\S/); if (tief < 0) return []; if (tief <= kampf) kampf = -1; if (/^(\s*kampftext\b|bei neues_spiel|gegenstand |begleiter )/.test(t)) kampf = tief; if (kampf >= 0) return []; /* Kämpfe finden hier nicht statt, der Anfang läuft vor dem ersten Schritt, Gegenstände und Begleiter sind nur Angaben */ const a = t.replace(/\s#[^"]*$/, '').trim(); return /^\s/.test(t) && a && a[0] !== '#' && !ANGABE.test(a) && !erreicht.has(`${f}:${i + 1}`) ? [i + 1] : []; }), r = [];
+    let kampf = -1; const z = fs.readFileSync(`${ordner}/${f}`, 'utf8').split('\n').flatMap((t, i) => { const tief = t.search(/\S/); if (tief < 0) return []; if (tief <= kampf) kampf = -1; if (/^(\s*kampftext\b|bei neues_spiel|gegenstand |kennt |monster |begleiter )/.test(t)) kampf = tief; if (kampf >= 0) return []; /* Kämpfe finden hier nicht statt, der Anfang läuft vor dem ersten Schritt, Gegenstände, kennt, Monster und Begleiter sind nur Angaben */ const a = t.replace(/\s#[^"]*$/, '').trim(); return /^\s/.test(t) && a && a[0] !== '#' && !ANGABE.test(a) && !erreicht.has(`${f}:${i + 1}`) ? [i + 1] : []; }), r = [];
     for (const n of z) if (r.length && r.at(-1)[1] === n - 1) r.at(-1)[1] = n; else r.push([n, n]);
     return r.length ? [`  ${f}: Zeile ${r.map(([a, b]) => a === b ? a : `${a}–${b}`).join(', ')}`] : [];
   });
@@ -34,21 +34,37 @@ function lies(ordner, datei, falsch) {
   return [W, L.sonst ?? {}];
 }
 
+/* übernimm: ein anderes Abenteuer bis abenteuer_ende spielen, seine Übergabe mitnehmen. Dort liegen die Gruppen */
+const UEBERGABE = '/spiel/SPIELSTAND/UEBERGABE';
+let lade_ordner, zeilen_alle;
 export async function loesung(lade, skriptzeilen, laufzeitfehler, ordner) {
+  lade_ordner = lade; zeilen_alle = skriptzeilen;
   const name = ordner.replace(/[\\/]+$/, '').split(/[\\/]/).pop(), falsch = []; process.exitCode = 1;
   const [L, sonstL] = lies(ordner, 'loesung.json', falsch), [T, sonstT] = lies(ordner, 'test.json', falsch);
   if (!L && !T) return console.log(`In ${ordner} fehlen loesung.json und test.json. Beschreibung: docs/dsa-script/abenteuer-bauen.md, Abschnitt Durchspielen`);
   if (falsch.length) return console.log(falsch.join('\n'));
   const i = process.argv.indexOf('--test'), nur = i > 0 ? process.argv[i + 1] : null; let schlecht = 0, n = 0;
   const alle = [...(L ?? []).map(([w, S]) => [w, S, sonstL, true]), ...(T ?? []).map(([w, S]) => [w, S, sonstT, false])];
-  for (const [w, S, sonst, ende] of alle) if (!nur || nur === w) { n++; if (!await ein_weg(lade, w, S, sonst, laufzeitfehler, ordner, ende)) schlecht++; laufzeitfehler.clear(); }
+  for (const [w, S, sonst, ende] of alle) if (!nur || nur === w) { n++; if (!await ein_weg(() => lade(), w, S, sonst, laufzeitfehler, ordner, ende)) schlecht++; laufzeitfehler.clear(); }
   if (!n) return console.log(`den Test ${nur} gibt es nicht`);
   const u = nur ? [] : unerreicht(ordner, skriptzeilen); if (u.length) console.log(`Keine Lösung und kein Test kam zu diesen Anweisungen:\n${u.join('\n')}`);
   console.log(`${name}: ${L ? 'Lösung und ' : 'keine Lösung, '}${T ? T.length : 0} Tests, ${schlecht ? `${schlecht} NICHT BESTANDEN` : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
 }
 
-async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende) {
-  const S = await lade(), M = S.M, log = []; let antworten = {}, fehler = 0;
+/* Spielt einen Weg eines anderen Abenteuers. Ergebnis: die Dateien in seiner Übergabe */
+async function andere_gruppe(ordner, [o, test = 'Lösung'], laufzeitfehler) {
+  const andere = path.resolve(ordner, o), falsch = [], [W, sonst] = lies(andere, test === 'Lösung' ? 'loesung.json' : 'test.json', falsch), w = (W ?? []).find(([n]) => n === test);
+  if (falsch.length || !w) throw new Error(`übernimm: in ${o} gibt es ${test === 'Lösung' ? 'keine loesung.json' : `keinen Test ${test}`}${falsch.length ? ': ' + falsch.join(', ') : ''}`);
+  const vorher = new Set(zeilen_alle), dateien = new Map();
+  const gut = await ein_weg(() => lade_ordner(andere), `${o}: ${test}`, w[1], sonst, laufzeitfehler, andere, false, M => { if (M.FS.analyzePath(UEBERGABE).exists) for (const f of M.FS.readdir(UEBERGABE)) if (f.endsWith('.GRP')) dateien.set(f, M.FS.readFile(`${UEBERGABE}/${f}`)); });
+  zeilen_alle.clear(); vorher.forEach(z => zeilen_alle.add(z));   // was das andere Abenteuer erreicht, zählt hier nicht
+  if (!gut) throw new Error(`übernimm: ${o}, ${test} ist nicht bestanden`);
+  if (!dateien.size) throw new Error(`übernimm: ${o}, ${test} hat keine Gruppe übergeben. Endet der Weg mit abenteuer_ende?`);
+  return dateien;
+}
+
+async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende, danach) {
+  const S = await lade(), M = S.M, log = []; let antworten = {}, fehler = 0, uebernehmen = false;
   const klar = s => s.replace(/[\x80-\xff]/g, c => ({ '\x8e': 'Ä', '\x99': 'Ö', '\x9a': 'Ü', '\x84': 'ä', '\x94': 'ö', '\x81': 'ü', '\xe1': 'ß' })[c] ?? c).replace(/@/g, ' ');
   M.spieler = (kopf, liste) => {
     kopf = klar(kopf); liste = liste.map(klar); log.push(kopf); if (process.argv.includes('--mit')) fs.writeSync(2, kopf + ' ' + liste.join('|') + '\n');
@@ -58,7 +74,8 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
     if (k) { const w = Array.isArray(A[k]) ? A[k].length > 1 ? A[k].shift() : A[k][0] : A[k], i = liste.findIndex(a => a.includes(w)); if (i < 0) throw new Error(`Antwort ${w} fehlt bei: ${kopf} ${JSON.stringify(liste)}`); log.push('  > ' + liste[i]); return i + 1; }
     if (held) return 1;                                          // der erste Held
     if (/SPIELSTAND.*(ABSPEICHERN|LADEN)/.test(kopf)) return 1;
-    if (kopf === klar(M.titel)) return 2;                        // Spielstand laden
+    if (kopf === klar(M.titel)) return uebernehmen ? 3 : 2;       // Spielstand laden oder Helden übernehmen
+    if (/WELCHE GRUPPE KOMMT MIT/.test(kopf)) return 1;
     if (liste.length === 2 && liste[0] === 'JA') return 1;
     if (/LIEGT|LIEGEN|FOLGENDES/.test(kopf)) { log.push('  > ' + liste[0]); return 1; }                    // Truhe: immer das Erste nehmen
     if (/UMKEHREN ODER/.test(kopf)) return 1;
@@ -118,6 +135,12 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
   for (const [i, s] of SCHRITTE.entries()) {
     const ab = i ? log.length : 0, t = JSON.stringify(s); antworten = structuredClone(s.antworte ?? {});
     try {
+      if (s['übernimm']) {
+        const dateien = await andere_gruppe(ordner, [].concat(s['übernimm']), laufzeitfehler);
+        M.FS.mkdirTree(UEBERGABE); for (const [f, d] of dateien) M.FS.writeFile(`${UEBERGABE}/${f}`, d);
+        uebernehmen = true; try { M._spiel_tun(2, 0); } finally { uebernehmen = false; }
+        if (M._gruppe_aus_uebergabe() < 1) throw new Error('übernimm: keine Helden aus der Übergabe angekommen');
+      }
       if (s.proben) M._spiel_tun(6, PROBEN[s.proben]);
       if (s.kampf) M._spiel_tun(5, KAMPF[s.kampf]);
       if (s.warte) { for (let h = 0; h < s.warte; h++) M._spiel_tun(4, 1); draussen(); }
@@ -134,6 +157,7 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
     } catch (e) { fehler++; console.log(`${ende ? 'Lösung' : `Test ${name}`}, Schritt ${i + 1} ${t}\n  ${e instanceof WebAssembly.RuntimeError || !e.message ? e.abbruch ? 'Das Spiel kommt nicht weiter, vermutlich eine Endlosschleife' : e.stack ?? e : e.message}\n  Ort ${wo()} Blick ${wert('blick')}`); break; }
   }
   if (ende && !fehler && !M._spiel_ende()) { fehler++; console.log(`Lösung: nach dem letzten Schritt ist das Abenteuer nicht zu Ende. Kam abenteuer_ende?\n  zuletzt gelesen: ${log.slice(-3).join(' / ')}\n  Ort ${wo()}`); }
+  if (danach && !fehler) danach(M);
   if (process.argv.includes('--laut')) console.log(log.join('\n'));
   for (const f of laufzeitfehler) { fehler++; console.log(f); }
   console.log(`${ende ? 'Lösung' : `Test ${name}`}: ${SCHRITTE.length} Schritte, ${fehler ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); return !fehler;

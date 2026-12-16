@@ -108,7 +108,7 @@ else if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs');
 else if (hat('pruefung')) { const { pruefung } = await import('./pruefung.mjs'); pruefung(); }
 else if (hat('umstellung')) { const { umstellung } = await import('./umstellung.mjs'); await umstellung(v => lade(ZIEL, true, `${HIER}/umstellung/${v}`), laufzeitfehler); }
 else if (hat('daten')) { const { datentest } = await import('./daten.mjs'); datentest((await lade(ZIEL)).M); }
-else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(() => lade(ZIEL), skriptzeilen, laufzeitfehler, SKRIPTE); }
+else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(o => lade(ZIEL, undefined, o ?? SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }
 else if (hat('zeige')) {
   const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(ZIEL)).lauf(art, +a, +b, +s, true);
   console.log(r ? r.zeilen.join('\n') + '\n' + r.schluss + '\n' + r.h : 'gibt es nicht');

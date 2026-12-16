@@ -235,9 +235,42 @@ B(vorraete_suchen)
 B(auskunft_bekannt) { update_informer_cond(w[0]); return 0; }
 
 /* ---------- Truhen ---------- */
+/* Inhalt eines eigenen Abenteuers: zwei Bytes je Gegenstand, 0xffff am Ende. Wie loot_simple_chest() (seg092.c), aber mit beliebig vielen:
+ * ab 21 Gegenstaenden je 19 und WEITER. Was die Gruppe nimmt, verschwindet aus der Liste */
+void skript_truhe_leeren(uint16_t *liste, char *voll, char *leer)
+{
+	static char weiter[] = "WEITER ..."; char namen[20][30], *z[20]; const int tw = g_textbox_width; int n, k, i, ab = 0, wahl;
+	g_textbox_width = 7;
+	for (;;) {
+		for (n = 0; liste[n] != 0xffff; n++) { }
+		if (!n) { GUI_output(leer); break; }
+		if (ab >= n) ab = 0;
+		for (k = 0, i = ab; i < n && k < (n > 20 ? 19 : 20); i++, k++) { strncpy(namen[k], GUI_name_inflect(INFLECT_GENDER_UNSPECIFIED | INFLECT_SINGULAR | INFLECT_1ST_CASE, g_itemsname[liste[i]]), 29); namen[k][29] = 0; z[k] = namen[k]; }
+		if (n > 20) z[k++] = weiter;
+		for (i = k; i < 20; i++) z[i] = NULL;
+		wahl = GUI_radio(voll, (signed char)k, z[0], z[1], z[2], z[3], z[4], z[5], z[6], z[7], z[8], z[9], z[10], z[11], z[12], z[13], z[14], z[15], z[16], z[17], z[18], z[19]) - 1;
+		if (wahl < 0) break;
+		if (n > 20 && wahl == k - 1) { ab += 19; continue; }
+		if (!give_new_item_to_group(liste[ab + wahl], 1, 1)) break;
+		for (i = ab + wahl; liste[i] != 0xffff; i++) liste[i] = liste[i + 1];
+	}
+	g_textbox_width = tw;
+}
 static struct struct_chest kiste;	/* nur fuer die Anzeige des Inhalts */
-B(beute) { uint8_t *p = skript_merker_zeiger(w[0]); if (p) { kiste.loot.content = p; loot_simple_chest(&kiste); } return 0; }
-B(beute_text) { uint8_t *p = skript_merker_zeiger(w[0]); if (p) { kiste.loot.content = p; loot_chest(&kiste, TXT(1), TXT(2)); } return 0; }
+B(beute)
+{
+	uint16_t *const l = skript_inhalt_zeiger(w[0]); uint8_t *p;
+	if (l) { skript_truhe_leeren(l, get_ttx(521), get_ttx(522)); return 0; }	/* "MIT EINEM LEISEN KLICKEN ... ENTHAELT", "DIE TRUHE IST LEER!" */
+	if ((p = skript_merker_zeiger(w[0]))) { kiste.loot.content = p; loot_simple_chest(&kiste); }
+	return 0;
+}
+B(beute_text)
+{
+	uint16_t *const l = skript_inhalt_zeiger(w[0]); uint8_t *p;
+	if (l) { skript_truhe_leeren(l, TXT(1), TXT(2)); return 0; }
+	if ((p = skript_merker_zeiger(w[0]))) { kiste.loot.content = p; loot_chest(&kiste, TXT(1), TXT(2)); }
+	return 0;
+}
 
 static struct struct_chest *laufende(void) { if (!skript_truhe_jetzt) skript_abbruch("hier ist keine Truhe offen"); return skript_truhe_jetzt; }
 B(truhe_waehle) { skript_truhe_jetzt = skript_truhe_suchen(w[0], w[1]); if (!skript_truhe_jetzt) skript_abbruch("diese Truhe gibt es nicht"); return 0; }
@@ -333,7 +366,7 @@ B(dungeon_verlassen)
 	else in_die_stadt(gs_travel_destination_town_id, gs_travel_destination_x, gs_travel_destination_y, gs_travel_destination_viewdir + 2);
 	return 0;
 }
-B(abenteuer_ende) { if (n && w[0]) bf_ausgabe(1, w); g_game_state = GAME_STATE_OUTRO; skript_ende(); return 0; }
+B(abenteuer_ende) { if (n && w[0]) bf_ausgabe(1, w); abenteuer_uebergeben(); g_game_state = GAME_STATE_OUTRO; skript_ende(); return 0; }
 B(flucht_nach) { int i; for (i = 0; i < 4; i++) g_fig_escape_position[i] = w[0]; return 0; }
 static uint8_t *kartenplatz(int32_t x, int32_t y) { if (x < 0 || x > 15 || y < 0 || y > 15) { skript_abbruch("dieses Kartenfeld gibt es nicht"); return NULL; } return &g_dng_map[y * 16 + x]; }
 B(kartenfeld) { const uint8_t *p = kartenplatz(w[0], w[1]); return p ? *p >> 4 : 0; }

@@ -1296,6 +1296,14 @@ int32_t process_nvf_extraction(struct nvf_extract_desc *nvf)
 #endif
 	uint8_t *dst;
 
+#if !defined(__BORLANDC__)
+	/* eigenes Gegenstandsbild eines Abenteuers (ressourcen.json), Bildnummern ab 1000 */
+	if (nvf->src == g_buffer10_ptr && abenteuer_gegenstandsbild(nvf->image_num, nvf->dst)) {
+		if (nvf->width) *nvf->width = 16;
+		if (nvf->height) *nvf->height = 16;
+		return 256;
+	}
+#endif
 	nvf_type = *(signed char*)(nvf->src);
 	va = nvf_type & 0x80;
 	nvf_type &= 0x7f;

@@ -63,7 +63,11 @@ static void truhe_beute(struct struct_chest *c)
 	if (!v) return;
 	skript_truhe_jetzt = c;
 	if (v->beute_skript) skript_ereignis(EV_truhe_beute, k, 0, NULL);
-	else if (v->inhalt >= 0) { uint8_t *const bak = c->loot.content; c->loot.content = skript_merker_zeiger(v->inhalt); if (c->loot.content) loot_simple_chest(c); c->loot.content = bak; }
+	else if (v->inhalt >= 0) {
+		uint16_t *const l = skript_inhalt_zeiger(v->inhalt);	/* inhalt eines eigenen Abenteuers: 2 Bytes je Gegenstand */
+		if (l) skript_truhe_leeren(l, get_ttx(521), get_ttx(522));	/* "... DIE TRUHE ENTHAELT", "DIE TRUHE IST LEER!" */
+		else { uint8_t *const bak = c->loot.content; c->loot.content = skript_merker_zeiger(v->inhalt); if (c->loot.content) loot_simple_chest(c); c->loot.content = bak; }	/* Merker des Spiels, wie in der Schicksalsklinge: 1 Byte wie im Original */
+	}
 	skript_truhe_jetzt = alt;
 }
 static void truhe_falle(void) { int k; if (skript_truhe_jetzt && vorlage(skript_truhe_jetzt, &k)) skript_ereignis(EV_truhe_falle, k, 0, NULL); }

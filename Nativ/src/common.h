@@ -2187,7 +2187,7 @@ enum {
 #define ITEM_ID__PLATZ 254
 #else
 /* Platz fuer Gegenstaende: dahinter die eigenen eines Abenteuers (SKRIPT_EIGENE_GEGENSTAENDE in Nativ/abenteuer/skript.h) */
-#define ITEM_ID__PLATZ (254 + 64)
+#define ITEM_ID__PLATZ (254 + 256)
 #endif
 
 enum {
