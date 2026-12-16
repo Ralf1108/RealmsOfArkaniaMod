@@ -28,7 +28,7 @@ Mehr: `docs/dsa-script/editor.md` und `docs/live-skript.md`.
 | Einstellung | Bedeutung |
 |---|---|
 | `dsaScript.repo` | Ordner von RealmsOfArkaniaMod. Vorgabe beim Packen: das Repo, aus dem gepackt wurde |
-| `dsaScript.spielordner` | Ordner des Spiels mit `SCHICK.DAT`, sonst `DSA_GAME_DIR`, sonst der Ordner von GOG |
+| `dsaScript.spielordner` | Ordner der Schicksalsklinge mit `SCHICK.DAT` und `SCHICKM.EXE`, sonst `DSA_GAME_DIR`, sonst der Ordner von GOG. Setzen mit dem Befehl „DSA Script: Spielordner wählen“ (Strg+Umschalt+P) oder in `settings.json`: `"dsaScript.spielordner": "D:/Spiele/Schicksalsklinge"`. Fehlt der Ordner, meldet sich die Erweiterung beim Start mit einem Knopf zum Wählen |
 | `dsaScript.spielstaende` | Ordner für Spielstände, sonst wählt das Spiel selbst |
 | `dsaScript.programm` | `SCHICK_PORT.EXE`, sonst `Nativ/build/SCHICK_PORT.EXE` im Repo |
 | `dsaScript.fenster` | Spiel im Fenster, Vorgabe ja |

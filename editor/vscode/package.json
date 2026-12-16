@@ -17,7 +17,8 @@
   "commands": [
    { "command": "dsaScript.spielStarten", "title": "Spiel mit diesem Abenteuer starten", "category": "DSA Script", "icon": "$(play)" },
    { "command": "dsaScript.spielBeenden", "title": "Spiel beenden", "category": "DSA Script", "icon": "$(debug-stop)" },
-   { "command": "dsaScript.pruefen", "title": "Abenteuer prüfen", "category": "DSA Script", "icon": "$(check)" }
+   { "command": "dsaScript.pruefen", "title": "Abenteuer prüfen", "category": "DSA Script", "icon": "$(check)" },
+   { "command": "dsaScript.spielordnerWaehlen", "title": "Spielordner wählen (SCHICK.DAT, SCHICKM.EXE)", "category": "DSA Script", "icon": "$(folder)" }
   ],
   "menus": {
    "editor/title": [
@@ -29,7 +30,7 @@
    "title": "DSA Script",
    "properties": {
     "dsaScript.repo": { "type": "string", "default": "", "description": "Ordner von RealmsOfArkaniaMod (mit abenteuer/pruefen.mjs). Leer: wird über dem Abenteuer gesucht." },
-    "dsaScript.spielordner": { "type": "string", "default": "", "description": "Ordner des Spiels mit SCHICK.DAT, wie DSA_GAME_DIR. Leer: die Umgebungsvariable DSA_GAME_DIR, sonst der Ordner von GOG." },
+    "dsaScript.spielordner": { "type": "string", "default": "", "description": "Ordner der Schicksalsklinge mit SCHICK.DAT und SCHICKM.EXE (deutsche Fassung 3.02), wie DSA_GAME_DIR. Daraus kommen Werte, Bilder und Texte der Hilfe, und das Spiel startet damit. Leer: die Umgebungsvariable DSA_GAME_DIR, sonst der Ordner von GOG. Bequem setzen: Befehl „DSA Script: Spielordner wählen“." },
     "dsaScript.spielstaende": { "type": "string", "default": "", "description": "Ordner für Spielstände, wie DSA_SAVE_DIR. Leer: das Spiel wählt selbst." },
     "dsaScript.programm": { "type": "string", "default": "", "description": "Pfad zu SCHICK_PORT.EXE. Leer: Nativ/build/SCHICK_PORT.EXE im Repo." },
     "dsaScript.fenster": { "type": "boolean", "default": true, "description": "Spiel im Fenster starten (--fenstermodus), damit es neben dem Editor Platz hat." },

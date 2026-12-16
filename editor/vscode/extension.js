@@ -36,6 +36,26 @@ function repo(ordner) {
   return K.repoVon(ordner) || (vscode.workspace.workspaceFolders || []).map(w => K.repoVon(w.uri.fsPath)).find(Boolean) || null;
 }
 function spielordner() { return cfg().get('spielordner') || process.env.DSA_GAME_DIR || ''; }
+const GOG = 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
+const hatSpiel = o => !!o && fs.existsSync(path.join(o, 'SCHICK.DAT')) && fs.existsSync(path.join(o, 'SCHICKM.EXE'));
+function spielordnerGefunden() { return [cfg().get('spielordner'), process.env.DSA_GAME_DIR, GOG].find(hatSpiel) || null; }   // dieselbe Reihenfolge wie kern.spielDatenAus
+
+/* Befehl „Spielordner wählen“: Ordner mit SCHICK.DAT und SCHICKM.EXE, landet als dsaScript.spielordner in den Benutzereinstellungen (settings.json) */
+async function spielordnerWaehlen() {
+  const w = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, title: 'Ordner der Schicksalsklinge (mit SCHICK.DAT und SCHICKM.EXE)', openLabel: 'Spielordner wählen',
+    defaultUri: spielordnerGefunden() ? vscode.Uri.file(spielordnerGefunden()) : undefined });
+  if (!w?.length) return;
+  const o = w[0].fsPath;
+  if (!hatSpiel(o)) { const n = await vscode.window.showErrorMessage(`In ${o} fehlt ${fs.existsSync(path.join(o, 'SCHICK.DAT')) ? 'SCHICKM.EXE' : 'SCHICK.DAT'}. Gebraucht wird die deutsche Fassung 3.02 (bei GOG: Realms of Arkania 1+2).`, 'Anderen Ordner wählen'); if (n) spielordnerWaehlen(); return; }
+  await cfg().update('spielordner', o, vscode.ConfigurationTarget.Global);
+  geladenAus = null;
+  vscode.window.showInformationMessage(`DSA Script: Spielordner ist ${o}.`);
+}
+async function spielordnerPruefen() {   // beim Start: ohne Spieldaten fehlen Werte, Bilder und Texte in der Hilfe, und das Spiel startet nicht
+  if (spielordnerGefunden()) return;
+  const w = await vscode.window.showWarningMessage(cfg().get('spielordner') ? `DSA Script: Im Spielordner ${cfg().get('spielordner')} fehlen SCHICK.DAT oder SCHICKM.EXE.` : 'DSA Script: Der Ordner der Schicksalsklinge ist nicht gefunden. Ohne ihn fehlen Werte und Bilder in der Hilfe, und das Spiel startet nicht.', 'Spielordner wählen');
+  if (w) spielordnerWaehlen();
+}
 
 async function einrichten(text) {
   const w = await vscode.window.showWarningMessage(text, 'Einstellungen öffnen');
@@ -197,6 +217,7 @@ async function spielStarten() {
     const w = await vscode.window.showInformationMessage('Das Spiel läuft schon. Neu starten?', 'Neu starten'); if (!w) return;
     spielBeenden(); await new Promise(f => setTimeout(f, 500));
   }
+  if (!spielordnerGefunden()) { spielordnerPruefen(); return; }
   await vscode.workspace.saveAll(false);
   const env = { ...process.env, DSA_BEOBACHTEN: '1' };
   if (spielordner()) env.DSA_GAME_DIR = spielordner();
@@ -243,10 +264,12 @@ function activate(ctx) {
     vscode.commands.registerCommand('dsaScript.pruefen', () => { const o = ordnerJetzt(); if (o) pruefen(o, true); else vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); }),
     vscode.commands.registerCommand('dsaScript.spielStarten', spielStarten),
     vscode.commands.registerCommand('dsaScript.spielBeenden', spielBeenden),
+    vscode.commands.registerCommand('dsaScript.spielordnerWaehlen', spielordnerWaehlen),
+    vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('dsaScript.spielordner')) geladenAus = null; }),
     { dispose: spielBeenden });
   vscode.commands.executeCommand('setContext', 'dsaScript.spielLaeuft', false);
   const o = ordnerJetzt(); if (o && cfg().get('pruefenBeimSpeichern')) pruefen(o);
-  zeigeLeiste();
+  zeigeLeiste(); spielordnerPruefen();
   return { kern: K, pruefen, stand: o2 => stand.get(o2), spiel: () => spiel, protokoll: () => protokoll };   // für die Tests
 }
 function deactivate() { spielBeenden(); }
