@@ -32,3 +32,6 @@ web/test/node_modules/
 web/test/package*.json
 web/test/bilder/
 Nativ/build/
+
+# Erweiterung für VS Code: gepackte .vsix
+editor/vscode/build/

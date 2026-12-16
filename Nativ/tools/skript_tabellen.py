@@ -1,5 +1,5 @@
 """Erzeugt aus Nativ/abenteuer/befehle.txt und den Kopfdateien des Spiels die Tabellen der Skriptsprache:
-Nativ/abenteuer/skript_tabellen.c und in docs/dsa-script/ befehle.md, namen.md, intern.md.
+Nativ/abenteuer/skript_tabellen.c, in docs/dsa-script/ befehle.md, namen.md, intern.md und für die Erweiterung editor/vscode/befehle.json.
 
     python Nativ/tools/skript_tabellen.py                      prüft dabei die festgeschriebenen Fassungen schnittstelle_*.txt
     python Nativ/tools/skript_tabellen.py --festschreiben 1.1  legt die öffentliche Schnittstelle einer neuen Fassung fest"""
@@ -131,6 +131,30 @@ def beschreibung(R, A, GS, T):
         soll = {e.name for e in R['ereignisse'] if e.intern == intern}; ist = set(re.findall(r'(?m)^\| `(\w+)` \|(?:[^|\n]*\|){4}$', (DOCS / datei).read_text(encoding='utf-8')))
         if soll != ist: print(f'{datei}: Ereignisse fehlen oder sind zu viel: {sorted(soll ^ ist)}')
 
+def editor(R, A):
+    """Liste aller Befehle, Merker, Ereignisse und Namen für die Erweiterung in editor/vscode/ (Vorschläge und Hilfe)"""
+    import json
+    def f(v): return f'{v // 100}.{v % 100}' if v else ''
+    def grund(e): return {'name': e.name, 'ab': f(e.ab), 'bis': f(e.bis), 'intern': e.intern}
+    B = []
+    for e in R['befehle']:
+        m = re.match(r'(.*?)\s*\(([^()]*)\)$', e.text); w = m[2].split(', ') if m and m[2] else []; n = len(re.sub('[?*]', '', e.muster)); i = e.muster.find('?')
+        B.append(grund(e) | {'angaben': w, 'pflicht': n if i < 0 else len(re.sub('[?*]', '', e.muster[:i])), 'mehr': e.muster.endswith('*'), 'ergebnis': {'-': '', 'z': 'Zahl', 'h': 'Held', 'i': 'Zahl', 't': 'Text'}[e.erg],
+                              'text': m[1] if m else e.text, 'gruppe': e.gruppe})
+    M = [grund(e) | {'text': e.text, 'lesen': e.lesen, 'anzahl': [e.n, e.m]} for e in R['merker']]
+    W = {}
+    for z in (DOCS / 'ereignisse.md').read_text(encoding='utf-8').splitlines() + (DOCS / 'intern.md').read_text(encoding='utf-8').splitlines():
+        m = re.fullmatch(r'\| `(\w+)` \|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|', z)
+        if m: W[m[1]] = [x.strip() for x in m.groups()[1:]]
+    E = [grund(e) | {'nummer': e.nummer, 'angaben': e.angaben, 'sonst': e.sonst} | dict(zip(('nummer_text', 'angaben_text', 'wann', 'ergebnis'), W.get(e.name, ['', '', e.text, '']))) for e in R['ereignisse']]
+    G = {}
+    for n, w, intern in A.values():
+        if '.' in n: g, _, k = n.partition('.'); G.setdefault(g, []).append([k, w, intern])
+    D = {'erzeugt': 'Nativ/tools/skript_tabellen.py aus Nativ/abenteuer/befehle.txt, nicht von Hand ändern', 'befehle': B, 'merker': M, 'ereignisse': E,
+         'namen': {g: sorted(L, key=lambda x: (x[1], x[0])) for g, L in G.items()}, 'truhenteile': [grund(e) | {'text': e.text} for e in R['truhen']]}
+    (N.parent / 'editor/vscode').mkdir(parents=True, exist_ok=True)
+    (N.parent / 'editor/vscode/befehle.json').write_text(json.dumps(D, ensure_ascii=False, indent=0), encoding='utf-8', newline='\n')
+
 def main():
     R, D = lies_befehle(); B, M, V, T, E = (R[k] for k in ('befehle', 'merker', 'namen', 'truhen', 'ereignisse')); GS = spielmerker(); A = feste_namen(V, D)
     if len(sys.argv) == 3 and sys.argv[1] == '--festschreiben':
@@ -171,5 +195,6 @@ def main():
     Z += ['/* Nummer ja/nein, Zahl der Angaben, intern, ab, bis, erwartet ein Ergebnis, Ergebnis ohne zurueck */', 'const struct skript_ereignisart skript_ereignisarten[EV_ZAHL] = {', *[f'\t[EV_{ascii_(e.name)}] = {{ {int(bool(e.nummer))}, {len(e.angaben)}, {e.c()}, {int(bool(e.sonst))}, {e.sonst or 0} }},' for e in E], '};', '']
     (N / 'abenteuer/skript_tabellen.c').write_text('\n'.join(Z), encoding='utf-8', newline='\n')
     beschreibung(R, A, GS, T)
+    editor(R, A)
     print(f'{len(B)} Befehle, {len(M)} + {len(GS)} Merker, {len(E)} Ereignisse, {len(A)} Namen; intern: {sum(b.intern for b in B)} Befehle, {sum(m.intern for m in M)} + {len(GS)} Merker, {sum(e.intern for e in E)} Ereignisse')
 if __name__ == '__main__': main()

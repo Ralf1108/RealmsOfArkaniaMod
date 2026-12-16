@@ -1,4 +1,4 @@
-# Befehle der Skriptsprache. Daraus erzeugt Nativ/tools/skript_tabellen.py die Datei skript_tabellen.c und die Tabellen in docs/dsa-script/.
+# Befehle der Skriptsprache. Daraus erzeugt Nativ/tools/skript_tabellen.py die Datei skript_tabellen.c, die Tabellen in docs/dsa-script/ und editor/vscode/befehle.json.
 #
 # OEFFENTLICHE SCHNITTSTELLE. Was in schnittstelle_1.0.txt steht, darf sich nicht mehr aendern, sonst gehen Abenteuer kaputt.
 #   Neues            name @1.1 = ...        gibt es ab dsa_script 1.1

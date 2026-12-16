@@ -1,0 +1,12464 @@
+{
+"erzeugt": "Nativ/tools/skript_tabellen.py aus Nativ/abenteuer/befehle.txt, nicht von Hand ändern",
+"befehle": [
+{
+"name": "text",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"nummer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Text aus der geladenen Ortsdatei",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "text2",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"nummer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Text aus der zweiten geladenen Datei",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "spieltext",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"nummer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Text aus TEXT.LTX",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "entfällt",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"name"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "nur in umstellung: diesen Namen aus der alten Version braucht das Abenteuer nicht mehr, die Prüfung meldet seinen Verlust nicht",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "alter_wert",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"name",
+"platz"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "nur in umstellung: Wert eines Merkers im alten Spielstand, auch wenn es ihn nicht mehr gibt, sonst 0",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "format",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"vorlage",
+"werte ..."
+],
+"pflicht": 1,
+"mehr": true,
+"ergebnis": "Text",
+"text": "setzt Werte der Reihe nach in %s und %d ein",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "verbinde",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"texte ..."
+],
+"pflicht": 1,
+"mehr": true,
+"ergebnis": "Text",
+"text": "hängt Texte aneinander",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "gleich",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"a",
+"b"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = beide Texte sind gleich",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "eingabe_text",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Text",
+"text": "der zuletzt eingetippte Text",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "ausgabe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"text"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Textfenster, wartet auf eine Taste",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "meldung_held",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"vorlage"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Textfenster, setzt den ersten handlungsfähigen Helden für %s ein",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "ortszeile",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"text"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Text in die Zeile unter dem Bild",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "janein",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"frage"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Frage mit Ja und Nein, 1 = ja",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "eingabe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"frage",
+"stellen"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "fragt nach einer Zahl oder einem Text, Ergebnis -1 = abgebrochen",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "frage",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"frage",
+"antworten ..."
+],
+"pflicht": 2,
+"mehr": true,
+"ergebnis": "Zahl",
+"text": "Auswahl, Ergebnis ab 1, -1 = abgebrochen",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "frage_pflicht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"frage",
+"antworten ..."
+],
+"pflicht": 2,
+"mehr": true,
+"ergebnis": "Zahl",
+"text": "wie frage, fragt aber, bis eine Antwort kommt",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "frage_n",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"frage",
+"anzahl",
+"antworten ..."
+],
+"pflicht": 3,
+"mehr": true,
+"ergebnis": "Zahl",
+"text": "wie frage, zeigt nur die ersten antworten",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "gesicht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"gesicht"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "lädt ein Porträt für den nächsten Dialog, gesichter.*",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "dialog",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"porträt",
+"name",
+"text",
+"antworten ..."
+],
+"pflicht": 3,
+"mehr": true,
+"ergebnis": "Zahl",
+"text": "Gespräch mit Porträt und Antworten, ohne Antworten nur Text. porträt = mit_gesicht oder ohne_gesicht",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "dialog_pflicht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"porträt",
+"name",
+"text",
+"antworten ..."
+],
+"pflicht": 3,
+"mehr": true,
+"ergebnis": "Zahl",
+"text": "wie dialog, fragt aber, bis eine Antwort kommt",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "dialog_n",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"porträt",
+"name",
+"text",
+"anzahl",
+"antworten ..."
+],
+"pflicht": 5,
+"mehr": true,
+"ergebnis": "Zahl",
+"text": "wie dialog, zeigt nur die ersten antworten",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "dialog_kurz",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"gesicht",
+"text"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "ein Satz mit Porträt ohne Antworten",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "gespräch",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"datei",
+"person"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "startet ein Gespräch",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "fürwort",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"geschlecht",
+"fall"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Text",
+"text": "ER, SIE, IHN ...",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "artikel",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"geschlecht",
+"fall"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Text",
+"text": "DER, DIE, DAS ...",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "beugung",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"form",
+"nummer",
+"art"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Name eines Gegenstands mit Artikel",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "beugung_fürwort",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"form",
+"nummer",
+"art"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Text",
+"text": "passendes Fürwort zu einem Gegenstand",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "lade_text",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"datei"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "lädt eine Textdatei für text()",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "lade_text2",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"datei"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "lädt eine Textdatei für text2()",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "lade_gespräch",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"datei"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "lädt eine Gesprächsdatei",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "lade_auskunft",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"datei"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "lädt eine Auskunftsdatei",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "gesprächstitel",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Titel des laufenden Gesprächs",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "gesprächstitel_setze",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"titel"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Titel des laufenden Gesprächs ändern",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "gesicht_von",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "nimmt das Porträt eines Helden für den nächsten Dialog",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "ohne_anfang",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"text",
+"anfang"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Text",
+"text": "schneidet den Anfang ab, wenn der Text so beginnt",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "bild",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"bild"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "zeigt ein großes Bild des Spiels, bis bild_ende. bilder.*",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "bild_ende",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "beendet das große Bild",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "bild_laden",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"nummer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "lädt das große Bild",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "bild_zeigen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"art"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "zeigt das geladene Bild",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "bild_aus",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "beendet die Bewegung im Bild",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "hauptbild",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "zeichnet den Hauptbildschirm neu",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "statuszeile",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "zeichnet die Heldenleiste neu",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "schatzkarte",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "zeigt die Schatzkarte, startet den Block bei schatzkarte",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "teilebild",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"datei",
+"sichtbar",
+"x",
+"y",
+"anzahl"
+],
+"pflicht": 5,
+"mehr": false,
+"ergebnis": "",
+"text": "schwarzer Bildschirm, darauf alle Teile aus einer NVF-Datei, deren Platz in sichtbar nicht 0 ist",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "teilebild_ende",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "wartet kurz und stellt den Bildschirm wieder her",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "klang",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"klang"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "spielt ein Geräusch, klänge.*",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "rastplatz",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"rastplatz"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "die Gruppe schlägt ein Lager auf, wie im Lager-Menü: rastplätze.einfach, rastplätze.jagd (Vorräte auffüllen um 3 leichter) oder rastplätze.kräuter (Kräuter suchen um 3 leichter). Gedacht für eine stelle am Weg",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "musik",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"musikstück"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "wechselt die Musik, musikstücke.*. Betritt die Gruppe danach ein Haus, eine Stadt, einen Dungeon oder einen Kampf, wählt das Spiel wieder selbst",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "warte",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"bilder"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "wartet oder bis eine Taste kommt",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "maus_aus",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Mauszeiger verstecken",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "maus_an",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Mauszeiger zeigen",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "bedienung",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "wartet auf eine Bedienung, Ergebnis in aktion",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "statusfenster",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "öffnet das Heldenfenster",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "abspann_einleitung",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Bildfolge vor dem Endkampf",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "hyggelik",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Bildfolge am Ende",
+"gruppe": "Bild und Ton"
+},
+{
+"name": "zufall",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"hoch"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 bis hoch",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "zufall_von",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"niedrig",
+"hoch"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "niedrig bis hoch",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "würfle",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"anzahl",
+"seiten"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Summe mehrerer Würfel, kurz 2W6",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "talentprobe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"talent",
+"erschwernis"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "über 0 = gelungen, -99 = Patzer",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "eigenschaftsprobe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"eigenschaft",
+"erschwernis"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "über 0 = gelungen, -99 = Patzer",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "zauberprobe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"zauber",
+"erschwernis"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "über 0 = gelungen, -99 = Patzer",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "zauberprobe_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"zauber",
+"erschwernis"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "wie zauberprobe, aber irgendein Held",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "gruppenprobe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"talent",
+"erschwernis"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "die Helden der Gruppe versuchen es der Reihe nach. Ergebnis: der erste, dem es gelingt, -1 = keinem",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "gruppenprobe_eigenschaft",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"eigenschaft",
+"erschwernis"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "wie gruppenprobe mit einer Eigenschaft",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "zauberkosten",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"zauber",
+"halb"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Astralpunkte",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "probenlog",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"art",
+"held",
+"werte ..."
+],
+"pflicht": 2,
+"mehr": true,
+"ergebnis": "",
+"text": "schreibt eine Zeile in das Probenlog",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "gunstlog",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"gott",
+"vorher",
+"grund"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "",
+"text": "schreibt eine geänderte Göttergunst in das Probenlog",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "erster_held",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Held",
+"text": "erster handlungsfähiger Held",
+"gruppe": "Helden"
+},
+{
+"name": "zweiter_held",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Held",
+"text": "zweiter handlungsfähiger Held",
+"gruppe": "Helden"
+},
+{
+"name": "bester_held",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"talent"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "handlungsfähiger Held mit dem höchsten Wert in diesem Talent",
+"gruppe": "Helden"
+},
+{
+"name": "zufallsheld",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "irgendein lebender Held der Gruppe",
+"gruppe": "Helden"
+},
+{
+"name": "schwerster_held",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Held",
+"text": "Held mit dem größten Gewicht samt Gepäck",
+"gruppe": "Helden"
+},
+{
+"name": "gewicht",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Gewicht samt Gepäck",
+"gruppe": "Helden"
+},
+{
+"name": "wähle_held",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"frage"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "der Spieler wählt, -1 = abgebrochen",
+"gruppe": "Helden"
+},
+{
+"name": "wähle_held_pflicht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"frage"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "der Spieler muss wählen",
+"gruppe": "Helden"
+},
+{
+"name": "name",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Name des Helden",
+"gruppe": "Helden"
+},
+{
+"name": "handlungsfähig",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = lebt, schläft nicht, nicht versteinert ...",
+"gruppe": "Helden"
+},
+{
+"name": "lebt_in_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = der Platz ist besetzt, der Held lebt und gehört zur aktiven Gruppe, auch wenn er schläft",
+"gruppe": "Helden"
+},
+{
+"name": "in_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = handlungsfähig und in der aktiven Gruppe",
+"gruppe": "Helden"
+},
+{
+"name": "helden_zahl",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "lebende Helden der Gruppe",
+"gruppe": "Helden"
+},
+{
+"name": "helden_handlungsfähig",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "handlungsfähige Helden der Gruppe",
+"gruppe": "Helden"
+},
+{
+"name": "beste_charisma",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Held mit der höchsten CH",
+"gruppe": "Helden"
+},
+{
+"name": "beste_körperkraft",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Held mit der höchsten KK",
+"gruppe": "Helden"
+},
+{
+"name": "schaden",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"punkte"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "Held verliert Lebenspunkte",
+"gruppe": "Helden"
+},
+{
+"name": "schaden_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"punkte"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "jeder Held der Gruppe verliert Lebenspunkte",
+"gruppe": "Helden"
+},
+{
+"name": "heilung",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"punkte"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "Held erhält Lebenspunkte",
+"gruppe": "Helden"
+},
+{
+"name": "heilung_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"punkte"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "jeder Held der Gruppe erhält Lebenspunkte",
+"gruppe": "Helden"
+},
+{
+"name": "astral_verlust",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"punkte"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "Held verliert Astralpunkte",
+"gruppe": "Helden"
+},
+{
+"name": "ap",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"punkte"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "Abenteuerpunkte für einen Helden",
+"gruppe": "Helden"
+},
+{
+"name": "ap_jeder",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"punkte"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "jeder Held erhält so viele Abenteuerpunkte",
+"gruppe": "Helden"
+},
+{
+"name": "ap_verteilt",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"punkte"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Abenteuerpunkte werden auf die Gruppe verteilt",
+"gruppe": "Helden"
+},
+{
+"name": "ap_verlust",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"punkte"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "jeder Held verliert Abenteuerpunkte",
+"gruppe": "Helden"
+},
+{
+"name": "krankheit",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"krankheit",
+"prozent"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "",
+"text": "Held wird vielleicht krank",
+"gruppe": "Helden"
+},
+{
+"name": "betrinken",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Held ist betrunken",
+"gruppe": "Helden"
+},
+{
+"name": "trinken",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"menge"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Gruppe stillt Durst",
+"gruppe": "Helden"
+},
+{
+"name": "verschwinden",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held",
+"platz",
+"rückkehr"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "",
+"text": "Held verschwindet",
+"gruppe": "Helden"
+},
+{
+"name": "eigenschaft_ändern",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"eigenschaft",
+"änderung",
+"dauer"
+],
+"pflicht": 4,
+"mehr": false,
+"ergebnis": "",
+"text": "verändert eine Eigenschaft auf Zeit",
+"gruppe": "Helden"
+},
+{
+"name": "dietrich_platz",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Platz der Dietriche, -1 = keine, -2 = zerbrochen",
+"gruppe": "Helden"
+},
+{
+"name": "kletterzeug",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = Gruppe hat Seil und Haken",
+"gruppe": "Helden"
+},
+{
+"name": "begleiter_dazu",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"nummer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "ein Begleiter schließt sich an",
+"gruppe": "Helden"
+},
+{
+"name": "begleiter_kommt",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"begleiter"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "ein eigener Begleiter schließt sich an, 1 = ja, 0 = der Platz ist besetzt",
+"gruppe": "Helden"
+},
+{
+"name": "begleiter_geht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"text"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "der eigene Begleiter verlässt die Gruppe, mit Abschiedstext",
+"gruppe": "Helden"
+},
+{
+"name": "begleiter_da",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"begleiter"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = dieser eigene Begleiter ist in der Gruppe",
+"gruppe": "Helden"
+},
+{
+"name": "begleiter_weg",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"gesicht",
+"tage",
+"nummer",
+"name",
+"text"
+],
+"pflicht": 5,
+"mehr": false,
+"ergebnis": "",
+"text": "ein Begleiter geht",
+"gruppe": "Helden"
+},
+{
+"name": "gruppe_prüfen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "prüft, ob noch jemand lebt",
+"gruppe": "Helden"
+},
+{
+"name": "gib",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"gegenstand",
+"anzahl"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Gruppe erhält einen Gegenstand, 1 = angenommen",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "gib_held",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"gegenstand",
+"anzahl"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Held erhält einen Gegenstand",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "nimm",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"platz",
+"anzahl"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "entfernt einen Gegenstand aus dem Gepäck",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "nimm_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"gegenstand",
+"anzahl"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "platz_von",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"gegenstand"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "besitzer",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"gegenstand"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "erster Held mit dem Gegenstand, -1 = keiner",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "anzahl_held",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"gegenstand"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "wie viele Stück der Held hat",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "anzahl_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"gegenstand"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "wie viele Stück die Gruppe hat",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "stapel_held",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held",
+"gegenstand"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "auf wie vielen Plätzen im Gepäck der Gegenstand liegt, gleich wie viele Stück",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "stapel_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"gegenstand"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "wie stapel_held für die ganze Gruppe",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "verlieren",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held",
+"prozent",
+"meldung"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "",
+"text": "Held verliert vielleicht etwas",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "tauschen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"von",
+"nach",
+"held"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "",
+"text": "verschiebt Gepäck",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "gegenstandsname",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"gegenstand"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Name des Gegenstands",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "gefällt_ingerimm",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"gegenstand"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = Waffe, die Ingerimm gefällt",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "geld",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Geld der Gruppe in Hellern",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "setze_geld",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"heller"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "gib_geld",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"heller"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Geld der Gruppe erhöhen oder senken, siehe dukaten()",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "bezahle",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"heller"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "zieht der Gruppe Geld ab. 1 = bezahlt, 0 = zu wenig Geld, dann bleibt alles wie es ist",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "vorräte",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"erschwernis",
+"versuche"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Jagd und Wasser",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "kräuter",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held",
+"stunden",
+"erschwernis"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Kräutersuche",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "kräuter_suchen",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"erschwernis",
+"gegenstand"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "fragt, wer wie lange Kräuter sucht, und lässt die Zeit vergehen. gegenstand = dieses Kraut wächst hier besonders gut",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "vorräte_suchen",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"erschwernis"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "fragt, wer Wasser und Wild sucht. Dauert eine Stunde",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "beute",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"inhalt"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Truhe mit diesem Inhalt zeigen",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "beute_text",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"inhalt",
+"text",
+"text_leer"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "",
+"text": "wie beute mit eigenem Text",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "at_waffe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Attacke mit der Waffe in der Hand",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "pa_waffe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Parade mit der Waffe in der Hand",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "beute_menge",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"inhalt",
+"text"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "Inhalt mit Stückzahlen",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "leiche",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"text",
+"merker"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "Leiche durchsuchen: Frage, Boron zürnt vielleicht, danach truhe_beute",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "truhe_wähle",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"dungeon",
+"feld"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "macht eine Truhe zur laufenden, auch außerhalb von Dungeons",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "truhe_hat_falle",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = die laufende Truhe hat eine Falle",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "truhe_hier",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"davor"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "öffnet die Truhe auf dem eigenen Feld oder davor",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "truhe_beute",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Beute der laufenden Truhe zeigen",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "truhe_falle",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Falle der laufenden Truhe auslösen",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "truhe_schloss",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Dietriche an der laufenden Truhe versuchen",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "truhe_schlüssel",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Schlüssel an der laufenden Truhe versuchen",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "falle_verschlossen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Meldung: verschlossen",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "falle_gift",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Giftfalle",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "falle_stein",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Versteinerung",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "kampf",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"nummer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "0 = gewonnen, 1 = verloren, 2 = geflohen",
+"gruppe": "Kampf"
+},
+{
+"name": "gegner_zahl",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "kämpfende Gegner",
+"gruppe": "Kampf"
+},
+{
+"name": "helden_im_kampf",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"art"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "",
+"gruppe": "Kampf"
+},
+{
+"name": "waffe_fernkampf",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Bildnummer der Fernwaffe, -1 = keine",
+"gruppe": "Kampf"
+},
+{
+"name": "versetze",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"x",
+"y",
+"blick"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "",
+"text": "stellt die Gruppe auf ein anderes Feld derselben Ebene",
+"gruppe": "Dungeon"
+},
+{
+"name": "springe",
+"ab": "1.1",
+"bis": "",
+"intern": false,
+"angaben": [
+"feld",
+"blick"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder eine Marke",
+"gruppe": "Dungeon"
+},
+{
+"name": "versetze_stadt",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"ort",
+"x",
+"y",
+"blick"
+],
+"pflicht": 4,
+"mehr": false,
+"ergebnis": "",
+"text": "stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen",
+"gruppe": "Dungeon"
+},
+{
+"name": "flucht_nach",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"feld"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "wohin eine Flucht aus dem nächsten Kampf führt, in jede Richtung",
+"gruppe": "Dungeon"
+},
+{
+"name": "position_neu",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "nach eigener Änderung von x, y, blick",
+"gruppe": "Dungeon"
+},
+{
+"name": "ebene_tiefer",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "eine Ebene hinab",
+"gruppe": "Dungeon"
+},
+{
+"name": "ebene_höher",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "eine Ebene hinauf",
+"gruppe": "Dungeon"
+},
+{
+"name": "dungeon_verlassen",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "die Gruppe verlässt den Dungeon und steht wieder dort, wo sie ihn betrat. Vom Weg aus betreten: am Ziel der Reise",
+"gruppe": "Dungeon"
+},
+{
+"name": "auf_karte",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"kreuzung"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "stellt die Gruppe auf die Landkarte an eine eigene Kreuzung, im Dungeon erst dungeon_verlassen",
+"gruppe": "Dungeon"
+},
+{
+"name": "dungeon_betreten",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"dungeon"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "die Gruppe betritt einen Dungeon an seinem Eingang",
+"gruppe": "Dungeon"
+},
+{
+"name": "grube",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"schaden"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Fallgrube, bleibt auf der Karte",
+"gruppe": "Dungeon"
+},
+{
+"name": "grubensturz",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"schaden"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Fallgrube",
+"gruppe": "Dungeon"
+},
+{
+"name": "weg_zeichnen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"weg",
+"punkte",
+"rückwärts",
+"löschen"
+],
+"pflicht": 4,
+"mehr": false,
+"ergebnis": "",
+"text": "zeichnet die ersten Punkte eines Landwegs auf die Reisekarte",
+"gruppe": "Dungeon"
+},
+{
+"name": "grubensturz_seil",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "Fallgrube, in die die Gruppe bei Dunkelheit mit dem Seil hinabsteigt",
+"gruppe": "Dungeon"
+},
+{
+"name": "wasserfass",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"merker"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Wasserfass",
+"gruppe": "Dungeon"
+},
+{
+"name": "nahfelder",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "berechnet die sichtbaren Felder neu",
+"gruppe": "Dungeon"
+},
+{
+"name": "kartenfeld",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"x",
+"y"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Art eines Felds auf der Karte der Ebene, kartenarten.*",
+"gruppe": "Dungeon"
+},
+{
+"name": "kartenfeld_setze",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"x",
+"y",
+"kartenart",
+"zusatz"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "",
+"text": "ändert ein Feld der Karte. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher",
+"gruppe": "Dungeon"
+},
+{
+"name": "kartenart",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"wert aus karte[]"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Art eines Kartenfelds, kartenarten.*",
+"gruppe": "Dungeon"
+},
+{
+"name": "karte_merken",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"x",
+"y"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "trägt ein Feld in die Karte ein",
+"gruppe": "Dungeon"
+},
+{
+"name": "gruppe_ort_merken",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"gruppe"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Dungeon"
+},
+{
+"name": "gruppe_wechseln",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"art"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Dungeon"
+},
+{
+"name": "gruppen_vereinen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Dungeon"
+},
+{
+"name": "ort_besuchen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "führt den Ort in ortsart, ortsnummer aus",
+"gruppe": "Orte"
+},
+{
+"name": "ort_verlassen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "händler",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "händler_gespräch",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "schmied",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "tempel",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "taverne",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "herberge",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "heiler",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "auskunft",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "zauber_analüs",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Text",
+"text": "Zauber Analüs auf einen Gegenstand",
+"gruppe": "Orte"
+},
+{
+"name": "gebiet_laden",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"art"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Orte"
+},
+{
+"name": "dungeon_aus",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "verlässt den Dungeon, ohne die Gruppe irgendwohin zu stellen",
+"gruppe": "Orte"
+},
+{
+"name": "reiseereignis",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"nummer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "startet den Block bei reiseereignis mit dieser Nummer, 0 = gibt es nicht",
+"gruppe": "Orte"
+},
+{
+"name": "stadtfeld",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"wert"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Art eines Stadtfelds",
+"gruppe": "Orte"
+},
+{
+"name": "zeit",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"dauer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "lässt Zeit vergehen, siehe stunden()",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "stunde",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "jetzige Stunde, 0 bis 23",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "heute",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "fortlaufende Nummer des Tages. Für Fristen: beim Auftrag in einem Merker festhalten und später abziehen",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "umkehren",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "auf einem Weg: die Gruppe geht zurück, woher sie kam",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "zeit_bis",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"uhrzeit"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "bis zu dieser Tageszeit",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "zeit_bis_mitternacht",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "tagesuhr",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"dauer"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = Tageszeit ist durch die Dauer teilbar",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "jahreszeit",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "jahreszeiten.*",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "reise",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"weg",
+"rückwärts"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "",
+"text": "reist auf einem Landweg",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "zähler_spiel",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"schritte"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Spielzähler weiterstellen",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "zähler_wirkung",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"schritte"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Wirkungen weiterstellen",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "zähler_stab",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"minuten"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "zähler_licht",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"viertelstunden"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "Lichtquellen weiterstellen",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "auskunft_bekannt",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"person"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "",
+"text": "eine Auskunftsperson ist ab jetzt bekannt",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "auskunft_hier",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Auskunftsperson dieses Orts, -1 = keine",
+"gruppe": "Zeit und Reise"
+},
+{
+"name": "abenteuer_ende",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"text"
+],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "",
+"text": "das Abenteuer ist zu Ende: zeigt den Text, danach fragt das Spiel „Neu beginnen“ oder „Spielstand laden“",
+"gruppe": "Ende"
+},
+{
+"name": "betrag",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"zahl"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "ohne Vorzeichen",
+"gruppe": "Rechnen"
+},
+{
+"name": "stunden",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"zahl"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Dauer in Zeitschritten",
+"gruppe": "Rechnen"
+},
+{
+"name": "minuten",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"zahl"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Dauer in Zeitschritten",
+"gruppe": "Rechnen"
+},
+{
+"name": "tage",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"zahl"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Dauer in Zeitschritten",
+"gruppe": "Rechnen"
+},
+{
+"name": "dukaten",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"zahl"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Geld in Hellern: 1 Dukat = 10 Silber = 100 Heller",
+"gruppe": "Rechnen"
+},
+{
+"name": "silber",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"zahl"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Geld in Hellern: 1 Silber = 10 Heller",
+"gruppe": "Rechnen"
+},
+{
+"name": "feld",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"angaben": [
+"ebene",
+"x",
+"y",
+"blick"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Feldnummer im Dungeon",
+"gruppe": "Rechnen"
+},
+{
+"name": "stadtort",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"x",
+"y"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Feldnummer in der Stadt",
+"gruppe": "Rechnen"
+},
+{
+"name": "und_bits",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"a",
+"b"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "",
+"gruppe": "Rechnen"
+},
+{
+"name": "oder_bits",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"a",
+"b"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "",
+"gruppe": "Rechnen"
+},
+{
+"name": "xor_bits",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"angaben": [
+"a",
+"b"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "",
+"gruppe": "Rechnen"
+}
+],
+"merker": [
+{
+"name": "x",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Spalte der Gruppe, 0 = Westen",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "y",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Zeile der Gruppe, 0 = Norden",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "ebene",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Dungeonebene ab 0",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "blick",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "0 Nord, 1 Ost, 2 Süd, 3 West",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "dungeon_nr",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "0 = in keinem Dungeon",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "ort",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "0 = in keinem Ort",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "ortsart",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "ortsarten.*",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "ortsnummer",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Nummer des Gebäudes",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "ortstext",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Textnummer des Gebäudes",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "aktive Gruppe",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "uhr",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Tageszeit in Zeitschritten, zum Vergleich mit stunden(). Einfacher: stunde()",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "x_davor",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Spalte vor dem letzten Schritt",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "y_davor",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Zeile vor dem letzten Schritt",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "blick_davor",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Blick vor dem letzten Schritt",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "datum.tag",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 bis 30",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "datum.monat",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = Praios",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "datum.jahr",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Jahre Hal",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "datum.wochentag",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Nummer des Wochentags",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "göttergunst",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Ansehen bei den Göttern, götter.*",
+"lesen": false,
+"anzahl": [
+15,
+1
+]
+},
+{
+"name": "gruppen_größe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Helden je Gruppe",
+"lesen": false,
+"anzahl": [
+6,
+1
+]
+},
+{
+"name": "feld_davor",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Feld des letzten Schritts, siehe feld()",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "karte",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Dungeonkarte der Ebene, Platz y * 16 + x",
+"lesen": false,
+"anzahl": [
+512,
+1
+]
+},
+{
+"name": "karte_gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+512,
+1
+]
+},
+{
+"name": "sicht",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "sichtbare Felder, 1 = direkt davor",
+"lesen": false,
+"anzahl": [
+29,
+1
+]
+},
+{
+"name": "textbreite",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Breite der Textfenster",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "bild_x",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "bild_y",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "neu_zeichnen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "überblenden",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "ereignisbild",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "sonderbild",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "bild_nummer",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "combo",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "gebiet_bereit",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "fluchtfeld",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "wohin die Gruppe nach einer Flucht kommt, je Himmelsrichtung",
+"lesen": false,
+"anzahl": [
+4,
+1
+]
+},
+{
+"name": "kampf_ohne_beute",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "kampf_vorrang",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "wer beginnt",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "kampf_höchstens",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Zahl der Gegner, 0 = alle",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "kampf_nummer",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Nummer des laufenden Kampfs",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "kampf_läuft",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "0 setzen beendet den Kampf",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "kampfrunde",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Runde ab 0",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "kampf_tumult",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "gesprächspartner.gesicht",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Porträt der Personen im laufenden Gespräch",
+"lesen": false,
+"anzahl": [
+10,
+1
+]
+},
+{
+"name": "gesprächsschritt",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "nächster Schritt des Gesprächs",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "gesprächsdatei",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "gesprächsperson",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "gespräch_fertig",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "dialog_sperre",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "textdatei",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "reise_ereignis",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "reise_abzweig",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "reise_x",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "uhr_läuft",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "spielzustand",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "schlafgüte",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "guter_lagerplatz",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "vorräte_zuschlag",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "kräuter_zuschlag",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "kräuter_besonders",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "lager_vorräte",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "lager_kräuter",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "lager_magie",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "lager_wache",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+8,
+1
+]
+},
+{
+"name": "extra_beute",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = Geld und Punkte der Truhe gibt es auch",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "markt",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "dungeon_geladen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "dungeon_drehen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "gruppe_umsehen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "aktion",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "letzte Bedienung",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "mausklick",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "nutzer",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Held, der den Gegenstand benutzt",
+"lesen": true,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "zauberer",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Held, der zaubert",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "zauberziel",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "haupt_held",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Held, um den es gerade geht",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "ruinen_held",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "einhorn_held",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "gesprächs_held",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+1,
+1
+]
+},
+{
+"name": "begegnungen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+14,
+7
+]
+},
+{
+"name": "ortsliste.feld",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Gebäude des Orts, Ende -1",
+"lesen": false,
+"anzahl": [
+150,
+1
+]
+},
+{
+"name": "ortsliste.art",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+150,
+1
+]
+},
+{
+"name": "ortsliste.nummer",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+150,
+1
+]
+},
+{
+"name": "ortsliste.text",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+150,
+1
+]
+},
+{
+"name": "held.typ",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "typen.*, 0 = Platz ist leer",
+"lesen": true,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.gruppe",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.geschlecht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "0 = männlich, 1 = weiblich",
+"lesen": true,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.stufe",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Stufe",
+"lesen": true,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.le",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Lebenspunkte",
+"lesen": true,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.le_max",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "höchste Lebenspunkte",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.ae",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Astralpunkte",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.ae_max",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "höchste Astralpunkte",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.mr",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Magieresistenz",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.hunger",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "0 bis 100",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.durst",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "0 bis 100",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.nsc",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "Nummer des Begleiters",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.eigenschaft",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "jetziger Wert, Platz: held, eigenschaften.*",
+"lesen": false,
+"anzahl": [
+7,
+14
+]
+},
+{
+"name": "held.eigenschaft_zuschlag",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+14
+]
+},
+{
+"name": "held.eigenschaft_grund",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+14
+]
+},
+{
+"name": "held.talent",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Talentwert, Platz: held, talente.*",
+"lesen": false,
+"anzahl": [
+7,
+52
+]
+},
+{
+"name": "held.tot",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = tot",
+"lesen": true,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.versteinert",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.verwandelt",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.abtrünnig",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.ermutigt",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.götter_zürnen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.sah_phantom",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.rs",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Rüstungsschutz",
+"lesen": true,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.be",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Behinderung",
+"lesen": true,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.waffenart",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.at_bonus",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+7
+]
+},
+{
+"name": "held.pa_bonus",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+7
+]
+},
+{
+"name": "held.steigerungen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.stab",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.belohnung",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.aktion",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+1
+]
+},
+{
+"name": "held.gepäck",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Gegenstand, 0 = leer. Platz: held, plätze.*",
+"lesen": false,
+"anzahl": [
+7,
+23
+]
+},
+{
+"name": "held.gepäck_anzahl",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Stückzahl",
+"lesen": false,
+"anzahl": [
+7,
+23
+]
+},
+{
+"name": "held.gepäck_zerbrochen",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = zerbrochen",
+"lesen": false,
+"anzahl": [
+7,
+23
+]
+},
+{
+"name": "held.gepäck_leer",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = leer, zum Beispiel ein Wasserschlauch",
+"lesen": false,
+"anzahl": [
+7,
+23
+]
+},
+{
+"name": "held.gepäck_halbleer",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = halb leer",
+"lesen": false,
+"anzahl": [
+7,
+23
+]
+},
+{
+"name": "held.gepäck_rs_verlust",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+7,
+23
+]
+},
+{
+"name": "gegner.art",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "monster.*",
+"lesen": true,
+"anzahl": [
+20,
+1
+]
+},
+{
+"name": "gegner.bild",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+20,
+1
+]
+},
+{
+"name": "gegner.mr",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Magieresistenz",
+"lesen": false,
+"anzahl": [
+20,
+1
+]
+},
+{
+"name": "gegner.bp",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "Bewegungspunkte",
+"lesen": false,
+"anzahl": [
+20,
+1
+]
+},
+{
+"name": "gegner.furcht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = flieht",
+"lesen": false,
+"anzahl": [
+20,
+1
+]
+},
+{
+"name": "gegner.gefesselt",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = gefesselt",
+"lesen": false,
+"anzahl": [
+20,
+1
+]
+},
+{
+"name": "gegner.tot",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": "1 = tot",
+"lesen": true,
+"anzahl": [
+20,
+1
+]
+},
+{
+"name": "ware.preis",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+254,
+1
+]
+},
+{
+"name": "ware.einheit",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+254,
+1
+]
+},
+{
+"name": "ware.werte",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+254,
+1
+]
+},
+{
+"name": "rüstung.rs",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"text": "",
+"lesen": false,
+"anzahl": [
+25,
+1
+]
+}
+],
+"ereignisse": [
+{
+"name": "neues_spiel",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "neues Spiel eines eigenständigen Abenteuers, die Gruppe steht bereit",
+"ergebnis": "nichts"
+},
+{
+"name": "zeit_tick",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "jeder Zeitschritt, kurz halten",
+"ergebnis": "nichts"
+},
+{
+"name": "zeit_5min",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [
+"anzahl"
+],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "anzahl",
+"wann": "je 5 Minuten, `anzahl` auf einmal",
+"ergebnis": "nichts"
+},
+{
+"name": "zeit_stunde",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "jede Stunde",
+"ergebnis": "nichts"
+},
+{
+"name": "zeit_tag",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "nach Mitternacht, das Datum ist schon weitergestellt",
+"ergebnis": "nichts"
+},
+{
+"name": "zeit_monat",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "Monatswechsel",
+"ergebnis": "nichts"
+},
+{
+"name": "hebel_da",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "1 = auf diesem Feld gibt es ein Hebelsymbol",
+"ergebnis": "0"
+},
+{
+"name": "hebel",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "Hebelsymbol angeklickt",
+"ergebnis": "nichts"
+},
+{
+"name": "dungeon_betreten",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "dungeon",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Dungeon",
+"angaben_text": "–",
+"wann": "beim Betreten",
+"ergebnis": "nichts"
+},
+{
+"name": "dungeon_verlassen",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "beim Verlassen",
+"ergebnis": "nichts"
+},
+{
+"name": "dungeon_untergang",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "je Schritt, 1 = der Dungeon begräbt die Gruppe",
+"ergebnis": "0"
+},
+{
+"name": "tür",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [
+"x",
+"y"
+],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "x, y",
+"wann": "vor dem Öffnen und Schließen: `türen.frei`, `türen.gesperrt` oder `türen.erledigt` (das Skript hat geantwortet)",
+"ergebnis": "0"
+},
+{
+"name": "gruppen_vereinen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "1 = statt der üblichen Vereinigung geschah etwas anderes",
+"ergebnis": "0"
+},
+{
+"name": "gegenstand_abgelegt",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "gegenstand",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Gegenstand",
+"angaben_text": "–",
+"wann": "ein Gegenstand wurde abgelegt",
+"ergebnis": "nichts"
+},
+{
+"name": "gegenstand_benutzt",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "gegenstand",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Gegenstand",
+"angaben_text": "–",
+"wann": "Schriftstücke und Sonderstücke ohne allgemeine Regel",
+"ergebnis": "nichts"
+},
+{
+"name": "kampf_merkmale",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "kampf",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "Kampf",
+"angaben_text": "–",
+"wann": "Summe aus `merkmale.zweikampf` (nur der Hauptheld kämpft), `merkmale.lager_wildnis`, `merkmale.lager_dungeon`",
+"ergebnis": "0"
+},
+{
+"name": "kampf_ausfall",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "kampf",
+"angaben": [],
+"sonst": "-1",
+"nummer_text": "Kampf",
+"angaben_text": "–",
+"wann": "-1 = der Kampf findet statt, sonst sein Ergebnis",
+"ergebnis": "-1"
+},
+{
+"name": "lagerkampf",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "art",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "0 Wildnis, 1 Dungeon",
+"angaben_text": "–",
+"wann": "Nummer des Kampfs beim Überfall auf das Lager, 0 = keiner",
+"ergebnis": "0"
+},
+{
+"name": "kampf_runde",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "nach jeder Runde",
+"ergebnis": "nichts"
+},
+{
+"name": "kampf_gegner_neu",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [
+"gegner"
+],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "gegner",
+"wann": "ein Gegner wurde aufgestellt",
+"ergebnis": "nichts"
+},
+{
+"name": "kampf_gegnerzug",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [
+"gegner"
+],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "gegner",
+"wann": "bevor ein Gegner zieht",
+"ergebnis": "nichts"
+},
+{
+"name": "kampf_gegner_tot",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [
+"gegner"
+],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "gegner",
+"wann": "ein Gegner ist gefallen",
+"ergebnis": "nichts"
+},
+{
+"name": "kampf_vorteil",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [
+"held",
+"gegner"
+],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "held, gegner",
+"wann": "Zuschlag auf AT, PA und TP",
+"ergebnis": "0"
+},
+{
+"name": "kampf_waffenbonus",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [
+"held"
+],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "held",
+"wann": "Zuschlag in der Anzeige der TP",
+"ergebnis": "0"
+},
+{
+"name": "gegner_harmlos",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "monster",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "Monster",
+"angaben_text": "–",
+"wann": "1 = seine Treffer richten keinen Schaden an",
+"ergebnis": "0"
+},
+{
+"name": "nsc_kampfzug",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [
+"held",
+"platz"
+],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "held, platz",
+"wann": "Zug eines Begleiters",
+"ergebnis": "nichts"
+},
+{
+"name": "nsc_treffen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [
+"kneipe"
+],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "kneipe",
+"wann": "1 = in dieser Kneipe sprach ein möglicher Begleiter",
+"ergebnis": "0"
+},
+{
+"name": "nsc_abschied",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "begleiter",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Begleiter",
+"angaben_text": "–",
+"wann": "täglich: will er gehen?",
+"ergebnis": "nichts"
+},
+{
+"name": "stadt_merkmale",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "stadt",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "Stadt",
+"angaben_text": "–",
+"wann": "Summe aus `merkmale.wache` (Stadtgarde), `merkmale.breit` (Karte 32 Felder breit)",
+"ergebnis": "0"
+},
+{
+"name": "feldart",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "stadt",
+"angaben": [
+"x",
+"y"
+],
+"sonst": "-1",
+"nummer_text": "Stadt",
+"angaben_text": "x, y",
+"wann": "`stadtfelder.*`, Farbe auf der Stadtkarte, -1 = nach Ortsliste",
+"ergebnis": "-1"
+},
+{
+"name": "wunder_bonus",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "gott",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "Gott",
+"angaben_text": "–",
+"wann": "Zuschlag auf Wunder im Tempel",
+"ergebnis": "0"
+},
+{
+"name": "schmied_zu",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "schmied",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "Schmied",
+"angaben_text": "–",
+"wann": "1 = geschlossen",
+"ergebnis": "0"
+},
+{
+"name": "schmied_anfang",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "schmied",
+"angaben": [],
+"sonst": "-1",
+"nummer_text": "Schmied",
+"angaben_text": "–",
+"wann": "erster Gesprächszustand, -1 = üblich",
+"ergebnis": "-1"
+},
+{
+"name": "schmied_schritt",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "zustand",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Zustand",
+"angaben_text": "–",
+"wann": "Schritt im Gespräch mit dem Schmied",
+"ergebnis": "nichts"
+},
+{
+"name": "feilschen_bonus",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "Zuschlag beim Feilschen",
+"ergebnis": "0"
+},
+{
+"name": "schatzkarte",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "Optionen: Karte ansehen",
+"ergebnis": "nichts"
+},
+{
+"name": "ort_betreten",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "stadt",
+"angaben": [],
+"sonst": "-1",
+"nummer_text": "Stadt",
+"angaben_text": "–",
+"wann": "jedes Ortsfeld, vor allem anderen: 0 oder 1 = das Skript hat es behandelt, auch Häuser öffnen sich dann nicht, -1 = wie üblich. Öffentlich: `stelle`, `gebäude`",
+"ergebnis": "-1"
+},
+{
+"name": "sondergebäude",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "gebäude",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Nummer im Stadtplan",
+"angaben_text": "–",
+"wann": "Sondergebäude betreten. Öffentlich: `gebäude`",
+"ergebnis": "nichts"
+},
+{
+"name": "auskunft",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "person",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Person ab 0",
+"angaben_text": "–",
+"wann": "Haus eines Informanten",
+"ergebnis": "nichts"
+},
+{
+"name": "gespräch_schritt",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "gespräch",
+"angaben": [
+"person",
+"zustand"
+],
+"sonst": "",
+"nummer_text": "Gespräch",
+"angaben_text": "person, zustand",
+"wann": "bei jedem Zustand eines Gesprächs",
+"ergebnis": "nichts"
+},
+{
+"name": "gespräch_text",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "gespräch",
+"angaben": [
+"person",
+"text",
+"vorlage"
+],
+"sonst": "0",
+"nummer_text": "Gespräch",
+"angaben_text": "person, text, vorlage",
+"wann": "fertiger Text, 0 = Vorlage unverändert",
+"ergebnis": "Vorlage"
+},
+{
+"name": "kneipe_gerücht",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "Nummer des Gerüchts",
+"ergebnis": "0"
+},
+{
+"name": "kneipe_zechkumpan",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "Name eines Zechkumpans",
+"ergebnis": "leerer Text"
+},
+{
+"name": "kneipe_auftrag",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "1 = der Wirt hat etwas zur Handlung erzählt",
+"ergebnis": "0"
+},
+{
+"name": "kneipe_folgen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "die Gruppe folgt einem Informanten",
+"ergebnis": "nichts"
+},
+{
+"name": "weg_gesperrt",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "landweg",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "Weg",
+"angaben_text": "–",
+"wann": "1 = gesperrt. Den Grund nennt das Skript mit `ausgabe`",
+"ergebnis": "0"
+},
+{
+"name": "weg_vorstrecke",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [
+"landweg",
+"löschen"
+],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "landweg, löschen",
+"wann": "zusätzliche Strecke auf die Karte zeichnen",
+"ergebnis": "nichts"
+},
+{
+"name": "weg_umkehr",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "landweg",
+"angaben": [],
+"sonst": "1",
+"nummer_text": "Landweg",
+"angaben_text": "–",
+"wann": "1 = Umkehren möglich",
+"ergebnis": "1"
+},
+{
+"name": "weg_abzweig",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "nach der Landreise: weiter auf einem abzweigenden Weg",
+"ergebnis": "nichts"
+},
+{
+"name": "reise_tag",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "morgens: was passiert heute",
+"ergebnis": "nichts"
+},
+{
+"name": "reise_treffen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "1 = ein Treffen fand statt",
+"ergebnis": "0"
+},
+{
+"name": "hafen_nummer",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [
+"von",
+"nach"
+],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "von, nach",
+"wann": "Ankunftshafen, wenn er in der Liste fehlt, 0 = keiner",
+"ergebnis": "0"
+},
+{
+"name": "hafen_betreten",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "1 = die Gruppe ist schon abgereist",
+"ergebnis": "0"
+},
+{
+"name": "seereise_beginn",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [
+"seeweg"
+],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "seeweg",
+"wann": "Abfahrt",
+"ergebnis": "nichts"
+},
+{
+"name": "seereise_treffen",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "0",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "1 = ein Treffen fand statt",
+"ergebnis": "0"
+},
+{
+"name": "reiseereignis",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "ereignis",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Ereignis",
+"angaben_text": "–",
+"wann": "Ereignis auf dem Weg. Öffentlich: `stelle` im `weg`",
+"ergebnis": "nichts"
+},
+{
+"name": "reise_begegnung",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"nummer": "landweg",
+"angaben": [],
+"sonst": "",
+"nummer_text": "Landweg",
+"angaben_text": "–",
+"wann": "zufällige Begegnung",
+"ergebnis": "nichts"
+},
+{
+"name": "reise_kampf",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "",
+"angaben": [],
+"sonst": "",
+"nummer_text": "–",
+"angaben_text": "–",
+"wann": "zufälliger Kampf mit Wild",
+"ergebnis": "nichts"
+},
+{
+"name": "seeereignis",
+"ab": "1.0",
+"bis": "",
+"intern": true,
+"nummer": "art",
+"angaben": [],
+"sonst": "",
+"nummer_text": "0 Krake, 1 Piraten",
+"angaben_text": "–",
+"wann": "Ereignis auf See",
+"ergebnis": "nichts"
+}
+],
+"namen": {
+"jahreszeiten": [
+[
+"winter",
+0,
+false
+],
+[
+"frühling",
+1,
+false
+],
+[
+"sommer",
+2,
+false
+],
+[
+"herbst",
+3,
+false
+]
+],
+"begleiter": [
+[
+"kein",
+0,
+true
+],
+[
+"nariell",
+1,
+true
+],
+[
+"harika",
+2,
+true
+],
+[
+"curian",
+3,
+true
+],
+[
+"ardora",
+4,
+true
+],
+[
+"garsvik",
+5,
+true
+],
+[
+"erwo",
+6,
+true
+]
+],
+"typen": [
+[
+"kein",
+0,
+false
+],
+[
+"gaukler",
+1,
+false
+],
+[
+"jaeger",
+2,
+false
+],
+[
+"krieger",
+3,
+false
+],
+[
+"streuner",
+4,
+false
+],
+[
+"thorwaler",
+5,
+false
+],
+[
+"zwerg",
+6,
+false
+],
+[
+"hexe",
+7,
+false
+],
+[
+"druide",
+8,
+false
+],
+[
+"magier",
+9,
+false
+],
+[
+"auelf",
+10,
+false
+],
+[
+"firnelf",
+11,
+false
+],
+[
+"waldelf",
+12,
+false
+]
+],
+"figuren": [
+[
+"kein",
+0,
+true
+],
+[
+"gaukler_mann",
+1,
+true
+],
+[
+"jaeger_mann",
+2,
+true
+],
+[
+"krieger_mann",
+3,
+true
+],
+[
+"streuner_mann",
+4,
+true
+],
+[
+"thorwaler_mann",
+5,
+true
+],
+[
+"zwerg_mann",
+6,
+true
+],
+[
+"hexe_mann",
+7,
+true
+],
+[
+"druide_mann",
+8,
+true
+],
+[
+"magier_mann",
+9,
+true
+],
+[
+"elf_mann",
+10,
+true
+],
+[
+"gaukler_frau",
+12,
+true
+],
+[
+"jaeger_frau",
+13,
+true
+],
+[
+"krieger_frau",
+14,
+true
+],
+[
+"streuner_frau",
+15,
+true
+],
+[
+"thorwaler_frau",
+16,
+true
+],
+[
+"zwerg_frau",
+17,
+true
+],
+[
+"hexe_frau",
+18,
+true
+],
+[
+"druide_frau",
+19,
+true
+],
+[
+"magier_frau",
+20,
+true
+],
+[
+"elf_frau",
+21,
+true
+],
+[
+"oger",
+23,
+true
+],
+[
+"ork",
+24,
+true
+],
+[
+"goblin",
+25,
+true
+],
+[
+"heshthot",
+26,
+true
+],
+[
+"tiger",
+27,
+true
+],
+[
+"skelett",
+28,
+true
+],
+[
+"waldschrat",
+29,
+true
+],
+[
+"mumie",
+30,
+true
+],
+[
+"harpyie",
+31,
+true
+],
+[
+"spinne",
+32,
+true
+],
+[
+"kaefer",
+33,
+true
+],
+[
+"zombie",
+34,
+true
+],
+[
+"pirat",
+35,
+true
+],
+[
+"raeuber",
+36,
+true
+],
+[
+"zauberer",
+37,
+true
+],
+[
+"hund",
+38,
+true
+],
+[
+"loewe",
+39,
+true
+],
+[
+"wolf",
+40,
+true
+]
+],
+"kampfaktionen": [
+[
+"kein",
+0,
+true
+],
+[
+"move",
+1,
+true
+],
+[
+"melee_attack",
+2,
+true
+],
+[
+"guard",
+3,
+true
+],
+[
+"spell",
+4,
+true
+],
+[
+"use_item",
+5,
+true
+],
+[
+"drop_item",
+6,
+true
+],
+[
+"change_weapon",
+7,
+true
+],
+[
+"change_item",
+8,
+true
+],
+[
+"check_values",
+9,
+true
+],
+[
+"wait",
+10,
+true
+],
+[
+"computer_fight",
+11,
+true
+],
+[
+"quit_and_load",
+12,
+true
+],
+[
+"repeat_option",
+13,
+true
+],
+[
+"range_attack",
+15,
+true
+],
+[
+"flee",
+16,
+true
+],
+[
+"parry",
+100,
+true
+],
+[
+"use_herb_potion",
+102,
+true
+],
+[
+"use_other_item",
+103,
+true
+]
+],
+"krankheiten": [
+[
+"kein",
+0,
+false
+],
+[
+"wundfieber",
+1,
+false
+],
+[
+"dumpfschaedel",
+2,
+false
+],
+[
+"blaue_keuche",
+3,
+false
+],
+[
+"paralyse",
+4,
+false
+],
+[
+"schlachtenfieber",
+5,
+false
+],
+[
+"frostschaeden",
+6,
+false
+],
+[
+"tollwut",
+7,
+false
+]
+],
+"eigenschaften": [
+[
+"mu",
+0,
+false
+],
+[
+"kl",
+1,
+false
+],
+[
+"ch",
+2,
+false
+],
+[
+"ff",
+3,
+false
+],
+[
+"ge",
+4,
+false
+],
+[
+"in",
+5,
+false
+],
+[
+"kk",
+6,
+false
+],
+[
+"ag",
+7,
+false
+],
+[
+"ha",
+8,
+false
+],
+[
+"ra",
+9,
+false
+],
+[
+"gg",
+10,
+false
+],
+[
+"ta",
+11,
+false
+],
+[
+"ng",
+12,
+false
+],
+[
+"jz",
+13,
+false
+]
+],
+"talente": [
+[
+"waffenlos",
+0,
+false
+],
+[
+"hiebwaffen",
+1,
+false
+],
+[
+"stichwaffen",
+2,
+false
+],
+[
+"schwerter",
+3,
+false
+],
+[
+"aexte",
+4,
+false
+],
+[
+"speere",
+5,
+false
+],
+[
+"zweihaender",
+6,
+false
+],
+[
+"schusswaffen",
+7,
+false
+],
+[
+"wurfwaffen",
+8,
+false
+],
+[
+"akrobatik",
+9,
+false
+],
+[
+"klettern",
+10,
+false
+],
+[
+"koerperbeherrschung",
+11,
+false
+],
+[
+"reiten",
+12,
+false
+],
+[
+"schleichen",
+13,
+false
+],
+[
+"schwimmen",
+14,
+false
+],
+[
+"selbstbeherrschung",
+15,
+false
+],
+[
+"tanzen",
+16,
+false
+],
+[
+"verstecken",
+17,
+false
+],
+[
+"zechen",
+18,
+false
+],
+[
+"bekehren",
+19,
+false
+],
+[
+"betoeren",
+20,
+false
+],
+[
+"feilschen",
+21,
+false
+],
+[
+"gassenwissen",
+22,
+false
+],
+[
+"luegen",
+23,
+false
+],
+[
+"menschenkenntnis",
+24,
+false
+],
+[
+"schaetzen",
+25,
+false
+],
+[
+"faehrtensuchen",
+26,
+false
+],
+[
+"fesseln",
+27,
+false
+],
+[
+"orientierung",
+28,
+false
+],
+[
+"pflanzenkunde",
+29,
+false
+],
+[
+"tierkunde",
+30,
+false
+],
+[
+"wildnisleben",
+31,
+false
+],
+[
+"alchimie",
+32,
+false
+],
+[
+"alte_sprachen",
+33,
+false
+],
+[
+"geographie",
+34,
+false
+],
+[
+"geschichte",
+35,
+false
+],
+[
+"goetter_kulte",
+36,
+false
+],
+[
+"kriegskunst",
+37,
+false
+],
+[
+"lesen",
+38,
+false
+],
+[
+"magiekunde",
+39,
+false
+],
+[
+"sprachen",
+40,
+false
+],
+[
+"abrichten",
+41,
+false
+],
+[
+"fahrzeuge",
+42,
+false
+],
+[
+"falschspiel",
+43,
+false
+],
+[
+"heilen_gift",
+44,
+false
+],
+[
+"heilen_krankheiten",
+45,
+false
+],
+[
+"heilen_wunden",
+46,
+false
+],
+[
+"musizieren",
+47,
+false
+],
+[
+"schloesser",
+48,
+false
+],
+[
+"taschendiebstahl",
+49,
+false
+],
+[
+"gefahrensinn",
+50,
+false
+],
+[
+"sinnesschaerfe",
+51,
+false
+]
+],
+"zauber": [
+[
+"kein",
+0,
+false
+],
+[
+"beherrschung_brechen",
+1,
+false
+],
+[
+"destructibo_arcanitas",
+2,
+false
+],
+[
+"gardianum_paradei",
+3,
+false
+],
+[
+"illusionen_zerstoeren",
+4,
+false
+],
+[
+"verwandlung_beenden",
+5,
+false
+],
+[
+"band_und_fessel",
+6,
+false
+],
+[
+"bannbaladin",
+7,
+false
+],
+[
+"boeser_blick",
+8,
+false
+],
+[
+"grosse_gier",
+9,
+false
+],
+[
+"grosse_verwirrung",
+10,
+false
+],
+[
+"herr_ueber_das_tierreich",
+11,
+false
+],
+[
+"horriphobus",
+12,
+false
+],
+[
+"magischer_raub",
+13,
+false
+],
+[
+"respondami_veritar",
+14,
+false
+],
+[
+"sanftmut",
+15,
+false
+],
+[
+"somnigravis_tausendschlaf",
+16,
+false
+],
+[
+"zwingtanz",
+17,
+false
+],
+[
+"furor_blut_und_sulphurdampf",
+18,
+false
+],
+[
+"geister_austreiben",
+19,
+false
+],
+[
+"geister_beschwoeren",
+20,
+false
+],
+[
+"heptagon_und_kroetenei",
+21,
+false
+],
+[
+"kraehenruf",
+22,
+false
+],
+[
+"skelettarius_kryptaduft",
+23,
+false
+],
+[
+"elementare_beschwoeren",
+24,
+false
+],
+[
+"nihilatio_gravitas",
+25,
+false
+],
+[
+"solidirid_farbenspiel",
+26,
+false
+],
+[
+"axxeleratus_blitzgeschwind",
+27,
+false
+],
+[
+"foramen_foraminor",
+28,
+false
+],
+[
+"motoricus_motilitich",
+29,
+false
+],
+[
+"spurlos_trittlos_faehrtenlos",
+30,
+false
+],
+[
+"transversalis_teleport",
+31,
+false
+],
+[
+"ueber_eis_und_ueber_schnee",
+32,
+false
+],
+[
+"balsam_salabunde",
+33,
+false
+],
+[
+"hexenspeichel",
+34,
+false
+],
+[
+"klarum_purum_kraeutersud",
+35,
+false
+],
+[
+"ruhe_koerper_ruhe_geist",
+36,
+false
+],
+[
+"tiere_besprechen",
+37,
+false
+],
+[
+"adleraug_und_luchsenohr",
+38,
+false
+],
+[
+"analues_arcanstruktur",
+39,
+false
+],
+[
+"eigenschaften_seid_gelesen",
+40,
+false
+],
+[
+"exposami_creatur",
+41,
+false
+],
+[
+"odem_arcanum",
+42,
+false
+],
+[
+"penetrizzel_holz_und_stein",
+43,
+false
+],
+[
+"sensibar_wahr_und_klar",
+44,
+false
+],
+[
+"chamaelioni_mimikry",
+45,
+false
+],
+[
+"duplicatus_doppelpein",
+46,
+false
+],
+[
+"harmlose_gestalt",
+47,
+false
+],
+[
+"hexenknoten",
+48,
+false
+],
+[
+"blitz_dich_find",
+49,
+false
+],
+[
+"ecliptifactus",
+50,
+false
+],
+[
+"eisenrost_und_gruener_span",
+51,
+false
+],
+[
+"fulminictus_donnerkeil",
+52,
+false
+],
+[
+"ignifaxius_flammenstrahl",
+53,
+false
+],
+[
+"plumbumbarum_und_narretei",
+54,
+false
+],
+[
+"radau",
+55,
+false
+],
+[
+"saft_kraft_monstermacht",
+56,
+false
+],
+[
+"scharfes_auge_und_sichre_hand",
+57,
+false
+],
+[
+"hexenblick",
+58,
+false
+],
+[
+"nekropathia_modernd_leich",
+59,
+false
+],
+[
+"adler_wolf_und_hammerhai",
+60,
+false
+],
+[
+"arcano_psychostabilis",
+61,
+false
+],
+[
+"armatrutz",
+62,
+false
+],
+[
+"ch_steigern",
+63,
+false
+],
+[
+"feuerbann",
+64,
+false
+],
+[
+"ff_steigern",
+65,
+false
+],
+[
+"ge_steigern",
+66,
+false
+],
+[
+"in_steigern",
+67,
+false
+],
+[
+"kk_steigern",
+68,
+false
+],
+[
+"kl_steigern",
+69,
+false
+],
+[
+"mu_steigern",
+70,
+false
+],
+[
+"mutabili_hybridil",
+71,
+false
+],
+[
+"paralue_paralein",
+72,
+false
+],
+[
+"salander_mutanderer",
+73,
+false
+],
+[
+"in_see_und_fluss",
+74,
+false
+],
+[
+"visibili_vanitar",
+75,
+false
+],
+[
+"abvenenum_pest_und_galle",
+76,
+false
+],
+[
+"aeolitus_windgebraus",
+77,
+false
+],
+[
+"brenne_toter_stoff",
+78,
+false
+],
+[
+"claudibus_clavistibor",
+79,
+false
+],
+[
+"dunkelheit",
+80,
+false
+],
+[
+"weiches_erstarre",
+81,
+false
+],
+[
+"flim_flam_funkel",
+82,
+false
+],
+[
+"hartes_schmelze",
+83,
+false
+],
+[
+"silentium_silentille",
+84,
+false
+],
+[
+"sturmgebruell_besaenftge_dich",
+85,
+false
+]
+],
+"monster": [
+[
+"kein",
+0,
+false
+],
+[
+"oger",
+1,
+false
+],
+[
+"ork_stufe_1",
+2,
+false
+],
+[
+"goblin_stufe_1",
+3,
+false
+],
+[
+"heshthot_stufe_1",
+4,
+false
+],
+[
+"saebelzahntiger",
+5,
+false
+],
+[
+"skelett_stufe_1",
+6,
+false
+],
+[
+"waldschrat",
+7,
+false
+],
+[
+"mumie_stufe_1",
+8,
+false
+],
+[
+"harpyie",
+9,
+false
+],
+[
+"waldspinne",
+10,
+false
+],
+[
+"grosse_schroeter",
+11,
+false
+],
+[
+"pirat_stufe_1",
+12,
+false
+],
+[
+"steuermann",
+13,
+false
+],
+[
+"kapitaen",
+14,
+false
+],
+[
+"streuner_stufe_1",
+15,
+false
+],
+[
+"zombie",
+16,
+false
+],
+[
+"heshthot_stufe_2",
+17,
+false
+],
+[
+"druide_stufe_2",
+18,
+false
+],
+[
+"druide_stufe_3",
+19,
+false
+],
+[
+"thorwaler_stufe_1",
+20,
+false
+],
+[
+"thorwaler_stufe_3",
+21,
+false
+],
+[
+"thorwaler_stufe_5",
+22,
+false
+],
+[
+"thorwaler_stufe_6",
+23,
+false
+],
+[
+"goblin_stufe_2",
+24,
+false
+],
+[
+"goblin_stufe_3",
+25,
+false
+],
+[
+"ork_stufe_2",
+26,
+false
+],
+[
+"ork_stufe_3",
+27,
+false
+],
+[
+"pirat_stufe_2",
+28,
+false
+],
+[
+"pirat_stufe_3",
+29,
+false
+],
+[
+"streuner_stufe_2",
+30,
+false
+],
+[
+"streuner_stufe_3",
+31,
+false
+],
+[
+"streuner_stufe_4",
+32,
+false
+],
+[
+"skelett_stufe_2",
+33,
+false
+],
+[
+"folterknecht",
+34,
+false
+],
+[
+"grimwolf_stufe_1",
+35,
+false
+],
+[
+"grimwolf_stufe_3",
+36,
+false
+],
+[
+"hoehlenspinne_stufe_1",
+37,
+false
+],
+[
+"hoehlenspinne_stufe_2",
+38,
+false
+],
+[
+"hoehlenspinne_stufe_3",
+39,
+false
+],
+[
+"krieger",
+40,
+false
+],
+[
+"stadtgardist_stufe_3",
+41,
+false
+],
+[
+"stadtgardist_stufe_4",
+42,
+false
+],
+[
+"stadtgardist_stufe_5",
+43,
+false
+],
+[
+"kriegsveteran",
+44,
+false
+],
+[
+"mumie_stufe_2",
+45,
+false
+],
+[
+"magier_stufe_3",
+46,
+false
+],
+[
+"magier_stufe_6",
+47,
+false
+],
+[
+"zauberer_stufe_3",
+48,
+false
+],
+[
+"zauberer_stufe_6",
+49,
+false
+],
+[
+"zwerg",
+50,
+false
+],
+[
+"lindwurm",
+51,
+false
+],
+[
+"hoehlendrache",
+52,
+false
+],
+[
+"kultist_stufe_2",
+53,
+false
+],
+[
+"kultist_stufe_3_1",
+54,
+false
+],
+[
+"kultist_stufe_3_2",
+55,
+false
+],
+[
+"kultist_stufe_4",
+56,
+false
+],
+[
+"priester_stufe_2",
+57,
+false
+],
+[
+"priester_stufe_3",
+58,
+false
+],
+[
+"hohepriester",
+59,
+false
+],
+[
+"estorik",
+60,
+false
+],
+[
+"piratenboss",
+61,
+false
+],
+[
+"pirat_stufe_5",
+62,
+false
+],
+[
+"magier_stufe_4",
+63,
+false
+],
+[
+"zwergenveteran",
+64,
+false
+],
+[
+"raeuber_stufe_2",
+65,
+false
+],
+[
+"raeuber_stufe_3",
+66,
+false
+],
+[
+"raeuber_stufe_5",
+67,
+false
+],
+[
+"raeuber_stufe_6",
+68,
+false
+],
+[
+"raeuber_stufe_8",
+69,
+false
+],
+[
+"gorah",
+70,
+false
+],
+[
+"steppenhund",
+71,
+false
+],
+[
+"orkchampion",
+72,
+false
+],
+[
+"pirat_stufe_10",
+73,
+false
+],
+[
+"stadtgardist_stufe_2",
+74,
+false
+],
+[
+"waldloewe",
+75,
+false
+],
+[
+"spinnendaemon",
+76,
+false
+],
+[
+"heshthot_schwach",
+77,
+false
+]
+],
+"plätze": [
+[
+"kopf",
+0,
+false
+],
+[
+"arme",
+1,
+false
+],
+[
+"körper",
+2,
+false
+],
+[
+"rechte_hand",
+3,
+false
+],
+[
+"linke_hand",
+4,
+false
+],
+[
+"beine",
+5,
+false
+],
+[
+"füße",
+6,
+false
+],
+[
+"rucksack_1",
+7,
+false
+],
+[
+"rucksack_2",
+8,
+false
+],
+[
+"rucksack_3",
+9,
+false
+],
+[
+"rucksack_4",
+10,
+false
+],
+[
+"rucksack_5",
+11,
+false
+],
+[
+"rucksack_6",
+12,
+false
+],
+[
+"rucksack_7",
+13,
+false
+],
+[
+"rucksack_8",
+14,
+false
+],
+[
+"rucksack_9",
+15,
+false
+],
+[
+"rucksack_10",
+16,
+false
+],
+[
+"rucksack_11",
+17,
+false
+],
+[
+"rucksack_12",
+18,
+false
+],
+[
+"rucksack_13",
+19,
+false
+],
+[
+"rucksack_14",
+20,
+false
+],
+[
+"rucksack_15",
+21,
+false
+],
+[
+"rucksack_16",
+22,
+false
+],
+[
+"auge",
+23,
+false
+],
+[
+"mund",
+24,
+false
+]
+],
+"waffenbilder": [
+[
+"kein",
+-1,
+true
+],
+[
+"melee_knife",
+0,
+true
+],
+[
+"melee_blunt",
+1,
+true
+],
+[
+"melee_blade",
+2,
+true
+],
+[
+"ranged_missile",
+3,
+true
+],
+[
+"ranged_throw",
+4,
+true
+],
+[
+"ranged_spear",
+5,
+true
+]
+],
+"ortsarten": [
+[
+"kein",
+0,
+true
+],
+[
+"tempel",
+2,
+true
+],
+[
+"taverne",
+3,
+true
+],
+[
+"heiler",
+4,
+true
+],
+[
+"händler",
+5,
+true
+],
+[
+"wildnislager",
+6,
+true
+],
+[
+"herberge",
+7,
+true
+],
+[
+"schmied",
+8,
+true
+],
+[
+"markt",
+9,
+true
+],
+[
+"bürger",
+10,
+true
+],
+[
+"hafen",
+11,
+true
+],
+[
+"wegweiser",
+12,
+true
+],
+[
+"auskunft",
+13,
+true
+],
+[
+"dungeoneingang",
+14,
+true
+],
+[
+"haus",
+16,
+true
+],
+[
+"sondergebäude",
+17,
+true
+],
+[
+"dungeonlager",
+18,
+true
+]
+],
+"händler": [
+[
+"markt",
+90,
+true
+],
+[
+"treborn_kolberg",
+91,
+true
+],
+[
+"thorwal_zeughaus",
+92,
+true
+],
+[
+"straßenhändler",
+93,
+true
+]
+],
+"zustände": [
+[
+"main",
+0,
+true
+],
+[
+"dead",
+1,
+true
+],
+[
+"unknown",
+2,
+true
+],
+[
+"quit",
+3,
+true
+],
+[
+"timeup",
+4,
+true
+],
+[
+"outro",
+5,
+true
+],
+[
+"figquit",
+7,
+true
+],
+[
+"victory",
+99,
+true
+]
+],
+"götter": [
+[
+"praios",
+1,
+false
+],
+[
+"rondra",
+2,
+false
+],
+[
+"efferd",
+3,
+false
+],
+[
+"travia",
+4,
+false
+],
+[
+"boron",
+5,
+false
+],
+[
+"hesinde",
+6,
+false
+],
+[
+"firun",
+7,
+false
+],
+[
+"tsa",
+8,
+false
+],
+[
+"phex",
+9,
+false
+],
+[
+"peraine",
+10,
+false
+],
+[
+"ingerimm",
+11,
+false
+],
+[
+"rahja",
+12,
+false
+],
+[
+"swafnir",
+13,
+false
+],
+[
+"ifirn",
+14,
+false
+]
+],
+"personen": [
+[
+"jurge",
+0,
+true
+],
+[
+"hjore",
+1,
+true
+],
+[
+"yasma",
+2,
+true
+],
+[
+"umbrik",
+3,
+true
+],
+[
+"isleif",
+4,
+true
+],
+[
+"ragna",
+5,
+true
+],
+[
+"beorn",
+6,
+true
+],
+[
+"asgrimm",
+7,
+true
+],
+[
+"eliane",
+8,
+true
+],
+[
+"olvir",
+9,
+true
+],
+[
+"swafnild",
+10,
+true
+],
+[
+"treborn",
+11,
+true
+],
+[
+"unicorn",
+12,
+true
+],
+[
+"algrid",
+13,
+true
+],
+[
+"tiomar",
+14,
+true
+],
+[
+"anzahl",
+15,
+true
+]
+],
+"kämpfe": [
+[
+"zufall1_land",
+0,
+true
+],
+[
+"land_fight1_1",
+1,
+true
+],
+[
+"zufall2_land",
+2,
+true
+],
+[
+"zufall3_land",
+3,
+true
+],
+[
+"zufall4_land",
+4,
+true
+],
+[
+"ship3",
+5,
+true
+],
+[
+"ship4",
+6,
+true
+],
+[
+"ship5",
+7,
+true
+],
+[
+"ship6",
+8,
+true
+],
+[
+"ship8",
+9,
+true
+],
+[
+"ship9",
+10,
+true
+],
+[
+"ship12",
+11,
+true
+],
+[
+"ship14",
+12,
+true
+],
+[
+"ship15",
+13,
+true
+],
+[
+"ship17",
+14,
+true
+],
+[
+"ship18",
+15,
+true
+],
+[
+"ship19",
+16,
+true
+],
+[
+"ship21",
+17,
+true
+],
+[
+"ship22",
+18,
+true
+],
+[
+"ship23a",
+19,
+true
+],
+[
+"ship23b",
+20,
+true
+],
+[
+"ship24",
+21,
+true
+],
+[
+"ship10",
+22,
+true
+],
+[
+"f061_2",
+23,
+true
+],
+[
+"f061_3",
+24,
+true
+],
+[
+"f061_4b",
+25,
+true
+],
+[
+"f061_4a",
+26,
+true
+],
+[
+"f061_5",
+27,
+true
+],
+[
+"f061_6a",
+28,
+true
+],
+[
+"f108_1",
+29,
+true
+],
+[
+"f108_2",
+30,
+true
+],
+[
+"f108_3a",
+31,
+true
+],
+[
+"f108_3b",
+32,
+true
+],
+[
+"f108_3c",
+33,
+true
+],
+[
+"f108_4",
+34,
+true
+],
+[
+"f108_6",
+35,
+true
+],
+[
+"f108_9",
+36,
+true
+],
+[
+"f108_7",
+37,
+true
+],
+[
+"f051_05_4",
+38,
+true
+],
+[
+"f051_05_3",
+39,
+true
+],
+[
+"f051_05_2",
+40,
+true
+],
+[
+"f051_05_1",
+41,
+true
+],
+[
+"f051_07",
+42,
+true
+],
+[
+"f051_09",
+43,
+true
+],
+[
+"f051_13",
+44,
+true
+],
+[
+"f108_15",
+45,
+true
+],
+[
+"f051_15",
+46,
+true
+],
+[
+"f051_16",
+47,
+true
+],
+[
+"f051_16_1",
+48,
+true
+],
+[
+"f051_03",
+49,
+true
+],
+[
+"f051_04",
+50,
+true
+],
+[
+"f051_17",
+51,
+true
+],
+[
+"f051_18",
+52,
+true
+],
+[
+"f051_19",
+53,
+true
+],
+[
+"f051_20_2",
+54,
+true
+],
+[
+"f051_18_3",
+55,
+true
+],
+[
+"f046_01",
+56,
+true
+],
+[
+"f046_04",
+57,
+true
+],
+[
+"f046_06",
+58,
+true
+],
+[
+"f046_07",
+59,
+true
+],
+[
+"f046_10",
+60,
+true
+],
+[
+"f046_12",
+61,
+true
+],
+[
+"f046_13",
+62,
+true
+],
+[
+"f046_15",
+63,
+true
+],
+[
+"f046_16",
+64,
+true
+],
+[
+"f046_18",
+65,
+true
+],
+[
+"f046_22",
+66,
+true
+],
+[
+"f046_24",
+67,
+true
+],
+[
+"f046_25",
+68,
+true
+],
+[
+"f046_26",
+69,
+true
+],
+[
+"f046_26_5",
+70,
+true
+],
+[
+"f046_27",
+71,
+true
+],
+[
+"f046_28",
+72,
+true
+],
+[
+"f046_31",
+73,
+true
+],
+[
+"f076_04",
+74,
+true
+],
+[
+"f076_06",
+75,
+true
+],
+[
+"f076_07",
+76,
+true
+],
+[
+"f076_10",
+77,
+true
+],
+[
+"f076_11",
+78,
+true
+],
+[
+"f076_13",
+79,
+true
+],
+[
+"f094_02",
+80,
+true
+],
+[
+"f094_05",
+81,
+true
+],
+[
+"f094_10",
+82,
+true
+],
+[
+"f094_13",
+83,
+true
+],
+[
+"f094_17",
+84,
+true
+],
+[
+"f094_19",
+85,
+true
+],
+[
+"f094_22",
+86,
+true
+],
+[
+"f100_01",
+87,
+true
+],
+[
+"f100_03",
+88,
+true
+],
+[
+"f100_05",
+89,
+true
+],
+[
+"f100_12",
+90,
+true
+],
+[
+"f100_13",
+91,
+true
+],
+[
+"f126_03",
+92,
+true
+],
+[
+"f126_07",
+93,
+true
+],
+[
+"f126_08",
+94,
+true
+],
+[
+"f126_09",
+95,
+true
+],
+[
+"f126_11",
+96,
+true
+],
+[
+"f126_12",
+97,
+true
+],
+[
+"f126_13",
+98,
+true
+],
+[
+"f126_17",
+99,
+true
+],
+[
+"f126_18",
+100,
+true
+],
+[
+"f126_20",
+101,
+true
+],
+[
+"f126_22",
+102,
+true
+],
+[
+"f126_23",
+103,
+true
+],
+[
+"f126_25",
+104,
+true
+],
+[
+"f126_27",
+105,
+true
+],
+[
+"f126_28",
+106,
+true
+],
+[
+"f129_05",
+107,
+true
+],
+[
+"f129_08",
+108,
+true
+],
+[
+"f129_09",
+109,
+true
+],
+[
+"f129_18",
+110,
+true
+],
+[
+"f129_21",
+111,
+true
+],
+[
+"f129_23",
+112,
+true
+],
+[
+"f129_24",
+113,
+true
+],
+[
+"f129_25",
+114,
+true
+],
+[
+"f129_27",
+115,
+true
+],
+[
+"f129_28",
+116,
+true
+],
+[
+"f129_29",
+117,
+true
+],
+[
+"f129_30",
+118,
+true
+],
+[
+"f131_01a",
+119,
+true
+],
+[
+"f131_01b",
+120,
+true
+],
+[
+"f131_04",
+121,
+true
+],
+[
+"f131_05",
+122,
+true
+],
+[
+"f131_06",
+123,
+true
+],
+[
+"f131_07",
+124,
+true
+],
+[
+"f131_08",
+125,
+true
+],
+[
+"f131_10",
+126,
+true
+],
+[
+"f131_11_1",
+127,
+true
+],
+[
+"f131_14a",
+128,
+true
+],
+[
+"f131_14b",
+129,
+true
+],
+[
+"f131_16",
+130,
+true
+],
+[
+"dfin12",
+131,
+true
+],
+[
+"dfin16",
+132,
+true
+],
+[
+"dfin18a",
+133,
+true
+],
+[
+"dfin18b",
+134,
+true
+],
+[
+"dfin26",
+135,
+true
+],
+[
+"dfin27a",
+136,
+true
+],
+[
+"dfin27b",
+137,
+true
+],
+[
+"dfin28",
+138,
+true
+],
+[
+"dfin30",
+139,
+true
+],
+[
+"dpre10_1",
+140,
+true
+],
+[
+"dobe07",
+141,
+true
+],
+[
+"dobe09",
+142,
+true
+],
+[
+"dobe11",
+143,
+true
+],
+[
+"dobe20",
+144,
+true
+],
+[
+"dobe19",
+145,
+true
+],
+[
+"dobe22",
+146,
+true
+],
+[
+"dtho03",
+147,
+true
+],
+[
+"dtho05",
+148,
+true
+],
+[
+"dtho06",
+149,
+true
+],
+[
+"dtho09",
+150,
+true
+],
+[
+"dtho10",
+151,
+true
+],
+[
+"dtho13",
+152,
+true
+],
+[
+"dtho15",
+153,
+true
+],
+[
+"dtho16",
+154,
+true
+],
+[
+"dtho18",
+155,
+true
+],
+[
+"dtho19",
+156,
+true
+],
+[
+"dtho20",
+157,
+true
+],
+[
+"dtho20_1",
+158,
+true
+],
+[
+"dtho21a",
+159,
+true
+],
+[
+"dtho21b",
+160,
+true
+],
+[
+"dtho23",
+161,
+true
+],
+[
+"dtho25",
+162,
+true
+],
+[
+"dtho27",
+163,
+true
+],
+[
+"dtho43",
+164,
+true
+],
+[
+"dtho48_1",
+165,
+true
+],
+[
+"dtho49",
+166,
+true
+],
+[
+"dtho50",
+167,
+true
+],
+[
+"dtho53",
+168,
+true
+],
+[
+"dtho55",
+169,
+true
+],
+[
+"dtho56",
+170,
+true
+],
+[
+"dtho57",
+171,
+true
+],
+[
+"dtho57_1",
+172,
+true
+],
+[
+"dtho58",
+173,
+true
+],
+[
+"dtho59",
+174,
+true
+],
+[
+"dtho60",
+175,
+true
+],
+[
+"dtho61",
+176,
+true
+],
+[
+"f031",
+177,
+true
+],
+[
+"f035",
+178,
+true
+],
+[
+"f046",
+179,
+true
+],
+[
+"f064",
+180,
+true
+],
+[
+"f066",
+181,
+true
+],
+[
+"f074",
+182,
+true
+],
+[
+"f075_a",
+183,
+true
+],
+[
+"f075_b",
+184,
+true
+],
+[
+"f075_c",
+185,
+true
+],
+[
+"f077",
+186,
+true
+],
+[
+"f080",
+187,
+true
+],
+[
+"f084",
+188,
+true
+],
+[
+"f099",
+189,
+true
+],
+[
+"f101",
+190,
+true
+],
+[
+"f122",
+191,
+true
+],
+[
+"f144",
+192,
+true
+],
+[
+"dasp1a",
+193,
+true
+],
+[
+"dasp1b",
+194,
+true
+],
+[
+"dasp2",
+195,
+true
+],
+[
+"dasp3",
+196,
+true
+],
+[
+"dasp4",
+197,
+true
+],
+[
+"dasp5",
+198,
+true
+],
+[
+"dasp6a",
+199,
+true
+],
+[
+"dasp6b",
+200,
+true
+],
+[
+"dasp7",
+201,
+true
+],
+[
+"dasp8",
+202,
+true
+],
+[
+"dasp9",
+203,
+true
+],
+[
+"dasp10",
+204,
+true
+],
+[
+"dasp11",
+205,
+true
+],
+[
+"dasp12a",
+206,
+true
+],
+[
+"dasp12b",
+207,
+true
+],
+[
+"dasp13",
+208,
+true
+],
+[
+"dasp14",
+209,
+true
+],
+[
+"dasp16",
+210,
+true
+],
+[
+"dasp17",
+211,
+true
+],
+[
+"dasp18",
+212,
+true
+],
+[
+"thor8",
+213,
+true
+],
+[
+"stadt_1",
+214,
+true
+],
+[
+"stadt_2",
+215,
+true
+],
+[
+"stadt_3",
+216,
+true
+],
+[
+"lager_wildnis_1",
+217,
+true
+],
+[
+"lager_wildnis_2",
+218,
+true
+],
+[
+"lager_wildnis_3",
+219,
+true
+],
+[
+"ship10_1",
+220,
+true
+],
+[
+"f061_6b",
+221,
+true
+],
+[
+"f051_16a",
+222,
+true
+],
+[
+"f051_16b",
+223,
+true
+],
+[
+"f051_14a",
+224,
+true
+],
+[
+"f051_14b",
+225,
+true
+],
+[
+"f051_117",
+226,
+true
+],
+[
+"f129_124",
+227,
+true
+],
+[
+"f131_08a",
+228,
+true
+],
+[
+"f131_08b",
+229,
+true
+],
+[
+"f031_14a",
+230,
+true
+],
+[
+"dth021a",
+231,
+true
+],
+[
+"lager_wildnis_4",
+232,
+true
+],
+[
+"ship10_2",
+233,
+true
+],
+[
+"f051_02",
+234,
+true
+],
+[
+"f051_5",
+235,
+true
+],
+[
+"phex3",
+236,
+true
+],
+[
+"phex22",
+237,
+true
+],
+[
+"phex23",
+238,
+true
+],
+[
+"phex24",
+239,
+true
+],
+[
+"f131_01",
+240,
+true
+],
+[
+"f129_08a",
+241,
+true
+],
+[
+"dtho14",
+242,
+true
+],
+[
+"wild1",
+243,
+true
+],
+[
+"wild2",
+244,
+true
+],
+[
+"wild3",
+245,
+true
+],
+[
+"wild4",
+246,
+true
+],
+[
+"wild5",
+247,
+true
+],
+[
+"wild6",
+248,
+true
+],
+[
+"wild7",
+249,
+true
+],
+[
+"wild8",
+250,
+true
+],
+[
+"s001",
+251,
+true
+],
+[
+"f051_14c",
+252,
+true
+],
+[
+"f129_17",
+253,
+true
+],
+[
+"lager_dungeon_1",
+254,
+true
+],
+[
+"lager_dungeon_2",
+255,
+true
+],
+[
+"lager_dungeon_3",
+256,
+true
+],
+[
+"lager_dungeon_4",
+257,
+true
+]
+],
+"gebiete": [
+[
+"kein",
+-1,
+true
+],
+[
+"dungeon",
+0,
+true
+],
+[
+"stadt",
+1,
+true
+]
+],
+"orte": [
+[
+"kein",
+0,
+true
+],
+[
+"thorwal",
+1,
+true
+],
+[
+"serske",
+2,
+true
+],
+[
+"breida",
+3,
+true
+],
+[
+"peilinen",
+4,
+true
+],
+[
+"rovamund",
+5,
+true
+],
+[
+"nordvest",
+6,
+true
+],
+[
+"kravik",
+7,
+true
+],
+[
+"skelellen",
+8,
+true
+],
+[
+"merske",
+9,
+true
+],
+[
+"efferdun",
+10,
+true
+],
+[
+"tjoila",
+11,
+true
+],
+[
+"rukian",
+12,
+true
+],
+[
+"angbodirtal",
+13,
+true
+],
+[
+"auplog",
+14,
+true
+],
+[
+"vilnheim",
+15,
+true
+],
+[
+"bodon",
+16,
+true
+],
+[
+"oberorken",
+17,
+true
+],
+[
+"phexcaer",
+18,
+true
+],
+[
+"groenvelden",
+19,
+true
+],
+[
+"felsteyn",
+20,
+true
+],
+[
+"einsiedlersee",
+21,
+true
+],
+[
+"orkanger",
+22,
+true
+],
+[
+"clanegh",
+23,
+true
+],
+[
+"liskor",
+24,
+true
+],
+[
+"thoss",
+25,
+true
+],
+[
+"tjanset",
+26,
+true
+],
+[
+"ala",
+27,
+true
+],
+[
+"orvil",
+28,
+true
+],
+[
+"overthorn",
+29,
+true
+],
+[
+"rovik",
+30,
+true
+],
+[
+"hjalsingor",
+31,
+true
+],
+[
+"guddasunden",
+32,
+true
+],
+[
+"kord",
+33,
+true
+],
+[
+"treban",
+34,
+true
+],
+[
+"aryn",
+35,
+true
+],
+[
+"runinshaven",
+36,
+true
+],
+[
+"ottarje",
+37,
+true
+],
+[
+"skjal",
+38,
+true
+],
+[
+"prem",
+39,
+true
+],
+[
+"daspota",
+40,
+true
+],
+[
+"rybon",
+41,
+true
+],
+[
+"ljasdahl",
+42,
+true
+],
+[
+"varnheim",
+43,
+true
+],
+[
+"vaermhag",
+44,
+true
+],
+[
+"tyldon",
+45,
+true
+],
+[
+"vidsand",
+46,
+true
+],
+[
+"brendhil",
+47,
+true
+],
+[
+"manrin",
+48,
+true
+],
+[
+"faehrstation_tjoila",
+49,
+true
+],
+[
+"faehre_angbodirtal",
+50,
+true
+],
+[
+"hjallander_hof",
+51,
+true
+],
+[
+"leuchtturm_runin",
+52,
+true
+]
+],
+"stadtfelder": [
+[
+"straße",
+0,
+true
+],
+[
+"tempel",
+1,
+true
+],
+[
+"haus_1",
+2,
+true
+],
+[
+"haus_2",
+3,
+true
+],
+[
+"haus_3",
+4,
+true
+],
+[
+"haus_4",
+5,
+true
+],
+[
+"wasser",
+6,
+true
+],
+[
+"gras",
+7,
+true
+],
+[
+"wegweiser",
+8,
+true
+],
+[
+"herberge_taverne",
+9,
+true
+],
+[
+"händler",
+10,
+true
+],
+[
+"schmied",
+11,
+true
+],
+[
+"heiler",
+12,
+true
+],
+[
+"schwarzer_finger",
+13,
+true
+]
+],
+"dungeons": [
+[
+"kein",
+0,
+true
+],
+[
+"totenschiff",
+1,
+true
+],
+[
+"verfallene_herberge",
+2,
+true
+],
+[
+"spinnenhoehle",
+3,
+true
+],
+[
+"wolfshoehle",
+4,
+true
+],
+[
+"goblinhoehle",
+5,
+true
+],
+[
+"daspotaschatz",
+6,
+true
+],
+[
+"ruine_des_schwarzmagiers",
+7,
+true
+],
+[
+"orkbehausung",
+8,
+true
+],
+[
+"kultstaette_des_namenlosen",
+9,
+true
+],
+[
+"drachenhort",
+10,
+true
+],
+[
+"piratenhoehle",
+11,
+true
+],
+[
+"zwergenfeste",
+12,
+true
+],
+[
+"verlassene_mine",
+13,
+true
+],
+[
+"zwingfeste",
+14,
+true
+],
+[
+"hyggeliks_ruine",
+15,
+true
+]
+],
+"kartenarten": [
+[
+"gang",
+0,
+false
+],
+[
+"tür_zu",
+1,
+false
+],
+[
+"tür_offen",
+2,
+false
+],
+[
+"treppe_hinab",
+3,
+false
+],
+[
+"treppe_hinauf",
+4,
+false
+],
+[
+"loch_in_decke",
+5,
+false
+],
+[
+"grube",
+6,
+false
+],
+[
+"hindernis",
+7,
+false
+],
+[
+"truhe",
+8,
+false
+],
+[
+"tür_zerschlagen",
+9,
+false
+],
+[
+"wand_beweglich",
+10,
+false
+],
+[
+"wand_einseitig",
+11,
+false
+],
+[
+"scheinwand",
+12,
+false
+],
+[
+"wand",
+15,
+false
+]
+],
+"geheimtüren": [
+[
+"hidden",
+0,
+true
+],
+[
+"discovered",
+1,
+true
+],
+[
+"open",
+2,
+true
+]
+],
+"landwege": [
+[
+"thorwal_vaermhag",
+1,
+true
+],
+[
+"vaermhag_varnheim",
+2,
+true
+],
+[
+"varnheim_daspota",
+3,
+true
+],
+[
+"thorwal_serske",
+4,
+true
+],
+[
+"serske_merske",
+5,
+true
+],
+[
+"merske_efferdun",
+6,
+true
+],
+[
+"serske_breida",
+7,
+true
+],
+[
+"f_tjoila_tjoila",
+8,
+true
+],
+[
+"tjoila_breida",
+9,
+true
+],
+[
+"breida_peilinen",
+10,
+true
+],
+[
+"peilinen_rovamund",
+11,
+true
+],
+[
+"rovamund_nordvest",
+12,
+true
+],
+[
+"nordvest_kravik",
+13,
+true
+],
+[
+"kravik_skelelle",
+14,
+true
+],
+[
+"thorwal_f_tjoila",
+15,
+true
+],
+[
+"f_tjoila_rukian",
+16,
+true
+],
+[
+"rukian_f_angbod",
+17,
+true
+],
+[
+"f_angbod_auplog",
+18,
+true
+],
+[
+"f_angbod_angbodir",
+19,
+true
+],
+[
+"auplog_vilnheim",
+20,
+true
+],
+[
+"vilnheim_bodon",
+21,
+true
+],
+[
+"vilnheim_phexcaer",
+22,
+true
+],
+[
+"phexcaer_groenvel",
+23,
+true
+],
+[
+"phexcaer_einsiedl",
+24,
+true
+],
+[
+"varnheim_auplog",
+25,
+true
+],
+[
+"daspota_rybon",
+26,
+true
+],
+[
+"daspota_ottarje",
+27,
+true
+],
+[
+"ottarje_skjal",
+28,
+true
+],
+[
+"skjal_prem",
+29,
+true
+],
+[
+"prem_kord",
+30,
+true
+],
+[
+"ottarje_orvil",
+31,
+true
+],
+[
+"orvil_ala",
+32,
+true
+],
+[
+"ala_tjanset",
+33,
+true
+],
+[
+"tjanset_liskor",
+34,
+true
+],
+[
+"liskor_clanegh",
+35,
+true
+],
+[
+"ala_thoss",
+36,
+true
+],
+[
+"thoss_liskor",
+37,
+true
+],
+[
+"tjanset_thoss",
+38,
+true
+],
+[
+"vilnheim_oberorke",
+39,
+true
+],
+[
+"oberorke_felsteyn",
+40,
+true
+],
+[
+"felsteyn_orkanger",
+41,
+true
+],
+[
+"orkanger_clanegh",
+42,
+true
+],
+[
+"clanegh_tyldon",
+43,
+true
+],
+[
+"tyldon_vidsand",
+44,
+true
+],
+[
+"oberorke_einsiedl",
+45,
+true
+],
+[
+"felsteyn_einsiedl",
+46,
+true
+],
+[
+"rybon_thoss",
+47,
+true
+],
+[
+"skjal_orvil",
+48,
+true
+],
+[
+"skelelle_phexcaer",
+49,
+true
+],
+[
+"merske_rovamund",
+50,
+true
+],
+[
+"orvil_rovik",
+51,
+true
+],
+[
+"ljasdahl_circular",
+52,
+true
+],
+[
+"ljasdahl_hjalla_h",
+53,
+true
+],
+[
+"runinsha_l_runin_1",
+54,
+true
+],
+[
+"runinsha_l_runin_middle",
+55,
+true
+],
+[
+"brendhil_manrin",
+56,
+true
+],
+[
+"einsiedl_circular",
+57,
+true
+],
+[
+"l_runin_runinsha_2",
+58,
+true
+],
+[
+"crosslink",
+59,
+true
+]
+],
+"richtungen": [
+[
+"change_to_forward",
+-1,
+true
+],
+[
+"forward",
+0,
+true
+],
+[
+"change_to_backward",
+1,
+true
+],
+[
+"backward",
+2,
+true
+]
+],
+"abzweige": [
+[
+"kein",
+0,
+true
+],
+[
+"from_kravik",
+1,
+true
+],
+[
+"from_peilinen",
+2,
+true
+],
+[
+"from_skelellen",
+3,
+true
+],
+[
+"from_rovamund",
+4,
+true
+]
+],
+"dateien": [
+[
+"playm_uk",
+0,
+true
+],
+[
+"kdback_dat",
+1,
+true
+],
+[
+"kcback_dat",
+2,
+true
+],
+[
+"klback_dat",
+3,
+true
+],
+[
+"ksback_dat",
+4,
+true
+],
+[
+"karte_dat",
+5,
+true
+],
+[
+"bicons",
+6,
+true
+],
+[
+"objects_nvf",
+7,
+true
+],
+[
+"lrout_dat",
+8,
+true
+],
+[
+"srout_dat",
+9,
+true
+],
+[
+"hsrout_dat",
+10,
+true
+],
+[
+"font6",
+11,
+true
+],
+[
+"font8",
+12,
+true
+],
+[
+"ggsts_nvf",
+13,
+true
+],
+[
+"text_ltx",
+14,
+true
+],
+[
+"icons",
+15,
+true
+],
+[
+"monster",
+16,
+true
+],
+[
+"monster_tab",
+17,
+true
+],
+[
+"compass",
+18,
+true
+],
+[
+"maptext_ltx",
+19,
+true
+],
+[
+"zusta_uk",
+20,
+true
+],
+[
+"fighttxt_ltx",
+21,
+true
+],
+[
+"anis",
+22,
+true
+],
+[
+"anis_tab",
+23,
+true
+],
+[
+"mfigs",
+24,
+true
+],
+[
+"mfigs_tab",
+25,
+true
+],
+[
+"city_dat",
+26,
+true
+],
+[
+"city_ltx",
+77,
+true
+],
+[
+"tavern_tlk",
+130,
+true
+],
+[
+"spstar_nvf",
+131,
+true
+],
+[
+"guertel_nvf",
+132,
+true
+],
+[
+"hafen_ltx",
+133,
+true
+],
+[
+"face_nvf",
+134,
+true
+],
+[
+"hygback_nvf",
+135,
+true
+],
+[
+"hyggelik_nvf",
+136,
+true
+],
+[
+"skull_nvf",
+137,
+true
+],
+[
+"outro1_nvf",
+138,
+true
+],
+[
+"outro2_nvf",
+139,
+true
+],
+[
+"outro3_nvf",
+140,
+true
+],
+[
+"townpal_dat",
+141,
+true
+],
+[
+"thorwal_xmi",
+142,
+true
+],
+[
+"summary_xmi",
+143,
+true
+],
+[
+"temple_xmi",
+144,
+true
+],
+[
+"terms_xmi",
+145,
+true
+],
+[
+"smith_xmi",
+146,
+true
+],
+[
+"inn_xmi",
+147,
+true
+],
+[
+"healer_xmi",
+148,
+true
+],
+[
+"camp_xmi",
+149,
+true
+],
+[
+"victory_xmi",
+150,
+true
+],
+[
+"sample_ad",
+151,
+true
+],
+[
+"attic",
+152,
+true
+],
+[
+"popup_dat",
+153,
+true
+],
+[
+"154",
+154,
+true
+],
+[
+"155",
+155,
+true
+],
+[
+"dialogs_tlk",
+156,
+true
+],
+[
+"weapons_nvf",
+176,
+true
+],
+[
+"buch_dat",
+177,
+true
+],
+[
+"spellobj_nvf",
+178,
+true
+],
+[
+"in_heads_nvf",
+179,
+true
+],
+[
+"tempicon",
+180,
+true
+],
+[
+"shipsl_nvf",
+181,
+true
+],
+[
+"stonesl_nvf",
+182,
+true
+],
+[
+"marblesl_nvf",
+183,
+true
+],
+[
+"tfloor1_nvf",
+184,
+true
+],
+[
+"tdiverse_nvf",
+185,
+true
+],
+[
+"house1_nvf",
+186,
+true
+],
+[
+"house2_nvf",
+187,
+true
+],
+[
+"house3_nvf",
+188,
+true
+],
+[
+"house4_nvf",
+189,
+true
+],
+[
+"feature_ltx",
+190,
+true
+],
+[
+"feature1_ltx",
+191,
+true
+],
+[
+"feature2_ltx",
+192,
+true
+],
+[
+"feature3_ltx",
+193,
+true
+],
+[
+"feature4_ltx",
+194,
+true
+],
+[
+"feature5_ltx",
+195,
+true
+],
+[
+"feature6_ltx",
+196,
+true
+],
+[
+"feature7_ltx",
+197,
+true
+],
+[
+"feature8_ltx",
+198,
+true
+],
+[
+"fightobj_nvf",
+199,
+true
+],
+[
+"scenario_lst",
+200,
+true
+],
+[
+"kdlback_dat",
+201,
+true
+],
+[
+"kclback_dat",
+202,
+true
+],
+[
+"kllback_dat",
+203,
+true
+],
+[
+"kslback_dat",
+204,
+true
+],
+[
+"fight_lst",
+205,
+true
+],
+[
+"skarte_nvf",
+206,
+true
+],
+[
+"games_nam",
+207,
+true
+],
+[
+"itemname",
+208,
+true
+],
+[
+"monnames",
+209,
+true
+],
+[
+"thorwal1_ltx",
+210,
+true
+],
+[
+"thorwal2_ltx",
+211,
+true
+],
+[
+"dungeon_xmi",
+212,
+true
+],
+[
+"combat_xmi",
+213,
+true
+],
+[
+"playm_us",
+214,
+true
+],
+[
+"zusta_us",
+215,
+true
+],
+[
+"ani_dat",
+216,
+true
+],
+[
+"weapani_dat",
+217,
+true
+],
+[
+"monster_dat",
+218,
+true
+],
+[
+"bskills_dat",
+219,
+true
+],
+[
+"items_dat",
+220,
+true
+],
+[
+"chartext_ltx",
+221,
+true
+],
+[
+"spelltxt_ltx",
+222,
+true
+],
+[
+"wonder_ltx",
+223,
+true
+],
+[
+"strasse_ltx",
+224,
+true
+],
+[
+"nsc_ltx",
+225,
+true
+],
+[
+"npcs",
+226,
+true
+],
+[
+"finger_nvf",
+232,
+true
+],
+[
+"lturm_nvf",
+233,
+true
+],
+[
+"wfigs",
+234,
+true
+],
+[
+"wfigs_tab",
+235,
+true
+],
+[
+"splashes_dat",
+236,
+true
+],
+[
+"feature9_ltx",
+237,
+true
+],
+[
+"phex1_ltx",
+238,
+true
+],
+[
+"phex2_ltx",
+239,
+true
+],
+[
+"wild_ltx",
+240,
+true
+],
+[
+"waffinfo_ltx",
+241,
+true
+],
+[
+"dngs",
+242,
+true
+],
+[
+"dngs_ddt",
+256,
+true
+],
+[
+"dngs_dtx",
+271,
+true
+],
+[
+"tfloor2_nvf",
+287,
+true
+],
+[
+"story_ltx",
+288,
+true
+],
+[
+"outro_xmi",
+307,
+true
+]
+],
+"klänge": [
+[
+"klick",
+289,
+false
+],
+[
+"rülpsen",
+290,
+false
+],
+[
+"fenster",
+291,
+false
+],
+[
+"4",
+292,
+false
+],
+[
+"5",
+293,
+false
+],
+[
+"6",
+294,
+false
+],
+[
+"7",
+295,
+false
+],
+[
+"8",
+296,
+false
+],
+[
+"9",
+297,
+false
+],
+[
+"10",
+298,
+false
+],
+[
+"dietrich",
+299,
+false
+],
+[
+"12",
+300,
+false
+],
+[
+"truhe",
+301,
+false
+],
+[
+"tür_einschlagen",
+302,
+false
+],
+[
+"tür",
+303,
+false
+],
+[
+"teleport",
+304,
+false
+],
+[
+"zauber",
+305,
+false
+],
+[
+"sturz",
+306,
+false
+]
+],
+"gegenstände": [
+[
+"kein",
+0,
+false
+],
+[
+"schwert",
+1,
+false
+],
+[
+"knueppel",
+2,
+false
+],
+[
+"saebel",
+3,
+false
+],
+[
+"messer",
+4,
+false
+],
+[
+"speer",
+5,
+false
+],
+[
+"kurzschwert",
+6,
+false
+],
+[
+"schild",
+7,
+false
+],
+[
+"kriegsbeil_besonders",
+8,
+false
+],
+[
+"kurzbogen",
+9,
+false
+],
+[
+"pfeil",
+10,
+false
+],
+[
+"streitaxt",
+11,
+false
+],
+[
+"armbrust",
+12,
+false
+],
+[
+"bolzen",
+13,
+false
+],
+[
+"dolch",
+14,
+false
+],
+[
+"eisenschild",
+15,
+false
+],
+[
+"wurfbeil",
+16,
+false
+],
+[
+"wurfstern",
+17,
+false
+],
+[
+"zweihaender",
+18,
+false
+],
+[
+"langbogen",
+19,
+false
+],
+[
+"morgenstern",
+20,
+false
+],
+[
+"vulkanglasdolch",
+21,
+false
+],
+[
+"fackel_brennend",
+22,
+false
+],
+[
+"bier",
+23,
+false
+],
+[
+"wurfhaken",
+24,
+false
+],
+[
+"laterne",
+25,
+false
+],
+[
+"brecheisen",
+26,
+false
+],
+[
+"hammer",
+27,
+false
+],
+[
+"angelhaken",
+28,
+false
+],
+[
+"schriftrolle",
+29,
+false
+],
+[
+"wasserschlauch",
+30,
+false
+],
+[
+"glasflasche",
+31,
+false
+],
+[
+"strickleiter",
+32,
+false
+],
+[
+"wurfaxt",
+33,
+false
+],
+[
+"messingspiegel",
+34,
+false
+],
+[
+"dietriche",
+35,
+false
+],
+[
+"schreibzeug",
+36,
+false
+],
+[
+"harfe",
+37,
+false
+],
+[
+"trinkhorn",
+38,
+false
+],
+[
+"silberschmuck",
+39,
+false
+],
+[
+"kletterhaken",
+40,
+false
+],
+[
+"oel",
+41,
+false
+],
+[
+"bronzeflasche",
+42,
+false
+],
+[
+"eisenhelm",
+43,
+false
+],
+[
+"pike",
+44,
+false
+],
+[
+"proviantpaket",
+45,
+false
+],
+[
+"floete",
+46,
+false
+],
+[
+"alchimieset",
+47,
+false
+],
+[
+"hemd",
+48,
+false
+],
+[
+"hose",
+49,
+false
+],
+[
+"schuhe",
+50,
+false
+],
+[
+"stiefel",
+51,
+false
+],
+[
+"schneeschuhe",
+52,
+false
+],
+[
+"lederharnisch",
+53,
+false
+],
+[
+"schuppenruestung",
+54,
+false
+],
+[
+"shurinknolleknollengift",
+55,
+false
+],
+[
+"araxgift",
+56,
+false
+],
+[
+"angstgift",
+57,
+false
+],
+[
+"schlafgift",
+58,
+false
+],
+[
+"goldleim",
+59,
+false
+],
+[
+"einbeere",
+60,
+false
+],
+[
+"wirselkraut",
+61,
+false
+],
+[
+"eitriger_kroetenschemel",
+62,
+false
+],
+[
+"gulmond_blatt",
+63,
+false
+],
+[
+"tarnele",
+64,
+false
+],
+[
+"fackel",
+65,
+false
+],
+[
+"streitkolben",
+66,
+false
+],
+[
+"degen",
+67,
+false
+],
+[
+"florett",
+68,
+false
+],
+[
+"kampfstab",
+69,
+false
+],
+[
+"kristallkugel",
+70,
+false
+],
+[
+"peitsche",
+71,
+false
+],
+[
+"decke",
+72,
+false
+],
+[
+"schaufel",
+73,
+false
+],
+[
+"goldschmuck",
+74,
+false
+],
+[
+"robe_grün_1",
+75,
+false
+],
+[
+"robe_rot",
+76,
+false
+],
+[
+"topfhelm",
+77,
+false
+],
+[
+"lederhelm",
+78,
+false
+],
+[
+"waffenrock",
+79,
+false
+],
+[
+"kettenhemd",
+80,
+false
+],
+[
+"kroetenhaut",
+81,
+false
+],
+[
+"plattenzeug",
+82,
+false
+],
+[
+"kettenzeug",
+83,
+false
+],
+[
+"lederzeug",
+84,
+false
+],
+[
+"zunderkaestchen",
+85,
+false
+],
+[
+"schleifstein",
+86,
+false
+],
+[
+"essbesteck",
+87,
+false
+],
+[
+"essgeschirr",
+88,
+false
+],
+[
+"lakritze",
+89,
+false
+],
+[
+"bonbons",
+90,
+false
+],
+[
+"weinflasche",
+91,
+false
+],
+[
+"schnapsflasche",
+92,
+false
+],
+[
+"hacke",
+93,
+false
+],
+[
+"praios_amulett",
+94,
+false
+],
+[
+"laute",
+95,
+false
+],
+[
+"wintermantel",
+96,
+false
+],
+[
+"netz",
+97,
+false
+],
+[
+"wurfmesser",
+98,
+false
+],
+[
+"sichel",
+99,
+false
+],
+[
+"sense",
+100,
+false
+],
+[
+"kriegshammer",
+101,
+false
+],
+[
+"dreizack",
+102,
+false
+],
+[
+"hellebarde",
+103,
+false
+],
+[
+"dreschflegel",
+104,
+false
+],
+[
+"zweililien",
+105,
+false
+],
+[
+"ochsenherde",
+106,
+false
+],
+[
+"basiliskenzunge",
+107,
+false
+],
+[
+"ogerfaenger",
+108,
+false
+],
+[
+"mengbilar",
+109,
+false
+],
+[
+"schwerer_dolch",
+110,
+false
+],
+[
+"rondrakamm",
+111,
+false
+],
+[
+"entermesser",
+112,
+false
+],
+[
+"bastardschwert",
+113,
+false
+],
+[
+"tuzakmesser",
+114,
+false
+],
+[
+"rabenschnabel",
+115,
+false
+],
+[
+"brabakbengel",
+116,
+false
+],
+[
+"rapier",
+117,
+false
+],
+[
+"khunchomer",
+118,
+false
+],
+[
+"doppelkhunchomer",
+119,
+false
+],
+[
+"schleuder",
+120,
+false
+],
+[
+"seil",
+121,
+false
+],
+[
+"shurinknolle",
+122,
+false
+],
+[
+"belmart_blatt",
+123,
+false
+],
+[
+"donfstengel",
+124,
+false
+],
+[
+"menchalkaktus",
+125,
+false
+],
+[
+"alraune",
+126,
+false
+],
+[
+"atmonbluete",
+127,
+false
+],
+[
+"ilmenblatt",
+128,
+false
+],
+[
+"finagebaemchen",
+129,
+false
+],
+[
+"jorugawurzel",
+130,
+false
+],
+[
+"thonnysbluete",
+131,
+false
+],
+[
+"lotusbluete",
+132,
+false
+],
+[
+"zauberstab",
+133,
+false
+],
+[
+"skraja",
+134,
+false
+],
+[
+"kriegsbeil",
+135,
+false
+],
+[
+"orknase",
+136,
+false
+],
+[
+"schneidzahn",
+137,
+false
+],
+[
+"robbentoeter",
+138,
+false
+],
+[
+"wolfsmesser",
+139,
+false
+],
+[
+"hexenbesen",
+140,
+false
+],
+[
+"lotusgift",
+141,
+false
+],
+[
+"kukris",
+142,
+false
+],
+[
+"bannstaub",
+143,
+false
+],
+[
+"kroetenschemelgift",
+144,
+false
+],
+[
+"heiltrank",
+145,
+false
+],
+[
+"starker_heiltrank",
+146,
+false
+],
+[
+"mu_elixier",
+147,
+false
+],
+[
+"kl_elixier",
+148,
+false
+],
+[
+"ch_elixier",
+149,
+false
+],
+[
+"ff_elixier",
+150,
+false
+],
+[
+"ge_elixier",
+151,
+false
+],
+[
+"in_elixier",
+152,
+false
+],
+[
+"kk_elixier",
+153,
+false
+],
+[
+"zaubertrank",
+154,
+false
+],
+[
+"zaubertrank_stark",
+155,
+false
+],
+[
+"olginwurzel",
+156,
+false
+],
+[
+"kairanhalm",
+157,
+false
+],
+[
+"bastardschwert_magisch",
+158,
+false
+],
+[
+"orknase_magisch",
+159,
+false
+],
+[
+"kurzschwert_magisch",
+160,
+false
+],
+[
+"sichel_magisch",
+161,
+false
+],
+[
+"amulett_anti_ignifaxius",
+162,
+false
+],
+[
+"amulett_mr_bonus",
+163,
+false
+],
+[
+"knochen_mit_rune",
+164,
+false
+],
+[
+"ring_rot",
+165,
+false
+],
+[
+"expurgicum",
+166,
+false
+],
+[
+"rezept_fuer_expurgicum",
+167,
+false
+],
+[
+"vomicum",
+168,
+false
+],
+[
+"rezept_fuer_vomicum",
+169,
+false
+],
+[
+"dokument_einhorn",
+170,
+false
+],
+[
+"silberner_stirnreif_1",
+171,
+false
+],
+[
+"saebel_magisch",
+172,
+false
+],
+[
+"amulett_feuerbann",
+173,
+false
+],
+[
+"amulett_flim_flam",
+174,
+false
+],
+[
+"amulett_travia",
+175,
+false
+],
+[
+"schuldbuch",
+176,
+false
+],
+[
+"rote_mondscheibe",
+177,
+false
+],
+[
+"zweihaender_magisch",
+178,
+false
+],
+[
+"orkdokument",
+179,
+false
+],
+[
+"gegengift",
+180,
+false
+],
+[
+"das_schwert_grimring",
+181,
+false
+],
+[
+"totenkopfguertel",
+182,
+false
+],
+[
+"kraftguertel",
+183,
+false
+],
+[
+"magischer_brotbeutel",
+184,
+false
+],
+[
+"magischer_wasserschlauch",
+185,
+false
+],
+[
+"rezept_fuer_heiltrank",
+186,
+false
+],
+[
+"schreiben_von_jadra",
+187,
+false
+],
+[
+"amulett_einfach",
+188,
+false
+],
+[
+"lobpreisungen",
+189,
+false
+],
+[
+"mitgliederliste",
+190,
+false
+],
+[
+"dokument_2",
+191,
+false
+],
+[
+"seekarte",
+192,
+false
+],
+[
+"kukrisdolch",
+193,
+false
+],
+[
+"schlüssel_gelb",
+194,
+false
+],
+[
+"goldener_schluessel",
+195,
+false
+],
+[
+"helm_verflucht",
+196,
+false
+],
+[
+"kettenhemd_verflucht",
+197,
+false
+],
+[
+"kettenhemd_magisch",
+198,
+false
+],
+[
+"schwert_magisch",
+199,
+false
+],
+[
+"kukris_mengbilar",
+200,
+false
+],
+[
+"platinschluessel",
+201,
+false
+],
+[
+"rezept_fuer_gegengift",
+202,
+false
+],
+[
+"rezept_fuer_hylailer_feuer",
+203,
+false
+],
+[
+"rezept_fuer_kraftelixier",
+204,
+false
+],
+[
+"rezept_fuer_mutelixier",
+205,
+false
+],
+[
+"rezept_fuer_zaubertrank",
+206,
+false
+],
+[
+"ring_blau",
+207,
+false
+],
+[
+"schlüssel_silbern",
+208,
+false
+],
+[
+"eisenschluessel_1",
+209,
+false
+],
+[
+"eisenschluessel_2",
+210,
+false
+],
+[
+"roter_schluessel",
+211,
+false
+],
+[
+"bronzeschluessel",
+212,
+false
+],
+[
+"silberhelm",
+213,
+false
+],
+[
+"silberstreitkolben",
+214,
+false
+],
+[
+"silberschmuck_magisch",
+215,
+false
+],
+[
+"speer_magisch",
+216,
+false
+],
+[
+"stirnreif_mr_bonus",
+217,
+false
+],
+[
+"wurfdolch_magisch",
+218,
+false
+],
+[
+"goldschluessel",
+219,
+false
+],
+[
+"ring_grün",
+220,
+false
+],
+[
+"beutel",
+221,
+false
+],
+[
+"buch_piraten",
+222,
+false
+],
+[
+"antikrankheitselixier",
+223,
+false
+],
+[
+"buch_kaisersprueche_hals",
+224,
+false
+],
+[
+"kristall",
+225,
+false
+],
+[
+"mu_elixier_schlecht",
+226,
+false
+],
+[
+"kl_elixier_schlecht",
+227,
+false
+],
+[
+"ch_elixier_schlecht",
+228,
+false
+],
+[
+"ff_elixier_schlecht",
+229,
+false
+],
+[
+"ge_elixier_schlecht",
+230,
+false
+],
+[
+"in_elixier_schlecht",
+231,
+false
+],
+[
+"kk_elixier_schlecht",
+232,
+false
+],
+[
+"robe_grün_2",
+233,
+false
+],
+[
+"goldener_schild",
+234,
+false
+],
+[
+"empfehlungsschreiben_hetmann",
+235,
+false
+],
+[
+"wunderkur",
+236,
+false
+],
+[
+"schlaftrunk",
+237,
+false
+],
+[
+"miasthmaticum",
+238,
+false
+],
+[
+"hylailer_feuer",
+239,
+false
+],
+[
+"rezept_fuer_starken_heiltrank",
+240,
+false
+],
+[
+"rezept_fuer_wunderkur",
+241,
+false
+],
+[
+"rezept_fuer_schlaftrunk",
+242,
+false
+],
+[
+"rezept_fuer_starker_zaubertrank",
+243,
+false
+],
+[
+"rezept_fuer_miasthmaticum",
+244,
+false
+],
+[
+"silberner_stirnreif_2",
+245,
+false
+],
+[
+"buch_heptagon",
+246,
+false
+],
+[
+"empfehlungsschreiben_siebenstein",
+247,
+false
+],
+[
+"schwarze_statuette",
+248,
+false
+],
+[
+"laterne_brennend",
+249,
+false
+],
+[
+"dukaten",
+250,
+false
+],
+[
+"200_pfeile",
+251,
+false
+],
+[
+"50_bolzen",
+252,
+false
+],
+[
+"20_kletterhaken",
+253,
+false
+]
+],
+"fälle": [
+[
+"nominativ",
+0,
+false
+],
+[
+"genitiv",
+1,
+false
+],
+[
+"akkusativ",
+2,
+false
+],
+[
+"dativ",
+3,
+false
+]
+],
+"beugungen": [
+[
+"einzahl",
+0,
+true
+],
+[
+"gegenstand",
+0,
+true
+],
+[
+"geschlecht_des_worts",
+0,
+true
+],
+[
+"nominativ",
+0,
+true
+],
+[
+"unbestimmt",
+0,
+true
+],
+[
+"genitiv",
+1,
+true
+],
+[
+"monster",
+1,
+true
+],
+[
+"akkusativ",
+2,
+true
+],
+[
+"dativ",
+3,
+true
+],
+[
+"mehrzahl",
+4,
+true
+],
+[
+"männlich",
+4096,
+true
+],
+[
+"weiblich",
+8192,
+true
+],
+[
+"sächlich",
+12288,
+true
+],
+[
+"ohne_artikel",
+16384,
+true
+],
+[
+"bestimmt",
+32768,
+true
+]
+],
+"seen": [
+[
+"krake",
+0,
+true
+],
+[
+"piraten",
+1,
+true
+]
+],
+"türen": [
+[
+"frei",
+0,
+false
+],
+[
+"gesperrt",
+1,
+false
+],
+[
+"erledigt",
+2,
+false
+]
+],
+"merkmale": [
+[
+"wache",
+1,
+true
+],
+[
+"zweikampf",
+1,
+true
+],
+[
+"breit",
+2,
+true
+],
+[
+"lager_wildnis",
+2,
+true
+],
+[
+"lager_dungeon",
+4,
+true
+]
+],
+"gesichter": [
+[
+"ritter",
+0,
+false
+],
+[
+"lachende_thorwalerin",
+1,
+false
+],
+[
+"soldat",
+2,
+false
+],
+[
+"mann_mit_narbe",
+3,
+false
+],
+[
+"mann_mit_pelzkappe",
+4,
+false
+],
+[
+"kapuze_grau",
+5,
+false
+],
+[
+"kapuze_braun",
+6,
+false
+],
+[
+"kapuze_glühende_augen",
+7,
+false
+],
+[
+"kapuze_rot",
+8,
+false
+],
+[
+"mann_blond_schnauzbart",
+9,
+false
+],
+[
+"jäger",
+10,
+false
+],
+[
+"alter_seemann",
+11,
+false
+],
+[
+"frau_mit_kapuze",
+12,
+false
+],
+[
+"alter_mann_vollbart",
+13,
+false
+],
+[
+"mann_vollbart",
+14,
+false
+],
+[
+"alter_gelehrter",
+15,
+false
+],
+[
+"mann_dicke_brauen",
+16,
+false
+],
+[
+"mann_augenklappe",
+17,
+false
+],
+[
+"matrose",
+18,
+false
+],
+[
+"mann_rotbart",
+19,
+false
+],
+[
+"kriegerin",
+20,
+false
+],
+[
+"gardistin",
+21,
+false
+],
+[
+"piratin",
+22,
+false
+],
+[
+"thorwaler_mit_helm",
+23,
+false
+],
+[
+"dicker_mann",
+24,
+false
+],
+[
+"frau_stirnband",
+25,
+false
+],
+[
+"mann_blond_grimmig",
+26,
+false
+],
+[
+"alte_frau",
+27,
+false
+],
+[
+"frau_streng",
+28,
+false
+],
+[
+"mann_grauer_schnauzbart",
+29,
+false
+],
+[
+"alter_mann_hager",
+30,
+false
+],
+[
+"frau_blond",
+31,
+false
+],
+[
+"krieger_blond",
+32,
+false
+],
+[
+"junger_mann",
+33,
+false
+],
+[
+"frau_blaue_haare",
+34,
+false
+],
+[
+"mann_blond",
+35,
+false
+],
+[
+"frau_rote_haare",
+36,
+false
+],
+[
+"mann_schnauzbart",
+37,
+false
+],
+[
+"einhorn",
+38,
+false
+],
+[
+"elfe",
+39,
+false
+],
+[
+"söldner",
+40,
+false
+],
+[
+"totenkopf",
+41,
+false
+],
+[
+"frau_mit_stirnreif",
+42,
+false
+],
+[
+"bettler",
+43,
+false
+],
+[
+"ork",
+44,
+false
+],
+[
+"perle",
+45,
+false
+],
+[
+"floß_in_seenot",
+46,
+false
+],
+[
+"felsnase",
+47,
+false
+],
+[
+"erscheinung",
+48,
+false
+],
+[
+"wache_hält_auf",
+49,
+false
+],
+[
+"berg",
+50,
+false
+],
+[
+"schädelpfahl",
+51,
+false
+],
+[
+"waldweg",
+52,
+false
+],
+[
+"höhle",
+53,
+false
+],
+[
+"wasserfall",
+54,
+false
+],
+[
+"toter",
+55,
+false
+],
+[
+"reiter",
+56,
+false
+],
+[
+"schlucht",
+57,
+false
+],
+[
+"drache",
+58,
+false
+],
+[
+"mauer_mit_durchgang",
+59,
+false
+],
+[
+"skelett_an_der_wand",
+60,
+false
+],
+[
+"jüngling",
+61,
+false
+],
+[
+"zombie",
+62,
+false
+],
+[
+"irrer_alter",
+63,
+false
+],
+[
+"zwerg",
+64,
+false
+],
+[
+"frau_schwarze_haare",
+65,
+false
+],
+[
+"krieger_mit_kettenhaube",
+66,
+false
+],
+[
+"mann_blauäugig",
+67,
+false
+],
+[
+"alter_mann_weiße_haare",
+68,
+false
+],
+[
+"bauer_mit_hut",
+69,
+false
+],
+[
+"im_türspalt",
+70,
+false
+]
+],
+"bilder": [
+[
+"hügel_tag",
+1,
+false
+],
+[
+"heerlager_abendrot",
+2,
+false
+],
+[
+"tempel",
+3,
+false
+],
+[
+"heiler",
+4,
+false
+],
+[
+"schmied",
+5,
+false
+],
+[
+"hafen",
+6,
+false
+],
+[
+"fluss",
+7,
+false
+],
+[
+"hütte_am_see",
+8,
+false
+],
+[
+"auf_see",
+9,
+false
+],
+[
+"stube",
+10,
+false
+],
+[
+"burg_dämmerung",
+11,
+false
+],
+[
+"herberge_abend",
+12,
+false
+],
+[
+"stammtisch",
+13,
+false
+],
+[
+"krämer",
+14,
+false
+],
+[
+"waffenhändler",
+15,
+false
+],
+[
+"markt",
+16,
+false
+],
+[
+"geisterschiff_mond",
+17,
+false
+],
+[
+"schiff_im_strudel",
+18,
+false
+],
+[
+"gehöft",
+19,
+false
+],
+[
+"wirt",
+20,
+false
+],
+[
+"hirsche",
+21,
+false
+],
+[
+"kräuterhändlerin",
+22,
+false
+],
+[
+"feilscher",
+23,
+false
+],
+[
+"bordell",
+24,
+false
+],
+[
+"wildschweine",
+25,
+false
+],
+[
+"boronstempel",
+26,
+false
+],
+[
+"schenke_voll",
+27,
+false
+],
+[
+"löwe_geflügelt",
+28,
+false
+],
+[
+"auerochsen",
+29,
+false
+],
+[
+"schlange",
+30,
+false
+],
+[
+"krake",
+31,
+false
+],
+[
+"bär",
+32,
+false
+],
+[
+"nashorn",
+33,
+false
+],
+[
+"tor_im_fels",
+34,
+false
+],
+[
+"schlägerei",
+35,
+false
+],
+[
+"am_lagerfeuer",
+36,
+false
+]
+],
+"musikstücke": [
+[
+"stadt",
+142,
+false
+],
+[
+"heldenbogen",
+143,
+false
+],
+[
+"tempel",
+144,
+false
+],
+[
+"handel",
+145,
+false
+],
+[
+"schmied",
+146,
+false
+],
+[
+"herberge",
+147,
+false
+],
+[
+"heiler",
+148,
+false
+],
+[
+"lager",
+149,
+false
+],
+[
+"sieg",
+150,
+false
+],
+[
+"dungeon",
+212,
+false
+],
+[
+"kampf",
+213,
+false
+],
+[
+"abspann",
+307,
+false
+]
+],
+"rastplätze": [
+[
+"einfach",
+0,
+false
+],
+[
+"jagd",
+1,
+false
+],
+[
+"kräuter",
+2,
+false
+]
+]
+},
+"truhenteile": [
+{
+"name": "dietrich",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "schlüssel",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "gesichert",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "schwer_gesichert",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "sehr_schwer_gesichert",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "verschlossen",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "verflucht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "fulminictus",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "gift_leicht",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "gift",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "gift_stark",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "versteinert",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "ignifax",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "ignifax_stark",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "ignifax_sehr_stark",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+},
+{
+"name": "bolzen",
+"ab": "1.0",
+"bis": "",
+"intern": false,
+"text": ""
+}
+]
+}

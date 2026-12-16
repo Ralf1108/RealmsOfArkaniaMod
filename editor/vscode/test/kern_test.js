@@ -1,0 +1,92 @@
+// Test des Kerns ohne VS Code: node editor/vscode/test/kern_test.js
+// Nimmt abenteuer/vorlage und abenteuer/suedweg als Beispiele, dazu die Grammatik mit den Regeln von JavaScript.
+'use strict';
+const path = require('path'), fs = require('fs'), K = require('../kern');
+const REPO = path.resolve(__dirname, '../../..'), L = K.liste();
+let schlecht = 0;
+const pruef = (was, gut, zeig) => { if (!gut) { schlecht++; console.log('FEHLER: ' + was + (zeig !== undefined ? ': ' + JSON.stringify(zeig).slice(0, 300) : '')); } };
+const labels = r => r.liste.map(v => v.label);
+
+const vorlage = K.abenteuer(path.join(REPO, 'abenteuer/vorlage'));
+pruef('Fassung', vorlage.fassung === 100, vorlage.fassung);
+pruef('eigene Namen', ['auftrag', 'ring_gefunden', 'witwe', 'dorf', 'keller'].every(n => vorlage.eigene.some(e => e.name === n)), vorlage.eigene.map(e => e.name));
+pruef('Funktion mit Angaben', vorlage.eigene.find(e => e.name === 'witwe').angaben.join() === 'satz');
+pruef('Kommentar', vorlage.eigene.find(e => e.name === 'auftrag').kommentar.startsWith('0 = noch nicht'));
+
+// Vorschläge
+let r = K.vorschlaege('  gib gegenstände.se', vorlage, L);
+pruef('Gruppe: Teil nach dem Punkt', r.teil === 'se', r.teil); pruef('Gruppe: seil', labels(r).includes('seil')); pruef('Gruppe: nur ihre Namen', !labels(r).includes('ausgabe'));
+r = K.vorschlaege('  gib gegenstaende.', vorlage, L); pruef('Gruppe ohne Umlaut', labels(r).includes('seil'));
+r = K.vorschlaege('bei ', vorlage, L); pruef('Ereignisse nach bei', labels(r).includes('zeit_tag') && labels(r).includes('neues_spiel') && !labels(r).includes('ausgabe'), labels(r).slice(0, 5));
+pruef('innere Ereignisse nur mit nutzt intern', !labels(r).includes('zeit_tick'));
+r = K.vorschlaege('    öffnen ', vorlage, L); pruef('Teile einer Truhe', labels(r).includes('dietrich'));
+r = K.vorschlaege('  aus', vorlage, L);
+const aus = r.liste.find(v => v.label === 'ausgabe');
+pruef('Befehl am Zeilenanfang ohne Klammern', aus && aus.snippet === 'ausgabe ${1:text}', aus);
+pruef('innere Befehle fehlen', !labels(r).includes('text'));
+pruef('eigene Funktion', r.liste.find(v => v.label === 'witwe')?.snippet === 'witwe ${1:satz}');
+pruef('eigener Merker', r.liste.some(v => v.label === 'auftrag' && v.art === 'eigen'));
+pruef('Stichwort', labels(r).includes('wenn')); pruef('Gruppe als Vorschlag', labels(r).includes('gegenstände.'));
+r = K.vorschlaege('  wenn janein(', vorlage, L); pruef('Befehl im Ausdruck mit Klammern', r.liste.find(v => v.label === 'janein')?.snippet === 'janein(${1:frage})');
+pruef('leere Zeile: alles', labels(K.vorschlaege('    ', vorlage, L)).includes('ausgabe'));
+pruef('ab 1.1 fehlt in 1.0', !labels(K.vorschlaege('  ', vorlage, L)).includes('springe') && labels(K.vorschlaege('  ', vorlage, L)).includes('gib'));
+pruef('nach Leerzeichen nichts', K.vorschlaege('  ausgabe ', vorlage, L, true).liste.length === 0);
+pruef('nach bei und Leerzeichen: Ereignisse', K.vorschlaege('bei ', vorlage, L, true).liste.length > 10);
+const neu = { ...vorlage, fassung: 101, intern: true };
+pruef('ab 1.1 in 1.1', labels(K.vorschlaege('  sp', neu, L)).includes('springe'));
+pruef('innere mit nutzt intern', labels(K.vorschlaege('  t', neu, L)).includes('text'));
+
+// Angaben
+const sig = K.signatur(L.befehle.find(b => b.name === 'dialog'));
+pruef('Signatur', sig.text === 'dialog(porträt, name, text [, antworten ...])', sig.text);
+pruef('Lage der Angaben', sig.teile.map(([a, b]) => sig.text.slice(a, b)).join('|') === 'porträt|name|text|antworten ...', sig.teile);
+let a = K.aufruf('  x = dialog(mit_gesicht, "a, b", ', L, vorlage); pruef('Aufruf: Komma im Text zählt nicht', a && a.befehl.name === 'dialog' && a.aktiv === 2, a && a.aktiv);
+a = K.aufruf('  ausgabe format("%s", ', L, vorlage); pruef('innerer Aufruf', a && a.befehl.name === 'format' && a.aktiv === 1);
+a = K.aufruf('  schaden held, ', L, vorlage); pruef('ohne Klammern', a && a.befehl.name === 'schaden' && a.aktiv === 1);
+a = K.aufruf('  witwe ', L, vorlage); pruef('eigene Funktion', a && a.befehl.name === 'witwe');
+pruef('Zuweisung ist kein Aufruf', !K.aufruf('  auftrag = ', L, vorlage));
+
+// Hilfe
+let h = K.hilfe('ausgabe', '  ausgabe "x"', vorlage, L); pruef('Hilfe Befehl', h && h.includes('ausgabe(text)') && h.includes('Textfenster'), h);
+h = K.hilfe('gegenstände.seil', '  gib gegenstände.seil', vorlage, L); pruef('Hilfe Name', h && /= \d+/.test(h), h);
+h = K.hilfe('zeit_tag', 'bei zeit_tag', vorlage, L); pruef('Hilfe Ereignis', h && h.includes('Mitternacht'), h);
+h = K.hilfe('auftrag', '  wenn auftrag', vorlage, L); pruef('Hilfe eigener Merker', h && h.includes('merker auftrag') && h.includes('start.abt, Zeile'), h);
+h = K.hilfe('x', '  wenn x = 3', vorlage, L); pruef('Hilfe Merker des Spiels', h && h.includes('nur lesen'), h);
+h = K.hilfe('springe', '  springe 1', vorlage, L); pruef('Hilfe: noch nicht in 1.0', h && h.includes('noch nicht'), h);
+h = K.hilfe('wenn', '  wenn a', vorlage, L); pruef('Hilfe Stichwort', h && h.includes('Bedingung'));
+
+// Definition
+let d = K.definition('witwe', '  witwe "a"', vorlage); pruef('Definition Funktion', d && d.datei.endsWith('start.abt') && d.zeile > 1, d);
+d = K.definition('', 'lade "thorwal"', vorlage); pruef('Definition lade', d && d.datei.endsWith('thorwal.abt'));
+const sued = K.abenteuer(path.join(REPO, 'abenteuer/suedweg'));
+pruef('Orte und Wege über Dateien', sued.eigene.some(e => e.art === 'ort') && sued.eigene.some(e => e.art === 'weg'), sued.eigene.map(e => e.art + ' ' + e.name));
+
+// Meldungen der Prüfung
+const M = K.meldungen(['vorlage', '  Fehler: start.abt, Zeile 68: unbekannt: unbekannt', '  Hinweis: start.abt, Zeile 11: ungenutzt wird nie benutzt',
+  '  Fehler: keller.json, Zeile 1: "quatsch" gibt es hier nicht. Möglich: name', '  Fehler: Das Spiel ließ sich nicht starten', '  1 Fehler, 2 Hinweise'].join('\n'), 'C:/x');
+pruef('Meldungen', M.length === 4, M);
+pruef('Meldung mit Zeile', M[0].fehler && M[0].zeile === 68 && M[0].datei.endsWith('start.abt') && M[0].text === 'unbekannt: unbekannt', M[0]);
+pruef('Hinweis', !M[1].fehler && M[1].zeile === 11);
+pruef('JSON', M[2].datei.endsWith('keller.json') && M[2].text.startsWith('"quatsch"'), M[2]);
+pruef('ohne Datei', M[3].datei.endsWith('start.abt') && M[3].zeile === 1 && !M[3].genau, M[3]);
+pruef('Ordner zur Datei', K.ordnerVon(path.join(REPO, 'abenteuer/vorlage/start.abt')) === path.join(REPO, 'abenteuer/vorlage'));
+pruef('Repo zum Ordner', K.repoVon(path.join(REPO, 'abenteuer/vorlage')) === REPO);
+
+// Grammatik: jede Regel muss sich übersetzen lassen, Stichproben
+const G = JSON.parse(fs.readFileSync(path.join(__dirname, '../syntaxes/dsa-script.tmLanguage.json'), 'utf8')), R = {};
+for (const [k, v] of Object.entries(G.repository)) { try { R[k] = new RegExp(v.match || v.begin, 'u'); } catch (e) { pruef('Regel ' + k, false, e.message); } }
+const trifft = (regel, zeile, teil) => { const m = R[regel].exec(zeile); return m && (teil === undefined || m.slice(1).includes(teil) || m[0].trim() === teil); };
+pruef('Grammatik: Kopf', trifft('kopf', 'funktion witwe(satz)', 'witwe'));
+pruef('Grammatik: Block mit Ereignis', trifft('block', 'bei zeit_tag', 'zeit_tag'));
+pruef('Grammatik: Anweisung', trifft('anweisung', '  ausgabe "x"', 'ausgabe') && trifft('anweisung', '  bild_ende', 'bild_ende'));
+pruef('Grammatik: keine Anweisung', !trifft('anweisung', '  wenn x') && !trifft('anweisung', '  held = 3') && !trifft('anweisung', '  zurück 1'));
+pruef('Grammatik: Gruppe', trifft('gruppe', 'gib gegenstände.seil', 'seil'));
+pruef('Grammatik: Würfel', trifft('zahl', 'x = 2W6', '2W6'));
+pruef('Grammatik: Stichwort mit Umlaut', trifft('steuerung', '  für jeden held', 'für'));
+
+// Einrücken nach Blockzeilen
+const E = new RegExp(JSON.parse(fs.readFileSync(path.join(__dirname, '../language-configuration.json'), 'utf8')).indentationRules.increaseIndentPattern, 'u');
+pruef('Einrücken nach wenn', E.test('  wenn auftrag')); pruef('Einrücken nach gebäude', E.test('  gebäude "Haus"')); pruef('Einrücken nach bilder allein', E.test('  bilder'));
+pruef('kein Einrücken nach bilder stein', !E.test('  bilder stein')); pruef('kein Einrücken nach ausgabe', !E.test('  ausgabe "wenn"'));
+
+console.log(`Kern: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;

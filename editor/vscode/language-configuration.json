@@ -1,0 +1,71 @@
+{
+ "comments": {
+  "lineComment": "#"
+ },
+ "brackets": [
+  [
+   "(",
+   ")"
+  ],
+  [
+   "[",
+   "]"
+  ]
+ ],
+ "autoClosingPairs": [
+  {
+   "open": "(",
+   "close": ")"
+  },
+  {
+   "open": "[",
+   "close": "]"
+  },
+  {
+   "open": "\"",
+   "close": "\"",
+   "notIn": [
+    "string",
+    "comment"
+   ]
+  },
+  {
+   "open": "„",
+   "close": "“"
+  }
+ ],
+ "surroundingPairs": [
+  [
+   "(",
+   ")"
+  ],
+  [
+   "[",
+   "]"
+  ],
+  [
+   "\"",
+   "\""
+  ],
+  [
+   "„",
+   "“"
+  ]
+ ],
+ "folding": {
+  "offSide": true
+ },
+ "wordPattern": "[A-Za-z0-9_äöüÄÖÜß]+(?:\\.[A-Za-z0-9_äöüÄÖÜß]+)*",
+ "indentationRules": {
+  "increaseIndentPattern": "^\\s*(?:(?:wenn|sonst|für|fuer|solange|wiederhole|funktion|ort|kreuzung|weg|dungeon|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|bei|umstellung|gegenstand|kennt|begleiter|monster|beute)(?![A-Za-z0-9_äöüÄÖÜß]).*|bilder\\s*(?:#.*)?)$",
+  "decreaseIndentPattern": "^\\s*(?:sonst|bis)(?![A-Za-z0-9_äöüß])"
+ },
+ "onEnterRules": [
+  {
+   "beforeText": "^\\s*(?:(?:wenn|sonst|für|fuer|solange|wiederhole|funktion|ort|kreuzung|weg|dungeon|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|bei|umstellung|gegenstand|kennt|begleiter|monster|beute)(?![A-Za-z0-9_äöüÄÖÜß]).*|bilder\\s*(?:#.*)?)$",
+   "action": {
+    "indent": "indent"
+   }
+  }
+ ]
+}

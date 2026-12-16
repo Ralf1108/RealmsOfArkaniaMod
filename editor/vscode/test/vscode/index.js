@@ -1,0 +1,78 @@
+// Läuft in VS Code, gestartet von test/vscode_test.js. Schreibt die gefundenen Fehler als JSON nach DSA_TEST_ERGEBNIS.
+'use strict';
+const vscode = require('vscode'), path = require('path'), fs = require('fs');
+const warte = ms => new Promise(f => setTimeout(f, ms));
+async function bis(was, sek) { for (let i = 0; i < sek * 4; i++) { const r = await was(); if (r) return r; await warte(250); } return null; }
+
+exports.run = async function () {
+  const ordner = vscode.Uri.file(process.env.DSA_TEST_ORDNER).fsPath, F = [], schritte = [];   // so schreibt VS Code den Pfad (c:\...)
+  const pruef = (was, gut, zeig) => { schritte.push(was); if (!gut) F.push(was + (zeig !== undefined ? ': ' + JSON.stringify(zeig).slice(0, 400) : '')); };
+  try {
+    const ext = vscode.extensions.getExtension('realms-of-arkania-mod.dsa-script');
+    pruef('Erweiterung da', !!ext); await ext.activate();
+    const uri = vscode.Uri.file(path.join(ordner, 'start.abt')), alt = fs.readFileSync(uri.fsPath, 'utf8');
+    const dok = await vscode.workspace.openTextDocument(uri), ed = await vscode.window.showTextDocument(dok);
+    pruef('Sprache .abt', dok.languageId === 'dsa-script', dok.languageId);
+    const zeilen = () => dok.getText().split(/\r?\n/), suche = re => zeilen().findIndex(s => re.test(s));
+    const ende = () => new vscode.Position(dok.lineCount - 1, dok.lineAt(dok.lineCount - 1).text.length);
+    const setzeLetzte = async t => { const z = dok.lineCount - 1; await ed.edit(e => e.replace(dok.lineAt(z).range, t)); };
+
+    // Farben: wie VS Code die Wörter einordnet (innerer Befehl, den VS Code für seine eigenen Tests nutzt)
+    const T = await vscode.commands.executeCommand('_workbench.captureSyntaxTokens', uri) || [];
+    const art = (wort, nr = 0) => (T.filter(t => t.c.trim() === wort)[nr] || {}).t || '';
+    const farbe = { ausgabe: 'support.function', wenn: 'keyword.control', merker: 'storage.type', '# 0 = noch nicht gefragt, 1 = angenommen': 'comment', dorf: 'entity.name', seil: '', 'gesichter': 'support.class', alte_frau: 'variable.other.constant', zurück: 'keyword.control', ort: 'storage.type' };
+    for (const [w, sc] of Object.entries(farbe)) if (sc) pruef('Farbe ' + w, art(w).includes(sc), art(w));
+    pruef('Farbe Text', T.some(t => t.c.startsWith('"Euer Weg') && t.t.includes('string.quoted')), T.find(t => t.c.includes('Euer Weg')));
+
+    // erste Prüfung beim Öffnen: in Ordnung
+    const leiste = await bis(() => ext.exports.stand(ordner), 30);
+    pruef('Prüfung beim Start', leiste && leiste.text.includes('in Ordnung'), leiste);
+
+    await ed.edit(e => e.insert(ende(), '\n\nbei zeit_tag\n  gib gegenstände.se'));
+    let v = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, ende(), '.');
+    const namen = v.items.map(i => i.label.label || i.label);
+    pruef('Vorschlag gegenstände.seil', namen.includes('seil') && !namen.includes('ausgabe'), namen.slice(0, 8));
+    await setzeLetzte('  aus');
+    v = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, ende());
+    const aus = v.items.find(i => (i.label.label || i.label) === 'ausgabe');
+    pruef('Vorschlag ausgabe mit Angabe', aus && (aus.insertText.value || aus.insertText) === 'ausgabe ${1:text}', aus && aus.insertText);
+    pruef('Vorschlag eigene Funktion', v.items.some(i => (i.label.label || i.label) === 'witwe'));
+    await setzeLetzte('  wen');
+    v = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, ende());
+    pruef('Baustein wennsonst', v.items.some(i => i.kind === vscode.CompletionItemKind.Snippet && (i.label.label || i.label) === 'wennsonst'), v.items.filter(i => i.kind === vscode.CompletionItemKind.Snippet).map(i => i.label.label || i.label));
+
+    await setzeLetzte('  x = dialog(mit_gesicht, "Alte", ');
+    const s = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider', uri, ende(), ',');
+    pruef('Angaben zu dialog', s && s.signatures[0].label.startsWith('dialog(porträt') && s.activeParameter === 2, s && { l: s.signatures[0]?.label, a: s.activeParameter });
+
+    const za = suche(/^\s*ausgabe "/);
+    const h = await vscode.commands.executeCommand('vscode.executeHoverProvider', uri, new vscode.Position(za, dok.lineAt(za).firstNonWhitespaceCharacterIndex + 2));
+    const ht = h.flatMap(x => x.contents.map(c => c.value || String(c))).join('\n');
+    pruef('Hilfe zu ausgabe', ht.includes('Textfenster'), ht);
+
+    const zw = suche(/^\s+witwe "/);
+    const d = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', uri, new vscode.Position(zw, dok.lineAt(zw).firstNonWhitespaceCharacterIndex + 1));
+    pruef('Gehe zur Funktion witwe', d.length && d[0].range.start.line === suche(/^funktion witwe/), d.map(x => x.range?.start.line ?? x.targetRange?.start.line));
+
+    // Fehler beim Speichern
+    await setzeLetzte('  unbekannt 3'); await dok.save();
+    const fz = dok.lineCount - 1;
+    const diag = await bis(() => { const D = vscode.languages.getDiagnostics(uri).filter(x => x.message.includes('unbekannt')); return D.length && D; }, 60);
+    pruef('Fehler als Markierung', diag && diag[0].range.start.line === fz && diag[0].severity === vscode.DiagnosticSeverity.Error, diag && diag.map(x => [x.range.start.line, x.message]));
+    pruef('Leiste zeigt Fehler', /1 Fehler/.test(ext.exports.stand(ordner)?.text || ''), ext.exports.stand(ordner));
+
+    await ed.edit(e => e.replace(new vscode.Range(0, 0, dok.lineCount, 0), alt)); await dok.save();
+    const weg = await bis(() => !vscode.languages.getDiagnostics(uri).length && /in Ordnung/.test(ext.exports.stand(ordner)?.text || ''), 60);
+    pruef('Fehler weg nach Korrektur', weg, vscode.languages.getDiagnostics(uri).map(x => x.message));
+
+    // Spiel starten und beenden, wenn ein Programm eingetragen ist
+    if (vscode.workspace.getConfiguration('dsaScript').get('programm')) {
+      await vscode.commands.executeCommand('dsaScript.spielStarten');
+      const lauf = await bis(() => ext.exports.protokoll().includes('Neu laden: beobachte'), 30);
+      pruef('Spiel gestartet, beobachtet den Ordner', lauf && ext.exports.protokoll().includes(path.basename(ordner)), ext.exports.protokoll().slice(-500));
+      await vscode.commands.executeCommand('dsaScript.spielBeenden');
+      pruef('Spiel beendet', await bis(() => !ext.exports.spiel(), 15));
+    }
+  } catch (e) { F.push('Abbruch: ' + (e.stack || e)); }
+  fs.writeFileSync(process.env.DSA_TEST_ERGEBNIS, JSON.stringify({ fehler: F, schritte }, null, 1));
+};

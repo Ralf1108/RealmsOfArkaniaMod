@@ -1,0 +1,179 @@
+// DSA Script für VS Code: verbindet kern.js mit dem Editor, startet Prüfung und Spiel. Beschreibung: README.md, Plan: docs/live-skript.md
+'use strict';
+const vscode = require('vscode'), path = require('path'), fs = require('fs'), { spawn } = require('child_process');
+const K = require('./kern');
+
+let L, kanal, meldungen, leiste, spiel = null, protokoll = '';
+const infos = new Map(), laeufe = new Map(), stand = new Map();   // je Ordner: eigene Namen, laufende Prüfung, letztes Ergebnis
+const cfg = () => vscode.workspace.getConfiguration('dsaScript');
+const SPRACHE = { language: 'dsa-script' };
+const WORTBEREICH = new RegExp(`[${'A-Za-z0-9_äöüÄÖÜß'}]+(?:\\.[${'A-Za-z0-9_äöüÄÖÜß'}]+)*`);
+
+function info(dok) {
+  const o = K.ordnerVon(dok.uri.fsPath) || path.dirname(dok.uri.fsPath);
+  if (!infos.has(o)) infos.set(o, K.abenteuer(o));
+  return infos.get(o);
+}
+
+function repo(ordner) {
+  const r = cfg().get('repo');
+  if (r && fs.existsSync(path.join(r, 'abenteuer', 'pruefen.mjs'))) return r;
+  return K.repoVon(ordner) || (vscode.workspace.workspaceFolders || []).map(w => K.repoVon(w.uri.fsPath)).find(Boolean) || null;
+}
+function spielordner() { return cfg().get('spielordner') || process.env.DSA_GAME_DIR || ''; }
+
+async function einrichten(text) {
+  const w = await vscode.window.showWarningMessage(text, 'Einstellungen öffnen');
+  if (w) vscode.commands.executeCommand('workbench.action.openSettings', 'dsaScript');
+}
+
+/* ---------- Vorschläge, Hilfe, Angaben, Definition ---------- */
+const ART = { befehl: 'Function', merker: 'Variable', stichwort: 'Keyword', ereignis: 'Event', name: 'EnumMember', gruppe: 'Module', teil: 'Value' };
+const EIGEN = { funktion: 'Function', merker: 'Variable', variable: 'Variable', zahl: 'Constant', ort: 'Class', kreuzung: 'Class', weg: 'Class', dungeon: 'Class', gegenstand: 'EnumMember', begleiter: 'EnumMember', monster: 'EnumMember', inhalt: 'Struct' };
+
+function vorschlaege(dok, pos, _t, ctx) {
+  const vor = dok.lineAt(pos.line).text.slice(0, pos.character);
+  if (/#/.test(vor.replace(/"[^"]*"/g, ''))) return;   // im Kommentar
+  if ((vor.match(/"/g) || []).length % 2) return;      // im Text
+  const r = K.vorschlaege(vor, info(dok), L, ctx.triggerCharacter === ' ');
+  if (!r.liste.length) return;
+  const bereich = r.teil !== undefined ? new vscode.Range(pos.line, pos.character - r.teil.length, pos.line, pos.character) : undefined;
+  return r.liste.map(v => {
+    const c = new vscode.CompletionItem(v.label, vscode.CompletionItemKind[v.art === 'eigen' ? (EIGEN[v.eigen] || 'Reference') : ART[v.art]]);
+    if (v.detail) c.detail = v.detail;
+    if (v.doku) c.documentation = new vscode.MarkdownString(v.doku);
+    if (v.snippet) c.insertText = new vscode.SnippetString(v.snippet);
+    if (bereich) c.range = bereich;
+    if (v.nochmal) c.command = { command: 'editor.action.triggerSuggest', title: '' };
+    if (v.art === 'eigen') c.sortText = '0' + v.label; else if (v.art === 'gruppe') c.sortText = '2' + v.label;
+    return c;
+  });
+}
+
+function hilfe(dok, pos) {
+  const b = dok.getWordRangeAtPosition(pos, WORTBEREICH); if (!b) return;
+  const t = K.hilfe(dok.getText(b), dok.lineAt(pos.line).text, info(dok), L);
+  return t ? new vscode.Hover(new vscode.MarkdownString(t), b) : undefined;
+}
+
+function angaben(dok, pos) {
+  const a = K.aufruf(dok.lineAt(pos.line).text.slice(0, pos.character), L, info(dok)); if (!a) return;
+  const s = K.signatur(a.befehl), sig = new vscode.SignatureInformation(s.text + (a.befehl.ergebnis ? ' → ' + a.befehl.ergebnis : ''), new vscode.MarkdownString(a.befehl.text || ''));
+  sig.parameters = s.teile.map(p => new vscode.ParameterInformation(p));
+  const h = new vscode.SignatureHelp(); h.signatures = [sig]; h.activeSignature = 0;
+  h.activeParameter = Math.min(a.aktiv, Math.max(0, s.teile.length - 1));
+  return h;
+}
+
+function definition(dok, pos) {
+  const b = dok.getWordRangeAtPosition(pos, WORTBEREICH);
+  const d = K.definition(b ? dok.getText(b) : '', dok.lineAt(pos.line).text, info(dok));
+  return d && fs.existsSync(d.datei) ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;
+}
+
+/* ---------- Prüfung: abenteuer/pruefen.mjs, Meldungen als Markierungen ---------- */
+function pruefen(ordner, laut = false) {
+  const r = repo(ordner);
+  if (!r) { if (laut) einrichten('DSA Script: RealmsOfArkaniaMod nicht gefunden. Den Ordner in der Einstellung „dsaScript.repo“ angeben.'); return; }
+  laeufe.get(ordner)?.kill();
+  const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };   // VS Code bringt Node mit
+  if (spielordner()) env.DSA_GAME_DIR = spielordner();
+  const p = spawn(process.execPath, [path.join(r, 'abenteuer', 'pruefen.mjs'), ordner], { cwd: r, env }); laeufe.set(ordner, p);
+  let aus = ''; p.stdout.on('data', d => aus += d); p.stderr.on('data', d => aus += d);
+  leiste.text = '$(sync~spin) DSA: prüfe'; leiste.show();
+  p.on('close', code => {
+    if (laeufe.get(ordner) !== p) return;   // abgelöst von einer neueren Prüfung
+    laeufe.delete(ordner);
+    if (code === 2 || code === null) {
+      stand.set(ordner, { text: '$(warning) DSA: Prüfung geht nicht', tip: aus.trim() }); zeigeLeiste();
+      kanal.appendLine(aus.trim()); if (code === 2) einrichten('DSA Script: ' + aus.trim());
+      return;
+    }
+    const M = K.meldungen(aus, ordner), je = new Map();
+    for (const m of M) {
+      let z = m.zeile - 1, von = 0, bis = 1;
+      try { const t = fs.readFileSync(m.datei, 'utf8').split(/\r?\n/); z = Math.min(z, t.length - 1); von = t[z].length - t[z].trimStart().length; bis = Math.max(von + 1, t[z].length); } catch { /* Datei fehlt */ }
+      const d = new vscode.Diagnostic(new vscode.Range(z, von, z, bis), m.text, m.fehler ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning);
+      d.source = 'DSA Script';
+      if (!je.has(m.datei)) je.set(m.datei, []); je.get(m.datei).push(d);
+    }
+    meldungen.forEach(uri => { if (K.ordnerVon(uri.fsPath) === ordner && !je.has(uri.fsPath)) meldungen.delete(uri); });
+    for (const [datei, D] of je) meldungen.set(vscode.Uri.file(datei), D);
+    const f = M.filter(m => m.fehler).length, h = M.length - f;
+    stand.set(ordner, f ? { text: `$(error) DSA: ${f} Fehler, ${h} Hinweise`, tip: 'Klick: neu prüfen' } : { text: `$(check) DSA: in Ordnung${h ? `, ${h} Hinweise` : ''}`, tip: 'Klick: neu prüfen' });
+    zeigeLeiste();
+  });
+}
+
+function zeigeLeiste() {
+  const d = vscode.window.activeTextEditor?.document, o = d && K.ordnerVon(d.uri.fsPath);
+  if (!o) { leiste.hide(); return; }
+  const s = stand.get(o) || { text: '$(check) DSA: noch nicht geprüft', tip: 'Klick: prüfen' };
+  leiste.text = s.text + (spiel ? '  $(play) Spiel läuft' : ''); leiste.tooltip = s.tip; leiste.show();
+}
+
+function ordnerJetzt() {
+  const d = vscode.window.activeTextEditor?.document;
+  const o = d && K.ordnerVon(d.uri.fsPath);
+  if (o) return o;
+  return (vscode.workspace.workspaceFolders || []).map(w => w.uri.fsPath).find(p => fs.existsSync(path.join(p, 'start.abt')));
+}
+
+/* ---------- Spiel starten: SCHICK_PORT.EXE --abenteuer ordner, mit Neuladen ---------- */
+async function spielStarten() {
+  const o = ordnerJetzt();
+  if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen. Eine Datei aus einem Ordner mit start.abt öffnen.'); return; }
+  const r = repo(o), exe = cfg().get('programm') || (r && path.join(r, 'Nativ', 'build', 'SCHICK_PORT.EXE'));
+  if (!exe || !fs.existsSync(exe)) { einrichten(`DSA Script: Das Spiel fehlt${exe ? ` (${exe})` : ''}. Bauen mit „python Nativ/bauen_port.py alles“ oder den Pfad in „dsaScript.programm“ angeben.`); return; }
+  if (spiel) {
+    const w = await vscode.window.showInformationMessage('Das Spiel läuft schon. Neu starten?', 'Neu starten'); if (!w) return;
+    spielBeenden(); await new Promise(f => setTimeout(f, 500));
+  }
+  await vscode.workspace.saveAll(false);
+  const env = { ...process.env, DSA_BEOBACHTEN: '1' };
+  if (spielordner()) env.DSA_GAME_DIR = spielordner();
+  if (cfg().get('spielstaende')) env.DSA_SAVE_DIR = cfg().get('spielstaende');
+  const args = ['--abenteuer', o, ...(cfg().get('fenster') ? ['--fenstermodus'] : [])];
+  kanal.appendLine(`> ${exe} ${args.join(' ')}`); kanal.show(true);
+  const p = spawn(exe, args, { cwd: path.dirname(exe), env }); spiel = p;
+  vscode.commands.executeCommand('setContext', 'dsaScript.spielLaeuft', true);
+  protokoll = '';
+  const zeile = d => { const t = Buffer.from(d).toString('latin1'); protokoll = (protokoll + t).slice(-20000); kanal.append(t); };
+  p.stdout.on('data', zeile); p.stderr.on('data', zeile);
+  p.on('error', e => kanal.appendLine('Spiel: ' + e.message));
+  p.on('close', code => {
+    kanal.appendLine(`Spiel beendet${code ? ` (${code})` : ''}`);
+    if (spiel === p) { spiel = null; vscode.commands.executeCommand('setContext', 'dsaScript.spielLaeuft', false); zeigeLeiste(); }
+  });
+  zeigeLeiste();
+}
+function spielBeenden() { if (spiel) spiel.kill(); }
+
+/* ---------- Anmelden ---------- */
+function activate(ctx) {
+  L = K.liste();
+  kanal = vscode.window.createOutputChannel('DSA Script');
+  meldungen = vscode.languages.createDiagnosticCollection('dsa-script');
+  leiste = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50); leiste.command = 'dsaScript.pruefen';
+  ctx.subscriptions.push(kanal, meldungen, leiste,
+    vscode.languages.registerCompletionItemProvider(SPRACHE, { provideCompletionItems: vorschlaege }, '.', ' '),
+    vscode.languages.registerHoverProvider(SPRACHE, { provideHover: hilfe }),
+    vscode.languages.registerSignatureHelpProvider(SPRACHE, { provideSignatureHelp: angaben }, '(', ',', ' '),
+    vscode.languages.registerDefinitionProvider(SPRACHE, { provideDefinition: definition }),
+    vscode.workspace.onDidSaveTextDocument(d => {
+      const o = K.ordnerVon(d.uri.fsPath); if (!o) return;
+      if (d.uri.fsPath.endsWith('.abt')) infos.delete(o);
+      if (cfg().get('pruefenBeimSpeichern') && /\.(abt|json|png)$/i.test(d.uri.fsPath)) pruefen(o);
+    }),
+    vscode.window.onDidChangeActiveTextEditor(zeigeLeiste),
+    vscode.commands.registerCommand('dsaScript.pruefen', () => { const o = ordnerJetzt(); if (o) pruefen(o, true); else vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); }),
+    vscode.commands.registerCommand('dsaScript.spielStarten', spielStarten),
+    vscode.commands.registerCommand('dsaScript.spielBeenden', spielBeenden),
+    { dispose: spielBeenden });
+  vscode.commands.executeCommand('setContext', 'dsaScript.spielLaeuft', false);
+  const o = ordnerJetzt(); if (o && cfg().get('pruefenBeimSpeichern')) pruefen(o);
+  zeigeLeiste();
+  return { kern: K, pruefen, stand: o2 => stand.get(o2), spiel: () => spiel, protokoll: () => protokoll };   // für die Tests
+}
+function deactivate() { spielBeenden(); }
+module.exports = { activate, deactivate };

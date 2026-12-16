@@ -1,0 +1,139 @@
+{
+ "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+ "name": "DSA Script",
+ "scopeName": "source.dsa-script",
+ "fileTypes": [
+  "abt"
+ ],
+ "patterns": [
+  {
+   "include": "#kommentar"
+  },
+  {
+   "include": "#text"
+  },
+  {
+   "include": "#kopf"
+  },
+  {
+   "include": "#block"
+  },
+  {
+   "include": "#anweisung"
+  },
+  {
+   "include": "#steuerung"
+  },
+  {
+   "include": "#logik"
+  },
+  {
+   "include": "#konstante"
+  },
+  {
+   "include": "#zahl"
+  },
+  {
+   "include": "#gruppe"
+  },
+  {
+   "include": "#aufruf"
+  },
+  {
+   "include": "#operator"
+  }
+ ],
+ "repository": {
+  "kommentar": {
+   "name": "comment.line.number-sign.dsa-script",
+   "match": "#.*$"
+  },
+  "text": {
+   "name": "string.quoted.double.dsa-script",
+   "begin": "\"",
+   "end": "\"",
+   "patterns": [
+    {
+     "name": "constant.character.escape.dsa-script",
+     "match": "\\\\."
+    },
+    {
+     "name": "constant.other.placeholder.dsa-script",
+     "match": "%[sd]"
+    }
+   ]
+  },
+  "kopf": {
+   "match": "^\\s*(ort|kreuzung|weg|dungeon|funktion|gegenstand|kennt|begleiter|monster|merker|variable|zahl|inhalt)(?![A-Za-z0-9_äöüÄÖÜß])\\s*([A-Za-z0-9_äöüÄÖÜß]+)?",
+   "captures": {
+    "1": {
+     "name": "storage.type.dsa-script"
+    },
+    "2": {
+     "name": "entity.name.function.dsa-script"
+    }
+   }
+  },
+  "block": {
+   "match": "^\\s*(bei|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|ausgang|eingang|bilder|abblenden|plan|beginn|lade|dsa_script|abenteuer|kürzel|kuerzel|version|umstellung|nutzt|ergänzt|ergaenzt|beute|schloss|öffnen|oeffnen|falle|wie|gewicht|preis|artikel|benutzbar|von|nach|länge|laenge|über|ueber|gelände|gelaende|tempo|begegnungen|überfälle|ueberfaelle|proviant)(?![A-Za-z0-9_äöüÄÖÜß])(?:\\s+([A-Za-z0-9_äöüÄÖÜß]+))?",
+   "captures": {
+    "1": {
+     "name": "keyword.other.dsa-script"
+    },
+    "2": {
+     "name": "entity.name.tag.dsa-script"
+    }
+   }
+  },
+  "anweisung": {
+   "match": "^\\s*(?!(?:wenn|sonst|für|fuer|jeden|solange|wiederhole|abbruch|weiter|zurück|zurueck|nichts|einmal|ort|kreuzung|weg|dungeon|funktion|gegenstand|kennt|begleiter|monster|merker|variable|zahl|inhalt|bei|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|ausgang|eingang|bilder|abblenden|plan|beginn|lade|dsa_script|abenteuer|kürzel|kuerzel|version|umstellung|nutzt|ergänzt|ergaenzt|beute|schloss|öffnen|oeffnen|falle|wie|gewicht|preis|artikel|benutzbar|von|nach|länge|laenge|über|ueber|gelände|gelaende|tempo|begegnungen|überfälle|ueberfaelle|proviant|und|oder|nicht|wahl|wahr|falsch|bis)(?![A-Za-z0-9_äöüÄÖÜß]))([A-Za-z0-9_äöüÄÖÜß]+)(?=\\s+[^=:\\s]|\\s*(?:#.*)?$)",
+   "captures": {
+    "1": {
+     "name": "support.function.dsa-script"
+    }
+   }
+  },
+  "steuerung": {
+   "name": "keyword.control.dsa-script",
+   "match": "(?<![A-Za-z0-9_äöüÄÖÜß.])(?:wenn|sonst|für|fuer|jeden|solange|wiederhole|abbruch|weiter|zurück|zurueck|nichts|einmal|von|bis)(?![A-Za-z0-9_äöüÄÖÜß])"
+  },
+  "logik": {
+   "name": "keyword.operator.word.dsa-script",
+   "match": "(?<![A-Za-z0-9_äöüÄÖÜß.])(?:und|oder|nicht)(?![A-Za-z0-9_äöüÄÖÜß])"
+  },
+  "konstante": {
+   "name": "constant.language.dsa-script",
+   "match": "(?<![A-Za-z0-9_äöüÄÖÜß.])(?:wahr|falsch|nord|ost|süd|sued|west|mit_gesicht|ohne_gesicht)(?![A-Za-z0-9_äöüÄÖÜß])"
+  },
+  "zahl": {
+   "name": "constant.numeric.dsa-script",
+   "match": "(?<![A-Za-z0-9_äöüÄÖÜß.])\\d+(?:[wW]\\d+)?(?![A-Za-z0-9_äöüÄÖÜß])"
+  },
+  "gruppe": {
+   "match": "(?<![A-Za-z0-9_äöüÄÖÜß.])([A-Za-z0-9_äöüÄÖÜß]+)(\\.)([A-Za-z0-9_äöüÄÖÜß]+(?:\\.[A-Za-z0-9_äöüÄÖÜß]+)*)",
+   "captures": {
+    "1": {
+     "name": "support.class.dsa-script"
+    },
+    "2": {
+     "name": "punctuation.accessor.dsa-script"
+    },
+    "3": {
+     "name": "variable.other.constant.dsa-script"
+    }
+   }
+  },
+  "aufruf": {
+   "match": "(?<![A-Za-z0-9_äöüÄÖÜß.])([A-Za-z0-9_äöüÄÖÜß]+)(?=\\s*\\()",
+   "captures": {
+    "1": {
+     "name": "support.function.dsa-script"
+    }
+   }
+  },
+  "operator": {
+   "name": "keyword.operator.dsa-script",
+   "match": ":=|!=|<=|>=|[=<>+\\-*/%]"
+  }
+ }
+}

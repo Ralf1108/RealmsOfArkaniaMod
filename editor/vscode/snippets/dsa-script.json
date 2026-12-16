@@ -1,0 +1,187 @@
+{
+ "Neues Abenteuer (start.abt)": {
+  "prefix": "abenteuer",
+  "body": [
+   "dsa_script 1.0",
+   "abenteuer \"${1:Titel}\"",
+   "version 1",
+   "",
+   "beginn ${2:dorf}, ${3:platz}, nord",
+   "",
+   "merker ${4:auftrag}",
+   "",
+   "bei neues_spiel",
+   "  ausgabe \"${5:Euer Weg führt in ein kleines Dorf.}\"",
+   "",
+   "ort ${2:dorf} \"${6:Name}\", ${7:200}, ${8:150}",
+   "  plan \"${2:dorf}\"",
+   "$0"
+  ],
+  "description": "Gerüst für start.abt: Fassung, Titel, Beginn, ein Ort"
+ },
+ "Ort": {
+  "prefix": "ort",
+  "body": [
+   "ort ${1:name} \"${2:Aufschrift}\", ${3:200}, ${4:150}",
+   "  plan \"${1:name}\"",
+   "",
+   "  stelle ${5:brunnen}",
+   "    $0"
+  ],
+  "description": "Ort der eigenen Welt mit Stadtplan"
+ },
+ "Gebäude": {
+  "prefix": "gebäude",
+  "body": [
+   "gebäude \"${1:Name im Stadtplan}\"",
+   "  $0",
+   "  zurück ${2:0}"
+  ],
+  "description": "läuft, bevor sich das Haus öffnet, zurück 1 = draußen bleiben"
+ },
+ "Stelle": {
+  "prefix": "stelle",
+  "body": [
+   "stelle ${1:marke}${2: einmal}",
+   "  ausgabe \"$0\""
+  ],
+  "description": "beim Betreten eines Felds"
+ },
+ "Dungeon": {
+  "prefix": "dungeon",
+  "body": [
+   "dungeon ${1:name} \"${2:${1:name}}\"",
+   "  eingang ${3:eingang}, nord",
+   "  bilder ${4|stein,holz,marmor|}",
+   "  ausgang ${5:treppe}",
+   "",
+   "  stelle ${6:marke} einmal",
+   "    $0"
+  ],
+  "description": "eigener Dungeon, Karte in name.json"
+ },
+ "Truhe": {
+  "prefix": "truhe",
+  "body": [
+   "truhe ${1:kiste}",
+   "  ${2:schloss 3}",
+   "  geld ${3:100}",
+   "  beute",
+   "    $0"
+  ],
+  "description": "Truhe im Dungeon"
+ },
+ "Funktion": {
+  "prefix": "funktion",
+  "body": [
+   "funktion ${1:name}(${2:a})",
+   "  $0",
+   "  zurück 0"
+  ],
+  "description": "eigener Befehl"
+ },
+ "Wenn": {
+  "prefix": "wenn",
+  "body": [
+   "wenn ${1:bedingung}",
+   "  $0"
+  ],
+  "description": "Bedingung"
+ },
+ "Wenn … sonst": {
+  "prefix": "wennsonst",
+  "body": [
+   "wenn ${1:bedingung}",
+   "  $2",
+   "sonst",
+   "  $0"
+  ],
+  "description": "Bedingung mit sonst"
+ },
+ "Für jeden Helden": {
+  "prefix": "fürjeden",
+  "body": [
+   "für jeden ${1:held}",
+   "  $0"
+  ],
+  "description": "Schleife über alle lebenden Helden"
+ },
+ "Für von bis": {
+  "prefix": "für",
+  "body": [
+   "für ${1:i} von ${2:0} bis ${3:6}",
+   "  $0"
+  ],
+  "description": "Zählschleife"
+ },
+ "Frage": {
+  "prefix": "frage",
+  "body": [
+   "antwort = frage(\"${1:Was tut ihr?}\", \"${2:Erste Antwort}\", \"${3:Zweite Antwort}\")",
+   "wenn antwort = 1",
+   "  $4",
+   "sonst wenn antwort = 2",
+   "  $0"
+  ],
+  "description": "Auswahl mit Antworten"
+ },
+ "Dialog": {
+  "prefix": "dialog",
+  "body": [
+   "gesicht gesichter.${1:alte_frau}",
+   "antwort = dialog(mit_gesicht, \"${2:Name}\", \"${3:„Was wollt ihr?“}\", \"${4:Antwort 1}\", \"${5:Antwort 2}\")",
+   "wenn antwort = 1",
+   "  $0"
+  ],
+  "description": "Gespräch mit Porträt und Antworten"
+ },
+ "Ja oder nein": {
+  "prefix": "janein",
+  "body": [
+   "wenn janein(\"${1:Hinabsteigen?}\")",
+   "  $0"
+  ],
+  "description": "Frage mit Ja und Nein"
+ },
+ "Gegenstand": {
+  "prefix": "gegenstand",
+  "body": [
+   "gegenstand ${1:name} \"${2:Name im Spiel}\"",
+   "  wie gegenstände.${3:kristall}",
+   "  gewicht ${4:3}",
+   "  preis ${5:100}",
+   "  artikel ${6|der,die,das|}",
+   "  benutzbar$0"
+  ],
+  "description": "eigener Gegenstand"
+ },
+ "Ereignis": {
+  "prefix": "bei",
+  "body": [
+   "bei ${1:zeit_tag}",
+   "  $0"
+  ],
+  "description": "Block für ein Ereignis des Spiels"
+ },
+ "Weg": {
+  "prefix": "weg",
+  "body": [
+   "weg ${1:name}",
+   "  von ${2:ort_a} nach ${3:ort_b}",
+   "  länge ${4:20}",
+   "  gelände ${5|straße,wald,hügel,gebirge,wildnis|}",
+   "  stelle ${6:10}",
+   "    $0"
+  ],
+  "description": "Weg der eigenen Welt"
+ },
+ "Kreuzung": {
+  "prefix": "kreuzung",
+  "body": [
+   "kreuzung ${1:name} \"${2:Aufschrift}\", ${3:230}, ${4:180}",
+   "  ankunft",
+   "    $0"
+  ],
+  "description": "Kreuzung der eigenen Welt"
+ }
+}
