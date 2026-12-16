@@ -98,7 +98,9 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
   const MERKER = fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).flatMap(f => [...fs.readFileSync(`${ordner}/${f}`, 'utf8').matchAll(/^merker\s+([^\s=\[]+)\s*(?:=\s*[-\w.]+\s*)?(?:#.*)?$/gm)].map(m => m[1]));
   const zustand = () => ({ ort: [wert('ort'), wert('dungeon_nr'), ...wo(), wert('blick')], karte: [...M.HEAPU8.slice(M._spiel_karte(), M._spiel_karte() + 512)], merker: MERKER.map(m => wert(m)) });
   const speichern_laden = () => {
-    const vor = zustand(), l = log.length; M._spiel_tun(1, 0); M._spiel_tun(2, 0); log.length = l; const nach = zustand();   // die Fragen beim Speichern gehören nicht ins Protokoll
+    const vor = zustand(), l = log.length; M._spiel_tun(1, 0);
+    if (log.slice(l).some(z => /SPEICHERFEHLER/.test(z))) throw new Error('Speichern schlug fehl: ' + log.slice(l).find(z => /SPEICHERFEHLER/.test(z)));   // sonst laedt das Laden einen alten Stand oder nichts, und der Vergleich merkt es nicht
+    M._spiel_tun(2, 0); log.length = l; const nach = zustand();   // die Fragen beim Speichern gehören nicht ins Protokoll
     if (String(vor.ort) !== String(nach.ort)) throw new Error(`nach Speichern und Laden: Ort, Dungeon, Ebene, x, y, Blick sind ${nach.ort} statt ${vor.ort}`);
     const k = vor.karte.findIndex((v, i) => v !== nach.karte[i]); if (k >= 0) throw new Error(`nach Speichern und Laden ist die Karte anders: Feld ${k % 16},${k >> 4 & 15}`);
     MERKER.forEach((m, i) => { if (vor.merker[i] !== nach.merker[i]) throw new Error(`nach Speichern und Laden ist ${m} ${nach.merker[i]} statt ${vor.merker[i]}`); });

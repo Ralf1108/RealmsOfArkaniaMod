@@ -666,6 +666,23 @@ void prepare_sg_name(char *dst, char *src)
  * \return  1 = geladen, 0 = abgebrochen ("KEINEN"/ESC), -1 = Datei fehlt (der Aufrufer fragt dann erneut)
  */
 #if !defined(__BORLANDC__)
+/* Kopiert n Bytes von einer Datei in die andere, in Stuecken durch g_renderbuf_ptr. Das Original las jede Datei
+ * des Spielstands in einem Zug und nahm dabei nur 16 Bit der Laenge: mehr als 64 KB gingen nicht. Ergebnis: kopierte Bytes */
+static uint32_t datei_kopieren(const signed int von, const signed int nach, uint32_t n)
+{
+	dsa_trace_enter(1208, "seg026:datei_kopieren");
+	uint32_t ganz = 0;
+	while (n) {
+		const unsigned int stueck = n > 32000 ? 32000 : (unsigned int)n;
+		const int gelesen = _read(von, g_renderbuf_ptr, stueck);
+		if (gelesen <= 0 || write(nach, g_renderbuf_ptr, (unsigned int)gelesen) != gelesen) break;
+		ganz += (uint32_t)gelesen; n -= (uint32_t)gelesen;
+	}
+	return ganz;
+}
+#endif
+
+#if !defined(__BORLANDC__)
 /* ---- Spielstaende nativ (Windows & Linux) ----
  * Setzt den 5952-Byte-Block ds:0x2d34..0x4474 ueber datseg_status.h zusammen,
  * sodass DOS- und Port-Spielstaende (.GAM) 100 % kompatibel sind. */
@@ -906,7 +923,7 @@ signed int load_game_state(void)
 
 #if !defined(__BORLANDC__)
 			if (neu && g_saved_files_buf[i]) {	/* alles ausser der Gruppe kommt frisch aus dem Archiv */
-				lseek(handle_sg, (uint16_t)g_saved_files_buf[i], SEEK_CUR);
+				lseek(handle_sg, (long)g_saved_files_buf[i], SEEK_CUR);	/* ganze 32 Bit: Dateien eigener Abenteuer duerfen groesser als 64 KB sein */
 				continue;
 			}
 #endif
@@ -918,8 +935,12 @@ signed int load_game_state(void)
 				/* TODO: should be O_BINARY | O_WRONLY */
 				handle = _creat(g_text_output_buf, 0);
 
+#if !defined(__BORLANDC__)
+				datei_kopieren(handle_sg, handle, g_saved_files_buf[i]);
+#else
 				_read(handle_sg, g_renderbuf_ptr, (uint16_t)g_saved_files_buf[i]);
 				write(handle, g_renderbuf_ptr, (uint16_t)g_saved_files_buf[i]);
+#endif
 				close(handle);
 			}
 		}
@@ -1330,6 +1351,15 @@ signed int save_game_state(void)
 
 				handle = load_archive_file(tw_bak + 0x8000);
 				g_saved_files_buf[tw_bak] = get_archive_file_length(handle);
+#if !defined(__BORLANDC__)
+				{
+					const uint32_t ganz = datei_kopieren(handle, handle_sg, g_saved_files_buf[tw_bak]);
+					close(handle);
+					filepos += ganz;
+					len = ganz == g_saved_files_buf[tw_bak] ? 0 : 1;
+				}
+				if (len) {
+#else
 				_read(handle, g_renderbuf_ptr, (uint16_t)g_saved_files_buf[tw_bak]);
 				close(handle);
 
@@ -1337,6 +1367,7 @@ signed int save_game_state(void)
 				filepos += len;
 
 				if ((uint16_t)g_saved_files_buf[tw_bak] != len) {
+#endif
 					GUI_output(get_ttx(348)); /* "SPEICHERFEHLER!@EVENTUELL DISKETTE VOLL?@FUNKTION WIRD ABGEBROCHEN!" */
 					close(handle_sg);
 					return 0;

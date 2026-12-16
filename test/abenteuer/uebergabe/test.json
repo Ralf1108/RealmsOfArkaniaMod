@@ -56,6 +56,32 @@
     ],
     "erwarte": "TRUHE IST LEER"
    }
+  ],
+  "großer Spielstand über 64 KB": [
+   {
+    "stadt": [
+     8,
+     4
+    ],
+    "pruefe": {
+     "gross_fertig": 1000060127
+    }
+   },
+   {
+    "stadt": [
+     6,
+     4
+    ],
+    "antworte": {
+     "TRUHE": [
+      "ALTE MÜNZE",
+      "SEIL"
+     ]
+    },
+    "pruefe": {
+     "gross_fertig": 1000060127
+    }
+   }
   ]
  }
 }

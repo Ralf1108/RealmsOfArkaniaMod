@@ -534,7 +534,7 @@ const char *daten_gegenstandsbilder(void)
 		/* die Datei bleibt, wie sie ist: sie reist im Spielstand mit, umgewandelt wird bei jedem Laden neu */
 		if (!(f = fopen(gbild[i].pfad, "rb"))) { snprintf(meldung, sizeof(meldung), "ressourcen.json, Zeile %d: %s gibt es nicht", gbild[i].zeile, gbild[i].datei); return meldung; }
 		fseek(f, 0, SEEK_END); l = ftell(f); rewind(f);
-		if (l <= 0 || l > 4096) { fclose(f); snprintf(meldung, sizeof(meldung), "%s: %s", gbild[i].datei, l <= 0 ? "ist leer" : "ist größer als 4 KB. Für 16 x 16 Bildpunkte reicht viel weniger, bitte ohne eingebettete Angaben speichern"); return meldung; }
+		if (l <= 0) { fclose(f); snprintf(meldung, sizeof(meldung), "%s: ist leer", gbild[i].datei); return meldung; }
 		if (!(png = malloc((size_t)l))) abort(); l = (long)fread(png, 1, (size_t)l, f); fclose(f);
 		if ((e = ressourcen_gegenstandsbild(png, (int32_t)l, b))) { snprintf(meldung, sizeof(meldung), "%s: %s", gbild[i].datei, e); return meldung; }
 		skript_gegenstandsbild(n + 13, b, png, (int32_t)l);

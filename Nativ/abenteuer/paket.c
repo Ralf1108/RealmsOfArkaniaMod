@@ -147,9 +147,8 @@ static int umbau[SKRIPT_EIGENE_GEGENSTAENDE];	/* alte Nummer - 254 -> heutige, 0
 static int steckbrief(char *z, int platz, int nr, const struct skript_gegenstand *g)	/* Laenge, 0 = kein Platz */
 {
 	int n = snprintf(z, (size_t)platz, "*gegenstand %d %s %d %d %d %d ", nr, g->voll, (int)g->wie, (int)g->gewicht, (int)g->preis, (int)g->artikel), i;
-	if (n + 80 > platz) return 0;
-	if (g->png && n + 2 * g->png_n + 80 <= platz) for (i = 0; i < g->png_n; i++) n += sprintf(z + n, "%02x", g->png[i]);
-	else z[n++] = '-';	/* kein Platz mehr: der Gegenstand reist mit, aber mit dem Bild seines Vorbilds */
+	if (n + 2 * g->png_n + 80 > platz) return 0;
+	if (g->png) for (i = 0; i < g->png_n; i++) n += sprintf(z + n, "%02x", g->png[i]); else z[n++] = '-';
 	n += snprintf(z + n, (size_t)(platz - n), " %s\n", g->titel);
 	return n < platz ? n : 0;
 }
@@ -161,7 +160,7 @@ static int steckbrief_lesen(const char *t, struct skript_gegenstand *s)	/* alte 
 	if (!l || weit == bild + (int)l) return 0;
 	if (nr < SKRIPT_GEGENSTAND_ERSTER || nr >= SKRIPT_GEGENSTAND_ERSTER + SKRIPT_EIGENE_GEGENSTAENDE || wie < 1 || wie >= ITEM_ID__END || !strchr(voll, '.')) return 0;
 	memset(s, 0, sizeof(*s)); s->voll = strcpy(malloc(strlen(voll) + 1), voll); s->wie = wie; s->gewicht = gewicht; s->preis = preis; s->artikel = artikel;
-	if (l > 2 && l % 2 == 0 && l <= 2 * 4096) {
+	if (l > 2 && l % 2 == 0) {
 		s->png_n = (int32_t)(l / 2); s->png = malloc(l / 2); s->bild = malloc(256); if (!s->png || !s->bild) abort();
 		for (i = 0; i < s->png_n; i++) { sscanf(t + bild + 2 * i, "%2x", &b); s->png[i] = (uint8_t)b; }
 		if (ressourcen_gegenstandsbild(s->png, s->png_n, s->bild)) { free(s->png); free(s->bild); s->png = s->bild = NULL; s->png_n = 0; }	/* unlesbar: Bild des Vorbilds */
@@ -193,7 +192,7 @@ static char *gruppe; static long gruppe_laenge; static int gruppe_n, gruppe_naec
 int abenteuer_uebernommen(void) { return zuletzt_uebernommen; }
 void abenteuer_uebergeben(void)
 {
-	static char z[2 * 4096 + 700]; char p[4400]; FILE *f; int i, k, n = 0, da[SKRIPT_EIGENE_GEGENSTAENDE] = { 0 }; const struct skript_gegenstand *g;
+	char *z = NULL; char p[4400]; FILE *f; int i, k, n = 0, da[SKRIPT_EIGENE_GEGENSTAENDE] = { 0 }; const struct skript_gegenstand *g;
 	if (!abenteuer_eigenstaendig()) return;
 	for (i = 0; i < 6; i++) { const struct struct_hero *h = get_hero(i); if (!h->typus || h->slot_pos < 1 || h->slot_pos > 6) continue; n++; for (k = 0; k < NR_HERO_INVENTORY_SLOTS; k++) { const int id = h->inventory[k].item_id; if (id >= SKRIPT_GEGENSTAND_ERSTER && id < SKRIPT_GEGENSTAND_ERSTER + SKRIPT_EIGENE_GEGENSTAENDE) da[id - SKRIPT_GEGENSTAND_ERSTER] = 1; } }
 	if (!n) return;
@@ -201,7 +200,11 @@ void abenteuer_uebergeben(void)
 	ORDNER_NEU(UEBERGABE); snprintf(p, sizeof(p), "%s/%s.GRP", UEBERGABE, skript_kuerzel());
 	if (!(f = fopen(p, "wb"))) { fprintf(stderr, "Skript: %s laesst sich nicht schreiben\n", p); return; }
 	fprintf(f, "DSA-GRUPPE 1\n%s\n", skript_titel());
-	for (i = 0; i < SKRIPT_EIGENE_GEGENSTAENDE; i++) if (da[i] && (g = skript_gegenstand(SKRIPT_GEGENSTAND_ERSTER + i)) && steckbrief(z, sizeof(z), SKRIPT_GEGENSTAND_ERSTER + i, g)) fputs(z, f);
+	for (i = 0; i < SKRIPT_EIGENE_GEGENSTAENDE; i++) if (da[i] && (g = skript_gegenstand(SKRIPT_GEGENSTAND_ERSTER + i))) {
+		const int m = 2 * g->png_n + 300; if (!(z = realloc(z, (size_t)m))) abort();
+		if (steckbrief(z, m, SKRIPT_GEGENSTAND_ERSTER + i, g)) fputs(z, f);
+	}
+	free(z);
 	fprintf(f, "*helden %d\n", n);
 	for (i = 0; i < 6; i++) { const struct struct_hero *h = get_hero(i); if (h->typus && h->slot_pos >= 1 && h->slot_pos <= 6) fwrite(h, sizeof(*h), 1, f); }
 	fclose(f);
@@ -305,7 +308,6 @@ void abenteuer_anfang(void)
  * Aendert eine neue Version eine Karte, gilt das so auch in alten Spielstaenden. Das Spiel merkt sich Orte und Dungeons als Nummer, die mit der
  * Reihenfolge im Skript wechselt. Ueber die Namen findet das Laden die heutige Nummer. */
 #define STANDDATEI "TEMP/PHEX2.LTX"
-#define STANDPLATZ 60000	/* der Spielstand des Originals nimmt jede TEMP-Datei nur bis 64 KB auf (seg026, uint16_t) */
 #define KAMPFDATEI "TEMP/FIGHT.LST"
 static char *stand_text; static int stand_version;	/* zwischen Lesen und Umstellen */
 
@@ -325,34 +327,41 @@ static const char *gebiet(int dungeon, int i, char *p, const uint8_t **b, int *l
 	*b = eigene_karte(dungeon ? skript_dungeondatei(i) : o->datei, dungeon ? "DNG" : "DAT", l); return dungeon ? skript_dungeonname(i) : o->name;
 }
 
+/* Der Text des Spielstands waechst, so weit er muss. Seit der Spielstand Dateien ueber 64 KB aufnimmt (datei_kopieren in seg026.c), gibt es keine feste Grenze */
+static char *stand_z; static size_t stand_platz;
+static void stand_mehr(size_t n, size_t dazu) { if (n + dazu + 1 > stand_platz) { stand_platz = (n + dazu + 1) * 2; if (!(stand_z = realloc(stand_z, stand_platz))) abort(); } }
+
 void abenteuer_sichern(void)
 {
-	char *z, p[80]; FILE *f; int n, i, k, l, d, nummer; const char *name; const uint8_t *b; static uint8_t jetzt[65536];
+	char *z, p[80]; FILE *f; int i, k, l, d, nummer; size_t n; const char *name; const uint8_t *b; uint8_t *jetzt = NULL; long jl;
 
 	if (!abenteuer_eigenstaendig()) return;
-	if (!(z = malloc(STANDPLATZ + 4000))) abort();
-	n = snprintf(z, STANDPLATZ, "*spielstand %d %.200s\n", skript_version(), ordnername());
-	n += skript_sichern(z + n, STANDPLATZ - n);
-	{ const struct skript_gegenstand *g; int i; for (i = SKRIPT_GEGENSTAND_ERSTER; (g = skript_gegenstand(i)) && n < STANDPLATZ - 700; i++) n += steckbrief(z + n, STANDPLATZ - n, i, g); }
+	stand_mehr(0, 300 + (size_t)skript_sichern_platz()); z = stand_z;
+	n = (size_t)sprintf(z, "*spielstand %d %.200s\n", skript_version(), ordnername());
+	n += (size_t)skript_sichern(z + n, (int)(stand_platz - n));
+	{ const struct skript_gegenstand *g; int i; for (i = SKRIPT_GEGENSTAND_ERSTER; (g = skript_gegenstand(i)); i++) { const size_t m = 2 * (size_t)g->png_n + 300; stand_mehr(n, m); z = stand_z; n += (size_t)steckbrief(z + n, (int)m, i, g); } }
 	if ((f = fopen(KAMPFDATEI, "rb"))) {
+		static uint8_t k1[sizeof(struct fight)];
 		for (i = 0; (b = daten_kampf(i, &nummer)); i++)
-			if (!fseek(f, (long)sizeof(struct fight) * nummer + 2, SEEK_SET) && fread(jetzt, sizeof(struct fight), 1, f) == 1 && memcmp(jetzt, b, sizeof(struct fight)) && n < STANDPLATZ - 20) n += sprintf(z + n, "*kampf %d\n", nummer);
+			if (!fseek(f, (long)sizeof(struct fight) * nummer + 2, SEEK_SET) && fread(k1, sizeof(struct fight), 1, f) == 1 && memcmp(k1, b, sizeof(struct fight))) { stand_mehr(n, 20); z = stand_z; n += (size_t)sprintf(z + n, "*kampf %d\n", nummer); }
 		fclose(f);
 	}
 	for (d = 0; d < 2; d++) for (i = 1; (name = gebiet(d, i, p, &b, &l)); i++) {
-		int davor;
-		if (n > STANDPLATZ - 100) break;
-		n += sprintf(z + n, "*%s %d %s ", d ? "dungeon" : "ort", i, name); davor = n; k = 0;
+		stand_mehr(n, strlen(name) + 40); z = stand_z;
+		n += (size_t)sprintf(z + n, "*%s %d %s ", d ? "dungeon" : "ort", i, name); k = 0;
 		if (b && (f = fopen(p, "rb"))) {
-			const int g = (int)fread(jetzt, 1, sizeof(jetzt), f); fclose(f); if (g < l) l = g;
-			for (; k < l && n < STANDPLATZ - 10; k++) if (jetzt[k] != b[k]) n += sprintf(z + n, "%04x%02x%02x", k, b[k], jetzt[k]);
-			if (k < l) { n = davor; fprintf(stderr, "Skript: im Spielstand ist kein Platz mehr fuer Aenderungen an %s\n", name); }	/* dann gilt beim Laden der Plan des Abenteuers */
+			fseek(f, 0, SEEK_END); jl = ftell(f); rewind(f);
+			if (jl > 0 && (jetzt = realloc(jetzt, (size_t)jl))) {
+				const int g = (int)fread(jetzt, 1, (size_t)jl, f); if (g < l) l = g;
+				for (; k < l; k++) if (jetzt[k] != b[k]) { stand_mehr(n, 10); z = stand_z; n += (size_t)sprintf(z + n, "%04x%02x%02x", k, b[k], jetzt[k]); }
+			}
+			fclose(f);
 		}
 		z[n++] = '\n';
 	}
-	if (!(f = fopen(STANDDATEI, "wb")) || (int)fwrite(z, 1, (size_t)n, f) != n) fprintf(stderr, "Skript: die Merker lassen sich nicht speichern\n");
+	free(jetzt);
+	if (!(f = fopen(STANDDATEI, "wb")) || fwrite(z, 1, n, f) != n) fprintf(stderr, "Skript: die Merker lassen sich nicht speichern\n");
 	if (f) fclose(f);
-	free(z);
 }
 
 static const char *zeile_mit(const char *t, const char *anfang)	/* die Zeile hinter dem Anfang oder NULL */
@@ -409,7 +418,7 @@ void abenteuer_lesen(void)
 	if (!(f = fopen(STANDDATEI, "rb"))) return;	/* neues Spiel */
 	fseek(f, 0, SEEK_END); l = ftell(f); rewind(f); if (l < 0) l = 0;
 	if (!(stand_text = malloc((size_t)l + 1))) abort();
-	n = fread(stand_text, 1, (size_t)l, f); stand_text[n] = 0; fclose(f);
+	n = fread(stand_text, 1, (size_t)l, f); stand_text[n] = 0; fclose(f); 
 	stand_version = skript_version(); sscanf(stand_text, "*spielstand %d", &stand_version);
 	steckbriefe_lesen(stand_text); skript_lesen(stand_text); skript_inhalte_umstellen(umbau); karten_erneuern();
 }
@@ -422,7 +431,7 @@ int abenteuer_passt(int h)
 	if (!abenteuer_eigenstaendig()) return 1;
 	lseek(h, anfang, SEEK_SET);
 	if (read(h, laengen, sizeof(laengen)) == (int)sizeof(laengen) && laengen[ARCHIVE_FILE_PHEX2_LTX]) {
-		for (i = 0; i < ARCHIVE_FILE_PHEX2_LTX; i++) da += (uint16_t)laengen[i];
+		for (i = 0; i < ARCHIVE_FILE_PHEX2_LTX; i++) da += (long)laengen[i];	/* ganze 32 Bit, siehe datei_kopieren in seg026.c */
 		lseek(h, da, SEEK_SET); n = read(h, kopf, sizeof(kopf) - 1);
 	}
 	lseek(h, 0, SEEK_SET); kopf[n > 0 ? n : 0] = 0;

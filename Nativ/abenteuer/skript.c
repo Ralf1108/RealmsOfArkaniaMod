@@ -1165,13 +1165,18 @@ static void ereignisse(void)
 /* ---------- eigene Merker im Spielstand ----------
  * Text: je Zeile Name und Werte. Ueber die Namen passt ein alter Spielstand auch dann, wenn das Abenteuer inzwischen mehr oder andere Merker hat.
  * Zeilen mit * am Anfang: "*herkunft" und "*<ort>.<feld>" fuer einmal, dazu die von paket.c (Kopf, Karten, Kaempfe). */
-#define GESPEICHERT 4000	/* Werte. Der Spielstand kann eine Datei von hoechstens 64 KB */
 static void anfang_merken(void) { int i; for (i = 0; i < eigen_n; i++) if (!eigen_zusatz[i].anfang) eigen_zusatz[i].anfang = memcpy(malloc((size_t)eigen_zusatz[i].bytes), eigene[i].p, (size_t)eigen_zusatz[i].bytes); }
 void skript_anfangswerte(void) { int i; for (i = 0; i < eigen_n; i++) memcpy(eigene[i].p, eigen_zusatz[i].anfang, (size_t)eigen_zusatz[i].bytes); }
+/* Platz, den skript_sichern() hoechstens braucht. Eine feste Grenze gibt es nicht mehr: Der Spielstand nimmt Dateien ueber 64 KB auf */
+int skript_sichern_platz(void)
+{
+	int i, n = 20; for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern) n += (int)strlen(eigene[i].name) + 2 + 12 * eigene[i].anzahl;
+	return n;
+}
 int skript_sichern(char *z, int platz)
 {
 	int i, k, n = sprintf(z, "*inhalt2\n");	/* Inhalte mit zwei Bytes je Gegenstand, seit 16.12.2026. Davor endete eine Liste mit 255 */
-	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern && n < platz - 110 - 12 * eigene[i].anzahl) {
+	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern && n + (int)strlen(eigene[i].name) + 2 + 12 * eigene[i].anzahl < platz) {
 		n += sprintf(z + n, "%s", eigene[i].name);
 		for (k = 0; k < eigene[i].anzahl; k++) n += sprintf(z + n, " %d", eigene[i].groesse == 1 ? ((const uint8_t *)eigene[i].p)[k] : eigene[i].groesse == 2 ? ((const uint16_t *)eigene[i].p)[k] : (int)((const int32_t *)eigene[i].p)[k]);
 		z[n++] = '\n'; z[n] = 0;
@@ -1284,8 +1289,6 @@ static int lade_alle(int n, char **namen, char **inhalte)
 	for (i = 0; i < n; i++) { datei_n = d0 + i + 1; datei_beginnen(inhalte[i]); ereignisse(); }
 	if (titel) {
 		int k; herkunft_nr = eigen_n; variable_neu(kopie("*herkunft", 9), 4, 5, 1, 0);
-		for (l = k = 0; k < eigen_n; k++) if (eigen_zusatz[k].sichern) l += eigene[k].anzahl;
-		if (l > GESPEICHERT) fehler("zu viele Merker und Inhalte: %d Werte, höchstens %d", l, GESPEICHERT);
 	}
 	else for (l = v0; l < eigen_n; l++) if (eigen_zusatz[l].sichern == 1) fehler("eigene Merker (%s) gibt es nur in eigenständigen Abenteuern, siehe abenteuer \"Titel\"", eigene[l].name);
 	for (l = 0; l < gegenstand_n; l++) if (gegenstaende[l].fremd && !titel) { dort(gegenstaende[l].q); fehler("kennt gibt es nur in eigenständigen Abenteuern, siehe abenteuer \"Titel\""); }

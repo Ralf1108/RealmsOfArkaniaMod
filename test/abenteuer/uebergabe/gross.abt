@@ -1,0 +1,127 @@
+# Großer Spielstand: 60 Merker mit je 128 Plätzen, zusammen über 64 KB Text. Das Original hätte die Datei beim Speichern abgeschnitten
+# (16 Bit Länge in seg026.c). Das Werkzeug speichert und lädt nach jedem Schritt und vergleicht alle Merker.
+merker gross1[128]
+merker gross2[128]
+merker gross3[128]
+merker gross4[128]
+merker gross5[128]
+merker gross6[128]
+merker gross7[128]
+merker gross8[128]
+merker gross9[128]
+merker gross10[128]
+merker gross11[128]
+merker gross12[128]
+merker gross13[128]
+merker gross14[128]
+merker gross15[128]
+merker gross16[128]
+merker gross17[128]
+merker gross18[128]
+merker gross19[128]
+merker gross20[128]
+merker gross21[128]
+merker gross22[128]
+merker gross23[128]
+merker gross24[128]
+merker gross25[128]
+merker gross26[128]
+merker gross27[128]
+merker gross28[128]
+merker gross29[128]
+merker gross30[128]
+merker gross31[128]
+merker gross32[128]
+merker gross33[128]
+merker gross34[128]
+merker gross35[128]
+merker gross36[128]
+merker gross37[128]
+merker gross38[128]
+merker gross39[128]
+merker gross40[128]
+merker gross41[128]
+merker gross42[128]
+merker gross43[128]
+merker gross44[128]
+merker gross45[128]
+merker gross46[128]
+merker gross47[128]
+merker gross48[128]
+merker gross49[128]
+merker gross50[128]
+merker gross51[128]
+merker gross52[128]
+merker gross53[128]
+merker gross54[128]
+merker gross55[128]
+merker gross56[128]
+merker gross57[128]
+merker gross58[128]
+merker gross59[128]
+merker gross60[128]
+merker gross_fertig
+
+bei neues_spiel
+  für k von 0 bis 127
+    gross1[k] = 1000000000 + 1 * 1000 + k
+    gross2[k] = 1000000000 + 2 * 1000 + k
+    gross3[k] = 1000000000 + 3 * 1000 + k
+    gross4[k] = 1000000000 + 4 * 1000 + k
+    gross5[k] = 1000000000 + 5 * 1000 + k
+    gross6[k] = 1000000000 + 6 * 1000 + k
+    gross7[k] = 1000000000 + 7 * 1000 + k
+    gross8[k] = 1000000000 + 8 * 1000 + k
+    gross9[k] = 1000000000 + 9 * 1000 + k
+    gross10[k] = 1000000000 + 10 * 1000 + k
+    gross11[k] = 1000000000 + 11 * 1000 + k
+    gross12[k] = 1000000000 + 12 * 1000 + k
+    gross13[k] = 1000000000 + 13 * 1000 + k
+    gross14[k] = 1000000000 + 14 * 1000 + k
+    gross15[k] = 1000000000 + 15 * 1000 + k
+    gross16[k] = 1000000000 + 16 * 1000 + k
+    gross17[k] = 1000000000 + 17 * 1000 + k
+    gross18[k] = 1000000000 + 18 * 1000 + k
+    gross19[k] = 1000000000 + 19 * 1000 + k
+    gross20[k] = 1000000000 + 20 * 1000 + k
+    gross21[k] = 1000000000 + 21 * 1000 + k
+    gross22[k] = 1000000000 + 22 * 1000 + k
+    gross23[k] = 1000000000 + 23 * 1000 + k
+    gross24[k] = 1000000000 + 24 * 1000 + k
+    gross25[k] = 1000000000 + 25 * 1000 + k
+    gross26[k] = 1000000000 + 26 * 1000 + k
+    gross27[k] = 1000000000 + 27 * 1000 + k
+    gross28[k] = 1000000000 + 28 * 1000 + k
+    gross29[k] = 1000000000 + 29 * 1000 + k
+    gross30[k] = 1000000000 + 30 * 1000 + k
+    gross31[k] = 1000000000 + 31 * 1000 + k
+    gross32[k] = 1000000000 + 32 * 1000 + k
+    gross33[k] = 1000000000 + 33 * 1000 + k
+    gross34[k] = 1000000000 + 34 * 1000 + k
+    gross35[k] = 1000000000 + 35 * 1000 + k
+    gross36[k] = 1000000000 + 36 * 1000 + k
+    gross37[k] = 1000000000 + 37 * 1000 + k
+    gross38[k] = 1000000000 + 38 * 1000 + k
+    gross39[k] = 1000000000 + 39 * 1000 + k
+    gross40[k] = 1000000000 + 40 * 1000 + k
+    gross41[k] = 1000000000 + 41 * 1000 + k
+    gross42[k] = 1000000000 + 42 * 1000 + k
+    gross43[k] = 1000000000 + 43 * 1000 + k
+    gross44[k] = 1000000000 + 44 * 1000 + k
+    gross45[k] = 1000000000 + 45 * 1000 + k
+    gross46[k] = 1000000000 + 46 * 1000 + k
+    gross47[k] = 1000000000 + 47 * 1000 + k
+    gross48[k] = 1000000000 + 48 * 1000 + k
+    gross49[k] = 1000000000 + 49 * 1000 + k
+    gross50[k] = 1000000000 + 50 * 1000 + k
+    gross51[k] = 1000000000 + 51 * 1000 + k
+    gross52[k] = 1000000000 + 52 * 1000 + k
+    gross53[k] = 1000000000 + 53 * 1000 + k
+    gross54[k] = 1000000000 + 54 * 1000 + k
+    gross55[k] = 1000000000 + 55 * 1000 + k
+    gross56[k] = 1000000000 + 56 * 1000 + k
+    gross57[k] = 1000000000 + 57 * 1000 + k
+    gross58[k] = 1000000000 + 58 * 1000 + k
+    gross59[k] = 1000000000 + 59 * 1000 + k
+    gross60[k] = 1000000000 + 60 * 1000 + k
+  gross_fertig = gross60[127]

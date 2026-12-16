@@ -22,7 +22,7 @@ const FAELLE = [
   R('# Kommentar\n\nzurück feld(0, # in Klammern darf\n  1, 2)', 258), R('a = 1 / 0\nzurück 5', 'probe.abt, Zeile 3: durch 0 geteilt'),
   R('zurück "„Ja“, %3d%% Öl"', '<JA>, %3d%% \x99L'), R(`zurück "${'a'.repeat(421)}"`, UTF('probe.abt, Zeile 3: Text passt in kein Fenster: 421 Zeichen, höchstens 420')),
   R('m = m + 1\nl[2] = 9\nzurück m * 100 + l[2] + l[0]', 609, 'abenteuer "Probe"\nmerker m = 5\nmerker l[3]'), R('zurück m', UTF('probe.abt, Zeile 7: eigene Merker (m) gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"'), 'merker m'),
-  R('zurück 1', UTF('probe.abt, Zeile 39: zu viele Merker und Inhalte: 4101 Werte, höchstens 4000'), 'abenteuer "Probe"' + Array.from({ length: 32 }, (_, i) => `\nmerker m${i}[128]`).join('')),
+  R('zurück 1', 1, 'abenteuer "Probe"' + Array.from({ length: 32 }, (_, i) => `\nmerker m${i}[128]`).join('')),
   ['dungeon 4\n  eingang 0,1,2, oben\n', 'probe.abt, Zeile 2: blick: feste Zahl erwartet'], ['dungeon 4\n  bilder gold\n', 'probe.abt, Zeile 2: bilder: holz, marmor oder stein'],
   ['dungeon 4\n  bilder\n    zurück "holz"\n', 'probe.abt, Zeile 2: bilder als Block gibt es erst ab dsa_script 1.1'],
   // Fehler beim Laden

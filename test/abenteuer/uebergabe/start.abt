@@ -3,6 +3,7 @@
 dsa_script 1.1
 abenteuer "Übergabe"
 kürzel uebergabe
+lade "gross"
 
 beginn dorf, platz, nord
 

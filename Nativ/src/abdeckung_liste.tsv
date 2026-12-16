@@ -270,6 +270,7 @@
 270	seg026	load_ggsts_nvf
 271	seg026	prepare_chr_name
 272	seg026	prepare_sg_name
+1208	seg026	datei_kopieren
 273	seg026	load_game_state
 274	seg026	speichern_ohne_ap
 275	seg026	save_game_state

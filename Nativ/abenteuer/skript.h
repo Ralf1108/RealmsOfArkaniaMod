@@ -44,6 +44,7 @@ void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen
 int skript_version(void);						/* des Abenteuers, Zeile version */
 void skript_umstellen(int von, const char *alt);		/* Bloecke umstellung von + 1 bis heute, alt = der gespeicherte Text */
 int32_t skript_alter_wert(const char *name, int platz);
+int skript_sichern_platz(void);					/* so viel Platz braucht skript_sichern() hoechstens */
 int skript_sichern(char *ziel, int platz);				/* eigene Merker als Text, je Zeile Name und Werte. Ergebnis: Laenge */
 void skript_lesen(const char *quelle);					/* unbekannte Namen zaehlen nicht, fehlende behalten ihren Anfangswert */
 int32_t *skript_herkunft(void);						/* 5 Werte im Spielstand: woher die Gruppe den Dungeon betrat, siehe skript_befehle.c. NULL = kein eigenstaendiges Abenteuer */
