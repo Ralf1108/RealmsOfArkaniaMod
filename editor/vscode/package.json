@@ -23,14 +23,15 @@
   "menus": {
    "editor/title": [
     { "command": "dsaScript.spielStarten", "when": "resourceExtname == .abt && !dsaScript.spielLaeuft", "group": "navigation" },
-    { "command": "dsaScript.spielBeenden", "when": "resourceExtname == .abt && dsaScript.spielLaeuft", "group": "navigation" }
+    { "command": "dsaScript.spielBeenden", "when": "resourceExtname == .abt && dsaScript.spielLaeuft", "group": "navigation" },
+    { "command": "dsaScript.spielordnerWaehlen", "when": "resourceExtname == .abt || resourceFilename =~ /\\.json$/", "group": "1_dsa" }
    ]
   },
   "configuration": {
    "title": "DSA Script",
    "properties": {
     "dsaScript.repo": { "type": "string", "default": "", "description": "Ordner von RealmsOfArkaniaMod (mit abenteuer/pruefen.mjs). Leer: wird über dem Abenteuer gesucht." },
-    "dsaScript.spielordner": { "type": "string", "default": "", "description": "Ordner der Schicksalsklinge mit SCHICK.DAT und SCHICKM.EXE (deutsche Fassung 3.02), wie DSA_GAME_DIR. Daraus kommen Werte, Bilder und Texte der Hilfe, und das Spiel startet damit. Leer: die Umgebungsvariable DSA_GAME_DIR, sonst der Ordner von GOG. Bequem setzen: Befehl „DSA Script: Spielordner wählen“." },
+    "dsaScript.spielordner": { "type": "string", "default": "", "markdownDescription": "Ordner der Schicksalsklinge mit `SCHICK.DAT` und `SCHICKM.EXE` (deutsche Fassung 3.02). Daraus kommen Werte, Bilder und Texte der Hilfe, und das Spiel startet damit. Leer: die Umgebungsvariable `DSA_GAME_DIR`, sonst der Ordner von GOG.\n\n[Spielordner wählen …](command:dsaScript.spielordnerWaehlen)" },
     "dsaScript.spielstaende": { "type": "string", "default": "", "description": "Ordner für Spielstände, wie DSA_SAVE_DIR. Leer: das Spiel wählt selbst." },
     "dsaScript.programm": { "type": "string", "default": "", "description": "Pfad zu SCHICK_PORT.EXE. Leer: Nativ/build/SCHICK_PORT.EXE im Repo." },
     "dsaScript.fenster": { "type": "boolean", "default": true, "description": "Spiel im Fenster starten (--fenstermodus), damit es neben dem Editor Platz hat." },

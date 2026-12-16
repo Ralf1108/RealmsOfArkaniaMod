@@ -360,7 +360,7 @@ function spielTabellen() {   // aus SCHICKM.EXE, gelesen wie schick_load_tables_
   T.ruestung = Array.from({ length: 25 }, (_, i) => [s8(ds(0x877) + i * 2), s8(ds(0x877) + i * 2 + 1)]);
   T.benutzbar = Array.from({ length: 14 }, (_, i) => [s8(ds(0x8a9) + i * 3 + 1), s8(ds(0x8a9) + i * 3 + 2)]);
   const pal = o => Array.from({ length: 32 }, (_, i) => [0, 1, 2].map(k => e[o + i * 3 + k] * 255 / 63 | 0));
-  T.pal_kopf = pal(0x022671); T.pal_gegenstand = pal(0x022611);   // g_palette_general (Farben 32–63), g_palette_unknown4 (64–95)
+  T.pal_kopf = pal(0x022671); T.pal_gegenstand = pal(0x022611); T.pal_kampf = pal(0x019b43);   // g_palette_general (Farben 32–63), g_palette_unknown4 (64–95)
   return SPIEL.cache.tab = T;
 }
 function gegenstandDaten(nr) {   // ITEMS.DAT (Datei 220), 12 Bytes je Gegenstand
@@ -373,28 +373,53 @@ function monsterDaten(nr) {   // MONSTER.DAT (Datei 218), 44 Bytes je Monster
   const d = SPIEL && spielOrdnerDatei(218); if (!d) return null;
   for (let o = 0; o + 44 <= d.length; o += 44) if (d[o] === nr) {
     const u16 = i => d[i] | d[i + 1] << 8, s8 = i => d[i] << 24 >> 24;
-    return { rs: s8(o + 2), le: u16(o + 17), ae: u16(o + 19), mr: u16(o + 21), ap: s8(o + 23), attacken: s8(o + 24), at: s8(o + 25), pa: s8(o + 26),
+    return { figur: d[o + 1], eigenschaften: [0, 1, 2, 3, 4, 5, 6].map(k => u16(o + 3 + 2 * k)), zauberbuch: s8(o + 33), rs: s8(o + 2), le: u16(o + 17), ae: u16(o + 19), mr: u16(o + 21), ap: s8(o + 23), attacken: s8(o + 24), at: s8(o + 25), pa: s8(o + 26),
       schaden1: u16(o + 27), schaden2: u16(o + 29), bp: s8(o + 31), magie: s8(o + 32), stufe: s8(o + 34), groesse: s8(o + 35), tier: s8(o + 36),
       schuesse: s8(o + 37), schuss: u16(o + 38), wuerfe: s8(o + 40), wurf: u16(o + 41), flucht: s8(o + 43) };
   }
   return null;
 }
+const MZAUBER = ['', 'Verwandlung beenden', 'Bannbaladin', 'Böser Blick', 'Horriphobus', 'Axxeleratus', 'Balsam', 'Blitz', 'Eisenrost', 'Fulminictus', 'Ignifaxius', 'Plumbumbarum', 'Saft, Kraft, Monstermacht', 'Armatrutz', 'Paralü'];
+const GROESSE = ['winzig', 'sehr klein', 'klein', 'mittel', 'groß', 'sehr groß'];
+function monsterZauber(buch) {   // g_mon_spellbooks (ds:0x0f8b, 11 x 5), Kosten aus g_mon_spell_descriptions (ds:0x0f13, 8 Byte je Zauber)
+  const e = SPIEL?.exe; if (!e || buch < 0 || buch > 10) return [];
+  const R = []; for (let i = 0; i < 5; i++) { const z = e[EXE_DS + 0xf8b + buch * 5 + i] << 24 >> 24; if (z < 1 || z > 14) break; const k = e[EXE_DS + 0xf13 + z * 8] << 24 >> 24; R.push(`${MZAUBER[z]} (${k < 0 ? 'Kosten veränderlich' : k + ' AE'})`); }
+  return R;
+}
+function kaempfe() {   // FIGHT.LST (Datei 205): 2 Byte Anzahl, je Kampf 216 Byte (struct fight)
+  if (SPIEL.cache.kaempfe !== undefined) return SPIEL.cache.kaempfe;
+  const d = spielOrdnerDatei(205); if (!d) return SPIEL.cache.kaempfe = null;
+  const n = d[0] | d[1] << 8, s16 = i => (d[i] | d[i + 1] << 8) << 16 >> 16, R = [];
+  for (let k = 0, o = 2; k < n && o + 216 <= d.length; k++, o += 216) {
+    const gegner = []; for (let i = 0; i < 20; i++) if (d[o + 22 + 5 * i]) gegner.push(d[o + 22 + 5 * i]);
+    const beute = []; for (let i = 0; i < 30; i++) { const x = s16(o + 150 + 2 * i); if (x > 0) beute.push(x); }
+    R.push({ name: String.fromCharCode(...d.subarray(o, o + 19)).replace(/\0.*$/s, ''), gegner, beute, geld: s16(o + 210) * 100 + s16(o + 212) * 10 + s16(o + 214) });
+  }
+  return SPIEL.cache.kaempfe = R;
+}
 function wuerfel(v) {   // gepackte Formel wie dice_template(): n W m + x
   const n = v >> 12 & 15, m = [4, 6, 20, 3][v >> 8 & 15] || 4, x = v << 24 >> 24;
   return (n ? `${n}W${m}` : '') + (x ? (x > 0 && n ? '+' : '') + x : n ? '' : '0');
 }
-function spielBild(art, nr) {   // {w, h, rgba} oder null
+function nvfBild(g, nr) {   // NVF Typ 2 oder 4: Typ, Anzahl, Breite, Höhe, je Bild 4 Byte Länge, dann PP20 (process_nvf_extraction)
+  const n = g[1] | g[2] << 8; if (nr < 0 || nr >= n) throw 0;
+  const u32 = i => g[i] | g[i + 1] << 8 | g[i + 2] << 16;
+  let o = 7 + 4 * n; for (let i = 0; i < nr; i++) o += u32(7 + 4 * i);
+  return { w: g[3] | g[4] << 8, h: g[5] | g[6] << 8, px: pp20(g.subarray(o, o + u32(7 + 4 * nr))) };
+}
+function spielBild(art, nr) {   // {w, h, rgba} oder null; Monster: nr = {fig, bild}
   const T = spielTabellen(); if (!T) return null;
-  const key = art + nr; if (SPIEL.cache[key] !== undefined) return SPIEL.cache[key];
+  const key = art + JSON.stringify(nr); if (SPIEL.cache[key] !== undefined) return SPIEL.cache[key];
   let w, h, px, pal, basis;
   try {
     if (art === 'kopf') { const d = spielOrdnerDatei(179); if (!d || nr * 1024 + 1024 > d.length) return null; w = h = 32; px = d.subarray(nr * 1024, nr * 1024 + 1024); pal = T.pal_kopf; basis = 32; }
-    else {
-      const g = spielOrdnerDatei(13); if (!g) return null;
-      const n = g[1] | g[2] << 8; if (nr < 0 || nr >= n) return null;
-      let o = 7 + 4 * n; for (let i = 0; i < nr; i++) o += g[7 + 4 * i] | g[8 + 4 * i] << 8 | g[9 + 4 * i] << 16;
-      const sz = g[7 + 4 * nr] | g[8 + 4 * nr] << 8 | g[9 + 4 * nr] << 16;
-      w = h = 16; px = pp20(g.subarray(o, o + sz)); pal = T.pal_gegenstand; basis = 64;
+    else if (art === 'monster') {   // nr = actor_sprite_id, Figur aus MONSTER (16), Lage in MONSTER.TAB (17), wie load_fight_figs()
+      const [f, datei] = nr.fig >= 88 ? [nr.fig - 88, 16] : nr.fig >= 44 ? [nr.fig - 44, 234] : [nr.fig, 24];   // MONSTER, WFIGS, MFIGS; *.TAB folgt
+      const tab = spielOrdnerDatei(datei + 1), d = spielOrdnerDatei(datei); if (!tab || !d || f < 1 || f * 4 > tab.length) return null;
+      const u32 = (b, i) => (b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24) >>> 0, von = u32(tab, f * 4 - 4), bis = f * 4 + 4 <= tab.length ? u32(tab, f * 4) : d.length;
+      ({ w, h, px } = nvfBild(d.subarray(von, bis), nr.bild)); pal = T.pal_kampf; basis = 0;
+    } else {
+      ({ w, h, px } = nvfBild(spielOrdnerDatei(13), nr)); pal = T.pal_gegenstand; basis = 64;
     }
   } catch { return SPIEL.cache[key] = null; }
   const rgba = new Uint8Array(w * h * 4);
@@ -407,7 +432,7 @@ const probe = a => a.map(x => ATTR[x] || '?').join('/');
 function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
   const g = ascii(gruppe), H = L.inhalt?.[g === 'gegenstaende' ? 'gegenstaende' : g] || {}, k = ascii(name);
   let h = H[k] || H[name]; if (h?.wie) h = H[ascii(h.wie)] || H[h.wie] || h;
-  const T = spielTabellen(), R = [], bild = (art, n) => { const b = spielBild(art, n), u = b && info.rohBildUrl?.(`${art}_${n}`, b); return u ? `![${name}](${u})` : ''; };
+  const T = spielTabellen(), R = [], bild = (art, n) => { const b = spielBild(art, n), u = b && info.rohBildUrl?.(`${art}_${typeof n === 'object' ? n.fig + '_' + n.bild : n}`, b); return u ? `![${name}](${u})` : ''; };
   const text = () => { if (h?.text) R.push(h.text); for (const f of ['wirkung', 'im_spiel']) if (h?.[f]) R.push(h[f]); if (h?.nutzen) R.push(`*Im Abenteuer:* ${h.nutzen}`); if (h?.unsicher) R.push(`*Unsicher:* ${h.unsicher}`); };
   if (g === 'talente') {
     const t = T?.talente[nr];
@@ -448,11 +473,21 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
       R.push(z.join(' · '));
     }
   } else if (g === 'monster') {
-    const m = monsterDaten(nr);
+    const m = monsterDaten(nr), b = m && T && bild('monster', { fig: SPIEL.exe[0x018680 + m.figur * 5], bild: 0 });   // g_gfxtab_figures_main[sprite][0], Bild = Blickrichtung
+    if (b) R.push(b);
     text();
+    if (m) R.push(`**Eigenschaften:** ${m.eigenschaften.map((v, k) => `${ATTR[k]} ${wuerfel(v)}`).join(' · ')}`);
+    const mz = m ? monsterZauber(m.zauberbuch) : []; if (mz.length) R.push(`**Zauber:** ${mz.join(', ')}`);
     if (m) R.push([`LE ${wuerfel(m.le)}`, m.ae ? `AE ${wuerfel(m.ae)}` : '', `RS ${m.rs}`, `AT ${m.at} / PA ${m.pa}`, `${m.attacken > 1 ? m.attacken + ' Attacken, ' : ''}Schaden ${wuerfel(m.schaden1)}${m.schaden2 && m.attacken > 1 ? ' und ' + wuerfel(m.schaden2) : ''}`,
       m.schuesse ? `${m.schuesse} Schüsse, ${wuerfel(m.schuss)}` : '', m.wuerfe ? `${m.wuerfe} Würfe, ${wuerfel(m.wurf)}` : '', `MR ${wuerfel(m.mr)}`, `BP ${m.bp}`, `Stufe ${m.stufe}`, `${m.ap} AP`,
-      m.tier ? 'Tier' : '', m.magie ? 'zaubert' : '', m.flucht ? `flieht bei LE ${m.flucht}` : ''].filter(Boolean).join(' · '));
+      `Größe ${GROESSE[m.groesse] || m.groesse}`, m.tier ? 'Tier' : '', m.flucht ? `flieht bei LE ${m.flucht}` : ''].filter(Boolean).join(' · '));
+    const K = m && kaempfe(), mit = K ? K.filter(k => k.gegner.includes(nr)) : [];
+    if (mit.length) {
+      const gg = Object.keys(L.namen).find(x => ascii(x) === 'gegenstaende'), gn = new Map((L.namen[gg] || []).map(x => [x[1], x[0]]));
+      R.push(`**In der Schicksalsklinge** in ${mit.length} ${mit.length === 1 ? 'Kampf' : 'Kämpfen'}, Beute dieser Kämpfe (für alle Gegner zusammen):\n` + mit.slice(0, 6).map(k =>
+        `- ${k.name}: ${k.gegner.filter(x => x === nr).length} von ${k.gegner.length} Gegnern` + (k.geld ? `, ${geld(k.geld)}` : '') + (k.beute.length ? `, ${[...new Set(k.beute)].map(x => { const z = k.beute.filter(y => y === x).length; return (z > 1 ? z + '× ' : '') + (gn.get(x) || '#' + x); }).join(', ')}` : '')).join('\n') +
+        (mit.length > 6 ? `\n- und ${mit.length - 6} weitere` : ''));
+    }
   } else if (g === 'gesichter') {
     const b = bild('kopf', nr); if (b) R.push(b);
     text();
