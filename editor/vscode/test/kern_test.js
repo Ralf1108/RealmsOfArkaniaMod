@@ -8,7 +8,7 @@ const pruef = (was, gut, zeig) => { if (!gut) { schlecht++; console.log('FEHLER:
 const labels = r => r.liste.map(v => v.label);
 
 const vorlage = K.abenteuer(path.join(REPO, 'abenteuer/vorlage'));
-pruef('Fassung', vorlage.fassung === 101, vorlage.fassung);
+pruef('Fassung', vorlage.fassung === 9, vorlage.fassung);
 pruef('eigene Namen', ['auftrag', 'ring_gefunden', 'witwe', 'dorf', 'keller'].every(n => vorlage.eigene.some(e => e.name === n)), vorlage.eigene.map(e => e.name));
 pruef('Funktion mit Angaben', vorlage.eigene.find(e => e.name === 'witwe').angaben.join() === 'satz');
 pruef('Kommentar', vorlage.eigene.find(e => e.name === 'auftrag').kommentar.startsWith('0 = noch nicht'));
@@ -45,7 +45,7 @@ if (K.spielDatenAus() && /Probe/.test(ht)) {
   ht = K.hilfe('talente.klettern', 'talente.klettern', vorlage0, L); pruef('Talent: Probe MU/GE/KK', /MU\/GE\/KK/.test(ht), ht);
   ht = K.hilfe('gegenstände.schwert', 'gegenstände.schwert', vorlage0, L); pruef('Waffe: Art, Schaden, BF, Gewicht, Bild', /\*\*Schwert\*\* · Schaden 1W6\+4 · KK-Zuschlag ab 14 · BF 2/.test(ht) && /Gewicht 80 Unzen/.test(ht) && /!\[schwert\]\(bild:gegenstand_0\)/.test(ht), ht);
   ht = K.hilfe('gegenstände.lederharnisch', 'x', vorlage0, L); pruef('Rüstung: RS und BE', /RS 3 · BE 3/.test(ht), ht);
-  ht = K.hilfe('monster.oger', 'x', vorlage0, L); pruef('Monster: Werte, Eigenschaften, Bild, Kämpfe', /LE 1W20\+30/.test(ht) && /MU 1W6\+17/.test(ht) && /in 10 Kämpfen/.test(ht) && /bild:monster_\d+_0/.test(ht) && bilder.some(b => /^monster_/.test(b[0]) && b[1] === 32 && b[2]), ht);
+  ht = K.hilfe('monster.oger', 'x', vorlage0, L); pruef('Monster: Werte, Eigenschaften, Bild, Kämpfe', /LE 1W20\+30/.test(ht) && /MU 1W6\+17/.test(ht) && /in 10 Kämpfen/.test(ht) && /bild:monster_\d+_dreht/.test(ht) && bilder.some(b => /^monster_/.test(b[0]) && b[1] === 32 && b[2]), ht);
   ht = K.hilfe('monster.magier_stufe_3', 'x', vorlage0, L); pruef('Monster: Zauber und Heldenfigur', /\*\*Zauber:\*\*/.test(ht) && /bild:monster_/.test(ht), ht);
   ht = K.hilfe('gesichter.mann_mit_narbe', 'x', vorlage0, L); pruef('Gesicht: Bild 32x32', /bild:kopf_3/.test(ht) && bilder.some(b => b[0] === 'kopf_3' && b[1] === 32 && b[2]), ht);
 } else pruef('ohne SCHICKM.EXE: Hinweis auf den Spielordner', true);
@@ -66,12 +66,10 @@ pruef('eigener Merker', r.liste.some(v => v.label === 'auftrag' && v.art === 'ei
 pruef('Stichwort', labels(r).includes('wenn')); pruef('Gruppe als Vorschlag', labels(r).includes('gegenstände.'));
 r = K.vorschlaege('  wenn janein(', vorlage, L); pruef('Befehl im Ausdruck mit Klammern', r.liste.find(v => v.label === 'janein')?.snippet === 'janein(${1:frage})');
 pruef('leere Zeile: alles', labels(K.vorschlaege('    ', vorlage, L)).includes('ausgabe'));
-const alt = { ...vorlage, fassung: 100 };   // ein Abenteuer mit dsa_script 1.0
-pruef('ab 1.1 fehlt in 1.0', !labels(K.vorschlaege('  ', alt, L)).includes('springe') && labels(K.vorschlaege('  ', alt, L)).includes('gib'));
 pruef('nach Leerzeichen nichts', K.vorschlaege('  ausgabe ', vorlage, L, true).liste.length === 0);
 pruef('nach bei und Leerzeichen: Ereignisse', K.vorschlaege('bei ', vorlage, L, true).liste.length > 10);
-const neu = { ...vorlage, fassung: 101, intern: true };
-pruef('ab 1.1 in 1.1', labels(K.vorschlaege('  sp', neu, L)).includes('springe'));
+const neu = { ...vorlage, intern: true };
+pruef('springe in 0.9', labels(K.vorschlaege('  sp', neu, L)).includes('springe'));
 pruef('innere mit nutzt intern', labels(K.vorschlaege('  t', neu, L)).includes('text'));
 
 // Angaben
@@ -90,7 +88,6 @@ h = K.hilfe('gegenstände.seil', '  gib gegenstände.seil', vorlage, L); pruef('
 h = K.hilfe('zeit_tag', 'bei zeit_tag', vorlage, L); pruef('Hilfe Ereignis', h && h.includes('Mitternacht'), h);
 h = K.hilfe('auftrag', '  wenn auftrag', vorlage, L); pruef('Hilfe eigener Merker', h && h.includes('merker auftrag') && h.includes('start.abt, Zeile'), h);
 h = K.hilfe('x', '  wenn x = 3', vorlage, L); pruef('Hilfe Merker des Spiels', h && h.includes('nur lesen'), h);
-h = K.hilfe('springe', '  springe 1', alt, L); pruef('Hilfe: noch nicht in 1.0', h && h.includes('noch nicht'), h);
 h = K.hilfe('wenn', '  wenn a', vorlage, L); pruef('Hilfe Stichwort', h && h.includes('Bedingung'));
 
 // Definition
@@ -134,7 +131,7 @@ pruef('Verweise auf namen.haus_der_witwe: Skript, Stadtplan, Eintrag', vw.length
 const vt = K.verweise('texte.brunnen_geruecht', vorlage); pruef('Verweise auf texte.brunnen_geruecht', vt.some(v => v.datei === 'start.abt') && vt.some(v => v.datei === 'texte_de.json'), vt);
 pruef('Verweis mit Umlaut im Namen', K.verweise('texte.brunnen_gerücht', vorlage).length === vt.length);
 pruef('Übersetzung zählt als Verweis', K.verweise('texte.feuerauge_glueht', bs).some(v => v.datei === 'texte_en.json'));
-// ressourcen.json ab 1.1: Namen für Dateien, im Skript ressourcen.name
+// ressourcen.json: Namen für Dateien, im Skript ressourcen.name
 const mu = K.abenteuer(path.join(REPO, 'abenteuer/muehle'));
 pruef('ressourcen.json gelesen', mu.ressourcen.get('pistole')?.text === 'bilder/pistole_klein.png', [...mu.ressourcen]);
 pruef('Vorschlag ressourcen.', labels(K.vorschlaege('  icon ressourcen.pi', mu, L)).includes('pistole'));

@@ -18,11 +18,11 @@ const STICHWORT = {
   funktion: 'eigener Befehl: `funktion name(a, b)`, Ergebnis mit `zurück`', ort: 'Ort der eigenen Welt: `ort name "Aufschrift", x, y`', kreuzung: 'Kreuzung der eigenen Welt: `kreuzung name "Aufschrift", x, y`', weg: 'Weg der eigenen Welt: `weg name`, darin `von … nach …`, `länge`',
   dungeon: 'eigener Dungeon: `dungeon name "karte"` (Karte in karte.json)', bei: 'Block für ein Ereignis: `bei zeit_tag`, Liste in docs/dsa-script/ereignisse.md', stelle: 'Block beim Betreten eines Felds (Ort, Dungeon) oder nach Meilen (Weg), mit `einmal` nur beim ersten Mal',
   truhe: 'Truhe im Dungeon: `truhe ebene,x,y` oder `truhe marke`', gebäude: 'im Ort: läuft, bevor sich das Haus öffnet, `zurück 1` = die Gruppe bleibt draußen', ankunft: 'an der Kreuzung: beim Ankommen', schritt: 'im Dungeon: nach jedem Schritt',
-  kampftext: 'im Dungeon: vor jedem Kampf, `kampftext (kampf)`', eingang: 'im Dungeon, Pflicht: `eingang ebene,x,y, blick`', ausgang: 'im Dungeon: wer das Feld betritt, verlässt den Dungeon', bilder: 'Wände im Dungeon (`holz`, `marmor`, `stein`), ab 1.1 mit Ordner eigener PNG: `bilder marmor "wand"`. Oder Bildersatz im Ort, als Block ab 1.1',
+  kampftext: 'im Dungeon: vor jedem Kampf, `kampftext (kampf)`', eingang: 'im Dungeon, Pflicht: `eingang ebene,x,y, blick`', ausgang: 'im Dungeon: wer das Feld betritt, verlässt den Dungeon', bilder: 'Wände im Dungeon (`holz`, `marmor`, `stein`), mit eigenen PNG: `bilder marmor ressourcen.wand`. Oder Bildersatz im Ort, als Block ab 1.1',
   abblenden: 'im Dungeon: Bild beim Betreten langsam aufblenden', plan: 'im Ort: Stadtplan, `plan "datei"`', beginn: 'Anfang eines neuen Spiels: `beginn ort, x, y, blick`', lade: 'lädt eine weitere Datei: `lade "thorwal"` für thorwal.abt',
-  dsa_script: '**Pflicht**: Fassung der Sprache, `dsa_script 1.0`', abenteuer: '**Pflicht** in start.abt: `abenteuer "Titel"`', kürzel: 'ab 1.1: Kürzel des Abenteuers', version: 'Version des Abenteuers, ohne die Zeile 1', umstellung: 'Block: bringt alte Spielstände auf diese Version, `umstellung 2`',
+  dsa_script: '**Pflicht**: Fassung der Sprache, `dsa_script 0.9`', abenteuer: '**Pflicht** in start.abt: `abenteuer "Titel"`', kürzel: 'Kürzel des Abenteuers', version: 'Version des Abenteuers, ohne die Zeile 1', umstellung: 'Block: bringt alte Spielstände auf diese Version, `umstellung 2`',
   nutzt: '`nutzt intern`: erlaubt die inneren Befehle, ohne Zusage', ergänzt: 'baut auf einem anderen Abenteuer auf: `ergänzt "schicksalsklinge"`', inhalt: 'Inhalt einer Truhe: `inhalt kiste = gegenstände.seil, …`',
-  gegenstand: 'eigener Gegenstand: `gegenstand name "Name im Spiel"`, darin `wie gegenstände.…`', kennt: 'ab 1.1: Gegenstand eines anderen Abenteuers', begleiter: 'eigener Begleiter: `begleiter name "Name"`', monster: 'eigenes Monster: `monster name "Name"`',
+  gegenstand: 'eigener Gegenstand: `gegenstand name "Name im Spiel"`, darin `wie gegenstände.…`', kennt: 'Gegenstand eines anderen Abenteuers', begleiter: 'eigener Begleiter: `begleiter name "Name"`', monster: 'eigenes Monster: `monster name "Name"`',
   beute: 'in der Truhe: Block, läuft beim Öffnen', schloss: 'in der Truhe: Erschwernis oder `schlüssel.…`', öffnen: 'in der Truhe: fertiges Teil, etwa `dietrich`', falle: 'in der Truhe: fertiges Teil, etwa `gift`', wie: 'im Gegenstand, Pflicht: Vorbild `wie gegenstände.kristall`',
   benutzbar: 'im Gegenstand: Benutzen fragt das Skript (`bei gegenstand_benutzt`)', länge: 'im Weg: Meilen', über: 'im Weg: Punkte auf der Karte', gelände: 'im Weg: `straße`, `wald`, `hügel`, `gebirge`, `wildnis`', nach: 'im Weg: `von ort nach ort`',
 };
@@ -39,7 +39,7 @@ const finde = (m, wort, info) => { const L = m.get(ascii(wort)) || []; return L.
 /* --- das Abenteuer im Ordner: Fassung, nutzt intern, eigene Namen --- */
 const KOPF = new RegExp(`^(merker|variable|zahl|funktion|ort|kreuzung|weg|dungeon|gegenstand|begleiter|monster|inhalt)\\s+(${WORT})(\\s*\\([^)]*\\))?([^#]*)(#.*)?$`);
 function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien im Ordner
-  const info = { ordner, fassung: 100, intern: false, eigene: [], dateien: [], zeilen: {}, json: {}, texte: new Map(), namen: new Map(), ressourcen: new Map(), sprachen: {} };
+  const info = { ordner, fassung: 9, intern: false, eigene: [], dateien: [], zeilen: {}, json: {}, texte: new Map(), namen: new Map(), ressourcen: new Map(), sprachen: {} };
   let namen = [], alle = [];
   try { alle = texte ? Object.keys(texte) : fs.readdirSync(ordner); namen = alle.filter(n => n.endsWith('.abt')).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
   for (const n of alle) {   // JSON-Dateien: Zeilen für die Verweise, dazu texte_de.json, Übersetzungen und namen.json
@@ -49,7 +49,7 @@ function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien
     const z = roh.split(/\r?\n/); info.json[n] = z;
     const s = /^texte_(\w+)\.json$/.exec(n); if (!s && n !== 'namen.json' && n !== 'ressourcen.json') continue;
     try {
-      const J = JSON.parse(roh); if (n === 'ressourcen.json' && Object.values(J).some(v => v && typeof v === 'object')) continue;   // alte Form mit Gruppen: keine ressourcen.name
+      const J = JSON.parse(roh);
       for (const [k, v] of Object.entries(J)) if (k !== 'notiz' && typeof v === 'string') {
         const e = { name: k, text: v, zeile: z.findIndex(l => l.includes(JSON.stringify(k))) + 1 };
         if (n === 'ressourcen.json') info.ressourcen.set(ascii(k), { ...e, text: v.replace(/\\/g, '/') });
@@ -182,7 +182,7 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
   const k = Object.keys(STICHWORT).find(k => ascii(k) === ascii(wort)); if (k) return `**${k}**\n\n${STICHWORT[k]}`;
   return null;
 }
-const hinweise = (e, info) => (e.ab && e.ab !== '1.0' ? `\n\nab dsa_script ${e.ab}` : '') + (e.bis ? `\n\nnur bis dsa_script ${e.bis}` : '') + (e.intern ? '\n\ninnerer Befehl: braucht `nutzt intern`, ohne Zusage' : '') + (fassung(e.ab) > info.fassung ? `\n\n**Gibt es in dsa_script ${info.fassung / 100 | 0}.${info.fassung % 100} noch nicht.**` : '');
+const hinweise = (e, info) => (e.ab && e.ab !== '0.9' ? `\n\nab dsa_script ${e.ab}` : '') + (e.bis ? `\n\nnur bis dsa_script ${e.bis}` : '') + (e.intern ? '\n\ninnerer Befehl: braucht `nutzt intern`, ohne Zusage' : '') + (fassung(e.ab) > info.fassung ? `\n\n**Gibt es in dsa_script ${info.fassung / 100 | 0}.${info.fassung % 100} noch nicht.**` : '');
 function befehlHilfe(e, info) { return '```\n' + signatur(e).text + (e.ergebnis ? ' → ' + e.ergebnis : '') + '\n```\n' + e.text + (e.gruppe ? `\n\n*${e.gruppe}*` : '') + hinweise(e, info); }
 function ereignisHilfe(e) {
   return `**bei ${e.name}**${e.nummer ? ` *${e.nummer_text || e.nummer}*` : ''}\n\n${e.wann || ''}` + (e.angaben.length ? `\n\nAngaben: ${e.angaben_text && e.angaben_text !== '–' ? e.angaben_text : e.angaben.join(', ')}` : '') + (e.ergebnis && e.ergebnis !== 'nichts' ? `\n\nErgebnis: ${e.ergebnis}` : '') + (e.intern ? '\n\ninneres Ereignis: braucht `nutzt intern`' : '');
@@ -426,6 +426,32 @@ function spielBild(art, nr) {   // {w, h, rgba} oder null; Monster: nr = {fig, b
   for (let i = 0; i < w * h; i++) { const c = pal[px[i] - basis]; if (!c || (art !== 'kopf' && px[i] === basis)) continue; rgba.set([...c, 255], i * 4); }
   return SPIEL.cache[key] = { w, h, rgba };
 }
+function gifAnimation(bilder, zoom, pause) {   // animiertes GIF aus gleich großen {w, h, rgba}, vergrößert, pause in 1/100 s. Durchsichtig = Farbe 0
+  const w = bilder[0].w * zoom, h = bilder[0].h * zoom, farben = [[0, 0, 0]], nr = new Map(), B = [];
+  const idx = bilder.map(b => { const x = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let s = 0; s < w; s++) { const q = ((y / zoom | 0) * b.w + (s / zoom | 0)) * 4; if (!b.rgba[q + 3]) continue;
+    const k = b.rgba[q] << 16 | b.rgba[q + 1] << 8 | b.rgba[q + 2]; let f = nr.get(k); if (f === undefined && farben.length < 256) { f = farben.length; nr.set(k, f); farben.push([b.rgba[q], b.rgba[q + 1], b.rgba[q + 2]]); } x[y * w + s] = f || 0; } return x; });
+  const u16 = v => B.push(v & 255, v >> 8);
+  B.push(...[71, 73, 70, 56, 57, 97]); u16(w); u16(h); B.push(0xf7, 0, 0);
+  for (let i = 0; i < 256; i++) B.push(...(farben[i] || [0, 0, 0]));
+  B.push(0x21, 0xff, 11, ...[...'NETSCAPE2.0'].map(c => c.charCodeAt(0)), 3, 1, 0, 0, 0);   // endlos wiederholen
+  for (const x of idx) {
+    B.push(0x21, 0xf9, 4, 0x09, pause & 255, pause >> 8, 0, 0);   // durchsichtig 0, vor dem nächsten Bild löschen
+    B.push(0x2c); u16(0); u16(0); u16(w); u16(h); B.push(0, 8);
+    const daten = [], code = new Map(); let bits = 9, naechster = 258, puffer = 0, n = 0;   // LZW, 8 Bit, 256 Löschen, 257 Ende
+    const raus = c => { puffer |= c << n; n += bits; while (n >= 8) { daten.push(puffer & 255); puffer >>>= 8; n -= 8; } };
+    raus(256); let s = x[0];
+    for (let i = 1; i < x.length; i++) {
+      const k = s * 256 + x[i], c = code.get(k);
+      if (c !== undefined) { s = c; continue; }
+      raus(s); if (naechster < 4096) { code.set(k, naechster++); if (naechster > 1 << bits && bits < 12) bits++; } else { raus(256); code.clear(); naechster = 258; bits = 9; }
+      s = x[i];
+    }
+    raus(s); raus(257); if (n) daten.push(puffer & 255);
+    for (let i = 0; i < daten.length; i += 255) { const t = daten.slice(i, i + 255); B.push(t.length, ...t); }
+    B.push(0);
+  }
+  B.push(0x3b); return Uint8Array.from(B);
+}
 const unzen = u => u >= 40 ? `${u} Unzen (${(u / 40).toFixed(u % 40 ? 1 : 0).replace('.', ',')} Stein)` : `${u} Unzen`;
 const geld = h => [[100, 'D'], [10, 'S'], [1, 'H']].reduce((r, [w, z]) => { const n = Math.floor(h / w); h -= n * w; return n ? r.concat(n + ' ' + z) : r; }, []).join(' ') || '0';
 const probe = a => a.map(x => ATTR[x] || '?').join('/');
@@ -473,8 +499,11 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
       R.push(z.join(' · '));
     }
   } else if (g === 'monster') {
-    const m = monsterDaten(nr), b = m && T && bild('monster', { fig: SPIEL.exe[0x018680 + m.figur * 5], bild: 0 });   // g_gfxtab_figures_main[sprite][0], Bild = Blickrichtung
-    if (b) R.push(b);
+    const m = monsterDaten(nr), fig = m && T && SPIEL.exe[0x018680 + m.figur * 5];   // g_gfxtab_figures_main[sprite][0], Bild 0 bis 3 = Blickrichtung
+    if (fig) {   // dreht sich: die vier Blickrichtungen nacheinander
+      const B = [0, 1, 2, 3].map(i => spielBild('monster', { fig, bild: i })).filter(Boolean), roh = B[0] && { ...B[0], gif: B.every(x => x.w === B[0].w && x.h === B[0].h) ? gifAnimation(B, 2, 45) : null };
+      const u = roh && info.rohBildUrl?.(`monster_${fig}${roh.gif ? '_dreht' : '_0'}`, roh); if (u) R.push(`![${name}](${u})`);
+    }
     text();
     if (m) R.push(`**Eigenschaften:** ${m.eigenschaften.map((v, k) => `${ATTR[k]} ${wuerfel(v)}`).join(' · ')}`);
     const mz = m ? monsterZauber(m.zauberbuch) : []; if (mz.length) R.push(`**Zauber:** ${mz.join(', ')}`);

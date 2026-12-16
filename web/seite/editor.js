@@ -76,6 +76,7 @@ const Editor = (() => {
     };
     info.rohBildUrl = (name, b) => {   // Bilder des Spiels (Gesichter, Gegenstände) aus SCHICK.DAT: vergrößert als data:-Adresse
       if (rohBilder.has(name)) return rohBilder.get(name);
+      if (b.gif) { let s = ''; for (let i = 0; i < b.gif.length; i += 8192) s += String.fromCharCode(...b.gif.subarray(i, i + 8192)); const u = 'data:image/gif;base64,' + btoa(s); rohBilder.set(name, u); return u; }
       const z = b.w < 32 ? 3 : 2, c = document.createElement('canvas'), k = c.getContext('2d'); c.width = b.w * z; c.height = b.h * z;
       const q = document.createElement('canvas'); q.width = b.w; q.height = b.h; q.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.rgba), b.w, b.h), 0, 0);
       k.imageSmoothingEnabled = false; k.drawImage(q, 0, 0, c.width, c.height);
@@ -148,7 +149,7 @@ const Editor = (() => {
     if (!n) return;
     if (!/^[\wäöüß-]+\.(abt|json)$/i.test(n)) { alert('Nur Buchstaben, Ziffern, _ und -, Endung .abt oder .json.'); return; }
     if (dateien().includes(n)) { zeigen(n); return; }
-    M.FS.writeFile(pfad(n), n.endsWith('.json') ? '{\n}\n' : 'dsa_script 1.0\n\n'); zeigen(n);
+    M.FS.writeFile(pfad(n), n.endsWith('.json') ? '{\n}\n' : 'dsa_script 0.9\n\n'); zeigen(n);
     status(`${n} angelegt. Eine .abt-Datei lädt start.abt mit lade "${n.replace(/\.abt$/, '')}".`);
   }
 

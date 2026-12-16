@@ -18,6 +18,11 @@ function info(dok) {
 /* Bilder des Spiels (Gesichter, Gegenstände) für die Hilfe: als PNG in einen Ordner auf Zeit, vergrößert. Sie stammen aus SCHICK.DAT und bleiben auf diesem Rechner */
 const BILDORDNER = path.join(require('os').tmpdir(), 'dsa-script-hilfe');
 function rohBildUrl(name, b) {
+  if (b.gif) {   // schon fertig, etwa das sich drehende Monster
+    const g = path.join(BILDORDNER, name + '.gif');
+    try { if (!fs.existsSync(g)) { fs.mkdirSync(BILDORDNER, { recursive: true }); fs.writeFileSync(g, b.gif); } } catch { return null; }
+    return vscode.Uri.file(g).toString();
+  }
   const f = path.join(BILDORDNER, name + '.png');
   if (!fs.existsSync(f)) {
     const z = b.w < 32 ? 3 : 2, w = b.w * z, h = b.h * z, roh = Buffer.alloc((w * 4 + 1) * h);

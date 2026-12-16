@@ -86,6 +86,17 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     e.trigger('test', 'editor.action.hideHover', {}); e.trigger('test', 'undo', {}); return r;
   });
   pruefe(/Schaden 1W6\+4/.test(fest.text) && /Gewicht 80 Unzen/.test(fest.text) && fest.breite === 48, `Hilfe zu gegenstände.schwert mit Werten und Bild (${fest.breite} px): ` + fest.text.slice(0, 80));
+  // Monster: Werte, Kämpfe und eine Figur, die sich dreht (animiertes GIF)
+  const mon = await p.evaluate(async () => {
+    const e = monaco.editor.getEditors()[0], m = e.getModel(), z = m.getLineCount() + 1;
+    e.executeEdits('test', [{ range: new monaco.Range(z - 1, m.getLineMaxColumn(z - 1), z - 1, m.getLineMaxColumn(z - 1)), text: '\n# monster.oger' }]);
+    e.focus(); e.setPosition({ lineNumber: z, column: 12 }); e.trigger('test', 'editor.action.showHover', { focus: false });
+    let h; for (let i = 0; i < 40; i++) { h = document.querySelector('.monaco-hover:not(.hidden) .monaco-hover-content'); if (/Kämpfen/.test(h?.textContent || '')) break; await new Promise(r => setTimeout(r, 100)); }
+    const img = h?.querySelector('img'); for (let i = 0; i < 20 && img && !img.naturalWidth; i++) await new Promise(r => setTimeout(r, 100));
+    const r = { text: h?.textContent || 'KEIN HOVER', breite: img?.naturalWidth || 0, gif: /^data:image\/gif/.test(img?.src || '') };
+    e.trigger('test', 'editor.action.hideHover', {}); e.trigger('test', 'undo', {}); return r;
+  });
+  pruefe(/LE 1W20\+30/.test(mon.text) && /Kämpfen/.test(mon.text) && mon.gif && mon.breite === 64, `Hilfe zu monster.oger mit drehender Figur (${mon.breite} px, GIF ${mon.gif}): ` + mon.text.slice(0, 80));
   // namen.json: Zähler über jedem Eintrag, Klick zeigt die Verweise
   await p.click('#ed-dateien button:text-is("namen.json")'); await p.waitForTimeout(1500);
   const zaehler = await p.$$eval('.codelens-decoration', L => L.map(x => x.textContent));
@@ -143,7 +154,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   pruefe(/pistole_klein\.png/.test(await p.textContent('#ed-dateien')) && await p.isVisible('#ed-bild') && /^Neu geladen/.test(await status()), 'Bild per Knopf hochgeladen, Vorschau, neu geladen: ' + await status());
   await bild('bild_hochgeladen');
   await p.evaluate(async () => {
-    const dt = new DataTransfer(); dt.items.add(new File(['dsa_script 1.1\n\nbei zeit_tag\n  ausgabe "Aus einer gezogenen Datei."\n'], 'gezogen.abt'));
+    const dt = new DataTransfer(); dt.items.add(new File(['dsa_script 0.9\n\nbei zeit_tag\n  ausgabe "Aus einer gezogenen Datei."\n'], 'gezogen.abt'));
     const z = document.getElementById('ed-monaco');
     for (const art of ['dragenter', 'dragover']) z.dispatchEvent(new DragEvent(art, { dataTransfer: dt, bubbles: true, cancelable: true }));
     window.ZIEHEN_SICHTBAR = document.getElementById('editor').classList.contains('ziehen');
