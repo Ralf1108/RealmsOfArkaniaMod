@@ -168,17 +168,17 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
     if (g) {
       const n = L.namen[g].find(x => ascii(x[0]) === ascii(p.slice(1).join('.')));
       if (n) { const x = inhaltHilfe(g, n[0], n[1], L, info); return `**${g}.${n[0]}** = ${n[1]}${n[2] ? '\n\ninnerer Name, braucht `nutzt intern`' : ''}` + (x ? '\n\n' + x : ''); }
-      const e = eigen(info, p[p.length - 1]); if (e && GRUPPE_EIGEN[e.art] === ascii(g)) return eigenHilfe(e);
+      const e = eigen(info, p[p.length - 1]); if (e && GRUPPE_EIGEN[e.art] === ascii(g)) return eigenHilfe(e, info);
       return null;
     }
-    const e = eigen(info, p[0]); if (e) return eigenHilfe(e);   // grab.harun: Marke eines eigenen Dungeons
+    const e = eigen(info, p[0]); if (e) return eigenHilfe(e, info);   // grab.harun: Marke eines eigenen Dungeons
     return null;
   }
   if (new RegExp(`^\\s*bei\\s+${wort}\\b`).test(zeile)) { const e = finde(L.ereignis, wort, info); if (e) return ereignisHilfe(e); }
   const b = finde(L.befehl, wort, info); if (b) return befehlHilfe(b, info);
   const m = finde(L.merkerNach, wort, info); if (m) return `**Merker \`${m.name}${m.anzahl[1] > 1 ? '[i, j]' : m.anzahl[0] > 1 ? '[i]' : ''}\`**${m.lesen ? ', nur lesen' : ''}\n\n${m.text}${hinweise(m, info)}`;
   const t = finde(L.teil, wort, info); if (t && /^\s*(öffnen|oeffnen|falle)\b/.test(zeile)) return `**${t.name}** (fertiges Teil einer Truhe)\n\n${t.text}`;
-  const e = eigen(info, wort); if (e) return eigenHilfe(e);
+  const e = eigen(info, wort); if (e) return eigenHilfe(e, info);
   const k = Object.keys(STICHWORT).find(k => ascii(k) === ascii(wort)); if (k) return `**${k}**\n\n${STICHWORT[k]}`;
   return null;
 }
@@ -187,7 +187,19 @@ function befehlHilfe(e, info) { return '```\n' + signatur(e).text + (e.ergebnis 
 function ereignisHilfe(e) {
   return `**bei ${e.name}**${e.nummer ? ` *${e.nummer_text || e.nummer}*` : ''}\n\n${e.wann || ''}` + (e.angaben.length ? `\n\nAngaben: ${e.angaben_text && e.angaben_text !== '–' ? e.angaben_text : e.angaben.join(', ')}` : '') + (e.ergebnis && e.ergebnis !== 'nichts' ? `\n\nErgebnis: ${e.ergebnis}` : '') + (e.intern ? '\n\ninneres Ereignis: braucht `nutzt intern`' : '');
 }
-function eigenHilfe(e) { return '```\n' + e.zeile_text + '\n```\n' + (e.kommentar ? e.kommentar + '\n\n' : '') + `${e.datei}, Zeile ${e.zeile}`; }
+function eigenHilfe(e, info) {   // Kopfzeile, bei Gegenstand, Begleiter und Monster die Werte des Blocks untereinander
+  let w = '';
+  if (/^(gegenstand|begleiter|monster|kennt)$/.test(e.art) && info?.zeilen?.[e.datei]) {
+    const Z = info.zeilen[e.datei], L = [];
+    for (let i = e.zeile; i < Z.length; i++) {
+      const s = Z[i].replace(/\s*#.*$/, ''); if (!s.trim()) continue; if (!/^\s/.test(s)) break;
+      const m = /^ {2}(\S+)(?:\s+(.+))?$/.exec(s); if (!m || /^(bei|wenn|sonst)$/.test(m[1])) continue;
+      L.push([m[1][0].toUpperCase() + m[1].slice(1).replace(/_/g, ' '), m[2] ?? 'ja']);
+    }
+    if (L.length) w = werte(L) + '\n\n';
+  }
+  return '```\n' + e.zeile_text + '\n```\n' + (e.kommentar ? e.kommentar + '\n\n' : '') + w + `${e.datei}, Zeile ${e.zeile}`;
+}
 
 /* --- Texte der Schicksalsklinge: text(n), text2(n), spieltext(n) zeigen in Textdateien von SCHICK.DAT. Die Texte gehören zum Originalspiel,
  * sie werden nur gelesen, nie gespeichert. Welche Datei an einer Stelle geladen ist, entscheidet das Spiel im Lauf: textQuellen() rät es aus dem Skript --- */
@@ -426,6 +438,20 @@ function spielBild(art, nr) {   // {w, h, rgba} oder null; Monster: nr = {fig, b
   for (let i = 0; i < w * h; i++) { const c = pal[px[i] - basis]; if (!c || (art !== 'kopf' && px[i] === basis)) continue; rgba.set([...c, 255], i * 4); }
   return SPIEL.cache[key] = { w, h, rgba };
 }
+function kampfBilder(sprite, richtung) {   // Angriff im Nahkampf wie FANI_prepare_fight_enemy_ani(): g_gfx_ani_index[sprite][21 + Blickrichtung] nennt den Ablauf in ANI.DAT
+  const T = spielTabellen(); if (!T) return null;
+  const e = SPIEL.exe, u16 = i => e[i] | e[i + 1] << 8, s8 = v => v << 24 >> 24, tab = u16(EXE_DS + 0x2555 + sprite * 4); if (!tab) return null;
+  const ab = (u16(EXE_DS + tab + 2 * (21 + richtung)) << 16 >> 16), a = spielOrdnerDatei(216); if (ab < 0 || !a) return null;
+  const n = a[0] | a[1] << 8; if (ab >= n) return null;
+  let o = n + 2; for (let i = 0; i < ab; i++) o += a[2 + i];
+  const c = a.subarray(o, o + a[2 + ab]), fig = e[0x018680 + sprite * 5 + c[0]]; if (fig === 255) return null;
+  const B = [];   // je Schritt drei Bytes: Bild, dx, dy; negative Bilder sind Befehle (-1 Ende, -9 Klang, -5 Waffe)
+  for (let i = 1; i + 2 < c.length; i += 3) { const nv = s8(c[i]); if (nv === -1) break; if (nv < 0) continue; const b = spielBild('monster', { fig, bild: nv }); if (b) B.push({ ...b, dx: s8(c[i + 1]), dy: s8(c[i + 2]) }); }
+  if (!B.length) return null;
+  const st = spielBild('monster', { fig: e[0x018680 + sprite * 5], bild: richtung }); if (st) B.unshift({ ...st, dx: 0, dy: 0 }, { ...st, dx: 0, dy: 0 }), B.push({ ...st, dx: 0, dy: 0 }, { ...st, dx: 0, dy: 0 });
+  const x0 = Math.min(0, ...B.map(b => b.dx)), y0 = Math.min(0, ...B.map(b => b.dy)), w = Math.max(...B.map(b => b.dx + b.w)) - x0, h = Math.max(...B.map(b => b.dy + b.h)) - y0;
+  return B.map(b => { const rgba = new Uint8Array(w * h * 4); for (let y = 0; y < b.h; y++) rgba.set(b.rgba.subarray(y * b.w * 4, (y + 1) * b.w * 4), ((y + b.dy - y0) * w + b.dx - x0) * 4); return { w, h, rgba }; });
+}
 function gifAnimation(bilder, zoom, pause) {   // animiertes GIF aus gleich großen {w, h, rgba}, vergrößert, pause in 1/100 s. Durchsichtig = Farbe 0
   const w = bilder[0].w * zoom, h = bilder[0].h * zoom, farben = [[0, 0, 0]], nr = new Map(), B = [];
   const idx = bilder.map(b => { const x = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let s = 0; s < w; s++) { const q = ((y / zoom | 0) * b.w + (s / zoom | 0)) * 4; if (!b.rgba[q + 3]) continue;
@@ -454,62 +480,70 @@ function gifAnimation(bilder, zoom, pause) {   // animiertes GIF aus gleich gro�
 }
 const unzen = u => u >= 40 ? `${u} Unzen (${(u / 40).toFixed(u % 40 ? 1 : 0).replace('.', ',')} Stein)` : `${u} Unzen`;
 const geld = h => [[100, 'D'], [10, 'S'], [1, 'H']].reduce((r, [w, z]) => { const n = Math.floor(h / w); h -= n * w; return n ? r.concat(n + ' ' + z) : r; }, []).join(' ') || '0';
-const probe = a => a.map(x => ATTR[x] || '?').join('/');
+const probe = a => a.map(x => ATTR[x] || '?').join(' / ');
+const ATTR_LANG = ['Mut', 'Klugheit', 'Charisma', 'Fingerfertigkeit', 'Gewandtheit', 'Intuition', 'Körperkraft'];
+const werte = L => L.filter(Boolean).map(([k, v]) => `${k}: **${v}**`).join('  \n');   // ein Wert je Zeile: Name, Doppelpunkt, Wert
 function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
   const g = ascii(gruppe), H = L.inhalt?.[g === 'gegenstaende' ? 'gegenstaende' : g] || {}, k = ascii(name);
   let h = H[k] || H[name]; if (h?.wie) h = H[ascii(h.wie)] || H[h.wie] || h;
   const T = spielTabellen(), R = [], bild = (art, n) => { const b = spielBild(art, n), u = b && info.rohBildUrl?.(`${art}_${typeof n === 'object' ? n.fig + '_' + n.bild : n}`, b); return u ? `![${name}](${u})` : ''; };
   const text = () => { if (h?.text) R.push(h.text); for (const f of ['wirkung', 'im_spiel']) if (h?.[f]) R.push(h[f]); if (h?.nutzen) R.push(`*Im Abenteuer:* ${h.nutzen}`); if (h?.unsicher) R.push(`*Unsicher:* ${h.unsicher}`); };
+  const vz = v => (v >= 0 ? '+' : '') + v;
   if (g === 'talente') {
     const t = T?.talente[nr];
-    if (t) R.push(t[0] || t[1] || t[2] ? `Probe: **${probe(t.slice(0, 3))}**, höchstens ${t[3]} Steigerungen je Stufe` : `Kampftalent: keine Probe auf drei Eigenschaften, höchstens ${t[3]} Steigerung je Stufe`);
+    if (t) R.push(werte([['Probe', t[0] || t[1] || t[2] ? probe(t.slice(0, 3)) : 'keine, Kampftalent'], ['Steigerungen je Stufe', `höchstens ${t[3]}`]]));
     text();
   } else if (g === 'zauber') {
     const z = T?.zauber[nr];
-    if (z && nr) R.push(`Probe: **${probe(z.slice(1, 4))}** · ${HERKUNFT[z[0]] || '?'} · ${z[4] < 0 ? 'Kosten veränderlich' : z[4] + ' AsP'} · ${z[5] < 0 ? 'nicht im Kampf' : z[5] > 0 ? 'nur im Kampf' : 'im Kampf und außerhalb'}` +
-      (z[5] >= 0 ? ` · Ziel im Kampf: ${ZIEL[z[7]] || '?'}${z[7] ? z[8] > 0 ? ', auf Entfernung' : ', nur Nachbarfeld' : ''}` : ''));
+    if (z && nr) R.push(werte([['Probe', probe(z.slice(1, 4))], ['Herkunft', HERKUNFT[z[0]] || '?'], ['Kosten', z[4] < 0 ? 'veränderlich' : z[4] + ' AsP'],
+      ['Wann', z[5] < 0 ? 'nicht im Kampf' : z[5] > 0 ? 'nur im Kampf' : 'im Kampf und außerhalb'],
+      z[5] >= 0 && ['Ziel im Kampf', (ZIEL[z[7]] || '?') + (z[7] ? z[8] > 0 ? ', auf Entfernung' : ', nur Nachbarfeld' : '')]]));
     text();
   } else if (g === 'gegenstaende') {
     const d = gegenstandDaten(nr), b = d && bild('gegenstand', d.bild);
     if (b) R.push(b);
     text();
     if (d && T) {
-      const z = [];
+      const z = [], art = [];
       if (d.waffe) {
         const w = T.waffen[d.werte];
-        z.push(`**${WAFFENART[d.art] || 'Waffe'}**`);
+        art.push(WAFFENART[d.art] || 'Waffe');
         if (w) {
-          z.push(`Schaden ${w[0]}W6${w[1] ? (w[1] > 0 ? '+' : '') + w[1] : ''}`);
-          if (w[2] !== 99) z.push(`KK-Zuschlag ab ${w[2]}`);
-          z.push(`BF ${w[3]}`);
-          if (w[5] || w[6]) z.push(`AT ${w[5] >= 0 ? '+' : ''}${w[5]} / PA ${w[6] >= 0 ? '+' : ''}${w[6]}`);
+          z.push(['Schaden', `${w[0]}W6${w[1] ? vz(w[1]) : ''}`]);
+          if (w[2] !== 99) z.push(['KK-Zuschlag ab', w[2]]);
+          z.push(['Bruchfaktor', w[3]]);
+          if (w[5] || w[6]) z.push(['Attacke', vz(w[5])], ['Parade', vz(w[6])]);
           const f = w[4] >= 0 && T.fern[w[4]];
-          if (f) { const r = f[0].slice ? f : f; const mods = f.slice(0, 7), weit = mods.reduce((m, v, i) => v !== -99 ? i : m, -1);
-            z.push(`Reichweite bis ${ENTFERNUNG[weit] || '?'}`, `Schaden je Entfernung ${mods.filter(v => v !== -99).map(v => (v >= 0 ? '+' : '') + v).join(' / ')}`, `Grundzuschlag der Probe ${f[7]}`); }
+          if (f) { const mods = f.slice(0, 7), weit = mods.reduce((m, v, i) => v !== -99 ? i : m, -1);
+            z.push(['Reichweite', 'bis ' + (ENTFERNUNG[weit] || '?')], ['Schaden je Entfernung', mods.filter(v => v !== -99).map(vz).join(' / ')], ['Grundzuschlag der Probe', f[7]]); }
         }
       }
-      if (d.ruestung) { const r = T.ruestung[d.werte]; z.push(`**Rüstung** am ${RUESTPLATZ[d.art] || 'Körper'}`); if (r) z.push(`RS ${r[0]}`, `BE ${r[1]}`); }
-      if (d.nahrung) z.push(`**${d.art ? 'Essen' : 'Getränk'}**, sättigt ${d.werte} %`);
-      if (d.kraut) z.push(`**${d.art ? 'Trank' : 'Kraut oder Gift'}**`);
-      if (d.benutzbar && !d.kraut) { const u = T.benutzbar[d.werte]; z.push('benutzbar' + (u && d.magisch && u[0] > 1 ? `, ${u[0]} Ladungen` : '')); }
-      if (d.magisch) z.push('magisch');
-      if (d.stapel) z.push('stapelbar');
-      if (d.persoenlich) z.push('lässt sich nicht ablegen');
-      z.push(`Gewicht ${unzen(d.gewicht)}`, `Preis ${geld(d.preis)}`);
-      R.push(z.join(' · '));
+      if (d.ruestung) { const r = T.ruestung[d.werte]; art.push('Rüstung am ' + (RUESTPLATZ[d.art] || 'Körper')); if (r) z.push(['Rüstungsschutz', r[0]], ['Behinderung', r[1]]); }
+      if (d.nahrung) { art.push(d.art ? 'Essen' : 'Getränk'); z.push(['Sättigt', d.werte + ' %']); }
+      if (d.kraut) art.push(d.art ? 'Trank' : 'Kraut oder Gift');
+      if (d.benutzbar && !d.kraut) { const u = T.benutzbar[d.werte]; art.push('benutzbar'); if (u && d.magisch && u[0] > 1) z.push(['Ladungen', u[0]]); }
+      if (d.magisch) art.push('magisch');
+      if (d.stapel) art.push('stapelbar');
+      if (d.persoenlich) art.push('lässt sich nicht ablegen');
+      R.push(werte([art.length && ['Art', art.join(', ')], ...z, ['Gewicht', unzen(d.gewicht)], ['Preis', geld(d.preis)]]));
     }
   } else if (g === 'monster') {
     const m = monsterDaten(nr), fig = m && T && SPIEL.exe[0x018680 + m.figur * 5];   // g_gfxtab_figures_main[sprite][0], Bild 0 bis 3 = Blickrichtung
     if (fig) {   // dreht sich: die vier Blickrichtungen nacheinander
       const B = [0, 1, 2, 3].map(i => spielBild('monster', { fig, bild: i })).filter(Boolean), roh = B[0] && { ...B[0], gif: B.every(x => x.w === B[0].w && x.h === B[0].h) ? gifAnimation(B, 2, 45) : null };
-      const u = roh && info.rohBildUrl?.(`monster_${fig}${roh.gif ? '_dreht' : '_0'}`, roh); if (u) R.push(`![${name}](${u})`);
+      const u = roh && info.rohBildUrl?.(`monster_${fig}${roh.gif ? '_dreht' : '_0'}`, roh);
+      const K = kampfBilder(m.figur, 1), ka = K && { ...K[0], gif: gifAnimation(K, 2, 15) }, uk = ka && info.rohBildUrl?.(`monster_${m.figur}_angriff`, ka);   // daneben: der Angriff
+      if (u) R.push(`![${name}](${u})` + (uk ? ` ![Angriff](${uk})` : ''));
     }
     text();
-    if (m) R.push(`**Eigenschaften:** ${m.eigenschaften.map((v, k) => `${ATTR[k]} ${wuerfel(v)}`).join(' · ')}`);
-    const mz = m ? monsterZauber(m.zauberbuch) : []; if (mz.length) R.push(`**Zauber:** ${mz.join(', ')}`);
-    if (m) R.push([`LE ${wuerfel(m.le)}`, m.ae ? `AE ${wuerfel(m.ae)}` : '', `RS ${m.rs}`, `AT ${m.at} / PA ${m.pa}`, `${m.attacken > 1 ? m.attacken + ' Attacken, ' : ''}Schaden ${wuerfel(m.schaden1)}${m.schaden2 && m.attacken > 1 ? ' und ' + wuerfel(m.schaden2) : ''}`,
-      m.schuesse ? `${m.schuesse} Schüsse, ${wuerfel(m.schuss)}` : '', m.wuerfe ? `${m.wuerfe} Würfe, ${wuerfel(m.wurf)}` : '', `MR ${wuerfel(m.mr)}`, `BP ${m.bp}`, `Stufe ${m.stufe}`, `${m.ap} AP`,
-      `Größe ${GROESSE[m.groesse] || m.groesse}`, m.tier ? 'Tier' : '', m.flucht ? `flieht bei LE ${m.flucht}` : ''].filter(Boolean).join(' · '));
+    if (m) {
+      R.push(werte([['Lebensenergie', wuerfel(m.le)], m.ae && ['Astralenergie', wuerfel(m.ae)], ['Rüstungsschutz', m.rs], ['Attacke', m.at], ['Parade', m.pa],
+        m.attacken > 1 && ['Attacken je Runde', m.attacken], ['Schaden', wuerfel(m.schaden1) + (m.schaden2 && m.attacken > 1 ? ' und ' + wuerfel(m.schaden2) : '')],
+        m.schuesse && ['Schüsse', `${m.schuesse}, Schaden ${wuerfel(m.schuss)}`], m.wuerfe && ['Würfe', `${m.wuerfe}, Schaden ${wuerfel(m.wurf)}`],
+        ['Magieresistenz', wuerfel(m.mr)], ['Bewegung', m.bp], ['Stufe', m.stufe], ['Abenteuerpunkte', m.ap], ['Größe', GROESSE[m.groesse] || m.groesse], m.tier && ['Art', 'Tier'], m.flucht && ['Flieht bei LE', m.flucht]]));
+      R.push('**Eigenschaften**  \n' + werte(m.eigenschaften.map((v, k) => [ATTR_LANG[k], wuerfel(v)])));
+      const mz = monsterZauber(m.zauberbuch); if (mz.length) R.push('**Zauber**  \n' + mz.join('  \n'));
+    }
     const K = m && kaempfe(), mit = K ? K.filter(k => k.gegner.includes(nr)) : [];
     if (mit.length) {
       const gg = Object.keys(L.namen).find(x => ascii(x) === 'gegenstaende'), gn = new Map((L.namen[gg] || []).map(x => [x[1], x[0]]));

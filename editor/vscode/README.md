@@ -19,7 +19,7 @@ Hat das Skript einen Fehler, ist er im Text rot unterstrichen, und das Spiel lä
 | **Farben** | Befehle, Stichwörter, Texte, Kommentare und Namen wie `gegenstände.seil` |
 | **Vorschläge** (Strg+Leertaste) | Befehle mit ihren Angaben, Merker, eigene Namen. Nach `gegenstände.` die Gegenstände, nach `texte.` die eigenen Texte, nach `bei ` die Ereignisse. Nur was die Fassung des Abenteuers (`dsa_script 0.9`) kennt |
 | **Hilfe unter der Maus** | zu jedem Befehl, Merker und Ereignis, dazu die Angaben beim Tippen von `(` und `,` |
-| **Hilfe zu Namen des Spiels** | `talente.klettern`: Probe und Einsatz im Spiel. `zauber.ignifaxius_flammenstrahl`: Probe, Kosten, Wirkung. `gegenstände.schwert`: Bild, Art, Schaden, BF, Gewicht, Preis. `monster.oger`: Figur, die sich dreht, Kampfwerte, Eigenschaften, Zauber, Kämpfe der Schicksalsklinge samt Beute. `gesichter.…`: das Porträt. Ebenso Eigenschaften, Krankheiten, Götter, Heldentypen |
+| **Hilfe zu Namen des Spiels** | `talente.klettern`: Probe und Einsatz im Spiel. `zauber.ignifaxius_flammenstrahl`: Probe, Kosten, Wirkung. `gegenstände.schwert`: Bild, Art, Schaden, BF, Gewicht, Preis. `monster.oger`: Figur, die sich dreht, daneben ihr Angriff, Kampfwerte, Eigenschaften, Zauber, Kämpfe der Schicksalsklinge samt Beute. `gesichter.…`: das Porträt. Ebenso Eigenschaften, Krankheiten, Götter, Heldentypen |
 | **Eigene Texte, Namen, Bilder** | über `texte.x` der Text samt Übersetzungen, über `ressourcen.x` das Bild |
 | **Gehe zu** (F12) | eigene Funktionen, Merker, Orte, `lade "datei"`, Einträge in `texte_de.json`, `namen.json`, `ressourcen.json` |
 | **Alle Verweise** (Umschalt+F12) | wo ein Text, Name oder Bild benutzt wird. Über jedem Eintrag in den JSON-Dateien steht die Zahl |

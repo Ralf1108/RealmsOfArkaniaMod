@@ -48,7 +48,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.click('#los');
   await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 });
   pruefe(await p.evaluate(() => monaco.editor.getModels()[0]?.uri.path === '/start.abt'), 'Monaco zeigt start.abt');
-  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(',') === 'start.abt,dorf.json,keller.json,namen.json,texte_de.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
+  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(',') === 'start.abt,dorf.json,hilfe_ansehen.abt,keller.json,namen.json,texte_de.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
   await p.waitForTimeout(5000);
   for (let i = 0; i < 3; i++) { await p.evaluate(t => M._dsa_web_taste(t), ENTER); await p.waitForTimeout(2000); }   // Einleitung weg: die Gruppe steht im Dorf
   if (HANDY) {
@@ -85,7 +85,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     const r = { text: h?.textContent || 'KEIN HOVER', breite: img?.naturalWidth || 0 };
     e.trigger('test', 'editor.action.hideHover', {}); e.trigger('test', 'undo', {}); return r;
   });
-  pruefe(/Schaden 1W6\+4/.test(fest.text) && /Gewicht 80 Unzen/.test(fest.text) && fest.breite === 48, `Hilfe zu gegenstände.schwert mit Werten und Bild (${fest.breite} px): ` + fest.text.slice(0, 80));
+  pruefe(/Schaden: 1W6\+4/.test(fest.text) && /Gewicht: 80 Unzen/.test(fest.text) && fest.breite === 48, `Hilfe zu gegenstände.schwert mit Werten und Bild (${fest.breite} px): ` + fest.text.slice(0, 80));
   // Monster: Werte, Kämpfe und eine Figur, die sich dreht (animiertes GIF)
   const mon = await p.evaluate(async () => {
     const e = monaco.editor.getEditors()[0], m = e.getModel(), z = m.getLineCount() + 1;
@@ -96,7 +96,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     const r = { text: h?.textContent || 'KEIN HOVER', breite: img?.naturalWidth || 0, gif: /^data:image\/gif/.test(img?.src || '') };
     e.trigger('test', 'editor.action.hideHover', {}); e.trigger('test', 'undo', {}); return r;
   });
-  pruefe(/LE 1W20\+30/.test(mon.text) && /Kämpfen/.test(mon.text) && mon.gif && mon.breite === 64, `Hilfe zu monster.oger mit drehender Figur (${mon.breite} px, GIF ${mon.gif}): ` + mon.text.slice(0, 80));
+  pruefe(/Lebensenergie: 1W20\+30/.test(mon.text) && /Kämpfen/.test(mon.text) && mon.gif && mon.breite === 64, `Hilfe zu monster.oger mit drehender Figur (${mon.breite} px, GIF ${mon.gif}): ` + mon.text.slice(0, 80));
   // namen.json: Zähler über jedem Eintrag, Klick zeigt die Verweise
   await p.click('#ed-dateien button:text-is("namen.json")'); await p.waitForTimeout(1500);
   const zaehler = await p.$$eval('.codelens-decoration', L => L.map(x => x.textContent));
