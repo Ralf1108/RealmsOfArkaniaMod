@@ -163,7 +163,14 @@ const FAELLE = [
   // Dungeon
   ['Sonnenkönig', G(start), GUT], ['Eingang in der Wand', G(start, 'eingang eingang, nord', 'eingang 0,0,0, nord'), 'eingang: auf Feld 0,0,0 kann niemand stehen'], ['Ebene fehlt', G(start, 'eingang eingang, nord', 'eingang 2,7,14, nord'), 'eingang: Ebene 2 gibt es nicht, der Dungeon hat 2'],
   ['ohne Eingang', G(start, '  eingang eingang, nord\n', ''), F + 'grab.json: der Dungeon braucht im Skript einen eingang'], ['Truhe daneben', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), 'truhe: auf Feld 0,9,11 steht in der Karte keine Truhe (C)'],
-  ['Truhe ohne Skript', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), H + 'grab.json: Ebene 0, Feld 10,11: zu dieser Truhe steht nichts im Skript'], ['stelle auf der Säule', G(start, '  bilder marmor\n', '  bilder marmor\n  stelle 0,13,1\n    nichts\n'), 'stelle: das Feld 0,13,1 kann niemand betreten'],
+  // eigene Wandbilder: bilder marmor "wand" liest wand/wand_00.png ...
+  ['Wandbilder fehlen', { ...G(start, 'bilder marmor "wand"', 'bilder marmor "leer"'), neu: { 'leer/liesmich.txt': '' } }, F + 'leer/wand_00.png fehlt. Ein Satz Wandbilder hat 58 Bilder, wand_00.png bis wand_57.png'],
+  ['Wandbild falsche Größe', { ...G(start), neu: { 'wand/wand_03.png': png(10, 10) } }, F + 'wand/wand_03.png ist 10 x 10 groß, an dieser Stelle muss es 19 x 117 sein'],
+  ['Wandbilder anderer Satz', G(start, 'bilder marmor "wand"', 'bilder holz "wand"'), F + 'wand/wand_03.png ist 19 x 117 groß, an dieser Stelle muss es 19 x 111 sein'],
+  ['Wandbilder zu bunt', { ...G(start), neu: { 'wand/wand_00.png': png(208, 79, 70) } }, F + 'wand/wand_'],
+  ['Wandbilder mit fremder Datei', { ...G(start), neu: { 'wand/wand_58.png': png(4, 4) } }, H + 'wand/wand_58.png: gehört zu keinem Wandbild und bleibt ungenutzt. Ein Satz hat wand_00.png bis wand_57.png'],
+  ['Wandbilder Ordnername', G(start, 'bilder marmor "wand"', 'bilder marmor "Wand"'), F + 'start.abt, Zeile 102: bilder: der Name eines Unterordners'],
+  ['Truhe ohne Skript', G(start, 'truhe 0,10,11', 'truhe 0,9,11'), H + 'grab.json: Ebene 0, Feld 10,11: zu dieser Truhe steht nichts im Skript'], ['stelle auf der Säule', G(start, '  bilder marmor "wand"\n', '  bilder marmor "wand"\n  stelle 0,13,1\n    nichts\n'), 'stelle: das Feld 0,13,1 kann niemand betreten'],
   ['Weg versperrt', G(grab, '"#######.########",\n      "#####g#.##C#####"', '"################",\n      "#####g#.##C#####"'), H + 'grab.json, Zeile'],
   ['Treppe auf die Säule', G(grab, '"ziel": [1, 2, 1]', '"ziel": [1, 6, 3]'), F + 'grab.json: Treppe auf Feld 0,1,1: am Ziel 1,6,3 kann niemand stehen'],
   // Bildersatz einer Stadt: "bilder" im Stadtplan

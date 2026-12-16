@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Malt die Wandbilder des Wuestengrabs (MARBLESL.NVF).   Aufruf: bilder.py ZIELORDNER
+"""Malt die Wandbilder des Wuestengrabs als wand_00.png bis wand_57.png.   Aufruf: bilder.py ZIELORDNER  (im Abenteuer: wand)
 
 Alles hier ist selbst gezeichnet (Formeln, keine Bilder aus dem Spiel). Nur Anzahl, Groesse und Umriss der 58 Bilder
 folgen dem Marmor-Satz, damit die Anzeigeroutinen unveraendert bleiben."""
@@ -128,7 +128,14 @@ def alle():
         s[22+i] = rahmen(22+i, h); s[31+i] = tuer(31+i, h); s[34+i] = tuer(34+i, h, True); s[45+i] = treppe(45+i, h, False); s[48+i] = treppe(48+i, h, True); s[51+i] = obelisk(51+i, h); s[55+i] = truhe(55+i, h)
     for i in range(4): s[37+i] = grube(37+i, 1 - .15 * i, False); s[41+i] = grube(41+i, 1 - .15 * i, True)
     s[54] = pfosten(54, 1.); return [b.px() for b in s]
+def png(pfad, p):
+    """Bildpunkte 128 = durchsichtig, 128 + k = Farbe k der Palette, als PNG mit Alpha (ohne fremde Pakete)"""
+    import zlib
+    h, w = p.shape; f = np.array([[c * 255 // 63 for c in x] + [255] for x in PAL], np.uint8); f[0] = 0; rgba = f[p.astype(int) - 128]
+    roh = b''.join(b'\0' + rgba[y].tobytes() for y in range(h))
+    st = lambda a, d: struct.pack('>I', len(d)) + a + d + struct.pack('>I', zlib.crc32(a + d) & 0xffffffff)
+    pfad.write_bytes(b'\x89PNG\r\n\x1a\n' + st(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + st(b'IDAT', zlib.compress(roh, 9)) + st(b'IEND', b''))
 if __name__ == '__main__':
-    P = alle(); kopf = struct.pack('<BH', 5, 58); leib = b''
-    for p in P: kopf += struct.pack('<HHI', p.shape[1], p.shape[0], p.size); leib += p.tobytes()
-    (D / 'MARBLESL.NVF').write_bytes(kopf + leib + struct.pack('<H', 64) + bytes(c for f in PAL for c in f)); print('MARBLESL.NVF', len(kopf + leib) + 194)
+    D.mkdir(parents=True, exist_ok=True)
+    for i, p in enumerate(alle()): png(D / f'wand_{i:02d}.png', p)
+    print('58 Wandbilder nach', D)

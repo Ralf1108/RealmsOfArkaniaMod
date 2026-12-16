@@ -163,6 +163,10 @@ const char *welt_dateiname(int index)
 	if (o && o->datei) return mit_endung(o->datei, text ? "LTX" : "DAT");
 	if (welt_stadtbild(index) && (d = welt_stadtbilder())) { static char z[140]; snprintf(z, sizeof(z), "%s/%s", d, g_fnames_v302de[index]); return z; }
 	for (i = 0; i < 3; i++) if (index > dungeon[i].ab && index <= dungeon[i].ab + 15 && (d = skript_dungeondatei(index - dungeon[i].ab))) return mit_endung(d, dungeon[i].endung);
+	if (index == ARCHIVE_FILE_SHIPSL_NVF || index == ARCHIVE_FILE_MARBLESL_NVF || index == ARCHIVE_FILE_STONESL_NVF) {	/* eigene Wandbilder des Dungeons, gebaut in daten.c */
+		const struct skript_dungeon *const k = skript_dungeon(gs_dungeon_id); const int stil = index == ARCHIVE_FILE_SHIPSL_NVF ? 0 : index == ARCHIVE_FILE_MARBLESL_NVF ? 1 : 2;
+		if (k && k->wand && k->bilder == stil) { static char z[80]; snprintf(z, sizeof(z), "%s/%s", k->wand, g_fnames_v302de[index]); return z; }
+	}
 	return g_fnames_v302de[welt_dateinummer(index)];
 }
 

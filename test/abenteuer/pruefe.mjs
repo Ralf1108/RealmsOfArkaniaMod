@@ -109,7 +109,7 @@ else if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs');
 else if (hat('pruefung')) { const { pruefung } = await import('./pruefung.mjs'); pruefung(); }
 else if (hat('neuladen')) { const { neuladen } = await import('./neuladen.mjs'); await neuladen(o => lade(ZIEL, true, o), laufzeitfehler, `${HIER}/umstellung/alt`, `${HIER}/umstellung/neu`); }
 else if (hat('umstellung')) { const { umstellung } = await import('./umstellung.mjs'); await umstellung(v => lade(ZIEL, true, `${HIER}/umstellung/${v}`), laufzeitfehler); }
-else if (hat('daten')) { const { datentest } = await import('./daten.mjs'); datentest((await lade(ZIEL)).M); }
+else if (hat('daten')) { const { datentest } = await import('./daten.mjs'); await datentest((await lade(ZIEL)).M, () => lade(ZIEL, true, `${HIER}/../../abenteuer/sonnenkoenig`)); }
 else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(o => lade(ZIEL, undefined, o ?? SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }
 else if (hat('zeige')) {
   const i = process.argv.indexOf('--zeige'), [art, a, b, s] = process.argv.slice(i + 1), r = (await lade(ZIEL)).lauf(art, +a, +b, +s, true);

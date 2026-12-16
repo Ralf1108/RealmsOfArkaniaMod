@@ -21,7 +21,7 @@ Stand 16.12.2026. Die Sprache beschreibt das Abenteuer, nicht das Spiel von heut
 | Seewege und Herbergen am Weg | fehlen für eigene Orte |
 | Eigene Kampfplätze | nicht vorgesehen, es gibt 251 |
 
-Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern. Was jedes Bild erfüllen muss: [bilder.md](bilder.md).
+Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern, für sie gibt es seit 1.1 auch PNG in einem Unterordner. Was jedes Bild erfüllen muss: [bilder.md](bilder.md).
 
 ## Technische Grenzen
 

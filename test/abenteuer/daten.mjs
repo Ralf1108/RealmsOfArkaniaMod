@@ -31,7 +31,7 @@ const FAELLE = [
   ['dungeon', GRAB, '        {"x": 11, "y": 3, "blick": "nord"},\n', '', 'helden: genau 7 Plätze, hier sind es 6'],
   ['kaempfe', '{"kämpfe": [{"nummer": 5, "kampfplatz": 6, "gegner": [{"art": "oger", "x": 5, "y": 5, "blick": "süd"}], "helden": [' + [1, 2, 3, 4, 5, 6, 7].map(x => `{"x": ${x}, "y": 1, "blick": "nord"}`) + ']}]}', '', '', ''],
 ];
-export function datentest(M) {
+export async function datentest(M, grab) {
   const rufe = (art, json) => { const a = M.stringToNewUTF8(art), b = M.stringToNewUTF8(json), r = M.UTF8ToString(M._daten(a, b)); return r; };
   let schlecht = 0;
   for (const [art, davor, suche, ersatz, soll, viele] of FAELLE) {
@@ -53,6 +53,12 @@ export function datentest(M) {
     rufe('dungeon', GRAB); for (const e of ['DNG', 'DDT', 'DTX']) gleich('grab.' + e, holen('probe.' + e), alt('grab.' + e));
     const l = alt('KAEMPFE.LST'); for (let k = 0; k * 218 < l.length; k++) gleich('Kampf ' + l.readUInt16LE(k * 218), holen(k, M._daten_kampf_lies), l.subarray(k * 218 + 2, k * 218 + 218));
   }
+  // Wandbilder des Wüstengrabs: aus wand/wand_00.png ... muss dasselbe Bild werden wie aus der alten MARBLESL.NVF (Farben dürfen anders nummeriert sein)
+  if (grab) { const G = (await grab()).M, name = G.stringToNewUTF8('wand/MARBLESL.NVF'), n = G._daten_eigen_lies(name, 0, 0), z = G.stringToNewUTF8('x'.repeat(n)); G._daten_eigen_lies(name, z, n);
+    const zeigen = d => { const k = d.readUInt16LE(1); let o = 3 + 8 * k; const bilder = []; for (let i = 0; i < k; i++) { const l = d.readUInt32LE(7 + 8 * i); bilder.push([d.readUInt16LE(3 + 8 * i), d.readUInt16LE(5 + 8 * i), d.subarray(o, o + l)]); o += l; }
+      const pal = d.subarray(o + 2); return bilder.map(([b, h, p]) => b + 'x' + h + ':' + [...p].map(v => v === 128 ? '-' : [...pal.subarray(3 * (v - 128), 3 * (v - 128) + 3)].join('.')).join(',')).join('|'); };
+    const ist = zeigen(Buffer.from(G.HEAPU8.subarray(z, z + n))), soll = (await import('node:crypto')).createHash('sha256').update(ist).digest('hex');
+    if (soll !== 'aada55113a6e4b2b968d5336ebef9ff45e500a3a46bae294071ae5614f7ca190') { schlecht++; console.log(`Wandbilder: ${n} Bytes, zeigen nicht dasselbe wie die alte MARBLESL.NVF`); } else console.log(`Wandbilder aus PNG: ${n} Bytes, zeigen dasselbe wie die alte MARBLESL.NVF`); }
   console.log(`Beispiele aus der Doku: ${beispiele}`);
   console.log(`Daten: ${FAELLE.length} Fälle ${schlecht ? 'NICHT BESTANDEN (' + schlecht + ')' : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
 }

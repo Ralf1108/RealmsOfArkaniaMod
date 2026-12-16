@@ -353,6 +353,24 @@ static void ein_satz(const char *ordner, const char *u)
 	closedir(d);
 	if (!gibt) { snprintf(w, sizeof(w), "%s", u); hinweis(q, "Unterordner ohne Bilddatei einer Stadt"); }
 }
+/* Unterordner mit Wandbildern eines Dungeons (bilder marmor "wand")? Dann nur fremde Dateien darin melden, die Bilder prueft daten.c */
+static int wandsatz(const char *ordner, const char *u)
+{
+	static const int anzahl[3] = { 58, 58, 61 }; const struct skript_dungeon *k; char pfad[4400], *w = NULL; int i, n = 0, nr; DIR *d; struct dirent *e; struct skript_quelle q;
+
+	for (i = 1; i <= 15; i++) if ((k = skript_dungeon(i)) && k->wand && !strcmp(k->wand, u)) { w = k->wand; if (anzahl[(int)k->bilder] > n) n = anzahl[(int)k->bilder]; }
+	if (!w) return 0;
+	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, u);
+	if (!(d = opendir(pfad))) return 1;
+	while ((e = readdir(d))) {
+		static char z[140]; char rest;
+		if (e->d_name[0] == '.') continue;
+		if (sscanf(e->d_name, "wand_%2d.pn%c", &nr, &rest) == 2 && rest == 'g' && strlen(e->d_name) == 11 && nr < n) continue;
+		snprintf(z, sizeof(z), "%s/%s", u, e->d_name); q.datei = z; q.zeile = 0;
+		hinweis(q, "gehört zu keinem Wandbild und bleibt ungenutzt. Ein Satz hat wand_00.png bis wand_%02d.png", n - 1);
+	}
+	closedir(d); return 1;
+}
 static void stadtbilder(const char *ordner)
 {
 	const struct skript_ort *o; const char *u; char pfad[4400]; int i; DIR *d, *s; struct dirent *e; struct skript_quelle q;
@@ -366,7 +384,7 @@ static void stadtbilder(const char *ordner)
 	while ((e = readdir(d))) {
 		if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle")) continue;
 		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name);
-		if ((s = opendir(pfad))) { closedir(s); ein_satz(ordner, e->d_name); }
+		if ((s = opendir(pfad))) { closedir(s); if (!wandsatz(ordner, e->d_name)) ein_satz(ordner, e->d_name); }
 	}
 	closedir(d);
 }

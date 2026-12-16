@@ -424,6 +424,12 @@ EMSCRIPTEN_KEEPALIVE int daten_lies(const char *name, uint8_t *ziel)	/* dieselbe
 	uint32_t l = 0; const int h = daten_datei(name, &l); if (h == -1) return -1;
 	l = (uint32_t)read(h, ziel, l); close(h); return (int)l;
 }
+EMSCRIPTEN_KEEPALIVE int daten_eigen_lies(const char *name, uint8_t *ziel, int platz)	/* wie daten_lies, ohne Zwischendatei, -1 = gibt es nicht, sonst die Laenge */
+{
+	const uint8_t *b; int i, n; const char *e;
+	for (i = 0; (e = daten_eigene(i, &b, &n)); i++) if (!strcmp(e, name)) { if (ziel) memcpy(ziel, b, (size_t)(n < platz ? n : platz)); return n; }
+	return -1;
+}
 EMSCRIPTEN_KEEPALIVE int daten_kampf_lies(int i, uint8_t *ziel) { int n; const uint8_t *k = daten_kampf(i, &n); if (!k) return -1; memcpy(ziel, k, sizeof(struct fight)); return n; }
 
 /* Pruefung der Skriptsprache (sprache.mjs): Text laden, Ereignis zeit_tag ausfuehren */

@@ -85,6 +85,46 @@ static int ortsbild(const char *pfad, uint8_t *ziel)
 	return 1;
 }
 
+/* ---------- Wandbilder eines Dungeons als PNG: <ordner>/wand_00.png ... ----------
+ * Zahl und Groesse der Bilder wie im Satz des Spiels, den der Dungeon nennt (gezaehlt in SCHICK.DAT, Dateien 181 bis 183).
+ * Daraus entsteht dieselbe Datei wie SHIPSL.NVF, MARBLESL.NVF oder STONESL.NVF: Art 5, ungepackt, Bildpunkte 128 = durchsichtig,
+ * 129 bis 191 = Farbe 1 bis 63, am Ende 64 Farben. Alle Bilder eines Satzes teilen sich die 63 Farben. */
+static const struct { int n; unsigned char masse[61][2]; } wandsatz[3] = {
+	{ 58, { { 208, 79 }, { 208, 56 }, { 208, 56 }, { 19, 111 }, { 19, 111 }, { 170, 111 }, { 102, 67 }, { 56, 37 }, { 19, 135 }, { 34, 109 }, { 23, 65 }, { 12, 38 }, { 20, 46 }, { 12, 38 }, { 19, 135 }, { 34, 109 }, { 23, 65 }, { 12, 38 }, { 20, 46 }, { 12, 38 }, { 19, 111 }, { 19, 111 }, { 170, 111 }, { 102, 67 }, { 56, 37 }, { 19, 135 }, { 34, 109 }, { 23, 65 }, { 12, 38 }, { 20, 46 }, { 12, 38 }, { 117, 87 }, { 71, 53 }, { 41, 29 }, { 117, 87 }, { 71, 53 }, { 41, 29 }, { 98, 21 }, { 57, 12 }, { 24, 11 }, { 62, 12 }, { 83, 11 }, { 49, 5 }, { 27, 11 }, { 27, 5 }, { 100, 109 }, { 54, 55 }, { 28, 32 }, { 168, 21 }, { 101, 14 }, { 20, 15 }, { 98, 81 }, { 58, 51 }, { 31, 27 }, { 83, 123 }, { 108, 75 }, { 54, 38 }, { 27, 19 } } },	/* holz */
+	{ 58, { { 208, 79 }, { 208, 56 }, { 208, 56 }, { 19, 117 }, { 19, 117 }, { 170, 117 }, { 102, 70 }, { 56, 37 }, { 19, 133 }, { 34, 119 }, { 23, 71 }, { 10, 38 }, { 23, 45 }, { 17, 37 }, { 19, 133 }, { 34, 119 }, { 23, 71 }, { 9, 36 }, { 23, 45 }, { 17, 37 }, { 19, 117 }, { 19, 117 }, { 170, 117 }, { 102, 69 }, { 56, 37 }, { 19, 133 }, { 34, 119 }, { 23, 71 }, { 9, 38 }, { 23, 41 }, { 17, 32 }, { 117, 91 }, { 71, 55 }, { 38, 30 }, { 117, 91 }, { 69, 55 }, { 38, 32 }, { 98, 21 }, { 57, 12 }, { 24, 11 }, { 62, 12 }, { 83, 11 }, { 49, 5 }, { 27, 11 }, { 27, 5 }, { 119, 106 }, { 70, 63 }, { 38, 33 }, { 119, 105 }, { 70, 63 }, { 39, 34 }, { 49, 103 }, { 28, 60 }, { 14, 30 }, { 52, 129 }, { 62, 56 }, { 31, 28 }, { 15, 14 } } },	/* marmor */
+	{ 61, { { 208, 79 }, { 208, 56 }, { 208, 56 }, { 19, 111 }, { 19, 111 }, { 170, 111 }, { 102, 67 }, { 56, 37 }, { 19, 135 }, { 34, 109 }, { 23, 65 }, { 12, 38 }, { 20, 46 }, { 12, 38 }, { 19, 135 }, { 34, 109 }, { 23, 65 }, { 12, 38 }, { 20, 46 }, { 12, 38 }, { 19, 111 }, { 19, 111 }, { 170, 111 }, { 103, 67 }, { 57, 37 }, { 19, 135 }, { 34, 109 }, { 23, 65 }, { 12, 38 }, { 20, 46 }, { 12, 38 }, { 101, 77 }, { 61, 48 }, { 35, 26 }, { 101, 77 }, { 61, 48 }, { 35, 26 }, { 92, 17 }, { 47, 10 }, { 21, 14 }, { 46, 9 }, { 90, 16 }, { 48, 7 }, { 15, 13 }, { 41, 7 }, { 89, 63 }, { 57, 38 }, { 35, 25 }, { 91, 62 }, { 59, 39 }, { 33, 21 }, { 78, 125 }, { 48, 70 }, { 23, 35 }, { 124, 133 }, { 82, 71 }, { 48, 43 }, { 21, 18 }, { 56, 37 }, { 102, 67 }, { 148, 111 } } },	/* stein */
+};
+const char *ressourcen_wandbilder(const char *ordner, int stil, uint8_t **nvf, int32_t *laenge, char *datei, size_t platz)
+{
+	int i, j, b, h, farben = 1, n = wandsatz[stil].n; uint32_t pal[64] = { 0 }; int32_t summe = 0, ort; uint8_t *z;
+
+	for (i = 0; i < n; i++) summe += wandsatz[stil].masse[i][0] * wandsatz[stil].masse[i][1];
+	if (!(z = calloc((size_t)(3 + 8 * n + summe + 2 + 64 * 3), 1))) abort();
+	z[0] = 5; z[1] = (uint8_t)n; z[2] = 0; ort = 3 + 8 * n;
+	for (i = 0; i < n; i++) {
+		const int w = wandsatz[stil].masse[i][0], hh = wandsatz[stil].masse[i][1]; char pfad[4400]; uint8_t *bild;
+		snprintf(datei, platz, "wand_%02d.png", i); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, datei);
+		if (!(bild = lies(pfad, &b, &h))) { free(z); if (!strcmp(meldung, "lässt sich nicht öffnen")) snprintf(meldung, sizeof(meldung), "fehlt. Ein Satz Wandbilder hat %d Bilder, wand_00.png bis wand_%02d.png", n, n - 1); return meldung; }
+		if (b != w || h != hh) { snprintf(meldung, sizeof(meldung), "ist %d x %d groß, an dieser Stelle muss es %d x %d sein", b, h, w, hh); stbi_image_free(bild); free(z); return meldung; }
+		z[3 + 8 * i] = (uint8_t)w; z[4 + 8 * i] = (uint8_t)(w >> 8); z[5 + 8 * i] = (uint8_t)hh; z[6 + 8 * i] = (uint8_t)(hh >> 8);
+		z[7 + 8 * i] = (uint8_t)(w * hh); z[8 + 8 * i] = (uint8_t)(w * hh >> 8); z[9 + 8 * i] = (uint8_t)(w * hh >> 16); z[10 + 8 * i] = 0;
+		for (j = 0; j < w * hh; j++) {
+			const uint8_t *const q = bild + 4 * j; const uint32_t c = (uint32_t)(q[0] >> 2) << 12 | (uint32_t)(q[1] >> 2) << 6 | (q[2] >> 2); int k;
+			if (q[3] < 128) { z[ort + j] = 128; continue; }
+			for (k = 1; k < farben && pal[k] != c; k++) { }
+			if (k == farben) {
+				if (farben == 64) { snprintf(meldung, sizeof(meldung), "bringt die Wandbilder über 63 Farben. Alle Bilder eines Satzes teilen sich 63 Farben und Durchsichtig. Umwandeln mit: python abenteuer/wandbilder.py farben <Ordner>"); stbi_image_free(bild); free(z); return meldung; }
+				pal[farben++] = c;
+			}
+			z[ort + j] = (uint8_t)(128 + k);
+		}
+		stbi_image_free(bild); ort += w * hh;
+	}
+	z[ort] = 64; z[ort + 1] = 0; ort += 2;
+	for (i = 0; i < 64; i++) { z[ort++] = (uint8_t)(pal[i] >> 12 & 63); z[ort++] = (uint8_t)(pal[i] >> 6 & 63); z[ort++] = (uint8_t)(pal[i] & 63); }
+	datei[0] = 0; *nvf = z; *laenge = ort; return NULL;
+}
+
 /* Portraet: 1024 Bytes nach ziel, Farben 0x20 bis 0x3f. 0 = Fehler in meldung */
 static int kopf(const char *pfad, uint8_t *ziel)
 {

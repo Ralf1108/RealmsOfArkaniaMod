@@ -67,7 +67,7 @@ Die Dungeonwände dürfen größer sein als im Original, dafür hat das Basissys
 
 ## PNG
 
-**Gebaut für Ortsbilder, Porträts, Gegenstände und die Landkarte:** [Eigene Bilder und Porträts](bilder.md#eigene-bilder-und-porträts). Stadtbilder gehen über `abenteuer/stadtbilder.py` als PNG mit Farbtabelle, das Spiel liest dann NVF. Für alle übrigen Bildplätze ist PNG **geplant**. Die Regeln dafür stehen hier, damit Bilder von Anfang an passen:
+**Gebaut für Ortsbilder, Porträts, Gegenstände, die Landkarte und die Wandbilder der Dungeons:** [Eigene Bilder und Porträts](bilder.md#eigene-bilder-und-porträts), [Wandbilder](#wandbilder-der-dungeons). Stadtbilder gehen über `abenteuer/stadtbilder.py` als PNG mit Farbtabelle, das Spiel liest dann NVF. Für alle übrigen Bildplätze ist PNG **geplant**. Die Regeln dafür stehen hier, damit Bilder von Anfang an passen:
 
 - Name wie der Bildplatz, mit `.png`, zum Beispiel `karte.png`. Bei mehreren Bildern nummeriert: `wand_00.png` bis `wand_57.png`.
 - Die Größe muss genau stimmen. Sonst meldet die Prüfung einen **Fehler** mit dem Sollmaß.
@@ -78,13 +78,26 @@ Die Dungeonwände dürfen größer sein als im Original, dafür hat das Basissys
 
 ## Wandbilder der Dungeons
 
-Eigene Wandbilder ersetzen einen der drei Sätze des Spiels. Die Datei heißt wie das Original, im Skript steht beim Dungeon `bilder` mit dem passenden Wort:
+Das Spiel hat drei Sätze Wandbilder: Holz, Marmor und Stein. Im Skript wählt `bilder` beim Dungeon einen davon. Ab `dsa_script 1.1` darf dahinter ein Unterordner stehen, dann kommen die Bilder als PNG aus diesem Ordner:
 
-| Datei | `bilder` |
-|---|---|
-| `SHIPSL.NVF` | `holz` |
-| `MARBLESL.NVF` | `marmor` |
-| `STONESL.NVF` | `stein` |
+```
+dungeon grab "grab"
+  bilder marmor "wand"
+```
+
+- Im Ordner liegen `wand_00.png` bis `wand_57.png`, bei `stein` bis `wand_60.png`. Was jedes Bild zeigt, steht in der Tabelle unten.
+- Jedes Bild hat genau die Größe des Bildes im gewählten Satz. Sonst meldet die Prüfung einen **Fehler** mit dem Sollmaß. `holz`, `marmor` und `stein` haben verschiedene Maße, das Wort bestimmt also, welche gelten, und wie das Spiel die Bilder anordnet.
+- Alle Bilder zusammen haben höchstens 63 Farben, dazu kommt „durchsichtig“: jeder Punkt mit Alpha unter 128. Mehr Farben sind ein **Fehler**. `python abenteuer/wandbilder.py farben <Ordner>` bringt alle Bilder auf gemeinsame 63 Farben (überschreibt sie).
+- Beim Laden baut das Spiel daraus im Speicher die Datei, die es sonst aus `SCHICK.DAT` liest (`SHIPSL.NVF`, `MARBLESL.NVF` oder `STONESL.NVF`). Diese Datei taucht nirgends auf. Die Farben nummeriert es in der Reihenfolge, in der sie vorkommen; im Spiel kann jede Farbe noch je nach Licht abgedunkelt werden.
+- Einen Satz des Spiels als Vorlage zum Übermalen auspacken: `python abenteuer/wandbilder.py auspacken marmor <Ordner>`. Das sind Originaldaten, nur für dich, nicht veröffentlichen.
+- Mehrere Dungeons dürfen denselben Ordner nennen. Andere Dateien im Ordner meldet die Prüfung als Hinweis.
+- Neu laden im laufenden Spiel (F9, Editor) baut die Bilder neu, sie gelten beim nächsten Betreten des Dungeons.
+
+Das Wüstengrab (`abenteuer/sonnenkoenig`) nutzt das. Seine Bilder malt `abenteuer/sonnenkoenig/quelle/bilder.py` mit Formeln: `python abenteuer/sonnenkoenig/quelle/bilder.py abenteuer/sonnenkoenig/wand`.
+
+**Geprüft:** Aus den 58 PNG des Wüstengrabs baut das Spiel eine Datei, die Punkt für Punkt dieselben Farben zeigt wie die frühere `MARBLESL.NVF` (`pruefe.mjs --daten`), die Lösung läuft durch den Dungeon. **Nicht geprüft:** `holz` und `stein` mit eigenen Bildern im Spiel angesehen.
+
+**Der ältere Weg, ohne PNG:** Eine Datei mit dem Namen des Originals im Ordner des Abenteuers (`MARBLESL.NVF` zu `bilder marmor`) ersetzt den Satz aus `SCHICK.DAT` für alle Dungeons mit diesem Wort. Der Name muss so heißen, weil das Spiel die Wandbilder über die Nummer der Datei in `SCHICK.DAT` lädt (Nummer 181 Holz, 182 Stein, 183 Marmor, `seg028.c`), nicht über einen Namen. Auf diesem Weg dürfen die Bilder auch größer sein als im Spiel.
 
 Aufbau der Datei, alle Zahlen Little Endian:
 
@@ -115,4 +128,4 @@ Die Reihenfolge der 58 Bilder. Drei Bilder bedeuten dasselbe in drei Entfernunge
 | 54 | Türpfosten von der Seite |
 | 55 bis 57 | Truhe |
 
-Die Maße müssen zu denen des Spiels passen. Sie stehen in der Liste `MASSE` in [abenteuer/sonnenkoenig/quelle/bilder.py](../../abenteuer/sonnenkoenig/quelle/bilder.py). Dieses Programm malt einen vollständigen Satz und taugt als Vorlage: `python abenteuer/sonnenkoenig/quelle/bilder.py abenteuer/sonnenkoenig`.
+Die Maße je Satz stehen in `Nativ/abenteuer/ressourcen.c` (Tabelle `wandsatz`, gezählt in `SCHICK.DAT`), die von Marmor auch in der Liste `MASSE` in [abenteuer/sonnenkoenig/quelle/bilder.py](../../abenteuer/sonnenkoenig/quelle/bilder.py). Am einfachsten sieht man sie an einem ausgepackten Satz. `stein` hat drei Bilder mehr (58 bis 60), was sie zeigen, ist nicht untersucht.

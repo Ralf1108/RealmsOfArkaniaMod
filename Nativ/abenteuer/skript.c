@@ -869,7 +869,14 @@ static void dungeon_block(void)
 				eintrag_block(eintrag_neu(EV_dungeon_bilder, d, 0)); continue;
 			}
 			for (i = 0; i < 3 && !ist(art[i]); i++) { }
-			if (i == 3) fehler("bilder: holz, marmor oder stein"); k.bilder = i; lies(); zeilenende();
+			if (i == 3) fehler("bilder: holz, marmor oder stein"); k.bilder = i; lies();
+			if (tok == T_TEXT) {	/* eigene Wandbilder: Unterordner mit wand_00.png ..., gezeichnet wie dieser Satz */
+				const char *p; if (fassung < 101) fehler("bilder mit eigenem Ordner gibt es erst ab dsa_script 1.1");
+				for (p = tok_text; *p && (islower((unsigned char)*p) || isdigit((unsigned char)*p) || *p == '_'); p++) { }
+				if (*p || !tok_text[0] || strlen(tok_text) > 40) fehler("bilder: der Name eines Unterordners, nur Kleinbuchstaben, Ziffern und _, höchstens 40 Zeichen");
+				k.wand = kopie(tok_text, (int)strlen(tok_text)); lies();
+			}
+			zeilenende();
 		} else if (nimm("abblenden")) { k.abblenden = 1; zeilenende(); }
 		else fehler("in einem Dungeon gibt es nur eingang, ausgang, bilder, abblenden, schritt, stelle, truhe und kampftext, nicht %s", tok_text);
 	}

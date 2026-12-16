@@ -49,7 +49,7 @@ int skript_sichern(char *ziel, int platz);				/* eigene Merker als Text, je Zeil
 void skript_lesen(const char *quelle);					/* unbekannte Namen zaehlen nicht, fehlende behalten ihren Anfangswert */
 int32_t *skript_herkunft(void);						/* 5 Werte im Spielstand: woher die Gruppe den Dungeon betrat, siehe skript_befehle.c. NULL = kein eigenstaendiges Abenteuer */
 struct skript_quelle { const char *datei; int zeile; };			/* Stelle im Skript, fuer Meldungen */
-struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; struct skript_quelle q; };	/* x, y, blick, ebene */
+struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; char *wand; struct skript_quelle q; };	/* wand: Unterordner mit eigenen Wandbildern als PNG (ab 1.1), sonst NULL */	/* x, y, blick, ebene */
 const int32_t *skript_beginn(void);					/* 13 Werte der Zeile beginn oder NULL */
 void skript_marke(const char *ort, const char *name, int32_t feld);	/* daten.c: Marke in einer Karte, heisst im Skript ort.name */
 struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */

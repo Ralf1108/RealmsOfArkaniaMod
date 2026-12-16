@@ -629,6 +629,14 @@ const char *daten_laden_versuch(const char *ordner)
 		w = lies_json(t); dungeon(w, n); weg(w); free(t);
 	}
 	if ((t = inhalt(ordner, "kaempfe"))) { w = lies_json(t); nur_kaempfe(w); weg(w); free(t); }
+	for (i = 1; i <= 15; i++) {	/* eigene Wandbilder als PNG: daraus die Datei des Spiels, welt_dateiname() lenkt im Dungeon dorthin */
+		static const char *const satz[3] = { "SHIPSL", "MARBLESL", "STONESL" }; const struct skript_dungeon *const k = skript_dungeon(i);
+		char pfad[4400], d[40], name[64]; uint8_t *nvf; int32_t l; const char *f; struct puffer z;
+		if (!k || !k->wand) continue;
+		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, k->wand);
+		if ((f = ressourcen_wandbilder(pfad, k->bilder, &nvf, &l, d, sizeof(d)))) { snprintf(meldung, sizeof(meldung), "%s/%s %s", k->wand, d, f); return meldung; }
+		snprintf(name, sizeof(name), "%s/%s", k->wand, satz[(int)k->bilder]); z.b = nvf; z.n = z.platz = l; ersetzen = 1; ablegen(name, "NVF", z); ersetzen = 0;	/* beim Neuladen der neue Stand */
+	}
 	return NULL;
 }
 void daten_laden(const char *ordner) { if (daten_laden_versuch(ordner)) { fprintf(stderr, "Skript: %s\n", meldung); exit(1); } }

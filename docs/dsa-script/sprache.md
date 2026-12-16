@@ -73,7 +73,7 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 | `truhe ebene,x,y` | Block, siehe [Truhen](#truhen) |
 | `kampftext (kampf)` | Block: vor jedem Kampf in diesem Dungeon, `kampf` ist seine Nummer |
 | `schritt` | Block: nach jedem Schritt, auf jedem Feld. Meist reicht `stelle` |
-| `bilder holz`, `marmor`, `stein` | Aussehen der Wände |
+| `bilder holz`, `marmor`, `stein` | Aussehen der Wände. Ab 1.1 mit Unterordner eigener PNG: `bilder marmor "wand"`, siehe [Wandbilder](bilder-technik.md#wandbilder-der-dungeons) |
 | `bilder` als Block | ab 1.1: welcher der drei Sätze gerade gilt, `zurück "marmor"`. Ohne `zurück` gilt die Zeile `bilder`, sonst Stein. Das Spiel fragt bei jedem Schritt, ein Wechsel wirkt sofort |
 | `abblenden` | Bild beim Betreten langsam aufblenden |
 
