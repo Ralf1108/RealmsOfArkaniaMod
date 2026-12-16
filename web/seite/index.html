@@ -72,11 +72,13 @@
   <ul id="liste"></ul>
   <p><label for="abenteuer">Abenteuer</label><br><select id="abenteuer"></select></p>
   <p><label class="knopf"><input type="file" id="zipwahl" accept=".zip,application/zip"><span>Eigenes Abenteuer als ZIP wählen</span></label></p>
+  <p id="gemerkt" hidden><span id="gemerkt-text"></span> <button id="gemerkt-weg">Stand verwerfen</button></p>
   <p><label><input type="checkbox" id="mit-editor"> Editor neben dem Spiel: Abenteuer ändern, neu laden, als ZIP herunterladen</label></p>
   <p id="hinweis" hidden>Eigenes Abenteuer mit der Gruppe aus dem Spielstand START. Seine Spielstände liegen getrennt vom Hauptspiel. Deine Spieldateien brauchst du trotzdem.</p>
   <p id="introzeile"><label><input type="checkbox" id="intro"> Intro zeigen</label></p>
   <p><button id="los" disabled>Spiel starten</button> <button id="weg">Dateien und Spielstände löschen</button></p>
   <p id="meldung" role="status">Lade …</p>
+  <div id="nachher" hidden><p id="nachher-text"></p><p><button id="nachher-neu">Neu starten</button> <button id="nachher-zip">Abenteuer als ZIP herunterladen</button></p></div>
 </main>
 <section id="spiel" hidden>
   <div id="buehne"><canvas id="canvas" tabindex="0" aria-label="Spielbild"></canvas></div>

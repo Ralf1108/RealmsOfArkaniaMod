@@ -4036,4 +4036,6 @@ extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_tasten_am_bild(void) { SDL_SetHint(
 extern "C" int dsa_platform_sync_savegames(void) { EM_ASM({ if (Module.sichern) Module.sichern(); }); return 0; }
 /* Fuer Tests: Zeitpunkt des letzten Bildes */
 extern "C" EMSCRIPTEN_KEEPALIVE unsigned dsa_web_letztes_bild_ms(void) { return g_last_present_ms; }
+/* Fuer Tests: Spiel beenden wie beim Schliessen des Fensters (SDL_QUIT, siehe oben: exit(0)) */
+extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_beenden(void) { SDL_Event q; SDL_zero(q); q.type = SDL_QUIT; SDL_PushEvent(&q); }
 #endif

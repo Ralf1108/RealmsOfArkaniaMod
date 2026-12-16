@@ -5,7 +5,7 @@ const ORDNER = '/spiel';
 const PFLICHT = ['SCHICK.DAT', 'SCHICKM.EXE', 'GAMES.NAM'];
 const KANN = { 'DSAGEN.DAT': 'Heldengenerator', 'INTRODAT.VOL': 'Intro' };
 const NUTZEN = /^(SCHICK\.DAT|SCHICKM\.EXE|DSAGEN\.DAT|GEN\.EXE|INTRO_E\.OVL|INTRODAT\.(DIR|VOL|SND)|TRACK\d\d\.OGG|.*\.(NVF|CHR|GAM|NAM|CFG|AD))$/;
-let M, laeuft = false, ABENTEUER = [];
+let M, laeuft = false, ABENTEUER = [], AKTIV = null, MIT_EDITOR = false, VERAENDERT = false;
 
 const melde = t => { $('meldung').textContent = t; };
 const syncen = laden => new Promise((ok, f) => M.FS.syncfs(laden, e => e ? f(e) : ok()));
@@ -45,7 +45,26 @@ function groesse() {
 }
 
 const gewaehlt = () => ABENTEUER[$('abenteuer').selectedIndex];
-function abenteuerZeigen() { const a = gewaehlt(); $('hinweis').hidden = !a?.eigen; $('introzeile').hidden = !!a?.eigen; }
+function abenteuerZeigen() {
+  const a = gewaehlt(); $('hinweis').hidden = !a?.eigen; $('introzeile').hidden = !!a?.eigen;
+  $('gemerkt').hidden = !a?.gemerkt; if (a?.gemerkt) $('gemerkt-text').textContent = `Bearbeiteter Stand vom ${new Date(a.gemerkt).toLocaleString('de-DE')}, ${a.zip.length} Dateien. Er bleibt in diesem Browser, bis du ihn verwirfst.`;
+}
+
+/* --- bearbeiteter Stand im Browser (IndexedDB): nach jedem Speichern im Editor, für den Neustart mit diesem Stand --- */
+const lager = art => new Promise((ok, f) => { const r = indexedDB.open('dsa-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('stand'); r.onerror = () => f(r.error); r.onsuccess = () => { const t = r.result.transaction('stand', art); t.onerror = () => f(t.error); ok(t.objectStore('stand')); }; });
+const anfrage = r => new Promise((ok, f) => { r.onsuccess = () => ok(r.result); r.onerror = () => f(r.error); });
+const standLesen = async () => anfrage((await lager('readonly')).get('zuletzt'));
+const standVerwerfen = async () => anfrage((await lager('readwrite')).delete('zuletzt'));
+async function standMerken(a) {
+  const { ordner, ergaenzt, eigen } = a, titel = a.grundtitel || a.titel;
+  await anfrage((await lager('readwrite')).put({ ordner, titel, ergaenzt, eigen, zeit: Date.now(), dateien: abenteuerDateien('/abenteuer/' + ordner) }, 'zuletzt'));
+}
+function standAufnehmen(s) {
+  ABENTEUER = ABENTEUER.filter(x => !x.gemerkt);
+  ABENTEUER.push({ ordner: s.ordner, grundtitel: s.titel, titel: `${s.titel} (bearbeitet, ${new Date(s.zeit).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })})`, eigen: s.eigen, ergaenzt: s.ergaenzt, dateien: s.dateien.map(d => d.name), zip: s.dateien, gemerkt: s.zeit });
+  $('abenteuer').replaceChildren(...ABENTEUER.map(x => new Option(x.titel)));
+  $('abenteuer').selectedIndex = ABENTEUER.length - 1; $('mit-editor').checked = true; abenteuerZeigen();
+}
 
 // Skripte und Dateien des Abenteuers in den Speicher legen, nicht zu den Spieldateien
 async function abenteuerLaden(a) {
@@ -68,7 +87,7 @@ async function abenteuerLaden(a) {
 async function starten() {
   if (laeuft) return;
   laeuft = true;
-  const a = gewaehlt(); let wahl = [];
+  const a = gewaehlt(); let wahl = []; AKTIV = a;
   try { if (a) { melde('Lade Abenteuer …'); wahl = await abenteuerLaden(a); melde(''); } } catch (e) { laeuft = false; melde('Fehler: ' + e.message); return; }
   $('start').hidden = true; $('spiel').hidden = false;
   if (a && $('mit-editor').checked) editorStarten(a);
@@ -95,7 +114,7 @@ async function zipWaehlen(datei) {
   const text = new TextDecoder().decode(start.daten);
   const ordner = ((vor.split('/').filter(Boolean).pop() || datei.name.replace(/\.zip$/i, '')).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9_-]+/g, '_')) || 'eigenes';
   const titel = /^abenteuer "(.+)"/m.exec(text)?.[1], ergaenzt = /^ergänzt "(.+)"/m.exec(text)?.[1] || null;
-  const a = { ordner, titel: `${titel || ordner} (aus ${datei.name})`, eigen: !!titel, ergaenzt, dateien: L.map(d => d.name), zip: L };
+  const a = { ordner, grundtitel: titel || ordner, titel: `${titel || ordner} (aus ${datei.name})`, eigen: !!titel, ergaenzt, dateien: L.map(d => d.name), zip: L };
   ABENTEUER = ABENTEUER.filter(x => !(x.zip && x.ordner === ordner)); ABENTEUER.push(a);
   $('abenteuer').replaceChildren(...ABENTEUER.map(x => new Option(x.titel)));
   $('abenteuer').selectedIndex = ABENTEUER.length - 1; abenteuerZeigen();
@@ -118,7 +137,20 @@ function zipHerunterladen(a) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// Spiel beendet oder abgestürzt: Editor zu, Ungespeichertes merken, Startseite mit ZIP und Neustart
+async function spielZu() {
+  $('spiel').hidden = true; $('start').hidden = false; $('los').disabled = true;
+  if (MIT_EDITOR && AKTIV) {
+    try { if (Editor.allesSchreiben().length) VERAENDERT = true; if (VERAENDERT) await standMerken(AKTIV); } catch (e) { console.warn('Stand nicht gemerkt', e); }
+    document.body.classList.remove('mit-editor', 'editor-zu'); $('editor').hidden = true;
+  }
+  $('nachher').hidden = false; $('nachher-zip').hidden = !(MIT_EDITOR && AKTIV);
+  $('nachher-text').textContent = MIT_EDITOR && VERAENDERT ? 'Deine Änderungen am Abenteuer sind in diesem Browser gemerkt. Neu starten nimmt diesen Stand.' : '';
+  $('nachher').scrollIntoView({ block: 'end' });
+}
+
 function editorStarten(a) {
+  MIT_EDITOR = true;
   M._dsa_web_tasten_am_bild();   // Tasten nur am Spielbild, sonst liest das Spiel mit, was im Editor getippt wird
   $('canvas').addEventListener('pointerdown', () => $('canvas').focus());
   document.body.classList.add('mit-editor', 'editor-zu'); $('editor').hidden = false;
@@ -127,7 +159,7 @@ function editorStarten(a) {
   document.querySelector('#leiste [data-editor]').hidden = false;
   document.querySelector('#leiste [data-editor]').addEventListener('click', () => umschalten(false));
   $('ed-zum-spiel').addEventListener('click', () => umschalten(true));
-  Editor.starten({ M, ordner: '/abenteuer/' + a.ordner, titel: a.titel, herunterladen: () => zipHerunterladen(a) })
+  Editor.starten({ M, ordner: '/abenteuer/' + a.ordner, titel: a.titel, herunterladen: () => zipHerunterladen(a), veraendert: () => { VERAENDERT = true; standMerken(a).catch(e => console.warn('Stand nicht gemerkt', e)); } })
     .catch(e => { $('ed-status').textContent = 'Editor geht nicht: ' + e.message; $('ed-status').className = 'schlecht'; });
 }
 
@@ -135,13 +167,14 @@ function editorStarten(a) {
   try {
     const FEHLER = [];
     M = await Schick({ canvas: $('canvas'), preRun: [m => { m.ENV.DSA_FENSTER = '3'; }], print: t => { console.log(t); Editor.ausgabe(t); }, printErr: t => { FEHLER.push(t); console.warn(t); Editor.ausgabe(t); },
-      onExit: async c => { await syncen(false); $('spiel').hidden = true; $('start').hidden = false; $('los').disabled = true; melde(`Das Spiel wurde beendet (${c}).\n${FEHLER.slice(-3).join('\n')}\nZum Neustart die Seite neu laden.`); },
-      onAbort: g => { $('spiel').hidden = true; $('start').hidden = false; melde('Das Spiel ist abgestürzt: ' + g); } });
+      onExit: async c => { await syncen(false); await spielZu(); melde(c ? `Das Spiel wurde mit Fehler beendet (${c}).\n${FEHLER.slice(-3).join('\n')}` : 'Das Spiel wurde beendet.'); },
+      onAbort: async g => { await spielZu(); melde('Das Spiel ist abgestürzt: ' + g); } });
     window.M = M;
     M.FS.mkdir(ORDNER); M.FS.mount(M.IDBFS, {}, ORDNER);
     await syncen(true);
     ABENTEUER = await (await fetch('abenteuer/liste.json')).json();
     $('abenteuer').replaceChildren(...ABENTEUER.map(a => new Option(a.titel)));
+    const s = await standLesen().catch(() => null); if (s) standAufnehmen(s);
     abenteuerZeigen(); zeigeListe(); melde('');
   } catch (e) { melde('Fehler: ' + e); }
 })();
@@ -150,6 +183,13 @@ for (const id of ['ordner', 'dateien']) $(id).addEventListener('change', e => ei
 $('los').addEventListener('click', starten);
 $('zipwahl').addEventListener('change', e => { if (e.target.files[0]) zipWaehlen(e.target.files[0]).catch(f => melde('Fehler: ' + f.message)); e.target.value = ''; });
 $('abenteuer').addEventListener('change', abenteuerZeigen);
+$('gemerkt-weg').addEventListener('click', async () => {
+  if (!confirm('Den bearbeiteten Stand verwerfen? Vorher als ZIP herunterladen, wenn du ihn behalten willst.')) return;
+  await standVerwerfen(); ABENTEUER = ABENTEUER.filter(x => !x.gemerkt);
+  $('abenteuer').replaceChildren(...ABENTEUER.map(x => new Option(x.titel))); abenteuerZeigen(); melde('Verworfen.');
+});
+$('nachher-zip').addEventListener('click', () => zipHerunterladen(AKTIV));
+$('nachher-neu').addEventListener('click', () => location.reload());
 $('weg').addEventListener('click', async () => {
   if (!confirm('Alle Spieldateien und Spielstände in diesem Browser löschen?')) return;
   const leeren = p => { for (const n of M.FS.readdir(p)) { if (n === '.' || n === '..') continue; const q = p + '/' + n; if (M.FS.isDir(M.FS.stat(q).mode)) { leeren(q); M.FS.rmdir(q); } else M.FS.unlink(q); } };

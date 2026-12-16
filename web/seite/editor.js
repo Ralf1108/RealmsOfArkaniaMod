@@ -4,7 +4,7 @@
 const Editor = (() => {
   const $ = id => document.getElementById(id);
   const TEXT = /\.(abt|json|txt|md)$/i, BILD = /\.png$/i;
-  let M, ordner, optionen, ed, L, info, monaco, offen = null, warten = false, geaendertSeitZip = false;
+  let M, ordner, optionen, ed, L, info, monaco, offen = null, warten = false;
   const modelle = new Map();   // Name relativ zum Ordner -> {model, gespeichert}
 
   const status = (t, art = '') => { const s = $('ed-status'); s.textContent = t; s.className = art; };
@@ -76,7 +76,7 @@ const Editor = (() => {
     const offeneAenderung = [...modelle.keys()].filter(geaendert);
     if (!offeneAenderung.length) { status('Nichts geändert.'); return; }
     for (const n of offeneAenderung) { const e = modelle.get(n); M.FS.writeFile(pfad(n), e.model.getValue()); e.gespeichert = e.model.getAlternativeVersionId(); }
-    geaendertSeitZip = true; liste();
+    liste(); optionen.veraendert?.();
     neuLaden(`${offeneAenderung.join(', ')} gespeichert.`);
   }
   function neuLaden(was) {
@@ -99,7 +99,7 @@ const Editor = (() => {
       const e = modelle.get(d.name);
       if (e) { e.model.setValue(new TextDecoder().decode(daten)); e.gespeichert = e.model.getAlternativeVersionId(); }
     }
-    geaendertSeitZip = true; infoNeu();
+    optionen.veraendert?.(); infoNeu();
     zeigen(L[L.length - 1].name);
     neuLaden(`${L.map(d => d.name).join(', ')} hochgeladen.`);
   }
@@ -125,7 +125,7 @@ const Editor = (() => {
   async function zipHolen() {
     const ungesichert = [...modelle.keys()].filter(geaendert);
     if (ungesichert.length && !confirm(`Nicht gespeichert: ${ungesichert.join(', ')}. Trotzdem herunterladen (ohne diese Änderungen)?`)) return;
-    optionen.herunterladen(); geaendertSeitZip = false;
+    optionen.herunterladen();
   }
 
   function neueDatei() {
@@ -222,7 +222,14 @@ const Editor = (() => {
     });
   }
 
-  // opt: {M, ordner, titel, herunterladen()}
+  // Spiel beendet: Ungespeichertes in den Speicher schreiben, ohne neu zu laden; gibt die Namen zurück
+  function allesSchreiben() {
+    const L = [...modelle.keys()].filter(geaendert);
+    for (const n of L) { const e = modelle.get(n); M.FS.writeFile(pfad(n), e.model.getValue()); e.gespeichert = e.model.getAlternativeVersionId(); }
+    return L;
+  }
+
+  // opt: {M, ordner, titel, herunterladen(), veraendert()}
   async function starten(opt) {
     optionen = opt; M = opt.M; ordner = opt.ordner;
     $('ed-titel').textContent = opt.titel;
@@ -236,7 +243,8 @@ const Editor = (() => {
     status('Ändern, dann Speichern (Strg+S). Das Spiel lädt das Abenteuer neu.');
   }
 
-  addEventListener('beforeunload', e => { if ([...modelle.keys()].some(geaendert) || geaendertSeitZip) { e.preventDefault(); e.returnValue = ''; } });
+  // Gespeichertes merkt sich start.js im Browser (Neustart mit diesem Stand), nur Ungespeichertes ginge verloren
+  addEventListener('beforeunload', e => { if ([...modelle.keys()].some(geaendert)) { e.preventDefault(); e.returnValue = ''; } });
   $('ed-speichern').onclick = () => speichern();
   $('ed-zip').onclick = () => zipHolen();
   $('ed-neu').onclick = () => neueDatei();
@@ -247,5 +255,5 @@ const Editor = (() => {
   ziel.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }, true);
   ziel.addEventListener('dragleave', () => { if (!--ziehen) ziel.classList.remove('ziehen'); });
   ziel.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); e.stopPropagation(); ziehen = 0; ziel.classList.remove('ziehen'); hochladen(e.dataTransfer.files); }, true);
-  return { starten, ausgabe, geaendert: () => [...modelle.keys()].some(geaendert) };
+  return { starten, ausgabe, allesSchreiben, geaendert: () => [...modelle.keys()].some(geaendert) };
 })();

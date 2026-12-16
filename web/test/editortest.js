@@ -142,6 +142,28 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   const vor = await p.evaluate(() => M._dsa_web_letztes_bild_ms()); await p.waitForTimeout(1500);
   pruefe(await p.evaluate(v => M._dsa_web_letztes_bild_ms() !== v, vor) && !(await p.isVisible('#start')), 'Spiel läuft weiter');
   await bild('ende');
+
+  // 9. Spiel beenden: Editor zu, Ungespeichertes gemerkt, ZIP und Neustart mit diesem Stand
+  await p.evaluate(() => { const e = monaco.editor.getEditors()[0], m = monaco.editor.getModel(monaco.Uri.from({ scheme: 'abenteuer', path: '/start.abt' })); e.setModel(m); m.applyEdits([{ range: new monaco.Range(1, 1, 1, 1), text: '# ungespeichert beim Beenden\n' }]); });
+  await p.evaluate(() => M._dsa_web_beenden());
+  await p.waitForFunction(() => !document.getElementById('nachher').hidden, null, { timeout: 15000 }).catch(() => {});
+  pruefe(await p.isVisible('#start') && !(await p.isVisible('#editor')) && await p.isVisible('#nachher-neu') && /gemerkt/.test(await p.textContent('#nachher-text')), 'Beendet: Startseite, Editor zu, Stand gemerkt: ' + await p.textContent('#nachher-text'));
+  await bild('beendet');
+  const [dl2] = await Promise.all([p.waitForEvent('download'), p.click('#nachher-zip')]);
+  const ziel2 = path.join(BILDER, 'editor_beendet.zip'); await dl2.saveAs(ziel2);
+  pruefe(/ungespeichert beim Beenden/.test(py(`import zipfile; print(zipfile.ZipFile(r'${ziel2.replace(/\\/g, '/')}').read('vorlage/start.abt').decode('utf-8')[:40])`).toString()), 'ZIP nach dem Beenden, mit der ungespeicherten Änderung');
+  await p.click('#nachher-neu');
+  await p.waitForFunction(() => window.M && !document.getElementById('gemerkt').hidden, null, { timeout: 120000 }).catch(() => {});
+  const gewaehlt = await p.evaluate(() => document.getElementById('abenteuer').selectedOptions[0]?.text);
+  pruefe(/Der Keller der Witwe \(bearbeitet/.test(gewaehlt) && await p.isChecked('#mit-editor'), 'nach Neu starten: bearbeiteter Stand gewählt, Editor an: ' + gewaehlt);
+  await bild('neustart_seite');
+  await p.click('#los');
+  await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 }).catch(() => {});
+  const neu = await p.evaluate(() => monaco.editor.getModels().find(m => m.uri.path === '/start.abt')?.getValue() || '');
+  pruefe(/ungespeichert beim Beenden/.test(neu) && /Ein neuer Tag im Dorf/.test(neu) && /pistole_klein\.png/.test(await p.textContent('#ed-dateien')), 'Neustart mit diesem Stand: Änderungen und hochgeladene Dateien da');
+  await p.waitForTimeout(3000); await bild('neustart_spiel');
+  pruefe(await p.isVisible('#canvas') && !(await p.isVisible('#start')), 'Spiel läuft nach dem Neustart');
+  await p.evaluate(async () => { await new Promise((ok, f) => { const r = indexedDB.deleteDatabase('dsa-editor'); r.onsuccess = ok; r.onerror = f; r.onblocked = ok; }); });   // aufräumen
   await b.close();
   pruefe(!fehler.length, 'keine Fehler der Seite' + (fehler.length ? ': ' + fehler.join('\n') : ''));
   console.log(gut ? 'Editor: BESTANDEN' : 'Editor: NICHT BESTANDEN');

@@ -33,7 +33,9 @@ Auf der Startseite „Editor neben dem Spiel“ ankreuzen: rechts Monaco (der Ed
 - Speichern (Strg+S) schreibt in den Speicher des Spiels (`/abenteuer/<ordner>`) und ruft `_dsa_web_neuladen` auf, das wie F9 wirkt. Das Spiel lädt an der nächsten ruhigen Stelle neu (Ort oder Dungeon, kein Kampf). Seine Ausgabe „Neu geladen“ oder „Neu laden: Fehler …“ wird zur Statuszeile, ein Fehler mit Zeile zur roten Marke.
 - Hochladen: Knopf „Hochladen“ oder Dateien in den Editor ziehen (Bilder, Skripte, JSON). Gleicher Name ersetzt nach Rückfrage, danach lädt das Spiel neu. Nur Dateien, keine Ordner. Kleine Bilder zeigt die Vorschau vergrößert in ganzen Schritten.
 - Nach jedem Neuladen steht im Spiel drei Sekunden lang „NEU GELADEN.“ in der Ortszeile, dann wieder der Ortsname (`neuladen.c`, gilt auch für F9 und das Beobachten in der Windows-Fassung).
-- „ZIP herunterladen“: der Stand im Speicher als `<ordner>.zip`, darin der Ordner. Änderungen bleiben nur bis zum Neuladen der Seite, die Seite warnt davor.
+- „ZIP herunterladen“: der Stand im Speicher als `<ordner>.zip`, darin der Ordner.
+- Gemerkter Stand: nach jedem Speichern oder Hochladen legt `start.js` alle Dateien des Abenteuers in IndexedDB (`dsa-editor`, Schlüssel `zuletzt`, nur ein Stand). Beim Laden der Seite steht er als „… (bearbeitet, Datum)“ in der Liste, schon gewählt, Editor an, mit Knopf „Stand verwerfen“. Er überlebt also auch versehentliches Neuladen; die Seite warnt nur noch bei ungespeicherten Änderungen im Editor.
+- Spiel beendet (auch abgestürzt): Editor zu, Ungespeichertes wird in den Speicher geschrieben und gemerkt. Die Startseite bietet „Neu starten“ (lädt die Seite neu, Emscripten läuft nach `exit` nicht wieder an) und „Abenteuer als ZIP herunterladen“. Die letzten Fehlerzeilen zeigt sie nur bei einem Ende mit Fehler.
 - „Eigenes Abenteuer als ZIP wählen“ (Startseite, auch ohne Editor): `seite/zip.js` liest ZIP mit oder ohne Packen (deflate über `DecompressionStream`) und schreibt ungepackt. `start.abt` darf in einem Ordner der ZIP liegen, der wird zum Namen des Abenteuers; `quelle/` und tiefere Ordner fallen weg wie beim Bauen. `ergänzt` holt das andere Abenteuer vom Server.
 - Mit Editor nimmt nur das Spielbild Tasten an (`_dsa_web_tasten_am_bild`, setzt den SDL-Hint vor `main`).
 
@@ -44,7 +46,7 @@ Gelernt (geprüft):
 - `TextDecoder('ibm850')` gibt es im Browser nicht.
 - `python -m http.server` bricht unter Playwright manchmal ab (Verbindung zurückgesetzt, WASM nicht geladen). Ein kleiner Node-Server hält.
 
-Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Ausblenden, Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, den Hinweis im Spiel (Ortszeile vorher und nachher), Hochladen per Knopf und per Ziehen, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Bestanden in PC- und Handygröße am 16.12.2026. Ungeprüft: Firefox, Safari, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
+Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Ausblenden, Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, den Hinweis im Spiel (Ortszeile vorher und nachher), Hochladen per Knopf und per Ziehen, Beenden (`_dsa_web_beenden`, nur für Tests: SDL_QUIT wie beim Schließen des Fensters) mit ZIP und Neustart mit dem gemerkten Stand, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Bestanden in PC- und Handygröße am 16.12.2026. Ungeprüft: Firefox, Safari, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
 
 ## Regeln
 
