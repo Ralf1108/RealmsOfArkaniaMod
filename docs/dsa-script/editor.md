@@ -8,7 +8,7 @@ Links der Editor, rechts das Spiel. Du speicherst, und das Spiel zeigt die Ände
 2. Das Spielfenster neben VS Code schieben (Windows-Taste und Pfeil).
 3. Ändern und speichern. Im Spiel zur Stelle laufen und ansehen.
 
-Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alles in [der README der Erweiterung](../../editor/vscode/README.md). Einbau: [Installieren](../installieren.md).
+Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alles in [der README der Erweiterung](../../editor/vscode/README.md). Einbau: [Installieren](../installieren.md), eine Datei genügt.
 
 ## Im Browser
 
@@ -25,7 +25,7 @@ Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alle
 - **Suchen:** das Feld oben sucht in allen Dateien (Enter, Strg+Umschalt+F). Ein Klick auf einen Treffer öffnet die Stelle.
 - **Vorlagen:** am Anfang einer Zeile `ort`, `stelle`, `dungeon`, `wenn` … tippen und die Vorlage aus der Liste wählen, wie in VS Code.
 
-Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Das Speichern schreibt `nutzung.json` hier wie in VS Code neu und legt sie an, wenn sie fehlt. Nur mit der Installation: der Vergleich mit `versionen.json` und die Übersicht `--nutzung` als Text.
+Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Das Speichern schreibt `nutzung.json` hier wie in VS Code neu und legt sie an, wenn sie fehlt. Nur in VS Code und in der Konsole: der Vergleich mit `versionen.json`. Nur in der Konsole: die Übersicht `--nutzung` als Text.
 
 ## Regeln beim Neuladen
 
@@ -37,6 +37,8 @@ Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Das Speichern sch
 - **F9** lädt von Hand neu.
 
 ## Ohne Editor
+
+Mit dem [selbst gebauten](../installieren.md#selbst-bauen) Spiel:
 
 ```powershell
 $env:DSA_GAME_DIR = "C:\Program Files\GOG Galaxy\Games\Realms of Arkania"

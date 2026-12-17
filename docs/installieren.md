@@ -10,9 +10,29 @@ Für Windows. Zum Schreiben von Abenteuern brauchst du nur drei Dinge, kein Git 
 
 VS Code bietet danach eine kurze Einführung an. Weiter geht es mit [Erste Schritte](dsa-script/erste-schritte.md). Eine neue Fassung baust du genauso ein, deine Abenteuer und Spielstände bleiben.
 
+## Abenteuer weitergeben
+
+Pack den Ordner deines Abenteuers als ZIP. Spielen kann es jeder, der das Originalspiel hat:
+
+- **in VS Code:** Erweiterung einbauen, ZIP auspacken, den Ordner öffnen, **F5**
+- **im Browser:** auf der [Startseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) „Eigenes Abenteuer als ZIP wählen“
+
+## Was nur mit dem Repo geht
+
+Schreiben, Prüfen und Spielen geht mit der Erweiterung allein. Einige Anleitungen nennen Befehle mit `node …` oder `python …`. Die brauchen den Ordner RealmsOfArkaniaMod:
+
+| Was | Befehl | Was du brauchst |
+|---|---|---|
+| Bilder auf Größe und Farbzahl bringen | `python abenteuer/bild.py`, `wandbilder.py`, `stadtbilder.py` | Repo holen, Python mit Pillow |
+| Kampfplätze ansehen | `python Nativ/tools/kampfplatz.py` | Repo holen, Python |
+| automatisch durchspielen | `node abenteuer/spielen.mjs` | Repo holen, Node, Prüfung gebaut |
+| eine herausgegebene Version festhalten | `node abenteuer/pruefen.mjs --version-festhalten` | Repo holen, Node, Prüfung gebaut |
+
+„Repo holen“ ist Schritt 1 unten, „Prüfung gebaut“ Schritt 3. Dein Abenteuer darf bleiben, wo es ist. Statt `abenteuer/mein_abenteuer` gibst du seinen Ordner an, zum Beispiel `"$HOME\DSA-Abenteuer\mein_abenteuer"`.
+
 ## Selbst bauen
 
-Nur nötig, wenn du am Spiel selbst arbeiten oder Abenteuer in der Konsole automatisch durchspielen willst. Geprüft unter Windows 11 am 16.12.2026.
+Nur nötig, wenn du am Spiel selbst arbeiten willst oder etwas aus der Tabelle oben brauchst. Geprüft unter Windows 11 am 16.12.2026.
 
 ### Was du dafür brauchst
 
@@ -110,5 +130,6 @@ python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 | `Zuerst einmal bauen: python test/abenteuer/bauen.py` | Schritt 3 fehlt |
 | `Das Spiel liegt nicht in …` | `DSA_GAME_DIR` setzen, siehe oben |
 | VS Code: „Der Ordner der Schicksalsklinge ist nicht gefunden“ | „Spielordner wählen“ klicken |
+| VS Code: „Vorlage und Prüfung fehlen“ | die fertige Erweiterung von [Releases](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) nehmen |
 
 Linux: Der Bau steht in [Nativ/START_HIER.md](../Nativ/START_HIER.md), mit dieser Fassung ist er nicht geprüft.

@@ -4,6 +4,7 @@
 |---|---|
 | ein Abenteuer schreiben | [DSA Script](dsa-script/README.md) |
 | alles einrichten | [Installieren](installieren.md) |
+| die fertige Erweiterung laden | [Releases](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) |
 | am Spiel oder an der Sprache arbeiten | die Liste unten |
 
 ## Für Entwickler
@@ -17,6 +18,7 @@
 | Wie Basisspiel und Abenteuer getrennt wurden | [modularisierung.md](modularisierung.md) |
 | Eigene Welt: wie sie im Spiel umgesetzt ist | [welt.md](welt.md) |
 | Neuladen im laufenden Spiel und Erweiterung für VS Code | [live-skript.md](live-skript.md), [editor/vscode](../editor/vscode/ENTWICKELN.md) |
+| Ein neues Release der Erweiterung herausgeben | [ENTWICKELN.md](../editor/vscode/ENTWICKELN.md#ein-release-herausgeben) |
 | Alle Bilder des Originals | [bilder-original.md](bilder-original.md) |
 | Gefundene Fehler des Originals | [originalfehler.md](originalfehler.md) |
 | Browser-Fassung | [web/CLAUDE.md](../web/CLAUDE.md) |

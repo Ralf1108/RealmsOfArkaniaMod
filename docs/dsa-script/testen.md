@@ -7,7 +7,7 @@ Zwei Werkzeuge testen dein Abenteuer, ohne dass jemand spielt:
 | `node abenteuer/pruefen.mjs abenteuer/mein_abenteuer` | Ist alles richtig geschrieben und passt es zusammen? |
 | `node abenteuer/spielen.mjs abenteuer/mein_abenteuer` | Ist es lösbar, und geschieht das Richtige? |
 
-Nach jeder Änderung prüfen, vor allem wenn eine KI mitschreibt. VS Code prüft bei jedem Speichern von selbst.
+Nach jeder Änderung prüfen, vor allem wenn eine KI mitschreibt. VS Code prüft bei jedem Speichern von selbst, dafür genügt die Erweiterung. Die beiden Befehle in der Konsole brauchen das Repo mit gebauter Prüfung ([was nur mit dem Repo geht](../installieren.md#was-nur-mit-dem-repo-geht)).
 
 ## Prüfen
 

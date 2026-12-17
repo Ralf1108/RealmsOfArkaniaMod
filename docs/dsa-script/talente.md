@@ -1,6 +1,6 @@
 # Talente: was die Helden brauchen
 
-Die Prüfung kann zählen, welche Talente, Zauber und Eigenschaften dein Abenteuer benutzt. So siehst du, ob sich ein Talent für die Spieler überhaupt lohnt.
+Die Prüfung kann zählen, welche Talente, Zauber und Eigenschaften dein Abenteuer benutzt. So siehst du, ob sich ein Talent für die Spieler überhaupt lohnt. In VS Code und im Browser entsteht `nutzung.json` beim Speichern von selbst. Die Übersicht in der Konsole braucht [das Repo](../installieren.md#was-nur-mit-dem-repo-geht).
 
 ## Talente und Zauber zählen
 

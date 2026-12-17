@@ -2,7 +2,7 @@
 
 Solange nur du dein Abenteuer spielst, brauchst du diese Seite nicht. Sie wird wichtig, **sobald andere es spielen** und du es danach änderst. In Kürze:
 
-1. **Beim Herausgeben** den Stand festhalten: `node abenteuer/pruefen.mjs --version-festhalten abenteuer/mein_abenteuer`
+1. **Beim Herausgeben** den Stand festhalten: `node abenteuer/pruefen.mjs --version-festhalten abenteuer/mein_abenteuer`. Das geht bisher [nur mit dem Repo](../installieren.md#was-nur-mit-dem-repo-geht)
 2. **Beim Ändern** die Zeile `version` erhöhen. Vergisst du es, meldet die Prüfung es.
 3. **Merker umbenannt?** Den alten Wert in einem Block `umstellung` übernehmen.
 

@@ -34,4 +34,21 @@ Bedienung: [README.md](README.md). Wie das Neuladen im Spiel funktioniert: [live
 - Es baut Spiel und Prüfung vorher neu und nennt in `mit/QUELLTEXT.txt` den Commit. Die GPL verlangt den passenden Quelltext, deshalb den Commit vor dem Veröffentlichen pushen.
 - Ein gebautes Repo hat Vorrang vor `mit/`. In den Ordner der Erweiterung schreibt nichts: VS Code löscht ihn bei jeder neuen Version. Deshalb setzt `extension.js` beim mitgelieferten Spiel `DSA_SAVE_DIR`.
 
+## Ein Release herausgeben
+
+Nur mit Freigabe. Bisher: [0.6.0](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases/tag/dsa-script-0.6.0) vom 17.12.2026, das erste.
+
+1. Neue Nummer in `package.json`, Eintrag in [CHANGELOG.md](CHANGELOG.md). Was alte Abenteuer bricht, mit der Umstellung nennen.
+2. Alle Tests aus [CLAUDE.md](../../CLAUDE.md), dann committen.
+3. `packen.py --release`, danach der Test mit `DSA_PAKET` (siehe oben). Nach einem weiteren Commit neu packen, sonst nennt `mit/QUELLTEXT.txt` den falschen.
+4. Entwurf anlegen: `gh release create dsa-script-<version> editor/vscode/build/dsa-script-<version>.vsix --draft --target modularisierung --title "DSA Script <version> für VS Code (inoffizielles Fanprojekt)" --notes-file <Text>`. Nie die Datei mit `-entwicklung` im Namen, sie enthält den Pfad dieses Rechners. Als Text taugt der des letzten Releases.
+5. Nach der Freigabe pushen, dann `gh release edit dsa-script-<version> --draft=false --target <Commit> --latest`. `<Commit>` ist der aus `mit/QUELLTEXT.txt`, damit der Tag zum Paket passt.
+6. Die Datei öffentlich herunterladen und mit der getesteten vergleichen (`sha256sum`).
+
+**Anleitung und Release:** Die Links der Erweiterung zeigen auf den Branch `modularisierung`, also auf den neuesten Stand, auch bei alten Releases. Ändert sich die Sprache, passt die Anleitung erst nach dem nächsten Release wieder zur veröffentlichten Erweiterung.
+
+**Marketplace:** noch nicht dort. Offen sind ein Herausgeber mit Microsoft-Konto (legt der Nutzer an, die ID lässt sich nicht mehr ändern), das Logo aus den Spieldaten als Icon und eine Probe auf einem fremden PC. Anleitung: [Publishing Extensions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension).
+
+## Sonstiges
+
 **Häkchen „Automatische Aktualisierung“:** Nach jedem `packen.py --einbauen` ist es aus. Das macht VS Code selbst (gelesen im Programmcode von 1.151): Wer eine `.vsix` einbaut, legt damit diese Version fest (`pinned` in `~/.vscode/extensions/extensions.json`). Ohne Folgen, weil die Erweiterung nicht im Marketplace steht und es dort nichts zu aktualisieren gibt.

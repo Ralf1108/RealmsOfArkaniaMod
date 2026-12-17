@@ -10,9 +10,11 @@ dsa_script 0.9
 
 Die Zeile muss in `start.abt` stehen und gilt für alle Dateien des Abenteuers. Andere Dateien dürfen sie wiederholen. Nennt eine davon eine andere Fassung, lädt das Spiel das Abenteuer nicht. Fehlt sie oder kennt das Spiel die Fassung nicht, lädt es das Abenteuer nicht und sagt warum.
 
-## Heute: 0.9, noch in Arbeit
+## Heute: 0.9, eine Vorabfassung
 
-DSA Script ist noch nicht veröffentlicht. Die Fassung heißt deshalb 0.9 und darf sich jederzeit ändern: Befehle, Namen und Dateiformate werden verbessert, ohne Rücksicht auf ältere Abenteuer. Es gibt keine alten Formen, die weiter gelten. Ändert sich etwas, werden alle Abenteuer im Repo mit umgestellt.
+Seit dem 17.12.2026 gibt es DSA Script zum Ausprobieren, mit der [Erweiterung für VS Code](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases). Festgeschrieben ist die Sprache noch nicht. Die Fassung heißt deshalb 0.9 und darf sich jederzeit ändern: Befehle, Namen und Dateiformate werden verbessert, ohne Rücksicht auf ältere Abenteuer. Es gibt keine alten Formen, die weiter gelten. Ändert sich etwas, werden alle Abenteuer im Repo mit umgestellt.
+
+**Für dein Abenteuer heißt das:** Es läuft mit der Erweiterung, mit der du es geschrieben hast. Nach dem Einbau einer neuen kann die Prüfung Fehler melden. Was umzustellen ist, steht hier und im [CHANGELOG der Erweiterung](../../editor/vscode/CHANGELOG.md). Diese Anleitung beschreibt immer den neuesten Stand des Repos, er kann der veröffentlichten Erweiterung voraus sein.
 
 Zuletzt geändert (17.12.2026): sechs Ortsbilder heißen jetzt nach dem, was sie zeigen: `bilder.heiler` → `bilder.herberge`, `bilder.feilscher` → `bilder.heiler`, `bilder.wirt` → `bilder.hausbewohner`, `bilder.boronstempel` → `bilder.altar_des_namenlosen`, `bilder.schlägerei` → `bilder.orkangriff`, `bilder.löwe_geflügelt` → `bilder.greif`. Die Nummern sind gleich geblieben.
 
