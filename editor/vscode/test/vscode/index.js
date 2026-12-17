@@ -103,7 +103,7 @@ exports.run = async function () {
     await ed.edit(e => e.replace(new vscode.Range(0, 0, dok.lineCount, 0), alt)); await dok.save();
     const weg = await bis(() => !vscode.languages.getDiagnostics(uri).length && /in Ordnung/.test(ext.exports.stand(ordner)?.text || ''), 60);
     pruef('Fehler weg nach Korrektur', weg, vscode.languages.getDiagnostics(uri).map(x => x.message));
-    const nuNeu = await bis(() => /"hinweis": "Nicht von Hand/.test(fs.readFileSync(path.join(ordner, 'meta', 'nutzung.json'), 'utf8')), 30);
+    const nuNeu = await bis(() => /"hinweis": "Welche Talente/.test(fs.readFileSync(path.join(ordner, 'meta', 'nutzung.json'), 'utf8')), 30);
     pruef('nutzung.json beim Speichern neu geschrieben', nuNeu, fs.readFileSync(path.join(ordner, 'meta', 'nutzung.json'), 'utf8').slice(0, 200));
 
     // als ZIP packen: prüft zuerst, schreibt neben den Ordner
