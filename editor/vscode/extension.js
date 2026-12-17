@@ -83,6 +83,7 @@ function repo(ordner) {
   return K.repoVon(ordner) || (vscode.workspace.workspaceFolders || []).map(w => K.repoVon(w.uri.fsPath)).find(Boolean) || null;
 }
 function spielordner() { return cfg().get('spielordner') || process.env.DSA_GAME_DIR || ''; }
+const KAUFEN = 'https://www.gog.com/game/realms_of_arkania_1_2', kaufen = () => vscode.env.openExternal(vscode.Uri.parse(KAUFEN));   // ohne das Originalspiel läuft nichts
 const GOG = 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const hatSpiel = o => !!o && fs.existsSync(path.join(o, 'SCHICK.DAT')) && fs.existsSync(path.join(o, 'SCHICKM.EXE'));
 function spielordnerGefunden() { return [cfg().get('spielordner'), process.env.DSA_GAME_DIR, GOG].find(hatSpiel) || null; }   // dieselbe Reihenfolge wie kern.spielDatenAus
@@ -93,15 +94,15 @@ async function spielordnerWaehlen() {
     defaultUri: spielordnerGefunden() ? vscode.Uri.file(spielordnerGefunden()) : undefined });
   if (!w?.length) return;
   const o = w[0].fsPath;
-  if (!hatSpiel(o)) { const n = await vscode.window.showErrorMessage(`In ${o} fehlt ${fs.existsSync(path.join(o, 'SCHICK.DAT')) ? 'SCHICKM.EXE' : 'SCHICK.DAT'}. Gebraucht wird die deutsche Fassung 3.02 (bei GOG: Realms of Arkania 1+2).`, 'Anderen Ordner wählen'); if (n) spielordnerWaehlen(); return; }
+  if (!hatSpiel(o)) { const n = await vscode.window.showErrorMessage(`In ${o} fehlt ${fs.existsSync(path.join(o, 'SCHICK.DAT')) ? 'SCHICKM.EXE' : 'SCHICK.DAT'}. Gebraucht wird die deutsche Fassung 3.02 (bei GOG: Realms of Arkania 1+2).`, 'Anderen Ordner wählen', 'Spiel bei GOG ansehen'); if (n === 'Anderen Ordner wählen') spielordnerWaehlen(); else if (n) kaufen(); return; }
   await cfg().update('spielordner', o, vscode.ConfigurationTarget.Global);
   geladenAus = null; kontext('spielGefunden', true);
   vscode.window.showInformationMessage(`DSA Script: Spielordner ist ${o}.`);
 }
 async function spielordnerPruefen() {   // beim Start: ohne Spieldaten fehlen Werte, Bilder und Texte in der Hilfe, und das Spiel startet nicht
   if (spielordnerGefunden()) return;
-  const w = await vscode.window.showWarningMessage(cfg().get('spielordner') ? `DSA Script: Im Spielordner ${cfg().get('spielordner')} fehlen SCHICK.DAT oder SCHICKM.EXE.` : 'DSA Script: Der Ordner der Schicksalsklinge ist nicht gefunden. Ohne ihn fehlen Werte und Bilder in der Hilfe, und das Spiel startet nicht.', 'Spielordner wählen');
-  if (w) spielordnerWaehlen();
+  const w = await vscode.window.showWarningMessage(cfg().get('spielordner') ? `DSA Script: Im Spielordner ${cfg().get('spielordner')} fehlen SCHICK.DAT oder SCHICKM.EXE.` : 'DSA Script: Der Ordner der Schicksalsklinge ist nicht gefunden. Ohne ihn fehlen Werte und Bilder in der Hilfe, und das Spiel startet nicht.', 'Spielordner wählen', 'Spiel bei GOG ansehen');
+  if (w === 'Spielordner wählen') spielordnerWaehlen(); else if (w) kaufen();
 }
 
 const gemeldet = new Set();   // beim Speichern jede Meldung nur einmal, sonst stört sie bei jedem Strg+S

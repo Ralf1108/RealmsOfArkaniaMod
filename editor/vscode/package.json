@@ -2,7 +2,7 @@
  "name": "dsa-script",
  "displayName": "DSA Script",
  "description": "Schreib dein eigenes Abenteuer für „Das Schwarze Auge: Die Schicksalsklinge“ (1992). Mit fertiger Vorlage, Hilfe samt Beispielen und dem Spiel daneben: speichern, und die Änderung ist drin.",
- "version": "0.5.0",
+ "version": "0.5.1",
  "publisher": "realms-of-arkania-mod",
  "private": true,
  "homepage": "https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/README.md",
@@ -45,7 +45,7 @@
   "walkthroughs": [{
    "id": "einstieg", "title": "Dein erstes DSA-Abenteuer", "description": "In fünf Schritten von der Vorlage zum laufenden Spiel.",
    "steps": [
-    { "id": "spielordner", "title": "Zeig VS Code dein Spiel", "description": "Du brauchst die Schicksalsklinge in der deutschen Fassung, zum Beispiel von GOG. Liegt sie im üblichen Ordner von GOG, ist dieser Schritt schon erledigt.\n[Spielordner wählen](command:dsaScript.spielordnerWaehlen)", "media": { "markdown": "einfuehrung/spielordner.md" }, "completionEvents": ["onContext:dsaScript.spielGefunden"] },
+    { "id": "spielordner", "title": "Zeig VS Code dein Spiel", "description": "Du brauchst die Schicksalsklinge in der deutschen Fassung, zum Beispiel von GOG. Liegt sie im üblichen Ordner von GOG, ist dieser Schritt schon erledigt.\n[Spielordner wählen](command:dsaScript.spielordnerWaehlen)\nNoch kein Spiel? [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2)", "media": { "markdown": "einfuehrung/spielordner.md" }, "completionEvents": ["onContext:dsaScript.spielGefunden"] },
     { "id": "neu", "title": "Leg dein Abenteuer an", "description": "Du gibst nur den Titel ein. Die Vorlage bringt ein Dorf, einen Auftrag und einen Keller mit, alles zum Umbauen.\n[Neues Abenteuer anlegen](command:dsaScript.neuesAbenteuer)", "media": { "markdown": "einfuehrung/neu.md" }, "completionEvents": ["onContext:dsaScript.imAbenteuer"] },
     { "id": "spielen", "title": "Spiel es", "description": "Öffne start.abt und drücke F5 oder oben rechts ▶. Das Spiel öffnet sich in einem eigenen Fenster.\n[Spiel starten](command:dsaScript.spielStarten)", "media": { "markdown": "einfuehrung/spielen.md" }, "completionEvents": ["onContext:dsaScript.spielLaeuft"] },
     { "id": "aendern", "title": "Ändere etwas und speichere", "description": "Lass das Spiel offen, ändere einen Text und drücke Strg+S. Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.", "media": { "markdown": "einfuehrung/aendern.md" }, "completionEvents": ["onContext:dsaScript.gespeichert"] },
@@ -55,7 +55,7 @@
   "configuration": {
    "title": "DSA Script",
    "properties": {
-    "dsaScript.spielordner": { "order": 1, "type": "string", "default": "", "markdownDescription": "Wo liegt deine Schicksalsklinge? Gemeint ist der Ordner mit `SCHICK.DAT` und `SCHICKM.EXE` (deutsche Fassung 3.02). Von dort kommen die Werte und Bilder in der Hilfe, und das Spiel startet damit. Leer lassen, wenn das Spiel im üblichen Ordner von GOG liegt oder in der Umgebungsvariablen `DSA_GAME_DIR` steht.\n\n[Spielordner wählen …](command:dsaScript.spielordnerWaehlen)" },
+    "dsaScript.spielordner": { "order": 1, "type": "string", "default": "", "markdownDescription": "Wo liegt deine Schicksalsklinge? Gemeint ist der Ordner mit `SCHICK.DAT` und `SCHICKM.EXE` (deutsche Fassung 3.02). Von dort kommen die Werte und Bilder in der Hilfe, und das Spiel startet damit. Leer lassen, wenn das Spiel im üblichen Ordner von GOG liegt oder in der Umgebungsvariablen `DSA_GAME_DIR` steht.\n\n[Spielordner wählen …](command:dsaScript.spielordnerWaehlen)\n\nNoch kein Spiel? [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2)" },
     "dsaScript.pruefenBeimSpeichern": { "order": 2, "type": "boolean", "default": true, "description": "Bei jedem Speichern das Abenteuer prüfen: Fehler rot, Hinweise gelb." },
     "dsaScript.fenster": { "order": 3, "type": "boolean", "default": true, "description": "Das Spiel im Fenster starten, damit es neben dem Editor Platz hat. Aus: Vollbild." },
     "dsaScript.spielstaende": { "order": 4, "type": "string", "default": "", "description": "Eigener Ordner für Spielstände. Leer: Das Spiel wählt selbst." },

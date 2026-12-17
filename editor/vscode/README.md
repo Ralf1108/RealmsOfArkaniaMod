@@ -4,6 +4,8 @@
 
 ![Links VS Code mit dem Skript eines Abenteuers, rechts das laufende Spiel mit einem selbst gemachten Gegenstand im Gepäck](../../docs/dsa-script/Example%20-%20Develop%20own%20adventures.png)
 
+> **Du brauchst das Originalspiel.** Die Erweiterung und das Projekt auf GitHub enthalten keine Spieldaten, allein damit läuft kein Abenteuer. Kaufen kannst du das Spiel zum Beispiel bei GOG: **[Realms of Arkania 1+2](https://www.gog.com/game/realms_of_arkania_1_2)**. Darin steckt die Schicksalsklinge von 1992. Nötig ist die deutsche Fassung V3.02, die Neuauflage von 2013 passt nicht.
+
 So sieht ein Stück Abenteuer aus:
 
 ```
@@ -70,7 +72,7 @@ Oft steht die Lösung gleich dabei: „unbekannt: talente.feilshen. Meinst du ta
 |---|---|
 | Keine Farben, kein ▶ | Die Datei muss auf `.abt` enden und in einem Ordner mit `start.abt` liegen |
 | „Eingeschränkter Modus“ (Restricted Mode) | Oben auf „Verwalten“ klicken und dem Ordner vertrauen |
-| „Der Ordner der Schicksalsklinge ist nicht gefunden“ | „Spielordner wählen“ klicken und den Ordner mit `SCHICK.DAT` nehmen |
+| „Der Ordner der Schicksalsklinge ist nicht gefunden“ | „Spielordner wählen“ klicken und den Ordner mit `SCHICK.DAT` nehmen. Noch kein Spiel? [Bei GOG kaufen](https://www.gog.com/game/realms_of_arkania_1_2) |
 | In der Hilfe fehlen Bilder und Werte | ebenso: Strg+Umschalt+P, `Spielordner wählen` |
 | „Das Spiel ist noch nicht gebaut“ | [Installieren](../../docs/installieren.md#einrichten), Schritt 2 |
 | „Zuerst einmal bauen“ | [Installieren](../../docs/installieren.md#einrichten), Schritt 3 |

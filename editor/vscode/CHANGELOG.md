@@ -1,5 +1,9 @@
 # Neues in DSA Script für VS Code
 
+## 0.5.1 (17.12.2026)
+
+- Hinweis, dass man das Originalspiel braucht, mit Link zu GOG: in der Beschreibung, in der Einführung, in den Einstellungen und in der Meldung, wenn das Spiel nicht gefunden wird.
+
 ## 0.5.0 (17.12.2026)
 
 - **Neues Abenteuer anlegen:** Titel eingeben, und ein spielbares Abenteuer liegt bereit. Auch unter Datei, Neue Datei.
