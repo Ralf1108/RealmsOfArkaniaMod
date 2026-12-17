@@ -257,7 +257,7 @@ pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'
   const tz = Z.findIndex(z => /"tore"/.test(z)), tj = K.jsonMarke('orte/keller.json', Z, tz, Z[tz].indexOf('"treppe"') + 2, vorlage);
   const dt = tj && K.definition(tj.wort, '', vorlage, { json: tj.karte, zeile: tz }); pruef('Marke: "feld": "treppe" ohne Block springt zur Marke', dt && dt.datei.endsWith('keller.json') && dt.zeile === Z.findIndex(z => /"t"\s*:/.test(z)) + 1, dt);
   pruef('Marke: kein Treffer bei "art": "truhe"', !K.jsonMarke('orte/keller.json', Z, Z.findIndex(z => /"kiste"/.test(z)), Z[Z.findIndex(z => /"kiste"/.test(z))].indexOf('"truhe"') + 2, vorlage));
-  const h = K.hilfe('fackel', S[st], vorlage, L, wo); pruef('Marke: Hilfe im Skript', /Feld `fackel`[^]*Buchstabe `f`, Ebene 0, Feld 8, 8/.test(h || ''), h);
+  const h = K.hilfe('fackel', S[st], vorlage, L, wo); pruef('Marke: Hilfe im Skript', /Feld `fackel`[^]*Buchstabe `f`, Ebene 0, x 8, y 8/.test(h || ''), h);
   const hj = K.hilfe('fackel', '', vorlage, L, { json: 'orte/keller.json', zeile: mz - 1 }); pruef('Marke: Hilfe in der Karte nennt den Block', /start\.abt:\d+ `stelle fackel`/.test(hj || '') && !/#/.test(hj), hj);
   const vs = K.vorschlaege('  stelle ', vorlage, L, true, null, wo); pruef('Marke: Vorschläge nach stelle', ['fackel', 'eingang', 'treppe', 'kiste'].every(n => labels(vs).includes(n)) && !labels(vs).includes('brunnen'), labels(vs));
   const bz = S.findIndex(z => /^\s+stelle brunnen/.test(z)); pruef('Marke: Vorschläge im Dorf', labels(K.vorschlaege('  truhe ', vorlage, L, true, null, { datei: 'start.abt', zeile: bz })).sort().join() === 'brunnen,platz');
@@ -267,12 +267,12 @@ pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'
   pruef('Plan: Verweise der Marke nennen ihr Feld im Plan', K.verweise('fackel', vorlage, { json: 'orte/keller.json', zeile: fz }).some(v => v.zeile === pzn + 1 && Z[pzn][v.spalte] === 'f'));
   pruef('Plan: Hilfe verlinkt alle Zeichen', /daten\.md#zeichen-in-den-ebenen/.test(K.kartenHilfe(Z, pzn, Z[pzn].indexOf('f'))));
   pruef('Marke: Name springt nicht in den Plan', !K.markeImPlan(Z, fz, Z[fz].indexOf('fackel') + 2));
-  { const lz = Z.findIndex(z => /"0,5,2": "spinnen"/.test(z)), kz = Z.findIndex(z => /"feld": "spinnen"/.test(z)), kj = K.jsonMarke('orte/keller.json', Z, kz, Z[kz].indexOf('spinnen') + 2, vorlage);
+  { const lz = Z.findIndex(z => /"5,2": "spinnen"/.test(z)), kz = Z.findIndex(z => /"feld": "spinnen"/.test(z)), kj = K.jsonMarke('orte/keller.json', Z, kz, Z[kz].indexOf('spinnen') + 2, vorlage);
     const kd = kj && K.definition(kj.wort, '', vorlage, { json: kj.karte, zeile: kz });
-    pruef('Feld mit Lage: "feld": "spinnen" im Kampf springt zu "0,5,2"', kd && kd.zeile === lz + 1, { kd, lz });
+    pruef('Feld mit Lage: "feld": "spinnen" im Kampf springt zu "5,2"', kd && kd.zeile === lz + 1, { kd, lz });
     pruef('Feld mit Lage: "flucht" ist ein Verweis', K.verweise('spinnen', vorlage, { json: 'orte/keller.json', zeile: lz }).length >= 2 && K.verweise('vor_den_spinnen', vorlage, { json: 'orte/keller.json', zeile: lz }).some(v => v.zeile === kz + 1));
-    pruef('Feld mit Lage: Hilfe nennt Ebene und Feld', /Feld `spinnen`[^]*Ebene 0, Feld 5, 2/.test(K.hilfe('spinnen', '', vorlage, L, { json: 'orte/keller.json', zeile: lz }) || ''), K.hilfe('spinnen', '', vorlage, L, { json: 'orte/keller.json', zeile: lz }));
-    pruef('Feld mit Lage: kein Sprung in den Plan', !K.markeImPlan(Z, lz, Z[lz].indexOf('"0,5,2"') + 2));
+    pruef('Feld mit Lage: Hilfe nennt Ebene und Feld', /Feld `spinnen`[^]*Ebene 0, x 5, y 2/.test(K.hilfe('spinnen', '', vorlage, L, { json: 'orte/keller.json', zeile: lz }) || ''), K.hilfe('spinnen', '', vorlage, L, { json: 'orte/keller.json', zeile: lz }));
+    pruef('Feld mit Lage: kein Sprung in den Plan', !K.markeImPlan(Z, lz, Z[lz].indexOf('"5,2"') + 2));
     pruef('Feld mit Lage: Vorschlag nach stelle', labels(K.vorschlaege('  stelle ', vorlage, L, true, null, wo)).includes('spinnen')); }
   pruef('Marke: stelle mit Koordinaten bleibt ohne Marke', !K.definition('0', '  stelle 0,5,11', vorlage, { datei: 'start.abt', zeile: st })); }
 

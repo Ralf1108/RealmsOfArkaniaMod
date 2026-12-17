@@ -29,12 +29,12 @@
     "z": "zeichen",
     "r": "tafel",
     "h": {"name": "schatz", "art": "truhe"},
-    "0,5,2": "spinnen", "0,5,4": "vor_den_spinnen",
-    "0,11,4": "mutter", "0,11,5": "vor_der_mutter"
+    "5,2": "spinnen", "5,4": "vor_den_spinnen",
+    "11,4": "mutter", "11,5": "vor_der_mutter"
   },
   "tore": [{"feld": "treppe", "bild": "nord"}],
   "türen": [
-    {"notiz": "zum Ostflügel: einschlagen mit Körperkraft 15, Schloss und Foramen um 2 erschwert", "feld": [0, 9, 5], "einschlagen": 15, "schloss": 2, "foramen": 2}
+    {"notiz": "zum Ostflügel: einschlagen mit Körperkraft 15, Schloss und Foramen um 2 erschwert", "feld": [9, 5], "einschlagen": 15, "schloss": 2, "foramen": 2}
   ],
   "kämpfe": [
     {

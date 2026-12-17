@@ -715,7 +715,7 @@ function karteVon(info, e) {   // Ort oder Dungeon -> 'orte/x.json' oder null
   for (let i = e.zeile; i < Z.length && (leer(Z[i]) || einzug(Z[i])); i++) { const m = /^\s+plan\s+"([^"]+)"/.exec(Z[i]); if (m) return `orte/${m[1]}.json`; }
   return null;
 }
-const LAGE = /^\d+\s*,\s*\d+(\s*,\s*\d+)?$/;   // "0,5,2" im Dungeon, "5,2" in der Stadt
+const LAGE = /^\d+\s*,\s*\d+(\s*,\s*\d+)?$/;   // "0,5,2" im Dungeon, "5,2" in der Stadt und im Dungeon mit einer Ebene
 function markenIn(info, karte) {   // -> Map ascii(name) -> {name, buchstabe (null bei einer Lage), zeile ab 1, spalte ab 0, laenge, feld (die art), pos}
   const R = new Map(), Z = info.json[karte]; if (!Z) return R;
   let J; try { J = JSON.parse(Z.join('\n')); } catch { return R; }
@@ -727,7 +727,7 @@ function markenIn(info, karte) {   // -> Map ascii(name) -> {name, buchstabe (nu
     let zeile = 0, spalte = 0;
     for (let i = Math.max(ab, 0); i < Z.length && !zeile; i++) { const x = new RegExp(`"${b.replace(/[^\w]/g, '\\$&')}"\\s*:\\s*(\\{[^}]*"name"\\s*:\\s*)?"${name}"`).exec(Z[i]); if (x) { zeile = i + 1; spalte = x.index + x[0].length - name.length - 1; } }
     let pos = null; const lage = LAGE.test(b);
-    if (lage) pos = b.split(',').map(Number);
+    if (lage) { pos = b.split(',').map(Number); if (J.ebenen && pos.length === 2) pos = [0, ...pos]; }
     else for (const [n, L] of lagen) for (let y = 0; y < L.length && !pos; y++) { const x = String(L[y]).indexOf(b); if (x >= 0) pos = n === null ? [x, y] : [n, x, y]; }
     R.set(ascii(name), { name, buchstabe: lage ? null : b, zeile, spalte, laenge: name.length, feld: typeof v === 'object' ? v.art : null, pos });
   }
@@ -763,7 +763,7 @@ function markeVerweise(info, m) {   // die Marke selbst, "feld": "name" in ihrer
   return R;
 }
 function markeHilfe(info, m, wo) {
-  const p = m.marke.pos, wo_ = p ? (p.length === 3 ? `Ebene ${p[0]}, Feld ${p[1]}, ${p[2]}` : `Feld ${p[0]}, ${p[1]}`) : 'nicht im Plan';
+  const p = m.marke.pos, wo_ = p ? (p.length === 3 ? `Ebene ${p[0]}, x ${p[1]}, y ${p[2]}` : `x ${p[0]}, y ${p[1]}`) : 'nicht im Plan';
   const B = markeVerweise(info, m).filter(v => v.block);
   return `**Feld \`${m.marke.name}\`** in ${m.karte}\n\n${m.marke.buchstabe ? `Buchstabe \`${m.marke.buchstabe}\`, ` : ''}${wo_}` + (m.marke.feld ? `, wird ${m.marke.feld}` : '') +
     (wo && wo.json ? '\n\n' + (B.length ? B.map(v => `${v.datei}:${v.zeile} \`${info.zeilen[v.datei][v.zeile - 1].replace(/\s*#.*$/, '').trim()}\``).join('\n\n') + '\n\nF12 springt hin.' : `Kein Block im Skript. Im Block von \`${m.ort}\`: \`stelle ${m.marke.name}\` oder \`truhe ${m.marke.name}\`.`)
@@ -857,7 +857,7 @@ function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte 
   if (dungeon) { if (!/^\s*\[\s*$/.test(zeilen[i] || '')) return null; for (let k = i; k >= 0 && !/"ebenen"\s*:/.test(zeilen[k]); k--) if (/^\s*\[\s*$/.test(zeilen[k])) ebene++; }
   else if (!/"plan"\s*:/.test(zeilen[i] || '')) return null;
   const c = r[2][x];
-  return `**Feld ${dungeon ? `[${ebene}, ${x}, ${y}]` : `${x}, ${y}`}** \`${c}\`: ${bedeutung(c)}\n\n[Alle Zeichen der Karten](${ANLEITUNG}daten.md#${dungeon ? 'zeichen-in-den-ebenen' : 'zeichen-im-stadtplan'})`;
+  return `**Feld ${dungeon ? `[${ebene}, ${x}, ${y}]` : `${x}, ${y}`}** (${dungeon ? `Ebene ${ebene}, ` : ''}x ${x}, y ${y}, gezählt ab 0 von links oben) \`${c}\`: ${bedeutung(c)}\n\n[Alle Zeichen der Karten](${ANLEITUNG}daten.md#${dungeon ? 'zeichen-in-den-ebenen' : 'zeichen-im-stadtplan'})`;
 }
 
 /* --- Vorschläge in den JSON-Dateien: feste Werte zu bekannten Schlüsseln, dazu "texte. und "namen. ---

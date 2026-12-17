@@ -2160,7 +2160,7 @@
 "pflicht": 2,
 "mehr": false,
 "ergebnis": "",
-"text": "stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder ein Name aus felder",
+"text": "stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder eine Marke",
 "gruppe": "Dungeon"
 },
 {

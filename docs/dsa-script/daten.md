@@ -34,13 +34,13 @@ Welche JSON-Datei wozu gehört, steht im Skript:
 
 ## Felder mit Namen
 
-Unter `felder` bekommt ein Feld der Karte einen Namen. Links steht entweder ein kleiner Buchstabe oder eine Ziffer, die im Plan steht, oder die Lage des Felds: im Dungeon `"Ebene,x,y"`, in der Stadt `"x,y"`. Das geht in Dungeons und Städten gleich:
+Unter `felder` bekommt ein Feld der Karte einen Namen. Links steht entweder ein kleiner Buchstabe oder eine Ziffer, die im Plan steht, oder die Lage des Felds: in der Stadt und im Dungeon mit nur einer Ebene `"x,y"`, im Dungeon mit mehreren Ebenen `"Ebene,x,y"`. Gezählt wird ab 0 von links oben, x nach rechts, y nach unten. Ebenso darf bei nur einer Ebene `"feld": [x, y]` statt `[ebene, x, y]` stehen. Das geht in Dungeons und Städten gleich:
 
 ```
   "felder": {
     "h": "harun",
     "k": {"name": "kiste", "art": "truhe"},
-    "0,5,2": "spinnen"
+    "5,2": "spinnen"
   }
 ```
 
@@ -213,7 +213,7 @@ Ziffern und Kleinbuchstaben (außer `v`) sind [Felder mit Namen](#felder-mit-nam
 | `C` | Truhe, ihr Inhalt steht im Skript bei `truhe` |
 | `G` | sieht aus wie eine Wand, das Skript kann sie öffnen |
 
-Ein Feld ist immer `[ebene, x, y]` oder ein Name aus `felder`.
+Ein Feld ist immer `[ebene, x, y]`, bei nur einer Ebene auch `[x, y]`, oder ein Name aus `felder`.
 
 | Schlüssel | Bedeutung |
 |---|---|

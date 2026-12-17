@@ -120,7 +120,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
 | `versetze(x, y, blick)` |  | stellt die Gruppe auf ein anderes Feld derselben Ebene |
-| `springe(feld, blick)` |  | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder ein Name aus felder |
+| `springe(feld, blick)` |  | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder eine Marke |
 | `versetze_stadt(ort, x, y, blick)` |  | stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen |
 | `flucht_nach(feld)` |  | wohin eine Flucht aus dem nächsten Kampf führt, in jede Richtung |
 | `ebene_tiefer()` |  | eine Ebene hinab |

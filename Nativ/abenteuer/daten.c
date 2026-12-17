@@ -297,12 +297,12 @@ static char karte[16][16][17];
 static const struct { const char *wort, *zeige; char zeichen; } feldwoerter[] = {
 	{ "gang", "gang", '.' }, { "tuer", "tür", 'D' }, { "saeule", "säule", 'B' }, { "truhe", "truhe", 'C' }, { "geheimwand", "geheimwand", 'G' }, { "treppe_hinab", "treppe_hinab", 'v' }, { "treppe_hinauf", "treppe_hinauf", '^' } };
 static struct { char name[64]; int feld, zeile; char wirkt; } marken[200]; static int marken_n;	/* wirkt: setzt im Plan eine Tür, Truhe … */
-static int lage_lesen(const char *t, int stadt_, int *w)	/* "0,5,2" oder in der Stadt "5,2"; 1 = eine Lage */
+static int lage_lesen(const char *t, int stadt_, int plaene, int *w)	/* "0,5,2", in der Stadt und im Dungeon mit einer Ebene "5,2"; 1 = eine Lage */
 {
 	int n = 0; const char *p = t;
 	for (;;) { if (*p < '0' || *p > '9') return 0; w[n] = 0; while (*p >= '0' && *p <= '9') w[n] = w[n] * 10 + *p++ - '0'; n++; if (*p != ',' || n == 3) break; p++; while (*p == ' ') p++; }
-	if (*p || n != (stadt_ ? 2 : 3)) return 0;
-	if (stadt_) { w[2] = w[1]; w[1] = w[0]; w[0] = 0; }
+	if (*p || !(n == 2 && (stadt_ || plaene == 1)) && !(n == 3 && !stadt_)) return 0;
+	if (n == 2) { w[2] = w[1]; w[1] = w[0]; w[0] = 0; }
 	return 1;
 }
 static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene, int stadt_, const char *erlaubt)
@@ -314,9 +314,9 @@ static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene,
 	for (k = (l = feld(d, "felder", OBJEKT)) ? l->kind : NULL; k; k = k->weiter) {
 		const char *name, *unten = "gang"; char *p, zeichen[2] = "."; int n = 0, lage[3], ist_lage;
 		if (!strcmp(k->name, "notiz")) continue;
-		ist_lage = lage_lesen(k->name, stadt_, lage);
+		ist_lage = lage_lesen(k->name, stadt_, plaene, lage);
 		if (!ist_lage && (strlen(k->name) != 1 || !((k->name[0] >= 'a' && k->name[0] <= 'z') || (k->name[0] >= '0' && k->name[0] <= '9')) || strchr(stadt_ ? "abcd" : "v", k->name[0])))
-			fehler(k->zeile, "felder: links steht ein kleiner Buchstabe oder eine Ziffer aus dem Plan, außer %s, oder die Lage wie \"%s\", nicht \"%s\"", stadt_ ? "a, b, c und d" : "v", stadt_ ? "5,2" : "0,5,2", k->name);
+			fehler(k->zeile, "felder: links steht ein kleiner Buchstabe oder eine Ziffer aus dem Plan, außer %s, oder die Lage wie \"%s\", nicht \"%s\"", stadt_ ? "a, b, c und d" : "v", stadt_ || plaene == 1 ? "5,2" : "0,5,2", k->name);
 		if (k->art == OBJEKT) { schluessel(k, "name art"); name = muss(k, "name", TEXT)->text; if (feld(k, "art", TEXT)) unten = feld(k, "art", TEXT)->text; } else { art(k, TEXT); name = k->text; }
 		{	/* das Wort zum Zeichen im Plan */
 			char w[40], liste[200] = ""; size_t f; int gefunden = 0;
@@ -376,7 +376,8 @@ static struct ort3 feld3(const struct wert *o, const char *n)	/* [ebene, x, y] o
 	}
 	l = muss(o, n, LISTE); i = 0;
 
-	if (l->anzahl != 3) fehler(l->zeile, "%s: [Ebene, x, y]", n);
+	if (l->anzahl != 3 && !(l->anzahl == 2 && ebenen == 1)) fehler(l->zeile, ebenen == 1 ? "%s: [x, y] oder [Ebene, x, y]" : "%s: [Ebene, x, y]", n);
+	if (l->anzahl == 2) w[i++] = 0;	/* nur eine Ebene: [x, y] */
 	for (k = l->kind; k; k = k->weiter) { art(k, ZAHL); w[i++] = k->zahl; }
 	if (w[0] < 0 || w[0] >= ebenen || w[1] < 0 || w[1] > 15 || w[2] < 0 || w[2] > 15) fehler(l->zeile, "%s: das Feld %d,%d,%d gibt es nicht", n, w[0], w[1], w[2]);
 	f.e = w[0]; f.x = w[1]; f.y = w[2]; return f;
