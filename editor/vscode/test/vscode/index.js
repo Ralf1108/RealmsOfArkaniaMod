@@ -75,6 +75,11 @@ exports.run = async function () {
     const ku = vscode.Uri.file(path.join(ordner, 'orte', 'keller.json')), kd = await vscode.workspace.openTextDocument(ku), kz = kd.getText().split(/\r?\n/).findIndex(z => /"f"\s*:/.test(z));
     const ks = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', ku, new vscode.Position(kz, kd.lineAt(kz).text.indexOf('"f"') + 1)), kr = ks && ks[0] && (ks[0].targetSelectionRange || ks[0].range);
     pruef('Strg+Klick auf den Buchstaben einer Marke markiert ihr Feld', kr && kd.getText(kr) === 'f' && kd.lineAt(kr.start.line).text.includes('"########f#######"'), kr && [kr.start.line, kr.start.character]);
+    const pzn = kd.getText().split(/\r?\n/).findIndex(z => z.includes('"########f#######"')), pp = new vscode.Position(pzn, kd.lineAt(pzn).text.indexOf('f'));
+    const ps = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', ku, pp), pr = ps && ps[0] && (ps[0].targetSelectionRange || ps[0].range);
+    pruef('Strg+Klick auf ein Zeichen im Plan markiert seine Marke', pr && kd.getText(pr) === 'f' && pr.start.line === kz, pr && [pr.start.line, pr.start.character]);
+    const pv = await vscode.commands.executeCommand('vscode.executeReferenceProvider', ku, pp);
+    pruef('Verweise vom Zeichen im Plan: Marke, Feld und Block', pv && pv.some(l => l.uri.fsPath.endsWith('start.abt')) && pv.some(l => l.range.start.line === kz) && pv.some(l => l.range.start.line === pzn), pv && pv.map(l => path.basename(l.uri.fsPath) + ':' + l.range.start.line));
     pruef('Hilfe zu ressourcen.pistole zeigt das Bild vergrößert', bgr === 64, { hm, bf, bgr });
     const vj = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('krämer')));
     const vl = vj.items.map(i => String(i.label.label || i.label).replace(/"/g, ''));

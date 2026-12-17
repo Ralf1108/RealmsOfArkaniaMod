@@ -345,6 +345,8 @@ const Editor = (() => {
     // texte. und namen.: alle Verweise (Umschalt+F12), auch aus den JSON-Dateien; dort auch Hilfe, Gehe zu und Vorschläge
     const wortBei = (model, pos) => {
       if (model.getLanguageId() === 'dsa') { const w = model.getWordAtPosition(pos); return w && { wort: w.word, start: w.startColumn, ende: w.endColumn, wo: { datei: nameVon(model.uri), zeile: pos.lineNumber - 1 } }; }
+      const k = nameVon(model.uri).match(/orte\/[^/]+\.json$/), pm = k && DSAKern.planMarke(model.getLinesContent(), pos.lineNumber - 1, pos.column - 1);   // Zeichen im Plan: wie seine Marke
+      if (pm) return { wort: pm.name, start: pm.start + 1, ende: pm.ende + 1, wo: { json: k[0], zeile: pm.ziel.zeile } };
       const m = DSAKern.jsonMarke(nameVon(model.uri), model.getLinesContent(), pos.lineNumber - 1, pos.column - 1, info);   // Marke einer Karte
       if (m) return { wort: m.wort, start: m.start + 1, ende: m.ende + 1, wo: { json: m.karte, zeile: pos.lineNumber - 1 } };
       const w = DSAKern.jsonWort(nameVon(model.uri), model.getLineContent(pos.lineNumber), pos.column - 1); return w && { wort: w.wort, start: w.start + 1, ende: w.ende + 1 };
@@ -360,6 +362,8 @@ const Editor = (() => {
     monaco.languages.registerDefinitionProvider('json', { provideDefinition(model, pos) {
       const s = DSAKern.stelleBei(model.getLineContent(pos.lineNumber), pos.column - 1, info);   // "datei.abt:55" in nutzung.json
       if (s) { const n = s.datei.slice(ordner.length + 1).replace(/\\/g, '/'); if (dateien().includes(n)) { modell(n); return { uri: uri(n), range: { startLineNumber: s.zeile, endLineNumber: s.zeile, startColumn: 1, endColumn: 1 } }; } }
+      const pm = DSAKern.planMarke(model.getLinesContent(), pos.lineNumber - 1, pos.column - 1);   // Zeichen im Plan: zu seiner Marke, markiert
+      if (pm) return { uri: model.uri, range: { startLineNumber: pm.ziel.zeile + 1, endLineNumber: pm.ziel.zeile + 1, startColumn: pm.ziel.spalte + 1, endColumn: pm.ziel.spalte + 2 } };
       const p = DSAKern.markeImPlan(model.getLinesContent(), pos.lineNumber - 1, pos.column - 1);   // Buchstabe einer Marke: ins Feld im Plan, markiert
       if (p) return { uri: model.uri, range: { startLineNumber: p.ziel.zeile + 1, endLineNumber: p.ziel.zeile + 1, startColumn: p.ziel.spalte + 1, endColumn: p.ziel.spalte + 2 } };
       const w = wortBei(model, pos), d = w && DSAKern.definition(w.wort, '', info, w.wo); if (!d) return null;

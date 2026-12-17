@@ -742,6 +742,8 @@ function markeVon(wort, info, wo) {
 }
 function markeVerweise(info, m) {   // die Marke selbst, "feld": "name" in ihrer Karte, "stelle name" und "truhe name" im Block, "ort.name" überall
   const R = [{ datei: m.karte, zeile: m.marke.zeile, spalte: m.marke.spalte, laenge: m.marke.laenge, vorsatz: 0, eintrag: true }], n = ascii(m.marke.name);
+  const p = m.marke.pos, Zk = info.json[m.karte] || [], pz = p && planZeilen(Zk)[p.length === 3 ? p[0] * 16 + p[2] : p[1]];   // das Feld im Plan
+  if (pz !== undefined && pz !== null && p) R.push({ datei: m.karte, zeile: pz + 1, spalte: Zk[pz].indexOf('"') + 1 + p[p.length - 2], laenge: 1, vorsatz: 0 });
   (info.json[m.karte] || []).forEach((s, i) => { for (const x of s.matchAll(/"feld"\s*:\s*"([^"]+)"/g)) if (ascii(x[1]) === n) R.push({ datei: m.karte, zeile: i + 1, spalte: x.index + x[0].length - x[1].length - 1, laenge: x[1].length, vorsatz: 0 }); });
   const o = info.eigene.find(e => (e.art === 'ort' || e.art === 'dungeon') && ascii(e.name) === ascii(m.ort)), q = new RegExp(`(^|[^${BUCHSTABE}.])(${m.ort})\\.(${WORT})`, 'g');
   for (const [d, Z] of Object.entries(info.zeilen)) {
@@ -761,6 +763,24 @@ function markeHilfe(info, m, wo) {
   return `**Marke \`${m.marke.name}\`** in ${m.karte}\n\nBuchstabe \`${m.marke.buchstabe}\`, ${wo_}` + (m.marke.feld ? `, Feld wird ${m.marke.feld}` : '') +
     (wo && wo.json ? '\n\n' + (B.length ? B.map(v => `${v.datei}:${v.zeile} \`${info.zeilen[v.datei][v.zeile - 1].replace(/\s*#.*$/, '').trim()}\``).join('\n\n') + '\n\nF12 springt hin.' : `Kein Block im Skript. Im Block von \`${m.ort}\`: \`stelle ${m.marke.name}\` oder \`truhe ${m.marke.name}\`.`)
       : '\n\nF12 springt in die Karte.') + ' Alle Stellen zeigt Umschalt+F12.';
+}
+// Zeilen des Plans in der Datei, der Reihe nach (Ebene 0 zuerst): nur ein Text je Zeile, nach "plan" oder "ebenen", vor "marken"
+function planZeilen(zeilen) {
+  const a = zeilen.findIndex(z => /"(plan|ebenen)"\s*:/.test(z)); if (a < 0) return [];
+  const R = []; for (let i = a + 1; i < zeilen.length && !/"marken"\s*:/.test(zeilen[i]); i++) if (/^\s*"[^"\\]*"\s*,?\s*$/.test(zeilen[i])) R.push(i);
+  return R;
+}
+// Zeichen im Plan, das eine Marke ist (zeilen der Karte, nr und spalte ab 0) -> {name, start, ende, ziel: {zeile, spalte} ab 0}: ihr Buchstabe unter "marken", oder null
+function planMarke(zeilen, nr, spalte) {
+  if (!planZeilen(zeilen).includes(nr)) return null;
+  const q = zeilen[nr].indexOf('"'), c = zeilen[nr][spalte]; if (spalte <= q || !c || c === '"' || !/[a-z0-9]/.test(c)) return null;
+  const ab = zeilen.findIndex(z => /"marken"\s*:/.test(z)); if (ab < 0) return null;
+  for (let i = ab; i < zeilen.length; i++) {
+    const x = new RegExp(`"${c}"\\s*:\\s*(?:"([^"\\\\]*)"|\\{[^}]*?"name"\\s*:\\s*"([^"\\\\]*)")`).exec(zeilen[i]);
+    if (x) return { name: x[1] ?? x[2], start: spalte, ende: spalte + 1, ziel: { zeile: i, spalte: x.index + 1 } };
+    if (i > ab && /^\s*\}/.test(zeilen[i])) break;
+  }
+  return null;
 }
 // Buchstabe einer Marke unter "marken" (zeilen der Karte, nr und spalte ab 0) -> {start, ende, ziel: {zeile, spalte} ab 0}: wo er im Plan steht, oder null
 function markeImPlan(zeilen, nr, spalte) {
@@ -832,7 +852,7 @@ function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte 
   if (dungeon) { if (!/^\s*\[\s*$/.test(zeilen[i] || '')) return null; for (let k = i; k >= 0 && !/"ebenen"\s*:/.test(zeilen[k]); k--) if (/^\s*\[\s*$/.test(zeilen[k])) ebene++; }
   else if (!/"plan"\s*:/.test(zeilen[i] || '')) return null;
   const c = r[2][x];
-  return `**Feld ${dungeon ? `[${ebene}, ${x}, ${y}]` : `${x}, ${y}`}** \`${c}\`: ${bedeutung(c)}`;
+  return `**Feld ${dungeon ? `[${ebene}, ${x}, ${y}]` : `${x}, ${y}`}** \`${c}\`: ${bedeutung(c)}\n\n[Alle Zeichen der Karten](${ANLEITUNG}daten.md#${dungeon ? 'zeichen-in-den-ebenen' : 'zeichen-im-stadtplan'})`;
 }
 
 /* --- Vorschläge in den JSON-Dateien: feste Werte zu bekannten Schlüsseln, dazu "texte. und "namen. ---
@@ -907,5 +927,5 @@ function stelleBei(zeile, spalte, info) {
   return null;
 }
 
-const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonMarke, markeImPlan, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
+const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonMarke, markeImPlan, planMarke, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

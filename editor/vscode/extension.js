@@ -247,7 +247,9 @@ const imAbenteuer = dok => !!K.ordnerVon(dok.uri.fsPath);
 function wortBei(dok, pos) {   // -> {wort, bereich, wo}; wo sagt, wo das Wort steht, für die Marken einer Karte
   const i = info(dok), rel = path.relative(i.ordner, dok.uri.fsPath).replace(/\\/g, '/');
   if (dok.languageId === 'dsa-script') { const b = dok.getWordRangeAtPosition(pos, WORTBEREICH); return b && { wort: dok.getText(b), bereich: b, wo: { datei: rel, zeile: pos.line } }; }
-  const m = K.jsonMarke(rel, dok.getText().split(/\r?\n/), pos.line, pos.character, i);
+  const zl = dok.getText().split(/\r?\n/), k = rel.match(/orte\/[^/]+\.json$/), pm = k && K.planMarke(zl, pos.line, pos.character);   // Zeichen im Plan: wie seine Marke
+  if (pm) return { wort: pm.name, bereich: new vscode.Range(pos.line, pm.start, pos.line, pm.ende), wo: { json: k[0], zeile: pm.ziel.zeile } };
+  const m = K.jsonMarke(rel, zl, pos.line, pos.character, i);
   if (m) return { wort: m.wort, bereich: new vscode.Range(pos.line, m.start, pos.line, m.ende), wo: { json: m.karte, zeile: pos.line } };
   const w = K.jsonWort(dok.uri.fsPath, dok.lineAt(pos.line).text, pos.character);
   return w && { wort: w.wort, bereich: new vscode.Range(pos.line, w.start, pos.line, w.ende) };
@@ -265,7 +267,9 @@ function jsonDefinition(dok, pos) {
   if (!imAbenteuer(dok)) return;
   const s = K.stelleBei(dok.lineAt(pos.line).text, pos.character, info(dok));   // "datei.abt:55" in nutzung.json
   if (s && fs.existsSync(s.datei)) return [{ originSelectionRange: new vscode.Range(pos.line, s.spalte, pos.line, s.spalte + s.laenge), targetUri: vscode.Uri.file(s.datei), targetRange: new vscode.Range(s.zeile - 1, 0, s.zeile - 1, 0) }];
-  const p = K.markeImPlan(dok.getText().split(/\r?\n/), pos.line, pos.character);   // Buchstabe einer Marke: ins Feld im Plan, markiert
+  const zl = dok.getText().split(/\r?\n/), pm = K.planMarke(zl, pos.line, pos.character);   // Zeichen im Plan: zu seiner Marke, markiert
+  if (pm) { const r = new vscode.Range(pm.ziel.zeile, pm.ziel.spalte, pm.ziel.zeile, pm.ziel.spalte + 1); return [{ originSelectionRange: new vscode.Range(pos.line, pm.start, pos.line, pm.ende), targetUri: dok.uri, targetRange: r, targetSelectionRange: r }]; }
+  const p = K.markeImPlan(zl, pos.line, pos.character);   // Buchstabe einer Marke: ins Feld im Plan, markiert
   if (p) { const r = new vscode.Range(p.ziel.zeile, p.ziel.spalte, p.ziel.zeile, p.ziel.spalte + 1); return [{ originSelectionRange: new vscode.Range(pos.line, p.start, pos.line, p.ende), targetUri: dok.uri, targetRange: r, targetSelectionRange: r }]; }
   const w = wortBei(dok, pos); if (!w) return;
   const d = K.definition(w.wort, '', info(dok), w.wo); return d ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;

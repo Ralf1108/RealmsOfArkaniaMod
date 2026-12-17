@@ -47,7 +47,7 @@ Eine Marke gibt einem Feld der Karte einen Namen. In den Plan kommt ein kleiner 
 - Unter der Marke liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `feld` als Wort: `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab` oder `treppe_hinauf`, im Beispiel eine Truhe. Im Plan selbst bleibt jedes Feld ein Zeichen, damit er ein Bild der Karte bleibt.
 - Namen: kleine Buchstaben, Ziffern und `_`.
 - Im Skript heißt das Feld dann `stelle harun`, siehe [sprache.md](sprache.md#marken). In der JSON-Datei steht der Name überall, wo sonst `[ebene, x, y]` steht: `{"feld": "kiste", ...}`.
-- Im Editor: Nach `stelle ` und `truhe ` schlägt er die Marken der Karte vor. F12 springt von `stelle harun` zur Marke und von der Marke zu ihrem Block, vom Buchstaben unter `marken` ins Feld im Plan und markiert es, Umschalt+F12 zeigt alle Stellen, die Maus zeigt Buchstabe und Feld.
+- Im Editor: Nach `stelle ` und `truhe ` schlägt er die Marken der Karte vor. F12 springt von `stelle harun` zur Marke und von der Marke zu ihrem Block, vom Buchstaben unter `marken` ins Feld im Plan und markiert es, vom Zeichen im Plan zurück zu seiner Marke, Umschalt+F12 zeigt alle Stellen, die Maus zeigt Buchstabe und Feld.
 
 ## Stadt
 
@@ -97,6 +97,10 @@ Eine Marke gibt einem Feld der Karte einen Namen. In den Plan kommt ein kleiner 
 Der Name der Stadt steht im Skript bei `ort`, nicht hier.
 
 Jeder Text hier darf auch `"texte.name"` aus `texte_de.json` sein, jeder Name `"namen.name"` aus `namen.json`, siehe [Texte und Sprachen](texte.md).
+
+### Zeichen im Stadtplan
+
+Ziffern und Kleinbuchstaben (außer `a` bis `d`) sind [Marken](#marken).
 
 | Zeichen | Feld |
 |---|---|
@@ -191,6 +195,10 @@ Geprüft wird: Jedes Gebäude grenzt an eine Straße, höchstens 149 Felder mit 
 | `tore` | für jedes `v` und `^`, das nur wie eine Treppe aussieht, zum Beispiel der Ausgang. Was beim Betreten geschieht, bestimmt `ausgang` oder `stelle` im Skript |
 | `türen` | verschlossene Türen. Jede Tür ohne Eintrag ist nicht verschlossen |
 | `kämpfe` | siehe [Kämpfe](#kämpfe) |
+
+### Zeichen in den Ebenen
+
+Ziffern und Kleinbuchstaben (außer `v`) sind [Marken](#marken).
 
 | Zeichen | Feld |
 |---|---|
