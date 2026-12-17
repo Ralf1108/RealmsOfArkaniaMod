@@ -1,5 +1,11 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht herausgegeben
+
+- **Die Vorlage hat einen Begleiter und ein eigenes Monster:** Jorgen, der Knecht der Witwe, kommt mit dem Auftrag und kämpft mit (`begleiter`, `begleiter_kommt`, `begleiter_geht`). Die Spinnenmutter im Ostflügel ist eine Höhlenspinne mit eigenen Werten (`monster`).
+- **Hilfe in den Karten:** Die Maus über einem Zeichen im Plan einer Stadt oder in den Ebenen eines Dungeons zeigt das Feld mit seinen Koordinaten und was das Zeichen bedeutet, auch bei Marken und Gebäuden. Ebenso über `"feld": "C"` einer Marke, dort schlägt der Editor auch die Zeichen vor.
+- **Vorschläge je Block:** In `monster`, `begleiter`, `gegenstand` und `kennt` schlägt der Editor nur die Zeilen vor, die dort gelten.
+
 ## 0.6.3 (17.12.2026)
 
 - **Die Vorlage hat einen kleinen Dungeon:** Beim Betreten des Kellers eine Meldung und eine Wahl, eine Fackel zum Aufnehmen und ein Ostflügel mit verschlossener Tür (Einschlagen, Schloss knacken, Foramen), magischen Zeichen für Odem Arcanum, einem Rechenrätsel vor einer Geheimwand, einem zweiten Kampf und einer Schatztruhe. Für die Lösung bleibt er freiwillig.

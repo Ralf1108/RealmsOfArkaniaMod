@@ -16,6 +16,24 @@ merker fackel_genommen
 
 inhalt schatz = gegenstände.starker_heiltrank, gegenstände.dietriche
 
+begleiter knecht namen.jorgen         # eigener Begleiter: kommt mit dem Auftrag und kämpft mit
+  wie vorlagen.thorwaler              # Pflicht: Talente, Zauber und Ausrüstung von dieser Vorlage
+  gesicht gesichter.junger_mann
+  stufe 2
+  le 30
+  mu 14
+  kk 15
+
+monster spinnenmutter namen.spinnenmutter   # eigenes Monster: Figur und Angriffe von der Höhlenspinne, Werte eigene
+  wie monster.höhlenspinne_stufe_2
+  le 3W6+18                           # gewürfelt wie im Spiel
+  at 10
+  pa 5
+  rs 3
+  tp 1W6+3
+  ap 20
+  artikel die
+
 bei neues_spiel
   ausgabe texte.ankunft
 
@@ -33,6 +51,8 @@ ort dorf namen.birkenau, 200, 150
     wenn ring_gefunden
       witwe texte.witwe_dank
       ap_jeder 20
+      wenn begleiter_da(begleiter.knecht)
+        begleiter_geht texte.knecht_abschied
       abenteuer_ende texte.ende
     wenn nicht auftrag
       gesicht gesichter.alte_frau
@@ -40,6 +60,8 @@ ort dorf namen.birkenau, 200, 150
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
       auftrag = 1
+      wenn begleiter_kommt(begleiter.knecht)
+        ausgabe texte.knecht_kommt
     wenn janein(texte.kellertuer)
       dungeon_betreten keller
     zurück 1

@@ -42,5 +42,7 @@
  "rufen": "Your voices echo off the walls. From the depths a rustling answers. Now they know you are coming.",
  "fackel_liegt_da": "An old torch lies next to the stairs. Do you take it?",
  "fackel_genommen": "You pack the torch.",
- "kein_platz": "You have no room left for it."
+ "kein_platz": "You have no room left for it.",
+ "knecht_kommt": "A strong young man steps out of the stable. \"This is Jorgen, my farmhand,\" says the widow. \"He will go down into the cellar with you.\"",
+ "knecht_abschied": "Jorgen nods to you. \"I'll stay with the widow. Safe travels!\""
 }

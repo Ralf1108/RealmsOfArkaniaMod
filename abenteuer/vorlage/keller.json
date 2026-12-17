@@ -47,7 +47,7 @@
       "feld": [0, 11, 4], "flucht": [0, 11, 5], "fluchtblick": "west",
       "ap": 15,
       "kampfplatz": 203,
-      "gegner": ["höhlenspinne_stufe_2"]
+      "gegner": ["spinnenmutter"]
     }
   ]
 }

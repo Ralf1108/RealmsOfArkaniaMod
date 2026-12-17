@@ -38,7 +38,7 @@ In dieser Reihenfolge:
 
 Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Dazu ein Ostflügel im Keller mit verschlossener Tür, Zauber, Rätsel, zweitem Kampf und Schatz, für die Lösung nicht nötig. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `loesung.json` und `test.json` als Beispiel zum Anpassen und `versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten). Dazu kommt `hilfe_ansehen.abt`: nur Kommentare mit Namen von Monstern, Zaubern, Talenten und anderem, über die man im Editor die Maus hält. Das Spiel liest sie nicht, beim Kopieren kann sie weg.
 
-`start.abt`, dazu gehören `dorf.json` und `keller.json`. Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, die Namen in `namen.json`, siehe [Texte und Sprachen](texte.md):
+`start.abt`, dazu gehören `dorf.json` und `keller.json`. Sie zeigt auch einen eigenen Begleiter (Jorgen) und ein eigenes Monster (die Spinnenmutter), siehe [Gegenstände und Figuren](gegenstaende-figuren.md). Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, die Namen in `namen.json`, siehe [Texte und Sprachen](texte.md):
 
 ```
 # Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
@@ -59,6 +59,24 @@ merker fackel_genommen
 
 inhalt schatz = gegenstände.starker_heiltrank, gegenstände.dietriche
 
+begleiter knecht namen.jorgen         # eigener Begleiter: kommt mit dem Auftrag und kämpft mit
+  wie vorlagen.thorwaler              # Pflicht: Talente, Zauber und Ausrüstung von dieser Vorlage
+  gesicht gesichter.junger_mann
+  stufe 2
+  le 30
+  mu 14
+  kk 15
+
+monster spinnenmutter namen.spinnenmutter   # eigenes Monster: Figur und Angriffe von der Höhlenspinne, Werte eigene
+  wie monster.höhlenspinne_stufe_2
+  le 3W6+18                           # gewürfelt wie im Spiel
+  at 10
+  pa 5
+  rs 3
+  tp 1W6+3
+  ap 20
+  artikel die
+
 bei neues_spiel
   ausgabe texte.ankunft
 
@@ -76,6 +94,8 @@ ort dorf namen.birkenau, 200, 150
     wenn ring_gefunden
       witwe texte.witwe_dank
       ap_jeder 20
+      wenn begleiter_da(begleiter.knecht)
+        begleiter_geht texte.knecht_abschied
       abenteuer_ende texte.ende
     wenn nicht auftrag
       gesicht gesichter.alte_frau
@@ -83,6 +103,8 @@ ort dorf namen.birkenau, 200, 150
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
       auftrag = 1
+      wenn begleiter_kommt(begleiter.knecht)
+        ausgabe texte.knecht_kommt
     wenn janein(texte.kellertuer)
       dungeon_betreten keller
     zurück 1
@@ -239,7 +261,9 @@ dungeon keller "keller"
  "rufen": "Eure Stimmen hallen von den Wänden. Aus der Tiefe antwortet ein Rascheln. Jetzt wissen sie, dass ihr kommt.",
  "fackel_liegt_da": "Neben der Treppe liegt eine alte Fackel. Nehmt ihr sie mit?",
  "fackel_genommen": "Ihr steckt die Fackel ein.",
- "kein_platz": "Ihr habt keinen Platz mehr dafür."
+ "kein_platz": "Ihr habt keinen Platz mehr dafür.",
+ "knecht_kommt": "Ein kräftiger junger Mann tritt aus dem Stall. „Das ist Jorgen, mein Knecht“, sagt die Witwe. „Er geht mit euch in den Keller.“",
+ "knecht_abschied": "Jorgen nickt euch zu. „Ich bleibe bei der Witwe. Gute Reise!“"
 }
 ```
 
@@ -256,7 +280,9 @@ Namen, die das Spiel zeigt (Ort, Gebäude, Personen), stehen in `namen.json` und
  "zur_alten_birke": "Zur alten Birke",
  "kraemerladen": "Krämerladen",
  "zum_trockenen_krug": "Zum trockenen Krug",
- "der_keller_der_witwe": "Der Keller der Witwe"
+ "der_keller_der_witwe": "Der Keller der Witwe",
+ "jorgen": "Jorgen",
+ "spinnenmutter": "Spinnenmutter"
 }
 ```
 

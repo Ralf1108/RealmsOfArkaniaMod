@@ -11,11 +11,11 @@
       {"geh": [0, 5, 2], "erwarte": "KAMPF 1"},
       {"geh": [0, 2, 1], "truhe": [1, 1], "erwarte": "GOLDRING", "pruefe": {"ring_gefunden": 1}},
       {"geh": [0, 8, 10], "pruefe": {"dungeon_nr": 0, "ort": 1, "x": 6, "y": 4}},
-      {"hinein": [6, 3], "erwarte": "ABENTEUER BESTANDEN"}
+      {"hinein": [6, 3], "erwarte": "ICH BLEIBE BEI DER WITWE"}
     ],
     "Ostflügel": [
       {"stadt": [6, 4]},
-      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUT RUFEN"}, "erwarte": "WISSEN SIE, DASS IHR KOMMT"},
+      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUT RUFEN"}, "erwarte": "DAS IST JORGEN"},
       {"geh": [0, 8, 8], "erwarte": "STECKT DIE FACKEL EIN", "pruefe": {"fackel_genommen": 1}},
       {"proben": "gelingen", "geh": [0, 10, 5]},
       {"geh": [0, 13, 5], "antworte": {"FREMDE ZEICHEN": "ODEM", "WER ZAUBERT": "TALIMEE"}, "erwarte": "SCHUTZZAUBER"},
