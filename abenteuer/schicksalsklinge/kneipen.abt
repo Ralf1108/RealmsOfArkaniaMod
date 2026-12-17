@@ -1,11 +1,113 @@
 # Kneipen: Gerüchte, Zechkumpane, Aufträge. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
 
-variable g_town_gossip_max[52] = 26, 14, 13, 5, 9, 6, 6, 7, 16, 7, 11, 8, 10, 12, 17, 18, 14, 16, 2, 14, 0, 9, 12, 13, 12, 11, 7, 10, 12, 10, 12, 6, 10, 9, 9, 8, 17, 14, 12, 0, 2, 7, 15, 11, 6, 10, 8, 9, 11, 10, 0, 0
-variable g_town_gossip_off[52] = 56, 6, 10, 9, 12, 6, 4, 6, 6, 14, 5, 6, 8, 5, 14, 4, 20, 26, 5, 8, 0, 9, 12, 9, 8, 10, 5, 13, 12, 5, 10, 6, 14, 5, 7, 6, 10, 11, 24, 0, 5, 12, 12, 9, 8, 12, 5, 14, 4, 3, 0, 0
+# Gerüchte je Ort: wie viele (max) und ab welchem Text der Kneipendatei (off). Orte ohne Zeile haben keine.
+# Variablen stehen nicht im Spielstand, darum füllt das erste Gerücht nach Start oder Laden die Tabellen.
+variable g_town_gossip_max[53]
+variable g_town_gossip_off[53]
+
+funktion gerüchte_tabellen()
+  g_town_gossip_max[orte.thorwal] = 26
+  g_town_gossip_off[orte.thorwal] = 56
+  g_town_gossip_max[orte.serske] = 14
+  g_town_gossip_off[orte.serske] = 6
+  g_town_gossip_max[orte.breida] = 13
+  g_town_gossip_off[orte.breida] = 10
+  g_town_gossip_max[orte.peilinen] = 5
+  g_town_gossip_off[orte.peilinen] = 9
+  g_town_gossip_max[orte.rovamund] = 9
+  g_town_gossip_off[orte.rovamund] = 12
+  g_town_gossip_max[orte.nordvest] = 6
+  g_town_gossip_off[orte.nordvest] = 6
+  g_town_gossip_max[orte.kravik] = 6
+  g_town_gossip_off[orte.kravik] = 4
+  g_town_gossip_max[orte.skelellen] = 7
+  g_town_gossip_off[orte.skelellen] = 6
+  g_town_gossip_max[orte.merske] = 16
+  g_town_gossip_off[orte.merske] = 6
+  g_town_gossip_max[orte.efferdun] = 7
+  g_town_gossip_off[orte.efferdun] = 14
+  g_town_gossip_max[orte.tjoila] = 11
+  g_town_gossip_off[orte.tjoila] = 5
+  g_town_gossip_max[orte.rukian] = 8
+  g_town_gossip_off[orte.rukian] = 6
+  g_town_gossip_max[orte.angbodirtal] = 10
+  g_town_gossip_off[orte.angbodirtal] = 8
+  g_town_gossip_max[orte.auplog] = 12
+  g_town_gossip_off[orte.auplog] = 5
+  g_town_gossip_max[orte.vilnheim] = 17
+  g_town_gossip_off[orte.vilnheim] = 14
+  g_town_gossip_max[orte.bodon] = 18
+  g_town_gossip_off[orte.bodon] = 4
+  g_town_gossip_max[orte.oberorken] = 14
+  g_town_gossip_off[orte.oberorken] = 20
+  g_town_gossip_max[orte.phexcaer] = 16
+  g_town_gossip_off[orte.phexcaer] = 26
+  g_town_gossip_max[orte.groenvelden] = 2
+  g_town_gossip_off[orte.groenvelden] = 5
+  g_town_gossip_max[orte.felsteyn] = 14
+  g_town_gossip_off[orte.felsteyn] = 8
+  g_town_gossip_max[orte.orkanger] = 9
+  g_town_gossip_off[orte.orkanger] = 9
+  g_town_gossip_max[orte.clanegh] = 12
+  g_town_gossip_off[orte.clanegh] = 12
+  g_town_gossip_max[orte.liskor] = 13
+  g_town_gossip_off[orte.liskor] = 9
+  g_town_gossip_max[orte.thoss] = 12
+  g_town_gossip_off[orte.thoss] = 8
+  g_town_gossip_max[orte.tjanset] = 11
+  g_town_gossip_off[orte.tjanset] = 10
+  g_town_gossip_max[orte.ala] = 7
+  g_town_gossip_off[orte.ala] = 5
+  g_town_gossip_max[orte.orvil] = 10
+  g_town_gossip_off[orte.orvil] = 13
+  g_town_gossip_max[orte.overthorn] = 12
+  g_town_gossip_off[orte.overthorn] = 12
+  g_town_gossip_max[orte.rovik] = 10
+  g_town_gossip_off[orte.rovik] = 5
+  g_town_gossip_max[orte.hjalsingor] = 12
+  g_town_gossip_off[orte.hjalsingor] = 10
+  g_town_gossip_max[orte.guddasunden] = 6
+  g_town_gossip_off[orte.guddasunden] = 6
+  g_town_gossip_max[orte.kord] = 10
+  g_town_gossip_off[orte.kord] = 14
+  g_town_gossip_max[orte.treban] = 9
+  g_town_gossip_off[orte.treban] = 5
+  g_town_gossip_max[orte.aryn] = 9
+  g_town_gossip_off[orte.aryn] = 7
+  g_town_gossip_max[orte.runinshaven] = 8
+  g_town_gossip_off[orte.runinshaven] = 6
+  g_town_gossip_max[orte.ottarje] = 17
+  g_town_gossip_off[orte.ottarje] = 10
+  g_town_gossip_max[orte.skjal] = 14
+  g_town_gossip_off[orte.skjal] = 11
+  g_town_gossip_max[orte.prem] = 12
+  g_town_gossip_off[orte.prem] = 24
+  g_town_gossip_max[orte.rybon] = 2
+  g_town_gossip_off[orte.rybon] = 5
+  g_town_gossip_max[orte.ljasdahl] = 7
+  g_town_gossip_off[orte.ljasdahl] = 12
+  g_town_gossip_max[orte.varnheim] = 15
+  g_town_gossip_off[orte.varnheim] = 12
+  g_town_gossip_max[orte.vaermhag] = 11
+  g_town_gossip_off[orte.vaermhag] = 9
+  g_town_gossip_max[orte.tyldon] = 6
+  g_town_gossip_off[orte.tyldon] = 8
+  g_town_gossip_max[orte.vidsand] = 10
+  g_town_gossip_off[orte.vidsand] = 12
+  g_town_gossip_max[orte.brendhil] = 8
+  g_town_gossip_off[orte.brendhil] = 5
+  g_town_gossip_max[orte.manrin] = 9
+  g_town_gossip_off[orte.manrin] = 14
+  g_town_gossip_max[orte.faehrstation_tjoila] = 11
+  g_town_gossip_off[orte.faehrstation_tjoila] = 4
+  g_town_gossip_max[orte.faehre_angbodirtal] = 10
+  g_town_gossip_off[orte.faehre_angbodirtal] = 3
 
 # get gossip in taverns
 bei kneipe_gerücht
-  max_gossip_texts = g_town_gossip_max[ort - 1]
+  wenn g_town_gossip_max[orte.thorwal] = 0
+    gerüchte_tabellen
+  max_gossip_texts = g_town_gossip_max[ort]
   max_gossip_texts = zufall(max_gossip_texts) - 1
   wurf = max_gossip_texts
   fall = ort - 1
@@ -257,7 +359,7 @@ bei kneipe_gerücht
       gs_teventu13_flag = 1
     sonst wenn wurf = 2
       gs_tevent132_herb_flag = 1
-  zurück max_gossip_texts + g_town_gossip_off[ort - 1]
+  zurück max_gossip_texts + g_town_gossip_off[ort]
 
 # generates the name of a drinkmate and copies it to a buffer
 bei kneipe_zechkumpan
