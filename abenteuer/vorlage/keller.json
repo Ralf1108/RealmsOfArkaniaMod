@@ -3,14 +3,14 @@
   "ebenen": [
     [
       "################",
-      "#k....##########",
-      "#####.##########",
-      "#.....D..#######",
-      "#.###.##.#######",
-      "#.###.##.#######",
+      "#k....#####Gh###",
+      "#####.#####r####",
+      "#.....D..##.####",
+      "#.###.##.##.####",
+      "#.###.##.D...z##",
       "#.....##.#######",
-      "########.#######",
       "########s#######",
+      "########f#######",
       "########e#######",
       "########t#######",
       "################",
@@ -23,10 +23,17 @@
   "marken": {
     "e": "eingang",
     "s": "spuren",
+    "f": "fackel",
     "k": {"name": "kiste", "feld": "C"},
-    "t": {"name": "treppe", "feld": "^"}
+    "t": {"name": "treppe", "feld": "^"},
+    "z": "zeichen",
+    "r": "tafel",
+    "h": {"name": "schatz", "feld": "C"}
   },
   "tore": [{"feld": "treppe", "bild": "nord"}],
+  "türen": [
+    {"notiz": "zum Ostflügel: einschlagen mit Körperkraft 15, Schloss und Foramen um 2 erschwert", "feld": [0, 9, 5], "einschlagen": 15, "schloss": 2, "foramen": 2}
+  ],
   "kämpfe": [
     {
       "nummer": 1,
@@ -34,6 +41,13 @@
       "ap": 10,
       "kampfplatz": 203,
       "gegner": ["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]
+    },
+    {
+      "nummer": 2,
+      "feld": [0, 11, 4], "flucht": [0, 11, 5], "fluchtblick": "west",
+      "ap": 15,
+      "kampfplatz": 203,
+      "gegner": ["höhlenspinne_stufe_2"]
     }
   ]
 }

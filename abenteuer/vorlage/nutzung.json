@@ -9,10 +9,35 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:47"
+    "start.abt:79"
+   ]
+  },
+  "sinnesschaerfe": {
+   "anzahl": 1,
+   "stufe": "selten",
+   "befehle": {
+    "talentprobe": 1
+   },
+   "stellen": [
+    "start.abt:55"
    ]
   }
  },
- "zauber": {},
+ "zauber": {
+  "odem_arcanum": {
+   "anzahl": 4,
+   "stufe": "mittel",
+   "befehle": {
+    "zauberkosten": 3,
+    "zauberprobe": 1
+   },
+   "stellen": [
+    "start.abt:116",
+    "start.abt:119",
+    "start.abt:120",
+    "start.abt:126"
+   ]
+  }
+ },
  "eigenschaften": {}
 }

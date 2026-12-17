@@ -125,6 +125,7 @@ pruef('Repo zum Ordner', K.repoVon(path.join(REPO, 'abenteuer/vorlage')) === REP
   const N = require('../anlegen'), tmp = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'dsa-neu-')), 'Abenteuer'), VOR = path.join(REPO, 'abenteuer/vorlage'), vorher = fs.readFileSync(path.join(VOR, 'start.abt'), 'utf8');   // der Ordner Abenteuer fehlt noch
   const Z = { wurzel: tmp, direkt: false }, o = N.anlegen(VOR, Z, ' Anjas Höhle '), s = fs.readFileSync(path.join(o, 'start.abt'), 'utf8');
   pruef('Neues Abenteuer: Ordner und Titel', path.basename(o) === 'anjas_hoehle' && /^abenteuer "Anjas Höhle"$/m.test(s) && !/^abenteuer "Der Keller/m.test(s), o);
+  pruef('Neues Abenteuer: beginnt mit version 1', /^version 1$/m.test(s), s.match(/^version.*/m));
   pruef('Neues Abenteuer: ohne versionen.json und nutzung.json', fs.existsSync(path.join(o, 'texte_de.json')) && !fs.existsSync(path.join(o, 'versionen.json')) && !fs.existsSync(path.join(o, 'nutzung.json')), fs.readdirSync(o));
   pruef('Neues Abenteuer: Vorlage unverändert', fs.readFileSync(path.join(VOR, 'start.abt'), 'utf8') === vorher);
   const b = N.beispiel(path.join(REPO, 'abenteuer/muehle'), Z); fs.writeFileSync(path.join(b, 'start.abt'), 'meins'); N.beispiel(path.join(REPO, 'abenteuer/muehle'), Z);

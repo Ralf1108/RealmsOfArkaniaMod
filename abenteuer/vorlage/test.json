@@ -5,12 +5,25 @@
       {"stadt": [7, 4], "erwarte": "ZWEI MÄGDE"},
       {"stadt": [6, 4]},
       {"hinein": [6, 3], "antworte": {"EHERING": "EIN ANDERMAL"}, "pruefe": {"auftrag": 0, "dungeon_nr": 0, "x": 6, "y": 4}},
-      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH"}, "erwarte": "KELLERTÜR", "pruefe": {"auftrag": 1, "dungeon_nr": 1}},
-      {"geh": [0, 8, 8], "erwarte": "NETZE|FÄDEN|KNIRSCHT"},
+      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}, "erwarte": "MODRIGER GERUCH", "pruefe": {"auftrag": 1, "dungeon_nr": 1, "im_keller_gewesen": 1}},
+      {"geh": [0, 8, 8], "antworte": {"ALTE FACKEL": "NEIN"}, "pruefe": {"fackel_genommen": 0}},
+      {"geh": [0, 8, 7], "erwarte": "NETZE|FÄDEN|KNIRSCHT"},
       {"geh": [0, 5, 2], "erwarte": "KAMPF 1"},
       {"geh": [0, 2, 1], "truhe": [1, 1], "erwarte": "GOLDRING", "pruefe": {"ring_gefunden": 1}},
       {"geh": [0, 8, 10], "pruefe": {"dungeon_nr": 0, "ort": 1, "x": 6, "y": 4}},
       {"hinein": [6, 3], "erwarte": "ABENTEUER BESTANDEN"}
+    ],
+    "Ostflügel": [
+      {"stadt": [6, 4]},
+      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUT RUFEN"}, "erwarte": "WISSEN SIE, DASS IHR KOMMT"},
+      {"geh": [0, 8, 8], "erwarte": "STECKT DIE FACKEL EIN", "pruefe": {"fackel_genommen": 1}},
+      {"proben": "gelingen", "geh": [0, 10, 5]},
+      {"geh": [0, 13, 5], "antworte": {"FREMDE ZEICHEN": "ODEM", "WER ZAUBERT": "TALIMEE"}, "erwarte": "SCHUTZZAUBER"},
+      {"geh": [0, 11, 3], "erwarte": "KAMPF 2"},
+      {"geh": [0, 11, 2], "antworte": {"WIE VIELE BEINE": "29"}, "erwarte": "NICHTS GESCHIEHT", "pruefe": {"raetsel_geloest": 0}},
+      {"geh": [0, 11, 3]},
+      {"geh": [0, 11, 2], "antworte": {"WIE VIELE BEINE": "30"}, "erwarte": "WAND NEBEN DER TAFEL", "pruefe": {"raetsel_geloest": 1}},
+      {"geh": [0, 11, 1], "truhe": [12, 1], "erwarte": "250|HEILTRANK|DIETRICH"}
     ]
   }
 }

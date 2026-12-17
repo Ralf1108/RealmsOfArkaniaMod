@@ -2,11 +2,12 @@
   "abenteuer": "Der Keller der Witwe",
   "versionen": {
     "1": {
-      "merker": {"auftrag": 1, "ring_gefunden": 1},
-      "einmal": ["dorf.704", "keller.808"],
+      "merker": {"auftrag": 1, "fackel_genommen": 1, "im_keller_gewesen": 1, "raetsel_geloest": 1, "ring_gefunden": 1, "zeichen_gelesen": 1},
+      "inhalt": {"schatz": 2},
+      "einmal": ["dorf.704", "keller.807"],
       "ort": ["dorf"],
       "dungeon": ["keller"],
-      "kampf": [1]
+      "kampf": [1, 2]
     }
   }
 }

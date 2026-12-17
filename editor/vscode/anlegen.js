@@ -5,7 +5,7 @@ const NICHT = ['versionen.json', 'nutzung.json'];   // gehören zur Vorlage: ihr
 
 const ordnername = titel => ascii(titel).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40).replace(/_+$/, '');
 /* Leer heißt: nichts außer Dateien und Ordnern mit Punkt vorn (.vscode, .git). Dorthin kommt ein Abenteuer direkt, ohne Unterordner */
-const leer = ordner => { try { return fs.readdirSync(ordner).every(n => n.startsWith('.')); } catch { return false; } };
+const leer = ordner => { try { return fs.readdirSync(ordner).every(n => n.startsWith('.')); } catch { return !fs.existsSync(ordner); } };   // fehlt er noch, legt anlegen ihn an
 /* ziel: { wurzel, direkt }. direkt: das Abenteuer kommt in wurzel selbst, sonst in einen Unterordner mit dem Namen aus dem Titel */
 const zielordner = (ziel, name) => ziel.direkt ? ziel.wurzel : path.join(ziel.wurzel, name);
 function pruefeTitel(titel, ziel) {   // ziel weglassen: nur den Titel prüfen. -> Meldung oder null
@@ -21,7 +21,7 @@ function anlegen(vorlage, ziel, titel) {   // -> Ordner des neuen Abenteuers
   const o = zielordner(ziel, ordnername(titel)); fs.mkdirSync(o, { recursive: true });
   fs.cpSync(vorlage, o, { recursive: true, filter: f => !NICHT.includes(path.basename(f)) });
   const start = path.join(o, 'start.abt'), t = fs.readFileSync(start, 'utf8');
-  fs.writeFileSync(start, t.replace(/^# [^\n]*/, () => `# ${titel}. Noch die Geschichte der Vorlage „Der Keller der Witwe“, zum Umbauen. Karten: dorf.json und keller.json`).replace(/^abenteuer "[^"\n]*"/m, () => `abenteuer "${titel}"`));
+  fs.writeFileSync(start, t.replace(/^# [^\n]*/, () => `# ${titel}. Noch die Geschichte der Vorlage „Der Keller der Witwe“, zum Umbauen. Karten: dorf.json und keller.json`).replace(/^abenteuer "[^"\n]*"/m, () => `abenteuer "${titel}"`).replace(/^version \d+/m, 'version 1'));   // die Vorlage hat ihre eigene Zählung
   return o;
 }
 function beispiel(von, ziel) {   // Kopie zum Ansehen und Ändern. Eine vorhandene bleibt, wie sie ist. -> Ordner

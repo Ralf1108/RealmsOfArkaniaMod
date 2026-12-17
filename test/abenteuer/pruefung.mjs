@@ -69,13 +69,13 @@ const FAELLE = [
   ['Text unbenutzt', nur(K11, { 'texte_de.json': '{\n "gruss": "Hallo"\n}' }), H + 'texte_de.json, Zeile 2: texte.gruss wird nirgends benutzt'],
   ['Text doppelt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo", "gruss": "Moin"}' }), F + 'texte_de.json, Zeile 1:'],
   // Namen: namen.json, im Skript und in den JSON-Dateien
-  ['Name fehlt im Skript', V(start, 'namen.birkenau', 'namen.birkenhain'), F + 'start.abt, Zeile 19: namen.birkenhain steht nicht in namen.json'],
+  ['Name fehlt im Skript', V(start, 'namen.birkenau', 'namen.birkenhain'), F + 'start.abt, Zeile 26: namen.birkenhain steht nicht in namen.json'],
   ['Name fehlt im Stadtplan', V('dorf.json', 'namen.kraemerladen', 'namen.kraemer'), F + 'dorf.json, Zeile 24: namen.kraemer steht nicht in namen.json'],
   ['Text fehlt im Stadtplan', V('dorf.json', 'texte.geruecht_2', 'texte.geruecht_3'), F + 'dorf.json, Zeile 30: texte.geruecht_3 steht nicht in texte_de.json'],
   ['Name unbenutzt', V('namen.json', '"kraemerladen": "Krämerladen",', '"kraemerladen": "Krämerladen",\n "alt": "Alt",'), H + 'namen.json, Zeile 8: namen.alt wird nirgends benutzt'],
   // mit texte_de.json oder namen.json: Texte direkt im Skript und in den JSON-Dateien sind ein Hinweis
-  ['Text direkt im Skript', V(start, 'ausgabe texte.ankunft', 'ausgabe "Hallo"\n  ausgabe texte.ankunft'), H + 'start.abt, Zeile 13: Text direkt im Skript. Er gehört nach texte_de.json'],
-  ['Name direkt im Skript', V(start, 'namen.birkenau', '"Birkenau"'), H + 'start.abt, Zeile 19: Name direkt im Skript. Er gehört nach namen.json'],
+  ['Text direkt im Skript', V(start, 'ausgabe texte.ankunft', 'ausgabe "Hallo"\n  ausgabe texte.ankunft'), H + 'start.abt, Zeile 20: Text direkt im Skript. Er gehört nach texte_de.json'],
+  ['Name direkt im Skript', V(start, 'namen.birkenau', '"Birkenau"'), H + 'start.abt, Zeile 26: Name direkt im Skript. Er gehört nach namen.json'],
   ['Text direkt im Stadtplan', V('dorf.json', '"texte.geruecht_2"', '"Spinnen!"'), H + 'dorf.json, Zeile 30: Text direkt in der Datei'],
   ['sprache "en" ist kein Text', V(start, 'ausgabe texte.ankunft', 'sprache "en"\n  ausgabe texte.ankunft'), GUT],
   ['ohne texte_de.json kein Hinweis', nur(K11 + 'bei zeit_tag\n  ausgabe "Hallo"\n'), GUT],
@@ -153,12 +153,12 @@ const FAELLE = [
   ['Rastplatz als Zahl', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  stelle 10\n    rastplatz 1\n'), F + 'start.abt, Zeile 46: rastplatz: hier geht keine Zahl, nur ein Name wie rastplaetze.name. Alle Namen stehen in namen.md'],
   ['stelle im Haus', S(start, 'stelle 8,4', 'stelle 4,3'), F + 'start.abt, Zeile 18: stelle: auf Feld 4,3 von flomersheim ist keine Straße'], ['Beginn im Haus', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 4, 3, süd'), F + 'start.abt, Zeile 8: beginn: auf Feld 4,3 von flomersheim ist keine Straße'],
   ['Beginn auf der Straße', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 8, 4, süd'), GUT], ['Ort abgeschnitten', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n\nkreuzung galgenberg'), H + 'start.abt, Zeile 23: nach insel führt vom Beginn kein Weg'],
-  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald namen.waldrand, 238, 185\n', 'kreuzung wald namen.waldrand, 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'namen.turm') } }, 'In Ordnung, 2 Hinweise'],
+  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald namen.waldrand, 238, 185\n', 'kreuzung wald namen.waldrand, 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'namen.turm') } }, 'In Ordnung, 3 Hinweise'],
   // versionen.json (Vorlage: Version 1 festgehalten, Merker auftrag und ring_gefunden)
   ['Version unverändert', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\n'), GUT],
-  ['neuer Merker ohne neue Version', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), F + 'start.abt, Zeile 5: Version 1 ist herausgegeben, seitdem haben sich geändert: Merker. Alte Spielstände passen nicht mehr: version 2 schreiben'],
+  ['neuer Merker ohne neue Version', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), F + 'start.abt, Zeile 6: Version 1 ist herausgegeben, seitdem haben sich geändert: Merker. Alte Spielstände passen nicht mehr: version 2 schreiben'],
   ['nur Text geändert', V('texte_de.json', 'Hier ist nichts mehr zu holen.', 'Leer.'), GUT],
-  ['umbenannt ohne Umstellung', V(start, 'version 1\n', 'version 2\n', 'ring_gefunden', 'ring_da'), H + 'start.abt, Zeile 5: der Merker ring_gefunden aus Version 1 fehlt, sein Wert geht in alten Spielständen verloren. Umbenannt? Dann in umstellung 2: ring_da = alter_wert("ring_gefunden")'],
+  ['umbenannt ohne Umstellung', V(start, 'version 1\n', 'version 2\n', 'ring_gefunden', 'ring_da'), H + 'start.abt, Zeile 6: der Merker ring_gefunden aus Version 1 fehlt, sein Wert geht in alten Spielständen verloren. Umbenannt? Dann in umstellung 2: ring_da = alter_wert("ring_gefunden")'],
   ['umbenannt mit Umstellung', V(start, 'version 1\n', 'version 2\numstellung 2\n  ring_da = alter_wert("RING_GEFUNDEN_ALT")\n', 'ring_gefunden', 'ring_da', 'RING_GEFUNDEN_ALT', 'ring_gefunden'), 'In Ordnung, 0 Hinweise'],
   // Zählung der Talente und Zauber (pruefen.mjs --nutzung)
   ['Talent als Zahl', zeile('wenn talentprobe(0, 10, 0) > 0\n    nichts'), F + 'start.abt, Zeile 6: talentprobe: hier geht keine Zahl, nur ein Name wie talente.'],
@@ -174,7 +174,7 @@ const FAELLE = [
   ['Talent mit Namen', zeile('wenn talentprobe(0, talente.klettern, 0) > 0\n    nichts'), GUT],
   ['nutzung.json veraltet', V(start, 'talente.faehrtensuchen', 'talente.klettern'), H + 'nutzung.json ist veraltet, neu schreiben: node abenteuer/pruefen.mjs --nutzung'],
   ['Merker entfällt', V(start, 'version 1\n', 'version 2\numstellung 2\n  entfällt "ring_gefunden"\n', 'ring_gefunden', 'ring_da', 'entfällt "ring_da"', 'entfällt "ring_gefunden"'), 'In Ordnung, 1 Hinweise'], // nur noch: ring_da ist neu
-  ['neuer Merker in neuer Version', V(start, 'version 1\n', 'version 2\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), H + 'start.abt, Zeile 6: der Merker belohnt ist neu seit Version 1. In alten Spielständen beginnt er mit seinem Anfangswert'],
+  ['neuer Merker in neuer Version', V(start, 'version 1\n', 'version 2\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), H + 'start.abt, Zeile 7: der Merker belohnt ist neu seit Version 1. In alten Spielständen beginnt er mit seinem Anfangswert'],
   ['fremde versionen.json', V(start, 'abenteuer "Der Keller der Witwe"', 'abenteuer "Der neue Keller"'), H + 'versionen.json: gehört zu „Der Keller der Witwe“, nicht zu „Der neue Keller“'],
   ['Lösung und Tests sind keine fremden Dateien', nur(KOPF, { 'loesung.json': '{}', 'test.json': '{}' }), GUT],
   ['Sackgasse', S(start, 'von galgenberg nach thorwal 1', 'von flomersheim 2 nach thorwal 1'), H + 'start.abt, Zeile 23: an der Kreuzung galgenberg gibt es nur einen Weg'],
@@ -222,15 +222,15 @@ const FAELLE = [
   ['Stadtbilder fremde Datei', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HAUS.NVF': '' } }, H + 'satz/HAUS.NVF: gehört zu keinem Bild einer Stadt'],
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
-  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 31: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
+  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 38: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
   ['zwanzig Wölfe', V('keller.json', '["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('grimwolf_stufe_1'))), GUT],
   // eigene Monster
   ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  artikel die\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
-  ['eigenes Monster ohne Vorbild', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  le 20\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 40: monster.riesenspinne: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber'],
-  ['eigenes Monster falsche Würfel', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  le 3W8\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 42: le: das Spiel kennt nur W3, W4, W6 und W20'],
-  ['eigenes Monster wie Gegenstand', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie gegenstände.seil\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 41: wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger'],
-  ['eigenes Monster Name des Spiels', V('start.abt', 'dungeon keller "keller"', 'monster oger "Oger"\n  wie monster.oger\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 40: monster.oger gibt es schon im Spiel, bitte einen anderen Namen'],
-  ['eigenes Monster Zeile unbekannt', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  gift 3\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 42: in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp und artikel, nicht gift'],
+  ['eigenes Monster ohne Vorbild', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  le 20\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 62: monster.riesenspinne: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber'],
+  ['eigenes Monster falsche Würfel', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  le 3W8\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 64: le: das Spiel kennt nur W3, W4, W6 und W20'],
+  ['eigenes Monster wie Gegenstand', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie gegenstände.seil\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 63: wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger'],
+  ['eigenes Monster Name des Spiels', V('start.abt', 'dungeon keller "keller"', 'monster oger "Oger"\n  wie monster.oger\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 62: monster.oger gibt es schon im Spiel, bitte einen anderen Namen'],
+  ['eigenes Monster Zeile unbekannt', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  gift 3\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 64: in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp und artikel, nicht gift'],
   ['Kampf ungenutzt', { ...G(start), neu: { 'kaempfe.json': fs.readFileSync(path.join(WURZEL, 'docs/dsa-script/daten.md'), 'utf8').match(/```json\n(\{\s*"kämpfe"[\s\S]*?)```/)[1].replace('"nummer": 24', '"nummer": 25') } }, H + 'kaempfe.json, Zeile 3: Kampf 25 hat kein feld, und das Skript beginnt ihn nie'],
 ];
 export function pruefung() {

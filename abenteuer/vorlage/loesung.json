@@ -1,7 +1,7 @@
 {
   "schritte": [
     {"stadt": [6, 4]},
-    {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH"}},
+    {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}},
     {"geh": [0, 2, 1], "truhe": [1, 1]},
     {"geh": [0, 8, 10]},
     {"hinein": [6, 3]}

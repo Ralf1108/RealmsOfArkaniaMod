@@ -1,5 +1,6 @@
 # Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
 # Lösung: im Haus der Witwe den Auftrag annehmen, im Keller die Spinnen besiegen, den Ring aus der Truhe holen, zurück zur Witwe.
+# Dazu ein Ostflügel im Keller, für die Lösung nicht nötig: verschlossene Tür, Zauber, Rätsel, zweiter Kampf, Schatztruhe.
 dsa_script 0.9
 abenteuer "Der Keller der Witwe"
 version 1
@@ -8,6 +9,12 @@ beginn dorf, platz, nord
 
 merker auftrag                        # 0 = noch nicht gefragt, 1 = angenommen
 merker ring_gefunden
+merker zeichen_gelesen                # 1 = Odem Arcanum hat die Zeichen gedeutet
+merker rätsel_gelöst
+merker im_keller_gewesen
+merker fackel_genommen
+
+inhalt schatz = gegenstände.starker_heiltrank, gegenstände.dietriche
 
 bei neues_spiel
   ausgabe texte.ankunft
@@ -37,10 +44,35 @@ ort dorf namen.birkenau, 200, 150
       dungeon_betreten keller
     zurück 1
 
+bei dungeon_betreten keller           # Ereignis: jedes Mal, wenn die Gruppe den Keller betritt
+  wenn im_keller_gewesen
+    zurück
+  im_keller_gewesen = 1
+  ausgabe texte.keller_grusel
+  antwort = frage(texte.wie_weiter, texte.lauschen, texte.laut_rufen)
+  wenn antwort = 1
+    held = erster_held()
+    wenn talentprobe(held, talente.sinnesschaerfe, 0) > 0
+      ausgabe format(texte.lauschen_gelungen, name(held))
+    sonst
+      ausgabe texte.lauschen_nichts
+  sonst wenn antwort = 2
+    ausgabe texte.rufen
+
 dungeon keller "keller"
   eingang eingang, nord
   bilder stein
   ausgang treppe                      # zurück vor das Haus
+
+  stelle fackel                       # etwas finden: aufnehmen oder liegen lassen
+    wenn fackel_genommen
+      zurück
+    wenn janein(texte.fackel_liegt_da)
+      wenn gib(gegenstände.fackel)
+        fackel_genommen = 1
+        ausgabe texte.fackel_genommen
+      sonst
+        ausgabe texte.kein_platz
 
   stelle spuren einmal
     held = erster_held()
@@ -50,8 +82,11 @@ dungeon keller "keller"
     sonst
       ausgabe texte.spuren_nichts
 
-  kampftext (kampf)
-    ausgabe texte.spinnen_greifen_an
+  kampftext (kampf)                   # vor jedem Kampf, kampf ist seine Nummer aus keller.json
+    wenn kampf = 2
+      ausgabe texte.spinnenmutter
+    sonst
+      ausgabe texte.spinnen_greifen_an
 
   truhe kiste
     ap 5
@@ -62,3 +97,53 @@ dungeon keller "keller"
         ausgabe texte.ring_in_der_truhe
       sonst
         ausgabe texte.truhe_leer
+
+  # Ostflügel. Die Tür dorthin ist verschlossen (keller.json, "türen"). Das Spiel bietet selbst
+  # Einschlagen (Körperkraft), Schloss knacken (Talent Schlösser) und den Zauber Foramen an.
+
+  stelle zeichen                      # ein Zauber: Held wählen, Probe, Astralpunkte
+    wenn zeichen_gelesen
+      ausgabe texte.zeichen_erloschen
+      zurück
+    antwort = frage(texte.zeichen_an_der_wand, texte.odem_wirken, texte.zeichen_beruehren, texte.weitergehen)
+    wenn antwort = 1
+      held = wähle_held(texte.wer_zaubert)
+      wenn held = -1
+        zurück
+      wenn held.typ[held] < typen.hexe     # Hexen, Druiden, Magier und Elfen zaubern
+        ausgabe format(texte.kann_nicht_zaubern, name(held))
+        zurück
+      wenn held.ae[held] < zauberkosten(zauber.odem_arcanum, 0)
+        ausgabe format(texte.zu_wenig_astral, name(held))
+        zurück
+      wenn zauberprobe(held, zauber.odem_arcanum, 0) > 0
+        astral_verlust held, zauberkosten(zauber.odem_arcanum, 0)
+        zeichen_gelesen = 1
+        ausgabe format(texte.odem_gelungen, name(held))
+        gib gegenstände.heiltrank
+        ap held, 5
+      sonst
+        astral_verlust held, zauberkosten(zauber.odem_arcanum, 1)     # misslungen: halbe Kosten
+        ausgabe format(texte.odem_misslungen, name(held))
+    sonst wenn antwort = 2
+      held = erster_held()
+      schaden held, würfle(1, 6)
+      ausgabe format(texte.zeichen_brennen, name(held))
+
+  stelle tafel                        # ein Rätsel: Zahl eingeben, die Geheimwand (G in keller.json) öffnet sich
+    wenn rätsel_gelöst
+      zurück
+    ausgabe texte.tafel_inschrift
+    zahl = eingabe(texte.wie_viele_beine, 2)
+    wenn zahl = 30                    # 3 mal 8 und 6
+      rätsel_gelöst = 1
+      kartenfeld_setze 11, 1, kartenarten.gang
+      ausgabe texte.tafel_richtig
+      ap_jeder 10
+    sonst wenn zahl != -1             # -1 = abgebrochen
+      ausgabe texte.tafel_falsch
+
+  truhe schatz
+    inhalt schatz
+    geld 250
+    ap 5

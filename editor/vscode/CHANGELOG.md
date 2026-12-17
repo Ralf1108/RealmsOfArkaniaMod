@@ -1,5 +1,10 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht herausgegeben
+
+- **Die Vorlage hat einen kleinen Dungeon:** Beim Betreten des Kellers eine Meldung und eine Wahl, eine Fackel zum Aufnehmen und ein Ostflügel mit verschlossener Tür (Einschlagen, Schloss knacken, Foramen), magischen Zeichen für Odem Arcanum, einem Rechenrätsel vor einer Geheimwand, einem zweiten Kampf und einer Schatztruhe. Für die Lösung bleibt er freiwillig.
+- Ein neues Abenteuer beginnt immer mit `version 1`.
+
 ## 0.6.2 (17.12.2026)
 
 - **Neues Abenteuer: du wählst, wohin.** Vorgeschlagen wird der Ordner, der gerade offen ist. Ein leerer Ordner nimmt das Abenteuer direkt auf, sonst kommt es in einen neuen Ordner darin. „Anderen Ordner wählen …“ geht überallhin. Ohne offenen Ordner erscheint gleich die Auswahl. Der Ordner `DSA-Abenteuer` im Benutzerordner entsteht nicht mehr von selbst für Abenteuer, nur noch für Spielstände des mitgelieferten Spiels. Ebenso bei „Beispiel öffnen“.
