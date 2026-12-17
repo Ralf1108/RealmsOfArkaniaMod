@@ -2,6 +2,7 @@
  * skript_befehle.c - Befehle der Skriptsprache, die mehr tun als eine Funktion des Spiels aufzurufen. Liste: befehle.txt
  * n = Zahl der Angaben, w = ihre Werte. Zahl und Art sind schon geprueft.
  */
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -373,3 +374,79 @@ B(flucht_nach) { int i; for (i = 0; i < 4; i++) g_fig_escape_position[i] = w[0];
 static uint8_t *kartenplatz(int32_t x, int32_t y) { if (x < 0 || x > 15 || y < 0 || y > 15) { skript_abbruch("dieses Kartenfeld gibt es nicht"); return NULL; } return &g_dng_map[y * 16 + x]; }
 B(kartenfeld) { const uint8_t *p = kartenplatz(w[0], w[1]); return p ? *p >> 4 : 0; }
 B(kartenfeld_setze) { uint8_t *p = kartenplatz(w[0], w[1]); if (p) *p = (uint8_t)(w[2] << 4 | (n > 3 ? w[3] & 15 : *p & 15)); return 0; }
+
+/* ---------- Protokoll fuer das Log (skript.h) ---------- */
+int skript_protokoll_an(void) { static int an = -1; if (an < 0) an = getenv("DSA_PROTOKOLL") && *getenv("DSA_PROTOKOLL") && !getenv("DSA_PRUEFEN"); return an; }
+void skript_protokoll(const char *datei, int zeile, const char *format, ...)
+{
+	va_list a; if (!skript_protokoll_an()) return;
+	if (datei) fprintf(stderr, "Protokoll: %s:%d  ", datei, zeile); else fputs("Protokoll: ", stderr);	/* ohne Stelle: was das Spiel selbst tut, etwa ein Kampf aus der Karte */ va_start(a, format); vfprintf(stderr, format, a); va_end(a); fputc('\n', stderr); fflush(stderr);
+}
+void skript_protokoll_text(char *ziel, size_t platz, const char *t)	/* Zeichen des Spiels (DOS) nach UTF-8, Zeilenwechsel als Leerzeichen, hoechstens 60 Zeichen */
+{
+	size_t n = 0; int k = 0; char ohne[300];
+	if (t && t[0] == '<' && strlen(t) < sizeof(ohne) && t[strlen(t) - 1] == '>' && !strchr(t + 1, '<')) { snprintf(ohne, sizeof(ohne), "%.*s", (int)strlen(t) - 2, t + 1); t = ohne; }	/* ganz in Anfuehrungszeichen: die setzt das Protokoll selbst */
+	for (; t && *t && k < 60 && n + 4 < platz; t++, k++) {
+		const unsigned char c = (unsigned char)*t; const char *u = c == 0x84 ? "ä" : c == 0x94 ? "ö" : c == 0x81 ? "ü" : c == 0x8e ? "Ä" : c == 0x99 ? "Ö" : c == 0x9a ? "Ü" : c == 0xe1 ? "ß" : c == 0x82 ? "é" : NULL;
+		if (!u && c == '<') u = "„"; else if (!u && c == '>') u = "“";	/* so stehen Anfuehrungszeichen in den Texten des Spiels */
+		if (u) { memcpy(ziel + n, u, strlen(u)); n += strlen(u); } else ziel[n++] = c < 32 || c >= 0x80 ? ' ' : (char)c;
+	}
+	if (t && *t && n + 4 < platz) { memcpy(ziel + n, "…", 3); n += 3; }
+	ziel[n] = 0;
+}
+static const char *wertname(char art, int32_t w)	/* "schloesser" fuer ein Talent, "amulett_einfach" fuer einen Gegenstand, sonst NULL */
+{
+	const struct skript_angabeart *a; const struct skript_name *s; size_t l;
+	for (a = skript_angabearten; a->art && a->art != art; a++) { }
+	if (!a->art) return NULL;
+	if (art == 'g' && skript_gegenstand(w)) return skript_gegenstand(w)->name + 13;
+	l = strlen(a->vorsatz);
+	for (s = skript_namen; s->name; s++) if (s->wert == w && !strncmp(s->name, a->vorsatz, l) && s->name[l] == '.') return s->name + l + 1;
+	return NULL;
+}
+static const char *const PROTOKOLL_BEFEHLE[] = { "janein", "eingabe", "frage", "frage_pflicht", "frage_n", "dialog", "dialog_pflicht", "dialog_n", "dialog_kurz",
+	"talentprobe", "eigenschaftsprobe", "zauberprobe", "zauberprobe_gruppe", "gruppenprobe", "gruppenprobe_eigenschaft", "kampf", "schaden", "schaden_gruppe",
+	"ap", "ap_jeder", "ap_verteilt", "ap_verlust", "begleiter_kommt", "begleiter_geht", "begleiter_dazu", "gib", "gib_held", "nimm", "nimm_gruppe", "gib_geld", "bezahle",
+	"versetze", "versetze_stadt", "dungeon_aus", "abenteuer_ende", NULL };
+void skript_protokoll_befehl(int befehl, int n, const int32_t *w, int32_t r, const char *datei, int zeile)
+{
+	static signed char gewaehlt[1024]; const struct skript_befehl *const k = &skript_befehle[befehl]; const char *m = k->muster, *const name = k->name;
+	char z[700], t[200]; size_t l; int i, j, antwort = -1;
+	if (!skript_protokoll_an() || befehl >= 1024) return;
+	if (!gewaehlt[befehl]) { gewaehlt[befehl] = -1; for (i = 0; PROTOKOLL_BEFEHLE[i]; i++) if (!strcmp(name, PROTOKOLL_BEFEHLE[i])) gewaehlt[befehl] = 1; }
+	if (gewaehlt[befehl] < 0) return;
+	snprintf(z, sizeof(z), "%s", name); l = strlen(z);
+	for (i = j = 0; i < n && l + 80 < sizeof(z); i++) {	/* Angaben: Held mit Namen, Text in Anfuehrungszeichen, feste Namen ohne Vorsatz */
+		const char mu = m && m[j] && m[j] != '*' ? m[j] : 0, ar = k->arten && k->arten[i] ? k->arten[i] : '-'; const char *nm;
+		while (m && m[j] == '?') j++;
+		if (m && m[j] && m[j] != '*') j++;
+		if (!strncmp(name, "frage", 5) || !strncmp(name, "dialog", 6)) {	/* nur die Frage, die Antworten stehen beim Ergebnis */
+			if (i == (name[0] == 'd' ? 2 : 0) && w[i] >= SKRIPT_TEXT) { skript_protokoll_text(t, 50, skript_text(w[i])); l += (size_t)snprintf(z + l, sizeof(z) - l, " „%s“", t); }
+			continue;
+		}
+		if (w[i] >= SKRIPT_TEXT) { skript_protokoll_text(t, 80, skript_text(w[i])); l += (size_t)snprintf(z + l, sizeof(z) - l, "%s„%s“", i ? ", " : " ", t); }
+		else if ((mu == 'h' || mu == 'H') && w[i] >= 0 && w[i] <= 6) { skript_protokoll_text(t, 60, get_hero(w[i])->alias); l += (size_t)snprintf(z + l, sizeof(z) - l, "%s%s", i ? ", " : " ", t); }
+		else if ((nm = wertname(ar, w[i]))) l += (size_t)snprintf(z + l, sizeof(z) - l, "%s%s", i ? ", " : " ", nm);
+		else l += (size_t)snprintf(z + l, sizeof(z) - l, "%s%d", i ? ", " : " ", (int)w[i]);
+	}
+	/* Ergebnis in Worten */
+	if (!strcmp(name, "frage") || !strcmp(name, "frage_pflicht")) antwort = r;
+	else if (!strcmp(name, "frage_n")) antwort = r >= 1 ? r + 1 : -1;
+	else if (!strcmp(name, "dialog") || !strcmp(name, "dialog_pflicht") || !strcmp(name, "dialog_kurz")) antwort = r >= 1 ? r + 2 : -1;
+	else if (!strcmp(name, "dialog_n")) antwort = r >= 1 ? r + 3 : -1;
+	if (antwort >= 1 && antwort < n && w[antwort] >= SKRIPT_TEXT) { skript_protokoll_text(t, 80, skript_text(w[antwort])); snprintf(z + l, sizeof(z) - l, " → %d „%s“", (int)r, t); }
+	else if (!strncmp(name, "frage", 5) || !strncmp(name, "dialog", 6)) snprintf(z + l, sizeof(z) - l, " → %s", r < 1 ? "keine Antwort" : "?");
+	else if (!strcmp(name, "janein")) snprintf(z + l, sizeof(z) - l, " → %s", r ? "ja" : "nein");
+	else if (!strcmp(name, "eingabe")) { skript_protokoll_text(t, 80, g_text_input_buf); snprintf(z + l, sizeof(z) - l, " → „%s“", t); }
+	else if (!strncmp(name, "gruppenprobe", 12) || !strcmp(name, "zauberprobe_gruppe")) { if (r >= 0 && r <= 6) { skript_protokoll_text(t, 60, get_hero(r)->alias); snprintf(z + l, sizeof(z) - l, " → gelungen: %s", t); } else snprintf(z + l, sizeof(z) - l, " → niemandem gelungen"); }
+	else if (strstr(name, "probe")) snprintf(z + l, sizeof(z) - l, " → %s (%d)", r > 0 ? "gelungen" : "misslungen", (int)r);
+	else if (!strcmp(name, "kampf")) snprintf(z + l, sizeof(z) - l, " → %s (%d)", r == 0 ? "gewonnen" : r == 1 ? "verloren" : r == 2 ? "geflohen" : "Ende", (int)r);
+	skript_protokoll(datei, zeile, "%s", z);
+}
+const char *skript_protokoll_monster(int id)	/* Name eines Monsters ohne monster., auch eines eigenen */
+{
+	static char z[40]; const struct skript_name *s; const struct skript_monster *const m = skript_monster(id);
+	if (m) return m->name + 8;
+	for (s = skript_namen; s->name; s++) if (s->wert == id && !strncmp(s->name, "monster.", 8)) return s->name + 8;
+	snprintf(z, sizeof(z), "%d", id); return z;
+}

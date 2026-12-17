@@ -26,6 +26,10 @@ Notizen aus der Entwicklung, für die Arbeit am Spiel und an der Sprache. Wer nu
 - **Hinweise finden auch Fehler des Originals:** „die Funktion … wird nie aufgerufen“ führte zu zwei Ereignissen, die im Original nie vorkommen (Fehler 464 und 465 in [docs/originalfehler.md](originalfehler.md)). Seitdem ruft das Skript beide auf, `bei reiseereignis 146` ist der Kräuterplatz am Hjaldorval.
 - **Ein Testabbruch nach harmloser Änderung kann ein alter Speicherfehler sein:** Mehr Speicher beim Laden ließ 251 Kampftests abbrechen. Ursache war ein Byte hinter dem Bildschirm im Port. Vorgehen: [docs/bauen-und-testen.md](bauen-und-testen.md#speicherfehler-finden).
 
+- **Protokoll darf nichts auswerten, was das Skript abbricht (17.12.2026, geprüft):** `skript_text()` auf einer Zahl ruft `skript_abbruch` auf. Die erste Fassung des Protokolls las bei `dialog` die erste Angabe (Bild, eine Zahl) als Text und brach damit jede Antwort ab. Texte nur bei Werten ab `SKRIPT_TEXT` lesen. Die Testläufe (`--loesung`) haben das sofort gezeigt.
+- **Testläufe spielen keine Kämpfe aus (geprüft):** `kampf` in `loesung.json` setzt nur das Ergebnis. Was im Kampf geschieht (Beute, besiegte Gegner, `kampf_ausfall`), sieht man dort nicht. Die Beute eines Monsters prüft darum `--daten` an der Kampfliste (`daten_kampf_lies`, Beute ab Byte 150 der `struct fight`).
+- **Fehlerausgabe der Windows-Fassung:** Meldungen kommen in UTF-8, die Texte des Spiels (etwa Namen von Talenten) in Codepage 850. Die Erweiterung liest darum je Zeile UTF-8 und nimmt nur bei ungültigem UTF-8 die Zeichen des Spiels (`kern.js`, `ausgabeText`). Vorher las sie alles als Latin-1, Umlaute in Meldungen waren kaputt.
+
 ## Spielstand
 
 - **Der Spielstand findet alles unter Name oder Nummer:** Deshalb hält `versionen.json` genau diese Namen fest, nicht Funktionen oder Texte. Eine wiederverwendete Kampfnummer ist gefährlicher als ein entfernter Kampf.

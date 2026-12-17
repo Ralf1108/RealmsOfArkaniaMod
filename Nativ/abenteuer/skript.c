@@ -1760,6 +1760,15 @@ static void merker_setze(int m, int32_t i, int32_t w)
 	if (k->groesse == 1) *p = (uint8_t)w; else if (k->groesse == 2) { const uint16_t v = (uint16_t)w; memcpy(p, &v, 2); } else memcpy(p, &w, 4);
 }
 void skript_merker_setze(int32_t w, int i, int32_t neu) { merker_setze(w & 4095, (w >> 12) + i, neu); }
+static void merker_protokoll(int m, int32_t i, int32_t w)	/* nur eigene merker, die im Spielstand bleiben, und nur wenn sich der Wert aendert */
+{
+	const struct skript_merker *k; char t[200];
+	if (!skript_protokoll_an() || m < merker_n || m - merker_n >= eigen_n || eigen_zusatz[m - merker_n].sichern != 1) return;
+	k = skript_merker(m); if (i < 0 || i >= k->anzahl || merker_lies(m, i) == w) return;
+	if (w >= SKRIPT_TEXT) { skript_protokoll_text(t, sizeof(t), skript_text(w)); skript_protokoll(dateien[laufdatei], laufzeile, k->anzahl > 1 ? "merker %s[%d] = „%s“" : "merker %s = „%s“", k->name, (int)i, t); }
+	else if (k->anzahl > 1) skript_protokoll(dateien[laufdatei], laufzeile, "merker %s[%d] = %d", k->name, (int)i, (int)w);
+	else skript_protokoll(dateien[laufdatei], laufzeile, "merker %s = %d", k->name, (int)w);
+}
 
 /* Parameter liegen schon auf dem Stapel */
 static int32_t lauf(int e, int anzahl)
@@ -1782,8 +1791,8 @@ static int32_t lauf(int e, int anzahl)
 			case OP_DOPPELT: a = stapel[sp - 1]; HOCH(a); break;
 			case OP_PLATZ: a = RUNTER(); HOCH(a * 4096 + code[pc]); pc++; break;
 			case OP_MERKER: a = RUNTER(); HOCH(merker_lies(code[pc], a)); pc++; break;
-			case OP_SETZE_MERKER: b = RUNTER(); a = RUNTER(); merker_setze(code[pc++], a, b); break;
-			case OP_SETZE_LIES: b = RUNTER(); a = RUNTER(); merker_setze(code[pc], a, b); HOCH(merker_lies(code[pc], a)); pc++; break;	/* Ergebnis in der Groesse des Merkers */
+			case OP_SETZE_MERKER: b = RUNTER(); a = RUNTER(); merker_protokoll(code[pc], a, b); merker_setze(code[pc++], a, b); break;
+			case OP_SETZE_LIES: b = RUNTER(); a = RUNTER(); merker_protokoll(code[pc], a, b); merker_setze(code[pc], a, b); HOCH(merker_lies(code[pc], a)); pc++; break;	/* Ergebnis in der Groesse des Merkers */
 			case OP_WEG: sp--; break;
 			case OP_NICHT: a = RUNTER(); HOCH(!a); break;
 			case OP_WAHR: a = RUNTER(); HOCH(a != 0); break;
@@ -1812,7 +1821,7 @@ static int32_t lauf(int e, int anzahl)
 					if (eintraege[e].streng && k->arten[i] != '-') { char z[200]; if (!art_passt(k->name, k->arten[i], stapel[sp - n + i], NULL, z, sizeof(z))) { skript_abbruch(z); break; } }
 					i++;
 				}
-				a = 0; if (!abgebrochen) a = k->f(n, &stapel[sp - n]);
+				a = 0; if (!abgebrochen) { a = k->f(n, &stapel[sp - n]); if (skript_protokoll_an()) skript_protokoll_befehl(code[pc - 2], n, &stapel[sp - n], a, dateien[laufdatei], laufzeile); }
 				sp -= n; HOCH(a); break;
 			}
 			case OP_FUNKTION: i = code[pc]; b = code[pc + 1]; pc += 2; a = lauf(i, b); HOCH(a); break;
@@ -1831,6 +1840,14 @@ static int suche_genau(int art, int schluessel)
 static int suche_ereignis(int art, int schluessel) { int e; if (!ereignis_zahl[art]) return -1; e = suche_genau(art, schluessel); return e >= 0 ? e : suche_genau(art, SKRIPT_ALLE); }
 int skript_hat_genau(int art, int schluessel) { int i; for (i = 0; i < eintrag_n; i++) if (eintraege[i].art == art && eintraege[i].schluessel == schluessel) return 1; return 0; }
 int skript_hat(int art, int schluessel) { return suche_ereignis(art, schluessel) >= 0; }
+/* Ereignisse, die zu oft kommen, um sie zu protokollieren */
+static int protokoll_leise(int art)
+{
+	switch (art) {
+		case EV_zeit_tick: case EV_zeit_5min: case EV_zeit_stunde: case EV_ort_bilder: case EV_dungeon_bilder: case EV_dungeon_schritt: case EV_weg_stelle: case EV_kampf_merkmale: case EV_kampf_runde: case EV_kampf_gegnerzug: case EV_kampf_vorteil: case EV_kampf_waffenbonus: case EV_gegner_harmlos: case EV_nsc_kampfzug: case EV_kampf_gegner_neu: case EV_kampf_ausfall: case EV_stadt_merkmale: case EV_feldart: case EV_wunder_bonus: case EV_feilschen_bonus: case EV_hebel_da: case EV_schmied_schritt: case EV_gespraech_schritt: case EV_gespraech_text: case EV_weg_vorstrecke: return 1;
+		default: return 0;
+	}
+}
 int skript_ereignis(int art, int schluessel, int anzahl, const int32_t *w)
 {
 	const struct skript_ereignisart *const k = &skript_ereignisarten[art]; int e = suche_ereignis(art, schluessel), i, v; int32_t breite_alt = 0;
@@ -1842,6 +1859,7 @@ int skript_ereignis(int art, int schluessel, int anzahl, const int32_t *w)
 	for (ergebnis = k->sonst; e >= 0 && !abgebrochen; e = eintraege[e].naechster - 1) {
 		if (eintraege[e].einmal) { uint8_t *const da = eigene[eintraege[e].einmal - 1].p; if (*da) continue; *da = 1; }
 		for (i = 0; i < eintraege[e].parameter; i++) stapel[sp + i] = v && !i ? schluessel : i - v < anzahl ? w[i - v] : 0;
+		if (skript_protokoll_an() && !protokoll_leise(art)) { if (eintraege[e].schluessel == SKRIPT_ALLE || !skript_ereignisarten[art].nummer) skript_protokoll(dateien[eintraege[e].datei], eintraege[e].zeile, "bei %s", skript_ereignisnamen[art]); else skript_protokoll(dateien[eintraege[e].datei], eintraege[e].zeile, "bei %s %d", skript_ereignisnamen[art], (int)eintraege[e].schluessel); }
 		sp += eintraege[e].parameter; ergebnis = lauf(e, eintraege[e].parameter);
 		if (k->ergebnis && ergebnis != k->sonst) break;	/* der erste Block, der etwas anderes sagt, gilt */
 	}

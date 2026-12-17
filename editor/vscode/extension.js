@@ -3,7 +3,7 @@
 const vscode = require('vscode'), path = require('path'), fs = require('fs'), { spawn } = require('child_process');
 const K = require('./kern'), NEU = require('./anlegen'), { packe } = require('./packe');
 
-let L, kanal, meldungen, leiste, merken, spiel = null, protokoll = '', geladenAus = null;
+let L, kanal, meldungen, leiste, merken, spiel = null, protokoll = '', geladenAus = null, imSpiel = null;   // imSpiel: Ordner des laufenden Abenteuers
 const infos = new Map(), laeufe = new Map(), stand = new Map();   // je Ordner: eigene Namen, laufende Prüfung, letztes Ergebnis
 const cfg = () => vscode.workspace.getConfiguration('dsaScript');
 const SPRACHE = { language: 'dsa-script' };
@@ -377,16 +377,18 @@ async function spielStarten() {
   }
   if (!spielordnerGefunden()) { spielordnerPruefen(); return; }
   await vscode.workspace.saveAll(false);
-  const env = { ...process.env, DSA_BEOBACHTEN: '1' };
+  const env = { ...process.env, DSA_BEOBACHTEN: '1' }; if (cfg().get('protokoll', true)) env.DSA_PROTOKOLL = '1';
   if (spielordner()) env.DSA_GAME_DIR = spielordner();
   const sp = spielstaende(exe); if (sp) { env.DSA_SAVE_DIR = sp; try { fs.mkdirSync(sp, { recursive: true }); } catch (e) { kanal.appendLine('Spielstände: ' + e.message); } }
   const args = ['--abenteuer', o, ...(cfg().get('fenster') ? ['--fenstermodus'] : [])];
   kanal.appendLine(`> ${exe} ${args.join(' ')}`); kanal.show(true);
-  const p = spawn(exe, args, { cwd: path.dirname(exe), env }); spiel = p;
+  const p = spawn(exe, args, { cwd: path.dirname(exe), env }); spiel = p; imSpiel = o;
   kontext('spielLaeuft', true);
   protokoll = '';
-  const zeile = d => { const t = Buffer.from(d).toString('latin1'); protokoll = (protokoll + t).slice(-20000); kanal.append(t); };
-  p.stdout.on('data', zeile); p.stderr.on('data', zeile);
+  const lesen = () => { let rest = Buffer.alloc(0); return d => {   // ganze Zeilen: UTF-8, sonst Zeichen des Spiels (DOS)
+    rest = Buffer.concat([rest, Buffer.from(d)]); const ende = rest.lastIndexOf(10); if (ende < 0) return;
+    const t = K.ausgabeText(rest.subarray(0, ende + 1)); rest = rest.subarray(ende + 1); protokoll = (protokoll + t).slice(-20000); kanal.append(t); }; };
+  p.stdout.on('data', lesen()); p.stderr.on('data', lesen());
   p.on('error', e => kanal.appendLine('Spiel: ' + e.message));
   p.on('close', code => {
     kanal.appendLine(`Spiel beendet${code ? ` (${code})` : ''}`);
@@ -400,6 +402,10 @@ function spielBeenden() { if (spiel) spiel.kill(); }
 function activate(ctx) {
   L = K.liste(); merken = ctx.globalState;
   kanal = vscode.window.createOutputChannel('DSA Script');
+  ctx.subscriptions.push(vscode.languages.registerDocumentLinkProvider({ scheme: 'output' }, { provideDocumentLinks(dok) {   // start.abt:72 und start.abt, Zeile 72 springen ins Skript
+    const o = imSpiel || ordnerJetzt(); if (!o || !/DSA Script|dsa/i.test(dok.uri.path + dok.getText(new vscode.Range(0, 0, 2, 0)))) return [];
+    return K.stellenImText(dok.getText()).filter(s => fs.existsSync(path.join(o, s.datei))).map(s => new vscode.DocumentLink(new vscode.Range(dok.positionAt(s.von), dok.positionAt(s.bis)), vscode.Uri.file(path.join(o, s.datei)).with({ fragment: `L${s.zeile}` })));
+  } }));
   meldungen = vscode.languages.createDiagnosticCollection('dsa-script');
   leiste = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50); leiste.command = 'dsaScript.pruefen';
   ctx.subscriptions.push(kanal, meldungen, leiste,

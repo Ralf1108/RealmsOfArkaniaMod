@@ -769,6 +769,16 @@ function meldungen(ausgabe, ordner) {
 }
 
 /* --- Ordner des Abenteuers zu einer Datei: wo start.abt liegt, bis zwei Ebenen darüber --- */
+/* --- Ausgabe des Spiels: eine Zeile in UTF-8, sonst in den Zeichen des Spiels (DOS, Codepage 850) --- */
+function ausgabeText(buf) {
+  const u = Buffer.from(buf).toString('utf8'); if (!u.includes('\uFFFD')) return u;
+  const DOS = { 0x84: 'ä', 0x94: 'ö', 0x81: 'ü', 0x8e: 'Ä', 0x99: 'Ö', 0x9a: 'Ü', 0xe1: 'ß', 0x82: 'é' };
+  return [...Buffer.from(buf)].map(c => DOS[c] ?? String.fromCharCode(c)).join('');
+}
+/* Stellen im Skript in einem Text: "start.abt:72" (Protokoll) und "start.abt, Zeile 72" (Meldungen) -> [{datei, zeile, von, bis}] */
+function stellenImText(t) {
+  return [...t.matchAll(/([\w\/.-]+\.(?:abt|json))(?::(\d+)|, Zeile (\d+))/g)].map(m => ({ datei: m[1], zeile: +(m[2] || m[3]), von: m.index, bis: m.index + m[0].length }));
+}
 function ordnerVon(datei) {
   let o = path.dirname(datei);
   for (let i = 0; i < 3; i++, o = path.dirname(o)) if (fs.existsSync(path.join(o, 'start.abt'))) return o;
@@ -789,5 +799,5 @@ function stelleBei(zeile, spalte, info) {
   return null;
 }
 
-const KERN = { stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
+const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

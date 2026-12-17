@@ -68,6 +68,17 @@ Werte und Bilder kommen aus deinem eigenen Spiel und bleiben auf deinem Rechner.
 
 Oft steht die Lösung gleich dabei: „unbekannt: talente.feilshen. Meinst du talente.feilschen?“ Das Ergebnis siehst du unten links.
 
+**Sie schreibt mit.** Während das Spiel läuft, steht im Ausgabefenster „DSA Script“, was im Abenteuer geschieht, je mit Datei und Zeile:
+
+```
+Protokoll: start.abt:75  frage „Was tut ihr?“ → 1 „Still stehen und lauschen“
+Protokoll: start.abt:78  talentprobe Arbosh, sinnesschaerfe, 0 → gelungen (13)
+Protokoll: kampf 2 beginnt
+Protokoll: start.abt:63  merker auftrag = 1
+```
+
+Ein Klick auf `start.abt:75` springt an die Stelle. Mitgeschrieben werden Ereignisse (`bei …`), Fragen mit Antwort, Proben, Kämpfe, Gegenstände, Geld, Abenteuerpunkte, Begleiter und eigene Merker, wenn sich ihr Wert ändert. Sehr häufige Ereignisse wie jeder Schritt im Dungeon fehlen.
+
 **Sie hält Ordnung.** Karten liegen in `orte/`, Texte, Namen und Bilder in `allgemein/texte_de.json`, `namen.json` und `ressourcen.json`. Über jedem Eintrag steht, wie oft er benutzt wird. Auch in den Karten (`dorf.json` und andere) gibt es Vorschläge und Hilfe.
 
 ## Wenn etwas nicht klappt
@@ -92,6 +103,7 @@ Meist musst du nichts einstellen. Strg+Komma, dann `DSA Script` tippen:
 |---|---|---|
 | `dsaScript.spielordner` | Ordner mit `SCHICK.DAT` und `SCHICKM.EXE`, deutsche Fassung 3.02 | Umgebungsvariable `DSA_GAME_DIR`, sonst der Ordner von GOG |
 | `dsaScript.pruefenBeimSpeichern` | bei jedem Speichern prüfen | ja |
+| `dsaScript.protokoll` | im Ausgabefenster mitschreiben, was im Abenteuer geschieht | ja |
 | `dsaScript.fenster` | Spiel im Fenster statt im Vollbild | ja |
 | `dsaScript.spielstaende` | eigener Ordner für Spielstände | `Spielstaende` im Ordner für Abenteuer |
 | `dsaScript.abenteuerordner` | wird beim Anlegen zusätzlich vorgeschlagen, darin liegen die Spielstände des mitgelieferten Spiels | für Spielstände: `DSA-Abenteuer` in deinem Benutzerordner |

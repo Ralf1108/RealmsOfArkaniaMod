@@ -57,6 +57,9 @@ if (K.spielDatenAus() && /Probe/.test(ht)) {
 let r = K.vorschlaege('  gib gegenstände.se', vorlage, L);
 pruef('Gruppe: Teil nach dem Punkt', r.teil === 'se', r.teil); pruef('Gruppe: seil', labels(r).includes('seil')); pruef('Gruppe: nur ihre Namen', !labels(r).includes('ausgabe'));
 r = K.vorschlaege('  gib gegenstaende.', vorlage, L); pruef('Gruppe ohne Umlaut', labels(r).includes('seil'));
+{ const st = K.stellenImText('Protokoll: start.abt:72  frage „Was tut ihr?“ → 1\nSkript: orte/keller.json, Zeile 5: x');
+  pruef('Protokoll: Stellen im Ausgabefenster', st.length === 2 && st[0].datei === 'start.abt' && st[0].zeile === 72 && st[1].datei === 'orte/keller.json' && st[1].zeile === 5, st);
+  pruef('Ausgabe des Spiels: UTF-8 und DOS', K.ausgabeText(Buffer.from('größer')) === 'größer' && K.ausgabeText(Buffer.from([0x84, 0x94, 0x81])) === 'äöü'); }
 { const Z = ['monster riesin "Riesenspinne"', '  wie monster.höhlenspinne', '  ']; const b = K.blockVon(Z, 2), v = labels(K.vorschlaege('  ', vorlage, L, false, b));
   pruef('Im Block monster nur seine Zeilen', b === 'monster' && v.includes('tp') && v.includes('wie') && v.includes('genus') && v.includes('beute') && !v.includes('artikel') && !v.includes('ausgabe') && !v.includes('gewicht'), v);
   pruef('Außerhalb eines Blocks alle Befehle', K.blockVon(['bei neues_spiel', '  '], 1) === null); }
