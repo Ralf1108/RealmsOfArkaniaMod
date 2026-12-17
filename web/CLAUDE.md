@@ -5,7 +5,7 @@
 ## Bauen und starten
 
 ```
-python web/bauen_web.py              # Ergebnis: web/dist/ (Emscripten aus ../emsdk oder EMSDK=..., auf diesem Rechner D:/Projects/DSA1/src/emsdk)
+python web/bauen_web.py              # Ergebnis: web/dist/ (Emscripten aus EMSDK=..., sonst Compiler/emsdk im Repo, sonst ../emsdk)
 python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 ```
 

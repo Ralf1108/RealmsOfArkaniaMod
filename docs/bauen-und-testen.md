@@ -8,10 +8,9 @@ GOG-Fassung, deutsch, V3.02: `C:\Program Files\GOG Galaxy\Games\Realms of Arkani
 
 ## Browser-Fassung
 
-Emscripten 7.0.5 liegt in `D:\Projects\DSA1\src\emsdk`. `bauen_web.py` sucht sonst neben dem Repo, deshalb `EMSDK` setzen:
+Emscripten 7.0.5 liegt in `Compiler/emsdk` im Repo (seit 17.12.2026, eine Kopie von `D:\Projects\DSA1\src\emsdk`). `Compiler/` schließt `.gitignore` aus. `bauen_web.py` und `test/abenteuer/bauen.py` suchen in dieser Reihenfolge: `EMSDK`, `Compiler/emsdk`, `../emsdk` neben dem Repo.
 
 ```powershell
-$env:EMSDK = 'D:/Projects/DSA1/src/emsdk'
 python web/bauen_web.py
 python -m http.server 8085 --bind 127.0.0.1 -d web/dist
 ```
@@ -34,11 +33,9 @@ Lädt die Originaldateien, startet das Spiel bis in den Travia-Tempel, Bilder in
 
 `Nativ/bauen_port.py` und `Nativ/CMakeLists.txt` lassen auf Stufe 2 den Abenteuercode weg und legen `abenteuer/` neben das Programm. Ohne diesen Ordner startet das Spiel nicht.
 
-**Windows, geprüft am 16.12.2026:** mit WinLibs GCC 16.2, 32 Bit (`winlibs-i686-posix-dwarf-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip` von github.com/brechtsanders/winlibs_mingw), ausgepackt nach `D:\Projects\RealmsOfArkaniaMod_build\deps\mingw32_neu\mingw32`. Visual Studio geht hier nicht, das Windows SDK fehlt.
+**Windows, geprüft am 16.12.2026:** mit WinLibs GCC 16.2, 32 Bit (`winlibs-i686-posix-dwarf-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip` von github.com/brechtsanders/winlibs_mingw), ausgepackt nach `Compiler/mingw32` im Repo (seit 17.12.2026, von `.gitignore` ausgeschlossen; der alte Ort neben dem Repo war versehentlich gelöscht). `bauen_port.py` nimmt `SCHICK_MINGW_BIN`, sonst `Compiler/mingw32/bin`. Zwischendateien ohne `SCHICK_BUILD_DIR` in `C:\Windows\Temp\schick_port_build`. Visual Studio geht hier nicht, das Windows SDK fehlt.
 
 ```bash
-export SCHICK_BUILD_DIR=D:/Projects/RealmsOfArkaniaMod_build/obj
-export SCHICK_MINGW_BIN=D:/Projects/RealmsOfArkaniaMod_build/deps/mingw32_neu/mingw32/bin
 python Nativ/bauen_port.py alles
 ```
 
