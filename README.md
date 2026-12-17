@@ -1,4 +1,4 @@
-# Schreib dein eigenes Abenteuer für die Schicksalsklinge
+# Schicksalsschmiede: Schreib dein eigenes Abenteuer für die Schicksalsklinge
 
 ![Links VS Code mit dem Skript eines Abenteuers, rechts das laufende Spiel mit einem selbst gemachten Gegenstand im Gepäck](docs/dsa-script/Example%20-%20Develop%20own%20adventures.png)
 
@@ -10,7 +10,7 @@
 
 1. **Das Spiel** installieren: [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2), deutsche Fassung.
 2. **[VS Code](https://code.visualstudio.com/)** installieren, den kostenlosen Editor.
-3. **[Die Erweiterung laden](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases/latest)** (`dsa-script-….vsix`). In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen.
+3. **[Die Erweiterung laden](https://github.com/Ralf1108/Schicksalsschmiede/releases/latest)** (`dsa-script-….vsix`). In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen.
 
 **Abenteuer machen**
 
@@ -20,7 +20,7 @@
 **Im Browser spielen und weitergeben**
 
 6. **Packen:** Strg+Umschalt+P, `Als ZIP` (ab Version 0.6.1).
-7. **[Webseite öffnen](https://ralf1108.github.io/RealmsOfArkaniaMod/)**, deinen Spielordner und das ZIP wählen, starten.
+7. **[Webseite öffnen](https://ralf1108.github.io/Schicksalsschmiede/)**, deinen Spielordner und das ZIP wählen, starten.
 
 **Das ist alles.** Dieses Repo, Git, Python, Node oder einen Compiler brauchst du nicht. Auf der Webseite bleiben Spiel und Abenteuer in deinem Browser, nichts wird hochgeladen. Freunde brauchen nur dein ZIP, die Webseite und ihr eigenes Originalspiel.
 
@@ -107,5 +107,5 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 - Dieses Repo ist ein Fork von [MeowMuhMuhCow/schicksalsklinge](https://github.com/MeowMuhMuhCow/schicksalsklinge), dem rekonstruierten Quelltext des Spiels. Ohne diese Arbeit und das Projekt Bright-Eyes, auf dem sie aufbaut, gäbe es das hier nicht. Dank und Einzelheiten: [README des Hauptprojekts](README_HAUPTPROJEKT.md).
 - **Spieldaten sind nicht enthalten.** Du brauchst eine eigene Kopie des Spiels, etwa [von GOG](https://www.gog.com/game/realms_of_arkania_1_2).
-- Die [Webseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) zählt Besuche anonym und ohne Cookies mit [GoatCounter](https://www.goatcounter.com).
+- Die [Webseite](https://ralf1108.github.io/Schicksalsschmiede/) zählt Besuche anonym und ohne Cookies mit [GoatCounter](https://www.goatcounter.com).
 - Lizenz: [LICENSE](LICENSE), Rechte Dritter: [RECHTE.md](RECHTE.md).

@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape
 
 HIER = Path(__file__).resolve().parent; REPO = HIER.parents[1]
 DATEIEN = ['package.json', 'extension.js', 'kern.js', 'befehle.json', 'language-configuration.json', 'README.md', 'syntaxes/dsa-script.tmLanguage.json', 'snippets/dsa-script.json', 'anlegen.js', 'packe.js', 'CHANGELOG.md', 'LICENSE.txt', *sorted(p.relative_to(HIER).as_posix() for p in (HIER / 'einfuehrung').glob('*.md'))]
-NETZ = 'https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/'
+NETZ = 'https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/'
 
 def mit_adressen(text):
     """Verweise auf Dateien im Repo werden zu Adressen im Netz: In VS Code liegt die README allein, ../../docs/... führt dort ins Leere"""
@@ -44,7 +44,7 @@ def mitgeliefert():
             if f.endswith(PNG_ABT): m[f] = REPO / f
     m['QUELLTEXT.txt'] = f"""Das Spiel und die Prüfung in diesem Ordner stehen unter der GNU General Public License, Version 3 (../LICENSE.txt).
 Der Quelltext dazu, genau in diesem Stand:
-https://github.com/Ralf1108/RealmsOfArkaniaMod/tree/{git('rev-parse', 'HEAD').strip()}
+https://github.com/Ralf1108/Schicksalsschmiede/tree/{git('rev-parse', 'HEAD').strip()}
 
 Herkunft und Mitwirkende: HERKUNFT.txt, BIBLIOTHEKEN.txt. Inoffizielles Fanprojekt, keine Spieldaten enthalten.
 Alle Rechte am Spiel „Das Schwarze Auge: Die Schicksalsklinge“ liegen bei den jeweiligen Rechteinhabern.

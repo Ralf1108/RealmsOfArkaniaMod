@@ -165,7 +165,7 @@ Am Ende steht „BESTANDEN“. `loesung.json` spielt dabei die Geschichte der Vo
 
 ## Fertig? Im Browser spielen und weitergeben
 
-Strg+Umschalt+P, `Als ZIP`. Auf der [Webseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) wählst du deinen Spielordner und das ZIP, dann startest du. Freunden schickst du das ZIP und den Link, mehr brauchen sie außer ihrem eigenen Originalspiel nicht. Einzelheiten: [Abenteuer weitergeben](../installieren.md#abenteuer-weitergeben).
+Strg+Umschalt+P, `Als ZIP`. Auf der [Webseite](https://ralf1108.github.io/Schicksalsschmiede/) wählst du deinen Spielordner und das ZIP, dann startest du. Freunden schickst du das ZIP und den Link, mehr brauchen sie außer ihrem eigenen Originalspiel nicht. Einzelheiten: [Abenteuer weitergeben](../installieren.md#abenteuer-weitergeben).
 
 ## Wie weiter?
 

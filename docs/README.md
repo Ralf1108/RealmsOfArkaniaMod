@@ -4,7 +4,7 @@
 |---|---|
 | ein Abenteuer schreiben | [DSA Script](dsa-script/README.md) |
 | alles einrichten | [Installieren](installieren.md) |
-| die fertige Erweiterung laden | [Releases](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) |
+| die fertige Erweiterung laden | [Releases](https://github.com/Ralf1108/Schicksalsschmiede/releases) |
 | am Spiel oder an der Sprache arbeiten | die Liste unten |
 
 ## Für Entwickler

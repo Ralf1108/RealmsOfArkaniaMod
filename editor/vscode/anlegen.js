@@ -30,7 +30,7 @@ function beispiel(von, ziel) {   // Kopie zum Ansehen und Ändern. Eine vorhande
   return o;
 }
 /* Vorschläge, wohin ein neues Abenteuer kommt, aus den in VS Code offenen Ordnern. Nie ungefragt in den Benutzerordner.
-   offene: Pfade der offenen Ordner, einstellung: dsaScript.abenteuerordner, repoVon: Ordner -> RealmsOfArkaniaMod oder null.
+   offene: Pfade der offenen Ordner, einstellung: dsaScript.abenteuerordner, repoVon: Ordner -> Schicksalsschmiede oder null.
    -> [{ label, detail, wurzel, direkt }], ohne „Anderen Ordner wählen“ */
 function vorschlaege(offene, einstellung, repoVon) {
   const v = [], dazu = (wurzel, direkt, label, detail) => { if (!v.some(x => x.wurzel === wurzel && x.direkt === direkt)) v.push({ label, detail, wurzel, direkt }); };

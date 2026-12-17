@@ -21,14 +21,14 @@ stelle brunnen
 
 ## In fünf Minuten zum ersten Abenteuer
 
-Noch nicht eingebaut? Die Datei `dsa-script-….vsix` von [GitHub](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) laden, in VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen. Danach:
+Noch nicht eingebaut? Die Datei `dsa-script-….vsix` von [GitHub](https://github.com/Ralf1108/Schicksalsschmiede/releases) laden, in VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen. Danach:
 
 1. **Anlegen:** Strg+Umschalt+P drücken, `Neues Abenteuer` tippen, Enter. Einen Titel eingeben. Dann wählen, wohin: in den Ordner, der gerade offen ist, oder einen anderen. Ein leerer Ordner nimmt das Abenteuer direkt auf. VS Code öffnet den neuen Ordner, darin ist schon ein kleines, spielbares Abenteuer. Fragt VS Code, ob du den Autoren vertraust: Ja.
 2. **Spielen:** **F5** drücken oder oben rechts auf **▶** klicken. Das Spiel startet auf deinem Rechner in einem eigenen Fenster, mit den Daten aus deinem Spielordner. Im Spiel „Neu beginnen“ wählen.
 3. **Nebeneinander stellen:** Das Spielfenster mit Windows-Taste und Pfeil neben VS Code schieben.
 4. **Ändern:** In `texte_de.json` den Satz bei `witwe_bitte` umschreiben und mit **Strg+S** speichern. Im Spiel steht kurz „NEU GELADEN.“. Geh ins Haus der Witwe, dort steht dein Satz.
 
-5. **Im Browser spielen oder weitergeben:** Strg+Umschalt+P, `Als ZIP`. Das ZIP liegt danach neben dem Ordner deines Abenteuers. Auf der [Webseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) deinen Spielordner wählen, dann „Eigenes Abenteuer als ZIP wählen“ und starten. Nichts wird hochgeladen. Freunde brauchen nur das ZIP, die Webseite und ihr eigenes Originalspiel.
+5. **Im Browser spielen oder weitergeben:** Strg+Umschalt+P, `Als ZIP`. Das ZIP liegt danach neben dem Ordner deines Abenteuers. Auf der [Webseite](https://ralf1108.github.io/Schicksalsschmiede/) deinen Spielordner wählen, dann „Eigenes Abenteuer als ZIP wählen“ und starten. Nichts wird hochgeladen. Freunde brauchen nur das ZIP, die Webseite und ihr eigenes Originalspiel.
 
 Weiter geht es mit [Erste Schritte](../../docs/dsa-script/erste-schritte.md): ein Fundstück, ein Haus mit einer Figur, ein eigener Gegenstand. Dieselben Schritte zeigt VS Code selbst: Strg+Umschalt+P, `Einführung öffnen`.
 
@@ -78,9 +78,9 @@ Oft steht die Lösung gleich dabei: „unbekannt: talente.feilshen. Meinst du ta
 | „Eingeschränkter Modus“ (Restricted Mode) | Oben auf „Verwalten“ klicken und dem Ordner vertrauen |
 | „Der Ordner der Schicksalsklinge ist nicht gefunden“ | „Spielordner wählen“ klicken und den Ordner mit `SCHICK.DAT` nehmen. Noch kein Spiel? [Bei GOG kaufen](https://www.gog.com/game/realms_of_arkania_1_2) |
 | In der Hilfe fehlen Bilder und Werte | ebenso: Strg+Umschalt+P, `Spielordner wählen` |
-| „Das Spiel ist noch nicht gebaut“, „Zuerst einmal bauen“ oder „Vorlage und Prüfung fehlen“ | Du hast die Fassung für Entwickler. Nimm die fertige von [GitHub](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) |
-| Windows oder der Virenschutz fragt beim Start des Spiels nach | Das Programm ist nicht signiert. Der [Quelltext](https://github.com/Ralf1108/RealmsOfArkaniaMod) ist offen, du kannst es auch [selbst bauen](../../docs/installieren.md#selbst-bauen) |
-| Mac oder Linux | Schreiben und Prüfen sollte gehen, ausprobiert hat es niemand. Das mitgelieferte Spiel läuft nur unter Windows, sonst [im Browser spielen](https://ralf1108.github.io/RealmsOfArkaniaMod/) |
+| „Das Spiel ist noch nicht gebaut“, „Zuerst einmal bauen“ oder „Vorlage und Prüfung fehlen“ | Du hast die Fassung für Entwickler. Nimm die fertige von [GitHub](https://github.com/Ralf1108/Schicksalsschmiede/releases) |
+| Windows oder der Virenschutz fragt beim Start des Spiels nach | Das Programm ist nicht signiert. Der [Quelltext](https://github.com/Ralf1108/Schicksalsschmiede) ist offen, du kannst es auch [selbst bauen](../../docs/installieren.md#selbst-bauen) |
+| Mac oder Linux | Schreiben und Prüfen sollte gehen, ausprobiert hat es niemand. Das mitgelieferte Spiel läuft nur unter Windows, sonst [im Browser spielen](https://ralf1108.github.io/Schicksalsschmiede/) |
 | Gespeichert, aber im Spiel ändert sich nichts | Steht unten links ein Fehler? Sonst aus dem Haus gehen oder die Reise beenden: Das Spiel lädt nur in Orten und Dungeons neu |
 | Das Spiel beendet sich gleich wieder | Ansicht, Ausgabe, rechts „DSA Script“ wählen: Dort steht, was das Spiel meldet |
 
@@ -95,7 +95,7 @@ Meist musst du nichts einstellen. Strg+Komma, dann `DSA Script` tippen:
 | `dsaScript.fenster` | Spiel im Fenster statt im Vollbild | ja |
 | `dsaScript.spielstaende` | eigener Ordner für Spielstände | `Spielstaende` im Ordner für Abenteuer |
 | `dsaScript.abenteuerordner` | wird beim Anlegen zusätzlich vorgeschlagen, darin liegen die Spielstände des mitgelieferten Spiels | für Spielstände: `DSA-Abenteuer` in deinem Benutzerordner |
-| `dsaScript.repo` | nur für Entwickler: Ordner von RealmsOfArkaniaMod | was die Erweiterung mitbringt |
+| `dsaScript.repo` | nur für Entwickler: Ordner von Schicksalsschmiede | was die Erweiterung mitbringt |
 | `dsaScript.programm` | nur für Entwickler: ein selbst gebautes `SCHICK_PORT.EXE` | das mitgelieferte Spiel |
 
 ## Weiterlesen

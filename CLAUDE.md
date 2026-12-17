@@ -1,4 +1,6 @@
-# Realms of Arkania Mod
+# Schicksalsschmiede
+
+Bis 17.12.2026 hieß das Repo `RealmsOfArkaniaMod`. Auf GitHub jetzt `Ralf1108/Schicksalsschmiede`, Webseite https://ralf1108.github.io/Schicksalsschmiede/. Der lokale Ordner heißt weiter `D:\Projects\RealmsOfArkaniaMod`, die Werkzeuge erkennen das Repo am Inhalt. Die ID der Erweiterung bleibt `realms-of-arkania-mod.dsa-script`, sonst stünde sie nach einem Update doppelt in VS Code.
 
 Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalsklinge“ (Upstream: MeowMuhMuhCow/schicksalsklinge).
 
@@ -41,7 +43,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 ## Regeln
 
-- Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits. Seit 15.12.2026 liegt `modularisierung` auf `origin` (Ralf1108/RealmsOfArkaniaMod) und ist dort Standardbranch, seit 16.12. ist das README unsere Startseite, das des Hauptprojekts liegt in `README_HAUPTPROJEKT.md`. Pushen und Releases weiter nur mit Freigabe.
+- Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits. Seit 15.12.2026 liegt `modularisierung` auf `origin` (Ralf1108/Schicksalsschmiede) und ist dort Standardbranch, seit 16.12. ist das README unsere Startseite, das des Hauptprojekts liegt in `README_HAUPTPROJEKT.md`. Pushen und Releases weiter nur mit Freigabe.
 - Spielcode in `Quelle/` hinter `#if !defined(__BORLANDC__)` ändern, danach `python Nativ/tools/quellen_neu.py`. Der Borland-Build muss bytegleich bleiben.
 - Nach jeder Änderung am Spielcode: `python test/abenteuer/bauen.py` und `node test/abenteuer/pruefe.mjs`, muss BESTANDEN melden. Ebenso ohne Abenteuer: `pruefe.mjs --leer`. Änderbare Teile: `pruefe.mjs --ergaenzung`. Gegen den C-Code des Originals: `bauen.py --mit-c --ziel c`, dann `pruefe.mjs --gegen c`. Die Sprache: `pruefe.mjs --sprache`, die JSON-Dateien: `pruefe.mjs --daten`, das Prüfwerkzeug: `pruefe.mjs --pruefung`, alte Spielstände in neuer Version: `pruefe.mjs --umstellung`, neu laden im laufenden Spiel: `pruefe.mjs --neuladen`, alle Abenteuer: `node abenteuer/pruefen.mjs`. Und das Wüstengrab: `pruefe.mjs --loesung --abenteuer abenteuer/sonnenkoenig`, ebenso `abenteuer/muehle`, `abenteuer/suedweg`, `abenteuer/vorlage`, `test/abenteuer/bausteine` und `test/abenteuer/uebergabe` (Übergabe der Gruppe, Truhen mit eigenen Gegenständen, Spielstand über 64 KB). Je Abenteuer stehen die kürzeste Lösung in `loesung.json` und weitere Tests in `test.json`. `versionen.json` schreibt nur `pruefen.mjs --version-festhalten`, bei einer herausgegebenen Version. `nutzung.json` schreibt `pruefen.mjs --nutzung`, nach Änderungen an Proben neu schreiben.
 - Nach jedem größeren Schritt: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.
@@ -60,7 +62,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 **Grenzen** des heutigen Spiels werden Hinweis und Ersatz, nicht Fehler, gesammelt in [grenzen.md](docs/dsa-script/grenzen.md). Der Spielstand nimmt Dateien über 64 KB auf.
 
-**Veröffentlicht:** Erweiterung 0.6.1 als [GitHub-Release](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) (Tag `dsa-script-0.6.1`), läuft unter Windows ohne Repo und Compiler: Spiel, Prüfung, Vorlage und Beispiele sind im Paket, Abenteuer und Spielstände liegen in `DSA-Abenteuer` im Benutzerordner. Nur mit Repo: `spielen.mjs`, `--version-festhalten`, `bild.py`. Noch nie auf einem fremden PC erprobt, nicht im Marketplace. Fertige Programme stehen unter GPL 3 ([RECHTE.md](RECHTE.md)). Neues Release: [ENTWICKELN.md](editor/vscode/ENTWICKELN.md#ein-release-herausgeben).
+**Veröffentlicht:** Erweiterung 0.6.1 als [GitHub-Release](https://github.com/Ralf1108/Schicksalsschmiede/releases) (Tag `dsa-script-0.6.1`), läuft unter Windows ohne Repo und Compiler: Spiel, Prüfung, Vorlage und Beispiele sind im Paket, Abenteuer und Spielstände liegen in `DSA-Abenteuer` im Benutzerordner. Nur mit Repo: `spielen.mjs`, `--version-festhalten`, `bild.py`. Noch nie auf einem fremden PC erprobt, nicht im Marketplace. Fertige Programme stehen unter GPL 3 ([RECHTE.md](RECHTE.md)). Neues Release: [ENTWICKELN.md](editor/vscode/ENTWICKELN.md#ein-release-herausgeben).
 
 **Editoren:** VS-Code-Erweiterung (neues Abenteuer anlegen, Beispiel öffnen, als ZIP packen für Webseite und Mitspieler, Einführung in sechs Schritten) und Editor im Browser teilen `editor/vscode/kern.js`: Vorschläge, Hilfe, Verweise, Umbenennen (F2), Hilfe zu jedem festen Namen mit Werten und Bildern aus den Spieldateien des Nutzers (Beschreibungen selbst geschrieben in `editor/vscode/hilfe/*.json`), Beispiele zu Befehlen und Stichwörtern (`hilfe/beispiele.txt`, geprüft von `pruefe.mjs --sprache`), Spielordner wählbar. Browser: Live-Edit neben dem Spiel, ZIP, Hochladen per Ziehen ([web/CLAUDE.md](web/CLAUDE.md)).
 

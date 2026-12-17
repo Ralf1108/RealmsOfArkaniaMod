@@ -28,7 +28,7 @@ const STICHWORT = {
 };
 
 // „Mehr dazu“ in der Hilfe: Seite der Anleitung je Stichwort
-const ANLEITUNG = 'https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/';
+const ANLEITUNG = 'https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/docs/dsa-script/';
 const SEITE = {
   'sprache.md#in-blöcken': ['Die Sprache', 'wenn sonst für jeden solange wiederhole abbruch weiter zurück nichts und oder nicht wahl'],
   'sprache.md#außerhalb-von-blöcken': ['Die Sprache', 'merker variable zahl funktion beginn lade dsa_script abenteuer inhalt'],
@@ -712,7 +712,7 @@ function ordnerVon(datei) {
   for (let i = 0; i < 3; i++, o = path.dirname(o)) if (fs.existsSync(path.join(o, 'start.abt'))) return o;
   return null;
 }
-/* --- RealmsOfArkaniaMod: über dem Abenteuer suchen --- */
+/* --- Schicksalsschmiede: über dem Abenteuer suchen --- */
 function repoVon(ordner) {
   for (let o = ordner; o && path.dirname(o) !== o; o = path.dirname(o)) if (fs.existsSync(path.join(o, 'abenteuer', 'pruefen.mjs'))) return o;
   return null;

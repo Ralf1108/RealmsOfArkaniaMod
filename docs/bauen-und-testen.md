@@ -67,11 +67,11 @@ Geprüft am 15.12.2026: Bricht ein Test nach einer harmlosen Änderung plötzlic
 
 Geprüft am 16.12.2026 mit dem Spielstand über 64 KB: Arbeiten zwei Sitzungen gleichzeitig, bekommt jede einen eigenen Ordner mit eigenem Branch.
 
-1. Anlegen: `git worktree add -b <branch> ../RealmsOfArkaniaMod_<name> modularisierung`.
+1. Anlegen: `git worktree add -b <branch> ../Schicksalsschmiede_<name> modularisierung`.
 2. Was Git nicht verfolgt, fehlt dort: private Abenteuer wie `abenteuer/al_anfa/` und `web/test/node_modules` mit `web/test/package.json` hinüberkopieren. `.git/info/exclude` gilt für alle Worktrees, private Ordner bleiben also auch dort draußen.
 3. Bauten landen im eigenen Ordner (`test/abenteuer/build/`, `web/build/`, `web/dist/`) und stören den anderen nicht. Nur der Desktop-Bau legt seine Zwischendateien außerhalb ab: dafür ein eigenes `SCHICK_BUILD_DIR` setzen.
 4. Fertig: im Worktree auf den neuesten Stand setzen (`git rebase modularisierung`), dann neu bauen (`bauen.py` und `bauen.py --mit-c --ziel c`, sonst prüfen die Tests den alten Bau) und alle Tests laufen lassen, dann im Hauptordner `git merge --ff-only <branch>`. Weil der Branch auf `modularisierung` aufsetzt, ist das ein reines Vorspulen ohne Merge-Commit.
-5. Aufräumen: `git worktree remove ../RealmsOfArkaniaMod_<name>`, dann `git branch -d <branch>`.
+5. Aufräumen: `git worktree remove ../Schicksalsschmiede_<name>`, dann `git branch -d <branch>`.
 
 Das Vorspulen ändert die Dateien im Hauptordner. Arbeitet dort gerade eine andere Sitzung, vorher fragen.
 

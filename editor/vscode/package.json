@@ -6,9 +6,9 @@
  "publisher": "realms-of-arkania-mod",
  "private": true,
  "license": "GPL-3.0-or-later",
- "homepage": "https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/README.md",
- "repository": { "type": "git", "url": "https://github.com/Ralf1108/RealmsOfArkaniaMod" },
- "bugs": { "url": "https://github.com/Ralf1108/RealmsOfArkaniaMod/issues" },
+ "homepage": "https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/docs/dsa-script/README.md",
+ "repository": { "type": "git", "url": "https://github.com/Ralf1108/Schicksalsschmiede" },
+ "bugs": { "url": "https://github.com/Ralf1108/Schicksalsschmiede/issues" },
  "keywords": ["dsa", "das schwarze auge", "schicksalsklinge", "realms of arkania", "abenteuer", "modding"],
  "engines": { "vscode": "^1.93.0" },
  "categories": ["Programming Languages", "Snippets", "Linters"],
@@ -54,7 +54,7 @@
     { "id": "spielen", "title": "Spiel es", "description": "Öffne start.abt und drücke F5 oder oben rechts ▶. Das Spiel öffnet sich in einem eigenen Fenster.\n[Spiel starten](command:dsaScript.spielStarten)", "media": { "markdown": "einfuehrung/spielen.md" }, "completionEvents": ["onContext:dsaScript.spielLaeuft"] },
     { "id": "aendern", "title": "Ändere etwas und speichere", "description": "Lass das Spiel offen, ändere einen Text und drücke Strg+S. Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.", "media": { "markdown": "einfuehrung/aendern.md" }, "completionEvents": ["onContext:dsaScript.gespeichert"] },
     { "id": "weitergeben", "title": "Pack es ein und gib es weiter", "description": "Ein Klick macht aus deinem Abenteuer eine ZIP-Datei. Damit spielst du es im Browser oder gibst es Freunden.\n[Abenteuer als ZIP packen](command:dsaScript.alsZip)", "media": { "markdown": "einfuehrung/weitergeben.md" }, "completionEvents": ["onContext:dsaScript.gepackt"] },
-    { "id": "hilfe", "title": "Lass dir helfen", "description": "Maus über ein Wort: Erklärung mit Beispiel. Strg+Leertaste: was hier möglich ist.\n[Erste Schritte lesen](https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/erste-schritte.md)", "media": { "markdown": "einfuehrung/hilfe.md" }, "completionEvents": ["onLink:https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/erste-schritte.md"] }
+    { "id": "hilfe", "title": "Lass dir helfen", "description": "Maus über ein Wort: Erklärung mit Beispiel. Strg+Leertaste: was hier möglich ist.\n[Erste Schritte lesen](https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/docs/dsa-script/erste-schritte.md)", "media": { "markdown": "einfuehrung/hilfe.md" }, "completionEvents": ["onLink:https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/docs/dsa-script/erste-schritte.md"] }
    ]
   }],
   "configuration": {
@@ -64,9 +64,9 @@
     "dsaScript.pruefenBeimSpeichern": { "order": 2, "type": "boolean", "default": true, "description": "Bei jedem Speichern das Abenteuer prüfen: Fehler rot, Hinweise gelb." },
     "dsaScript.fenster": { "order": 3, "type": "boolean", "default": true, "description": "Das Spiel im Fenster starten, damit es neben dem Editor Platz hat. Aus: Vollbild." },
     "dsaScript.spielstaende": { "order": 4, "type": "string", "default": "", "description": "Eigener Ordner für Spielstände. Leer: Das mitgelieferte Spiel nimmt „Spielstaende“ im Ordner für Abenteuer, ein selbst gebautes wählt selbst." },
-    "dsaScript.abenteuerordner": { "order": 5, "type": "string", "default": "", "markdownDescription": "Wird beim Anlegen neuer Abenteuer und Beispiele zusätzlich vorgeschlagen, neben dem Ordner, der gerade offen ist. Darin liegt auch der Ordner `Spielstaende` des mitgelieferten Spiels. Leer: für Spielstände `DSA-Abenteuer` in deinem Benutzerordner, mit RealmsOfArkaniaMod dessen Ordner `abenteuer`." },
-    "dsaScript.repo": { "order": 6, "type": "string", "default": "", "markdownDescription": "Nur für Entwickler: Ordner von RealmsOfArkaniaMod (darin liegt `abenteuer/pruefen.mjs`). Leer: Die Erweiterung nimmt, was sie mitbringt." },
-    "dsaScript.programm": { "order": 7, "type": "string", "default": "", "markdownDescription": "Nur für Entwickler: Pfad zu einem selbst gebauten Spiel `SCHICK_PORT.EXE`. Leer: das aus RealmsOfArkaniaMod, sonst das mitgelieferte." }
+    "dsaScript.abenteuerordner": { "order": 5, "type": "string", "default": "", "markdownDescription": "Wird beim Anlegen neuer Abenteuer und Beispiele zusätzlich vorgeschlagen, neben dem Ordner, der gerade offen ist. Darin liegt auch der Ordner `Spielstaende` des mitgelieferten Spiels. Leer: für Spielstände `DSA-Abenteuer` in deinem Benutzerordner, mit Schicksalsschmiede dessen Ordner `abenteuer`." },
+    "dsaScript.repo": { "order": 6, "type": "string", "default": "", "markdownDescription": "Nur für Entwickler: Ordner von Schicksalsschmiede (darin liegt `abenteuer/pruefen.mjs`). Leer: Die Erweiterung nimmt, was sie mitbringt." },
+    "dsaScript.programm": { "order": 7, "type": "string", "default": "", "markdownDescription": "Nur für Entwickler: Pfad zu einem selbst gebauten Spiel `SCHICK_PORT.EXE`. Leer: das aus Schicksalsschmiede, sonst das mitgelieferte." }
    }
   }
  }

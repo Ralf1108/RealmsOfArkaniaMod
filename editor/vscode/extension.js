@@ -7,7 +7,7 @@ let L, kanal, meldungen, leiste, merken, spiel = null, protokoll = '', geladenAu
 const infos = new Map(), laeufe = new Map(), stand = new Map();   // je Ordner: eigene Namen, laufende Prüfung, letztes Ergebnis
 const cfg = () => vscode.workspace.getConfiguration('dsaScript');
 const SPRACHE = { language: 'dsa-script' };
-const DOKU = 'https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/';
+const DOKU = 'https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/docs/';
 const seite = s => vscode.env.openExternal(vscode.Uri.parse(DOKU + s));
 const kontext = (name, wert) => vscode.commands.executeCommand('setContext', 'dsaScript.' + name, wert);   // für "when" und die Einführung in package.json
 const WORTBEREICH = new RegExp(`[${'A-Za-z0-9_äöüÄÖÜß'}]+(?:\\.[${'A-Za-z0-9_äöüÄÖÜß'}]+)*`);
@@ -77,9 +77,9 @@ function eigenesBild(datei) {
   } catch { return null; }
 }
 
-/* Prüfung, Vorlage, Beispiele und Spiel: aus dem Ordner RealmsOfArkaniaMod, wenn es ihn gibt und er gebaut ist, sonst aus dem Paket (packen.py --release) */
+/* Prüfung, Vorlage, Beispiele und Spiel: aus dem Ordner Schicksalsschmiede, wenn es ihn gibt und er gebaut ist, sonst aus dem Paket (packen.py --release) */
 const MIT = path.join(__dirname, 'mit'), PRUEFER = ['test', 'abenteuer', 'build', 'spiel', 'spiel.mjs'], da = (...t) => fs.existsSync(path.join(...t));
-function repo(ordner) {   // Ordner RealmsOfArkaniaMod oder null
+function repo(ordner) {   // Ordner Schicksalsschmiede oder null
   const r = cfg().get('repo');
   if (r && da(r, 'abenteuer', 'pruefen.mjs')) return r;
   return K.repoVon(ordner) || (vscode.workspace.workspaceFolders || []).map(w => K.repoVon(w.uri.fsPath)).find(Boolean) || null;
@@ -134,7 +134,7 @@ async function pruefungFehlt(text, laut) {   // die Prüfung selbst läuft nicht
 
 /* ---------- Einstieg: neues Abenteuer, Einführung ---------- */
 const einfuehrung = () => vscode.commands.executeCommand('workbench.action.openWalkthrough', 'realms-of-arkania-mod.dsa-script#einstieg', false);
-const OHNE_TEILE = 'DSA Script: Vorlage und Prüfung fehlen. Nimm die fertige Erweiterung von GitHub oder gib den Ordner RealmsOfArkaniaMod in der Einstellung „dsaScript.repo“ an.';
+const OHNE_TEILE = 'DSA Script: Vorlage und Prüfung fehlen. Nimm die fertige Erweiterung von GitHub oder gib den Ordner Schicksalsschmiede in der Einstellung „dsaScript.repo“ an.';
 async function oeffnen(o) {
   await merken.update('oeffnen', o);   // das neue Fenster zeigt gleich start.abt
   await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(o), { forceNewWindow: !!vscode.workspace.workspaceFolders?.length });
@@ -345,7 +345,7 @@ function ordnerJetzt() {
 }
 
 /* ---------- Weitergeben: prüfen, als ZIP neben den Ordner legen ---------- */
-const WEBSEITE = 'https://ralf1108.github.io/RealmsOfArkaniaMod/', webseite = () => vscode.env.openExternal(vscode.Uri.parse(WEBSEITE));
+const WEBSEITE = 'https://ralf1108.github.io/Schicksalsschmiede/', webseite = () => vscode.env.openExternal(vscode.Uri.parse(WEBSEITE));
 async function alsZip() {   // -> Pfad des ZIP oder undefined
   const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen. Eine Datei aus einem Ordner mit start.abt öffnen.'); return; }
   await vscode.workspace.saveAll(false);
@@ -367,7 +367,7 @@ async function spielStarten() {
   if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen. Eine Datei aus einem Ordner mit start.abt öffnen.'); return; }
   const exe = programm(o);
   if (process.platform !== 'win32' && !cfg().get('programm')) { vscode.window.showWarningMessage('DSA Script: Das mitgelieferte Spiel läuft nur unter Windows. Schreiben und Prüfen geht auch hier, spielen kannst du im Browser.', 'Im Browser spielen').then(w => { if (w) webseite(); }); return; }
-  if (!exe || !fs.existsSync(exe)) { einrichten(`DSA Script: Das Spiel ist noch nicht gebaut${exe ? ` (${exe} fehlt)` : ''}. Im Ordner RealmsOfArkaniaMod „python Nativ/bauen_port.py alles“ ausführen. Liegt es woanders, den Pfad in „dsaScript.programm“ angeben.`); return; }
+  if (!exe || !fs.existsSync(exe)) { einrichten(`DSA Script: Das Spiel ist noch nicht gebaut${exe ? ` (${exe} fehlt)` : ''}. Im Ordner Schicksalsschmiede „python Nativ/bauen_port.py alles“ ausführen. Liegt es woanders, den Pfad in „dsaScript.programm“ angeben.`); return; }
   if (spiel) {
     const w = await vscode.window.showInformationMessage('Das Spiel läuft schon. Neu starten?', 'Neu starten'); if (!w) return;
     spielBeenden(); await new Promise(f => setTimeout(f, 500));

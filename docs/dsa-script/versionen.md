@@ -12,7 +12,7 @@ Die Zeile muss in `start.abt` stehen und gilt für alle Dateien des Abenteuers. 
 
 ## Heute: 0.9, eine Vorabfassung
 
-Seit dem 17.12.2026 gibt es DSA Script zum Ausprobieren, mit der [Erweiterung für VS Code](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases). Festgeschrieben ist die Sprache noch nicht. Die Fassung heißt deshalb 0.9 und darf sich jederzeit ändern: Befehle, Namen und Dateiformate werden verbessert, ohne Rücksicht auf ältere Abenteuer. Es gibt keine alten Formen, die weiter gelten. Ändert sich etwas, werden alle Abenteuer im Repo mit umgestellt.
+Seit dem 17.12.2026 gibt es DSA Script zum Ausprobieren, mit der [Erweiterung für VS Code](https://github.com/Ralf1108/Schicksalsschmiede/releases). Festgeschrieben ist die Sprache noch nicht. Die Fassung heißt deshalb 0.9 und darf sich jederzeit ändern: Befehle, Namen und Dateiformate werden verbessert, ohne Rücksicht auf ältere Abenteuer. Es gibt keine alten Formen, die weiter gelten. Ändert sich etwas, werden alle Abenteuer im Repo mit umgestellt.
 
 **Für dein Abenteuer heißt das:** Es läuft mit der Erweiterung, mit der du es geschrieben hast. Nach dem Einbau einer neuen kann die Prüfung Fehler melden. Was umzustellen ist, steht hier und im [CHANGELOG der Erweiterung](../../editor/vscode/CHANGELOG.md). Diese Anleitung beschreibt immer den neuesten Stand des Repos, er kann der veröffentlichten Erweiterung voraus sein.
 
