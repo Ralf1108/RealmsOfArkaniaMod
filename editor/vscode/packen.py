@@ -7,12 +7,25 @@ Im Paket steht dieses Repo als Vorgabe für die Einstellung dsaScript.repo, so f
 außerhalb des Repos. befehle.json kommt aus Nativ/tools/skript_tabellen.py und wird vorher neu erzeugt.
 Die Icons (Logo „Das Schwarze Auge“ und „Die Schicksalsklinge“) schneidet icon.py aus den Spieldaten im Ordner DSA_GAME_DIR,
 sonst im Ordner von GOG. Sie stehen nur in der .vsix, nie im Repo. Ohne Spieldaten gibt es kein Icon."""
-import json, os, shutil, subprocess, sys, zipfile
+import json, os, re, shutil, subprocess, sys, zipfile
+from urllib.parse import quote, unquote
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 HIER = Path(__file__).resolve().parent; REPO = HIER.parents[1]
-DATEIEN = ['package.json', 'extension.js', 'kern.js', 'befehle.json', 'language-configuration.json', 'README.md', 'syntaxes/dsa-script.tmLanguage.json', 'snippets/dsa-script.json']
+DATEIEN = ['package.json', 'extension.js', 'kern.js', 'befehle.json', 'language-configuration.json', 'README.md', 'syntaxes/dsa-script.tmLanguage.json', 'snippets/dsa-script.json', 'anlegen.js', 'CHANGELOG.md', *sorted(p.relative_to(HIER).as_posix() for p in (HIER / 'einfuehrung').glob('*.md'))]
+NETZ = 'https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/'
+
+def mit_adressen(text):
+    """Verweise auf Dateien im Repo werden zu Adressen im Netz: In VS Code liegt die README allein, ../../docs/... führt dort ins Leere"""
+    def neu(m):
+        ziel, _, anker = m[2].partition('#')
+        if not ziel or re.match(r'\w+:', ziel): return m[0]
+        pfad = (HIER / unquote(ziel)).resolve()
+        if not pfad.exists(): raise SystemExit(f'README.md: {ziel} gibt es nicht')
+        netz = NETZ.replace('/blob/', '/raw/') if m[1].startswith('!') else NETZ
+        return f"{m[1]}({netz}{quote(pfad.relative_to(REPO).as_posix())}{'#' + anker if anker else ''})"
+    return re.sub(r'(!?\[[^\]]*\])\(([^)\s]+)\)', neu, text)
 
 def main():
     subprocess.run([sys.executable, str(REPO / 'Nativ/tools/skript_tabellen.py')], check=True, stdout=subprocess.DEVNULL)
@@ -31,18 +44,22 @@ def main():
     <Identity Language="en-US" Id="{name}" Version="{v}" Publisher="{wer}" />
     <DisplayName>{escape(p['displayName'])}</DisplayName>
     <Description xml:space="preserve">{escape(p['description'])}</Description>
+    <Tags>{escape(','.join(p['keywords']))}</Tags>
     <Categories>{','.join(p['categories'])}</Categories>
     <GalleryFlags>Public</GalleryFlags>{'<Icon>extension/icon.png</Icon>' if icons else ''}
     <Properties>
       <Property Id="Microsoft.VisualStudio.Code.Engine" Value="{p['engines']['vscode']}" />
       <Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="workspace" />
+      <Property Id="Microsoft.VisualStudio.Services.Links.Source" Value="{p['repository']['url']}" />
+      <Property Id="Microsoft.VisualStudio.Services.Links.Learn" Value="{p['homepage']}" />
     </Properties>
   </Metadata>
   <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code" /></Installation>
   <Dependencies />
   <Assets>
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
-    <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />{'<Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/icon.png" Addressable="true" />' if icons else ''}
+    <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Content.Changelog" Path="extension/CHANGELOG.md" Addressable="true" />{'<Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/icon.png" Addressable="true" />' if icons else ''}
   </Assets>
 </PackageManifest>
 '''
@@ -57,6 +74,7 @@ def main():
         z.writestr('[Content_Types].xml', typen); z.writestr('extension.vsixmanifest', manifest)
         for d in DATEIEN:
             if d == 'package.json': z.writestr('extension/package.json', json.dumps(p, ensure_ascii=False, indent=1))
+            elif d == 'README.md': z.writestr('extension/README.md', mit_adressen((HIER / d).read_text(encoding='utf-8')))
             else: z.write(HIER / d, 'extension/' + d)
         if icons:
             for b in ('icon.png', 'datei.png'): z.write(bilder / b, 'extension/' + b)

@@ -120,6 +120,27 @@ pruef('ohne Datei', M[3].datei.endsWith('start.abt') && M[3].zeile === 1 && !M[3
 pruef('Ordner zur Datei', K.ordnerVon(path.join(REPO, 'abenteuer/vorlage/start.abt')) === path.join(REPO, 'abenteuer/vorlage'));
 pruef('Repo zum Ordner', K.repoVon(path.join(REPO, 'abenteuer/vorlage')) === REPO);
 
+// Neues Abenteuer aus der Vorlage, in einem Ordner auf Zeit
+{
+  const N = require('../anlegen'), tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dsa-neu-')); fs.cpSync(path.join(REPO, 'abenteuer/vorlage'), path.join(tmp, 'abenteuer/vorlage'), { recursive: true });
+  const o = N.anlegen(tmp, ' Anjas Höhle '), s = fs.readFileSync(path.join(o, 'start.abt'), 'utf8');
+  pruef('Neues Abenteuer: Ordner und Titel', path.basename(o) === 'anjas_hoehle' && /^abenteuer "Anjas Höhle"$/m.test(s) && !/^abenteuer "Der Keller/m.test(s), o);
+  pruef('Neues Abenteuer: ohne versionen.json und nutzung.json', fs.existsSync(path.join(o, 'texte_de.json')) && !fs.existsSync(path.join(o, 'versionen.json')) && !fs.existsSync(path.join(o, 'nutzung.json')), fs.readdirSync(o));
+  pruef('Neues Abenteuer: Vorlage unverändert', fs.readFileSync(path.join(tmp, 'abenteuer/vorlage/start.abt'), 'utf8') === fs.readFileSync(path.join(REPO, 'abenteuer/vorlage/start.abt'), 'utf8'));
+  pruef('Neues Abenteuer: Titel geprüft', /gibt es schon/.test(N.pruefeTitel('Anjas Höhle', tmp)) && /Gib einen Titel/.test(N.pruefeTitel('?!', tmp)) && /Anführungszeichen/.test(N.pruefeTitel('a"b', tmp)) && N.pruefeTitel('Der Schatz', tmp) === null);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+// package.json: jeder Befehl ist angemeldet, jede Seite der Einführung gibt es, ihre Knöpfe zeigen auf Befehle
+{
+  const P = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8')), E0 = fs.readFileSync(path.join(__dirname, '../extension.js'), 'utf8'), B = P.contributes.commands.map(c => c.command);
+  for (const b of B) pruef('Befehl angemeldet: ' + b, E0.includes(`registerCommand('${b}'`));
+  for (const s of P.contributes.walkthroughs[0].steps) {
+    pruef('Einführung: Seite ' + s.media.markdown, fs.existsSync(path.join(__dirname, '..', s.media.markdown)));
+    for (const [, b] of s.description.matchAll(/\(command:([\w.]+)\)/g)) pruef('Einführung: Befehl ' + b, B.includes(b));
+    for (const e of s.completionEvents) if (e.startsWith('onContext:')) pruef('Einführung: Merkmal ' + e, E0.includes(`kontext('${e.slice('onContext:dsaScript.'.length)}'`));
+  }
+}
+
 // Grammatik: jede Regel muss sich übersetzen lassen, Stichproben
 const G = JSON.parse(fs.readFileSync(path.join(__dirname, '../syntaxes/dsa-script.tmLanguage.json'), 'utf8')), R = {};
 for (const [k, v] of Object.entries(G.repository)) { try { R[k] = new RegExp(v.match || v.begin, 'u'); } catch (e) { pruef('Regel ' + k, false, e.message); } }

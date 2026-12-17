@@ -17,6 +17,9 @@ exports.run = async function () {
     const ende = () => new vscode.Position(dok.lineCount - 1, dok.lineAt(dok.lineCount - 1).text.length);
     const setzeLetzte = async t => { const z = dok.lineCount - 1; await ed.edit(e => e.replace(dok.lineAt(z).range, t)); };
 
+    const befehle = await vscode.commands.getCommands(true);
+    for (const b of ext.packageJSON.contributes.commands) pruef('Befehl ' + b.command, befehle.includes(b.command));
+
     // Farben: wie VS Code die Wörter einordnet (innerer Befehl, den VS Code für seine eigenen Tests nutzt)
     const T = await vscode.commands.executeCommand('_workbench.captureSyntaxTokens', uri) || [];
     const art = (wort, nr = 0) => (T.filter(t => t.c.trim() === wort)[nr] || {}).t || '';
@@ -91,6 +94,16 @@ exports.run = async function () {
     pruef('Fehler weg nach Korrektur', weg, vscode.languages.getDiagnostics(uri).map(x => x.message));
     const nuNeu = await bis(() => /"hinweis": "Nicht von Hand/.test(fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8')), 30);
     pruef('nutzung.json beim Speichern neu geschrieben', nuNeu, fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8').slice(0, 200));
+
+    // Einstieg: Einführung öffnen, Fenster eines neu angelegten Abenteuers zeigt start.abt
+    const reiter = () => vscode.window.tabGroups.all.flatMap(g => g.tabs.map(t => t.label));
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    await vscode.commands.executeCommand('dsaScript.einfuehrung');
+    pruef('Einführung geöffnet', await bis(() => reiter().length === 1 && !reiter()[0].endsWith('.abt'), 10), reiter());
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    await ext.exports.merken.update('oeffnen', ordner);
+    pruef('Neues Abenteuer zeigt start.abt', await ext.exports.neuGeoeffnet() && vscode.window.activeTextEditor?.document.uri.fsPath === uri.fsPath, vscode.window.activeTextEditor?.document.uri.fsPath);
+    pruef('nur beim ersten Öffnen', !await ext.exports.neuGeoeffnet());
 
     // Spiel starten und beenden, wenn ein Programm eingetragen ist
     if (vscode.workspace.getConfiguration('dsaScript').get('programm')) {

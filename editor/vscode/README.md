@@ -1,81 +1,99 @@
 # DSA Script für VS Code
 
-Abenteuer für die Schicksalsklinge schreiben, während das Spiel daneben läuft. Speichern genügt, und das Spiel zeigt die Änderung.
+**Schreib dein eigenes Abenteuer für „Das Schwarze Auge: Die Schicksalsklinge“ (1992).** Links schreibst du, rechts läuft das Spiel. Du speicherst, und die Änderung ist im Spiel. Programmieren musst du nicht können.
 
-## Loslegen
+![Links VS Code mit dem Skript eines Abenteuers, rechts das laufende Spiel mit einem selbst gemachten Gegenstand im Gepäck](../../docs/dsa-script/Example%20-%20Develop%20own%20adventures.png)
 
-1. **Einbauen:** im Repo `python editor/vscode/packen.py --einbauen`, dann VS Code neu starten.
-2. **Spielordner:** Liegt die Schicksalsklinge nicht im Ordner von GOG, fragt die Erweiterung beim Start danach. Später ändern: Strg+Umschalt+P, „DSA Script: Spielordner wählen“.
-3. **Abenteuer öffnen:** Datei, Ordner öffnen, zum Beispiel `abenteuer/muehle`.
-4. **Spielen:** `start.abt` öffnen, oben rechts **▶**. Das Spielfenster neben VS Code schieben (Windows-Taste + Pfeil).
-5. **Ändern und speichern:** Steht die Gruppe in einem Ort oder Dungeon, lädt das Spiel neu und behält Merker, Gepäck und Lage. Im Spiel steht kurz „NEU GELADEN.“. In Gebäuden und auf Reisen wartet es, bis die Gruppe wieder draußen ist.
+So sieht ein Stück Abenteuer aus:
 
-Hat das Skript einen Fehler, ist er im Text rot unterstrichen, und das Spiel läuft mit der alten Fassung weiter.
+```
+stelle brunnen
+  wenn janein("Am Brunnen sitzt ein Händler. Ansprechen?")
+    ausgabe "„Räuber haben mein Seil gestohlen!“"
+    wenn nimm_gruppe(gegenstände.seil)
+      gib_geld dukaten(2)
+      ausgabe "Er drückt euch zwei Dukaten in die Hand."
+```
 
-## Was sie kann
+## In fünf Minuten zum ersten Abenteuer
 
-| | |
+Noch nichts eingerichtet? Erst einmal [Installieren](../../docs/installieren.md). Danach:
+
+1. **Anlegen:** Strg+Umschalt+P drücken, `Neues Abenteuer` tippen, Enter. Einen Titel eingeben. VS Code öffnet den neuen Ordner, darin liegt schon ein kleines, spielbares Abenteuer. Fragt VS Code, ob du den Autoren vertraust: Ja.
+2. **Spielen:** **F5** drücken oder oben rechts auf **▶** klicken. Im Spiel „Neu beginnen“ wählen.
+3. **Nebeneinander stellen:** Das Spielfenster mit Windows-Taste und Pfeil neben VS Code schieben.
+4. **Ändern:** In `texte_de.json` den Satz bei `witwe_bitte` umschreiben und mit **Strg+S** speichern. Im Spiel steht kurz „NEU GELADEN.“. Geh ins Haus der Witwe, dort steht dein Satz.
+
+Weiter geht es mit [Erste Schritte](../../docs/dsa-script/erste-schritte.md): ein Fundstück, ein Haus mit einer Figur, ein eigener Gegenstand. Dieselben Schritte zeigt VS Code selbst: Strg+Umschalt+P, `Einführung öffnen`.
+
+Nur mal ansehen? Öffne den Ordner `abenteuer/muehle`, ein fertiges Abenteuer mit Dorf, Dungeon und vier Enden.
+
+## Die wichtigsten Tasten
+
+| Taste | Wirkung |
 |---|---|
-| **Farben** | Befehle, Stichwörter, Texte, Kommentare und Namen wie `gegenstände.seil` |
-| **Vorschläge** (Strg+Leertaste) | Befehle mit ihren Angaben, Merker, eigene Namen. Nach `gegenstände.` die Gegenstände, nach `texte.` die eigenen Texte, nach `bei ` die Ereignisse. Nur was die Fassung des Abenteuers (`dsa_script 0.9`) kennt |
-| **Hilfe unter der Maus** | zu jedem Befehl, Merker und Ereignis, dazu die Angaben beim Tippen von `(` und `,` |
-| **Hilfe zu Namen des Spiels** | `talente.klettern`: Probe und Einsatz im Spiel. `zauber.ignifaxius_flammenstrahl`: Probe, Kosten, Wirkung. `gegenstände.schwert`: Bild, Art, Schaden, BF, Gewicht, Preis. `monster.oger`: alle Abläufe aus dem Kampf nebeneinander (drehen, gehen, Angriff, Parade, Fernkampf, zaubern, vom Zauber getroffen, Tod), Kampfwerte, Eigenschaften, Zauber, Kämpfe der Schicksalsklinge samt Beute. `kämpfe.thor8`: Gegner und Beute des Kampfes. `gesichter.…`: das Porträt. `bilder.tempel`: das Ortsbild. `götter.boron`: das Zeichen im Tempel. Kampftalente wie `talente.schwerter`: alle Waffen dieser Art mit Bild, Waffen nennen umgekehrt ihr Talent. Ebenso Eigenschaften, Krankheiten, Heldentypen |
-| **Eigene Texte, Namen, Bilder** | über `texte.x` der Text samt Übersetzungen, über `ressourcen.x` das Bild |
-| **Gehe zu** (F12) | eigene Funktionen, Merker, Orte, `lade "datei"`, Einträge in `texte_de.json`, `namen.json`, `ressourcen.json` |
-| **Alle Verweise** (Umschalt+F12) | wo ein Text, Name oder Bild benutzt wird. Über jedem Eintrag in den JSON-Dateien steht die Zahl |
-| **Umbenennen** (F2) | `texte.`, `namen.`, `ressourcen.` in allen Skripten und JSON-Dateien, samt Übersetzungen |
-| **JSON-Dateien** | Vorschläge für feste Werte (Blickrichtung, Gebäudeart, Gott, Monster, Gegenstand), Hilfe, Gehe zu |
-| **Bausteine** | fertige Blöcke für `abenteuer`, `ort`, `dungeon`, `stelle`, `truhe`, `gebäude`, `funktion`, `frage`, `dialog`, `gegenstand`, `weg` … |
-| **Prüfung beim Speichern** | Fehler rot, Hinweise gelb, das Ergebnis unten in der Leiste. Ein Klick darauf prüft neu |
-| **Spiel starten** | ▶ oder „DSA Script: Spiel mit diesem Abenteuer starten“. Die Ausgabe steht unter Ausgabe, „DSA Script“ |
-| **Schicksalsklinge** | über `text2(14)` der Originaltext aus deinem Spiel |
+| **F5** | Spiel starten, Umschalt+F5 beendet es |
+| **Strg+S** | speichern, prüfen, im Spiel neu laden |
+| **Strg+Leertaste** | zeigt, was an dieser Stelle möglich ist |
+| **Maus über ein Wort** | erklärt es, bei Befehlen mit Beispiel |
+| **F12** | springt dorthin, wo ein Name herkommt |
+| **Umschalt+F12** | zeigt alle Stellen, die ihn benutzen |
+| **F2** | benennt einen Text, Namen oder ein Bild überall um |
+| **Strg+Umschalt+P**, dann `DSA` | alle Befehle der Erweiterung |
 
-Werte, Bilder und Originaltexte liest die Erweiterung aus deinem Spielordner (`SCHICK.DAT`, `SCHICKM.EXE`). Sie gehören zum Originalspiel und stehen nicht im Repo. Die Beschreibungen sind selbst geschrieben, nach dem Quelltext des Spiels.
+## Was sie für dich tut
 
-## Befehle (Strg+Umschalt+P)
+**Sie erklärt.** Halte die Maus über ein Wort:
 
-| Befehl | |
+- `talentprobe`: was der Befehl tut, welche Angaben er braucht, ein Beispiel zum Abschreiben
+- `gegenstände.schwert`: Bild, Schaden, Gewicht und Preis
+- `monster.oger`: Kampfwerte, Zauber und die Figur in Bewegung
+- `zauber.…` und `talente.…`: Probe, Kosten, Wirkung
+- `gesichter.…` und `bilder.…`: das Porträt oder Ortsbild
+
+Werte und Bilder kommen aus deinem eigenen Spiel und bleiben auf deinem Rechner.
+
+**Sie schlägt vor.** Tippe `gegenstände.` und such dir etwas aus. Am Zeilenanfang gibt es fertige Bausteine: `ort`, `gebäude`, `stelle`, `frage`, `dialog`, `truhe`, `dungeon`, `weg`, `gegenstand`, `begleiter`, `monster`, `funktion` und mehr. Tab springt zur nächsten Lücke.
+
+**Sie passt auf.** Nach jedem Speichern prüft sie das ganze Abenteuer:
+
+- **Rot** ist ein Fehler. Das Spiel läuft mit der alten Fassung weiter, bis du ihn behebst.
+- **Gelb** ist ein Hinweis. Etwas ist verdächtig, das Abenteuer läuft trotzdem.
+
+Oft steht die Lösung gleich dabei: „unbekannt: talente.feilshen. Meinst du talente.feilschen?“ Das Ergebnis siehst du unten links.
+
+**Sie hält Ordnung.** Texte, Namen und Bilder stehen in `texte_de.json`, `namen.json` und `ressourcen.json`. Über jedem Eintrag steht, wie oft er benutzt wird. Auch in den Karten (`dorf.json` und andere) gibt es Vorschläge und Hilfe.
+
+## Wenn etwas nicht klappt
+
+| Was du siehst | Was hilft |
 |---|---|
-| DSA Script: Spiel mit diesem Abenteuer starten | wie ▶ |
-| DSA Script: Spiel beenden | wie ■ |
-| DSA Script: Abenteuer prüfen | Prüfung von Hand |
-| DSA Script: Spielordner wählen | Ordner mit `SCHICK.DAT` und `SCHICKM.EXE` |
+| Keine Farben, kein ▶ | Die Datei muss auf `.abt` enden und in einem Ordner mit `start.abt` liegen |
+| „Eingeschränkter Modus“ (Restricted Mode) | Oben auf „Verwalten“ klicken und dem Ordner vertrauen |
+| „Der Ordner der Schicksalsklinge ist nicht gefunden“ | „Spielordner wählen“ klicken und den Ordner mit `SCHICK.DAT` nehmen |
+| In der Hilfe fehlen Bilder und Werte | ebenso: Strg+Umschalt+P, `Spielordner wählen` |
+| „Das Spiel ist noch nicht gebaut“ | [Installieren](../../docs/installieren.md#einrichten), Schritt 2 |
+| „Zuerst einmal bauen“ | [Installieren](../../docs/installieren.md#einrichten), Schritt 3 |
+| Gespeichert, aber im Spiel ändert sich nichts | Steht unten links ein Fehler? Sonst aus dem Haus gehen oder die Reise beenden: Das Spiel lädt nur in Orten und Dungeons neu |
+| Das Spiel beendet sich gleich wieder | Ansicht, Ausgabe, rechts „DSA Script“ wählen: Dort steht, was das Spiel meldet |
 
 ## Einstellungen
 
-Unter Datei, Einstellungen, „DSA Script“, oder direkt in `settings.json`, zum Beispiel `"dsaScript.spielordner": "D:/Spiele/Schicksalsklinge"`.
+Meist musst du nichts einstellen. Strg+Komma, dann `DSA Script` tippen:
 
-| Einstellung | Bedeutung | Leer heißt |
+| Einstellung | Bedeutung | Ohne Angabe |
 |---|---|---|
-| `dsaScript.spielordner` | Ordner der Schicksalsklinge, deutsche Fassung 3.02 | `DSA_GAME_DIR`, sonst der Ordner von GOG |
-| `dsaScript.repo` | Ordner von RealmsOfArkaniaMod | das Repo, aus dem gepackt wurde |
-| `dsaScript.programm` | das gebaute Spiel `SCHICK_PORT.EXE` | `Nativ/build/SCHICK_PORT.EXE` im Repo |
-| `dsaScript.spielstaende` | Ordner für Spielstände | das Spiel wählt selbst |
-| `dsaScript.fenster` | Spiel im Fenster | ja |
-| `dsaScript.pruefenBeimSpeichern` | Prüfung nach jedem Speichern | ja |
+| `dsaScript.spielordner` | Ordner mit `SCHICK.DAT` und `SCHICKM.EXE`, deutsche Fassung 3.02 | Umgebungsvariable `DSA_GAME_DIR`, sonst der Ordner von GOG |
+| `dsaScript.pruefenBeimSpeichern` | bei jedem Speichern prüfen | ja |
+| `dsaScript.fenster` | Spiel im Fenster statt im Vollbild | ja |
+| `dsaScript.spielstaende` | eigener Ordner für Spielstände | das Spiel wählt selbst |
+| `dsaScript.repo` | Ordner von RealmsOfArkaniaMod | der Ordner, aus dem du die Erweiterung eingebaut hast |
+| `dsaScript.programm` | das gebaute Spiel `SCHICK_PORT.EXE` | `Nativ/build/SCHICK_PORT.EXE` im Ordner von RealmsOfArkaniaMod |
 
-**Voraussetzungen:** einmal `python test/abenteuer/bauen.py` (die Prüfung) und `python Nativ/bauen_port.py alles` (das Spiel), siehe [Installieren](../../docs/installieren.md). Node bringt VS Code selbst mit.
+## Weiterlesen
 
-Mehr: [Im Editor schreiben](../../docs/dsa-script/editor.md), Technik des Neuladens: [live-skript.md](../../docs/live-skript.md).
-
-## Entwickeln
-
-| Was | Wie |
-|---|---|
-| Befehlsliste und Hilfe neu | `python Nativ/tools/skript_tabellen.py` schreibt `befehle.json` aus `befehle.txt` und `hilfe/*.json` |
-| Test ohne VS Code | `node editor/vscode/test/kern_test.js` |
-| Test in VS Code | `node editor/vscode/test/vscode_test.js`, mit `DSA_PROGRAMM=<SCHICK_PORT.EXE>` auch Spiel starten und beenden. Eigenes, leeres Profil |
-| Packen und einbauen | `python editor/vscode/packen.py --einbauen`, dann „Developer: Reload Window“ |
-| Ohne Einbauen ausprobieren | diesen Ordner öffnen und F5, oder `code --extensionDevelopmentPath=editor/vscode abenteuer/muehle` |
-
-**Aufbau:**
-- `kern.js` enthält alles ohne VS Code: Vorschläge, Hilfe, eigene Namen, Verweise, Umbenennen, Meldungen der Prüfung. Den Kern nutzt auch der Editor im Browser (`web/seite/editor.js`).
-- `extension.js` verbindet ihn mit VS Code und startet Prüfung und Spiel.
-- Keine fremden Pakete, nichts zu übersetzen.
-
-**Hilfe zu Namen des Spiels:**
-- `hilfe/*.json` enthält je Gruppe die Felder `text`, `wirkung` oder `im_spiel`, `nutzen`, `unsicher` und `code` (Fundstelle im Quelltext). Die Texte sind selbst geschrieben, nichts aus dem Handbuch.
-- Zahlen und Bilder liest `kern.js` zur Laufzeit: Tabellen aus `SCHICKM.EXE`, `ITEMS.DAT`, `MONSTER.DAT`, `FIGHT.LST`, `GGSTS.NVF`, `IN_HEADS.NVF`, `ANIS` (Ortsbilder), `TEMPICON` und den Kampffiguren (`MONSTER`, `MFIGS`, `WFIGS`) aus `SCHICK.DAT`. Die drehende Figur ist ein GIF aus den vier Blickrichtungen, gebaut in `kern.js`. Die Adressen stehen in [gelerntes.md](../../docs/gelerntes.md).
-- Die Bilder legt die Erweiterung vergrößert in `%TEMP%/dsa-script-hilfe/` ab.
-
-**Icons:** `icon.py` schneidet sie beim Packen aus den Spieldaten: die Kugel aus dem Logo „Das Schwarze Auge“ (`DSALOGO.DAT` in `DSAGEN.DAT`) und den Schriftzug aus dem Intro (`TLOGO.ULI`). Sie stehen nur in der `.vsix`, nie im Repo.
+- [Erste Schritte](../../docs/dsa-script/erste-schritte.md): dein erstes Abenteuer, Schritt für Schritt
+- [Anleitung zu DSA Script](../../docs/dsa-script/README.md): alle Themen
+- [Alle Befehle](../../docs/dsa-script/befehle.md) zum Nachschlagen
+- [Im Browser schreiben](../../docs/dsa-script/editor.md#im-browser), ganz ohne VS Code
+- [An der Erweiterung arbeiten](ENTWICKELN.md)

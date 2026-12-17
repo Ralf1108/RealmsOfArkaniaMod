@@ -116,6 +116,7 @@ function hilfetest(S) {
   const EDITOR = new URL('../../editor/vscode/', import.meta.url), lies = n => JSON.parse(fs.readFileSync(new URL(n, EDITOR), 'utf8')); let schlecht = 0, zahl = 0;
   const pruefe = (was, text) => { zahl++; const ist = S.sprache(inRahmen(text)); if (/^probe\.abt, Zeile/.test(ist)) { schlecht++; console.log(`${was}: ${Buffer.from(ist, 'latin1').toString('utf8')}\n${inRahmen(text).split('\n').map((z, i) => `${i + 1}  ${z}`).join('\n')}`); } };
   for (const [art, L] of Object.entries(lies('befehle.json').beispiele)) for (const [name, text] of Object.entries(L)) pruefe(`beispiele.txt, ${art} ${name}`, text);
+  pruefe('README der Erweiterung', /```\r?\n(stelle [^`]*?)\s*```/.exec(fs.readFileSync(new URL('README.md', EDITOR), 'utf8'))[1].replace('brunnen', '2,2'));
   for (const [name, b] of Object.entries(lies('snippets/dsa-script.json'))) {   // Platzhalter füllen. Marken stehen in Karten, die es hier nicht gibt: Feldnummern nehmen
     let t = b.body.join('\n').replace(/\$\{\d+\|([^,|]*)[^}]*\}/g, '$1'); for (let i = 0; i < 3; i++) t = t.replace(/\$\{\d+:([^${}]*)\}/g, '$1');
     t = t.replace(/^(\s+)\$\d$/gm, '$1nichts').replace(/\$\d/g, '').replace(/^beginn (\w+), \w+,/m, 'beginn $1, 1, 1,').replace(/^(\s*eingang) \w+,/m, '$1 0,1,1,').replace(/^(\s*ausgang) \w+/m, '$1 0,1,2');

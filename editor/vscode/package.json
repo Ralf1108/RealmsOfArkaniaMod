@@ -1,41 +1,66 @@
 {
  "name": "dsa-script",
  "displayName": "DSA Script",
- "description": "Abenteuer für die Schicksalsklinge schreiben: Farben, Vorschläge, Hilfe mit Werten und Bildern des Spiels, Umbenennen, Prüfung beim Speichern, Spiel mit Neuladen starten",
- "version": "0.4.0",
+ "description": "Schreib dein eigenes Abenteuer für „Das Schwarze Auge: Die Schicksalsklinge“ (1992). Mit fertiger Vorlage, Hilfe samt Beispielen und dem Spiel daneben: speichern, und die Änderung ist drin.",
+ "version": "0.5.0",
  "publisher": "realms-of-arkania-mod",
  "private": true,
+ "homepage": "https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/README.md",
+ "repository": { "type": "git", "url": "https://github.com/Ralf1108/RealmsOfArkaniaMod" },
+ "bugs": { "url": "https://github.com/Ralf1108/RealmsOfArkaniaMod/issues" },
+ "keywords": ["dsa", "das schwarze auge", "schicksalsklinge", "realms of arkania", "abenteuer", "modding"],
  "engines": { "vscode": "^1.80.0" },
  "categories": ["Programming Languages", "Snippets", "Linters"],
  "main": "./extension.js",
- "activationEvents": ["onLanguage:dsa-script", "workspaceContains:**/start.abt"],
- "capabilities": { "untrustedWorkspaces": { "supported": false, "description": "Die Erweiterung startet die Prüfung und das Spiel." } },
+ "activationEvents": ["onLanguage:dsa-script", "workspaceContains:**/start.abt", "onWalkthrough:einstieg"],
+ "capabilities": { "untrustedWorkspaces": { "supported": false, "description": "Die Erweiterung startet die Prüfung und das Spiel. Dafür muss VS Code dem Ordner vertrauen." } },
  "contributes": {
   "languages": [{ "id": "dsa-script", "aliases": ["DSA Script", "dsa-script"], "extensions": [".abt"], "configuration": "./language-configuration.json" }],
   "grammars": [{ "language": "dsa-script", "scopeName": "source.dsa-script", "path": "./syntaxes/dsa-script.tmLanguage.json" }],
   "snippets": [{ "language": "dsa-script", "path": "./snippets/dsa-script.json" }],
   "commands": [
+   { "command": "dsaScript.neuesAbenteuer", "title": "Neues Abenteuer anlegen …", "shortTitle": "DSA-Abenteuer", "category": "DSA Script", "icon": "$(new-folder)" },
    { "command": "dsaScript.spielStarten", "title": "Spiel mit diesem Abenteuer starten", "category": "DSA Script", "icon": "$(play)" },
    { "command": "dsaScript.spielBeenden", "title": "Spiel beenden", "category": "DSA Script", "icon": "$(debug-stop)" },
    { "command": "dsaScript.pruefen", "title": "Abenteuer prüfen", "category": "DSA Script", "icon": "$(check)" },
-   { "command": "dsaScript.spielordnerWaehlen", "title": "Spielordner wählen (SCHICK.DAT, SCHICKM.EXE)", "category": "DSA Script", "icon": "$(folder)" }
+   { "command": "dsaScript.spielordnerWaehlen", "title": "Spielordner wählen (SCHICK.DAT, SCHICKM.EXE)", "category": "DSA Script", "icon": "$(folder)" },
+   { "command": "dsaScript.einfuehrung", "title": "Einführung öffnen", "category": "DSA Script", "icon": "$(mortar-board)" },
+   { "command": "dsaScript.anleitung", "title": "Anleitung öffnen (im Browser)", "category": "DSA Script", "icon": "$(book)" }
+  ],
+  "keybindings": [
+   { "command": "dsaScript.spielStarten", "key": "f5", "when": "dsaScript.imAbenteuer && editorTextFocus && !dsaScript.spielLaeuft && !inDebugMode" },
+   { "command": "dsaScript.spielBeenden", "key": "shift+f5", "when": "dsaScript.imAbenteuer && editorTextFocus && dsaScript.spielLaeuft && !inDebugMode" }
   ],
   "menus": {
+   "file/newFile": [{ "command": "dsaScript.neuesAbenteuer", "group": "file" }],
    "editor/title": [
-    { "command": "dsaScript.spielStarten", "when": "resourceExtname == .abt && !dsaScript.spielLaeuft", "group": "navigation" },
-    { "command": "dsaScript.spielBeenden", "when": "resourceExtname == .abt && dsaScript.spielLaeuft", "group": "navigation" },
-    { "command": "dsaScript.spielordnerWaehlen", "when": "resourceExtname == .abt || resourceFilename =~ /\\.json$/", "group": "1_dsa" }
+    { "command": "dsaScript.spielStarten", "when": "dsaScript.imAbenteuer && !dsaScript.spielLaeuft", "group": "navigation" },
+    { "command": "dsaScript.spielBeenden", "when": "dsaScript.imAbenteuer && dsaScript.spielLaeuft", "group": "navigation" },
+    { "command": "dsaScript.anleitung", "when": "dsaScript.imAbenteuer", "group": "1_dsa@1" },
+    { "command": "dsaScript.einfuehrung", "when": "dsaScript.imAbenteuer", "group": "1_dsa@2" },
+    { "command": "dsaScript.neuesAbenteuer", "when": "dsaScript.imAbenteuer", "group": "1_dsa@3" },
+    { "command": "dsaScript.spielordnerWaehlen", "when": "dsaScript.imAbenteuer", "group": "1_dsa@4" }
    ]
   },
+  "walkthroughs": [{
+   "id": "einstieg", "title": "Dein erstes DSA-Abenteuer", "description": "In fünf Schritten von der Vorlage zum laufenden Spiel.",
+   "steps": [
+    { "id": "spielordner", "title": "Zeig VS Code dein Spiel", "description": "Du brauchst die Schicksalsklinge in der deutschen Fassung, zum Beispiel von GOG. Liegt sie im üblichen Ordner von GOG, ist dieser Schritt schon erledigt.\n[Spielordner wählen](command:dsaScript.spielordnerWaehlen)", "media": { "markdown": "einfuehrung/spielordner.md" }, "completionEvents": ["onContext:dsaScript.spielGefunden"] },
+    { "id": "neu", "title": "Leg dein Abenteuer an", "description": "Du gibst nur den Titel ein. Die Vorlage bringt ein Dorf, einen Auftrag und einen Keller mit, alles zum Umbauen.\n[Neues Abenteuer anlegen](command:dsaScript.neuesAbenteuer)", "media": { "markdown": "einfuehrung/neu.md" }, "completionEvents": ["onContext:dsaScript.imAbenteuer"] },
+    { "id": "spielen", "title": "Spiel es", "description": "Öffne start.abt und drücke F5 oder oben rechts ▶. Das Spiel öffnet sich in einem eigenen Fenster.\n[Spiel starten](command:dsaScript.spielStarten)", "media": { "markdown": "einfuehrung/spielen.md" }, "completionEvents": ["onContext:dsaScript.spielLaeuft"] },
+    { "id": "aendern", "title": "Ändere etwas und speichere", "description": "Lass das Spiel offen, ändere einen Text und drücke Strg+S. Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.", "media": { "markdown": "einfuehrung/aendern.md" }, "completionEvents": ["onContext:dsaScript.gespeichert"] },
+    { "id": "hilfe", "title": "Lass dir helfen", "description": "Maus über ein Wort: Erklärung mit Beispiel. Strg+Leertaste: was hier möglich ist.\n[Erste Schritte lesen](https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/erste-schritte.md)", "media": { "markdown": "einfuehrung/hilfe.md" }, "completionEvents": ["onLink:https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/erste-schritte.md"] }
+   ]
+  }],
   "configuration": {
    "title": "DSA Script",
    "properties": {
-    "dsaScript.repo": { "type": "string", "default": "", "description": "Ordner von RealmsOfArkaniaMod (mit abenteuer/pruefen.mjs). Leer: wird über dem Abenteuer gesucht." },
-    "dsaScript.spielordner": { "type": "string", "default": "", "markdownDescription": "Ordner der Schicksalsklinge mit `SCHICK.DAT` und `SCHICKM.EXE` (deutsche Fassung 3.02). Daraus kommen Werte, Bilder und Texte der Hilfe, und das Spiel startet damit. Leer: die Umgebungsvariable `DSA_GAME_DIR`, sonst der Ordner von GOG.\n\n[Spielordner wählen …](command:dsaScript.spielordnerWaehlen)" },
-    "dsaScript.spielstaende": { "type": "string", "default": "", "description": "Ordner für Spielstände, wie DSA_SAVE_DIR. Leer: das Spiel wählt selbst." },
-    "dsaScript.programm": { "type": "string", "default": "", "description": "Pfad zu SCHICK_PORT.EXE. Leer: Nativ/build/SCHICK_PORT.EXE im Repo." },
-    "dsaScript.fenster": { "type": "boolean", "default": true, "description": "Spiel im Fenster starten (--fenstermodus), damit es neben dem Editor Platz hat." },
-    "dsaScript.pruefenBeimSpeichern": { "type": "boolean", "default": true, "description": "Nach jedem Speichern abenteuer/pruefen.mjs aufrufen und Fehler und Hinweise im Text zeigen." }
+    "dsaScript.spielordner": { "order": 1, "type": "string", "default": "", "markdownDescription": "Wo liegt deine Schicksalsklinge? Gemeint ist der Ordner mit `SCHICK.DAT` und `SCHICKM.EXE` (deutsche Fassung 3.02). Von dort kommen die Werte und Bilder in der Hilfe, und das Spiel startet damit. Leer lassen, wenn das Spiel im üblichen Ordner von GOG liegt oder in der Umgebungsvariablen `DSA_GAME_DIR` steht.\n\n[Spielordner wählen …](command:dsaScript.spielordnerWaehlen)" },
+    "dsaScript.pruefenBeimSpeichern": { "order": 2, "type": "boolean", "default": true, "description": "Bei jedem Speichern das Abenteuer prüfen: Fehler rot, Hinweise gelb." },
+    "dsaScript.fenster": { "order": 3, "type": "boolean", "default": true, "description": "Das Spiel im Fenster starten, damit es neben dem Editor Platz hat. Aus: Vollbild." },
+    "dsaScript.spielstaende": { "order": 4, "type": "string", "default": "", "description": "Eigener Ordner für Spielstände. Leer: Das Spiel wählt selbst." },
+    "dsaScript.repo": { "order": 5, "type": "string", "default": "", "markdownDescription": "Ordner von RealmsOfArkaniaMod (darin liegt `abenteuer/pruefen.mjs`). Steht nach dem Einbauen schon richtig. Nur ändern, wenn du den Ordner verschoben hast." },
+    "dsaScript.programm": { "order": 6, "type": "string", "default": "", "markdownDescription": "Pfad zum gebauten Spiel `SCHICK_PORT.EXE`. Leer: `Nativ/build/SCHICK_PORT.EXE` im Ordner von RealmsOfArkaniaMod." }
    }
   }
  }
