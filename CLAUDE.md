@@ -22,7 +22,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Gefundene Fehler des Originals, für den Upstream | [docs/originalfehler.md](docs/originalfehler.md) |
 | Automatische Tests | [test/README.md](test/README.md) |
 | Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
-| **Plan: Umstellung auf Englisch** (Sprache, feste Dateinamen und alle Doku Englisch, Editor und Meldungen zweisprachig), noch nicht begonnen | [docs/englisch.md](docs/englisch.md) |
+| Idee, zurückgestellt: Umstellung auf Englisch (Sprache, feste Dateinamen und Doku Englisch, Editor zweisprachig). Erst wenn das Projekt Nutzer findet | [docs/englisch.md](docs/englisch.md) |
 | Plan: Abenteuer bearbeiten, während das Spiel läuft (Neuladen, Erweiterung für VS Code) | [docs/live-skript.md](docs/live-skript.md) |
 | Erweiterung für VS Code: README für Einsteiger (erscheint in VS Code), Aufbau, Tests (`node editor/vscode/test/kern_test.js`, `vscode_test.js`), Packen und **Release herausgeben**, Neues je Version | [README.md](editor/vscode/README.md), [ENTWICKELN.md](editor/vscode/ENTWICKELN.md), [CHANGELOG.md](editor/vscode/CHANGELOG.md) |
 

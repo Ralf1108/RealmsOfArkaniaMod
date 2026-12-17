@@ -1,6 +1,6 @@
 # Plan: Umstellung auf Englisch
 
-Stand 17.12.2026, noch nicht begonnen. Beschlossen mit dem Nutzer am 17.12.2026.
+**Nur eine Idee, zurückgestellt am 17.12.2026.** Erst sehen, ob das Projekt Nutzer findet. Bis dahin bleibt alles Deutsch: die Hauptnutzer von DSA sind in Deutschland, und der Fork ist ebenfalls deutsch. Der Plan unten ist ausgearbeitet und kann so aufgenommen werden.
 
 ## Beschluss
 
