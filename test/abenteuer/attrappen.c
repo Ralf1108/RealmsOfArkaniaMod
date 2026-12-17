@@ -393,7 +393,7 @@ static int neu_geladen;
 EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der Dungeonschleife, 1 = speichern, 2 = laden, 8 = neu laden wie mit F9 */
 {
 	spielt = laeuft = 1; mitschrift = 0; budget = aufrufe = 0; start_phase = 0;
-	if (was == 0) { eingabe = wert; g_lockpick_try_counter = 0; __real_do_dungeon(); }
+	if (was == 0) { eingabe = wert; g_lockpick_try_counter = 0; if (gs_dungeon_id) __real_do_dungeon(); }	/* wie die Hauptschleife: nach dem Verlassen nicht mehr, sonst laedt load_dungeon_ddt fuer Dungeon 0 eine fremde Datei und schreibt ueber den Puffer der Kaempfe hinaus */
 	if (was == 3) {	/* ein Durchgang der Hauptschleife: Haus, Stadt, Dungeon oder Reise */
 		eingabe = wert; g_lockpick_try_counter = 0; g_mouse_rightclick_event = 0;	/* der Klick vom Wegweiser */
 		if (gs_town_loc_type == LOCTYPE_SIGNPOST) __real_do_location();
