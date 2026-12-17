@@ -72,6 +72,9 @@ exports.run = async function () {
     const nu = vscode.Uri.file(path.resolve(__dirname, '../../../../abenteuer/schicksalsklinge/meta/nutzung.json')), nd = await vscode.workspace.openTextDocument(nu), nz = nd.getText().split(/\r?\n/).findIndex(s => /"skripte\/reise_\d+_\d+\.abt:\d+"/.test(s));
     const nziel = /"(skripte\/reise_\d+_\d+\.abt):(\d+)"/.exec(nd.lineAt(nz).text), ns = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', nu, new vscode.Position(nz, nd.lineAt(nz).text.indexOf('reise_') + 3));
     pruef('Strg+Klick auf eine Stelle in nutzung.json', ns && ns.some(l => (l.targetUri || l.uri).fsPath.endsWith(path.join(...nziel[1].split('/'))) && (l.targetRange || l.range).start.line === nziel[2] - 1), ns && ns.map(l => (l.targetUri || l.uri).fsPath + ':' + (l.targetRange || l.range).start.line));
+    const ku = vscode.Uri.file(path.join(ordner, 'orte', 'keller.json')), kd = await vscode.workspace.openTextDocument(ku), kz = kd.getText().split(/\r?\n/).findIndex(z => /"f"\s*:/.test(z));
+    const ks = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', ku, new vscode.Position(kz, kd.lineAt(kz).text.indexOf('"f"') + 1)), kr = ks && ks[0] && (ks[0].targetSelectionRange || ks[0].range);
+    pruef('Strg+Klick auf den Buchstaben einer Marke markiert ihr Feld', kr && kd.getText(kr) === 'f' && kd.lineAt(kr.start.line).text.includes('"########f#######"'), kr && [kr.start.line, kr.start.character]);
     pruef('Hilfe zu ressourcen.pistole zeigt das Bild vergrößert', bgr === 64, { hm, bf, bgr });
     const vj = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('krämer')));
     const vl = vj.items.map(i => String(i.label.label || i.label).replace(/"/g, ''));

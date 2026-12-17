@@ -360,6 +360,8 @@ const Editor = (() => {
     monaco.languages.registerDefinitionProvider('json', { provideDefinition(model, pos) {
       const s = DSAKern.stelleBei(model.getLineContent(pos.lineNumber), pos.column - 1, info);   // "datei.abt:55" in nutzung.json
       if (s) { const n = s.datei.slice(ordner.length + 1).replace(/\\/g, '/'); if (dateien().includes(n)) { modell(n); return { uri: uri(n), range: { startLineNumber: s.zeile, endLineNumber: s.zeile, startColumn: 1, endColumn: 1 } }; } }
+      const p = DSAKern.markeImPlan(model.getLinesContent(), pos.lineNumber - 1, pos.column - 1);   // Buchstabe einer Marke: ins Feld im Plan, markiert
+      if (p) return { uri: model.uri, range: { startLineNumber: p.ziel.zeile + 1, endLineNumber: p.ziel.zeile + 1, startColumn: p.ziel.spalte + 1, endColumn: p.ziel.spalte + 2 } };
       const w = wortBei(model, pos), d = w && DSAKern.definition(w.wort, '', info, w.wo); if (!d) return null;
       const n = d.datei.slice(ordner.length + 1); if (!dateien().includes(n)) return null;
       modell(n); return { uri: uri(n), range: { startLineNumber: d.zeile, endLineNumber: d.zeile, startColumn: 1, endColumn: 1 } };

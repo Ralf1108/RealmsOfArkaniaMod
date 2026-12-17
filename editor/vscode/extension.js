@@ -265,6 +265,8 @@ function jsonDefinition(dok, pos) {
   if (!imAbenteuer(dok)) return;
   const s = K.stelleBei(dok.lineAt(pos.line).text, pos.character, info(dok));   // "datei.abt:55" in nutzung.json
   if (s && fs.existsSync(s.datei)) return [{ originSelectionRange: new vscode.Range(pos.line, s.spalte, pos.line, s.spalte + s.laenge), targetUri: vscode.Uri.file(s.datei), targetRange: new vscode.Range(s.zeile - 1, 0, s.zeile - 1, 0) }];
+  const p = K.markeImPlan(dok.getText().split(/\r?\n/), pos.line, pos.character);   // Buchstabe einer Marke: ins Feld im Plan, markiert
+  if (p) { const r = new vscode.Range(p.ziel.zeile, p.ziel.spalte, p.ziel.zeile, p.ziel.spalte + 1); return [{ originSelectionRange: new vscode.Range(pos.line, p.start, pos.line, p.ende), targetUri: dok.uri, targetRange: r, targetSelectionRange: r }]; }
   const w = wortBei(dok, pos); if (!w) return;
   const d = K.definition(w.wort, '', info(dok), w.wo); return d ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;
 }

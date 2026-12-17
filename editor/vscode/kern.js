@@ -762,6 +762,22 @@ function markeHilfe(info, m, wo) {
     (wo && wo.json ? '\n\n' + (B.length ? B.map(v => `${v.datei}:${v.zeile} \`${info.zeilen[v.datei][v.zeile - 1].replace(/\s*#.*$/, '').trim()}\``).join('\n\n') + '\n\nF12 springt hin.' : `Kein Block im Skript. Im Block von \`${m.ort}\`: \`stelle ${m.marke.name}\` oder \`truhe ${m.marke.name}\`.`)
       : '\n\nF12 springt in die Karte.') + ' Alle Stellen zeigt Umschalt+F12.';
 }
+// Buchstabe einer Marke unter "marken" (zeilen der Karte, nr und spalte ab 0) -> {start, ende, ziel: {zeile, spalte} ab 0}: wo er im Plan steht, oder null
+function markeImPlan(zeilen, nr, spalte) {
+  const ab = zeilen.findIndex(z => /"marken"\s*:/.test(z)); if (ab < 0 || nr < ab) return null;
+  let tief = 0; for (let i = ab; i < nr; i++) for (const c of zeilen[i].replace(/"(?:[^"\\]|\\.)*"/g, '')) tief += c === '{' ? 1 : c === '}' ? -1 : 0;
+  if (tief <= 0 && nr > ab) return null;   // "marken" ist schon zu
+  for (const x of zeilen[nr].matchAll(/"([^"\\]+)"\s*:/g)) {
+    if (spalte <= x.index || spalte > x.index + x[1].length + 1 || x[1] === 'marken') continue;
+    if (x[1] === 'name' || x[1] === 'feld') return null;
+    for (let i = 0; i < zeilen.length; i++) {   // Zeilen des Plans: nur ein Text je Zeile, vor "marken" in "plan" oder "ebenen"
+      if (i === ab) break; const r = /^\s*"([^"]*)"\s*,?\s*$/.exec(zeilen[i]); if (!r) continue;
+      const k = r[1].indexOf(x[1]); if (k >= 0) return { start: x.index + 1, ende: x.index + 1 + x[1].length, ziel: { zeile: i, spalte: zeilen[i].indexOf('"') + 1 + k } };
+    }
+    return null;
+  }
+  return null;
+}
 // Name einer Marke oder "feld": "name" in orte/*.json -> {wort, start, ende} oder null
 function jsonMarke(datei, zeilen, nr, spalte, info) {
   const k = String(datei).replace(/\\/g, '/').match(/orte\/[^/]+\.json$/); if (!k) return null;
@@ -891,5 +907,5 @@ function stelleBei(zeile, spalte, info) {
   return null;
 }
 
-const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonMarke, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
+const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonMarke, markeImPlan, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;
