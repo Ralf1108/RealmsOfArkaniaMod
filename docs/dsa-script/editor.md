@@ -25,7 +25,7 @@ Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alle
 - **Suchen:** das Feld oben sucht in allen Dateien (Enter, Strg+Umschalt+F). Ein Klick auf einen Treffer öffnet die Stelle.
 - **Vorlagen:** am Anfang einer Zeile `ort`, `stelle`, `dungeon`, `wenn` … tippen und die Vorlage aus der Liste wählen, wie in VS Code.
 
-Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Das Speichern schreibt `nutzung.json` hier wie in VS Code neu und legt sie an, wenn sie fehlt. Nur in VS Code und in der Konsole: der Vergleich mit `versionen.json`. Nur in der Konsole: die Übersicht `--nutzung` als Text.
+Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Das Speichern schreibt `meta/nutzung.json` hier wie in VS Code neu und legt sie an, wenn sie fehlt. Nur in VS Code und in der Konsole: der Vergleich mit `versionen.json`. Nur in der Konsole: die Übersicht `--nutzung` als Text.
 
 ## Regeln beim Neuladen
 
@@ -53,7 +53,7 @@ Mit `DSA_BEOBACHTEN=1` lädt das Spiel neu, sobald eine Datei im Ordner gespeich
 Die Gruppe soll am Ende der Gasse in Schwarzbach etwas finden.
 
 1. Das Bild auf 16 × 16 bringen: `python abenteuer/bild.py gegenstand <Bild> bilder/pistole_klein.png`.
-2. In `ressourcen.json` einen Namen geben: `"pistole": "bilder/pistole_klein.png"`.
+2. In `allgemein/ressourcen.json` einen Namen geben: `"pistole": "bilder/pistole_klein.png"`.
 3. Im Skript den Gegenstand anlegen und finden lassen:
 
 ```

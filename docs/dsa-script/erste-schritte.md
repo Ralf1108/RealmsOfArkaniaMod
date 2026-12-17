@@ -11,11 +11,12 @@ Darin liegt eine Kopie der Vorlage, schon spielbar:
 | Datei | Inhalt |
 |---|---|
 | `start.abt` | die Geschichte, als Skript |
-| `texte_de.json`, `texte_en.json` | alle Texte, deutsch und englisch |
-| `namen.json` | Namen von Orten, Häusern und Personen |
-| `dorf.json` | der Plan des Dorfs |
-| `keller.json` | die Karte des Kellers mit einem Kampf |
-| `loesung.json`, `test.json` | zum automatischen Durchspielen |
+| `orte/dorf.json` | der Plan des Dorfs |
+| `orte/keller.json` | die Karte des Kellers mit Kämpfen und Truhen |
+| `allgemein/texte_de.json`, `allgemein/texte_en.json` | alle Texte, deutsch und englisch |
+| `allgemein/namen.json` | Namen von Orten, Häusern und Personen |
+| `andere/loesung.json`, `andere/test.json` | zum automatischen Durchspielen |
+| `meta/` | schreiben die Werkzeuge, hier änderst du nichts |
 | `hilfe_ansehen.abt` | Namen zum Ausprobieren der Hilfe, darf weg |
 
 <details><summary>Ohne VS Code: von Hand kopieren</summary>
@@ -24,10 +25,10 @@ Im Ordner des Repos:
 
 ```powershell
 Copy-Item -Recurse abenteuer\vorlage abenteuer\mein_abenteuer
-Remove-Item abenteuer\mein_abenteuer\versionen.json, abenteuer\mein_abenteuer\nutzung.json
+Remove-Item -Recurse abenteuer\mein_abenteuer\meta
 ```
 
-Die beiden gelöschten Dateien gehören zur Vorlage. Den Titel änderst du in `start.abt` in der Zeile `abenteuer "…"`.
+Der gelöschte Ordner `meta` gehört zur Vorlage. Den Titel änderst du in `start.abt` in der Zeile `abenteuer "…"`.
 
 </details>
 
@@ -48,7 +49,7 @@ Ein Feld im Dorf soll ein Geheimnis haben. Im Block `ort dorf`, unter die Stelle
     gib gegenstände.glücksbringer
 ```
 
-- `stelle 10,5` ist das Feld in Spalte 10, Zeile 5 von `dorf.json`. Gezählt wird ab 0.
+- `stelle 10,5` ist das Feld in Spalte 10, Zeile 5 von `orte/dorf.json`. Gezählt wird ab 0.
 - `einmal`: nur beim ersten Betreten.
 - **Die Einrückung zählt:** Was weiter rechts steht, gehört zur Zeile darüber.
 
@@ -68,7 +69,7 @@ gegenstand glücksbringer "Altes Hufeisen"
 
 ## 4. Ein Haus mit einer Figur
 
-**Im Plan:** In `dorf.json` steht in Zeile 5 ein Wohnhaus `a`. Mach daraus ein `M`:
+**Im Plan:** In `orte/dorf.json` steht in Zeile 5 ein Wohnhaus `a`. Mach daraus ein `M`:
 
 ```
     ",,,......p.M,,,,",
@@ -127,9 +128,9 @@ Fehler: start.abt, Zeile 43: unbekannt: talente.feilshen. Meinst du talente.feil
 - **Fehler** musst du beheben, sonst startet das Abenteuer nicht.
 - **Hinweise** sind nur verdächtig. Lies sie und entscheide selbst.
 
-**„Text direkt im Skript“:** Die Vorlage sammelt ihre Texte in `texte_de.json`, damit man sie übersetzen kann. Deine neuen Texte stehen noch im Skript, darum der Hinweis. Zum Ausprobieren ist das in Ordnung. So räumst du auf:
+**„Text direkt im Skript“:** Die Vorlage sammelt ihre Texte in `allgemein/texte_de.json`, damit man sie übersetzen kann. Deine neuen Texte stehen noch im Skript, darum der Hinweis. Zum Ausprobieren ist das in Ordnung. So räumst du auf:
 
-1. In `texte_de.json` einen Eintrag anlegen:
+1. In `allgemein/texte_de.json` einen Eintrag anlegen:
    ```
     "hufeisen": "Im Gras blinkt etwas. Ihr findet ein altes Hufeisen!",
    ```
@@ -138,11 +139,11 @@ Fehler: start.abt, Zeile 43: unbekannt: talente.feilshen. Meinst du talente.feil
     ausgabe texte.hufeisen
    ```
 
-Mit Namen geht es ebenso: `"haus_des_muellers": "Haus des Müllers"` in `namen.json`, im Skript und in `dorf.json` dann `namen.haus_des_muellers`. Danach erinnert ein Hinweis daran, dass der neue Text in `texte_en.json` noch fehlt. Willst du keine englische Fassung, lösch diese Datei einfach. Mehr in [Texte und Sprachen](texte.md).
+Mit Namen geht es ebenso: `"haus_des_muellers": "Haus des Müllers"` in `allgemein/namen.json`, im Skript und in `orte/dorf.json` dann `namen.haus_des_muellers`. Danach erinnert ein Hinweis daran, dass der neue Text in `allgemein/texte_en.json` noch fehlt. Willst du keine englische Fassung, lösch diese Datei einfach. Mehr in [Texte und Sprachen](texte.md).
 
 ## 6. Automatisch durchspielen
 
-Lass den Rechner testen. Ersetze den Inhalt von `test.json`:
+Lass den Rechner testen. Ersetze den Inhalt von `andere/test.json`:
 
 ```json
 {
@@ -161,7 +162,7 @@ Das automatische Durchspielen gibt es bisher nur im [selbst gebauten Repo](../in
 node abenteuer/spielen.mjs abenteuer/mein_abenteuer
 ```
 
-Am Ende steht „BESTANDEN“. `loesung.json` spielt dabei die Geschichte der Vorlage bis zum Schluss. Baust du sie um, passe auch die Lösung an.
+Am Ende steht „BESTANDEN“. `andere/loesung.json` spielt dabei die Geschichte der Vorlage bis zum Schluss. Baust du sie um, passe auch die Lösung an.
 
 ## Fertig? Im Browser spielen und weitergeben
 

@@ -1,7 +1,7 @@
 // Neues Abenteuer aus abenteuer/vorlage und Kopien der Beispiele, ohne VS Code (Befehle in extension.js, Test in test/kern_test.js)
 'use strict';
 const fs = require('fs'), path = require('path'), { ascii } = require('./kern');
-const NICHT = ['versionen.json', 'nutzung.json'];   // gehören zur Vorlage: ihre herausgegebene Version und ihre Zählung
+const NICHT = ['meta'];   // gehört zur Vorlage: ihre herausgegebene Version (versionen.json) und ihre Zählung (nutzung.json)
 
 const ordnername = titel => ascii(titel).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40).replace(/_+$/, '');
 /* Leer heißt: nichts außer Dateien und Ordnern mit Punkt vorn (.vscode, .git). Dorthin kommt ein Abenteuer direkt, ohne Unterordner */
@@ -21,7 +21,7 @@ function anlegen(vorlage, ziel, titel) {   // -> Ordner des neuen Abenteuers
   const o = zielordner(ziel, ordnername(titel)); fs.mkdirSync(o, { recursive: true });
   fs.cpSync(vorlage, o, { recursive: true, filter: f => !NICHT.includes(path.basename(f)) });
   const start = path.join(o, 'start.abt'), t = fs.readFileSync(start, 'utf8');
-  fs.writeFileSync(start, t.replace(/^# [^\n]*/, () => `# ${titel}. Noch die Geschichte der Vorlage „Der Keller der Witwe“, zum Umbauen. Karten: dorf.json und keller.json`).replace(/^abenteuer "[^"\n]*"/m, () => `abenteuer "${titel}"`).replace(/^version \d+/m, 'version 1'));   // die Vorlage hat ihre eigene Zählung
+  fs.writeFileSync(start, t.replace(/^# [^\n]*/, () => `# ${titel}. Noch die Geschichte der Vorlage „Der Keller der Witwe“, zum Umbauen. Karten: orte/dorf.json und orte/keller.json`).replace(/^abenteuer "[^"\n]*"/m, () => `abenteuer "${titel}"`).replace(/^version \d+/m, 'version 1'));   // die Vorlage hat ihre eigene Zählung
   return o;
 }
 function beispiel(von, ziel) {   // Kopie zum Ansehen und Ändern. Eine vorhandene bleibt, wie sie ist. -> Ordner

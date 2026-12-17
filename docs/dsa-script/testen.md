@@ -47,9 +47,9 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 - Ort ohne Verbindung zum Beginn, Kreuzung mit nur einem Weg, Wegweiser ohne Weg, Gebäude ohne Straße zum Wegweiser.
 - Truhe ohne Eintrag im Skript, Kampf, den niemand beginnt, Kampf aus dem Original.
 - Gebäude `sonder` ohne Block `gebäude`, Abenteuer ohne Beginn.
-- Neue Version gegenüber `versionen.json`: Merker, deren Wert verloren geht, neue Merker ohne Umstellung, fehlende Orte und Dungeons. Bei gleicher Version und anderem Spielstand ist es ein Fehler, siehe [Version festhalten](spielstaende.md#version-festhalten).
+- Neue Version gegenüber `meta/versionen.json`: Merker, deren Wert verloren geht, neue Merker ohne Umstellung, fehlende Orte und Dungeons. Bei gleicher Version und anderem Spielstand ist es ein Fehler, siehe [Version festhalten](spielstaende.md#version-festhalten).
 - Funktion, Merker oder Datei wird nicht benutzt, Zeile wird nie erreicht.
-- `nutzung.json` veraltet.
+- `meta/nutzung.json` veraltet.
 - Ein Wert wird gesetzt, aber nie gelesen (meist ein Tippfehler), ein Merker wird nie gesetzt.
 - `%s` oder `%d` in einem Text ohne `format`.
 - Zwei Felder lange Tiere (Hund, Wolf, Tiger, Löwe) mit dem hinteren Feld im Hindernis.
@@ -71,8 +71,8 @@ Die Prüfung sagt nicht, ob sich das Abenteuer lösen lässt. Das zeigt dieser B
 
 | Datei | Inhalt |
 |---|---|
-| `loesung.json` | der kürzeste Weg zum Sieg, nur Handlungen. Nach dem letzten Schritt muss `abenteuer_ende` gelaufen sein, das prüft das Werkzeug selbst |
-| `test.json` | benannte Tests: andere Enden, Nebenwege, Fallen. Dazu, was dabei geschehen muss |
+| `andere/loesung.json` | der kürzeste Weg zum Sieg, nur Handlungen. Nach dem letzten Schritt muss `abenteuer_ende` gelaufen sein, das prüft das Werkzeug selbst |
+| `andere/test.json` | benannte Tests: andere Enden, Nebenwege, Fallen. Dazu, was dabei geschehen muss |
 
 Beide sind freiwillig, das Spiel liest sie nicht, und in die Browser-Fassung kommen sie nicht mit.
 

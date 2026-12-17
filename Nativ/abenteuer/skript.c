@@ -417,7 +417,7 @@ static int ist_textdatei(const char *n, char *spr)	/* texte_xx.json, ausser text
 	snprintf(spr, 8, "%.*s", (int)(l - 11), n + 6); return strcmp(spr, "de") != 0;
 }
 /* Was einer Sprache noch fehlt, als Hinweis nach dem Laden: die ersten 20 Namen, dann nur noch die Zahl */
-static char fehlt_meldung[8][700], fehlt_datei[8][20]; static int fehlt_n;
+static char fehlt_meldung[8][700], fehlt_datei[8][40]; static int fehlt_n;
 static void fehlt_sammeln(const char *spr)
 {
 	int i, n = 0, l; char *m;
@@ -429,7 +429,7 @@ static void fehlt_sammeln(const char *spr)
 	if (!n) return;
 	if (n > 20) snprintf(m + l, sizeof(fehlt_meldung[0]) - l, " und %d weitere", n - 20);
 	{ char k[700]; snprintf(k, sizeof(k), "%d %s noch nicht übersetzt, %s deutsch: %s", n, n == 1 ? "Text" : "Texte", n == 1 ? "er bleibt" : "sie bleiben", m); snprintf(m, sizeof(fehlt_meldung[0]), "%s", k); }
-	snprintf(fehlt_datei[fehlt_n++], sizeof(fehlt_datei[0]), "texte_%s.json", spr);
+	snprintf(fehlt_datei[fehlt_n++], sizeof(fehlt_datei[0]), "allgemein/texte_%s.json", spr);
 }
 static const char *texte_laden(const char *ordner)	/* NULL = gut */
 {
@@ -441,7 +441,8 @@ static const char *texte_laden(const char *ordner)	/* NULL = gut */
 	texte_da = da; if ((f = daten_texte(ordner, "texte_de", &da))) return f;
 	texte_da |= da;
 	text_modus = 2;
-	if ((d = opendir(ordner))) {
+	{ char o[4400]; snprintf(o, sizeof(o), "%s/allgemein", ordner); d = opendir(o); }
+	if (d) {
 		while ((e = readdir(d))) if (ist_textdatei(e->d_name, spr)) {
 			if (!da) { closedir(d); return "texte_de.json fehlt. Andere Sprachen übersetzen nur, was dort steht"; }
 			{ char n[16]; int i; snprintf(n, sizeof(n), "texte_%s", spr); for (i = 0; i < textname_n; i++) textnamen[i].uebersetzt = 0;
@@ -1599,7 +1600,7 @@ int skript_lade_ordner(const char *ordner)
 		}
 		quellordner = NULL;
 		if (gut) daten_verweise_zaehlen(ordner);	/* auch die JSON-Dateien nennen texte. und namen. */
-		if (gut) for (i = 0; i < rdatei_n; i++) if (!rdateien[i].benutzt) { struct skript_quelle s; s.datei = "ressourcen.json"; s.zeile = rdateien[i].zeile; pruefung_hinweis(s, "ressourcen.%s wird nirgends benutzt", rdateien[i].name); }
+		if (gut) for (i = 0; i < rdatei_n; i++) if (!rdateien[i].benutzt) { struct skript_quelle s; s.datei = "allgemein/ressourcen.json"; s.zeile = rdateien[i].zeile; pruefung_hinweis(s, "ressourcen.%s wird nirgends benutzt", rdateien[i].name); }
 		if (gut) for (i = 0; i < fehlt_n; i++) { struct skript_quelle s; s.datei = fehlt_datei[i]; s.zeile = 1; pruefung_hinweis(s, "%s", fehlt_meldung[i]); }
 		if (gut) for (i = 0; i < textname_n; i++) if (textnamen[i].ordner == textordner_n - 1 && !textnamen[i].benutzt) { struct skript_quelle s; s.datei = textdatei[textnamen[i].art]; s.zeile = textnamen[i].zeile; pruefung_hinweis(s, "%s%s wird nirgends benutzt", textvorsatz[textnamen[i].art], textnamen[i].name); }
 	}

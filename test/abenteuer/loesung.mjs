@@ -18,7 +18,7 @@ function unerreicht(ordner, erreicht) {
 
 /* Liest loesung.json oder test.json. Ergebnis: [[Name, Schritte], ...], null = Datei fehlt. Fehler in falsch */
 function lies(ordner, datei, falsch) {
-  const p = `${ordner}/${datei}`; if (!fs.existsSync(p)) return [null, {}];
+  const p = `${ordner}/andere/${datei}`; if (!fs.existsSync(p)) return [null, {}];   // Lösung und Tests liegen in andere/
   let L; try { L = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { falsch.push(`${datei}: ${e.message}`); return [[], {}]; }
   const test = datei === 'test.json', W = test ? Object.entries(L.tests ?? {}) : [['Lösung', L.schritte ?? []]], erlaubt = test ? [...HANDLUNG, ...PRUEFUNG] : HANDLUNG;
   for (const k of Object.keys(L)) if (!['sonst', test ? 'tests' : 'schritte'].includes(k)) falsch.push(`${datei}: ${k} gibt es nicht. Möglich: sonst, ${test ? 'tests' : 'schritte'}`);

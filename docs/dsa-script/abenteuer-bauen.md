@@ -10,15 +10,18 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 |---|---|
 | `start.abt` | **Pflicht**, der Einstieg: Fassung, Titel, Beginn. Kleine Abenteuer stehen ganz darin |
 | weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
-| `*.json` | Stadtpläne, Dungeonkarten und Kämpfe, siehe [daten.md](daten.md) |
-| `texte_de.json`, `texte_en.json` … | freiwillig: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
-| `namen.json` | freiwillig: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
+| `orte/*.json` | Stadtpläne und Dungeonkarten, siehe [daten.md](daten.md). Der Name ist frei, `plan "dorf"` liest `orte/dorf.json` |
+| `allgemein/texte_de.json`, `allgemein/texte_en.json` … | freiwillig: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
+| `allgemein/namen.json` | freiwillig: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
+| `allgemein/kaempfe.json` | freiwillig: Kämpfe außerhalb von Dungeons, siehe [daten.md](daten.md#kämpfe) |
 | `bilder/wand/` mit `wand_00.png` … | freiwillig: eigene Wandbilder eines Dungeons, `bilder marmor ressourcen.wand`, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
-| `ressourcen.json`, `bilder/` | freiwillig: Namen für eigene Bilder in `bilder/`, im Skript `ressourcen.name` bei Ortsbild, Porträt, Gegenstand (`icon`), Landkarte (`karte`) und Wänden, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts) |
+| `allgemein/ressourcen.json`, `bilder/` | freiwillig: Namen für eigene Bilder in `bilder/` (Pfade darin vom Ordner des Abenteuers aus, also `"bilder/x.png"`), im Skript `ressourcen.name` bei Ortsbild, Porträt, Gegenstand (`icon`), Landkarte (`karte`) und Wänden, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts) |
 | andere Unterordner | freiwillig: je einer ist ein Bildersatz für Städte, siehe [bilder.md](bilder.md#bildersatz-einer-stadt). Ausnahme `quelle/`: Rohmaterial, kommt nicht ins Spiel |
-| `versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](spielstaende.md). Nicht von Hand ändern |
-| `nutzung.json` | schreibt das Werkzeug: wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt, siehe [Talente und Zauber zählen](talente.md). Nicht von Hand ändern |
-| `loesung.json`, `test.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](testen.md#durchspielen). Das Spiel liest sie nicht |
+| `meta/versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](spielstaende.md). Nicht von Hand ändern |
+| `meta/nutzung.json` | schreibt das Werkzeug: wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt, siehe [Talente und Zauber zählen](talente.md). Nicht von Hand ändern |
+| `andere/loesung.json`, `andere/test.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](testen.md#durchspielen). Das Spiel liest sie nicht |
+
+Die Ordner sind fest: Karten nur in `orte/`, Texte, Namen, Ressourcen und Kämpfe nur in `allgemein/`, Lösung und Tests in `andere/`, in `meta/` schreiben die Werkzeuge. Liegt eine Datei am falschen Ort, sagt die Prüfung, wohin sie gehört. Die `.abt`-Dateien liegen oben im Ordner des Abenteuers.
 
 Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles beim Start und nennt Fehler mit Datei und Zeile.
 
@@ -32,16 +35,16 @@ In dieser Reihenfolge:
 4. Handlung an `stelle`, `gebäude`, `ankunft`, `truhe` und `kampftext` hängen.
 5. Ende mit `abenteuer_ende`.
 6. Prüfen, Hinweise durchgehen.
-7. `loesung.json` (kürzester Weg zum Sieg) und `test.json` (andere Enden, Nebenwege) schreiben und [durchspielen](testen.md#durchspielen).
+7. `andere/loesung.json` (kürzester Weg zum Sieg) und `andere/test.json` (andere Enden, Nebenwege) schreiben und [durchspielen](testen.md#durchspielen).
 
 ## Vorlage
 
 Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Dazu ein Ostflügel im Keller mit verschlossener Tür, Zauber, Rätsel, zweitem Kampf und Schatz, für die Lösung nicht nötig. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `loesung.json` und `test.json` als Beispiel zum Anpassen und `versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten). Dazu kommt `hilfe_ansehen.abt`: nur Kommentare mit Namen von Monstern, Zaubern, Talenten und anderem, über die man im Editor die Maus hält. Das Spiel liest sie nicht, beim Kopieren kann sie weg.
 
-`start.abt`, dazu gehören `dorf.json` und `keller.json`. Sie zeigt auch einen eigenen Begleiter (Jorgen) und ein eigenes Monster (die Spinnenmutter), siehe [Gegenstände und Figuren](gegenstaende-figuren.md). Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, die Namen in `namen.json`, siehe [Texte und Sprachen](texte.md):
+`start.abt`, dazu gehören `orte/dorf.json` und `orte/keller.json`. Sie zeigt auch einen eigenen Begleiter (Jorgen) und ein eigenes Monster (die Spinnenmutter), siehe [Gegenstände und Figuren](gegenstaende-figuren.md). Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, die Namen in `namen.json`, siehe [Texte und Sprachen](texte.md):
 
 ```
-# Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
+# Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: orte/dorf.json und orte/keller.json
 # Lösung: im Haus der Witwe den Auftrag annehmen, im Keller die Spinnen besiegen, den Ring aus der Truhe holen, zurück zur Witwe.
 # Dazu ein Ostflügel im Keller, für die Lösung nicht nötig: verschlossene Tür, Zauber, Rätsel, zweiter Kampf, Schatztruhe.
 dsa_script 0.9
@@ -75,7 +78,7 @@ monster spinnenmutter namen.spinnenmutter   # eigenes Monster: Figur und Angriff
   rs 3
   tp 1W6+3
   ap 20
-  artikel die
+  artikel die                         # der, die oder das: für die Sätze im Kampf, „die Spinnenmutter greift an“
 
 bei neues_spiel
   ausgabe texte.ankunft
@@ -214,7 +217,7 @@ dungeon keller "keller"
     ap 5
 ```
 
-`texte_de.json`:
+`allgemein/texte_de.json`:
 
 ```json
 {
@@ -269,7 +272,7 @@ dungeon keller "keller"
 
 Die Vorlage bringt dazu `texte_en.json` mit, dieselben Namen auf Englisch. Im Browser erscheint deshalb auf der Startseite die Auswahl „Sprache“. Was in einer Übersetzung fehlt, bleibt deutsch. Wer nur Deutsch braucht, löscht die Datei.
 
-Namen, die das Spiel zeigt (Ort, Gebäude, Personen), stehen in `namen.json` und heißen `namen.name`. Auch `dorf.json` und `keller.json` nennen sie so, ebenso die Texte an der Haustür und die Gerüchte:
+Namen, die das Spiel zeigt (Ort, Gebäude, Personen), stehen in `allgemein/namen.json` und heißen `namen.name`. Auch `dorf.json` und `keller.json` nennen sie so, ebenso die Texte an der Haustür und die Gerüchte:
 
 ```json
 {

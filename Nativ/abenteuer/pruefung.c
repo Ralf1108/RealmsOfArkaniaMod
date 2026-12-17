@@ -44,7 +44,7 @@ static void melde(int fehler, struct skript_quelle q, const char *muster, va_lis
 static void fehler(struct skript_quelle q, const char *muster, ...) { va_list a; va_start(a, muster); melde(1, q, muster, a); va_end(a); }
 void pruefung_hinweis(struct skript_quelle q, const char *muster, ...) { va_list a; va_start(a, muster); melde(0, q, muster, a); va_end(a); }
 #define hinweis pruefung_hinweis
-static struct skript_quelle json(const char *name, int zeile) { static char z[4][64]; static int i; struct skript_quelle q; i = (i + 1) % 4; snprintf(z[i], sizeof(z[i]), "%s.json", name); q.datei = z[i]; q.zeile = zeile; return q; }
+static struct skript_quelle json(const char *name, int zeile) { static char z[4][64]; static int i; struct skript_quelle q; i = (i + 1) % 4; snprintf(z[i], sizeof(z[i]), "%s", daten_json_pfad(name)); q.datei = z[i]; q.zeile = zeile; return q; }
 
 static int lies(int datei, uint8_t *z, int platz)
 {
@@ -411,9 +411,30 @@ static void stadtbilder(const char *ordner)
 	}
 	if (!(d = opendir(ordner))) return;
 	while ((e = readdir(d))) {
-		if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle")) continue;
+		if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle") || !strcmp(e->d_name, "orte") || !strcmp(e->d_name, "allgemein") || !strcmp(e->d_name, "andere") || !strcmp(e->d_name, "meta")) continue;	/* die festen Ordner prueft dateien() */
 		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name);
 		if ((s = opendir(pfad))) { closedir(s); if (!wandsatz(ordner, e->d_name) && !ressourcenordner(ordner, e->d_name)) ein_satz(ordner, e->d_name); }
+	}
+	closedir(d);
+}
+
+/* JSON-Dateien in orte/, allgemein/, andere/ und meta/: liegt jede am richtigen Ort, liest das Spiel jede Karte? */
+static void json_dateien(const char *ordner, const char *u)
+{
+	char o[4400], z[80]; DIR *d; struct dirent *e; int i;
+	snprintf(o, sizeof(o), "%s/%s", ordner, u);
+	if (!(d = opendir(o))) return;
+	while ((e = readdir(d))) {
+		const char *const n = e->d_name, *const p = strrchr(n, '.'); const struct skript_ort *ort; const char *w; int da = 0; char name[80]; struct skript_quelle q;
+		if (n[0] == '.') continue;
+		snprintf(z, sizeof(z), "%s/%.50s", u, n); q.datei = z; q.zeile = 0;
+		if (!p || !gleich(p, ".json")) { hinweis(q, "hier liest das Spiel nur JSON-Dateien. Bilder gehören nach bilder/, Skripte (.abt) in den Ordner des Abenteuers"); continue; }
+		snprintf(name, sizeof(name), "%.*s", (int)(p - n), n);
+		if (strcmp(w = daten_ordner(name), u)) { hinweis(q, !strcmp(w, "orte") ? "hier liest das Spiel nur texte_*.json, namen.json, ressourcen.json und kaempfe.json (allgemein/), loesung.json und test.json (andere/), versionen.json und nutzung.json (meta/). Karten gehören nach orte/" : "gehört nach %s/", w); continue; }
+		if (strcmp(u, "orte")) continue;
+		for (i = 1; !da && (ort = skript_ort(i)); i++) if (ort->datei) da = !strcmp(ort->datei, name);
+		for (i = 1; !da && (w = skript_dungeondatei(i)); i++) da = !strcmp(w, name);
+		if (!da) hinweis(q, "keine Zeile im Skript nennt diese Datei");
 	}
 	closedir(d);
 }
@@ -422,15 +443,15 @@ static void dateien(const char *ordner)
 {
 	DIR *const d = opendir(ordner); struct dirent *e; int i;
 
+	json_dateien(ordner, "orte"); json_dateien(ordner, "allgemein"); json_dateien(ordner, "andere"); json_dateien(ordner, "meta");
 	if (!d) return;
 	while ((e = readdir(d))) {
 		const char *const n = e->d_name, *const p = strrchr(n, '.'); struct skript_quelle q; char z[64]; int da = 0; q.datei = n; q.zeile = 0;
 		if (!p || p == n) continue;
+		(void)i;
 		if (gleich(p, ".json")) {
-			const struct skript_ort *o; const char *u; da = !strcmp(n, "kaempfe.json") || !strcmp(n, "ressourcen.json") || !strcmp(n, "loesung.json") || !strcmp(n, "test.json") || !strcmp(n, "versionen.json") || !strcmp(n, "nutzung.json") || !strncmp(n, "texte_", 6) || !strcmp(n, "namen.json");	/* Texte jeder Sprache und Namen, liest skript.c */
-			for (i = 1; !da && (o = skript_ort(i)); i++) if (o->datei) { snprintf(z, sizeof(z), "%s.json", o->datei); da = !strcmp(z, n); }
-			for (i = 1; !da && (u = skript_dungeondatei(i)); i++) { snprintf(z, sizeof(z), "%s.json", u); da = !strcmp(z, n); }
-			if (!da) hinweis(q, "keine Zeile im Skript nennt diese Datei");
+			snprintf(z, sizeof(z), "%.*s", (int)(p - n) > 50 ? 50 : (int)(p - n), n);
+			hinweis(q, "hier liest das Spiel keine JSON-Dateien, sie gehört nach %s/", daten_ordner(z));
 		} else if (gleich(p, ".nvf")) {
 			hinweis(q, "Dateien des Spiels liest es nicht aus dem Abenteuer, nur PNG. Wandbilder: bilder im Dungeon, Bilder einer Stadt: python abenteuer/stadtbilder.py");
 		} else if (gleich(p, ".png")) {

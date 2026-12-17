@@ -35,15 +35,28 @@ const Editor = (() => {
   }
   const geaendert = n => { const e = modelle.get(n); return e && e.model.getAlternativeVersionId() !== e.gespeichert; };
 
+  // Dateiliste als Baum: oben die Skripte, dann orte/, allgemein/ und die übrigen Ordner zum Auf- und Zuklappen
+  const zu = new Set();   // zugeklappte Ordner, Pfad relativ zum Abenteuer
   function liste() {
     const ul = $('ed-dateien'); ul.replaceChildren();
-    for (const n of dateien()) {
+    const baum = { ordner: new Map(), dateien: [] };
+    for (const n of dateien()) { let k = baum; const t = n.split('/'); for (const u of t.slice(0, -1)) { if (!k.ordner.has(u)) k.ordner.set(u, { ordner: new Map(), dateien: [] }); k = k.ordner.get(u); } k.dateien.push(n); }
+    if (offen) for (let u = offen; u.includes('/'); ) { u = u.slice(0, u.lastIndexOf('/')); zu.delete(u); }   // die offene Datei bleibt sichtbar
+    const zeile = (text, tiefe, titel, klick, art) => {
       const li = document.createElement('li'), b = document.createElement('button');
-      b.textContent = n + (geaendert(n) ? ' ●' : ''); b.title = n;
-      b.className = (n === offen ? 'offen ' : '') + (TEXT.test(n) || BILD.test(n) ? '' : 'fremd');
-      b.onclick = () => zeigen(n);
-      li.append(b); ul.append(li);
-    }
+      b.textContent = text; b.title = titel; b.className = art; b.style.paddingLeft = `${0.5 + tiefe * 0.9}rem`; b.onclick = klick; li.append(b); ul.append(li); return b;
+    };
+    const RANG = { orte: 0, allgemein: 1, andere: 2, meta: 4 };
+    const zeigeBaum = (k, tiefe, vor) => {
+      for (const n of k.dateien) zeile(n.slice(vor.length) + (geaendert(n) ? ' ●' : ''), tiefe, n, () => zeigen(n), (n === offen ? 'offen ' : '') + (TEXT.test(n) || BILD.test(n) ? '' : 'fremd'));
+      for (const [u, kind] of [...k.ordner].sort(([a], [b]) => (RANG[a] ?? 3) - (RANG[b] ?? 3) || a.localeCompare(b))) {
+        const p = vor + u, auf = !zu.has(p);
+        const b = zeile(`${auf ? '▾' : '▸'} ${u}/`, tiefe, `${p}/: ${auf ? 'zuklappen' : 'aufklappen'}`, () => { if (auf) zu.add(p); else zu.delete(p); liste(); }, 'ordner');
+        b.setAttribute('aria-expanded', String(auf));
+        if (auf) zeigeBaum(kind, tiefe + 1, p + '/');
+      }
+    };
+    zeigeBaum(baum, 0, '');
   }
 
   function zeigen(n) {
@@ -160,10 +173,10 @@ const Editor = (() => {
   async function nutzungNeu(genutzt) {
     try {
       const { nutzungDaten, nutzungText } = await import('./editor/nutzung.js'), neu = nutzungText(nutzungDaten(genutzt));
-      let alt = ''; try { alt = new TextDecoder().decode(M.FS.readFile(pfad('nutzung.json'))); } catch { /* neu anlegen */ }
+      let alt = ''; try { alt = new TextDecoder().decode(M.FS.readFile(pfad('meta/nutzung.json'))); } catch { /* neu anlegen */ }
       if (alt === neu) return;
-      M.FS.writeFile(pfad('nutzung.json'), neu);
-      const e = modelle.get('nutzung.json'); if (e && !geaendert('nutzung.json')) { e.model.setValue(neu); e.gespeichert = e.model.getAlternativeVersionId(); }
+      try { M.FS.mkdir(pfad('meta')); } catch { /* gibt es schon */ } M.FS.writeFile(pfad('meta/nutzung.json'), neu);
+      const e = modelle.get('meta/nutzung.json'); if (e && !geaendert('meta/nutzung.json')) { e.model.setValue(neu); e.gespeichert = e.model.getAlternativeVersionId(); }
       liste(); optionen.veraendert?.();
     } catch (e) { console.warn('nutzung.json', e); }
   }
@@ -172,7 +185,7 @@ const Editor = (() => {
   const rohBilder = new Map();
   function infoNeu() {
     const texte = {};
-    for (const n of dateien().filter(n => /\.(abt|json)$/.test(n) && !n.includes('/'))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
+    for (const n of dateien().filter(n => /^[^/]+\.abt$|^(orte|allgemein)\/[^/]+\.json$/.test(n))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
     info = DSAKern.abenteuer(ordner, texte);
     info.bildUrl = d => {   // Vorschau in der Hilfe zu ressourcen.x: das Bild als data:-Adresse
       try { const b = M.FS.readFile(pfad(d)); if (b.length > 200000) return null; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); const w = b.length > 24 ? (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) : 0, h = b.length > 24 ? (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) : 0, z = w <= 32 ? 4 : w <= 100 ? 2 : 1; return 'data:image/png;base64,' + btoa(s) + (z > 1 && h ? `|width=${w * z},height=${h * z}` : ''); } catch { return null; }   // kleine Bilder vergrößert, wie in VS Code
@@ -354,7 +367,7 @@ const Editor = (() => {
     monaco.editor.registerCommand('dsa.verweise', (_, zeile, spalte) => { ed.setPosition({ lineNumber: zeile, column: spalte }); ed.trigger('zaehler', 'editor.action.referenceSearch.trigger', {}); });
     monaco.languages.registerCodeLensProvider('json', {   // über jedem Eintrag in texte_de.json und namen.json: wie viele Stellen ihn nennen
       provideCodeLenses(model) {
-        const n = nameVon(model.uri), art = n === 'namen.json' ? 'namen' : n === 'ressourcen.json' ? 'ressourcen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null; if (!art) return { lenses: [], dispose() {} };
+        const n = nameVon(model.uri).split('/').pop(), art = n === 'namen.json' ? 'namen' : n === 'ressourcen.json' ? 'ressourcen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null; if (!art) return { lenses: [], dispose() {} };
         const lenses = model.getLinesContent().flatMap((s, i) => {
           const m = /^\s*"([^"\\]+)"\s*:/.exec(s); if (!m || m[1] === 'notiz') return [];
           const z = DSAKern.verweise(art + '.' + m[1], info).filter(v => v.datei !== n).length, sp = s.indexOf('"') + 2;

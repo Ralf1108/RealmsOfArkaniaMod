@@ -2,7 +2,7 @@
 
 Alle Texte eines Abenteuers können in einer eigenen Datei stehen statt im Skript. Das hält das Skript kurz, macht Korrekturlesen leichter und erlaubt Übersetzungen.
 
-## texte_de.json
+## allgemein/texte_de.json
 
 Im Ordner des Abenteuers, ein Name je Text:
 
@@ -32,7 +32,7 @@ bei neues_spiel
 
 Alle Abenteuer in `abenteuer/` außer der Schicksalsklinge sind so gebaut. Die Schicksalsklinge liest ihre Texte aus den Dateien des Originalspiels, siehe [intern.md](intern.md).
 
-## namen.json
+## allgemein/namen.json
 
 Namen, die das Spiel zeigt, stehen in `namen.json`: Orte, Gebäude, Personen, Gegenstände, Begleiter, Monster, Dungeons. Sie werden nicht übersetzt, darum gibt es nur eine Datei.
 

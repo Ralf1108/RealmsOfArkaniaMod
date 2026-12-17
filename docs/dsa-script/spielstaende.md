@@ -53,7 +53,7 @@ Wird eine Version herausgegeben, also bekommen andere sie zum Spielen:
 node abenteuer/pruefen.mjs --version-festhalten abenteuer/mein_abenteuer
 ```
 
-Das schreibt nach `versionen.json`, was ein Spielstand dieser Version enthält. Die Datei gehört ins Abenteuer und wird nicht von Hand geändert. Funktionen, Bausteine, `variable`, `zahl`, Texte und Ereignisse stehen nicht darin: Sie sind Programm, kein Zustand, und passen nach jeder Änderung zu jedem alten Spielstand.
+Das schreibt nach `meta/versionen.json`, was ein Spielstand dieser Version enthält. Die Datei gehört ins Abenteuer und wird nicht von Hand geändert, nur wer das Abenteuer herausgibt, schreibt sie mit diesem Befehl. Das steht auch oben in der Datei unter `hinweis`. Funktionen, Bausteine, `variable`, `zahl`, Texte und Ereignisse stehen nicht darin: Sie sind Programm, kein Zustand, und passen nach jeder Änderung zu jedem alten Spielstand.
 
 Jeder Eintrag ist dabei, weil der Spielstand ihn **unter seinem Namen oder seiner Nummer** wiederfindet. Ändert sich Name oder Nummer, findet das Laden den alten Zustand nicht mehr oder hängt ihn an das Falsche:
 
@@ -88,4 +88,4 @@ umstellung 2
 
 Bis zum nächsten Festhalten darf man frei ändern. Hinweise sind keine Fehler: Ob ein neuer Merker in alten Ständen 0 sein darf, weiß nur der Autor.
 
-Wer ein Abenteuer kopiert, um ein neues zu bauen, löscht `versionen.json`. Hat die Kopie einen anderen Titel, meldet die Prüfung das als Hinweis.
+Wer ein Abenteuer kopiert, um ein neues zu bauen, löscht `meta/versionen.json`. Hat die Kopie einen anderen Titel, meldet die Prüfung das als Hinweis.

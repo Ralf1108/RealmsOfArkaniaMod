@@ -2,6 +2,10 @@
 
 ## Noch nicht herausgegeben
 
+- **Bruch: feste Ordner im Abenteuer.** Karten liegen in `orte/`, Texte, Namen, Ressourcen und Kämpfe in `allgemein/`, Lösung und Tests in `andere/`, `versionen.json` und `nutzung.json` in `meta/`. Die `.abt`-Dateien bleiben oben. Liegt eine Datei am falschen Ort, sagt die Prüfung, wohin sie gehört. Eigene Abenteuer bitte umräumen.
+- `versionen.json` sagt oben unter `hinweis`, dass nur der Herausgeber sie mit `--version-festhalten` schreibt.
+- `nutzung.json` ohne Stufe (selten, mittel, oft), nur die Zahl der Stellen.
+- Browser-Editor: Dateien als Baum mit Ordnern zum Auf- und Zuklappen.
 - **Die Vorlage hat einen Begleiter und ein eigenes Monster:** Jorgen, der Knecht der Witwe, kommt mit dem Auftrag und kämpft mit (`begleiter`, `begleiter_kommt`, `begleiter_geht`). Die Spinnenmutter im Ostflügel ist eine Höhlenspinne mit eigenen Werten (`monster`).
 - **Hilfe in den Karten:** Die Maus über einem Zeichen im Plan einer Stadt oder in den Ebenen eines Dungeons zeigt das Feld mit seinen Koordinaten und was das Zeichen bedeutet, auch bei Marken und Gebäuden. Ebenso über `"feld": "C"` einer Marke, dort schlägt der Editor auch die Zeichen vor.
 - **Vorschläge je Block:** In `monster`, `begleiter`, `gegenstand` und `kennt` schlägt der Editor nur die Zeilen vor, die dort gelten.

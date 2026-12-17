@@ -1,4 +1,4 @@
-# Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: dorf.json und keller.json
+# Der Keller der Witwe: eine Vorlage für eigene Abenteuer. Karten: orte/dorf.json und orte/keller.json
 # Lösung: im Haus der Witwe den Auftrag annehmen, im Keller die Spinnen besiegen, den Ring aus der Truhe holen, zurück zur Witwe.
 # Dazu ein Ostflügel im Keller, für die Lösung nicht nötig: verschlossene Tür, Zauber, Rätsel, zweiter Kampf, Schatztruhe.
 dsa_script 0.9
@@ -32,7 +32,7 @@ monster spinnenmutter namen.spinnenmutter   # eigenes Monster: Figur und Angriff
   rs 3
   tp 1W6+3
   ap 20
-  artikel die
+  artikel die                         # der, die oder das: für die Sätze im Kampf, „die Spinnenmutter greift an“
 
 bei neues_spiel
   ausgabe texte.ankunft

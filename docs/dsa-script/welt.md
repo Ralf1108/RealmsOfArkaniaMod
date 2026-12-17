@@ -38,7 +38,7 @@ weg salzpfad
     wenn janein("Am Wegrand liegt ein geschützter Platz. Hier rasten?")
       rastplatz rastplätze.kräuter     # Lager wie im Menü, Kräutersuche um 3 leichter
 
-dungeon grab "grab"                     # Karte in grab.json
+dungeon grab "grab"                     # Karte in orte/grab.json
   eingang 0,7,14, nord
   ausgang 0,7,15                        # zurück an die Kreuzung
   stelle 0,7,12                         # Ebene, x, y

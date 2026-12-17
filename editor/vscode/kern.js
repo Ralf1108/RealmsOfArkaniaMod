@@ -53,18 +53,21 @@ const KOPF = new RegExp(`^(merker|variable|zahl|funktion|ort|kreuzung|weg|dungeo
 function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien im Ordner
   const info = { ordner, fassung: 9, intern: false, eigene: [], dateien: [], zeilen: {}, json: {}, texte: new Map(), namen: new Map(), ressourcen: new Map(), sprachen: {} };
   let namen = [], alle = [];
-  try { alle = texte ? Object.keys(texte) : fs.readdirSync(ordner); namen = alle.filter(n => n.endsWith('.abt')).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
-  for (const n of alle) {   // JSON-Dateien: Zeilen für die Verweise, dazu texte_de.json, Übersetzungen und namen.json
-    if (!n.endsWith('.json') || /^(loesung|test|nutzung|versionen)\.json$/.test(n)) continue;
+  try {
+    alle = texte ? Object.keys(texte) : fs.readdirSync(ordner);
+    if (!texte) for (const u of ['orte', 'allgemein']) try { alle.push(...fs.readdirSync(path.join(ordner, u)).map(n => `${u}/${n}`)); } catch { /* fehlt */ }   // Karten in orte/, feste JSON-Dateien in allgemein/
+    namen = alle.filter(n => n.endsWith('.abt') && !n.includes('/')).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
+  for (const n of alle) {   // JSON-Dateien in orte/ und allgemein/: Zeilen für die Verweise, dazu texte_de.json, Übersetzungen und namen.json
+    if (!/^(orte|allgemein)\/[^/]+\.json$/.test(n)) continue;   // nicht andere/ (Lösung, Tests) und meta/ (versionen, nutzung)
     let roh; try { roh = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'); } catch { continue; }
     if (typeof roh !== 'string') continue;
     const z = roh.split(/\r?\n/); info.json[n] = z;
-    const s = /^texte_(\w+)\.json$/.exec(n); if (!s && n !== 'namen.json' && n !== 'ressourcen.json') continue;
+    const s = /^allgemein\/texte_(\w+)\.json$/.exec(n); if (!s && n !== 'allgemein/namen.json' && n !== 'allgemein/ressourcen.json') continue;
     try {
       const J = JSON.parse(roh);
       for (const [k, v] of Object.entries(J)) if (k !== 'notiz' && typeof v === 'string') {
         const e = { name: k, text: v, zeile: z.findIndex(l => l.includes(JSON.stringify(k))) + 1 };
-        if (n === 'ressourcen.json') info.ressourcen.set(ascii(k), { ...e, text: v.replace(/\\/g, '/') });
+        if (n === 'allgemein/ressourcen.json') info.ressourcen.set(ascii(k), { ...e, text: v.replace(/\\/g, '/') });
         else if (!s) info.namen.set(ascii(k), e); else if (s[1] === 'de') info.texte.set(ascii(k), e); else (info.sprachen[s[1]] ??= new Map()).set(ascii(k), v);
       }
     } catch { /* kaputtes JSON meldet die Prüfung */ }
@@ -187,7 +190,7 @@ function aufruf(vor, L, info) {
 function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalte (ab 0)}: Stelle des Worts, für text(n) der Schicksalsklinge
   const p = wort.split('.');
   if (p.length > 1 && TABELLE[ascii(p[0])]) {
-    const e = tabelle(info, p[0]).get(ascii(p.slice(1).join('.'))), datei = TABELLE[ascii(p[0])], n = verweise(wort, info).filter(v => v.datei !== datei).length;
+    const e = tabelle(info, p[0]).get(ascii(p.slice(1).join('.'))), datei = TABELLE[ascii(p[0])], n = verweise(wort, info).filter(v => v.datei !== 'allgemein/' + datei).length;
     if (!e) return `**${wort}**\n\nsteht nicht in ${datei}`;
     if (ascii(p[0]) === 'ressourcen') {   // Datei oder Ordner, mit Vorschau, wenn der Editor sie zeigen kann (info.bildUrl)
       const url = /\.png$/i.test(e.text) && info.bildUrl?.(e.text);
@@ -646,14 +649,14 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
 /* --- Definition: eigener Name oder lade "datei" --- */
 function definition(wort, zeile, info) {
   const l = /^\s*lade\s+"([^"]+)"/.exec(zeile); if (l) return { datei: path.join(info.ordner, l[1] + '.abt'), zeile: 1 };
-  const t = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (t) { const e = tabelle(info, t[1]).get(ascii(t[2])); return e ? { datei: path.join(info.ordner, TABELLE[ascii(t[1])]), zeile: e.zeile } : null; }
+  const t = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (t) { const e = tabelle(info, t[1]).get(ascii(t[2])); return e ? { datei: path.join(info.ordner, 'allgemein', TABELLE[ascii(t[1])]), zeile: e.zeile } : null; }
   const e = eigen(info, wort.split('.').pop()); return e ? { datei: path.join(info.ordner, e.datei), zeile: e.zeile } : null;
 }
 
 /* --- texte. und namen.: wo steht der Eintrag, wer nennt ihn --- */
 const TABELLE = { texte: 'texte_de.json', namen: 'namen.json', ressourcen: 'ressourcen.json' };
 function tabelle(info, art) { return ascii(art) === 'namen' ? info.namen : ascii(art) === 'ressourcen' ? info.ressourcen : info.texte; }
-const EINTRAG_IN = (art, d) => art === 'namen' ? d === 'namen.json' : art === 'ressourcen' ? d === 'ressourcen.json' : /^texte_\w+\.json$/.test(d);
+const EINTRAG_IN = (art, d) => art === 'namen' ? d === 'allgemein/namen.json' : art === 'ressourcen' ? d === 'allgemein/ressourcen.json' : /^allgemein\/texte_\w+\.json$/.test(d);   // d: Pfad im Abenteuer
 // Alle Stellen zu texte.x oder namen.x: Skripte, JSON-Dateien, der Eintrag selbst und seine Übersetzungen. {datei, zeile ab 1, spalte ab 0, laenge}
 function verweise(wort, info) {
   const m = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (!m) return [];

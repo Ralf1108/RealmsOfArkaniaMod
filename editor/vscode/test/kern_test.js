@@ -60,13 +60,13 @@ r = K.vorschlaege('  gib gegenstaende.', vorlage, L); pruef('Gruppe ohne Umlaut'
 { const Z = ['monster riesin "Riesenspinne"', '  wie monster.höhlenspinne', '  ']; const b = K.blockVon(Z, 2), v = labels(K.vorschlaege('  ', vorlage, L, false, b));
   pruef('Im Block monster nur seine Zeilen', b === 'monster' && v.includes('tp') && v.includes('wie') && !v.includes('ausgabe') && !v.includes('gewicht'), v);
   pruef('Außerhalb eines Blocks alle Befehle', K.blockVon(['bei neues_spiel', '  '], 1) === null); }
-{ const Z = fs.readFileSync(path.join(REPO, 'abenteuer/vorlage', 'keller.json'), 'utf8').split(/\r?\n/), n = Z.findIndex(z => z.includes('"#k....')), f = Z.findIndex(z => /"k": \{/.test(z));
+{ const Z = fs.readFileSync(path.join(REPO, 'abenteuer/vorlage', 'orte/keller.json'), 'utf8').split(/\r?\n/), n = Z.findIndex(z => z.includes('"#k....')), f = Z.findIndex(z => /"k": \{/.test(z));
   pruef('Karte: Truhe unter einer Marke', /\[0, 1, 1\].*Marke \*\*kiste\*\*.*Truhe/.test(K.kartenHilfe(Z, n, Z[n].indexOf('k')) || ''), K.kartenHilfe(Z, n, Z[n].indexOf('k')));
   pruef('Karte: Wand', /`#`: Wand/.test(K.kartenHilfe(Z, n, Z[n].indexOf('#')) || ''));
   { const Zv = [...Z]; Zv[f] = '    "k": {"name": "kiste", "feld": "'; const v = K.jsonVorschlaege(Zv, f, Zv[f].length, vorlage, L);
     pruef('Vorschläge für feld einer Marke', v && v.liste.some(x => x.label === 'C' && /Truhe/.test(x.doku)) && !v.liste.some(x => x.label === '#'), v && v.liste.map(x => x.label)); }
   pruef('Karte: feld "C" einer Marke', /Truhe/.test(K.kartenHilfe(Z, f, Z[f].indexOf('"C"') + 1) || '')); }
-{ const Z = fs.readFileSync(path.join(REPO, 'abenteuer/vorlage', 'dorf.json'), 'utf8').split(/\r?\n/), n = Z.findIndex(z => /H\.\.1/.test(z));
+{ const Z = fs.readFileSync(path.join(REPO, 'abenteuer/vorlage', 'orte/dorf.json'), 'utf8').split(/\r?\n/), n = Z.findIndex(z => /H\.\.1/.test(z));
   pruef('Stadtplan: Gebäude', /herberge/.test(K.kartenHilfe(Z, n, Z[n].indexOf('H')) || ''), K.kartenHilfe(Z, n, Z[n].indexOf('H'))); }
 r = K.vorschlaege('bei ', vorlage, L); pruef('Ereignisse nach bei', labels(r).includes('zeit_tag') && labels(r).includes('neues_spiel') && !labels(r).includes('ausgabe'), labels(r).slice(0, 5));
 pruef('innere Ereignisse nur mit nutzt intern', !labels(r).includes('zeit_tick'));
@@ -137,10 +137,10 @@ pruef('Repo zum Ordner', K.repoVon(path.join(REPO, 'abenteuer/vorlage')) === REP
   const Z = { wurzel: tmp, direkt: false }, o = N.anlegen(VOR, Z, ' Anjas Höhle '), s = fs.readFileSync(path.join(o, 'start.abt'), 'utf8');
   pruef('Neues Abenteuer: Ordner und Titel', path.basename(o) === 'anjas_hoehle' && /^abenteuer "Anjas Höhle"$/m.test(s) && !/^abenteuer "Der Keller/m.test(s), o);
   pruef('Neues Abenteuer: beginnt mit version 1', /^version 1$/m.test(s), s.match(/^version.*/m));
-  pruef('Neues Abenteuer: ohne versionen.json und nutzung.json', fs.existsSync(path.join(o, 'texte_de.json')) && !fs.existsSync(path.join(o, 'versionen.json')) && !fs.existsSync(path.join(o, 'nutzung.json')), fs.readdirSync(o));
+  pruef('Neues Abenteuer: ohne versionen.json und nutzung.json', fs.existsSync(path.join(o, 'allgemein/texte_de.json')) && !fs.existsSync(path.join(o, 'meta/versionen.json')) && !fs.existsSync(path.join(o, 'meta/nutzung.json')), fs.readdirSync(o));
   pruef('Neues Abenteuer: Vorlage unverändert', fs.readFileSync(path.join(VOR, 'start.abt'), 'utf8') === vorher);
   const b = N.beispiel(path.join(REPO, 'abenteuer/muehle'), Z); fs.writeFileSync(path.join(b, 'start.abt'), 'meins'); N.beispiel(path.join(REPO, 'abenteuer/muehle'), Z);
-  pruef('Beispiel: kopiert, eine geänderte Kopie bleibt', fs.existsSync(path.join(b, 'texte_de.json')) && fs.readFileSync(path.join(b, 'start.abt'), 'utf8') === 'meins', b);
+  pruef('Beispiel: kopiert, eine geänderte Kopie bleibt', fs.existsSync(path.join(b, 'allgemein/texte_de.json')) && fs.readFileSync(path.join(b, 'start.abt'), 'utf8') === 'meins', b);
   pruef('Neues Abenteuer: Titel geprüft', /gibt es schon/.test(N.pruefeTitel('Anjas Höhle', Z)) && /Gib einen Titel/.test(N.pruefeTitel('?!', Z)) && /Anführungszeichen/.test(N.pruefeTitel('a"b', Z)) && N.pruefeTitel('Der Schatz', Z) === null && N.pruefeTitel('Anjas Höhle') === null);
   // direkt in einen leeren Ordner (nur .vscode darin), und was die Erweiterung vorschlägt
   const leer = path.join(path.dirname(tmp), 'leer'); fs.mkdirSync(path.join(leer, '.vscode'), { recursive: true });
@@ -190,24 +190,24 @@ pruef('kein Einrücken nach bilder stein', !E.test('  bilder stein')); pruef('ke
 // namen.json und Verweise: aus der Tabelle zurück zu allen Stellen
 pruef('Einrücken nach gebäude namen.x', E.test('  gebäude namen.haus_der_witwe'));
 const vw = K.verweise('namen.haus_der_witwe', vorlage).map(v => v.datei + ':' + v.zeile).sort();
-pruef('Verweise auf namen.haus_der_witwe: Skript, Stadtplan, Eintrag', vw.length === 3 && vw.some(v => v.startsWith('start.abt:')) && vw.some(v => v.startsWith('dorf.json:')) && vw.some(v => v.startsWith('namen.json:')), vw);
-const vt = K.verweise('texte.brunnen_geruecht', vorlage); pruef('Verweise auf texte.brunnen_geruecht', vt.some(v => v.datei === 'start.abt') && vt.some(v => v.datei === 'texte_de.json'), vt);
+pruef('Verweise auf namen.haus_der_witwe: Skript, Stadtplan, Eintrag', vw.length === 3 && vw.some(v => v.startsWith('start.abt:')) && vw.some(v => v.startsWith('orte/dorf.json:')) && vw.some(v => v.startsWith('allgemein/namen.json:')), vw);
+const vt = K.verweise('texte.brunnen_geruecht', vorlage); pruef('Verweise auf texte.brunnen_geruecht', vt.some(v => v.datei === 'start.abt') && vt.some(v => v.datei === 'allgemein/texte_de.json'), vt);
 pruef('Verweis mit Umlaut im Namen', K.verweise('texte.brunnen_gerücht', vorlage).length === vt.length);
-pruef('Übersetzung zählt als Verweis', K.verweise('texte.feuerauge_glueht', bs).some(v => v.datei === 'texte_en.json'));
+pruef('Übersetzung zählt als Verweis', K.verweise('texte.feuerauge_glueht', bs).some(v => v.datei === 'allgemein/texte_en.json'));
 // ressourcen.json: Namen für Dateien, im Skript ressourcen.name
 const mu = K.abenteuer(path.join(REPO, 'abenteuer/muehle'));
 pruef('ressourcen.json gelesen', mu.ressourcen.get('pistole')?.text === 'bilder/pistole_klein.png', [...mu.ressourcen]);
 pruef('Vorschlag ressourcen.', labels(K.vorschlaege('  icon ressourcen.pi', mu, L)).includes('pistole'));
 const hr = K.hilfe('ressourcen.pistole', '', { ...mu, bildUrl: d => 'datei:' + d }, L); pruef('Hilfe zu ressourcen. mit Bild', hr.includes('bilder/pistole_klein.png') && hr.includes('![bilder/pistole_klein.png](datei:bilder/pistole_klein.png)'), hr);
 { const s = K.stelleBei('    "reise_110_123.abt:55",', 10, { ordner: 'X' }); pruef('Stelle in nutzung.json', s && s.datei.endsWith('reise_110_123.abt') && s.zeile === 55 && s.spalte === 5, s); pruef('keine Stelle neben dem Text', !K.stelleBei('    "reise_110_123.abt:55",', 1, { ordner: 'X' })); }
-pruef('Gehe zu ressourcen.json', K.definition('ressourcen.pistole', '', mu)?.datei.endsWith('ressourcen.json'));
-pruef('Verweise auf ressourcen.pistole', K.verweise('ressourcen.pistole', mu).map(v => v.datei).sort().join() === 'ressourcen.json,start.abt');
+pruef('Gehe zu ressourcen.json', K.definition('ressourcen.pistole', '', mu)?.datei.replace(/\\/g, '/').endsWith('allgemein/ressourcen.json'));
+pruef('Verweise auf ressourcen.pistole', K.verweise('ressourcen.pistole', mu).map(v => v.datei).sort().join() === 'allgemein/ressourcen.json,start.abt');
 // Umbenennen: Eintrag, Verweise in Skript und JSON, Übersetzungen
 const um = K.umbenennen('namen.haus_der_witwe', 'witwenhaus', vorlage).aenderungen || [];
-pruef('Umbenennen namen.: Skript, Stadtplan, Eintrag', um.length === 3 && um.every(a => a.text === 'witwenhaus') && um.some(a => a.datei === 'dorf.json') && um.some(a => a.datei === 'namen.json'), um);
+pruef('Umbenennen namen.: Skript, Stadtplan, Eintrag', um.length === 3 && um.every(a => a.text === 'witwenhaus') && um.some(a => a.datei === 'orte/dorf.json') && um.some(a => a.datei === 'allgemein/namen.json'), um);
 const zs = vorlage.zeilen['start.abt'], a0 = um.find(a => a.datei === 'start.abt'); pruef('Umbenennen trifft nur den Namen', zs[a0.zeile - 1].substr(a0.spalte, a0.laenge) === 'haus_der_witwe', zs[a0.zeile - 1]);
-const aj = um.find(a => a.datei === 'dorf.json'); pruef('Umbenennen in JSON trifft nur den Namen', vorlage.json['dorf.json'][aj.zeile - 1].substr(aj.spalte, aj.laenge) === 'haus_der_witwe');
-pruef('Umbenennen mit Übersetzung', (K.umbenennen('texte.feuerauge_glueht', 'glut', bs).aenderungen || []).some(a => a.datei === 'texte_en.json'));
+const aj = um.find(a => a.datei === 'orte/dorf.json'); pruef('Umbenennen in JSON trifft nur den Namen', vorlage.json['orte/dorf.json'][aj.zeile - 1].substr(aj.spalte, aj.laenge) === 'haus_der_witwe');
+pruef('Umbenennen mit Übersetzung', (K.umbenennen('texte.feuerauge_glueht', 'glut', bs).aenderungen || []).some(a => a.datei === 'allgemein/texte_en.json'));
 pruef('Umbenennen: Name schon da', /gibt es schon/.test(K.umbenennen('texte.ankunft', 'brunnen_geruecht', vorlage).fehler));
 pruef('Umbenennen: falsche Zeichen', /Kleinbuchstaben/.test(K.umbenennen('texte.ankunft', 'An Kunft', vorlage).fehler));
 pruef('Umbenennen: Vorsatz darf mit', (K.umbenennen('texte.ankunft', 'texte.ankommen', vorlage).aenderungen || [])[0]?.text === 'ankommen');
@@ -215,12 +215,12 @@ pruef('Umbenennen: kein texte.', /geht bei texte/.test(K.umbenennen('gegenständ
 pruef('Vorschlag namen.', labels(K.vorschlaege('  ort dorf namen.', vorlage, L)).includes('birkenau'));
 pruef('Hilfe zu namen.birkenau', /Birkenau/.test(K.hilfe('namen.birkenau', '', vorlage, L) || ''));
 pruef('Gehe zu namen.birkenau', (K.definition('namen.birkenau', '', vorlage) || {}).datei?.endsWith('namen.json'));
-const dz = vorlage.json['dorf.json'], dk = dz.findIndex(s => s.includes('"K"'));
+const dz = vorlage.json['orte/dorf.json'], dk = dz.findIndex(s => s.includes('"K"'));
 pruef('JSON: Wort unter dem Cursor', (K.jsonWort('dorf.json', dz[dk], dz[dk].indexOf('namen.') + 2) || {}).wort === 'namen.kraemerladen');
 pruef('JSON: Eintrag in namen.json', (K.jsonWort('namen.json', ' "birkenau": "Birkenau",', 4) || {}).wort === 'namen.birkenau');
 pruef('JSON: kein Wort im Text', !K.jsonWort('dorf.json', '  "marken": {"p": "platz"}', 20));
 pruef('JSON: Gebäudearten, ohne die schon im Plan', labels(K.jsonVorschlaege(dz, dk, dz[dk].indexOf('krämer'), vorlage, L)).includes('schmied') && !labels(K.jsonVorschlaege(dz, dk, dz[dk].indexOf('krämer'), vorlage, L)).includes('herberge'));
-const gz = K.abenteuer(path.join(REPO, 'abenteuer/sonnenkoenig')), gj = gz.json['grab.json'], gn = gj.findIndex(s => s.includes('"steppenhund"'));
+const gz = K.abenteuer(path.join(REPO, 'abenteuer/sonnenkoenig')), gj = gz.json['orte/grab.json'], gn = gj.findIndex(s => s.includes('"steppenhund"'));
 pruef('JSON: Monster bei art im Kampf', labels(K.jsonVorschlaege(gj, gn, gj[gn].indexOf('steppenhund'), gz, L)).includes('oger'));
 pruef('JSON: Blickrichtungen, ohne die schon im Dokument', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)).join() === 'ost,süd,west', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)));
 const gb = gj.findIndex(s => s.includes('"beute"'));

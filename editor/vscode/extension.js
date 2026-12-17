@@ -187,7 +187,7 @@ async function neuGeoeffnet() {   // Fenster eines gerade angelegten Abenteuers
   const o = merken.get('oeffnen'); if (!o || !(vscode.workspace.workspaceFolders || []).some(w => path.relative(w.uri.fsPath, o) === '')) return false;
   await merken.update('oeffnen', undefined);
   await vscode.window.showTextDocument(vscode.Uri.file(path.join(o, 'start.abt')), { preview: false });
-  vscode.window.showInformationMessage('Das Abenteuer ist offen. F5 oder ▶ oben rechts startet es. Danach einen Text in texte_de.json ändern und speichern.', 'Erste Schritte lesen').then(w => { if (w) seite('dsa-script/erste-schritte.md'); });
+  vscode.window.showInformationMessage('Das Abenteuer ist offen. F5 oder ▶ oben rechts startet es. Danach einen Text in allgemein/texte_de.json ändern und speichern.', 'Erste Schritte lesen').then(w => { if (w) seite('dsa-script/erste-schritte.md'); });
   return true;
 }
 

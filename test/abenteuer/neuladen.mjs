@@ -10,7 +10,7 @@ export async function neuladen(lade, laufzeitfehler, ordner_alt, ordner_neu) {
   const art = () => wert('dungeon_nr') ? 0 : 3, tun = k => M._spiel_tun(art(), k), wo = () => ['dungeon_nr', 'x', 'y'].map(wert);
   const geh = (...r) => { for (const b of r) { for (let i = 0; i < 4 && wert('blick') !== b; i++) tun((b - wert('blick') + 4) % 4 === 3 ? LINKS : RECHTS); tun(HOCH); tun(0); } };
   const feld = (x, y) => M.HEAPU8[M._spiel_karte() + y * 16 + x] >> 4;
-  const ZIEL = '/spiel/ABENTEUER/', hinein = o => { for (const f of fs.readdirSync(o)) M.FS.writeFile(ZIEL + f, fs.readFileSync(`${o}/${f}`)); };
+  const ZIEL = '/spiel/ABENTEUER/', hinein = (o, u = '') => { for (const f of fs.readdirSync(o + u)) { const p = `${o}${u}/${f}`; if (fs.statSync(p).isDirectory()) { try { M.FS.mkdir(ZIEL + (u ? u.slice(1) + '/' : '') + f); } catch { /* da */ } hinein(o, `${u}/${f}`); } else M.FS.writeFile(ZIEL + (u ? u.slice(1) + "/" : "") + f, fs.readFileSync(p)); } };   // mit Unterordnern (orte/)
   const neu_laden = () => { log.length = 0; M._spiel_tun(8, 0); tun(0); return M.UTF8ToString(M._neuladen_meldung()); };
   const N = 0, O = 1, S = 2, W = 3;
 

@@ -57,19 +57,19 @@ exports.run = async function () {
     pruef('Hilfe zu texte.ankunft zeigt den Text', ht2.includes('Euer Weg'), ht2);
     const ref = await vscode.commands.executeCommand('vscode.executeReferenceProvider', uri, new vscode.Position(za, dok.lineAt(za).text.indexOf('ankunft')));
     pruef('Verweise auf texte.ankunft', ref.some(l => l.uri.fsPath.endsWith('texte_de.json')) && ref.some(l => l.uri.fsPath.endsWith('start.abt')), ref.map(l => path.basename(l.uri.fsPath) + ':' + l.range.start.line));
-    const nj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'namen.json')); await vscode.workspace.openTextDocument(nj);
+    const nj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'allgemein', 'namen.json')); await vscode.workspace.openTextDocument(nj);
     const lens = await vscode.commands.executeCommand('vscode.executeCodeLensProvider', nj);
     pruef('Zähler über namen.json', lens && lens.some(l => /2 Verweise/.test(l.command?.title || '')), lens && lens.map(l => l.command?.title));
     const re = await vscode.commands.executeCommand('vscode.executeDocumentRenameProvider', uri, new vscode.Position(za, dok.lineAt(za).text.indexOf('ankunft')), 'ankommen');
     const reDateien = re ? re.entries().map(([u, E]) => path.basename(u.fsPath) + ':' + E.map(e => e.newText).join()) : [];
     pruef('Umbenennen texte.ankunft', reDateien.some(x => x.startsWith('start.abt:ankommen')) && reDateien.some(x => x.startsWith('texte_de.json:ankommen')), reDateien);
-    const dj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'dorf.json')), dd = await vscode.workspace.openTextDocument(dj), dk = dd.getText().split(/\r?\n/).findIndex(s => s.includes('"K"'));
+    const dj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'orte', 'dorf.json')), dd = await vscode.workspace.openTextDocument(dj), dk = dd.getText().split(/\r?\n/).findIndex(s => s.includes('"K"'));
     const hj = await vscode.commands.executeCommand('vscode.executeHoverProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('namen.') + 3));
     pruef('Hilfe zu namen. im Stadtplan', hj.flatMap(x => x.contents.map(c => c.value || String(c))).join().includes('Krämerladen'));
     const mu = vscode.Uri.file(path.resolve(__dirname, '../../../../abenteuer/muehle/start.abt')), md = await vscode.workspace.openTextDocument(mu), mz = md.getText().split(/\r?\n/).findIndex(s => /icon ressourcen\.pistole/.test(s));
     const hm = (await vscode.commands.executeCommand('vscode.executeHoverProvider', mu, new vscode.Position(mz, md.lineAt(mz).text.indexOf('pistole') + 2))).flatMap(x => x.contents.map(c => c.value || String(c))).join();
     const bm = /\]\((file:[^)]+)\)/.exec(hm), bf = bm && vscode.Uri.parse(bm[1]).fsPath, bgr = bf && fs.existsSync(bf) ? fs.readFileSync(bf).readUInt32BE(16) : 0;
-    const nu = vscode.Uri.file(path.resolve(__dirname, '../../../../abenteuer/schicksalsklinge/nutzung.json')), nd = await vscode.workspace.openTextDocument(nu), nz = nd.getText().split(/\r?\n/).findIndex(s => /"reise_\d+_\d+\.abt:\d+"/.test(s));
+    const nu = vscode.Uri.file(path.resolve(__dirname, '../../../../abenteuer/schicksalsklinge/meta/nutzung.json')), nd = await vscode.workspace.openTextDocument(nu), nz = nd.getText().split(/\r?\n/).findIndex(s => /"reise_\d+_\d+\.abt:\d+"/.test(s));
     const nziel = /"(reise_\d+_\d+\.abt):(\d+)"/.exec(nd.lineAt(nz).text), ns = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', nu, new vscode.Position(nz, nd.lineAt(nz).text.indexOf('reise_') + 3));
     pruef('Strg+Klick auf eine Stelle in nutzung.json', ns && ns.some(l => (l.targetUri || l.uri).fsPath.endsWith(nziel[1]) && (l.targetRange || l.range).start.line === nziel[2] - 1), ns && ns.map(l => (l.targetUri || l.uri).fsPath + ':' + (l.targetRange || l.range).start.line));
     pruef('Hilfe zu ressourcen.pistole zeigt das Bild vergrößert', bgr === 64, { hm, bf, bgr });
@@ -88,12 +88,12 @@ exports.run = async function () {
     pruef('Fehler als Markierung', diag && diag[0].range.start.line === fz && diag[0].severity === vscode.DiagnosticSeverity.Error, diag && diag.map(x => [x.range.start.line, x.message]));
     pruef('Leiste zeigt Fehler', /1 Fehler/.test(ext.exports.stand(ordner)?.text || ''), ext.exports.stand(ordner));
 
-    fs.writeFileSync(path.join(ordner, 'nutzung.json'), '{}\n');   // veraltet: das Speichern schreibt sie neu
+    fs.mkdirSync(path.join(ordner, 'meta'), { recursive: true }); fs.writeFileSync(path.join(ordner, 'meta', 'nutzung.json'), '{}\n');   // veraltet: das Speichern schreibt sie neu
     await ed.edit(e => e.replace(new vscode.Range(0, 0, dok.lineCount, 0), alt)); await dok.save();
     const weg = await bis(() => !vscode.languages.getDiagnostics(uri).length && /in Ordnung/.test(ext.exports.stand(ordner)?.text || ''), 60);
     pruef('Fehler weg nach Korrektur', weg, vscode.languages.getDiagnostics(uri).map(x => x.message));
-    const nuNeu = await bis(() => /"hinweis": "Nicht von Hand/.test(fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8')), 30);
-    pruef('nutzung.json beim Speichern neu geschrieben', nuNeu, fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8').slice(0, 200));
+    const nuNeu = await bis(() => /"hinweis": "Nicht von Hand/.test(fs.readFileSync(path.join(ordner, 'meta', 'nutzung.json'), 'utf8')), 30);
+    pruef('nutzung.json beim Speichern neu geschrieben', nuNeu, fs.readFileSync(path.join(ordner, 'meta', 'nutzung.json'), 'utf8').slice(0, 200));
 
     // als ZIP packen: prüft zuerst, schreibt neben den Ordner
     const zipPfad = await vscode.commands.executeCommand('dsaScript.alsZip');

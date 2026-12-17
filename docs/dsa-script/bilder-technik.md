@@ -85,7 +85,7 @@ dungeon grab "grab"
   bilder marmor ressourcen.wand
 ```
 
-In `ressourcen.json` steht dazu `"wand": "bilder/wand"`.
+In `allgemein/ressourcen.json` steht dazu `"wand": "bilder/wand"`.
 
 - Im Ordner liegen `wand_00.png` bis `wand_57.png`, bei `stein` bis `wand_60.png`. Was jedes Bild zeigt, steht in der Tabelle unten.
 - Jedes Bild hat genau die Größe des Bildes im gewählten Satz. Sonst meldet die Prüfung einen **Fehler** mit dem Sollmaß. `holz`, `marmor` und `stein` haben verschiedene Maße, das Wort bestimmt also, welche gelten, und wie das Spiel die Bilder anordnet.

@@ -1,10 +1,8 @@
 {
  "hinweis": "Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.",
- "stufen": "selten 1 bis 3, mittel 4 bis 15, oft ab 16",
  "talente": {
   "wildnisleben": {
    "anzahl": 44,
-   "stufe": "oft",
    "befehle": {
     "talentprobe": 44
    },
@@ -57,7 +55,6 @@
   },
   "sinnesschaerfe": {
    "anzahl": 33,
-   "stufe": "oft",
    "befehle": {
     "talentprobe": 33
    },
@@ -99,7 +96,6 @@
   },
   "orientierung": {
    "anzahl": 22,
-   "stufe": "oft",
    "befehle": {
     "talentprobe": 22
    },
@@ -130,7 +126,6 @@
   },
   "schleichen": {
    "anzahl": 21,
-   "stufe": "oft",
    "befehle": {
     "talentprobe": 13
    },
@@ -160,7 +155,6 @@
   },
   "schloesser": {
    "anzahl": 20,
-   "stufe": "oft",
    "befehle": {
     "talentprobe": 20
    },
@@ -189,7 +183,6 @@
   },
   "klettern": {
    "anzahl": 16,
-   "stufe": "oft",
    "befehle": {
     "talentprobe": 16
    },
@@ -214,7 +207,6 @@
   },
   "pflanzenkunde": {
    "anzahl": 16,
-   "stufe": "oft",
    "befehle": {
     "talentprobe": 16
    },
@@ -239,7 +231,6 @@
   },
   "faehrtensuchen": {
    "anzahl": 12,
-   "stufe": "mittel",
    "befehle": {
     "talentprobe": 12
    },
@@ -260,7 +251,6 @@
   },
   "gefahrensinn": {
    "anzahl": 8,
-   "stufe": "mittel",
    "befehle": {
     "talentprobe": 8
    },
@@ -277,7 +267,6 @@
   },
   "kriegskunst": {
    "anzahl": 7,
-   "stufe": "mittel",
    "befehle": {
     "talentprobe": 7
    },
@@ -293,7 +282,6 @@
   },
   "schusswaffen": {
    "anzahl": 7,
-   "stufe": "mittel",
    "befehle": {
     "talentprobe": 7
    },
@@ -309,7 +297,6 @@
   },
   "schwimmen": {
    "anzahl": 6,
-   "stufe": "mittel",
    "befehle": {
     "talentprobe": 6
    },
@@ -324,7 +311,6 @@
   },
   "akrobatik": {
    "anzahl": 2,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 2
    },
@@ -335,7 +321,6 @@
   },
   "goetter_kulte": {
    "anzahl": 2,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 2
    },
@@ -346,7 +331,6 @@
   },
   "koerperbeherrschung": {
    "anzahl": 2,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 2
    },
@@ -357,7 +341,6 @@
   },
   "sprachen": {
    "anzahl": 2,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 2
    },
@@ -368,7 +351,6 @@
   },
   "verstecken": {
    "anzahl": 2,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 2
    },
@@ -379,7 +361,6 @@
   },
   "falschspiel": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 1
    },
@@ -389,7 +370,6 @@
   },
   "lesen": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 1
    },
@@ -399,7 +379,6 @@
   },
   "zechen": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 1
    },
@@ -411,7 +390,6 @@
  "zauber": {
   "bannbaladin": {
    "anzahl": 6,
-   "stufe": "mittel",
    "befehle": {
     "zauberprobe": 2,
     "zauberkosten": 4
@@ -427,7 +405,6 @@
   },
   "foramen_foraminor": {
    "anzahl": 3,
-   "stufe": "selten",
    "befehle": {
     "zauberprobe": 1,
     "zauberkosten": 2
@@ -440,7 +417,6 @@
   },
   "mu_steigern": {
    "anzahl": 3,
-   "stufe": "selten",
    "befehle": {
     "zauberprobe": 1,
     "zauberkosten": 2
@@ -453,7 +429,6 @@
   },
   "destructibo_arcanitas": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "zauberprobe": 1
    },
@@ -463,7 +438,6 @@
   },
   "ignifaxius_flammenstrahl": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "zauberprobe": 1
    },
@@ -473,7 +447,6 @@
   },
   "odem_arcanum": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "zauberprobe_gruppe": 1
    },
@@ -483,7 +456,6 @@
   },
   "silentium_silentille": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "zauberprobe": 1
    },
@@ -495,7 +467,6 @@
  "eigenschaften": {
   "gewandtheit": {
    "anzahl": 32,
-   "stufe": "oft",
    "befehle": {
     "eigenschaftsprobe": 31,
     "eigenschaft_aendern": 1
@@ -516,8 +487,8 @@
     "dng15_hyggeliks_ruine.abt:6",
     "dng15_hyggeliks_ruine.abt:29",
     "dng15_hyggeliks_ruine.abt:40",
-    "dng15_hyggeliks_ruine.abt:70",
-    "dng15_hyggeliks_ruine.abt:111",
+    "dng15_hyggeliks_ruine.abt:69",
+    "dng15_hyggeliks_ruine.abt:109",
     "informanten.abt:432",
     "informanten.abt:434",
     "reise_067_077.abt:16",
@@ -537,7 +508,6 @@
   },
   "koerperkraft": {
    "anzahl": 16,
-   "stufe": "oft",
    "befehle": {
     "eigenschaftsprobe": 2,
     "krankheit": 14
@@ -563,7 +533,6 @@
   },
   "charisma": {
    "anzahl": 14,
-   "stufe": "mittel",
    "befehle": {
     "eigenschaft_aendern": 5,
     "eigenschaftsprobe": 9
@@ -587,7 +556,6 @@
   },
   "mut": {
    "anzahl": 8,
-   "stufe": "mittel",
    "befehle": {
     "eigenschaft_aendern": 3,
     "eigenschaftsprobe": 1
@@ -605,7 +573,6 @@
   },
   "hoehenangst": {
    "anzahl": 5,
-   "stufe": "mittel",
    "befehle": {
     "eigenschaftsprobe": 5
    },
@@ -619,7 +586,6 @@
   },
   "intuition": {
    "anzahl": 4,
-   "stufe": "mittel",
    "befehle": {},
    "stellen": [
     "reise_130_144.abt:111",
@@ -630,7 +596,6 @@
   },
   "klugheit": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "eigenschaftsprobe": 1
    },
@@ -640,7 +605,6 @@
   },
   "totenangst": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "eigenschaftsprobe": 1
    },

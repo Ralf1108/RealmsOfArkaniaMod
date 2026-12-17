@@ -1,10 +1,8 @@
 {
  "hinweis": "Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.",
- "stufen": "selten 1 bis 3, mittel 4 bis 15, oft ab 16",
  "talente": {
   "feilschen": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 1
    },
@@ -14,7 +12,6 @@
   },
   "schleichen": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "talentprobe": 1
    },
@@ -24,7 +21,6 @@
   },
   "sinnesschaerfe": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "gruppenprobe": 1
    },
@@ -37,7 +33,6 @@
  "eigenschaften": {
   "gewandtheit": {
    "anzahl": 1,
-   "stufe": "selten",
    "befehle": {
     "eigenschaftsprobe": 1
    },

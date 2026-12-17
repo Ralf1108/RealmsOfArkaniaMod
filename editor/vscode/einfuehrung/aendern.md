@@ -1,6 +1,6 @@
 ## Speichern genügt
 
-Such in `texte_de.json` den Eintrag `ankunft` und schreib deinen eigenen Satz hinein. Dann **Strg+S**.
+Such in `allgemein/texte_de.json` den Eintrag `ankunft` und schreib deinen eigenen Satz hinein. Dann **Strg+S**.
 
 - **Im Spiel** steht kurz „NEU GELADEN.“. Merker, Gepäck und Standort bleiben.
 - Den Satz `ankunft` zeigt das Spiel nur ganz am Anfang. Sofort siehst du zum Beispiel eine Änderung an `witwe_bitte`: Geh ins Haus der Witwe.

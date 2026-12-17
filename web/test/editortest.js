@@ -19,8 +19,10 @@ const pruefe = (ok, text) => { console.log((ok ? 'ok    ' : 'FEHLER ') + text); 
   fs.mkdirSync(BILDER, { recursive: true });
   const zip = py(`import io,zipfile,sys,pathlib
 b=io.BytesIO(); z=zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED)
-for p in sorted(pathlib.Path(r'${path.join(ROOT, 'abenteuer', 'vorlage').replace(/\\/g, '/')}').iterdir()):
-  if p.is_file() and p.name not in ('loesung.json','test.json','versionen.json','nutzung.json'): z.write(p,'vorlage/'+p.name)
+w=pathlib.Path(r'${path.join(ROOT, 'abenteuer', 'vorlage').replace(/\\/g, '/')}')
+for p in sorted(w.rglob('*')):
+  r=p.relative_to(w).as_posix()
+  if p.is_file() and r.split('/')[0] not in ('andere','meta'): z.write(p,'vorlage/'+r)
 z.close(); sys.stdout.buffer.write(b.getvalue())`);
   const b = await (FIREFOX ? firefox.launch({ headless: true }) : chromium.launch({ headless: true, executablePath: process.env.CHROME }));
   const ctx = await b.newContext({ acceptDownloads: true, ...(HANDY ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1400, height: 850 } }) });
@@ -52,7 +54,12 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.click('#los');
   await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 });
   pruefe(await p.evaluate(() => monaco.editor.getModels()[0]?.uri.path === '/start.abt'), 'Monaco zeigt start.abt');
-  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent).filter(n => n !== 'nutzung.json'))).join(',') === 'start.abt,dorf.json,hilfe_ansehen.abt,keller.json,namen.json,texte_de.json,texte_en.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
+  const baum = await p.$$eval('#ed-dateien button', L => L.map(b => b.classList.contains('ordner') ? b.textContent : b.title).filter(n => n !== 'meta/nutzung.json' && n !== '▾ meta/'));
+  pruefe(baum.join(',') === 'start.abt,hilfe_ansehen.abt,▾ orte/,orte/dorf.json,orte/keller.json,▾ allgemein/,allgemein/namen.json,allgemein/texte_de.json,allgemein/texte_en.json', 'Dateibaum: ' + baum.join(', '));
+  await p.evaluate(() => [...document.querySelectorAll('#ed-dateien button.ordner')].find(b => b.textContent.includes('orte/')).click()); await p.waitForTimeout(200);   // auf dem Handy liegt der Editor hier noch verdeckt
+  const zugeklappt = await p.$$eval('#ed-dateien button', L => L.map(b => b.title));
+  pruefe(!zugeklappt.includes('orte/dorf.json') && zugeklappt.includes('allgemein/namen.json'), 'Ordner orte/ zugeklappt: ' + zugeklappt.join(', '));
+  await p.evaluate(() => [...document.querySelectorAll('#ed-dateien button.ordner')].find(b => b.textContent.includes('orte/')).click()); await p.waitForTimeout(200);   // auf dem Handy liegt der Editor hier noch verdeckt
   await p.waitForTimeout(5000);
   for (let i = 0; i < 3; i++) { await p.evaluate(t => M._dsa_web_taste(t), ENTER); await p.waitForTimeout(2000); }   // Einleitung weg: die Gruppe steht im Dorf
   if (HANDY) {
@@ -118,7 +125,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   const vorher = await wo();
   await p.evaluate(() => monaco.editor.getEditors()[0].trigger('test', 'editor.action.revealDefinition', {})); await p.waitForTimeout(1000);
   const dort = await wo();
-  pruefe(/^texte_de\.json:\d+$/.test(dort) && dort !== 'texte_de.json:1', `Gehe zu texte.ankunft: ${vorher} → ${dort}`);
+  pruefe(/^allgemein\/texte_de\.json:\d+$/.test(dort) && dort !== 'allgemein/texte_de.json:1', `Gehe zu texte.ankunft: ${vorher} → ${dort}`);
   await p.click('#ed-zurueck'); await p.waitForTimeout(500);
   pruefe(await wo() === vorher, 'Zurück: ' + await wo());
   await p.click('#ed-vor'); await p.waitForTimeout(500);
@@ -127,10 +134,10 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   // Suche über alle Dateien, Klick auf einen Treffer öffnet die Datei an der Stelle
   await p.fill('#ed-suche', 'witwe'); await p.press('#ed-suche', 'Enter'); await p.waitForTimeout(500);
   const treffer = await p.$$eval('#ed-treffer button', L => L.map(b => b.textContent));
-  pruefe(treffer.some(x => x.startsWith('namen.json:')) && treffer.some(x => x.startsWith('start.abt:')) && /Treffer in \d+ Dateien/.test(await p.textContent('#ed-liste-titel')), `Suche „witwe“: ${await p.textContent('#ed-liste-titel')}`);
+  pruefe(treffer.some(x => x.startsWith('allgemein/namen.json:')) && treffer.some(x => x.startsWith('start.abt:')) && /Treffer in \d+ Dateien/.test(await p.textContent('#ed-liste-titel')), `Suche „witwe“: ${await p.textContent('#ed-liste-titel')}`);
   await bild('suche');
-  await p.click('#ed-treffer button:has-text("namen.json:")'); await p.waitForTimeout(500);
-  pruefe(/^namen\.json:\d+$/.test(await wo()) && await p.evaluate(() => monaco.editor.getEditors()[0].getModel().getValueInRange(monaco.editor.getEditors()[0].getSelection()).toLowerCase() === 'witwe'), 'Treffer öffnet die Stelle: ' + await wo());
+  await p.click('#ed-treffer button:has-text("allgemein/namen.json:")'); await p.waitForTimeout(500);
+  pruefe(/^allgemein\/namen\.json:\d+$/.test(await wo()) && await p.evaluate(() => monaco.editor.getEditors()[0].getModel().getValueInRange(monaco.editor.getEditors()[0].getSelection()).toLowerCase() === 'witwe'), 'Treffer öffnet die Stelle: ' + await wo());
   await p.click('#ed-liste-zu');
   await p.click('#ed-zurueck'); await p.waitForTimeout(300);
   pruefe(await wo() === vorher, 'Zurück nach dem Treffer: ' + await wo());
@@ -228,7 +235,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ed-zip')]);
   const ziel = path.join(BILDER, 'editor_vorlage.zip'); await dl.saveAs(ziel);
   const inhalt = py(`import zipfile; z=zipfile.ZipFile(r'${ziel.replace(/\\/g, '/')}'); assert z.testzip() is None; print(sorted(z.namelist())); print(z.read('vorlage/start.abt').decode('utf-8').splitlines()[-1])`).toString();
-  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /vorlage\/pistole_klein\.png/.test(inhalt) && /vorlage\/gezogen\.abt/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
+  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /vorlage\/pistole_klein\.png/.test(inhalt) && /vorlage\/gezogen\.abt/.test(inhalt) && /vorlage\/orte\/keller\.json/.test(inhalt) && /vorlage\/allgemein\/namen\.json/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
 
   // 8. Spiel läuft noch
   if (HANDY) { await p.click('#ed-zum-spiel'); await p.waitForTimeout(500); pruefe(await p.isVisible('#canvas') && !(await p.isVisible('#editor')), 'Handy: zurück zum Spiel'); }

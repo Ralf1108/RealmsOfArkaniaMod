@@ -26,7 +26,7 @@ Noch nicht eingebaut? Die Datei `dsa-script-….vsix` von [GitHub](https://githu
 1. **Anlegen:** Strg+Umschalt+P drücken, `Neues Abenteuer` tippen, Enter. Einen Titel eingeben. Dann wählen, wohin: in den Ordner, der gerade offen ist, oder einen anderen. Ein leerer Ordner nimmt das Abenteuer direkt auf. VS Code öffnet den neuen Ordner, darin ist schon ein kleines, spielbares Abenteuer. Fragt VS Code, ob du den Autoren vertraust: Ja.
 2. **Spielen:** **F5** drücken oder oben rechts auf **▶** klicken. Das Spiel startet auf deinem Rechner in einem eigenen Fenster, mit den Daten aus deinem Spielordner. Im Spiel „Neu beginnen“ wählen.
 3. **Nebeneinander stellen:** Das Spielfenster mit Windows-Taste und Pfeil neben VS Code schieben.
-4. **Ändern:** In `texte_de.json` den Satz bei `witwe_bitte` umschreiben und mit **Strg+S** speichern. Im Spiel steht kurz „NEU GELADEN.“. Geh ins Haus der Witwe, dort steht dein Satz.
+4. **Ändern:** In `allgemein/texte_de.json` den Satz bei `witwe_bitte` umschreiben und mit **Strg+S** speichern. Im Spiel steht kurz „NEU GELADEN.“. Geh ins Haus der Witwe, dort steht dein Satz.
 
 5. **Im Browser spielen oder weitergeben:** Strg+Umschalt+P, `Als ZIP`. Das ZIP liegt danach neben dem Ordner deines Abenteuers. Auf der [Webseite](https://ralf1108.github.io/Schicksalsschmiede/) deinen Spielordner wählen, dann „Eigenes Abenteuer als ZIP wählen“ und starten. Nichts wird hochgeladen. Freunde brauchen nur das ZIP, die Webseite und ihr eigenes Originalspiel.
 
@@ -68,7 +68,7 @@ Werte und Bilder kommen aus deinem eigenen Spiel und bleiben auf deinem Rechner.
 
 Oft steht die Lösung gleich dabei: „unbekannt: talente.feilshen. Meinst du talente.feilschen?“ Das Ergebnis siehst du unten links.
 
-**Sie hält Ordnung.** Texte, Namen und Bilder stehen in `texte_de.json`, `namen.json` und `ressourcen.json`. Über jedem Eintrag steht, wie oft er benutzt wird. Auch in den Karten (`dorf.json` und andere) gibt es Vorschläge und Hilfe.
+**Sie hält Ordnung.** Karten liegen in `orte/`, Texte, Namen und Bilder in `allgemein/texte_de.json`, `namen.json` und `ressourcen.json`. Über jedem Eintrag steht, wie oft er benutzt wird. Auch in den Karten (`dorf.json` und andere) gibt es Vorschläge und Hilfe.
 
 ## Wenn etwas nicht klappt
 

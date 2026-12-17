@@ -37,14 +37,16 @@ function wo(ordner, muster) {   // Datei und Zeile der ersten passenden Zeile
 const gleich = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const ordnen = S => Object.fromEntries(Object.keys(ARTEN).filter(k => S[k]).map(k => [k, Array.isArray(S[k]) ? [...S[k]].sort((a, b) => a < b ? -1 : a > b ? 1 : 0) : Object.fromEntries(Object.entries(S[k]).sort())]));
 
+// Steht oben in der Datei, damit niemand sie von Hand ändert
+export const VERSIONEN_HINWEIS = 'Nicht von Hand ändern. Schreibt nur, wer das Abenteuer herausgibt: bei jeder neuen Version node abenteuer/pruefen.mjs <ordner> --version-festhalten. Hält fest, was die Spielstände jeder Version enthalten. Die Prüfung vergleicht damit und meldet, wenn eine Änderung alte Spielstände verdirbt. Bei einer Kopie als neues Abenteuer die Datei löschen.';
 function schreibe(datei, V) {
-  const z = ['{', `  "abenteuer": ${JSON.stringify(V.abenteuer)},`, '  "versionen": {'], e = Object.entries(V.versionen);
+  const z = ['{', `  "hinweis": ${JSON.stringify(VERSIONEN_HINWEIS)},`, `  "abenteuer": ${JSON.stringify(V.abenteuer)},`, '  "versionen": {'], e = Object.entries(V.versionen);
   e.forEach(([v, S], i) => { z.push(`    "${v}": {`); const k = Object.entries(S); k.forEach(([a, w], j) => z.push(`      "${a}": ${JSON.stringify(w).replace(/,/g, ', ').replace(/:/g, ': ')}${j < k.length - 1 ? ',' : ''}`)); z.push(`    }${i < e.length - 1 ? ',' : ''}`); });
-  z.push('  }', '}', ''); fs.writeFileSync(datei, z.join('\n'));
+  z.push('  }', '}', ''); fs.mkdirSync(path.dirname(datei), { recursive: true }); fs.writeFileSync(datei, z.join('\n'));
 }
 
 export function versionen(ordner, zeilen, festhalten) {
-  const datei = path.join(ordner, 'versionen.json'), jetzt = stand(zeilen), version = jetzt.version, neu = ordnen(jetzt), fehler = [], hinweise = [];
+  const datei = path.join(ordner, 'meta', 'versionen.json'), jetzt = stand(zeilen), version = jetzt.version, neu = ordnen(jetzt), fehler = [], hinweise = [];
   const titel = (fs.existsSync(path.join(ordner, 'start.abt')) && fs.readFileSync(path.join(ordner, 'start.abt'), 'utf8').match(/^abenteuer "(.*)"/m)?.[1]) || '';
   let V = { abenteuer: titel, versionen: {} };
   if (fs.existsSync(datei)) {

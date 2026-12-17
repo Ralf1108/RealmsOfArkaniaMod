@@ -12,15 +12,15 @@ Alle Dateien eines Abenteuers:
 | `*.NVF` | Wandbilder im Format des Spiels, der ältere Weg | binär |
 | `ressourcen.json`, `bilder/*.png` | eigene Bilder, freiwillig, siehe [bilder.md](bilder.md) | JSON, PNG |
 
-Alle liegen direkt im Ordner des Abenteuers. Es gibt keinen Übersetzungsschritt: Das Spiel liest JSON selbst und prüft es beim Start. Fehler nennt es mit Datei und Zeile, zum Beispiel `flomersheim.json, Zeile 26: K auf Feld 7,5: vor der Tür ist keine Straße`.
+Karten liegen in `orte/`, `kaempfe.json` in `allgemein/`, siehe [Dateien eines Abenteuers](abenteuer-bauen.md). Es gibt keinen Übersetzungsschritt: Das Spiel liest JSON selbst und prüft es beim Start. Fehler nennt es mit Datei und Zeile, zum Beispiel `orte/flomersheim.json, Zeile 26: K auf Feld 7,5: vor der Tür ist keine Straße`.
 
 Welche JSON-Datei wozu gehört, steht im Skript:
 
 | Im Skript | Datei | Art |
 |---|---|---|
-| `ort flomersheim "Flomersheim", 226, 172` mit `plan "flomersheim"` | `flomersheim.json` | [Stadt](#stadt) |
-| `dungeon grab "grab"` | `grab.json` | [Dungeon](#dungeon) |
-| – | `kaempfe.json` | [Kämpfe](#kämpfe) ohne Dungeon, freiwillig |
+| `ort flomersheim "Flomersheim", 226, 172` mit `plan "flomersheim"` | `orte/flomersheim.json` | [Stadt](#stadt) |
+| `dungeon grab "grab"` | `orte/grab.json` | [Dungeon](#dungeon) |
+| – | `allgemein/kaempfe.json` | [Kämpfe](#kämpfe) ohne Dungeon, freiwillig |
 
 ## Regeln für alle JSON-Dateien
 
@@ -214,7 +214,7 @@ Höchstens 44 Türen, 44 Kämpfe und 19 Treppen je Dungeon.
 
 ## Kämpfe
 
-Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skript mit `kampf nummer` beginnt, können auch in `kaempfe.json` stehen:
+Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skript mit `kampf nummer` beginnt, können auch in `allgemein/kaempfe.json` stehen:
 
 ```json
 {

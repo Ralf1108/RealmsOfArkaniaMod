@@ -509,11 +509,25 @@ fertig_bilder:
 }
 
 /* ==================== Laden ==================== */
+/* Feste Ordner im Abenteuer, die .abt-Dateien liegen oben:
+   orte/ Karten (Stadtplaene, Dungeons), allgemein/ Texte, Namen, Ressourcen, Kaempfe, andere/ Loesung und Tests, meta/ was die Werkzeuge schreiben */
+const char *daten_ordner(const char *name)	/* name ohne .json */
+{
+	static const char *const fest[][2] = { { "namen", "allgemein" }, { "ressourcen", "allgemein" }, { "kaempfe", "allgemein" }, { "loesung", "andere" }, { "test", "andere" }, { "versionen", "meta" }, { "nutzung", "meta" } }; size_t i;
+	if (!strncmp(name, "texte_", 6)) return "allgemein";
+	for (i = 0; i < sizeof(fest) / sizeof(*fest); i++) if (!strcmp(name, fest[i][0])) return fest[i][1];
+	return "orte";
+}
+const char *daten_json_pfad(const char *name)	/* "orte/dorf.json", "allgemein/namen.json": so heisst die Datei in Meldungen */
+{
+	static char z[4][80]; static int i; i = (i + 1) % 4;
+	snprintf(z[i], sizeof(z[i]), "%s/%s.json", daten_ordner(name), name); return z[i];
+}
 static char *inhalt(const char *ordner, const char *name)	/* NULL = gibt es nicht */
 {
 	char pfad[4400], *t; FILE *f; long n;
 
-	snprintf(datei, sizeof(datei), "%s.json", name); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, datei);
+	snprintf(datei, sizeof(datei), "%s", daten_json_pfad(name)); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, datei);
 	if (!(f = fopen(pfad, "rb"))) return NULL;
 	fseek(f, 0, SEEK_END); n = ftell(f); rewind(f); t = platz((size_t)n + 1); n = (long)fread(t, 1, (size_t)n, f); t[n] = 0; fclose(f); return t;
 }
@@ -522,7 +536,10 @@ const char *daten_marken(const char *ordner, const char *name, const char *ort)
 	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *l, *k; int i, n = 0;
 
 	if (setjmp(sprung)) return meldung;
-	if (!(t = inhalt(ordner, name))) return NULL;
+	if (!(t = inhalt(ordner, name))) {	/* gleich hier melden, sonst fehlen erst lauter Marken */
+		char p[4400]; FILE *f; int oben; snprintf(p, sizeof(p), "%s/%s.json", ordner, name); oben = (f = fopen(p, "rb")) != NULL; if (f) fclose(f);
+		snprintf(meldung, sizeof(meldung), "%s fehlt, die Karte von %s%s", datei, ort, oben ? ". Sie liegt im Ordner des Abenteuers, Karten gehören nach orte/" : ""); return meldung;
+	}
 	w = lies_json(t); if (!feld(w, "marken", OBJEKT)) { weg(w); free(t); return NULL; }
 	if ((l = feld(w, "plan", LISTE))) { plan16(l, plan); marken_einlesen(w, plan, 1, 1, "."); }
 	else { l = muss(w, "ebenen", LISTE); if (l->anzahl > 15) fehler(l->zeile, "ebenen"); for (k = l->kind; k; k = k->weiter) plan16(k, karte[n++]); marken_einlesen(w, &karte[0][0], n, 0, ".DBCGv^"); }
@@ -593,12 +610,14 @@ const char *daten_texte(const char *ordner, const char *datei, int *da)
 /* Welche texte. und namen. nennen die JSON-Dateien? Nur gezaehlt, damit die Pruefung keinen als unbenutzt meldet. Fehler meldet erst daten_laden() */
 void daten_verweise_zaehlen(const char *ordner)
 {
-	DIR *d; struct dirent *e; char *t, *p, *q, n[80]; const char *f;
-	if (!(d = opendir(ordner))) return;
+	DIR *d; struct dirent *e; char *t, *p, *q, n[80], o[4400]; const char *f; int k;
+	for (k = 0; k < 2; k++) {	/* orte/ und allgemein/ */
+	snprintf(o, sizeof(o), "%s/%s", ordner, k ? "allgemein" : "orte");
+	if (!(d = opendir(o))) continue;
 	while ((e = readdir(d))) {
 		const size_t l = strlen(e->d_name);
 		if (l < 6 || l > 60 || strcmp(e->d_name + l - 5, ".json") || !strncmp(e->d_name, "texte_", 6) || !strcmp(e->d_name, "namen.json")) continue;
-		snprintf(n, sizeof(n), "%.*s", (int)l - 5, e->d_name); if (!(t = inhalt(ordner, n))) continue;
+		snprintf(n, sizeof(n), "%.*s", (int)l - 5, e->d_name); if (strcmp(daten_ordner(n), k ? "allgemein" : "orte") || !(t = inhalt(ordner, n))) continue;
 		for (p = t; (p = strchr(p, '"')); p = q + 1) {
 			if (!(q = strchr(p + 1, '"'))) break;
 			if (q - p < 70 && (!strncmp(p + 1, "texte.", 6) || !strncmp(p + 1, "namen.", 6))) { char v[72]; snprintf(v, sizeof(v), "%.*s", (int)(q - p - 1), p + 1); skript_textverweis(v, &f); }
@@ -606,6 +625,7 @@ void daten_verweise_zaehlen(const char *ordner)
 		free(t);
 	}
 	closedir(d);
+	}
 }
 /* Neue Sprache: die Staedte neu, ihre Haustuer und Geruechte koennen aus texte_<sprache>.json kommen. Wirkt beim naechsten Betreten */
 static char letzter_ordner[4200];

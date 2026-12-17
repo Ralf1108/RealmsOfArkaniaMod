@@ -11,7 +11,7 @@ merker helm_weg
 bei neues_spiel
   dungeon_betreten grab
 
-dungeon grab "grab"                   # Karte in grab.json
+dungeon grab "grab"                   # Karte in orte/grab.json
   eingang 0,7,14, nord
   stelle 0,5,11                       # Ebene, x, y: jedes Mal, wenn die Gruppe das Feld betritt
     wenn nicht helm_weg und janein("Im Staub liegt ein Helm. Mitnehmen?")

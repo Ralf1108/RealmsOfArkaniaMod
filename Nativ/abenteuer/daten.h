@@ -8,12 +8,14 @@
 
 void daten_laden(const char *ordner);			/* alle Dateien, die das Skript nennt, dazu kaempfe.json. Fehler: Meldung und Ende */
 const char *daten_laden_versuch(const char *ordner);	/* ebenso, aber ein Fehler ist das Ergebnis, sonst NULL. Zum Neuladen im laufenden Spiel */
-const char *daten_marken(const char *ordner, const char *name, const char *ort);	/* schon vor dem Skript: meldet jede Marke der Karte mit skript_marke(). Ergebnis: Fehler oder NULL. Fehlt die Datei, sagt das erst daten_laden() */
+const char *daten_marken(const char *ordner, const char *name, const char *ort);	/* schon vor dem Skript: meldet jede Marke der Karte mit skript_marke(). Ergebnis: Fehler oder NULL, auch wenn die Datei fehlt */
 const char *daten_stadtbilder(const char *datei);	/* Unterordner mit den Bildern dieser Stadt, NULL = die des Spiels */
 void daten_icon(const char *gegenstand, const char *datei, const char *pfad, int zeile);	/* icon ressourcen.name */
 const char *daten_gegenstandsbild_datei(int i);	/* i ab 0: PNG aus ressourcen.json unter "gegenstände", NULL = keines mehr */
 const char *daten_gegenstandsbilder(void);	/* nach dem Skript: die Bilder aus ressourcen.json an die Gegenstaende. Ergebnis: Fehler oder NULL */
 const char *daten_texte(const char *ordner, const char *datei, int *da);	/* texte_<sprache> oder namen (.json), meldet jeden Text mit skript_textname(). Ergebnis: Fehler oder NULL */
+const char *daten_ordner(const char *name);	/* name ohne .json: wo die Datei liegt. allgemein (texte_*, namen, ressourcen, kaempfe), andere (loesung, test), meta (versionen, nutzung), sonst orte: alle Karten */
+const char *daten_json_pfad(const char *name);	/* "orte/dorf.json" oder "allgemein/namen.json", fuer Meldungen */
 void daten_verweise_zaehlen(const char *ordner);	/* texte.x und namen.x in den JSON-Dateien gelten als benutzt */
 void daten_sprache_neu(void);	/* nach einem Wechsel der Sprache: die Staedte neu */
 const char *daten_ressourcen(const char *ordner);	/* ressourcen.json, schon vor dem Skript: meldet jede Datei mit skript_ressource_datei(). Ergebnis: Fehler oder NULL */

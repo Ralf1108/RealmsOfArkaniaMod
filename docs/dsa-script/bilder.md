@@ -3,7 +3,7 @@
 Eigene Bilder sind normale PNG-Dateien im Ordner deines Abenteuers. So geht es:
 
 1. **Umwandeln:** `python abenteuer/bild.py ort mein_bild.jpg abenteuer/mein_abenteuer/bilder/tempel_alt.png` bringt ein Bild auf die richtige Größe und Farbzahl. Einmal vorher: `pip install pillow`. `bild.py` liegt [im Repo](../installieren.md#was-nur-mit-dem-repo-geht), die Erweiterung bringt es nicht mit. Ohne geht es auch, wenn dein PNG schon Größe und Farbzahl aus der Tabelle hat.
-2. **Eintragen:** in `ressourcen.json` einen Namen geben: `"tempel_alt": "bilder/tempel_alt.png"`.
+2. **Eintragen:** in `allgemein/ressourcen.json` einen Namen geben: `"tempel_alt": "bilder/tempel_alt.png"`.
 3. **Benutzen:** im Skript `bild ressourcen.tempel_alt`.
 
 | Was | `bild.py` mit | Größe |

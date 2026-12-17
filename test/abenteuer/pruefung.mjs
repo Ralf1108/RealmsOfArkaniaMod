@@ -4,10 +4,14 @@ const WURZEL = path.join(import.meta.dirname, '../..'), KOPF = 'dsa_script 0.9\n
 const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } }), zeile = (z, kopf = '') => nur(KOPF + kopf + 'bei zeit_tag\n  ' + z + '\n');   // z steht in Zeile 6, mit Kopfzeile in 7
 const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
 const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF;
+// Wo eine Datei im Abenteuer liegt, wie in Nativ/abenteuer/daten.c (daten_ordner): Namen ohne Ordner bekommen ihn hier
+const ORDNER = { namen: 'allgemein', ressourcen: 'allgemein', kaempfe: 'allgemein', loesung: 'andere', test: 'andere', versionen: 'meta', nutzung: 'meta' };
+const IM = n => n.includes('/') || !n.endsWith('.json') ? n : `${/^texte_/.test(n) ? 'allgemein' : ORDNER[n.slice(0, -5)] ?? 'orte'}/${n}`;
+const OHNE_ORDNER = t => t?.replace(/(^|[\s(„"])(orte|allgemein|andere|meta)\//gm, '$1');   // Meldungen vergleichen wie früher, wenn die Erwartung keinen Ordner nennt
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
 const MU = (datei, ...tausch) => ({ von: 'muehle', datei, tausch });
 // grab.json mit vermauertem Gang: zur Truhe 0,8,1 führt vom Eingang kein Weg
-const GRAB_ZU = { 'grab.json': fs.readFileSync(path.join(WURZEL, 'abenteuer/sonnenkoenig/grab.json'), 'utf8').replace('"###.####.###.o.#"', '"###.########.o.#"') };
+const GRAB_ZU = { 'grab.json': fs.readFileSync(path.join(WURZEL, 'abenteuer/sonnenkoenig/orte/grab.json'), 'utf8').replace('"###.####.###.o.#"', '"###.########.o.#"') };
 const OHNE_WEG = [
   ['Truhe ohne Weg', { von: 'sonnenkoenig', neu: GRAB_ZU }, H + 'start.abt, Zeile 158: truhe: zum Feld 0,8,1 führt vom Eingang kein Weg'],
   ['Truhe ohne_weg', { von: 'sonnenkoenig', neu: GRAB_ZU, datei: start, tausch: ['  truhe 0,8,1\n', '  truhe 0,8,1\n    ohne_weg   # Absicht\n'] }, GUT],
@@ -153,7 +157,7 @@ const FAELLE = [
   ['Rastplatz als Zahl', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  stelle 10\n    rastplatz 1\n'), F + 'start.abt, Zeile 46: rastplatz: hier geht keine Zahl, nur ein Name wie rastplaetze.name. Alle Namen stehen in namen.md'],
   ['stelle im Haus', S(start, 'stelle 8,4', 'stelle 4,3'), F + 'start.abt, Zeile 18: stelle: auf Feld 4,3 von flomersheim ist keine Straße'], ['Beginn im Haus', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 4, 3, süd'), F + 'start.abt, Zeile 8: beginn: auf Feld 4,3 von flomersheim ist keine Straße'],
   ['Beginn auf der Straße', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 8, 4, süd'), GUT], ['Ort abgeschnitten', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n\nkreuzung galgenberg'), H + 'start.abt, Zeile 23: nach insel führt vom Beginn kein Weg'],
-  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald namen.waldrand, 238, 185\n', 'kreuzung wald namen.waldrand, 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'namen.turm').replace('"spinnenmutter"', '"höhlenspinne_stufe_2"') } }, 'In Ordnung, 3 Hinweise'],
+  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald namen.waldrand, 238, 185\n', 'kreuzung wald namen.waldrand, 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'namen.turm').replace('"spinnenmutter"', '"höhlenspinne_stufe_2"') } }, 'In Ordnung, 3 Hinweise'],
   // versionen.json (Vorlage: Version 1 festgehalten, Merker auftrag und ring_gefunden)
   ['Version unverändert', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\n'), GUT],
   ['neuer Merker ohne neue Version', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), F + 'start.abt, Zeile 6: Version 1 ist herausgegeben, seitdem haben sich geändert: Merker. Alte Spielstände passen nicht mehr: version 2 schreiben'],
@@ -227,12 +231,21 @@ const FAELLE = [
   ['Tür schloss über 127', V('keller.json', '"schloss": 2', '"schloss": 128'), H + 'keller.json, Zeile 35: Tür: schloss 128, das Spiel rechnet höchstens mit 127 und nimmt 127. Die Probe gelingt dann fast nie'],
   ['zwanzig Wölfe', V('keller.json', '["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('grimwolf_stufe_1'))), GUT],
   // eigene Monster
-  ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  artikel die\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
+  ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  artikel die\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
   ['eigenes Monster ohne Vorbild', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  le 20\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 84: monster.riesenspinne: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber'],
   ['eigenes Monster falsche Würfel', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  le 3W8\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 86: le: das Spiel kennt nur W3, W4, W6 und W20'],
   ['eigenes Monster wie Gegenstand', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie gegenstände.seil\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 85: wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger'],
   ['eigenes Monster Name des Spiels', V('start.abt', 'dungeon keller "keller"', 'monster oger "Oger"\n  wie monster.oger\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 84: monster.oger gibt es schon im Spiel, bitte einen anderen Namen'],
   ['eigenes Monster Zeile unbekannt', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  gift 3\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 86: in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp und artikel, nicht gift'],
+  // Feste Ordner: orte/ Karten, allgemein/ Texte und Namen, andere/ Lösung und Tests, meta/ was die Werkzeuge schreiben
+  ['Karte im Hauptordner', { von: 'vorlage', weg: ['orte/keller.json'], wie_geschrieben: true, neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8') } }, F + 'orte/keller.json fehlt, die Karte von keller. Sie liegt im Ordner des Abenteuers, Karten gehören nach orte/'],
+  ['Karte fehlt', { von: 'vorlage', weg: ['orte/keller.json'] }, F + 'orte/keller.json fehlt, die Karte von keller\n'],
+  ['JSON im Hauptordner', { von: 'vorlage', wie_geschrieben: true, neu: { 'namen_alt.json': '{}' } }, H + 'namen_alt.json: hier liest das Spiel keine JSON-Dateien, sie gehört nach orte/'],
+  ['namen.json in orte', { von: 'vorlage', wie_geschrieben: true, neu: { 'orte/namen.json': '{}' } }, H + 'orte/namen.json: gehört nach allgemein/'],
+  ['test.json in allgemein', { von: 'vorlage', wie_geschrieben: true, neu: { 'allgemein/test.json': '{}' } }, H + 'allgemein/test.json: gehört nach andere/'],
+  ['Karte in allgemein', { von: 'vorlage', wie_geschrieben: true, neu: { 'allgemein/turm.json': '{}' } }, H + 'allgemein/turm.json: hier liest das Spiel nur texte_*.json'],
+  ['Bild in orte', { von: 'vorlage', wie_geschrieben: true, neu: { 'orte/bild.png': '' } }, H + 'orte/bild.png: hier liest das Spiel nur JSON-Dateien'],
+  ['Karte ungenutzt in orte', { von: 'vorlage', wie_geschrieben: true, neu: { 'orte/turm.json': '{}' } }, H + 'orte/turm.json: keine Zeile im Skript nennt diese Datei'],
   ['Kampf ungenutzt', { ...G(start), neu: { 'kaempfe.json': fs.readFileSync(path.join(WURZEL, 'docs/dsa-script/daten.md'), 'utf8').match(/```json\n(\{\s*"kämpfe"[\s\S]*?)```/)[1].replace('"nummer": 24', '"nummer": 25') } }, H + 'kaempfe.json, Zeile 3: Kampf 25 hat kein feld, und das Skript beginnt ihn nie'],
 ];
 export function pruefung() {
@@ -241,12 +254,13 @@ export function pruefung() {
   const melde = (name, ...t) => { schlecht++; console.log(`FEHLER ${name}:\n  ${t.join('\n  ')}`); };
   FAELLE.forEach(([name, f], i) => {
     if (f.von) fs.cpSync(path.join(WURZEL, 'abenteuer', f.von), ziele[i], { recursive: true }); else fs.mkdirSync(ziele[i]);
-    for (const [n, t] of Object.entries(f.neu ?? {})) { if (t === undefined) continue; fs.mkdirSync(path.dirname(path.join(ziele[i], n)), { recursive: true }); fs.writeFileSync(path.join(ziele[i], n), t); }
-    if (f.tausch?.length) { const d = path.join(ziele[i], f.datei), t = fs.readFileSync(d, 'utf8').replaceAll('\r\n', '\n'), [a, b, ...weitere] = f.tausch; if (!t.includes(a)) melde(name, 'Vorlage nicht gefunden: ' + a); let neu = t.replace(a, b); for (let k = 0; k < weitere.length; k += 2) neu = neu.replaceAll(weitere[k], weitere[k + 1]); fs.writeFileSync(d, neu); }   // weitere Paare: überall
+    for (const n of f.weg ?? []) fs.rmSync(path.join(ziele[i], n));
+    for (const [n, t] of Object.entries(f.neu ?? {})) { if (t === undefined) continue; const d = path.join(ziele[i], f.wie_geschrieben ? n : IM(n)); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); }
+    if (f.tausch?.length) { const d = path.join(ziele[i], IM(f.datei)), t = fs.readFileSync(d, 'utf8').replaceAll('\r\n', '\n'), [a, b, ...weitere] = f.tausch; if (!t.includes(a)) melde(name, 'Vorlage nicht gefunden: ' + a); let neu = t.replace(a, b); for (let k = 0; k < weitere.length; k += 2) neu = neu.replaceAll(weitere[k], weitere[k + 1]); fs.writeFileSync(d, neu); }   // weitere Paare: überall
   });
   const r = spawnSync(process.execPath, [path.join(WURZEL, 'abenteuer/pruefen.mjs'), ...ziele], { encoding: 'utf8', maxBuffer: 1 << 26 }), teile = r.stdout.split(/^fall\d+$/m).slice(1);
   if (teile.length !== FAELLE.length) melde('Werkzeug', r.stderr.slice(0, 2000) || `${teile.length} Ergebnisse`);
-  FAELLE.forEach(([name, , soll], i) => { if (!teile[i]?.includes(soll)) melde(name, 'soll: ' + soll, 'ist:  ' + teile[i]?.trim().slice(0, 600)); });
+  FAELLE.forEach(([name, , soll], i) => { if (!(/(^|[\s(„"])(orte|allgemein|andere|meta)\//m.test(soll) ? teile[i] : OHNE_ORDNER(teile[i]))?.includes(soll)) melde(name, 'soll: ' + soll, 'ist:  ' + teile[i]?.trim().slice(0, 600)); });
   for (const i of [0, 1]) if (spawnSync(process.execPath, [path.join(WURZEL, 'abenteuer/pruefen.mjs'), ziele[i]]).status !== 1 - i) melde('Rückgabewert', FAELLE[i][0]);
   fs.rmSync(ordner, { recursive: true, force: true });
   console.log(`Prüfung: ${FAELLE.length} Fälle ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;

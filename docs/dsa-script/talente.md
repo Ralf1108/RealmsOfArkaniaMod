@@ -8,24 +8,16 @@ Die Prüfung kann zählen, welche Talente, Zauber und Eigenschaften dein Abenteu
 node abenteuer/pruefen.mjs --nutzung abenteuer/muehle
 ```
 
-Zählt, an wie vielen Stellen im Skript ein Talent, ein Zauber oder eine Eigenschaft vorkommt, schreibt das nach `nutzung.json` und zeigt eine Übersicht. Wofür: Spieler sollen später sehen, ob sich das Steigern lohnt. Die Heldenseite zeigt das noch nicht.
+Zählt, an wie vielen Stellen im Skript ein Talent, ein Zauber oder eine Eigenschaft vorkommt, schreibt das nach `meta/nutzung.json` und zeigt eine Übersicht. Wofür: Spieler sollen später sehen, ob sich das Steigern lohnt. Die Heldenseite zeigt das noch nicht.
 
-| Stufe | Stellen |
-|---|---|
-| nie | 0 |
-| selten | 1 bis 3 |
-| mittel | 4 bis 15 |
-| oft | ab 16 |
-
-Je Eintrag stehen in `nutzung.json` die Zahl, die Stufe, die Befehle (`talentprobe`, `gruppenprobe`, `bester_held` …) und jede Stelle mit Datei und Zeile. Die Übersicht nennt dazu, wofür das Grundspiel selbst es braucht, etwa Feilschen beim Händler oder Schlösser an Türen und Truhen. Diese Liste steht fest in `abenteuer/nutzung.mjs`.
+Je Eintrag stehen in `meta/nutzung.json` die Zahl der Stellen, die Befehle (`talentprobe`, `gruppenprobe`, `bester_held` …) und jede Stelle mit Datei und Zeile. Die Übersicht nennt dazu, wofür das Grundspiel selbst es braucht, etwa Feilschen beim Händler oder Schlösser an Türen und Truhen. Diese Liste steht fest in `abenteuer/nutzung.mjs`.
 
 Grenzen:
 - Gezählt sind Stellen, nicht wie oft sie beim Spielen laufen. Eine Probe an einem viel besuchten Ort zählt einmal.
-- Die Stufen hängen von der Größe des Abenteuers ab. In einem kleinen Abenteuer ist fast alles selten.
 - Talente, Zauber, Eigenschaften, Porträts, Bilder, Klänge und alles andere mit Namen als Zahl (`talentprobe(held, 10, 0)`, `gesicht 41`) sind ein Fehler, nur Namen gehen. Ausnahme: die Blickrichtung. Kommt der Wert aus einer Variablen, zählt die Stelle, an der der Name steht, also etwa `t = talente.klettern`.
 - Bei den Zaubern weiß die Übersicht aus der Zaubertabelle des Originals nur, ob sie im Kampf, außerhalb oder beides gehen. Ob einer außerhalb des Kampfs etwas bewirkt, ist nur für Foramen (Türen), Flim Flam (Licht) und Sanftmut (Tollwut) geprüft.
 
-Der Editor schreibt `nutzung.json` bei jedem Speichern neu, in VS Code und im Browser, und legt sie bei einem neuen Abenteuer an. Mit Strg+Klick auf eine Stelle wie `"reise_110_123.abt:55"` springt er dorthin. Ändert man das Skript ohne Editor, meldet die Prüfung `nutzung.json` als veraltet.
+Der Editor schreibt `meta/nutzung.json` bei jedem Speichern neu, in VS Code und im Browser, und legt sie bei einem neuen Abenteuer an. Mit Strg+Klick auf eine Stelle wie `"reise_110_123.abt:55"` springt er dorthin. Ändert man das Skript ohne Editor, meldet die Prüfung `nutzung.json` als veraltet.
 
 **Basistalente** braucht jede Gruppe, egal in welchem Abenteuer: beim Wandern über die Karte und in Dungeons. Sie stehen fest in `abenteuer/nutzung.mjs` (`BASIS`), die Übersicht markiert sie mit Ort und wer meist würfelt. „Erster Held“ heißt: Wer das Talent gut kann, gehört an die Spitze der Gruppe. Im Lager wählt der Spieler für Kräuter und Vorräte selbst. Ausgewählt nach der Zählung in der Schicksalsklinge und danach, was das Grundspiel selbst prüft:
 

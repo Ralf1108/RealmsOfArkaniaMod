@@ -4,8 +4,6 @@
 const NODE = typeof process !== 'undefined' && !!process.versions?.node;   // auch im Browser-Editor geladen, dort nur nutzungDaten und nutzungText
 const fs = NODE ? (await import('node:fs')).default : null, path = NODE ? (await import('node:path')).default : null;
 
-export const STUFEN = 'selten 1 bis 3, mittel 4 bis 15, oft ab 16';
-export const stufe = n => n === 0 ? 'nie' : n <= 3 ? 'selten' : n <= 15 ? 'mittel' : 'oft';
 
 // Was das Grundspiel selbst damit macht, außerhalb der Abenteuer. Geprüft im Quelltext (Quelle/, ohne die Dateien der Schicksalsklinge).
 const KAMPF = 'Kampf';
@@ -43,15 +41,14 @@ export const GRUNDSPIEL = {
 
 // zeilen: "talente.klettern dateien.abt 12 talentprobe". Ergebnis: Daten für nutzung.json, Übersicht als Text, Hinweis, wenn nutzung.json veraltet ist
 export function nutzungDaten(zeilen) {
-  const daten = { hinweis: 'Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.', stufen: STUFEN, talente: {}, zauber: {}, eigenschaften: {} };
+  const daten = { hinweis: 'Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.', talente: {}, zauber: {}, eigenschaften: {} };
   for (const z of zeilen) {
     const m = z.match(/^(talente|zauber|eigenschaften)\.(\S+) (.+) (\d+) (\S+)$/); if (!m) continue;
-    const e = daten[m[1]][m[2]] ??= { anzahl: 0, stufe: '', befehle: {}, stellen: [] };
+    const e = daten[m[1]][m[2]] ??= { anzahl: 0, befehle: {}, stellen: [] };
     e.anzahl++; if (m[5] !== '-') e.befehle[m[5]] = (e.befehle[m[5]] ?? 0) + 1; e.stellen.push(`${m[3]}:${m[4]}`);
   }
   for (const art of ['talente', 'zauber', 'eigenschaften']) {
     daten[art] = Object.fromEntries(Object.entries(daten[art]).sort((a, b) => b[1].anzahl - a[1].anzahl || a[0].localeCompare(b[0])));
-    for (const e of Object.values(daten[art])) e.stufe = stufe(e.anzahl);
   }
   return daten;
 }
@@ -60,8 +57,8 @@ export const nutzungText = daten => JSON.stringify(daten, null, 1) + '\n';
 // Mit fs: schreibt nutzung.json (nur wenn sie sich ändert) oder meldet, dass sie veraltet ist
 export function nutzung(ordner, zeilen, schreiben) {
   const daten = nutzungDaten(zeilen);
-  const datei = path.join(ordner, 'nutzung.json'), hinweise = []; let meldung = '';
-  if (schreiben) { const neu = nutzungText(daten); let alt = ''; try { alt = fs.readFileSync(datei, 'utf8'); } catch { } if (alt !== neu) fs.writeFileSync(datei, neu); meldung = alt === neu ? 'nutzung.json unverändert' : 'nutzung.json geschrieben'; }
+  const datei = path.join(ordner, 'meta', 'nutzung.json'), hinweise = []; let meldung = '';
+  if (schreiben) { const neu = nutzungText(daten); let alt = ''; try { alt = fs.readFileSync(datei, 'utf8'); } catch { } if (alt !== neu) { fs.mkdirSync(path.dirname(datei), { recursive: true }); fs.writeFileSync(datei, neu); } meldung = alt === neu ? 'nutzung.json unverändert' : 'nutzung.json geschrieben'; }
   else if (fs.existsSync(datei)) {
     let alt = {}; try { alt = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch { }
     const kurz = d => JSON.stringify(['talente', 'zauber', 'eigenschaften'].map(a => Object.entries(d[a] ?? {}).map(([n, e]) => [n, e.anzahl])));
@@ -72,11 +69,11 @@ export function nutzung(ordner, zeilen, schreiben) {
 
 const NAMEN = { talente: 'Talente', zauber: 'Zauber', eigenschaften: 'Eigenschaften' };
 function uebersicht(daten) {
-  const t = [`Stufen: ${STUFEN}. Gezählt sind Stellen im Skript.`];
+  const t = ['Gezählt sind Stellen im Skript.'];
   for (const art of ['talente', 'zauber', 'eigenschaften']) {
     const alle = Object.keys(GRUNDSPIEL[art]), da = Object.entries(daten[art]);
     t.push('', `${NAMEN[art]}: ${da.length} von ${alle.length} im Abenteuer`);
-    for (const [n, e] of da) t.push(`  ${n.padEnd(30)} ${String(e.anzahl).padStart(3)}  ${e.stufe.padEnd(7)} ${[art === 'talente' && BASIS[n] && `Basis: ${BASIS[n].wo}, ${BASIS[n].wer}`, GRUNDSPIEL[art][n] && 'Grundspiel: ' + GRUNDSPIEL[art][n]].filter(Boolean).join('. ')}`.trimEnd());
+    for (const [n, e] of da) t.push(`  ${n.padEnd(30)} ${String(e.anzahl).padStart(3)}  ${[art === 'talente' && BASIS[n] && `Basis: ${BASIS[n].wo}, ${BASIS[n].wer}`, GRUNDSPIEL[art][n] && 'Grundspiel: ' + GRUNDSPIEL[art][n]].filter(Boolean).join('. ')}`.trimEnd());
     const nur = alle.filter(n => !daten[art][n] && GRUNDSPIEL[art][n] && GRUNDSPIEL[art][n] !== 'nur im Kampf');
     const nie = alle.filter(n => !daten[art][n] && !nur.includes(n));
     const gruppen = {}; for (const n of nur) (gruppen[GRUNDSPIEL[art][n]] ??= []).push(n);

@@ -46,7 +46,7 @@ function groesse() {
 
 const gewaehlt = () => ABENTEUER[$('abenteuer').selectedIndex];
 const SPRACHEN = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', pl: 'Polski', cs: 'Čeština' };
-const sprachenVon = a => [...new Set(['de', ...(a?.dateien || []).map(n => /^texte_([a-z]{2,7})\.json$/.exec(n)?.[1]).filter(Boolean)])];
+const sprachenVon = a => [...new Set(['de', ...(a?.dateien || []).map(n => /^allgemein\/texte_([a-z]{2,7})\.json$/.exec(n)?.[1]).filter(Boolean)])];
 function abenteuerZeigen() {
   const a = gewaehlt(); $('hinweis').hidden = !a?.eigen; $('introzeile').hidden = !!a?.eigen;
   const L = sprachenVon(a), vorher = localStorage.getItem('dsa-sprache-' + (a?.ordner || '')) || $('sprache').value;   // je Abenteuer gemerkt

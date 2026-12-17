@@ -1,4 +1,5 @@
 {
+  "hinweis": "Nicht von Hand ändern. Schreibt nur, wer das Abenteuer herausgibt: bei jeder neuen Version node abenteuer/pruefen.mjs <ordner> --version-festhalten. Hält fest, was die Spielstände jeder Version enthalten. Die Prüfung vergleicht damit und meldet, wenn eine Änderung alte Spielstände verdirbt. Bei einer Kopie als neues Abenteuer die Datei löschen.",
   "abenteuer": "Die Mühle am Schwarzbach",
   "versionen": {
     "1": {

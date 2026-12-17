@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 const ABENTEUER = new URL('../../abenteuer/', import.meta.url), roh = p => fs.readFileSync(new URL(p, ABENTEUER), 'utf8');
 // "namen.x" und "texte.x" durch den Text ersetzen: die Proben hier laufen ohne Skript, also ohne namen.json und texte_de.json
-const lies = p => { const o = p.split('/')[0], d = { namen: JSON.parse(roh(o + '/namen.json')), texte: JSON.parse(roh(o + '/texte_de.json')) }; return roh(p).replace(/"(namen|texte)\.(\w+)"/g, (_, a, k) => JSON.stringify(d[a][k])); };
-const GRAB = lies('sonnenkoenig/grab.json'), STADT = lies('suedweg/flomersheim.json');
+const lies = p => { const o = p.split('/')[0], d = { namen: JSON.parse(roh(o + '/allgemein/namen.json')), texte: JSON.parse(roh(o + '/allgemein/texte_de.json')) }; return roh(p).replace(/"(namen|texte)\.(\w+)"/g, (_, a, k) => JSON.stringify(d[a][k])); };
+const GRAB = lies('sonnenkoenig/orte/grab.json'), STADT = lies('suedweg/orte/flomersheim.json');
 
 // [Art, Ausgangsdatei, suchen, ersetzen, erwartete Meldung oder '' = in Ordnung]
 const FAELLE = [
