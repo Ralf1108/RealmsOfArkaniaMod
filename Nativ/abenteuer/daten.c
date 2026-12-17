@@ -22,6 +22,7 @@
 #include "skript.h"
 #include "abenteuer.h"
 #include "daten.h"
+#include "seg002.h"
 
 /* Plaetze, die das Spiel fuer die Tabellen eines Dungeons und einer Stadt hat (seg120.c, seg028.c) */
 #define KAEMPFE_MAX 44
@@ -211,11 +212,11 @@ static void schrift(struct puffer *z, const struct wert *k)
 	fest(z, s);
 }
 
-static struct { char name[56]; struct puffer z; } fertig[2 * 52 + 3 * 15 + 1 + 15];	/* + 15 Wandsaetze */
+static struct { char name[80]; struct puffer z; } fertig[2 * 52 + 3 * 15 + 1 + 15 + 9 * 16];	/* + 15 Wandsaetze, 16 Bildersaetze von Staedten */
 static int fertig_n, ersetzen;	/* ersetzen: die Staedte neu, nach einem Wechsel der Sprache */
 static void ablegen(const char *name, const char *endung, struct puffer z)
 {
-	char n[56]; int i;
+	char n[80]; int i;
 
 	snprintf(n, sizeof(n), "%s.%s", name, endung);
 	for (i = 0; i < fertig_n; i++) if (!strcmp(fertig[i].name, n)) { if (ersetzen) fertig[i].z = z; return; }	/* zwei Orte mit demselben Plan */
@@ -630,6 +631,27 @@ const char *daten_laden_versuch(const char *ordner)
 		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, k->wand);
 		if ((f = ressourcen_wandbilder(pfad, k->bilder, &nvf, &l, d, sizeof(d)))) { snprintf(meldung, sizeof(meldung), "%s/%s %s", k->wand, d, f); return meldung; }
 		snprintf(name, sizeof(name), "%s/%s", k->wand, satz[(int)k->bilder]); z.b = nvf; z.n = z.platz = l; ersetzen = 1; ablegen(name, "NVF", z); ersetzen = 0;	/* beim Neuladen der neue Stand */
+	}
+	{	/* Bilder einer Stadt als PNG (HOUSE1_00.png ...) in einem Unterordner: daraus die Dateien des Spiels, welt_dateiname() lenkt in der Stadt dorthin */
+		DIR *const dd = opendir(ordner); struct dirent *e; static uint8_t alt[65000];
+		while (dd && (e = readdir(dd))) {
+			char pfad[4400], d[40], name[80], nvfname[16]; uint8_t *nvf; int32_t l; int nr, n, h; const char *f; FILE *da; struct puffer z;
+			if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle") || strlen(e->d_name) > 60) continue;
+			for (i = 0; ressourcen_stadtdatei(i); i++) {
+				snprintf(pfad, sizeof(pfad), "%s/%s/%s_00.png", ordner, e->d_name, ressourcen_stadtdatei(i));
+				if (!(da = fopen(pfad, "rb"))) continue;
+				fclose(da);
+				snprintf(nvfname, sizeof(nvfname), "%s.NVF", ressourcen_stadtdatei(i));
+				for (nr = 0; nr <= ARCHIVE_FILE_OUTRO_XMI && !(g_fnames_v302de[nr] && !strcmp(g_fnames_v302de[nr], nvfname)); nr++) { }
+				n = 0; if (nr <= ARCHIVE_FILE_OUTRO_XMI && (h = load_archive_file(nr)) != -1) { n = read_archive_file(h, alt, sizeof(alt)); close(h); }
+				snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name);
+				f = ressourcen_stadtbilder(pfad, i, alt, n, &nvf, &l, d, sizeof(d));
+				if (!f && nvf && l > 64000) { free(nvf); snprintf(d, sizeof(d), "%s_00.png", ressourcen_stadtdatei(i)); f = "und die anderen Bilder dieser Datei ergeben mehr als 64000 Bytes, das Spiel liest nicht mehr. Weniger Farbwechsel in einer Zeile helfen"; }
+				if (f) { snprintf(meldung, sizeof(meldung), "%s/%s %s", e->d_name, d, f); closedir(dd); return meldung; }
+				snprintf(name, sizeof(name), "%s/%s", e->d_name, ressourcen_stadtdatei(i)); z.b = nvf; z.n = z.platz = l; ersetzen = 1; ablegen(name, "NVF", z); ersetzen = 0;
+			}
+		}
+		if (dd) closedir(dd);
 	}
 	return NULL;
 }

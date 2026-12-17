@@ -24,7 +24,7 @@ Stand 16.12.2026. Die Sprache beschreibt das Abenteuer, nicht das Spiel von heut
 | Zauber ohne Wirkung | 28 Zauber tun im Spiel nichts, die Hilfe im Editor nennt sie. `zauberprobe` geht mit allen |
 | Lindwurm und Höhlendrache | haben keine eigene Figur, im Kampf sehen sie aus wie eine Harpyie (so steht es in `MONSTER.DAT`). Die Schicksalsklinge lässt sie nie kämpfen |
 
-Für Bilder und andere Dateien aus `SCHICK.DAT` gilt allgemein: Eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang. Ausprobiert ist das nur mit den Wandbildern, für sie gibt es PNG in einem Unterordner (`bilder marmor ressourcen.wand`). Was jedes Bild erfüllen muss: [bilder.md](bilder.md).
+Dateien aus `SCHICK.DAT` ersetzt ein Abenteuer nur über PNG (Ortsbilder, Porträts, Gegenstände, Landkarte, Wände, Bilder einer Stadt). Eine gleichnamige Datei des Spiels im Ordner des Abenteuers liest das Spiel nicht. Was jedes Bild erfüllen muss: [bilder.md](bilder.md).
 
 ## Technische Grenzen
 

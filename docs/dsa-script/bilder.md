@@ -68,7 +68,7 @@ Was jede Stelle verlangt:
 
 ## Bildersatz einer Stadt
 
-Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Was dort fehlt, kommt aus dem Spiel. Andere Städte behalten ihre Bilder. Jeder Unterordner des Abenteuers gilt als Bildersatz und wird geprüft, außer `quelle/` und Ordnern, in denen Dateien aus `ressourcen.json` liegen (etwa `bilder/`).
+Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Darin liegen PNG mit Farbtabelle, benannt wie die Bilder des Spiels mit Nummer: `HOUSE1_00.png` bis `HOUSE1_19.png`, `TDIVERSE_00.png` und so weiter. Daraus baut das Spiel beim Laden die Dateien, die es braucht. Eine Datei des Spiels gilt nur, wenn alle ihre Bilder da sind, sonst und für alles, was fehlt, nimmt es die des Spiels. Andere Städte behalten ihre Bilder. Jeder Unterordner des Abenteuers gilt als Bildersatz und wird geprüft, außer `quelle/` und Ordnern, in denen Dateien aus `ressourcen.json` liegen (etwa `bilder/`).
 
 **Wechsel während des Spiels:** Der Block `bilder` beim Ort im Skript sagt, welcher Satz gerade gilt:
 
@@ -86,18 +86,18 @@ ort alanfa "Al'Anfa", 250, 190
 
 `zurück "ordner"` nimmt diesen Satz, `zurück ""` die Bilder des Spiels, ohne `zurück` gilt der aus dem Stadtplan. Das Spiel fragt den Block bei jedem Schritt in der Stadt. Ändert sich die Antwort, lädt es die Bilder sofort neu, die Gruppe sieht den Wechsel ohne die Stadt zu verlassen. Weil die Antwort an Merkern hängt, gilt sie nach dem Laden eines Spielstands wieder. Ob es den genannten Ordner gibt, prüft erst das Spiel: Fehlt er, zeigt es die Bilder des Spiels.
 
-| Datei | Inhalt | Bilder |
+| Bilder | Inhalt | Zahl |
 |---|---|---|
-| `HOUSE1.NVF` bis `HOUSE4.NVF` | die vier Hausformen, `a` bis `d` und `"haus"`, von vorn und von der Seite in mehreren Entfernungen | je 20 |
-| `TDIVERSE.NVF` | Himmel, Wegweiser, Tempel. Am Ende die Farben für Gebäude und Himmel | 9 |
-| `TFLOOR1.NVF`, `TFLOOR2.NVF` | Boden: Straße, Wiese, Wasser. Am Ende die Farben des Bodens. Der Port nutzt nur `TFLOOR2.NVF` | je 31 |
-| `FINGER.NVF`, `LTURM.NVF` | Schild an Gasthaus und Kneipe, Turm am Händler | je 4 |
+| `HOUSE1_00.png` … bis `HOUSE4_19.png` | die vier Hausformen, `a` bis `d` und `"haus"`, von vorn und von der Seite in mehreren Entfernungen | je 20 |
+| `TDIVERSE_00.png` … | Himmel, Wegweiser, Tempel. Am Ende die Farben für Gebäude und Himmel | 9 |
+| `TFLOOR1_00.png` …, `TFLOOR2_00.png` … | Boden: Straße, Wiese, Wasser. Die Farben des Bodens stehen in der Farbtabelle von `TFLOOR2_00.png`. Der Port nutzt nur `TFLOOR2` | je 31 |
+| `FINGER_00.png` …, `LTURM_00.png` … | Schild an Gasthaus und Kneipe, Turm am Händler | je 4 |
 
-Zahl und Größe der Bilder müssen bleiben wie im Spiel, denn wo das Spiel sie hinzeichnet, steht fest im Code. Die Prüfung meldet jede Abweichung als Fehler.
+Zahl und Größe der Bilder müssen bleiben wie im Spiel, denn wo das Spiel sie hinzeichnet, steht fest im Code. Das Spiel meldet beim Laden ein fehlendes Bild, eine falsche Größe und ein PNG ohne Farbtabelle als Fehler, die Prüfung eine fremde Datei im Ordner als Hinweis.
 
 **Farben:** Alle Gebäudebilder teilen sich 32 Farben (0x80 bis 0x9f, 0x80 ist durchsichtig), der Himmel hat 32 eigene (0xa0 bis 0xbf), der Boden 32 (0x00 bis 0x1f). Nachts blendet das Spiel wie immer zu seinen Nachtfarben, am Morgen zurück zu denen des Satzes.
 
-**Werkzeug:** `python abenteuer/stadtbilder.py auspacken <PNG-Ordner>` packt die Bilder des Spiels als PNG mit Farbtabelle aus, zum Beispiel `HOUSE1_00.png`. Bearbeiten, dabei zählt die Nummer der Farbe. `python abenteuer/stadtbilder.py einpacken <PNG-Ordner> <Abenteuer>/alanfa_bilder` packt jede Datei ein, von der alle Bilder da sind. Die Farben nimmt es aus `TDIVERSE_00.png` (Gebäude, Himmel) und `TFLOOR2_00.png` (Boden). Am einfachsten ist ein anderer Farbton: nur diese beiden Farbtabellen ändern.
+**Werkzeug:** `python abenteuer/stadtbilder.py auspacken <Abenteuer>/alanfa_bilder` packt die Bilder des Spiels als PNG mit Farbtabelle in den Ordner, zum Beispiel `HOUSE1_00.png`. Bearbeiten, dabei zählt die Nummer der Farbe, nicht die Farbe selbst. Die Farben nimmt das Spiel aus `TDIVERSE_00.png` (Gebäude, Himmel) und `TFLOOR2_00.png` (Boden). Am einfachsten ist ein anderer Farbton: nur diese beiden Farbtabellen ändern.
 
 Ausgepackte Bilder sind Originaldaten. Ein Satz, der auf ihnen beruht, darf nicht veröffentlicht werden. Für ein Abenteuer zum Weitergeben braucht es selbst gemalte Bilder in denselben Maßen.
 

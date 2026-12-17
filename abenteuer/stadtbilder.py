@@ -1,13 +1,15 @@
-"""Bildersatz einer Stadt: die Bilder des Spiels als PNG auspacken, bearbeiten, als NVF für einen Stadtplan einpacken.
+"""Bildersatz einer Stadt: die Bilder des Spiels als PNG auspacken, bearbeiten und als Unterordner ins Abenteuer legen.
+Das Spiel liest die PNG selbst ("bilder": "<Unterordner>" im Stadtplan) und baut daraus beim Laden die Dateien des Spiels.
 
   python abenteuer/stadtbilder.py auspacken <PNG-Ordner>                PNG aus der eigenen Kopie des Spiels
-  python abenteuer/stadtbilder.py einpacken <PNG-Ordner> <Zielordner>   NVF-Dateien für "bilder" im Stadtplan
+  python abenteuer/stadtbilder.py auspacken <PNG-Ordner> <NVF-Ordner>   PNG aus NVF-Dateien (HOUSE1.NVF ...), etwa einem alten Bildersatz
+  python abenteuer/stadtbilder.py einpacken <PNG-Ordner> <Zielordner>   NVF-Dateien, nur zum Vergleich mit dem, was das Spiel baut
 
 Jedes Bild wird ein PNG mit Farbtabelle (256 Farben), zum Beispiel HOUSE1_00.png. Beim Bearbeiten zählt die Nummer der
 Farbe, nicht ihr Aussehen: Gebäude nutzen 0x80 bis 0x9f, der Himmel 0xa0 bis 0xbf, der Boden 0x00 bis 0x1f. 0x80 ist bei
 Gebäuden durchsichtig, 0x00 bei Teilen des Bodens. Größe und Zahl der Bilder müssen bleiben.
 Die Farben selbst nimmt einpacken nur aus zwei Dateien: Gebäude und Himmel aus TDIVERSE_00.png, Boden aus TFLOOR2_00.png.
-Eingepackt wird jede Datei, von der alle Bilder da sind. Die Spieldateien liest es aus DSA_GAME_DIR oder dem GOG-Ordner.
+Eine Datei, von der kein Bild da ist, nimmt das Spiel aus SCHICK.DAT. Fehlt TDIVERSE_00.png oder TFLOOR2_00.png, bleiben die Farben des Spiels. Die Spieldateien liest es aus DSA_GAME_DIR oder dem GOG-Ordner.
 Was aus dem Spiel ausgepackt wird, sind Originaldaten: nicht veröffentlichen. Braucht: pip install pillow
 """
 import os, pathlib, re, struct, sys
@@ -51,8 +53,11 @@ def bilder(nvf):
     return aus, nvf[o:]
 
 
-def auspacken(ziel):
+def auspacken(ziel, aus=None):
     datei = spiel(); ziel = pathlib.Path(ziel); ziel.mkdir(parents=True, exist_ok=True)
+    if aus:   # aus einem Ordner mit NVF-Dateien, was fehlt aus dem Spiel
+        vom_spiel = datei; aus = pathlib.Path(aus)
+        datei = lambda name: (aus / f'{name}.NVF').read_bytes() if (aus / f'{name}.NVF').exists() else vom_spiel(name)
     pal = [0] * 768
     _, rest = bilder(datei('TDIVERSE')); pal[0x80 * 3:0xc0 * 3] = [v * 4 + v // 16 for v in rest[2:2 + 192]]
     _, rest = bilder(datei('TFLOOR2')); pal[0:96] = [v * 4 + v // 16 for v in rest[2:2 + 96]]
@@ -83,6 +88,6 @@ def einpacken(quelle, ziel):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 3 and sys.argv[1] == 'auspacken': auspacken(sys.argv[2])
+    if len(sys.argv) in (3, 4) and sys.argv[1] == 'auspacken': auspacken(*sys.argv[2:])
     elif len(sys.argv) == 4 and sys.argv[1] == 'einpacken': einpacken(sys.argv[2], sys.argv[3])
     else: sys.exit(__doc__)

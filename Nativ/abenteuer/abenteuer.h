@@ -139,7 +139,7 @@ void abenteuer_waehlen(const char *pfad);	/* --abenteuer ORDNER, sonst DSA_ABENT
 const char *abenteuer_gewaehlt(void);
 const char *abenteuer_suchen(const char *name, const char *neben);	/* mitgelieferter Ordner oder NULL */
 void abenteuer_ordner(const char *pfad);
-int abenteuer_datei(const char *name, uint32_t *laenge);
+int abenteuer_datei(const char *name, uint32_t *laenge);	/* eine Datei, die das Abenteuer aus JSON und PNG gebaut hat (Stadtplan, Dungeon, Wand- und Stadtbilder), sonst -1 */
 void abenteuer_kaempfe(int liste);
 uint8_t *abenteuer_bilderplatz(uint32_t laenge);
 void abenteuer_gegenstaende(void);
@@ -150,6 +150,8 @@ void abenteuer_wegkampf(void);	/* Vorgabe: Überfall auf eigenen Wegen */	/* Ges
 void ressourcen_karte(const char *pfad);
 void ressourcen_ordner(const char *ordner);	/* Ordner des Abenteuers, damit Meldungen Pfade wie bilder/halle.png nennen */
 const char *ressourcen_wandbilder(const char *ordner, int stil, uint8_t **nvf, int32_t *laenge, char *datei, size_t platz);	/* <ordner>/wand_00.png ... als Wandsatz im Format des Spiels, stil 0 holz, 1 marmor, 2 stein. NULL = gut, sonst Fehler zu datei */
+const char *ressourcen_stadtdatei(int i);	/* HOUSE1, HOUSE2 ... LTURM, i 0 bis 8, sonst NULL */
+const char *ressourcen_stadtbilder(const char *ordner, int i, const uint8_t *alt, int32_t alt_n, uint8_t **nvf, int32_t *laenge, char *datei, size_t platz);	/* <ordner>/<NAME>_00.png ... als Datei des Spiels (alt: die Datei des Spiels, fuer Zahl und Groesse). nvf NULL = keine eigenen. NULL = gut, sonst Fehler zu datei */
 const char *ressourcen_gegenstandsbild(const uint8_t *png, int32_t n, uint8_t *ziel);	/* PNG 16 x 16 als 256 Bytes in den Farben der Gegenstandsbilder. NULL = gut, sonst Fehler */
 int abenteuer_gegenstandsbild(signed int bild, uint8_t *ziel);	/* Bildnummer aus ITEMS.DAT: 1 = ziel enthaelt ein eigenes Bild, 16 x 16 */
 const char *ressourcen_karte_pfad(void);	/* eigene Landkarte aus ressourcen.json, NULL = die des Spiels */

@@ -15,6 +15,16 @@ const png = (b, h, farben = 2) => {
   const roh = Buffer.alloc((b * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) { const i = y * (b * 3 + 1) + 1 + x * 3, f = (y * b + x) % farben; roh[i] = f * 7 % 256; roh[i + 1] = f; roh[i + 2] = 0; }
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), stueck('IHDR', kopf), stueck('IDAT', zlib.deflateSync(roh)), stueck('IEND', Buffer.alloc(0))]);
 };
+// PNG mit Farbtabelle (wie Bilder einer Stadt): jeder Bildpunkt hat die Nummer nr
+const pngP = (b, h, nr = 0x81) => {
+  const crc = d => { let c = ~0; for (const x of d) { c ^= x; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; };
+  const stueck = (art, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const t = Buffer.concat([Buffer.from(art), d]), c = Buffer.alloc(4); c.writeUInt32BE(crc(t)); return Buffer.concat([l, t, c]); };
+  const kopf = Buffer.alloc(13); kopf.writeUInt32BE(b, 0); kopf.writeUInt32BE(h, 4); kopf[8] = 8; kopf[9] = 3;
+  const pal = Buffer.alloc(768); for (let i = 0; i < 256; i++) pal[3 * i] = pal[3 * i + 1] = i;
+  const roh = Buffer.alloc((b + 1) * h); for (let y = 0; y < h; y++) roh.fill(nr, y * (b + 1) + 1, (y + 1) * (b + 1));   // Filter 0 je Zeile
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), stueck('IHDR', kopf), stueck('PLTE', pal), stueck('IDAT', zlib.deflateSync(roh)), stueck('IEND', Buffer.alloc(0))]);
+};
+const FINGER = { 'stadt/FINGER_00.png': pngP(166, 121), 'stadt/FINGER_01.png': pngP(96, 98), 'stadt/FINGER_02.png': pngP(52, 83), 'stadt/FINGER_03.png': pngP(35, 76) };
 const eigen = (z, json, bilder) => nur(KOPF + 'bei zeit_tag\n  ' + z + '\n', { 'ressourcen.json': json, ...bilder });
 const R = '{"halle": "halle.png", "wirt": "wirt.png"}';
 const R11 = { 'ressourcen.json': '{"halle": "bilder/halle.png", "wirt": "bilder/wirt.png", "land": "bilder/karte.png"}', 'bilder/halle.png': png(208, 135), 'bilder/wirt.png': png(32, 32), 'bilder/karte.png': png(320, 200) };
@@ -35,7 +45,6 @@ const FAELLE = [
   ['nicht geladen, nur Kommentare', nur(KOPF, { 'notizen.abt': '# nur Notizen\n\n# monster.oger\n' }), GUT],
   ['kein Beginn', nur('dsa_script 0.9\nabenteuer "Probe"\n'), H + 'start.abt: wo das Abenteuer beginnt, steht nirgends'],
   ['Datei ohne Zeile', nur(KOPF, { 'wald.json': '{}' }), H + 'wald.json: keine Zeile im Skript nennt diese Datei'],
-  ['Bild unbekannt', nur(KOPF, { 'MARBLSL.NVF': '' }), H + 'MARBLSL.NVF: im Spiel gibt es kein Bild mit diesem Namen'], ['Bild klein geschrieben', nur(KOPF, { 'marblesl.nvf': '' }), H + 'marblesl.nvf: der Dateiname muss in Großbuchstaben stehen'],
   // Texte: texte_de.json, andere Sprachen übersetzen
   ['Text aus texte_de.json', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo"}', 'texte_en.json': '{"gruss": "Hello"}' }), GUT],
   ['Übersetzung unvollständig', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n  ausgabe texte.tschuess\n', { 'texte_de.json': '{"gruss": "Hallo", "tschuess": "Tschüss"}', 'texte_en.json': '{"gruss": "Hello"}' }), H + 'texte_en.json, Zeile 1: 1 Text noch nicht übersetzt, er bleibt deutsch: tschuess'],
@@ -171,6 +180,14 @@ const FAELLE = [
   ['Wandbilder mit fremder Datei', { ...G(start), neu: { 'bilder/wand/wand_58.png': png(4, 4) } }, H + 'bilder/wand/wand_58.png: gehört zu keinem Wandbild und bleibt ungenutzt. Ein Satz hat wand_00.png bis wand_57.png'],
   ['Wandbilder Name falsch', G(start, 'ressourcen.wand', 'ressourcen.wnad'), F + 'start.abt, Zeile 102: ressourcen.wnad steht nicht in ressourcen.json. Gemeint ist vielleicht ressourcen.wand'],
   ['Wandbilder aus einer Datei', { ...G('ressourcen.json', '"bilder/wand"', '"bilder/wand/wand_00.png"') }, F + 'start.abt, Zeile 102: bilder: bilder/wand/wand_00.png ist eine Datei, hier gehört ein Ordner mit wand_00.png ... hin'],
+  // Bilder einer Stadt: "bilder": "stadt" im Stadtplan liest stadt/FINGER_00.png ... (PNG mit Farbtabelle)
+  ['Stadtbilder', { ...S(stadt, '{\n', '{\n  "bilder": "stadt",\n'), neu: FINGER }, GUT],
+  ['Stadtbild fehlt', { ...S(stadt, '{\n', '{\n  "bilder": "stadt",\n'), neu: { ...FINGER, 'stadt/FINGER_02.png': undefined } }, F + 'stadt/FINGER_02.png fehlt. FINGER hat 4 Bilder, FINGER_00.png bis FINGER_03.png'],
+  ['Stadtbild falsche Größe', { ...S(stadt, '{\n', '{\n  "bilder": "stadt",\n'), neu: { ...FINGER, 'stadt/FINGER_01.png': pngP(90, 98) } }, F + 'stadt/FINGER_01.png ist 90 x 98 groß, im Spiel 96 x 98'],
+  ['Stadtbild ohne Farbtabelle', { ...S(stadt, '{\n', '{\n  "bilder": "stadt",\n'), neu: { ...FINGER, 'stadt/FINGER_03.png': png(35, 76) } }, F + 'stadt/FINGER_03.png braucht eine Farbtabelle'],
+  ['Stadtbild fremde Datei', { ...S(stadt, '{\n', '{\n  "bilder": "stadt",\n'), neu: { ...FINGER, 'stadt/FINGER_04.png': pngP(4, 4) } }, H + 'stadt/FINGER_04.png: gehört zu keinem Bild einer Stadt'],
+  ['Stadtbilder Ordner fehlt', S(stadt, '{\n', '{\n  "bilder": "stadt",\n'), F + 'flomersheim.json: bilder: den Ordner stadt gibt es nicht'],
+  ['NVF im Abenteuer', nur(KOPF, { 'MARBLESL.NVF': 'x' }), H + 'MARBLESL.NVF: Dateien des Spiels liest es nicht aus dem Abenteuer, nur PNG'],
   // ressourcen.json: Namen für Dateien, benutzt mit ressourcen.name
   ['Ressource unbenutzt', MU(start, '  icon ressourcen.pistole\n', ''), H + 'ressourcen.json, Zeile 2: ressourcen.pistole wird nirgends benutzt'],
   ['Ressource fehlt', MU('ressourcen.json', 'pistole_klein.png', 'pistole.png'), F + 'ressourcen.json, Zeile 2: bilder/pistole.png gibt es nicht'],
@@ -188,10 +205,9 @@ const FAELLE = [
   // Bildersatz einer Stadt: "bilder" im Stadtplan
   ['Stadtbilder ohne Ordner', S(stadt, '"plan"', '"bilder": "satz", "plan"'), F + 'flomersheim.json: bilder: den Ordner satz gibt es nicht'],
   ['Stadtbilder falscher Name', S(stadt, '"plan"', '"bilder": "Satz 1", "plan"'), F + 'flomersheim.json, Zeile 2: bilder: der Name eines Unterordners, nur Kleinbuchstaben, Ziffern und _'],
-  ['Stadtbilder zu wenige', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HOUSE1.NVF': Buffer.from([5, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 7]) } }, F + 'satz/HOUSE1.NVF: muss 20 Bilder haben wie im Spiel'],
-  ['Stadtbilder aus dem Skript', { ...S(start, '  plan "flomersheim"\n', '  plan "flomersheim"\n  bilder\n    wenn x = 3\n      zurück "satz"\n'), neu: { 'satz/HOUSE1.NVF': Buffer.from([5, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 7]) } }, F + 'satz/HOUSE1.NVF: muss 20 Bilder haben wie im Spiel'],
+  ['Stadtbilder aus dem Skript', { ...S(start, '  plan "flomersheim"\n', '  plan "flomersheim"\n  bilder\n    wenn x = 3\n      zurück "satz"\n'), neu: { 'satz/FINGER_00.png': pngP(10, 10) } }, F + 'satz/FINGER_00.png ist 10 x 10 groß, im Spiel 166 x 121'],
   ['Stadtbilder zweimal', S(start, '  plan "flomersheim"\n', '  plan "flomersheim"\n  bilder\n    zurück ""\n  bilder\n    zurück ""\n'), F + 'start.abt, Zeile 20: bilder steht für diesen Ort schon da'],
-  ['Stadtbilder fremde Datei', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HAUS.NVF': '' } }, H + 'satz/HAUS.NVF: keine Bilddatei einer Stadt, sie bleibt ungenutzt'],
+  ['Stadtbilder fremde Datei', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HAUS.NVF': '' } }, H + 'satz/HAUS.NVF: gehört zu keinem Bild einer Stadt'],
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
   ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 31: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
@@ -210,7 +226,7 @@ export function pruefung() {
   const melde = (name, ...t) => { schlecht++; console.log(`FEHLER ${name}:\n  ${t.join('\n  ')}`); };
   FAELLE.forEach(([name, f], i) => {
     if (f.von) fs.cpSync(path.join(WURZEL, 'abenteuer', f.von), ziele[i], { recursive: true }); else fs.mkdirSync(ziele[i]);
-    for (const [n, t] of Object.entries(f.neu ?? {})) { fs.mkdirSync(path.dirname(path.join(ziele[i], n)), { recursive: true }); fs.writeFileSync(path.join(ziele[i], n), t); }
+    for (const [n, t] of Object.entries(f.neu ?? {})) { if (t === undefined) continue; fs.mkdirSync(path.dirname(path.join(ziele[i], n)), { recursive: true }); fs.writeFileSync(path.join(ziele[i], n), t); }
     if (f.tausch?.length) { const d = path.join(ziele[i], f.datei), t = fs.readFileSync(d, 'utf8').replaceAll('\r\n', '\n'), [a, b, ...weitere] = f.tausch; if (!t.includes(a)) melde(name, 'Vorlage nicht gefunden: ' + a); let neu = t.replace(a, b); for (let k = 0; k < weitere.length; k += 2) neu = neu.replaceAll(weitere[k], weitere[k + 1]); fs.writeFileSync(d, neu); }   // weitere Paare: überall
   });
   const r = spawnSync(process.execPath, [path.join(WURZEL, 'abenteuer/pruefen.mjs'), ...ziele], { encoding: 'utf8', maxBuffer: 1 << 26 }), teile = r.stdout.split(/^fall\d+$/m).slice(1);

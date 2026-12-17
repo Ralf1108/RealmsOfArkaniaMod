@@ -330,28 +330,30 @@ static void aufrufe(void)
 
 /* ==================== Dateien im Ordner ==================== */
 static int gleich(const char *a, const char *b) { for (; *a && *b; a++, b++) if ((*a | 32) != (*b | 32)) return 0; return *a == *b; }
-/* Bildersatz einer Stadt: jeder Unterordner ausser quelle/. Gleich viele Bilder in gleicher Groesse wie die Datei des Spiels,
- * denn Lage und Puffer stehen fest im Code. Welcher Satz gilt, sagt der Stadtplan ("bilder") oder der Block bilder im Skript */
+/* Bildersatz einer Stadt: jeder Unterordner ausser quelle/, darin HOUSE1_00.png ... wie die Dateien des Spiels. Zahl und Groesse
+ * der Bilder prueft daten.c beim Bauen. Welcher Satz gilt, sagt der Stadtplan ("bilder") oder der Block bilder im Skript */
 static void ein_satz(const char *ordner, const char *u)
 {
-	static uint8_t eigen[200000], alt[65000]; static char w[200]; char pfad[4400]; int k, nr, n, m, gibt = 0; DIR *d; struct dirent *e; FILE *f; struct skript_quelle q;
+	static uint8_t alt[65000]; static char w[200]; char pfad[4400], name[16]; int i, k, nr, n, gibt = 0; DIR *d; struct dirent *e; struct skript_quelle q;
 
 	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, u); q.datei = w; q.zeile = 0;
 	if (!(d = opendir(pfad))) return;
 	while ((e = readdir(d))) {
+		const char *s; int passt = 0;
 		if (e->d_name[0] == '.') continue;
 		snprintf(w, sizeof(w), "%s/%s", u, e->d_name);
-		for (nr = 0, k = 0; nr <= ARCHIVE_FILE_OUTRO_XMI && !k; nr++) if (welt_stadtbild(nr) && !strcmp(g_fnames_v302de[nr], e->d_name)) k = nr;
-		if (!k) { hinweis(q, "keine Bilddatei einer Stadt, sie bleibt ungenutzt. Möglich: HOUSE1.NVF bis HOUSE4.NVF, TDIVERSE.NVF, TFLOOR1.NVF, TFLOOR2.NVF, FINGER.NVF, LTURM.NVF"); continue; }
-		gibt++; snprintf(pfad, sizeof(pfad), "%s/%s/%s", ordner, u, e->d_name);
-		n = (f = fopen(pfad, "rb")) ? (int)fread(eigen, 1, sizeof(eigen), f) : 0; if (f) fclose(f);
-		m = lies(k, alt, sizeof(alt));
-		if (n < 3 || n == (int)sizeof(eigen) || (eigen[0] & 0x7f) != 5 || wort(eigen + 1) != wort(alt + 1) || n < 3 + 8 * wort(eigen + 1)) fehler(q, "muss %d Bilder haben wie im Spiel, umwandeln mit python abenteuer/stadtbilder.py", wort(alt + 1));
-		else for (nr = 0; nr < wort(alt + 1); nr++) if (memcmp(eigen + 3 + 8 * nr, alt + 3 + 8 * nr, 4)) { fehler(q, "Bild %d ist %d x %d groß, im Spiel %d x %d", nr, wort(eigen + 3 + 8 * nr), wort(eigen + 5 + 8 * nr), wort(alt + 3 + 8 * nr), wort(alt + 5 + 8 * nr)); break; }
-		if (m <= 0) fehler(q, "die Datei des Spiels fehlt");
+		for (i = 0; !passt && (s = ressourcen_stadtdatei(i)); i++) {
+			const size_t l = strlen(s); char rest;
+			if (strncmp(e->d_name, s, l) || e->d_name[l] != '_' || sscanf(e->d_name + l + 1, "%2d.pn%c", &nr, &rest) != 2 || rest != 'g' || strlen(e->d_name + l + 1) != 6) continue;
+			snprintf(name, sizeof(name), "%s.NVF", s); n = 0;
+			for (k = 0; k <= ARCHIVE_FILE_OUTRO_XMI; k++) if (g_fnames_v302de[k] && !strcmp(g_fnames_v302de[k], name)) { n = lies(k, alt, sizeof(alt)); break; }
+			passt = n >= 3 && nr < wort(alt + 1);
+		}
+		if (passt) gibt++;
+		else hinweis(q, "gehört zu keinem Bild einer Stadt und bleibt ungenutzt. Möglich: HOUSE1_00.png …, TDIVERSE_00.png …, TFLOOR1_00.png, TFLOOR2_00.png …, FINGER_00.png …, LTURM_00.png …, auspacken mit python abenteuer/stadtbilder.py");
 	}
 	closedir(d);
-	if (!gibt) { snprintf(w, sizeof(w), "%s", u); hinweis(q, "Unterordner ohne Bilddatei einer Stadt"); }
+	if (!gibt) { snprintf(w, sizeof(w), "%s", u); hinweis(q, "Unterordner ohne Bilder einer Stadt"); }
 }
 /* Unterordner mit Wandbildern eines Dungeons (bilder marmor "wand")? Dann nur fremde Dateien darin melden, die Bilder prueft daten.c */
 static int wandsatz(const char *ordner, const char *u)
@@ -425,8 +427,7 @@ static void dateien(const char *ordner)
 			for (i = 1; !da && (u = skript_dungeondatei(i)); i++) { snprintf(z, sizeof(z), "%s.json", u); da = !strcmp(z, n); }
 			if (!da) hinweis(q, "keine Zeile im Skript nennt diese Datei");
 		} else if (gleich(p, ".nvf")) {
-			for (i = 0; i <= ARCHIVE_FILE_OUTRO_XMI && !da; i++) if (g_fnames_v302de[i]) { if (!strcmp(g_fnames_v302de[i], n)) da = 2; else if (gleich(g_fnames_v302de[i], n)) da = 1; }
-			if (!da) hinweis(q, "im Spiel gibt es kein Bild mit diesem Namen, die Datei bleibt ungenutzt"); else if (da == 1) hinweis(q, "der Dateiname muss in Großbuchstaben stehen");
+			hinweis(q, "Dateien des Spiels liest es nicht aus dem Abenteuer, nur PNG. Wandbilder: bilder im Dungeon, Bilder einer Stadt: python abenteuer/stadtbilder.py");
 		} else if (gleich(p, ".png")) {
 			const char *pfad; int32_t nr; int k;
 			if ((pfad = ressourcen_karte_pfad()) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;

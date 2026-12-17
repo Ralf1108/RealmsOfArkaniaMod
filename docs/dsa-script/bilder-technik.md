@@ -30,7 +30,7 @@ Ein Bild aus mehreren Teilen teilt sich den Bereich. Ein Vollbild (Abspann, Ende
 
 ## Bildplätze
 
-Ersetzen kann ein Abenteuer heute jede Bilddatei aus `SCHICK.DAT`. Dafür legt es eine gleichnamige Datei in seinen Ordner. Ausnahmen sind Heldenporträts, Intro und Heldenerschaffung. Die Datei gilt dann für das ganze Abenteuer. Je Ort geht ein eigener Satz nur für die Stadtbilder, siehe [Bildersatz einer Stadt](bilder.md#bildersatz-einer-stadt). Bei Dungeons gibt es die Wahl `holz`, `marmor` oder `stein`.
+Ein Abenteuer bringt Bilder nur als PNG mit, nie als Datei des Spiels (`.NVF`, seit 17.12.2026; eine solche Datei im Ordner liest das Spiel nicht, die Prüfung gibt einen Hinweis). Aus den PNG baut das Spiel beim Laden selbst die Datei, die es sonst aus `SCHICK.DAT` liest. Das geht heute für Ortsbilder, Porträts, Gegenstände, die Landkarte, die Wände eines Dungeons (`holz`, `marmor` oder `stein`) und die Bilder einer Stadt, siehe [Bildersatz einer Stadt](bilder.md#bildersatz-einer-stadt). Die übrigen Bildplätze unten sind mögliche Erweiterungen.
 
 Ortsbilder und Porträts ersetzt man besser nicht, sondern ergänzt sie als PNG, siehe unten.
 
@@ -99,7 +99,7 @@ Das Wüstengrab (`abenteuer/sonnenkoenig`) nutzt das. Seine Bilder malt `abenteu
 
 **Geprüft:** Aus den 58 PNG des Wüstengrabs baut das Spiel eine Datei, die Punkt für Punkt dieselben Farben zeigt wie die frühere `MARBLESL.NVF` (`pruefe.mjs --daten`), die Lösung läuft durch den Dungeon. **Nicht geprüft:** `holz` und `stein` mit eigenen Bildern im Spiel angesehen.
 
-**Der ältere Weg, ohne PNG:** Eine Datei mit dem Namen des Originals im Ordner des Abenteuers (`MARBLESL.NVF` zu `bilder marmor`) ersetzt den Satz aus `SCHICK.DAT` für alle Dungeons mit diesem Wort. Der Name muss so heißen, weil das Spiel die Wandbilder über die Nummer der Datei in `SCHICK.DAT` lädt (Nummer 181 Holz, 182 Stein, 183 Marmor, `seg028.c`), nicht über einen Namen. Auf diesem Weg dürfen die Bilder auch größer sein als im Spiel.
+Das Spiel lädt die Wandbilder über die Nummer der Datei in `SCHICK.DAT` (181 Holz, 182 Stein, 183 Marmor, `seg028.c`), nicht über einen Namen. Darum heißt die gebaute Datei im Speicher wie die des Originals. Eine gleichnamige Datei im Ordner des Abenteuers gilt seit 17.12.2026 nicht mehr.
 
 Aufbau der Datei, alle Zahlen Little Endian:
 

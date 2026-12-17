@@ -2,7 +2,7 @@
 
 Für Entwickler. Orte und Wege schreiben: [dsa-script/welt.md](dsa-script/welt.md).
 
-Stand 16.12.2026: Orte, Wege, Kreuzungen, Städte und Dungeons mit Namen laufen, zu sehen in `abenteuer/suedweg/`. Ziel: Ein Abenteuer spielt irgendwo in Aventurien, nicht in Thorwal.
+Stand 17.12.2026: Orte, Wege, Kreuzungen, Städte und Dungeons mit Namen laufen, zu sehen in `abenteuer/suedweg/`. Ziel: Ein Abenteuer spielt irgendwo in Aventurien, nicht in Thorwal.
 
 ## Was bleibt fest, was gehört dem Abenteuer
 
@@ -27,7 +27,9 @@ Sprache und Stadtpläne: [dsa-script/welt.md](dsa-script/welt.md).
 | 3. Stadtplan aus JSON, `stelle` im Ort | `Nativ/abenteuer/daten.c` | **fertig** |
 | 4. Landkarte aus `.png`, Ausschnitt folgt der Gruppe | `welt_karte()` nach `load_map()`, Umwandlung in `ressourcen.c` | **eigene Karte fertig** (15.12., im Browser gesehen), Ausschnitt offen |
 | 5. Testabenteuer, automatisch durchgespielt | `abenteuer/suedweg/` | **fertig** |
-| 6. Thorwal-Namen nach `intern.md`, 1.0 festschreiben | `befehle.txt` | **fertig** (16.12.): öffentlich war schon nichts Thorwal-Eigenes mehr, 1.0 festgeschrieben |
+| 6. Thorwal-Namen nach `intern.md` | `befehle.txt` | **fertig** (16.12.): öffentlich ist nichts Thorwal-Eigenes mehr. Die Sprache bleibt bei 0.9, bis der Nutzer 1.0 freigibt |
+| 7. Bilder einer Stadt (Häuser, Himmel, Boden) als PNG | `daten.c` baut daraus beim Laden die Dateien des Spiels (`ressourcen_stadtbilder()` in `ressourcen.c`), NVF-Dateien im Abenteuer liest das Spiel nicht mehr | **fertig** (17.12.), geprüft Byte für Byte gegen die NVF-Dateien von Al'Anfa |
+| 8. Seewege und Häfen eigener Welten | | offen |
 
 ## Im Code gelesen, nicht ausprobiert
 

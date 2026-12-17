@@ -82,17 +82,11 @@ const char *abenteuer_suchen(const char *name, const char *neben)
 	return NULL;
 }
 
-/* Lesbar geoeffnete Datei aus dem Ordner des Abenteuers oder -1 */
+/* Lesbar geoeffnete Datei, die das Abenteuer gebaut hat, oder -1 */
 int abenteuer_datei(const char *name, uint32_t *laenge)
 {
-	char pfad[4400]; int h;
-
 	if (!ordner[0]) return -1;
-	if ((h = daten_datei(name, laenge)) != -1) return h;
-	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, name);
-	if ((h = open(pfad, O_RDONLY | O_BINARY)) == -1) return -1;
-	*laenge = (uint32_t)lseek(h, 0, SEEK_END); lseek(h, 0, SEEK_SET);
-	return h;
+	return daten_datei(name, laenge);	/* nur was das Abenteuer aus JSON und PNG gebaut hat, keine Dateien des Spiels aus seinem Ordner */
 }
 
 /* Traegt die eigenen Kaempfe in die Arbeitskopie der Kampfliste ein */

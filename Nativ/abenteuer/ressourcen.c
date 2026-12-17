@@ -125,6 +125,115 @@ const char *ressourcen_wandbilder(const char *ordner, int stil, uint8_t **nvf, i
 	datei[0] = 0; *nvf = z; *laenge = ort; return NULL;
 }
 
+/* ---------- Bilder einer Stadt als PNG mit Farbtabelle: <ordner>/HOUSE1_00.png ... ----------
+ * Wie python abenteuer/stadtbilder.py: Es zaehlt die Nummer jeder Farbe, nicht ihr Aussehen (Gebaeude 0x80 bis 0x9f, Himmel 0xa0 bis 0xbf,
+ * Boden 0x00 bis 0x1f). Zahl und Groesse der Bilder wie in der Datei des Spiels. Die Farben selbst stehen in TDIVERSE_00.png (0x80 bis 0xbf)
+ * und TFLOOR2_00.png (0x00 bis 0x1f); fehlt eine davon, bleiben die des Spiels. Daraus entsteht dieselbe Datei wie HOUSE1.NVF: Art 5,
+ * zeilenweise gepackt (0x7f, Anzahl, Farbe). */
+static uint32_t gross_endian(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
+/* PNG mit Farbtabelle: die Nummern der Bildpunkte, je einer ein Byte, und die Farbtabelle (768 Bytes, 0 bis 255). NULL = Fehler in meldung */
+static uint8_t *lies_nummern(const char *pfad, int *b, int *h, uint8_t *farben)
+{
+	FILE *f = fopen(pfad, "rb"); long n; uint8_t *d, *z = NULL, *bild = NULL, *idat = NULL; int tiefe = 0, art = -1, platz = 0, idat_n = 0, roh_n, zeile, x, y; size_t o = 8;
+
+	*b = *h = 0;
+	if (!f) { snprintf(meldung, sizeof(meldung), "lässt sich nicht öffnen"); return NULL; }
+	fseek(f, 0, SEEK_END); n = ftell(f); rewind(f);
+	if (n < 8 || !(d = malloc((size_t)n))) { fclose(f); snprintf(meldung, sizeof(meldung), "ist leer"); return NULL; }
+	n = (long)fread(d, 1, (size_t)n, f); fclose(f);
+	if (n < 8 || memcmp(d, "\x89PNG\r\n\x1a\n", 8)) { free(d); snprintf(meldung, sizeof(meldung), "ist kein PNG"); return NULL; }
+	if (farben) memset(farben, 0, 768);
+	while (o + 12 <= (size_t)n) {
+		const uint32_t l = gross_endian(d + o); const uint8_t *const c = d + o + 8;
+		if (o + 12 + l > (size_t)n) break;
+		if (!memcmp(d + o + 4, "IHDR", 4) && l >= 13) { *b = (int)gross_endian(c); *h = (int)gross_endian(c + 4); tiefe = c[8]; art = c[9]; if (c[12]) art = -2; }
+		else if (!memcmp(d + o + 4, "PLTE", 4) && farben) memcpy(farben, c, l < 768 ? l : 768);
+		else if (!memcmp(d + o + 4, "IDAT", 4)) {
+			if (idat_n + (int)l > platz) { uint8_t *neu = realloc(idat, (size_t)(platz = 2 * (idat_n + (int)l))); if (!neu) abort(); idat = neu; }
+			memcpy(idat + idat_n, c, l); idat_n += (int)l;
+		}
+		o += 12 + l;
+	}
+	free(d);
+	if (art == -2) { free(idat); snprintf(meldung, sizeof(meldung), "ist mit Zeilensprung gespeichert (interlaced), das geht nicht. Ohne Zeilensprung speichern"); return NULL; }
+	if (art != 3 || (tiefe != 1 && tiefe != 2 && tiefe != 4 && tiefe != 8) || *b <= 0 || *h <= 0 || *b > 4096 || *h > 4096) {
+		free(idat); snprintf(meldung, sizeof(meldung), "braucht eine Farbtabelle (PNG mit Palette), denn es zählen die Nummern der Farben. Auspacken mit: python abenteuer/stadtbilder.py auspacken <Ordner>"); return NULL;
+	}
+	zeile = (*b * tiefe + 7) / 8;
+	if (!idat || !(z = (uint8_t *)stbi_zlib_decode_malloc((const char *)idat, idat_n, &roh_n)) || roh_n < (zeile + 1) * *h) { free(idat); free(z); snprintf(meldung, sizeof(meldung), "ist kein lesbares PNG"); return NULL; }
+	free(idat);
+	for (y = 0; y < *h; y++) {	/* Filter zurueckrechnen, ein Byte je Bildpunkt beim Vergleich */
+		uint8_t *const r = z + y * (zeile + 1) + 1; const uint8_t *const v = y ? z + (y - 1) * (zeile + 1) + 1 : NULL; const int filter = r[-1];
+		for (x = 0; x < zeile; x++) {
+			const int a = x ? r[x - 1] : 0, u = v ? v[x] : 0, c = x && v ? v[x - 1] : 0;
+			switch (filter) {
+			case 1: r[x] = (uint8_t)(r[x] + a); break;
+			case 2: r[x] = (uint8_t)(r[x] + u); break;
+			case 3: r[x] = (uint8_t)(r[x] + (a + u) / 2); break;
+			case 4: { const int p0 = a + u - c, pa = abs(p0 - a), pb = abs(p0 - u), pc = abs(p0 - c); r[x] = (uint8_t)(r[x] + (pa <= pb && pa <= pc ? a : pb <= pc ? u : c)); break; }
+			}
+		}
+	}
+	if (!(bild = malloc((size_t)(*b * *h)))) abort();
+	for (y = 0; y < *h; y++) for (x = 0; x < *b; x++) {
+		const uint8_t *const r = z + y * (zeile + 1) + 1; const int bit = x * tiefe;
+		bild[y * *b + x] = (uint8_t)(tiefe == 8 ? r[x] : r[bit >> 3] >> (8 - tiefe - (bit & 7)) & ((1 << tiefe) - 1));
+	}
+	free(z); return bild;
+}
+static const struct { char name[10]; int farben, ab; } stadtdatei[9] = {	/* Farben am Ende der Datei, so viele wie im Spiel, ab dieser Nummer */
+	{ "HOUSE1", 0, 0 }, { "HOUSE2", 0, 0 }, { "HOUSE3", 0, 0 }, { "HOUSE4", 0, 0 }, { "TDIVERSE", 64, 0x80 }, { "TFLOOR1", 32, 0 }, { "TFLOOR2", 32, 0 }, { "FINGER", 0, 0 }, { "LTURM", 64, 0x80 }
+};
+const char *ressourcen_stadtdatei(int i) { return i >= 0 && i < 9 ? stadtdatei[i].name : NULL; }
+const char *ressourcen_stadtbilder(const char *ordner, int i, const uint8_t *alt, int32_t alt_n, uint8_t **nvf, int32_t *laenge, char *datei, size_t platz)
+{
+	char pfad[4400]; FILE *f; int k, n, y, b, h; int32_t o, ende = 0, platz_z; uint8_t *z, *bild, farben[768];
+
+	*nvf = NULL; *laenge = 0;
+	snprintf(datei, platz, "%s_00.png", stadtdatei[i].name); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, datei);
+	if (!(f = fopen(pfad, "rb"))) { datei[0] = 0; return NULL; }	/* keine eigenen: die des Spiels */
+	fclose(f);
+	if (alt_n < 3 || (alt[0] & 0x7f) != 5) { snprintf(meldung, sizeof(meldung), "die Datei %s.NVF des Spiels fehlt", stadtdatei[i].name); return meldung; }
+	n = alt[1] | alt[2] << 8;
+	for (k = 0, platz_z = 3 + 8 * n + 2 + 3 * 64; k < n; k++) platz_z += 3 * ((alt[3 + 8 * k] | alt[4 + 8 * k] << 8) + 1) * (alt[5 + 8 * k] | alt[6 + 8 * k] << 8);	/* schlimmster Fall beim Packen */
+	if (!(z = calloc((size_t)platz_z, 1))) abort();
+	z[0] = 5; z[1] = (uint8_t)n; z[2] = (uint8_t)(n >> 8); o = 3 + 8 * n;
+	for (k = 0; k < n; k++) {
+		const int w = alt[3 + 8 * k] | alt[4 + 8 * k] << 8, hh = alt[5 + 8 * k] | alt[6 + 8 * k] << 8; const int32_t start = o;
+		ende += (int32_t)(alt[7 + 8 * k] | alt[8 + 8 * k] << 8 | alt[9 + 8 * k] << 16);
+		snprintf(datei, platz, "%s_%02d.png", stadtdatei[i].name, k); snprintf(pfad, sizeof(pfad), "%s/%s", ordner, datei);
+		if (!(bild = lies_nummern(pfad, &b, &h, NULL))) { free(z); if (!strcmp(meldung, "lässt sich nicht öffnen")) snprintf(meldung, sizeof(meldung), "fehlt. %s hat %d Bilder, %s_00.png bis %s_%02d.png", stadtdatei[i].name, n, stadtdatei[i].name, stadtdatei[i].name, n - 1); return meldung; }
+		if (b != w || h != hh) { snprintf(meldung, sizeof(meldung), "ist %d x %d groß, im Spiel %d x %d", b, h, w, hh); free(bild); free(z); return meldung; }
+		for (y = 0; y < hh; y++) {	/* das Spiel entpackt zeilenweise, kein Lauf ueber das Zeilenende */
+			const uint8_t *const p = bild + y * w; int x = 0, m;
+			while (x < w) {
+				for (m = 1; x + m < w && p[x + m] == p[x] && m < 255; m++) { }
+				if (m > 3 || p[x] == 0x7f) { z[o++] = 0x7f; z[o++] = (uint8_t)m; z[o++] = p[x]; } else { memset(z + o, p[x], (size_t)m); o += m; }
+				x += m;
+			}
+		}
+		free(bild);
+		z[3 + 8 * k] = (uint8_t)w; z[4 + 8 * k] = (uint8_t)(w >> 8); z[5 + 8 * k] = (uint8_t)hh; z[6 + 8 * k] = (uint8_t)(hh >> 8);
+		z[7 + 8 * k] = (uint8_t)(o - start); z[8 + 8 * k] = (uint8_t)((o - start) >> 8); z[9 + 8 * k] = (uint8_t)((o - start) >> 16); z[10 + 8 * k] = 0;
+	}
+	if (stadtdatei[i].farben) {
+		const int m = stadtdatei[i].farben; const char *const quelle = m == 64 ? "TDIVERSE_00.png" : "TFLOOR2_00.png"; int eigene;
+		z[o++] = (uint8_t)m; z[o++] = 0;
+		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, quelle);
+		eigene = (f = fopen(pfad, "rb")) != NULL; if (f) fclose(f);
+		if (eigene) {
+			if (!(bild = lies_nummern(pfad, &b, &h, farben))) { snprintf(datei, platz, "%s", quelle); free(z); return meldung; }
+			free(bild);
+			for (k = 0; k < 3 * m; k++) z[o++] = (uint8_t)(farben[stadtdatei[i].ab * 3 + k] >> 2);
+		} else {	/* die Farben des Spiels: hinter den Bildern */
+			const int32_t q = 3 + 8 * n + ende + 2;
+			if (q + 3 * m > alt_n) { snprintf(datei, platz, "%s_00.png", stadtdatei[i].name); snprintf(meldung, sizeof(meldung), "die Farben der Datei %s.NVF des Spiels fehlen", stadtdatei[i].name); free(z); return meldung; }
+			memcpy(z + o, alt + q, (size_t)(3 * m)); o += 3 * m;
+		}
+	}
+	datei[0] = 0; *nvf = z; *laenge = o; return NULL;
+}
+
 /* Portraet: 1024 Bytes nach ziel, Farben 0x20 bis 0x3f. 0 = Fehler in meldung */
 static int kopf(const char *pfad, uint8_t *ziel)
 {
