@@ -462,6 +462,9 @@ const Editor = (() => {
     infoNeu();
     try { if (opt.spieldaten) { let exe = null; try { exe = M.FS.readFile(opt.spieldaten.replace(/SCHICK\.DAT$/, 'SCHICKM.EXE')); } catch { /* ohne Tabellen */ } DSAKern.spielDaten(M.FS.readFile(opt.spieldaten), exe); } } catch { /* ohne SCHICK.DAT keine Texte der Schicksalsklinge */ }
     ed = monaco.editor.create($('ed-monaco'), { theme: 'dsa', automaticLayout: true, fontSize: 14, minimap: { enabled: false }, tabSize: 2, insertSpaces: true, detectIndentation: false, wordWrap: 'on', scrollBeyondLastLine: false, editContext: false, unicodeHighlight: { ambiguousCharacters: false } });
+    // Die Hilfe neben der Vorschlagsliste von Anfang an zeigen. Monaco merkt sich das nur im Speicher der Seite
+    // (Schlüssel expandSuggestionDocs), ohne öffentliche Einstellung, darum über das Widget. Strg+Leertaste klappt sie weiter zu.
+    try { ed.getContribution('editor.contrib.suggestController').widget.value._setDetailsVisible(true); } catch (e) { console.warn('Hilfe neben den Vorschlägen:', e); }
     ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, speichern);
     ed.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.LeftArrow, zurueck);
     ed.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.RightArrow, vor);

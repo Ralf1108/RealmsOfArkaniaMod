@@ -175,6 +175,8 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.waitForSelector('.suggest-widget.visible', { timeout: 5000 }).catch(() => {});
   const vorschlaege = await p.$$eval('.suggest-widget.visible .monaco-list-row', L => L.map(r => r.getAttribute('aria-label') || r.textContent));
   pruefe(vorschlaege.some(v => /^ausgabe/.test(v)), 'Vorschläge nach "ausga": ' + vorschlaege.slice(0, 3).join(' | '));
+  const neben = await p.waitForFunction(() => { const d = document.querySelector('.suggest-details-container .suggest-details'); return d && d.offsetWidth > 0 && d.textContent.trim().length > 10 ? d.textContent.trim().slice(0, 60) : null; }, null, { timeout: 5000 }).then(h => h.jsonValue()).catch(() => null);
+  pruefe(neben, 'Hilfe neben den Vorschlägen gleich offen: ' + neben);
   await bild('vorschlaege');
   await p.keyboard.press('Escape');
   pruefe(/●/.test(await p.textContent('#ed-dateien')), 'geänderte Datei ist markiert');

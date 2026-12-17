@@ -27,7 +27,7 @@ Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alle
 - **Suchen:** das Feld oben sucht in allen Dateien (Enter, Strg+Umschalt+F). Ein Klick auf einen Treffer öffnet die Stelle.
 - **Vorlagen:** am Anfang einer Zeile `ort`, `stelle`, `dungeon`, `wenn` … tippen und die Vorlage aus der Liste wählen, wie in VS Code.
 
-Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Das Speichern schreibt `meta/nutzung.json` hier wie in VS Code neu und legt sie an, wenn sie fehlt. Nur in VS Code und in der Konsole: der Vergleich mit `versionen.json`. Nur in der Konsole: die Übersicht `--nutzung` als Text.
+Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Neben der Vorschlagsliste steht gleich die Hilfe zum markierten Eintrag, Strg+Leertaste klappt sie zu und wieder auf. Das Speichern schreibt `meta/nutzung.json` hier wie in VS Code neu und legt sie an, wenn sie fehlt. Nur in VS Code und in der Konsole: der Vergleich mit `versionen.json`. Nur in der Konsole: die Übersicht `--nutzung` als Text.
 
 ## Regeln beim Neuladen
 

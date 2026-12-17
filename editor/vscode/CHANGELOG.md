@@ -2,7 +2,7 @@
 
 ## Noch nicht herausgegeben
 
-- Vorschlagsliste: Der markierte Name (`monster.oger`, `gegenstände.seil`, eigene Namen aus `nenne`) zeigt rechts daneben dieselbe Hilfe wie die Maus darüber, mit Werten und Bildern aus den Spieldateien. Sieht man nur die Namen, blendet Strg+Leertaste (noch einmal) die Hilfe ein. Auch im Editor im Browser.
+- Vorschlagsliste: Der markierte Name (`monster.oger`, `gegenstände.seil`, eigene Namen aus `nenne`) zeigt rechts daneben dieselbe Hilfe wie die Maus darüber, mit Werten und Bildern aus den Spieldateien. Sieht man nur die Namen, blendet Strg+Leertaste (noch einmal) die Hilfe ein, VS Code merkt sich das. Im Editor im Browser ist die Hilfe neben der Liste gleich offen.
 - Neu: `nenne mein_oger = monster.oger` gibt einem Ding des Spiels einen eigenen Namen. Er bekommt dieselbe Hilfe mit Bild und dieselbe Prüfung wie der Name des Spiels und zählt in `nutzung.json` mit. **Bruch:** `zahl` nimmt nur noch Zahlen, `zahl x = monster.oger` meldet die Prüfung und nennt `nenne`. Die Vorlage benutzt `nenne` in `skripte/spielressourcen.abt`.
 - **Bruch: `andere/test.json` heißt `andere/tests.json`.** Darin stehen mehrere Tests. Liegt noch eine `test.json` da, sagt das Werkzeug beim Durchspielen, wie sie heißen muss.
 - Vorlage: `hilfe_ansehen.abt` heißt jetzt `skripte/spielressourcen.abt` und wird geladen. Statt Kommentaren gibt sie Namen des Spiels mit `nenne` eigene Namen, mit Farbe und Hilfe im Editor, je Gruppe ein Beispiel, wie man sie benutzt.
