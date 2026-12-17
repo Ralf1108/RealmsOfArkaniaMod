@@ -111,16 +111,19 @@ static void ein_dungeon(int d)
 		}
 	}
 	for (i = 0; skript_eintrag(i, &art, &f, &q); i++) if (art == EV_dungeon_stelle && f >> 16 == d) {
+		const int ohne = skript_eintrag_ohne_weg(i);
 		e = f >> 12 & 15; x = f >> 8 & 15; y = f & 15; stellen++;
 		if (e >= g.ebenen) fehler(q, "stelle: Ebene %d gibt es nicht, der Dungeon hat %d", e, g.ebenen);
 		else if (!begehbar(e, x, y)) fehler(q, "stelle: das Feld %d,%d,%d kann niemand betreten", e, x, y);
-		else if (!g.erreicht[e][y * 16 + x]) hinweis(q, "stelle: zum Feld %d,%d,%d führt vom Eingang kein Weg", e, x, y);
+		else if (!g.erreicht[e][y * 16 + x]) { if (!ohne) hinweis(q, "stelle: zum Feld %d,%d,%d führt vom Eingang kein Weg", e, x, y); }
+		else if (ohne) hinweis(q, "stelle: ohne_weg ist hier unnötig, zum Feld %d,%d,%d führt vom Eingang ein Weg", e, x, y);
 	}
 	for (i = 0; (t = skript_truhe(i)); i++) if (t->dungeon == d) {
 		e = t->feld >> 12 & 15; x = t->feld >> 8 & 15; y = t->feld & 15;
 		if (e >= g.ebenen) fehler(t->q, "truhe: Ebene %d gibt es nicht, der Dungeon hat %d", e, g.ebenen);
 		else if (art_(e, x, y) != DNG_TILE_CHEST) { if (name) fehler(t->q, "truhe: auf Feld %d,%d,%d steht in der Karte keine Truhe (C)", e, x, y); }
-		else if (!nah(e, x, y)) hinweis(t->q, "truhe: zum Feld %d,%d,%d führt vom Eingang kein Weg", e, x, y);
+		else if (!nah(e, x, y)) { if (!t->ohne_weg) hinweis(t->q, "truhe: zum Feld %d,%d,%d führt vom Eingang kein Weg", e, x, y); }
+		else if (t->ohne_weg) hinweis(t->q, "truhe: ohne_weg ist hier unnötig, zum Feld %d,%d,%d führt vom Eingang ein Weg", e, x, y);
 	}
 	if (!name) return;	/* der Rest nur fuer eigene Karten */
 	for (e = 0; e < g.ebenen; e++) for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) {
@@ -231,9 +234,11 @@ static void welt(void)
 	while (neu) for (neu = 0, i = 1; (w = skript_landweg(i)); i++) if (da[w->von] != da[w->nach]) { da[w->von] = da[w->nach] = 1; neu = 1; }
 	for (i = 0; (a = skript_aufruf(i)); i++) if (!strcmp(a->befehl, "dungeon_betreten")) dungeon = 1;	/* dann darf eine Kreuzung auch nur zum Dungeon fuehren */
 	for (i = 1; (o = skript_ort(i)); i++) {
-		int n = 0; for (j = 1; (w = skript_landweg(j)); j++) n += w->von == i || w->nach == i;
-		if (!da[i]) hinweis(o->q, "nach %s führt vom Beginn kein Weg", o->name);
-		else if (o->kreuzung && n == 1 && !(dungeon && skript_hat_genau(EV_kreuzung_ankunft, i))) hinweis(o->q, "an der Kreuzung %s gibt es nur einen Weg, dort geht es nicht weiter", o->name);
+		int n = 0, sack; for (j = 1; (w = skript_landweg(j)); j++) n += w->von == i || w->nach == i;
+		sack = o->kreuzung && n == 1 && !(dungeon && skript_hat_genau(EV_kreuzung_ankunft, i));
+		if (o->ohne_weg) { if (da[i] && !sack) hinweis(o->q, "ohne_weg ist hier unnötig, nach %s führt ein Weg%s", o->name, o->kreuzung ? " und weiter" : ""); }
+		else if (!da[i]) hinweis(o->q, "nach %s führt vom Beginn kein Weg", o->name);
+		else if (sack) hinweis(o->q, "an der Kreuzung %s gibt es nur einen Weg, dort geht es nicht weiter", o->name);
 	}
 }
 

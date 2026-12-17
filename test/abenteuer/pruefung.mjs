@@ -6,6 +6,18 @@ const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei,
 const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF;
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
 const MU = (datei, ...tausch) => ({ von: 'muehle', datei, tausch });
+// grab.json mit vermauertem Gang: zur Truhe 0,8,1 führt vom Eingang kein Weg
+const GRAB_ZU = { 'grab.json': fs.readFileSync(path.join(WURZEL, 'abenteuer/sonnenkoenig/grab.json'), 'utf8').replace('"###.####.###.o.#"', '"###.########.o.#"') };
+const OHNE_WEG = [
+  ['Truhe ohne Weg', { von: 'sonnenkoenig', neu: GRAB_ZU }, H + 'start.abt, Zeile 158: truhe: zum Feld 0,8,1 führt vom Eingang kein Weg'],
+  ['Truhe ohne_weg', { von: 'sonnenkoenig', neu: GRAB_ZU, datei: start, tausch: ['  truhe 0,8,1\n', '  truhe 0,8,1\n    ohne_weg   # Absicht\n'] }, GUT],
+  ['Truhe ohne_weg unnötig', G(start, '  truhe 0,8,1\n', '  truhe 0,8,1\n    ohne_weg\n'), H + 'start.abt, Zeile 158: truhe: ohne_weg ist hier unnötig, zum Feld 0,8,1 führt vom Eingang ein Weg'],
+  ['stelle ohne_weg unnötig', G(start, '  stelle eingang einmal\n', '  stelle eingang einmal\n    ohne_weg\n'), 'stelle: ohne_weg ist hier unnötig'],
+  ['ohne_weg in bei', zeile('ohne_weg'), F + 'start.abt, Zeile 6: ohne_weg gibt es nur in stelle, truhe, ort und kreuzung'],
+  ['Ort ohne_weg', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n  ohne_weg\n\nkreuzung galgenberg'), '1 Fehler, 3 Hinweise'],   // wie „Ort abgeschnitten“, nur ohne dessen Hinweis
+  ['Sackgasse ohne_weg', S(start, 'von galgenberg nach thorwal 1', 'von flomersheim 2 nach thorwal 1', 'kreuzung galgenberg namen.galgenberg, 238, 185\n', 'kreuzung galgenberg namen.galgenberg, 238, 185\n  ohne_weg\n'), GUT],
+  ['Kreuzung ohne_weg unnötig', S(start, 'kreuzung galgenberg namen.galgenberg, 238, 185\n', 'kreuzung galgenberg namen.galgenberg, 238, 185\n  ohne_weg\n'), H + 'start.abt, Zeile 23: ohne_weg ist hier unnötig, nach galgenberg führt ein Weg und weiter'],
+];
 // kleines PNG, farben = Zahl verschiedener Farben (Graustufen und Rot)
 import zlib from 'node:zlib';
 const png = (b, h, farben = 2) => {
@@ -222,6 +234,7 @@ const FAELLE = [
   ['Kampf ungenutzt', { ...G(start), neu: { 'kaempfe.json': fs.readFileSync(path.join(WURZEL, 'docs/dsa-script/daten.md'), 'utf8').match(/```json\n(\{\s*"kämpfe"[\s\S]*?)```/)[1].replace('"nummer": 24', '"nummer": 25') } }, H + 'kaempfe.json, Zeile 3: Kampf 25 hat kein feld, und das Skript beginnt ihn nie'],
 ];
 export function pruefung() {
+  FAELLE.push(...OHNE_WEG);
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'dsa-pruefung-')), ziele = FAELLE.map((_, i) => path.join(ordner, 'fall' + i)); let schlecht = 0;
   const melde = (name, ...t) => { schlecht++; console.log(`FEHLER ${name}:\n  ${t.join('\n  ')}`); };
   FAELLE.forEach(([name, f], i) => {

@@ -16,6 +16,8 @@ DSA Script ist noch nicht veröffentlicht. Die Fassung heißt deshalb 0.9 und da
 
 Zuletzt geändert (17.12.2026): sechs Ortsbilder heißen jetzt nach dem, was sie zeigen: `bilder.heiler` → `bilder.herberge`, `bilder.feilscher` → `bilder.heiler`, `bilder.wirt` → `bilder.hausbewohner`, `bilder.boronstempel` → `bilder.altar_des_namenlosen`, `bilder.schlägerei` → `bilder.orkangriff`, `bilder.löwe_geflügelt` → `bilder.greif`. Die Nummern sind gleich geblieben.
 
+Neu am 17.12.2026: `ohne_weg` in `truhe`, `stelle`, `ort` und `kreuzung` sagt der Prüfung, dass kein Weg dorthin Absicht ist ([sprache.md](sprache.md#ohne_weg-kein-weg-ist-absicht)).
+
 Auch am 17.12.2026: Bilder einer Stadt liegen als PNG im Unterordner (`HOUSE1_00.png` …), Dateien des Spiels (`.NVF`) im Abenteuer liest das Spiel nicht mehr. Umstellen: `python abenteuer/stadtbilder.py auspacken <Ordner> <Ordner mit den NVF-Dateien>`, danach die NVF-Dateien löschen.
 
 Was es heute gibt, steht in [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und [sprache.md](sprache.md).

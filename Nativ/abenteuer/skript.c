@@ -26,7 +26,7 @@ enum { OP_ZAHL, OP_LOKAL, OP_SETZE_LOKAL, OP_MERKER, OP_SETZE_MERKER, OP_WEG, OP
 
 static int32_t *code; static int code_n, code_max;
 /* naechster = Nummer + 1 des naechsten Blocks zum selben Ereignis, folge = steht hinter einem anderen, einmal = Nummer + 1 der eigenen Variablen, die sich das merkt */
-static struct eintrag { int art, schluessel, start, parameter, lokale, datei, zeile, naechster, folge, einmal, streng; } *eintraege; static int eintrag_n, eintrag_max;
+static struct eintrag { int art, schluessel, start, parameter, lokale, datei, zeile, naechster, folge, einmal, streng, ohne_weg; } *eintraege; static int eintrag_n, eintrag_max;
 static struct { char *name; int eintrag, parameter, benutzt; } *funktionen; static int funktion_n;
 static struct { char *name; int merker, benutzt, gelesen, gesetzt; struct skript_quelle q; } *aliase; static int alias_n, alias_treffer;
 static struct { char *name; int32_t wert; } *konstanten; static int konstante_n;
@@ -369,6 +369,7 @@ static struct { char name[64]; int32_t text; char *grund, *roh, *roh_grund; int 
 static int text_art;	/* 0 = texte, 1 = namen */
 static int texte_da;	/* das Abenteuer, das gerade geladen wird, hat texte_de.json oder namen.json: Texte direkt im Skript sind dann ein Hinweis */
 static int block_art = -1;	/* Ereignis des Blocks, der gerade uebersetzt wird */
+static int block_eintrag = -1;	/* und sein Eintrag, fuer ohne_weg */
 static const char *const textdatei[] = { "texte_de.json", "namen.json" }, *const textvorsatz[] = { "texte.", "namen." };
 static char *textordner[16]; static int textordner_n; static char sprache[8] = "de";
 static int text_modus, text_ordner;	/* 0 = anlegen (de), 1 = ersetzen, 2 = nur pruefen */
@@ -691,6 +692,10 @@ static void anweisung(void)
 {
 	char name[64]; int i;
 	if (tok != T_NAME) fehler("hier sollte eine Anweisung stehen");
+	if (nimm("ohne_weg")) {	/* nur fuer die Pruefung: zu dieser Stelle fuehrt erst im Spiel ein Weg */
+		if (block_art != EV_dungeon_stelle || block_eintrag < 0) fehler("ohne_weg gibt es nur in stelle, truhe, ort und kreuzung");
+		eintraege[block_eintrag].ohne_weg = 1; zeilenende(); return;
+	}
 	schreib(OP_ZEILE); schreib(zeile);
 	if (nimm("wenn")) {
 		int ende = 0, s;
@@ -787,7 +792,7 @@ static int eintrag_neu(int art, int schluessel, int mehrfach)	/* mehrfach = weit
 static void eintrag_block(int e)
 {
 	int i;
-	eintraege[e].start = code_n; eintraege[e].datei = datei_n - 1; lokal_max = lokal_n; schleife_ende = schleife_anfang = -1; block_art = eintraege[e].art;
+	eintraege[e].start = code_n; eintraege[e].datei = datei_n - 1; lokal_max = lokal_n; schleife_ende = schleife_anfang = -1; block_art = eintraege[e].art; block_eintrag = e;
 	eintraege[e].streng = !intern_frei; block_sonst = eintraege[e].art < EV_ZAHL ? skript_ereignisarten[eintraege[e].art].sonst : 0;
 	block(); schreib(OP_ZAHL); schreib(block_sonst); schreib(OP_ZURUECK);
 	for (i = eintraege[e].parameter; i < lokal_n; i++) if (!lokale[i].gelesen && lokale[i].name[0] != ' ') {
@@ -857,7 +862,8 @@ static void truhe_block(int d)
 		else if (nimm("ap")) t.ap = zahl_von_bis("ap", 0, 30000);
 		else if (nimm("geld")) t.geld = zahl_von_bis("geld", 0, 1000000);
 		else if (nimm("proviant")) t.proviant = zahl_von_bis("proviant", 0, 1000);
-		else fehler("in einer Truhe gibt es nur öffnen, falle, beute, inhalt, schloss, ap, geld und proviant");
+		else if (nimm("ohne_weg")) { t.ohne_weg = 1; zeilenende(); }
+		else fehler("in einer Truhe gibt es nur öffnen, falle, beute, inhalt, schloss, ap, geld, proviant und ohne_weg");
 	}
 	blockende(); for (w = 0; w < truhe_alt; w++) if (truhen[w].dungeon == d && truhen[w].feld == f) { truhen[w] = t; return; }
 	truhen = groesser(truhen, truhe_n, sizeof(*truhen)); truhen[truhe_n++] = t;
@@ -1200,7 +1206,8 @@ static void ort_block(int kreuzung)
 			} else if (!kreuzung && nimm("bilder")) {	/* welcher Bildersatz gerade gilt: zurueck "ordner", "" = die des Spiels, ohne zurueck der aus dem Stadtplan */
 				if (skript_hat_genau(EV_ort_bilder, nr)) fehler("bilder steht für diesen Ort schon da"); eintrag_block(eintrag_neu(EV_ort_bilder, nr, 0));
 			} else if (kreuzung && nimm("ankunft")) eintrag_block(eintrag_neu(EV_kreuzung_ankunft, nr, 0));
-			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft, nicht %s" : "in einem Ort gibt es nur plan, stelle, gebäude und bilder, nicht %s", tok_text);
+			else if (nimm("ohne_weg")) { o->ohne_weg = 1; zeilenende(); }
+			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft und ohne_weg, nicht %s" : "in einem Ort gibt es nur plan, stelle, gebäude, bilder und ohne_weg, nicht %s", tok_text);
 		}
 		blockende();
 	}
@@ -1633,6 +1640,7 @@ int skript_eintrag(int nr, int *art, int *schluessel, struct skript_quelle *s)
 	if ((nr += eintrag_alt) >= eintrag_n) return 0;
 	*art = eintraege[nr].art; *schluessel = eintraege[nr].schluessel; s->datei = dateien[eintraege[nr].datei]; s->zeile = eintraege[nr].zeile; return 1;
 }
+int skript_eintrag_ohne_weg(int nr) { return (nr += eintrag_alt) < eintrag_n && eintraege[nr].ohne_weg; }
 void skript_ungenutztes(void)
 {
 	int i;

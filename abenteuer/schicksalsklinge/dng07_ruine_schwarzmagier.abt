@@ -150,6 +150,7 @@ dungeon 7
     feld_davor = hier
 
   truhe 2,8,5
+    ohne_weg   # erreichbar über die Treppe, die das Skript erst einbaut (karte[32 + 13])
     schloss 5
     geld 50000
     öffnen dietrich

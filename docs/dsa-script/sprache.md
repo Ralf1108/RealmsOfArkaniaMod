@@ -161,3 +161,18 @@ dungeon keller "keller"
 ```
 
 Alle Angaben sind freiwillig: `schloss` (Erschwernis -100 bis 100 oder `schlüssel.*`), `ap`, `geld` in Hellern, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
+
+### ohne_weg: kein Weg ist Absicht
+
+Die Prüfung meldet einen Hinweis, wenn vom Eingang kein Weg zu einer `truhe` oder `stelle` führt, wenn vom Beginn kein Weg zu einem `ort` führt oder wenn es an einer `kreuzung` nicht weitergeht. Oft ist das ein Fehler. Manchmal entsteht der Weg aber erst im Spiel, etwa weil ein Hebel eine Wand öffnet oder das Skript die Gruppe mit `auf_karte` hinsetzt. Dann sagt `ohne_weg` im Block, dass es Absicht ist, und der Hinweis entfällt. Den Grund als Kommentar dahinter schreiben:
+
+```
+  truhe 1,1,5
+    ohne_weg   # erreichbar, wenn der Hebel die Wand öffnet
+    schloss 8
+
+kreuzung zizirie namen.zizirie, 176, 168
+  ohne_weg   # auf_karte setzt die Gruppe hierher
+```
+
+`ohne_weg` ändert am Spiel nichts. Führt doch ein Weg dorthin, meldet die Prüfung, dass `ohne_weg` unnötig ist. So bleibt keine veraltete Markierung stehen. Andere Stellen als diese vier sind ein Fehler.

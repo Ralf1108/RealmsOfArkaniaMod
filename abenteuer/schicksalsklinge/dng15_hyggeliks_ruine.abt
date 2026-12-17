@@ -299,32 +299,39 @@ dungeon 15
       ausgabe text(34)
 
   truhe 1,2,3
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe text(34)
 
   truhe 1,3,3
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     schloss 3
     öffnen dietrich
     beute
       ausgabe spieltext(522)
 
   truhe 1,14,8
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 1,14,9
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 1,11,8
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 1,11,9
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 1,14,14
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     schloss 8
     öffnen dietrich
     falle gift_leicht
@@ -335,26 +342,31 @@ dungeon 15
       textbreite = breite_davor
 
   truhe 1,5,10
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     schloss 3
     öffnen dietrich
     beute
       ausgabe spieltext(522)
 
   truhe 1,6,14
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 2,6,3
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     schloss 3
     öffnen dietrich
     beute
       ausgabe spieltext(522)
 
   truhe 2,6,7
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 2,14,12
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       breite_davor = textbreite
       textbreite = 7
@@ -367,6 +379,7 @@ dungeon 15
       textbreite = breite_davor
 
   truhe 2,14,9
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       breite_davor = textbreite
       textbreite = 7
@@ -379,42 +392,51 @@ dungeon 15
       textbreite = breite_davor
 
   truhe 2,13,7
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 2,13,6
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 2,13,5
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 3,7,14
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     schloss 3
     öffnen dietrich
     beute
       ausgabe spieltext(522)
 
   truhe 3,4,10
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 3,5,10
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 3,6,10
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe text(34)
 
   truhe 3,7,10
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     schloss 3
     öffnen dietrich
     beute
       ausgabe spieltext(522)
 
   truhe 3,7,7
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       wenn janein(text(35))
         held = zufallsheld()
@@ -422,6 +444,7 @@ dungeon 15
         schaden held, 4
 
   truhe 3,5,3
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       wenn janein(text(35))
         held = zufallsheld()
@@ -429,6 +452,7 @@ dungeon 15
         schaden held, 4
 
   truhe 3,5,4
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       wenn janein(text(35))
         held = zufallsheld()
@@ -436,21 +460,26 @@ dungeon 15
         schaden held, 4
 
   truhe 3,11,1
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 3,9,6
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 3,9,7
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 3,14,6
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)
 
   truhe 3,14,7
+    ohne_weg   # erreichbar über die Leiter im Skript (ebene_tiefer), die Karte kennt sie nicht
     beute
       ausgabe spieltext(522)

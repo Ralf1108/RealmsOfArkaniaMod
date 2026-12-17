@@ -55,7 +55,7 @@ void skript_marke(const char *ort, const char *name, int32_t feld);	/* daten.c: 
 struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */
 const struct skript_weg *skript_weg(int nr);				/* NULL = Ende */
 /* eigene Welt, Nummern ab 1, NULL = gibt es nicht */
-struct skript_ort { char *name, *titel, *datei; int x, y, plan, kreuzung; struct skript_quelle q; };		/* datei = eigener Stadtplan, sonst plan = Nummer im Original */
+struct skript_ort { char *name, *titel, *datei; int x, y, plan, kreuzung, ohne_weg; struct skript_quelle q; };	/* ohne_weg: kein Weg dorthin oder weiter ist Absicht, die Pruefung schweigt */		/* datei = eigener Stadtplan, sonst plan = Nummer im Original */
 struct skript_landweg { char *name; int von, von_platz, nach, nach_platz, laenge, tempo, begegnungen, ueberfaelle, gelaende, punkte;	/* gelaende ab 1, 0 = keins */
   int16_t *punkt; struct skript_quelle q; };	/* Platz = Nummer des Wegweisers im Ort */
 struct skript_stelle { int weg, meile; };						/* Nummer ab 0, Ereignis weg_stelle mit Nummer + 1 */
@@ -151,10 +151,11 @@ extern const struct skript_truhenteil skript_truhenteile[];		/* Ende: name == NU
 struct skript_truhe {
 	int dungeon, feld, schloss, ap, geld, proviant, inhalt;		/* inhalt = Merker oder -1 */
 	void (*oeffnen)(void), (*falle)(void);
-	char oeffnen_skript, falle_skript, beute_skript;
+	char oeffnen_skript, falle_skript, beute_skript, ohne_weg;	/* ohne_weg: der Weg entsteht erst im Spiel, die Pruefung schweigt */
 	struct skript_quelle q;
 };
 const struct skript_truhe *skript_truhe(int nr);			/* NULL = Ende */
+int skript_eintrag_ohne_weg(int nr);					/* stelle mit ohne_weg, nr wie bei skript_eintrag */
 
 #define SKRIPT_TEXT 0x40000000						/* ab hier sind Werte Texte */
 #define SKRIPT_EIGENE_BILDER 100					/* je Gruppe in ressourcen.json */

@@ -183,4 +183,5 @@ dungeon 12
     inhalt gs_dng12_chest1_content
 
   truhe 1,14,7
+    ohne_weg   # erreichbar erst im Spiel: das Skript ändert hier die Karte
     geld 40000

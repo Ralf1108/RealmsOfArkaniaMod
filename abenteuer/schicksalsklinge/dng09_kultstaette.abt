@@ -237,12 +237,14 @@ dungeon 9
         ausgabe spieltext(522)
 
   truhe 1,1,1
+    ohne_weg   # erreichbar, wenn das Skript die Wand öffnet (karte[80 + 4])
     schloss 4
     geld 1500
     öffnen dietrich
     inhalt gs_dng09_chest5
 
   truhe 1,1,5
+    ohne_weg   # erreichbar, wenn das Skript die Wand öffnet (karte[80 + 4])
     schloss 8
     geld 25000
     öffnen dietrich
