@@ -183,6 +183,9 @@ const FAELLE = [
   ['Talent aus Variable', zeile('t = talente.klettern\n  wenn talentprobe(0, t, 0) > 0\n    nichts'), GUT],
   ['Talent mit Namen', zeile('wenn talentprobe(0, talente.klettern, 0) > 0\n    nichts'), GUT],
   ['nutzung.json veraltet', V(start, 'talente.faehrtensuchen', 'talente.klettern'), H + 'nutzung.json ist veraltet, neu schreiben: node abenteuer/pruefen.mjs --nutzung'],
+  ['nenne zählt nicht für nutzung.json', V(start, 'version 1\n', 'version 1\nnenne mein_talent = talente.klettern\n'), 'In Ordnung, 0 Hinweise'],
+  ['Zuweisung zählt nicht für nutzung.json', V(start, 'version 1\n', 'version 1\nbei zeit_tag\n  gewählt = wahl(1, talente.klettern, talente.schwimmen)\n  wenn gewählt > 0\n    nichts\n'), 'In Ordnung, 0 Hinweise'],
+  ['eigener Name aus nenne zählt, wo er wirkt', V(start, 'version 1\n', 'version 1\nnenne mein_talent = talente.klettern\nbei zeit_tag\n  wenn talentprobe(0, mein_talent, 0) > 0\n    nichts\n'), H + 'nutzung.json ist veraltet, neu schreiben: node abenteuer/pruefen.mjs --nutzung'],
   ['Merker entfällt', V(start, 'version 1\n', 'version 2\numstellung 2\n  entfällt "ring_gefunden"\n', 'ring_gefunden', 'ring_da', 'entfällt "ring_da"', 'entfällt "ring_gefunden"'), 'In Ordnung, 1 Hinweise'], // nur noch: ring_da ist neu
   ['neuer Merker in neuer Version', V(start, 'version 1\n', 'version 2\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), H + 'start.abt, Zeile 7: der Merker belohnt ist neu seit Version 1. In alten Spielständen beginnt er mit seinem Anfangswert'],
   ['fremde versionen.json', V(start, 'abenteuer "Der Keller der Witwe"', 'abenteuer "Der neue Keller"'), H + 'versionen.json: gehört zu „Der Keller der Witwe“, nicht zu „Der neue Keller“'],

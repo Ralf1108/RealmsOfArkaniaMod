@@ -1,23 +1,6 @@
 {
- "hinweis": "Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.",
+ "hinweis": "Welche Talente, Zauber und Eigenschaften im Spiel wirken: in Proben und anderen Befehlen, in Werten der Helden (held.talent[held, talente.klettern]) und in Bedingungen. Nicht gezählt wird, was einen Namen nur ablegt: nenne (gezählt wird, wo der eigene Name wirkt) und Zuweisungen wie x = talente.klettern. Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.",
  "talente": {
-  "sinnesschaerfe": {
-   "anzahl": 2,
-   "befehle": {
-    "talentprobe": 1
-   },
-   "stellen": [
-    "skripte/spielressourcen.abt:22",
-    "start.abt:79"
-   ]
-  },
-  "bekehren": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:24"
-   ]
-  },
   "faehrtensuchen": {
    "anzahl": 1,
    "befehle": {
@@ -27,25 +10,13 @@
     "start.abt:103"
    ]
   },
-  "hiebwaffen": {
+  "sinnesschaerfe": {
    "anzahl": 1,
-   "befehle": {},
+   "befehle": {
+    "talentprobe": 1
+   },
    "stellen": [
-    "skripte/spielressourcen.abt:25"
-   ]
-  },
-  "klettern": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:21"
-   ]
-  },
-  "schwerter": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:23"
+    "start.abt:79"
    ]
   }
  },
@@ -62,78 +33,7 @@
     "start.abt:144",
     "start.abt:150"
    ]
-  },
-  "band_und_fessel": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:17"
-   ]
-  },
-  "brenne_toter_stoff": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:16"
-   ]
-  },
-  "chamaelioni_mimikry": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:14"
-   ]
-  },
-  "in_see_und_fluss": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:15"
-   ]
-  },
-  "sturmgebruell_besaenftge_dich": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:18"
-   ]
   }
  },
- "eigenschaften": {
-  "goldgier": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:32"
-   ]
-  },
-  "klugheit": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:28"
-   ]
-  },
-  "neugier": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:30"
-   ]
-  },
-  "raumangst": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:29"
-   ]
-  },
-  "totenangst": {
-   "anzahl": 1,
-   "befehle": {},
-   "stellen": [
-    "skripte/spielressourcen.abt:31"
-   ]
-  }
- }
+ "eigenschaften": {}
 }

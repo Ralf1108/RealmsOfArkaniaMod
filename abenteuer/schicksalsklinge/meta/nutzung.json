@@ -1,5 +1,5 @@
 {
- "hinweis": "Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.",
+ "hinweis": "Welche Talente, Zauber und Eigenschaften im Spiel wirken: in Proben und anderen Befehlen, in Werten der Helden (held.talent[held, talente.klettern]) und in Bedingungen. Nicht gezählt wird, was einen Namen nur ablegt: nenne (gezählt wird, wo der eigene Name wirkt) und Zuweisungen wie x = talente.klettern. Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.",
  "talente": {
   "wildnisleben": {
    "anzahl": 44,
@@ -125,7 +125,7 @@
    ]
   },
   "schleichen": {
-   "anzahl": 21,
+   "anzahl": 20,
    "befehle": {
     "talentprobe": 13
    },
@@ -145,7 +145,6 @@
     "skripte/reise_begegnungen.abt:74",
     "skripte/sonderfaelle.abt:191",
     "skripte/sonderfaelle.abt:193",
-    "skripte/sonderfaelle.abt:195",
     "skripte/sonderfaelle.abt:196",
     "skripte/sonderfaelle.abt:198",
     "skripte/sonderfaelle.abt:200",

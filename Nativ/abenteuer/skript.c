@@ -275,14 +275,23 @@ static int suche_funktion(const char *n) { int i; for (i = 0; i < funktion_n; i+
 static void nicht_sichtbar(const char *n, int intern, int ab, int bis);
 static const char *name_gelesen;	/* der zuletzt gefundene feste Name des Spiels, NULL = ein eigener */
 /* Wo nennt das Abenteuer Talente, Zauber und Eigenschaften? Fuer abenteuer/pruefen.mjs --nutzung */
-static struct nutzung { const char *name, *befehl; struct skript_quelle q; } *nutzungen; static int nutzung_n;
+static struct nutzung { const char *name, *befehl; int direkt; struct skript_quelle q; } *nutzungen; static int nutzung_n;
 static const char *im_befehl;	/* Befehl, dessen Angaben gerade gelesen werden */
+static int im_platz;	/* > 0: in [ ] eines Merkers, etwa held.talent[held, talente.klettern] */
 static int zahl_gelesen;	/* der letzte Wert war eine Zahl im Text */
 static void nutzung(const char *n, int32_t w)
 {
 	(void)w;
 	if (strncmp(n, "talente.", 8) && strncmp(n, "zauber.", 7) && strncmp(n, "eigenschaften.", 14)) return;
-	nutzungen = groesser(nutzungen, nutzung_n, sizeof(*nutzungen)); nutzungen[nutzung_n].name = n; nutzungen[nutzung_n].befehl = im_befehl; nutzungen[nutzung_n++].q = hier();
+	nutzungen = groesser(nutzungen, nutzung_n, sizeof(*nutzungen)); nutzungen[nutzung_n].name = n; nutzungen[nutzung_n].befehl = im_befehl; nutzungen[nutzung_n].direkt = !im_platz; nutzungen[nutzung_n++].q = hier();
+}
+/* Gezählt wird nur, was im Spiel wirkt. Eine Zuweisung legt einen Namen nur ab (x = talente.klettern, auch über wahl):
+   die Nennungen seit ab, die nicht in einem Befehl oder in [ ] stehen, fallen weg. Zählt dann, wo x wirkt, steht dort kein Name. */
+static void nur_abgelegt(int ab, const char *befehl)
+{
+	int i, n = ab;
+	for (i = ab; i < nutzung_n; i++) if (!(nutzungen[i].direkt && nutzungen[i].befehl == befehl)) nutzungen[n++] = nutzungen[i];
+	nutzung_n = n;
 }
 static int ressource_wert(const char *n, int32_t *w);
 static int suche_name(const char *n, int32_t *w)
@@ -528,10 +537,10 @@ static void platz(int m)	/* [i] oder [i, j], ohne Klammern Platz 0 */
 	if (!nimm("[")) { schreib(OP_ZAHL); schreib(0); return; }
 	{
 		const struct skript_merker *const k = skript_merker(m); const int ab = code_n; int32_t w;
-		ausdruck(); if (konstante(ab, &w) && (w < 0 || w >= k->anzahl / k->zweite)) fehler("%s hat keinen Platz %d", k->name, (int)w);
+		im_platz++; ausdruck(); if (konstante(ab, &w) && (w < 0 || w >= k->anzahl / k->zweite)) fehler("%s hat keinen Platz %d", k->name, (int)w);
 	}
 	if (skript_merker(m)->zweite > 1) { brauche(","); schreib(OP_ZAHL); schreib(skript_merker(m)->zweite); schreib(OP_MAL); ausdruck(); schreib(OP_PLUS); }
-	brauche("]");
+	im_platz--; brauche("]");
 }
 static void einzahl(const char *wofuer, int32_t *w)	/* feste Zahl ausserhalb von Anweisungen */
 {
@@ -653,15 +662,16 @@ static void grundwert(void)
 	if (nimm("(")) { aufruf(name, 1); brauche(")"); return; }
 	if (nimm(":=")) {	/* Zuweisung mitten im Ausdruck */
 		const int m = suche_lokal(name) < 0 ? suche_alias(name) : -1;
-		if (m >= 0) { setzen_pruefen(m, name); alias_zugriff(1, 1); schreib(OP_ZAHL); schreib(0); ausdruck(); schreib(OP_SETZE_LIES); schreib(m); return; }
-		ausdruck(); if ((i = suche_lokal(name)) < 0) i = neu_lokal(name);
+		const int ab = nutzung_n;
+		if (m >= 0) { setzen_pruefen(m, name); alias_zugriff(1, 1); schreib(OP_ZAHL); schreib(0); ausdruck(); nur_abgelegt(ab, im_befehl); schreib(OP_SETZE_LIES); schreib(m); return; }
+		ausdruck(); nur_abgelegt(ab, im_befehl); if ((i = suche_lokal(name)) < 0) i = neu_lokal(name);
 		lokale[i].gelesen = 1;
 		schreib(OP_DOPPELT); schreib(OP_SETZE_LOKAL); schreib(i); return;
 	}
 	if ((i = suche_lokal(name)) >= 0) { lokale[i].gelesen = 1; schreib(OP_LOKAL); schreib(i); return; }
 	if ((i = suche_alias(name)) >= 0) {
 		const int treffer = alias_treffer; alias_zugriff(1, 0);
-		platz(i); if (nimm(":=")) { alias_treffer = treffer; setzen_pruefen(i, name); ausdruck(); schreib(OP_SETZE_LIES); } else schreib(OP_MERKER); schreib(i); return;
+		platz(i); if (nimm(":=")) { const int ab = nutzung_n; alias_treffer = treffer; setzen_pruefen(i, name); ausdruck(); nur_abgelegt(ab, im_befehl); schreib(OP_SETZE_LIES); } else schreib(OP_MERKER); schreib(i); return;
 	}
 	if (!strncmp(name, "texte.", 6) || !strncmp(name, "namen.", 6)) {	/* Text aus texte_de.json, Name aus namen.json */
 		const int art = name[0] == 'n';
@@ -744,11 +754,12 @@ static void anweisung(void)
 	strcpy(name, tok_text); lies();
 	if (ist("=") || ist("[")) {
 		if ((i = suche_alias(name)) >= 0 && suche_lokal(name) < 0) {
-			setzen_pruefen(i, name); platz(i); brauche("="); ausdruck(); schreib(OP_SETZE_MERKER); schreib(i);
+			int ab; setzen_pruefen(i, name); platz(i); brauche("="); ab = nutzung_n; ausdruck(); nur_abgelegt(ab, im_befehl); schreib(OP_SETZE_MERKER); schreib(i);
 		} else {
 			int32_t w; brauche("=");
+			int ab;
 			if (suche_name(name, &w)) fehler("%s ist ein fester Name", name);
-			ausdruck(); if ((i = suche_lokal(name)) < 0) i = neu_lokal(name);
+			ab = nutzung_n; ausdruck(); nur_abgelegt(ab, im_befehl); if ((i = suche_lokal(name)) < 0) i = neu_lokal(name);
 			schreib(OP_SETZE_LOKAL); schreib(i);
 		}
 		zeilenende(); return;
@@ -1282,7 +1293,7 @@ static void vereinbarungen(void)
 			if (nimm("[")) { einzahl(n, &w); brauche("]"); if (w < 1 || w > 128) fehler("merker: zwischen 1 und 128 Plätzen"); i = -1; }
 			if (!ist("=") || i < 0) {	/* eigener Merker, steht im Spielstand */
 				variable_neu(n, 4, w, 1, 1); i = 0;
-				if (nimm("=")) do { if (i >= w) fehler("%s: zu viele Werte", n); einzahl(n, (int32_t *)eigene[eigen_n - 1].p + i++); } while (nimm(","));
+				if (nimm("=")) { const int ab = nutzung_n; do { if (i >= w) fehler("%s: zu viele Werte", n); einzahl(n, (int32_t *)eigene[eigen_n - 1].p + i++); } while (nimm(",")); nutzung_n = ab; }	/* Anfangswert: legt nur ab */
 				zeilenende(); continue;
 			}
 			lies();
@@ -1296,7 +1307,8 @@ static void vereinbarungen(void)
 		} else if (nimm("nenne")) {	/* eigener Name für ein Ding des Spiels: nenne mein_oger = monster.oger */
 			int32_t w; char *n = neuer_name("nenne"); brauche("="); name_gelesen = NULL;
 			if (tok != T_NAME) fehler("nenne %s: hier gehört ein Name des Spiels hin, zum Beispiel monster.oger. Für Zahlen gibt es zahl", n);
-			einzahl(n, &w); if (!name_gelesen) fehler("nenne %s: hier gehört ein Name des Spiels hin, zum Beispiel monster.oger. Für Zahlen gibt es zahl", n);
+			{ const int ab = nutzung_n; einzahl(n, &w); nutzung_n = ab; }	/* nenne gibt nur einen Namen, gezählt wird, wo er wirkt */
+			if (!name_gelesen) fehler("nenne %s: hier gehört ein Name des Spiels hin, zum Beispiel monster.oger. Für Zahlen gibt es zahl", n);
 			konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n].quelle = name_gelesen; konstanten[konstante_n++].wert = w; zeilenende();
 		} else if (nimm("variable")) {
 			char *n = neuer_name("variable"); int32_t w = 1; int i = 0;
@@ -1914,7 +1926,7 @@ const struct abenteuer_zustand *skript_zustand(void)
 		ZUSTAND(begleiter), ZUSTAND(begleiter_n), ZUSTAND(monster), ZUSTAND(monster_n), ZUSTAND(landwege), ZUSTAND(landweg_n),
 		ZUSTAND(stellen), ZUSTAND(stelle_n), ZUSTAND(gebaeude), ZUSTAND(gebaeude_n), ZUSTAND(eigene_dungeons), ZUSTAND(eigener_dungeon_n),
 		ZUSTAND(rufe), ZUSTAND(ruf_n), ZUSTAND(funktion_alt), ZUSTAND(alias_alt), ZUSTAND(eintrag_alt), ZUSTAND(truhe_alt), ZUSTAND(weg_alt),
-		ZUSTAND(fassung), ZUSTAND(intern_frei), ZUSTAND(version), ZUSTAND(version_da), ZUSTAND(nutzungen), ZUSTAND(nutzung_n),
+		ZUSTAND(fassung), ZUSTAND(intern_frei), ZUSTAND(version), ZUSTAND(version_da), ZUSTAND(nutzungen), ZUSTAND(nutzung_n), ZUSTAND(im_platz), ZUSTAND(im_befehl),
 		ZUSTAND(ereignis_streu), ZUSTAND(ereignis_max), ZUSTAND(ereignis_zahl), ZUSTAND(herkunft_nr),
 		ZUSTAND(textnamen), ZUSTAND(textname_n), ZUSTAND(textordner), ZUSTAND(textordner_n),	/* sprache nicht: die gewaehlte gilt auch nach dem Neuladen */
 		ZUSTAND_ENDE

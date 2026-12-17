@@ -8,7 +8,7 @@ Die Prüfung kann zählen, welche Talente, Zauber und Eigenschaften dein Abenteu
 node abenteuer/pruefen.mjs --nutzung abenteuer/muehle
 ```
 
-Zählt, an wie vielen Stellen im Skript ein Talent, ein Zauber oder eine Eigenschaft vorkommt, schreibt das nach `meta/nutzung.json` und zeigt eine Übersicht. Wofür: Spieler sollen später sehen, ob sich das Steigern lohnt. Die Heldenseite zeigt das noch nicht.
+Zählt, an wie vielen Stellen im Skript ein Talent, ein Zauber oder eine Eigenschaft im Spiel wirkt: in einer Probe oder einem anderen Befehl, in einem Wert der Helden (`held.talent[held, talente.klettern]`) oder in einer Bedingung. Nicht gezählt wird, was einen Namen nur ablegt: `nenne mein_talent = talente.klettern` zählt erst dort, wo `mein_talent` wirkt, und eine Zuweisung wie `x = talente.klettern` (auch über `wahl`) zählt gar nicht. Wer über eine Variable würfelt, nimmt darum besser `nenne`. Das Werkzeug schreibt das nach `meta/nutzung.json` und zeigt eine Übersicht. Wofür: Spieler sollen später sehen, ob sich das Steigern lohnt. Die Heldenseite zeigt das noch nicht.
 
 Je Eintrag stehen in `meta/nutzung.json` die Zahl der Stellen, die Befehle (`talentprobe`, `gruppenprobe`, `bester_held` …) und jede Stelle mit Datei und Zeile. Die Übersicht nennt dazu, wofür das Grundspiel selbst es braucht, etwa Feilschen beim Händler oder Schlösser an Türen und Truhen. Diese Liste steht fest in `abenteuer/nutzung.mjs`.
 
