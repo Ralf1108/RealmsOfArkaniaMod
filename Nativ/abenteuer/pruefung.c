@@ -430,7 +430,7 @@ static void json_dateien(const char *ordner, const char *u)
 		snprintf(z, sizeof(z), "%s/%.50s", u, n); q.datei = z; q.zeile = 0;
 		if (!p || !gleich(p, ".json")) { hinweis(q, "hier liest das Spiel nur JSON-Dateien. Bilder gehören nach bilder/, Skripte (.abt) nach skripte/, nur start.abt bleibt oben"); continue; }
 		snprintf(name, sizeof(name), "%.*s", (int)(p - n), n);
-		if (strcmp(w = daten_ordner(name), u)) { hinweis(q, !strcmp(w, "orte") ? "hier liest das Spiel nur texte_*.json, namen.json, ressourcen.json und kaempfe.json (allgemein/), loesung.json und test.json (andere/), versionen.json und nutzung.json (meta/). Karten gehören nach orte/" : "gehört nach %s/", w); continue; }
+		if (strcmp(w = daten_ordner(name), u)) { hinweis(q, !strcmp(w, "orte") ? "hier liest das Spiel nur texte_*.json, namen.json, ressourcen.json und kaempfe.json (allgemein/), loesung.json und tests.json (andere/), versionen.json und nutzung.json (meta/). Karten gehören nach orte/" : "gehört nach %s/", w); continue; }
 		if (strcmp(u, "orte")) continue;
 		for (i = 1; !da && (ort = skript_ort(i)); i++) if (ort->datei) da = !strcmp(ort->datei, name);
 		for (i = 1; !da && (w = skript_dungeondatei(i)); i++) da = !strcmp(w, name);

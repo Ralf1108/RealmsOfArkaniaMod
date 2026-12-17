@@ -16,7 +16,7 @@ Notizen aus der Entwicklung, für die Arbeit am Spiel und an der Sprache. Wer nu
 
 ## Prüfen und Testen
 
-- **Lösung und Tests trennen:** `loesung.json` ist nur der kürzeste Weg zum Sieg, ohne Prüfungen, sein Ende prüft das Werkzeug selbst. Was dabei geschehen muss, steht in `test.json`. Speichern und Laden gehört in keine von beiden, das Werkzeug macht es nach jedem Schritt.
+- **Lösung und Tests trennen:** `loesung.json` ist nur der kürzeste Weg zum Sieg, ohne Prüfungen, sein Ende prüft das Werkzeug selbst. Was dabei geschehen muss, steht in `tests.json`. Speichern und Laden gehört in keine von beiden, das Werkzeug macht es nach jedem Schritt.
 - **Talente und Zauber zählen:** Der Übersetzer kennt jeden Namen wie `talente.klettern` ohnehin, darum zählt er nebenbei mit (`skript_nutzung()`). In der Schicksalsklinge stimmt die Zählung mit einer Textsuche überein: 20 Talente, 7 Zauber. Wildnisleben (44), Sinnesschärfe (33) und Orientierung (22) kommen am häufigsten vor, 17 Talente nach dieser Zählung nirgends, weder im Abenteuer noch im Grundspiel, darunter Reiten, Tanzen, Lügen und Menschenkenntnis. Ob das Grundspiel sie über Umwege nutzt, ist nicht geprüft. Daraus abgeleitet: zehn Basistalente für Reise, Dungeon und Lager (`BASIS` in `abenteuer/nutzung.mjs`).
 - **`anzahl_gruppe` zählte Stapel, nicht Stücke:** Drei Proviantpakete auf einem Platz galten als eins, so rechnet das Original. Gefunden hat es erst der Test von `nimm_gruppe`. Jetzt zählen `anzahl_held` und `anzahl_gruppe` Stücke, die alte Zählung heißt `stapel_held` und `stapel_gruppe` und ist innen.
 - **Kampfprüfung kam zu spät:** Das Spiel liest die Liste der Kämpfe erst beim ersten Kampf. Eine Prüfung an dieser Stelle merkt beim Start nichts. Jetzt läuft sie gleich nach dem Laden.

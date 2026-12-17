@@ -5,7 +5,7 @@ const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } 
 const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
 const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF;
 // Wo eine Datei im Abenteuer liegt, wie in Nativ/abenteuer/daten.c (daten_ordner): Namen ohne Ordner bekommen ihn hier
-const ORDNER = { namen: 'allgemein', ressourcen: 'allgemein', kaempfe: 'allgemein', loesung: 'andere', test: 'andere', versionen: 'meta', nutzung: 'meta' };
+const ORDNER = { namen: 'allgemein', ressourcen: 'allgemein', kaempfe: 'allgemein', loesung: 'andere', tests: 'andere', versionen: 'meta', nutzung: 'meta' };
 const IM = n => n.includes('/') ? n : n.endsWith('.abt') ? (n === 'start.abt' ? n : 'skripte/' + n) : !n.endsWith('.json') ? n : `${/^texte_/.test(n) ? 'allgemein' : ORDNER[n.slice(0, -5)] ?? 'orte'}/${n}`;
 const OHNE_ORDNER = t => t?.replace(/(^|[\s(„"])(orte|allgemein|andere|meta)\//gm, '$1');   // Meldungen vergleichen wie früher, wenn die Erwartung keinen Ordner nennt
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
@@ -75,13 +75,13 @@ const FAELLE = [
   ['Text unbenutzt', nur(K11, { 'texte_de.json': '{\n "gruss": "Hallo"\n}' }), H + 'texte_de.json, Zeile 2: texte.gruss wird nirgends benutzt'],
   ['Text doppelt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo", "gruss": "Moin"}' }), F + 'texte_de.json, Zeile 1:'],
   // Namen: namen.json, im Skript und in den JSON-Dateien
-  ['Name fehlt im Skript', V(start, 'namen.birkenau', 'namen.birkenhain'), F + 'start.abt, Zeile 45: namen.birkenhain steht nicht in namen.json'],
+  ['Name fehlt im Skript', V(start, 'namen.birkenau', 'namen.birkenhain'), F + 'start.abt, Zeile 46: namen.birkenhain steht nicht in namen.json'],
   ['Name fehlt im Stadtplan', V('dorf.json', 'namen.kraemerladen', 'namen.kraemer'), F + 'dorf.json, Zeile 24: namen.kraemer steht nicht in namen.json'],
   ['Text fehlt im Stadtplan', V('dorf.json', 'texte.geruecht_2', 'texte.geruecht_3'), F + 'dorf.json, Zeile 30: texte.geruecht_3 steht nicht in texte_de.json'],
   ['Name unbenutzt', V('namen.json', '"kraemerladen": "Krämerladen",', '"kraemerladen": "Krämerladen",\n "alt": "Alt",'), H + 'namen.json, Zeile 8: namen.alt wird nirgends benutzt'],
   // mit texte_de.json oder namen.json: Texte direkt im Skript und in den JSON-Dateien sind ein Hinweis
-  ['Text direkt im Skript', V(start, 'ausgabe texte.ankunft', 'ausgabe "Hallo"\n  ausgabe texte.ankunft'), H + 'start.abt, Zeile 39: Text direkt im Skript. Er gehört nach texte_de.json'],
-  ['Name direkt im Skript', V(start, 'namen.birkenau', '"Birkenau"'), H + 'start.abt, Zeile 45: Name direkt im Skript. Er gehört nach namen.json'],
+  ['Text direkt im Skript', V(start, 'ausgabe texte.ankunft', 'ausgabe "Hallo"\n  ausgabe texte.ankunft'), H + 'start.abt, Zeile 40: Text direkt im Skript. Er gehört nach texte_de.json'],
+  ['Name direkt im Skript', V(start, 'namen.birkenau', '"Birkenau"'), H + 'start.abt, Zeile 46: Name direkt im Skript. Er gehört nach namen.json'],
   ['Text direkt im Stadtplan', V('dorf.json', '"texte.geruecht_2"', '"Spinnen!"'), H + 'dorf.json, Zeile 30: Text direkt in der Datei'],
   ['sprache "en" ist kein Text', V(start, 'ausgabe texte.ankunft', 'sprache "en"\n  ausgabe texte.ankunft'), GUT],
   ['ohne texte_de.json kein Hinweis', nur(K11 + 'bei zeit_tag\n  ausgabe "Hallo"\n'), GUT],
@@ -182,7 +182,7 @@ const FAELLE = [
   ['Merker entfällt', V(start, 'version 1\n', 'version 2\numstellung 2\n  entfällt "ring_gefunden"\n', 'ring_gefunden', 'ring_da', 'entfällt "ring_da"', 'entfällt "ring_gefunden"'), 'In Ordnung, 1 Hinweise'], // nur noch: ring_da ist neu
   ['neuer Merker in neuer Version', V(start, 'version 1\n', 'version 2\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), H + 'start.abt, Zeile 7: der Merker belohnt ist neu seit Version 1. In alten Spielständen beginnt er mit seinem Anfangswert'],
   ['fremde versionen.json', V(start, 'abenteuer "Der Keller der Witwe"', 'abenteuer "Der neue Keller"'), H + 'versionen.json: gehört zu „Der Keller der Witwe“, nicht zu „Der neue Keller“'],
-  ['Lösung und Tests sind keine fremden Dateien', nur(KOPF, { 'loesung.json': '{}', 'test.json': '{}' }), GUT],
+  ['Lösung und Tests sind keine fremden Dateien', nur(KOPF, { 'loesung.json': '{}', 'tests.json': '{}' }), GUT],
   ['Sackgasse', S(start, 'von galgenberg nach thorwal 1', 'von flomersheim 2 nach thorwal 1'), H + 'start.abt, Zeile 23: an der Kreuzung galgenberg gibt es nur einen Weg'],
   ['Straße unterbrochen', S(stadt, '"~~~~,,,,.,,,,,,,"', '"~~~~,,,,,,,,,,,,"'), H + 'flomersheim.json: Feld 8,12: vom ersten Wegweiser führt keine Straße zu diesem Gebäude'],
   ['sonder ohne Skript', S(stadt, '"art": "schmied", ', '"art": "sonder", "nummer": 5, '), H + 'flomersheim.json: im Gebäude GRIMMO, SOHN DES GAROX (sonder) geschieht nichts, im Ort flomersheim fehlt gebäude'], ['Kreuzung', S(start, 'bei neues_spiel\n', 'bei neues_spiel\n  auf_karte flomersheim\n'), F + 'start.abt, Zeile 48: auf_karte: das ist keine eigene Kreuzung'],
@@ -234,17 +234,17 @@ const FAELLE = [
   ['zwanzig Wölfe', V('keller.json', '["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('grimwolf_stufe_1'))), GUT],
   // eigene Monster
   ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  genus weiblich\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
-  ['eigenes Monster ohne Vorbild', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  le 20\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 85: monster.riesenspinne: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber'],
-  ['eigenes Monster falsche Würfel', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  le 3W8\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 87: le: das Spiel kennt nur W3, W4, W6 und W20'],
-  ['eigenes Monster wie Gegenstand', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie gegenstände.seil\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 86: wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger'],
-  ['eigenes Monster Name des Spiels', V('start.abt', 'dungeon keller "keller"', 'monster oger "Oger"\n  wie monster.oger\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 85: monster.oger gibt es schon im Spiel, bitte einen anderen Namen'],
-  ['eigenes Monster Zeile unbekannt', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  gift 3\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 87: in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp, genus und beute, nicht gift'],
+  ['eigenes Monster ohne Vorbild', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  le 20\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 86: monster.riesenspinne: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber'],
+  ['eigenes Monster falsche Würfel', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  le 3W8\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 88: le: das Spiel kennt nur W3, W4, W6 und W20'],
+  ['eigenes Monster wie Gegenstand', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie gegenstände.seil\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 87: wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger'],
+  ['eigenes Monster Name des Spiels', V('start.abt', 'dungeon keller "keller"', 'monster oger "Oger"\n  wie monster.oger\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 86: monster.oger gibt es schon im Spiel, bitte einen anderen Namen'],
+  ['eigenes Monster Zeile unbekannt', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  gift 3\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 88: in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp, genus und beute, nicht gift'],
   // Feste Ordner: orte/ Karten, allgemein/ Texte und Namen, andere/ Lösung und Tests, meta/ was die Werkzeuge schreiben
   ['Karte im Hauptordner', { von: 'vorlage', weg: ['orte/keller.json'], wie_geschrieben: true, neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8') } }, F + 'orte/keller.json fehlt, die Karte von keller. Sie liegt im Ordner des Abenteuers, Karten gehören nach orte/'],
   ['Karte fehlt', { von: 'vorlage', weg: ['orte/keller.json'] }, F + 'orte/keller.json fehlt, die Karte von keller\n'],
   ['JSON im Hauptordner', { von: 'vorlage', wie_geschrieben: true, neu: { 'namen_alt.json': '{}' } }, H + 'namen_alt.json: hier liest das Spiel keine JSON-Dateien, sie gehört nach orte/'],
   ['namen.json in orte', { von: 'vorlage', wie_geschrieben: true, neu: { 'orte/namen.json': '{}' } }, H + 'orte/namen.json: gehört nach allgemein/'],
-  ['test.json in allgemein', { von: 'vorlage', wie_geschrieben: true, neu: { 'allgemein/test.json': '{}' } }, H + 'allgemein/test.json: gehört nach andere/'],
+  ['tests.json in allgemein', { von: 'vorlage', wie_geschrieben: true, neu: { 'allgemein/tests.json': '{}' } }, H + 'allgemein/tests.json: gehört nach andere/'],
   ['Karte in allgemein', { von: 'vorlage', wie_geschrieben: true, neu: { 'allgemein/turm.json': '{}' } }, H + 'allgemein/turm.json: hier liest das Spiel nur texte_*.json'],
   ['Bild in orte', { von: 'vorlage', wie_geschrieben: true, neu: { 'orte/bild.png': '' } }, H + 'orte/bild.png: hier liest das Spiel nur JSON-Dateien'],
   ['Karte ungenutzt in orte', { von: 'vorlage', wie_geschrieben: true, neu: { 'orte/turm.json': '{}' } }, H + 'orte/turm.json: keine Zeile im Skript nennt diese Datei'],

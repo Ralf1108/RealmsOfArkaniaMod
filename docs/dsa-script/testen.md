@@ -72,7 +72,7 @@ Die Prüfung sagt nicht, ob sich das Abenteuer lösen lässt. Das zeigt dieser B
 | Datei | Inhalt |
 |---|---|
 | `andere/loesung.json` | der kürzeste Weg zum Sieg, nur Handlungen. Nach dem letzten Schritt muss `abenteuer_ende` gelaufen sein, das prüft das Werkzeug selbst |
-| `andere/test.json` | benannte Tests: andere Enden, Nebenwege, Fallen. Dazu, was dabei geschehen muss |
+| `andere/tests.json` | benannte Tests: andere Enden, Nebenwege, Fallen. Dazu, was dabei geschehen muss |
 
 Beide sind freiwillig, das Spiel liest sie nicht, und in die Browser-Fassung kommen sie nicht mit.
 
@@ -118,8 +118,8 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"truhe": [x, y]` | die Truhe auf dem Nachbarfeld öffnen und alles nehmen |
 | `"übernimm": "../anderes"` | erst ein anderes Abenteuer bis `abenteuer_ende` spielen, nach seiner `loesung.json`, dann hier mit HELDEN ÜBERNEHMEN beginnen. Mit einem Test von dort: `["../anderes", "Name des Tests"]`. Steht als erster Schritt |
 | `"antworte": {"Teil der Frage": "Teil der Antwort"}` | gilt für diesen Schritt, alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
-| `"erwarte": "TEXT"` | nur in `test.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
-| `"pruefe": {"merker": 1}` | nur in `test.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
+| `"erwarte": "TEXT"` | nur in `tests.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
+| `"pruefe": {"merker": 1}` | nur in `tests.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
 
 Versetzt eine `stelle` die Gruppe auf derselben Ebene, endet `geh` dort. Auf dem Zielfeld gilt das immer, auch für das Zurückschieben auf das Feld davor („Die Tür ist verschlossen“). Unterwegs gilt es, wenn die Gruppe woanders steht als vorher. Ein Weg, den nur das Skript kennt, etwa eine Rutsche, ist also ein `geh` auf das Feld, das sie auslöst.
 

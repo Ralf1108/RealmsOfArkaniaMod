@@ -530,7 +530,7 @@ fertig_bilder:
    orte/ Karten (Stadtplaene, Dungeons), allgemein/ Texte, Namen, Ressourcen, Kaempfe, andere/ Loesung und Tests, meta/ was die Werkzeuge schreiben */
 const char *daten_ordner(const char *name)	/* name ohne .json */
 {
-	static const char *const fest[][2] = { { "namen", "allgemein" }, { "ressourcen", "allgemein" }, { "kaempfe", "allgemein" }, { "loesung", "andere" }, { "test", "andere" }, { "versionen", "meta" }, { "nutzung", "meta" } }; size_t i;
+	static const char *const fest[][2] = { { "namen", "allgemein" }, { "ressourcen", "allgemein" }, { "kaempfe", "allgemein" }, { "loesung", "andere" }, { "tests", "andere" }, { "versionen", "meta" }, { "nutzung", "meta" } }; size_t i;
 	if (!strncmp(name, "texte_", 6)) return "allgemein";
 	for (i = 0; i < sizeof(fest) / sizeof(*fest); i++) if (!strcmp(name, fest[i][0])) return fest[i][1];
 	return "orte";

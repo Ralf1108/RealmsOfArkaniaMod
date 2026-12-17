@@ -19,7 +19,7 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 | andere Unterordner | freiwillig: je einer ist ein Bildersatz für Städte, siehe [bilder.md](bilder.md#bildersatz-einer-stadt). Ausnahme `quelle/`: Rohmaterial, kommt nicht ins Spiel |
 | `meta/versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](spielstaende.md). Nicht von Hand ändern |
 | `meta/nutzung.json` | schreibt das Werkzeug: wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt, siehe [Talente und Zauber zählen](talente.md). Nicht von Hand ändern |
-| `andere/loesung.json`, `andere/test.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](testen.md#durchspielen). Das Spiel liest sie nicht |
+| `andere/loesung.json`, `andere/tests.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](testen.md#durchspielen). Das Spiel liest sie nicht |
 
 Die Ordner sind fest: weitere Skripte nur in `skripte/`, Karten nur in `orte/`, Texte, Namen, Ressourcen und Kämpfe nur in `allgemein/`, Lösung und Tests in `andere/`, in `meta/` schreiben die Werkzeuge. Liegt eine Datei am falschen Ort, sagt die Prüfung, wohin sie gehört. Oben im Ordner des Abenteuers liegt nur `start.abt`.
 
@@ -35,11 +35,11 @@ In dieser Reihenfolge:
 4. Handlung an `stelle`, `gebäude`, `ankunft`, `truhe` und `kampftext` hängen.
 5. Ende mit `abenteuer_ende`.
 6. Prüfen, Hinweise durchgehen.
-7. `andere/loesung.json` (kürzester Weg zum Sieg) und `andere/test.json` (andere Enden, Nebenwege) schreiben und [durchspielen](testen.md#durchspielen).
+7. `andere/loesung.json` (kürzester Weg zum Sieg) und `andere/tests.json` (andere Enden, Nebenwege) schreiben und [durchspielen](testen.md#durchspielen).
 
 ## Vorlage
 
-Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Dazu ein Ostflügel im Keller mit verschlossener Tür, Zauber, Rätsel, zweitem Kampf und Schatz, für die Lösung nicht nötig. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `loesung.json` und `test.json` als Beispiel zum Anpassen und `versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten). Dazu kommt `hilfe_ansehen.abt`: nur Kommentare mit Namen von Monstern, Zaubern, Talenten und anderem, über die man im Editor die Maus hält. Das Spiel liest sie nicht, beim Kopieren kann sie weg.
+Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Dazu ein Ostflügel im Keller mit verschlossener Tür, Zauber, Rätsel, zweitem Kampf und Schatz, für die Lösung nicht nötig. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `loesung.json` und `tests.json` als Beispiel zum Anpassen und `versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten). Dazu kommt `hilfe_ansehen.abt`: nur Kommentare mit Namen von Monstern, Zaubern, Talenten und anderem, über die man im Editor die Maus hält. Das Spiel liest sie nicht, beim Kopieren kann sie weg.
 
 `start.abt`, dazu gehören `orte/dorf.json` und `orte/keller.json`. Sie zeigt auch einen eigenen Begleiter (Jorgen) und ein eigenes Monster (die Spinnenmutter), siehe [Gegenstände und Figuren](gegenstaende-figuren.md). Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, die Namen in `namen.json`, siehe [Texte und Sprachen](texte.md):
 

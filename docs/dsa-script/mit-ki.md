@@ -4,7 +4,7 @@ DSA Script eignet sich gut für eine KI: Die Sprache ist klein, und die Werkzeug
 
 1. **Anleitung geben:** die Dateien [sprache.md](sprache.md), [welt.md](welt.md), [daten.md](daten.md), [testen.md](testen.md), [befehle.md](befehle.md), [namen.md](namen.md) und die [Vorlage](../../abenteuer/vorlage/).
 2. **Geschichte beschreiben:** Orte, Figuren, Auftrag, mögliche Enden. Eine Seite reicht.
-3. **Tests verlangen:** Die KI soll `andere/loesung.json` und `andere/test.json` gleich mitschreiben.
+3. **Tests verlangen:** Die KI soll `andere/loesung.json` und `andere/tests.json` gleich mitschreiben.
 4. **Prüfen lassen:** `pruefen.mjs` und `spielen.mjs`, bis beide nichts mehr melden. Beide brauchen [das Repo](../installieren.md#was-nur-mit-dem-repo-geht). Nur mit der Erweiterung prüft VS Code beim Speichern, das automatische Durchspielen fehlt dann.
 5. **Selbst spielen.** Fehler in der Handlung findet kein Werkzeug.
 
@@ -19,7 +19,7 @@ Versuch vom 15.12.2026: Ein Sprachmodell (Sonnet) bekam nur diese Anleitung und 
 | Was war falsch? | ein Fehler in der Handlung: Die alte Frau verriet ihren Hinweis, bevor man bezahlte. So etwas findet kein Werkzeug, nur Lesen oder Spielen |
 | Was fehlte? | Probe der Gruppe, Abgeben, Bezahlen, Stunde, Tage zählen. Gibt es jetzt |
 | Was musste es raten? | Dukaten in Hellern, Uhrzeit, wie weit `zurück` reicht, ob `ankunft` noch einmal läuft. Steht jetzt in der Anleitung |
-| Konnte es sich selbst prüfen? | nur die Form, nicht die Lösbarkeit. Dafür gibt es jetzt `loesung.json` und `test.json` |
+| Konnte es sich selbst prüfen? | nur die Form, nicht die Lösbarkeit. Dafür gibt es jetzt `loesung.json` und `tests.json` |
 
 Das Abenteuer liegt in `abenteuer/muehle/`, umgestellt auf die neuen Bausteine und in der Handlung korrigiert.
 

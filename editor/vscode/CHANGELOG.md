@@ -2,6 +2,7 @@
 
 ## Noch nicht herausgegeben
 
+- **Bruch: `andere/test.json` heißt `andere/tests.json`.** Darin stehen mehrere Tests. Liegt noch eine `test.json` da, sagt das Werkzeug beim Durchspielen, wie sie heißen muss.
 - Vorlage: `hilfe_ansehen.abt` heißt jetzt `skripte/spielressourcen.abt` und wird geladen. Statt Kommentaren gibt sie Namen des Spiels als `zahl` eigene Namen, mit Farbe und Hilfe im Editor, je Gruppe ein Beispiel, wie man sie benutzt.
 - **Bruch: weitere Skripte in `skripte/`.** Oben im Abenteuer liegt nur `start.abt`, alle anderen `.abt`-Dateien kommen nach `skripte/`. `lade "name"` bleibt gleich und liest `skripte/name.abt`. Liegt ein Skript noch oben, sagt die Prüfung, wohin es gehört. Im Browser legen neue und hochgeladene Skripte sich selbst dort ab.
 - **Marken in den Karten:** Nach `stelle ` und `truhe ` schlägt der Editor die Marken der Karte des Orts oder Dungeons vor. F12 springt von `stelle fackel` zur Marke in `orte/keller.json` und von dort zum Block, auch von `"feld": "treppe"` zur Marke. Umschalt+F12 zeigt alle Stellen, die Maus Buchstabe, Feld und Block. Strg+Klick auf den Buchstaben einer Marke springt ins Feld im Plan und markiert es.

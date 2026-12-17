@@ -1,6 +1,6 @@
 // Spielt ein eigenes Abenteuer durch: node abenteuer/spielen.mjs <Ordner>
 //   loesung.json: der kürzeste Weg zum Sieg, nur Handlungen. Am Ende muss abenteuer_ende gelaufen sein.
-//   test.json: benannte Tests, dazu erwarte und pruefe. Beides beschrieben in docs/dsa-script/testen.md, Abschnitt Durchspielen
+//   tests.json: benannte Tests, dazu erwarte und pruefe. Beides beschrieben in docs/dsa-script/testen.md, Abschnitt Durchspielen
 // Laufen, Türen, Treppen, Truhen, Speichern und Laden macht das Spiel selbst. Nur Bedienung kommt von hier.
 import fs from 'node:fs'; import path from 'node:path';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -17,19 +17,19 @@ function unerreicht(ordner, erreicht) {
   });
 }
 
-/* Liest loesung.json oder test.json. Ergebnis: [[Name, Schritte], ...], null = Datei fehlt. Fehler in falsch */
+/* Liest loesung.json oder tests.json. Ergebnis: [[Name, Schritte], ...], null = Datei fehlt. Fehler in falsch */
 function lies(ordner, datei, falsch) {
   const p = `${ordner}/andere/${datei}`; if (!fs.existsSync(p)) return [null, {}];   // Lösung und Tests liegen in andere/
   let L; try { L = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { falsch.push(`${datei}: ${e.message}`); return [[], {}]; }
-  const test = datei === 'test.json', W = test ? Object.entries(L.tests ?? {}) : [['Lösung', L.schritte ?? []]], erlaubt = test ? [...HANDLUNG, ...PRUEFUNG] : HANDLUNG;
+  const test = datei === 'tests.json', W = test ? Object.entries(L.tests ?? {}) : [['Lösung', L.schritte ?? []]], erlaubt = test ? [...HANDLUNG, ...PRUEFUNG] : HANDLUNG;
   for (const k of Object.keys(L)) if (!['sonst', test ? 'tests' : 'schritte'].includes(k)) falsch.push(`${datei}: ${k} gibt es nicht. Möglich: sonst, ${test ? 'tests' : 'schritte'}`);
   if (!W.length || !W[0][1].length) falsch.push(`${datei}: ${test ? '"tests" ist leer' : '"schritte" ist leer'}`);
   for (const [w, S] of W) S.forEach((s, i) => {
     const wo = `${datei}, ${test ? `Test ${w}, ` : ''}Schritt ${i + 1}`;
     for (const k of Object.keys(s))
-      if (k === 'ab') { if (!test) falsch.push(`${wo}: ab gibt es nur in test.json`); else if (i) falsch.push(`${wo}: ab steht nur im ersten Schritt eines Tests`); else if (!(s.ab in (L.tests ?? {}))) falsch.push(`${wo}: ab: den Test ${JSON.stringify(s.ab)} gibt es nicht`); }
+      if (k === 'ab') { if (!test) falsch.push(`${wo}: ab gibt es nur in tests.json`); else if (i) falsch.push(`${wo}: ab steht nur im ersten Schritt eines Tests`); else if (!(s.ab in (L.tests ?? {}))) falsch.push(`${wo}: ab: den Test ${JSON.stringify(s.ab)} gibt es nicht`); }
       else if (k === 'speichern_laden') falsch.push(`${wo}: speichern_laden entfällt, das geschieht nach jedem Schritt von selbst`);
-      else if (!test && PRUEFUNG.includes(k)) falsch.push(`${wo}: ${k} gehört in test.json. In loesung.json stehen nur Handlungen, das Ende prüft das Werkzeug selbst`);
+      else if (!test && PRUEFUNG.includes(k)) falsch.push(`${wo}: ${k} gehört in tests.json. In loesung.json stehen nur Handlungen, das Ende prüft das Werkzeug selbst`);
       else if (!erlaubt.includes(k)) falsch.push(`${wo}: ${k} gibt es nicht. Möglich: ${erlaubt.join(', ')}`);
     if (s.proben && !(s.proben in PROBEN)) falsch.push(`${wo}: proben: ${Object.keys(PROBEN).join(', ')}`); if (s.kampf && !(s.kampf in KAMPF)) falsch.push(`${wo}: kampf: ${Object.keys(KAMPF).join(', ')}`);
   });
@@ -50,8 +50,9 @@ let lade_ordner, zeilen_alle;
 export async function loesung(lade, skriptzeilen, laufzeitfehler, ordner) {
   lade_ordner = lade; zeilen_alle = skriptzeilen;
   const name = ordner.replace(/[\\/]+$/, '').split(/[\\/]/).pop(), falsch = []; process.exitCode = 1;
-  const [L, sonstL] = lies(ordner, 'loesung.json', falsch), [T, sonstT] = lies(ordner, 'test.json', falsch);
-  if (!L && !T) return console.log(`In ${ordner} fehlen loesung.json und test.json. Beschreibung: docs/dsa-script/testen.md, Abschnitt Durchspielen`);
+  if (fs.existsSync(`${ordner}/andere/test.json`)) falsch.push('andere/test.json heißt jetzt andere/tests.json, bitte umbenennen');
+  const [L, sonstL] = lies(ordner, 'loesung.json', falsch), [T, sonstT] = lies(ordner, 'tests.json', falsch);
+  if (!L && !T) return console.log(`In ${ordner} fehlen loesung.json und tests.json. Beschreibung: docs/dsa-script/testen.md, Abschnitt Durchspielen`);
   if (falsch.length) return console.log(falsch.join('\n'));
   const i = process.argv.indexOf('--test'), nur = i > 0 ? process.argv[i + 1] : null; let schlecht = 0, n = 0;
   const alle = [...(L ?? []).map(([w, S]) => [w, S, sonstL, true]), ...(T ?? []).map(([w, S]) => [w, S, sonstT, false])];
@@ -63,7 +64,7 @@ export async function loesung(lade, skriptzeilen, laufzeitfehler, ordner) {
 
 /* Spielt einen Weg eines anderen Abenteuers. Ergebnis: die Dateien in seiner Übergabe */
 async function andere_gruppe(ordner, [o, test = 'Lösung'], laufzeitfehler) {
-  const andere = path.resolve(ordner, o), falsch = [], [W, sonst] = lies(andere, test === 'Lösung' ? 'loesung.json' : 'test.json', falsch), w = (W ?? []).find(([n]) => n === test);
+  const andere = path.resolve(ordner, o), falsch = [], [W, sonst] = lies(andere, test === 'Lösung' ? 'loesung.json' : 'tests.json', falsch), w = (W ?? []).find(([n]) => n === test);
   if (falsch.length || !w) throw new Error(`übernimm: in ${o} gibt es ${test === 'Lösung' ? 'keine loesung.json' : `keinen Test ${test}`}${falsch.length ? ': ' + falsch.join(', ') : ''}`);
   const vorher = new Set(zeilen_alle), dateien = new Map();
   const gut = await ein_weg(() => lade_ordner(andere), `${o}: ${test}`, w[1], sonst, laufzeitfehler, andere, false, M => { if (M.FS.analyzePath(UEBERGABE).exists) for (const f of M.FS.readdir(UEBERGABE)) if (f.endsWith('.GRP')) dateien.set(f, M.FS.readFile(`${UEBERGABE}/${f}`)); });

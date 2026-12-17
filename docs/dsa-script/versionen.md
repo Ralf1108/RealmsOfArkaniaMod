@@ -29,7 +29,7 @@ Mit der Erweiterung 0.6.4 (17.12.2026), umzustellen:
 
 Neu darin: `beute` bei Monstern, `kann_zaubern(held)`, `gehört_zur_gruppe(held, gruppe)`, in Tests `"ab"` und `"kampf": "ausspielen"`.
 
-Nach der Erweiterung 0.6.4, umzustellen: **weitere Skripte in `skripte/`.** Oben liegt nur noch `start.abt`, alle anderen `.abt`-Dateien kommen nach `skripte/`. `lade "name"` bleibt, wie es ist.
+Nach der Erweiterung 0.6.4, umzustellen: **weitere Skripte in `skripte/`.** Oben liegt nur noch `start.abt`, alle anderen `.abt`-Dateien kommen nach `skripte/`. `lade "name"` bleibt, wie es ist. **`andere/test.json` heißt `andere/tests.json`**, darin stehen ja mehrere Tests.
 
 Was es heute gibt, steht in [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und [sprache.md](sprache.md).
 

@@ -15,7 +15,7 @@ Darin liegt eine Kopie der Vorlage, schon spielbar:
 | `orte/keller.json` | die Karte des Kellers mit Kämpfen und Truhen |
 | `allgemein/texte_de.json`, `allgemein/texte_en.json` | alle Texte, deutsch und englisch |
 | `allgemein/namen.json` | Namen von Orten, Häusern und Personen |
-| `andere/loesung.json`, `andere/test.json` | zum automatischen Durchspielen |
+| `andere/loesung.json`, `andere/tests.json` | zum automatischen Durchspielen |
 | `meta/` | entsteht erst, wenn du eine Version herausgibst. Die Werkzeuge schreiben ihn, hier änderst du nichts |
 | `skripte/spielressourcen.abt` | Namen des Spiels zum Nachschlagen: Monster, Zauber, Talente, Gegenstände, Bilder. Darf weg, dann auch `lade "spielressourcen"` |
 
@@ -143,7 +143,7 @@ Mit Namen geht es ebenso: `"haus_des_muellers": "Haus des Müllers"` in `allgeme
 
 ## 6. Automatisch durchspielen
 
-Lass den Rechner testen. Ersetze den Inhalt von `andere/test.json`:
+Lass den Rechner testen. Ersetze den Inhalt von `andere/tests.json`:
 
 ```json
 {
