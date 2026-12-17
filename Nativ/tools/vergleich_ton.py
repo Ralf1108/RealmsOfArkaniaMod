@@ -39,9 +39,10 @@ WDIR = Path(
     )
 )
 OUT_DIR = PORT_DIR / "build" / "ton_vergleich"
+_MINGW_REPO = PORT_DIR.parent / "Compiler" / "mingw32" / "bin"   # wie in bauen_port.py
 MINGW_BIN = os.environ.get(
     "SCHICK_MINGW_BIN",
-    str(_WIN_ROOT / "Program Files (x86)" / "Embarcadero" / "Dev-Cpp" / "TDM-GCC-64" / "bin"),
+    str(_MINGW_REPO) if (_MINGW_REPO / "gcc.exe").exists() else str(_WIN_ROOT / "Program Files (x86)" / "Embarcadero" / "Dev-Cpp" / "TDM-GCC-64" / "bin"),
 )
 GOG_DIR_WIN = os.environ.get(
     "SCHICK_GOG_WIN",

@@ -55,9 +55,11 @@ _WIN_ROOT = _default_win_root()
 WIN_BUILD_DIR = Path(
     os.environ.get("SCHICK_BUILD_DIR", str(_WIN_ROOT / "Windows" / "Temp" / "schick_port_build"))
 )
+# MinGW: SCHICK_MINGW_BIN, sonst Compiler/mingw32 im Repo (von .gitignore ausgeschlossen), sonst Dev-C++
+_MINGW_REPO = ROOT_DIR / "Compiler" / "mingw32" / "bin"
 MINGW_BIN_WSL = os.environ.get(
     "SCHICK_MINGW_BIN",
-    str(_WIN_ROOT / "Program Files (x86)" / "Embarcadero" / "Dev-Cpp" / "TDM-GCC-64" / "bin"),
+    str(_MINGW_REPO) if (_MINGW_REPO / "gcc.exe").exists() else str(_WIN_ROOT / "Program Files (x86)" / "Embarcadero" / "Dev-Cpp" / "TDM-GCC-64" / "bin"),
 )
 
 STUFEN = {
