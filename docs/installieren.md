@@ -1,8 +1,20 @@
 # Installieren
 
-Einmal einrichten, danach schreibst du nur noch Abenteuer. Geprüft unter Windows 11 am 16.12.2026.
+Für Windows. Zum Schreiben von Abenteuern brauchst du nur drei Dinge, kein Git und keinen Compiler.
 
-## Was du brauchst
+## Der einfache Weg
+
+1. **Das Spiel:** [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2) kaufen und installieren. Nötig ist die deutsche Fassung V3.02, nicht die Neuauflage von 2013.
+2. **VS Code:** von [code.visualstudio.com](https://code.visualstudio.com/) installieren.
+3. **Die Erweiterung:** die Datei `dsa-script-….vsix` von [Releases](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) laden. In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen und die Datei nehmen.
+
+VS Code bietet danach eine kurze Einführung an. Weiter geht es mit [Erste Schritte](dsa-script/erste-schritte.md). Eine neue Fassung baust du genauso ein, deine Abenteuer und Spielstände bleiben.
+
+## Selbst bauen
+
+Nur nötig, wenn du am Spiel selbst arbeiten oder Abenteuer in der Konsole automatisch durchspielen willst. Geprüft unter Windows 11 am 16.12.2026.
+
+### Was du dafür brauchst
 
 | Was | Wozu | Woher |
 |---|---|---|
@@ -14,7 +26,7 @@ Einmal einrichten, danach schreibst du nur noch Abenteuer. Geprüft unter Window
 | MinGW, **32 Bit** | baut das Spiel | [WinLibs GCC 16.2, i686 (ZIP, 283 MB)](https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-i686-posix-dwarf-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip) |
 | Emscripten | baut die Prüfung und die Browser-Fassung | siehe unten, erprobt mit 7.0.5 |
 
-## Einrichten
+### Einrichten
 
 **1. Das Repo holen**
 

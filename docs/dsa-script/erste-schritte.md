@@ -4,7 +4,7 @@ In sechs kleinen Schritten wird aus der Vorlage dein eigenes Abenteuer. Vorher e
 
 ## 1. Ein neues Abenteuer anlegen
 
-In VS Code **Strg+Umschalt+P** drücken, `Neues Abenteuer` tippen, Enter. Als Titel zum Beispiel `Mein Abenteuer` eingeben. VS Code öffnet den neuen Ordner `abenteuer/mein_abenteuer`. Fragt es, ob du den Autoren vertraust: Ja.
+In VS Code **Strg+Umschalt+P** drücken, `Neues Abenteuer` tippen, Enter. Als Titel zum Beispiel `Mein Abenteuer` eingeben. VS Code öffnet den neuen Ordner `mein_abenteuer`. Er liegt in `DSA-Abenteuer` in deinem Benutzerordner, beim Arbeiten im Repo in `abenteuer/`. Fragt es, ob du den Autoren vertraust: Ja.
 
 Darin liegt eine Kopie der Vorlage, schon spielbar:
 

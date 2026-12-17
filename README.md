@@ -13,6 +13,8 @@
 
 Die Schicksalsklinge selbst ist jetzt nur noch eines dieser Abenteuer. **Deins kann das nächste sein.** Du schreibst es in **DSA Script**, einer einfachen deutschen Skriptsprache. Programmieren in C oder ein Neubau des Spiels ist dafür nicht nötig.
 
+*Inoffizielles Fanprojekt, nicht von den Rechteinhabern des Spiels.*
+
 > **Du brauchst das Originalspiel.** Bilder, Musik und Daten der Schicksalsklinge sind nicht in diesem Repo. Nötig ist die deutsche Fassung V3.02, wie sie GOG verkauft. Wenn du sie nicht hast: [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2), darin ist die Schicksalsklinge von 1992. Die Neuauflage von 2013 passt nicht.
 
 ## So sieht das aus
@@ -54,25 +56,11 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 ## Schnellstart (Windows)
 
-**Du brauchst:** das Spiel ([GOG](https://www.gog.com/game/realms_of_arkania_1_2)), [VS Code](https://code.visualstudio.com/), Git, Python, Node und zwei Compiler. Woher und wohin: [Installieren](docs/installieren.md).
-
-**1. Holen und einmal bauen**
-
-```powershell
-git clone https://github.com/Ralf1108/RealmsOfArkaniaMod
-cd RealmsOfArkaniaMod
-python Nativ/bauen_port.py alles              # das Spiel
-python test/abenteuer/bauen.py                # die Prüfung für Abenteuer
-python editor/vscode/packen.py --einbauen     # die Erweiterung für VS Code
-```
-
-**2. Ausprobieren**
-
-1. In VS Code den Ordner `abenteuer/muehle` öffnen. Liegt das Spiel nicht im Ordner von GOG, fragt VS Code nach ihm.
-2. `start.abt` öffnen und **F5** drücken oder oben rechts auf **▶** klicken. Das Spiel startet im Fenster.
-3. Einen Text ändern und speichern. Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.
-
-**3. Dein eigenes Abenteuer:** in VS Code Strg+Umschalt+P drücken, `Neues Abenteuer` tippen und einen Titel eingeben. Es ist sofort spielbar, umgebaut wird es Schritt für Schritt in [Erste Schritte](docs/dsa-script/erste-schritte.md).
+1. **Das Spiel** bei [GOG](https://www.gog.com/game/realms_of_arkania_1_2) holen und installieren.
+2. **[VS Code](https://code.visualstudio.com/)** installieren.
+3. **Die Erweiterung** `dsa-script-….vsix` von [Releases](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) laden. In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen.
+4. **Ausprobieren:** Strg+Umschalt+P, `Beispiel öffnen`, „Die Mühle am Schwarzbach“. Dann **F5** oder oben rechts **▶**. Einen Text ändern und speichern: Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.
+5. **Dein eigenes Abenteuer:** Strg+Umschalt+P, `Neues Abenteuer` tippen und einen Titel eingeben. Es ist sofort spielbar, umgebaut wird es Schritt für Schritt in [Erste Schritte](docs/dsa-script/erste-schritte.md).
 
 ## Hilfen beim Schreiben
 
@@ -97,7 +85,7 @@ python editor/vscode/packen.py --einbauen     # die Erweiterung für VS Code
 ## Weiterlesen
 
 - **Abenteuer schreiben:** [Anleitung zu DSA Script](docs/dsa-script/README.md)
-- **Einrichten:** [Installieren](docs/installieren.md), auch für die Browser-Fassung
+- **Einrichten:** [Installieren](docs/installieren.md), auch zum Selbstbauen und für die Browser-Fassung
 - **Die Erweiterung für VS Code:** [was sie kann](editor/vscode/README.md)
 - **Am Spiel selbst arbeiten:** [Übersicht für Entwickler](docs/README.md)
 
