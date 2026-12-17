@@ -133,7 +133,7 @@ const Editor = (() => {
       P.FS.chdir('/spiel'); let schlecht = true;
       try { schlecht = P.callMain([]) !== 0; } catch (e) { if (e?.name !== 'ExitStatus') zeilen.push(`Fehler: Die Prüfung ist abgebrochen (${e?.message ?? e})`); else schlecht = e.status !== 0; }
       if (schlecht && !zeilen.some(z => z.startsWith('Fehler:'))) zeilen.push('Fehler: Die Prüfung ließ sich nicht starten');
-      if (!schlecht && nr === pruefNr && dateien().includes('nutzung.json')) await nutzungNeu(genutzt);
+      if (!schlecht && nr === pruefNr) await nutzungNeu(genutzt);
     } catch (e) { zeilen.push('Fehler: Die Prüfung ließ sich nicht starten (' + (e?.message ?? e) + ')'); }
     if (nr !== pruefNr) return;   // abgelöst
     $('ed-pruefen').disabled = false;
@@ -156,11 +156,12 @@ const Editor = (() => {
     }
   }
 
-  // nutzung.json: erzeugt, nicht von Hand. Hat das Abenteuer eine, schreibt die Prüfung sie nach jedem Speichern neu, wie pruefen.mjs --nutzung
+  // nutzung.json: erzeugt, nicht von Hand. Die Prüfung schreibt sie nach jedem Speichern neu oder legt sie an, wie pruefen.mjs --nutzung
   async function nutzungNeu(genutzt) {
     try {
       const { nutzungDaten, nutzungText } = await import('./editor/nutzung.js'), neu = nutzungText(nutzungDaten(genutzt));
-      if (new TextDecoder().decode(M.FS.readFile(pfad('nutzung.json'))) === neu) return;
+      let alt = ''; try { alt = new TextDecoder().decode(M.FS.readFile(pfad('nutzung.json'))); } catch { /* neu anlegen */ }
+      if (alt === neu) return;
       M.FS.writeFile(pfad('nutzung.json'), neu);
       const e = modelle.get('nutzung.json'); if (e && !geaendert('nutzung.json')) { e.model.setValue(neu); e.gespeichert = e.model.getAlternativeVersionId(); }
       liste(); optionen.veraendert?.();

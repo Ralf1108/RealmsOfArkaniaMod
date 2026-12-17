@@ -90,7 +90,7 @@ exports.run = async function () {
     const weg = await bis(() => !vscode.languages.getDiagnostics(uri).length && /in Ordnung/.test(ext.exports.stand(ordner)?.text || ''), 60);
     pruef('Fehler weg nach Korrektur', weg, vscode.languages.getDiagnostics(uri).map(x => x.message));
     const nuNeu = await bis(() => /"hinweis": "Nicht von Hand/.test(fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8')), 30);
-    pruef('nutzung.json beim Speichern neu geschrieben', nuNeu, fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8').slice(0, 200)); fs.rmSync(path.join(ordner, 'nutzung.json'));
+    pruef('nutzung.json beim Speichern neu geschrieben', nuNeu, fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8').slice(0, 200));
 
     // Spiel starten und beenden, wenn ein Programm eingetragen ist
     if (vscode.workspace.getConfiguration('dsaScript').get('programm')) {

@@ -25,7 +25,7 @@ Grenzen:
 - Talente, Zauber, Eigenschaften, Porträts, Bilder, Klänge und alles andere mit Namen als Zahl (`talentprobe(held, 10, 0)`, `gesicht 41`) sind ein Fehler, nur Namen gehen. Ausnahme: die Blickrichtung. Kommt der Wert aus einer Variablen, zählt die Stelle, an der der Name steht, also etwa `t = talente.klettern`.
 - Bei den Zaubern weiß die Übersicht aus der Zaubertabelle des Originals nur, ob sie im Kampf, außerhalb oder beides gehen. Ob einer außerhalb des Kampfs etwas bewirkt, ist nur für Foramen (Türen), Flim Flam (Licht) und Sanftmut (Tollwut) geprüft.
 
-Hat ein Abenteuer schon eine `nutzung.json`, schreibt der Editor sie beim Speichern neu, in VS Code und im Browser. Mit Strg+Klick auf eine Stelle wie `"reise_110_123.abt:55"` springt er dorthin. Ändert man das Skript ohne Editor, meldet die Prüfung `nutzung.json` als veraltet.
+Der Editor schreibt `nutzung.json` bei jedem Speichern neu, in VS Code und im Browser, und legt sie bei einem neuen Abenteuer an. Mit Strg+Klick auf eine Stelle wie `"reise_110_123.abt:55"` springt er dorthin. Ändert man das Skript ohne Editor, meldet die Prüfung `nutzung.json` als veraltet.
 
 **Basistalente** braucht jede Gruppe, egal in welchem Abenteuer: beim Wandern über die Karte und in Dungeons. Sie stehen fest in `abenteuer/nutzung.mjs` (`BASIS`), die Übersicht markiert sie mit Ort und wer meist würfelt. „Erster Held“ heißt: Wer das Talent gut kann, gehört an die Spitze der Gruppe. Im Lager wählt der Spieler für Kräuter und Vorräte selbst. Ausgewählt nach der Zählung in der Schicksalsklinge und danach, was das Grundspiel selbst prüft:
 

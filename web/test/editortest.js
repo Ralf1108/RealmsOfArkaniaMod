@@ -52,7 +52,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.click('#los');
   await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 });
   pruefe(await p.evaluate(() => monaco.editor.getModels()[0]?.uri.path === '/start.abt'), 'Monaco zeigt start.abt');
-  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(',') === 'start.abt,dorf.json,hilfe_ansehen.abt,keller.json,namen.json,texte_de.json,texte_en.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
+  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent).filter(n => n !== 'nutzung.json'))).join(',') === 'start.abt,dorf.json,hilfe_ansehen.abt,keller.json,namen.json,texte_de.json,texte_en.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
   await p.waitForTimeout(5000);
   for (let i = 0; i < 3; i++) { await p.evaluate(t => M._dsa_web_taste(t), ENTER); await p.waitForTimeout(2000); }   // Einleitung weg: die Gruppe steht im Dorf
   if (HANDY) {
@@ -134,6 +134,8 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.click('#ed-liste-zu');
   await p.click('#ed-zurueck'); await p.waitForTimeout(300);
   pruefe(await wo() === vorher, 'Zurück nach dem Treffer: ' + await wo());
+  // nutzung.json: die ZIP hat keine, die Prüfung legt sie an
+  pruefe(await p.waitForFunction(() => [...document.querySelectorAll('#ed-dateien button')].some(b => b.textContent === 'nutzung.json'), null, { timeout: 60000 }).then(() => true, () => false), 'nutzung.json von der Prüfung angelegt');
   await p.evaluate(() => { window.__vorher = monaco.editor.getEditors()[0].getModel().getValue(); });
   const zurueckSetzen = () => p.evaluate(() => { const m = monaco.editor.getEditors()[0].getModel(); if (m.getValue() !== window.__vorher) m.setValue(window.__vorher); });
   // Fehler im Skript: die Prüfung meldet ihn ohne Speichern, als Marke und in der Liste
