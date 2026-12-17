@@ -25,7 +25,7 @@ Diese Seite ist für die Arbeit an der Sprache selbst.
 - **Die Sprache beschreibt das Abenteuer, nicht das Spiel von heute:** Grenzen des alten Codes, etwa vier Hausformen, ein Byte je Gegenstand in Truhen oder 20 Einträge in einer Auswahl, gehören nicht in die Sprache. Das Skript darf mehr verlangen. Kann das Spiel es noch nicht, meldet die Prüfung einen **Hinweis**, und das Spiel nimmt einen Ersatz, zum Beispiel wieder die erste Hausform. Es gibt keinen Fehler und keinen Absturz. Später kann das Spiel aufholen, ohne dass sich ein Abenteuer ändert.
 - **Quelle/** bleibt unberührt, wenn es anders geht. Das Werkzeug schaltet die Prüfung deshalb mit der Umgebungsvariablen `DSA_PRUEFEN` ein und nicht mit einem neuen Schalter im Spiel.
 
-Tests nach einer Änderung, alle müssen BESTANDEN melden:
+Tests nach einer Änderung, alle müssen BESTANDEN melden. `node test/alles.mjs` wählt sie nach den geänderten Dateien und lässt sie parallel laufen, einzeln:
 
 ```
 python test/abenteuer/bauen.py

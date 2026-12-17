@@ -16,7 +16,7 @@ Darin liegt eine Kopie der Vorlage, schon spielbar:
 | `allgemein/texte_de.json`, `allgemein/texte_en.json` | alle Texte, deutsch und englisch |
 | `allgemein/namen.json` | Namen von Orten, Häusern und Personen |
 | `andere/loesung.json`, `andere/test.json` | zum automatischen Durchspielen |
-| `meta/` | schreiben die Werkzeuge, hier änderst du nichts |
+| `meta/` | entsteht erst, wenn du eine Version herausgibst. Die Werkzeuge schreiben ihn, hier änderst du nichts |
 | `hilfe_ansehen.abt` | Namen zum Ausprobieren der Hilfe, darf weg |
 
 <details><summary>Ohne VS Code: von Hand kopieren</summary>

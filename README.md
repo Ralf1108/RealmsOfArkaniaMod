@@ -69,9 +69,9 @@ ort dorf "Birkenau", 200, 150         # Name und Lage auf der Landkarte
 | **Orte und Reisen** | eigene Landkarte, Dörfer, Städte, Wege mit Ereignissen, Überfällen und Rastplätzen |
 | **Dungeons** | mehrere Ebenen, Türen, Truhen, Fallen, Geheimgänge, Rätsel, eigene Wände |
 | **Geschichten** | Gespräche mit Antworten, Talent- und Zauberproben, Aufträge, Fristen, mehrere Enden |
-| **Figuren und Dinge** | eigene Gegenstände mit Bild, Begleiter, Monster |
+| **Figuren und Dinge** | eigene Gegenstände mit Bild, Begleiter, die mitkämpfen, Monster mit eigenen Werten und Beute |
 | **Bilder** | Ortsbilder, Porträts, Gegenstände, Wände und Landkarte als PNG |
-| **Sprachen** | alle Texte in `texte_de.json`, Übersetzungen daneben, Umschalten im Spiel |
+| **Sprachen** | alle Texte in `allgemein/texte_de.json`, Übersetzungen daneben, Umschalten im Spiel |
 | **Fortsetzungen** | Helden samt Gepäck ins nächste Abenteuer mitnehmen |
 
 Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
@@ -82,7 +82,8 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 - **Hilfe unter der Maus** zu jedem Befehl, meist mit Beispiel, und zu jedem Namen des Spiels: bei `gegenstände.schwert` Bild, Schaden und Gewicht, bei `zauber.…` Probe, Kosten und Wirkung, bei `gesichter.…` das Porträt. Die Werte kommen aus deinem Spiel.
 - **Umbenennen und Verweise:** F2 benennt einen Text oder ein Bild in allen Dateien um, Umschalt+F12 zeigt, wo er benutzt wird.
 - **Die Prüfung** findet Tippfehler, fehlende Bilder, unerreichbare Truhen und vieles mehr, ohne dass jemand spielt.
-- **Das automatische Durchspielen** zeigt, ob dein Abenteuer lösbar ist.
+- **Das automatische Durchspielen** zeigt, ob dein Abenteuer lösbar ist. Tests können auf einem gemeinsamen Anfang aufbauen und Kämpfe wirklich auswürfeln.
+- **Das Protokoll** zeigt beim Spielen, was im Abenteuer geschieht: Ereignisse, Antworten, jeden Würfelwurf mit Zielwert, Attacke, Parade und Schaden im Kampf. Ein Klick springt an die Stelle im Skript.
 - **Im Browser** geht es auch ohne Installation von VS Code: Spiel und Editor nebeneinander, Bilder per Ziehen hochladen, Ergebnis als ZIP.
 - **Eine KI kann mitschreiben:** Die Mühle entstand aus einer Geschichte von einer Seite, siehe [Mit KI schreiben](docs/dsa-script/mit-ki.md).
 
@@ -90,7 +91,7 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 | Ordner | Was es zeigt |
 |---|---|
-| [vorlage](abenteuer/vorlage/) | das kleinste vollständige Abenteuer, zum Kopieren |
+| [vorlage](abenteuer/vorlage/) | das kleinste vollständige Abenteuer, zum Kopieren: Dorf, Keller mit Kämpfen, Truhe, Rätsel, Zauber, Begleiter und eigenes Monster |
 | [muehle](abenteuer/muehle/) | Dorf, Weg und Dungeon, mehrere Lösungen |
 | [sonnenkoenig](abenteuer/sonnenkoenig/) | ein Dungeon mit Rätsel und eigenen Wänden aus PNG |
 | [suedweg](abenteuer/suedweg/) | eine eigene Stadt und ein neuer Weg ab Thorwal |

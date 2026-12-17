@@ -23,6 +23,7 @@ In dieser Reihenfolge:
 | eigene Bilder, Porträts oder Stadtansichten | [Bilder](bilder.md) |
 | Texte in eine eigene Datei legen, übersetzen | [Texte und Sprachen](texte.md) |
 | prüfen und automatisch durchspielen | [Testen](testen.md) |
+| sehen, was beim Spielen geschieht, mit jedem Würfelwurf | [Im Editor](editor.md#in-vs-code) |
 | schreiben, während das Spiel läuft, in VS Code oder im Browser | [Im Editor](editor.md) |
 | mein Abenteuer weitergeben | [Installieren](../installieren.md#abenteuer-weitergeben) |
 | eine neue Version herausgeben | [Versionen und Spielstände](spielstaende.md) |

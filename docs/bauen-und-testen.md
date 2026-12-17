@@ -52,7 +52,17 @@ Linux und Borland: weiter ungeprüft.
 
 1. In `Quelle/` ändern, hinter `#if !defined(__BORLANDC__)`. Dateien sind Latin-1 oder CP437, mit Python und `encoding='latin-1', newline=''` bearbeiten.
 2. `python Nativ/tools/quellen_neu.py` erzeugt `Nativ/src/` neu. Nicht `prepare_sources.py` direkt aufrufen, das ändert unter Windows alle Zeilenenden.
-3. Bauen, Rauchtest, `python Nativ/tools/kopplung.py`.
+3. `node test/alles.mjs` (baut und testet, siehe unten), Rauchtest, `python Nativ/tools/kopplung.py`.
+
+## Alle Tests auf einmal
+
+```powershell
+node test/alles.mjs            # was die Änderungen seit dem letzten Commit betreffen, samt neuen Dateien
+node test/alles.mjs --alle     # alles, etwa vor einem Release
+node test/alles.mjs --zeige    # nur zeigen, was laufen würde
+```
+
+Baut zuerst Testspiel, Browser-Fassung und bei Spielcode die Windows-Fassung, dann laufen Prüfungen, Lösungen, Editortests (PC und Handy) und der Test in VS Code gleichzeitig, so viele wie logische Kerne weniger zwei. Die ganze Reihe dauert etwa drei Minuten statt zwanzig. Ausgaben in `test/ausgabe/`, Einzelheiten in [test/README.md](../test/README.md).
 
 ## Speicherfehler finden
 
