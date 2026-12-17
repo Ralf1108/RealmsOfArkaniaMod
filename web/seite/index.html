@@ -96,7 +96,7 @@
 <body>
 <main id="start">
   <h1>Die Schicksalsklinge im Browser</h1>
-  <p>Machbarkeitstest. Du brauchst deine eigene deutsche Fassung des Spiels (CD 3.02, zum Beispiel <a href="https://www.gog.com/game/realms_of_arkania_1_2" target="_blank" rel="noopener" title="„Realms of Arkania 1+2“ bei GOG, darin die deutsche Schicksalsklinge. Nicht die Neuauflage von 2013, die hat andere Dateien.">von GOG</a>). Die Dateien bleiben in diesem Browser und werden nirgendwohin hochgeladen.</p>
+  <p>Machbarkeitstest. Du brauchst deine eigene deutsche Fassung des Spiels (CD 3.02, zum Beispiel <a href="https://www.gog.com/game/realms_of_arkania_1_2" target="_blank" rel="noopener" title="„Realms of Arkania 1+2“ bei GOG, darin die deutsche Schicksalsklinge. Nicht die Neuauflage von 2013, die hat andere Dateien.">von GOG</a>). Die Dateien bleiben in diesem Browser und werden nirgendwohin hochgeladen. Die Seite zählt nur Besuche, anonym und ohne Cookies, mit <a href="https://www.goatcounter.com" target="_blank" rel="noopener" title="GoatCounter: Besucherzählung ohne Cookies und ohne persönliche Daten.">GoatCounter</a>.</p>
   <p><label class="knopf" title="Den Ordner deines Spiels wählen (dort liegt SCHICK.DAT). Die Dateien werden in diesem Browser gespeichert, nur einmal nötig."><input type="file" id="ordner" webkitdirectory multiple><span>Spielordner wählen</span></label>
      <label class="knopf" title="Die Spieldateien einzeln wählen, falls dein Browser keine Ordner wählen kann. Fehlende stehen in der Liste darunter."><input type="file" id="dateien" multiple><span>Einzelne Dateien wählen</span></label></p>
   <ul id="liste"></ul>
@@ -156,5 +156,7 @@
 <script src="editor/kern.js"></script>
 <script src="editor.js"></script>
 <script src="start.js"></script>
+<!-- Besucherzählung (GoatCounter, ohne Cookies, Konto ralf1108). Läuft für sich: Sperrt ein Werbeblocker sie, startet das Spiel trotzdem. Lokal (127.0.0.1) und in den Tests (Playwright) zählt sie nicht. -->
+<script data-goatcounter="https://ralf1108.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
