@@ -4,7 +4,8 @@
 //   node web/test/rauchtest.js [handy] kaputt      Skriptfehler: die Startseite muss ihn nennen
 'use strict';
 const fs = require('fs'), path = require('path');
-const { chromium } = require('playwright-core');
+const { chromium, firefox } = require('playwright-core');
+const FIREFOX = process.env.BROWSER === 'firefox';   // BROWSER=firefox: Firefox von Playwright (npx playwright-core install firefox)
 const SPIEL = process.env.DSA_SPIEL || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const SEITE = process.env.SEITE || 'http://127.0.0.1:8085/';
 const QUER = process.argv.includes('quer'), HANDY = QUER || process.argv.includes('handy'), EIGEN = (process.argv.find(a => a.startsWith('abenteuer=')) || '').slice(10), BILDER = path.join(__dirname, 'bilder');
@@ -13,7 +14,7 @@ const ENTER = 0x1C0D;
 
 (async () => {
   fs.mkdirSync(BILDER, { recursive: true });
-  const b = await chromium.launch({ headless: true, executablePath: process.env.CHROME });
+  const b = await (FIREFOX ? firefox.launch({ headless: true }) : chromium.launch({ headless: true, executablePath: process.env.CHROME }));
   const p = await (await b.newContext(HANDY ? { viewport: QUER ? { width: 844, height: 390 } : { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1100, height: 850 } })).newPage();
   const fehler = [];
   p.on('pageerror', e => fehler.push(e.stack || e.message));
@@ -25,6 +26,8 @@ const ENTER = 0x1C0D;
   let nr = 0;
   const bild = name => p.screenshot({ path: path.join(BILDER, `${QUER ? 'quer' : HANDY ? 'handy' : 'pc'}_${nr++}_${name}.png`) });
   if (EIGEN) await p.evaluate(n => { const s = document.getElementById('abenteuer'); s.selectedIndex = ABENTEUER.findIndex(a => a.ordner === n); s.dispatchEvent(new Event('change')); }, EIGEN);
+  const SPRACHE = (process.argv.find(a => a.startsWith('sprache=')) || '').slice(8);   // sprache=en: Auswahl auf der Startseite, braucht texte_en.json im Abenteuer
+  if (SPRACHE) await p.selectOption('#sprache', SPRACHE);
   await bild('startseite');
   await p.click('#los'); await p.waitForTimeout(6000); await bild('schwierigkeit');
   if (KAPUTT) { const m = await p.textContent('#meldung'), gut = /dng05.*Zeile 1/.test(m) && await p.isVisible('#start'); await b.close(); console.log(gut ? 'in Ordnung: ' + m : 'FEHLER: keine Meldung'); process.exit(gut ? 0 : 1); }

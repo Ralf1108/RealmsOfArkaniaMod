@@ -3,7 +3,8 @@
 // Braucht die Originaldateien wie rauchtest.js und Python für die Test-ZIP (gepackt mit deflate, Ordner vorlage/ darin).
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const { chromium } = require('playwright-core');
+const { chromium, firefox } = require('playwright-core');
+const FIREFOX = process.env.BROWSER === 'firefox';   // BROWSER=firefox: Firefox von Playwright (npx playwright-core install firefox)
 const SPIEL = process.env.DSA_SPIEL || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const SEITE = process.env.SEITE || 'http://127.0.0.1:8085/';
 const HANDY = process.argv.includes('handy'), BILDER = path.join(__dirname, 'bilder'), ROOT = path.join(__dirname, '..', '..');
@@ -21,7 +22,7 @@ b=io.BytesIO(); z=zipfile.ZipFile(b,'w',zipfile.ZIP_DEFLATED)
 for p in sorted(pathlib.Path(r'${path.join(ROOT, 'abenteuer', 'vorlage').replace(/\\/g, '/')}').iterdir()):
   if p.is_file() and p.name not in ('loesung.json','test.json','versionen.json','nutzung.json'): z.write(p,'vorlage/'+p.name)
 z.close(); sys.stdout.buffer.write(b.getvalue())`);
-  const b = await chromium.launch({ headless: true, executablePath: process.env.CHROME });
+  const b = await (FIREFOX ? firefox.launch({ headless: true }) : chromium.launch({ headless: true, executablePath: process.env.CHROME }));
   const ctx = await b.newContext({ acceptDownloads: true, ...(HANDY ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1400, height: 850 } }) });
   const p = await ctx.newPage(); SEITE_OFFEN = p;
   const fehler = FEHLER_SEITE, ausgabe = [];
@@ -41,6 +42,9 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.setInputFiles('#zipwahl', { name: 'mein_abenteuer.zip', mimeType: 'application/zip', buffer: zip });
   await p.waitForFunction(() => /Dateien, Ordner/.test(document.getElementById('meldung').textContent));
   pruefe(/Der Keller der Witwe \(aus mein_abenteuer\.zip\)/.test(await p.evaluate(() => document.getElementById('abenteuer').selectedOptions[0].text)), 'ZIP gelesen, in der Liste gewählt: ' + await p.textContent('#meldung'));
+  const sprachen = await p.evaluate(() => !document.getElementById('sprachzeile').hidden && [...document.getElementById('sprache').options].map(o => o.value).join(','));
+  pruefe(sprachen === 'de,en', 'Auswahl der Sprache aus texte_de.json und texte_en.json: ' + sprachen);
+  await p.selectOption('#sprache', 'en');
   await p.check('#mit-editor');
   await bild('startseite');
 
@@ -48,7 +52,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.click('#los');
   await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 });
   pruefe(await p.evaluate(() => monaco.editor.getModels()[0]?.uri.path === '/start.abt'), 'Monaco zeigt start.abt');
-  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(',') === 'start.abt,dorf.json,hilfe_ansehen.abt,keller.json,namen.json,texte_de.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
+  pruefe((await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(',') === 'start.abt,dorf.json,hilfe_ansehen.abt,keller.json,namen.json,texte_de.json,texte_en.json', 'Dateiliste: ' + (await p.$$eval('#ed-dateien button', L => L.map(b => b.textContent))).join(', '));
   await p.waitForTimeout(5000);
   for (let i = 0; i < 3; i++) { await p.evaluate(t => M._dsa_web_taste(t), ENTER); await p.waitForTimeout(2000); }   // Einleitung weg: die Gruppe steht im Dorf
   if (HANDY) {
@@ -181,7 +185,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   // 5. richtig machen, speichern: neu geladen
   await p.evaluate(() => { const m = monaco.editor.getEditors()[0].getModel(), z = m.getLineCount(); m.applyEdits([{ range: new monaco.Range(z, 1, z, m.getLineMaxColumn(z)), text: '  ausgabe "Ein neuer Tag im Dorf."' }]); });
   await p.click('#ed-speichern');
-  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
+  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 60000 }).catch(() => {});
   pruefe(/^Neu geladen/.test(await status()), 'nach der Korrektur: ' + await status());
   if (!/^Neu geladen/.test(await status())) console.log(ausgabe.filter(t => /neu|zeile|fehler/i.test(t)).join('\n'));
   pruefe(await p.evaluate(() => monaco.editor.getModelMarkers({ owner: 'spiel' }).length === 0), 'Marke wieder weg');
@@ -200,7 +204,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   // Hochladen: Knopf und Ziehen in den Editor. Bild erscheint in der Liste und als Vorschau, das Spiel lädt neu
   const BILD = path.join(ROOT, 'abenteuer', 'muehle', 'bilder', 'pistole_klein.png');
   await p.setInputFiles('#ed-hoch', BILD);
-  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
+  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 60000 }).catch(() => {});
   pruefe(/pistole_klein\.png/.test(await p.textContent('#ed-dateien')) && await p.isVisible('#ed-bild') && /^Neu geladen/.test(await status()), 'Bild per Knopf hochgeladen, Vorschau, neu geladen: ' + await status());
   await bild('bild_hochgeladen');
   await p.evaluate(async () => {
@@ -212,7 +216,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   });
   await p.waitForFunction(() => /gezogen\.abt/.test(document.getElementById('ed-dateien').textContent), null, { timeout: 5000 }).catch(() => {});
   pruefe(await p.evaluate(() => ZIEHEN_SICHTBAR && monaco.editor.getEditors()[0].getModel()?.uri.path === '/gezogen.abt' && /gezogenen Datei/.test(monaco.editor.getEditors()[0].getValue())), 'Datei in den Editor gezogen, offen');
-  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
+  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 60000 }).catch(() => {});
 
   // 6. Bild in der Dateiliste: keins in der Vorlage, darum JSON öffnen
   await p.click('#ed-dateien >> text=dorf.json');
@@ -246,7 +250,8 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 120000 }).catch(() => {});
   const neu = await p.evaluate(() => monaco.editor.getModels().find(m => m.uri.path === '/start.abt')?.getValue() || '');
   pruefe(/ungespeichert beim Beenden/.test(neu) && /Ein neuer Tag im Dorf/.test(neu) && /pistole_klein\.png/.test(await p.textContent('#ed-dateien')), 'Spiel starten nach dem Ende: gleich gestartet mit diesem Stand, Änderungen und hochgeladene Dateien da');
-  await p.waitForTimeout(3000); await bild('neustart_spiel');
+  await p.waitForFunction(() => document.getElementById('start').hidden && !document.getElementById('spiel').hidden, null, { timeout: 90000 }).catch(() => {});   // nach dem Neuladen braucht der Start eine Weile, je nach Rechner
+  await p.waitForTimeout(1500); await bild('neustart_spiel');
   pruefe(await p.isVisible('#canvas') && !(await p.isVisible('#start')), 'Spiel läuft nach dem Neustart');
   await p.evaluate(async () => { await new Promise((ok, f) => { const r = indexedDB.deleteDatabase('dsa-editor'); r.onsuccess = ok; r.onerror = f; r.onblocked = ok; }); });   // aufräumen
   await b.close();

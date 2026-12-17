@@ -22,7 +22,8 @@ https://ralf1108.github.io/RealmsOfArkaniaMod/ baut die Action `.github/workflow
 - `Nativ/platform/dsa_platform_sdl2.cpp`, Abschnitte `__EMSCRIPTEN__`: Kontrolle an den Browser abgeben (Asyncify), keine Signalbehandlung, Touch-Knöpfe, Sichern nach dem Speichern.
 
 - `bauen_web.py` kopiert jeden Ordner aus `abenteuer/` nach `dist/abenteuer/` und schreibt `liste.json`. Die Startseite zeigt sie als Auswahl, übergeben wird `--abenteuer` (Umgebungsvariablen wirken nach dem Laden nicht mehr).
-- `node web/test/rauchtest.js [handy] [quer] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer, `kaputt` die Meldung bei einem Skriptfehler.
+- `node web/test/rauchtest.js [handy] [quer] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer, `kaputt` die Meldung bei einem Skriptfehler, `sprache=en` wählt die Sprache auf der Startseite. `BROWSER=firefox` nimmt bei beiden Tests das Firefox von Playwright (einmalig `npx playwright-core install firefox` in `web/test`).
+- Sprache: Hat das gewählte Abenteuer mehr als `texte_de.json`, zeigt die Startseite die Auswahl „Sprache“ (aus `dateien` in `liste.json` oder der ZIP). Die Wahl gilt über `_dsa_web_sprache` (setzt `DSA_SPRACHE` vor `main`) und bleibt je Abenteuer in `localStorage`. Ein Spielstand bringt seine eigene Sprache mit.
 - Editor neben dem Spiel: siehe unten.
 - `-sEXIT_RUNTIME=1` ist nötig, sonst erfährt die Startseite nie vom Ende des Spiels und bleibt schwarz.
 
@@ -53,7 +54,7 @@ Gelernt (geprüft):
 - `TextDecoder('ibm850')` gibt es im Browser nicht.
 - `python -m http.server` bricht unter Playwright manchmal ab (Verbindung zurückgesetzt, WASM nicht geladen). Ein kleiner Node-Server hält.
 
-Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Ausblenden, Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, den Hinweis im Spiel (Ortszeile vorher und nachher), Hochladen per Knopf und per Ziehen, Beenden (`_dsa_web_beenden`, nur für Tests: SDL_QUIT wie beim Schließen des Fensters), ZIP des gemerkten Stands, Tooltips, Spiel starten nach dem Ende mit dem gemerkten Stand, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Dazu Prüfen beim Start, ein Fehler und seine Marke, Gehe zu mit Zurück und Vor, Suche mit Klick auf einen Treffer, Vorlage `stelle`. Bestanden in PC- und Handygröße am 17.12.2026. Ungeprüft: Firefox, Safari, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
+Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Ausblenden, Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, den Hinweis im Spiel (Ortszeile vorher und nachher), Hochladen per Knopf und per Ziehen, Beenden (`_dsa_web_beenden`, nur für Tests: SDL_QUIT wie beim Schließen des Fensters), ZIP des gemerkten Stands, Tooltips, Spiel starten nach dem Ende mit dem gemerkten Stand, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Dazu Prüfen beim Start, ein Fehler und seine Marke, Gehe zu mit Zurück und Vor, Suche mit Klick auf einen Treffer, Vorlage `stelle`. Bestanden in PC- und Handygröße am 17.12.2026, in Chromium und in Firefox 162 (Playwright). Ungeprüft: Safari, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
 
 ## Regeln
 

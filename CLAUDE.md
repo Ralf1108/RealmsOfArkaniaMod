@@ -49,13 +49,13 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
 - Alles Gelernte hier oder in `docs/` festhalten, dabei Geprüftes von Vermutetem trennen.
 
-## Stand 16.12.2026
+## Stand 17.12.2026
 
 **Trennung:** alle fünf Schritte fertig ([docs/modularisierung.md, Abschnitt 7](docs/modularisierung.md#7-fünf-schritte)). Das Basissystem baut ohne Abenteuercode und lädt die Schicksalsklinge wie jedes andere Abenteuer. Windows-Bau mit MinGW geht (startet, nicht durchgespielt, [bauen-und-testen.md](docs/bauen-und-testen.md)). Ungeprüft: Linux- und Borland-Bau, Stufe 0 und 1.
 
 **DSA Script 0.9** (seit 16.12.2026, vorher 1.0 und 1.1 genannt): noch nicht veröffentlicht, ändert sich ohne Rücksicht auf Altes, alte Formen fliegen raus, alle Abenteuer im Repo werden mit umgestellt. **1.0 erst festschreiben, wenn der Nutzer es ausdrücklich sagt** (`skript_tabellen.py --festschreiben 1.0`, [versionen.md](docs/dsa-script/versionen.md)). Inhalt: Orte, Wege, Dungeons, Gruppe, Geld, Zeit, eigene Spielstände mit Version und `umstellung`, automatisches Durchspielen (`loesung.json`, `test.json`), eigene Gegenstände (ab 254), Begleiter, Monster (ab 79), Gelände, Überfälle, Rastplätze, `musik`, eigene Landkarte und Bilder als PNG, Bildersatz je Stadt.
 
-**Dazu:** `springe` auf jede Dungeonebene, Block `bilder` im Dungeon, `kürzel`, `kennt`, Texte in `texte_de.json` mit Übersetzungen und `sprache`, Namen in `namen.json`, `ressourcen.json` gibt Dateien nur Namen (`ressourcen.x` bei `bild`, `gesicht`, `icon`, `karte`, Wandbildern), Wandbilder als PNG in `bilder/wand/`, Helden übernehmen samt Gegenständen, Eigenschaften nur ausgeschrieben (`eigenschaften.gewandtheit`). Einzelheiten: [dsa-script.md](dsa-script.md), [versionen.md](docs/dsa-script/versionen.md).
+**Dazu:** `springe` auf jede Dungeonebene, Block `bilder` im Dungeon, `kürzel`, `kennt`, Texte in `texte_de.json` mit Übersetzungen und `sprache`, Namen in `namen.json`, `ressourcen.json` gibt Dateien nur Namen (`ressourcen.x` bei `bild`, `gesicht`, `icon`, `karte`, Wandbildern), Wandbilder als PNG in `bilder/wand/`, Bilder einer Stadt als PNG (`HOUSE1_00.png` …), im Abenteuer nur PNG, keine Dateien des Spiels (`.NVF`), die gewählte Sprache steht im Spielstand und lässt sich auf der Startseite im Browser wählen, Helden übernehmen samt Gegenständen, Eigenschaften nur ausgeschrieben (`eigenschaften.gewandtheit`). Einzelheiten: [dsa-script.md](dsa-script.md), [versionen.md](docs/dsa-script/versionen.md).
 
 **Grenzen** des heutigen Spiels werden Hinweis und Ersatz, nicht Fehler, gesammelt in [grenzen.md](docs/dsa-script/grenzen.md). Der Spielstand nimmt Dateien über 64 KB auf.
 
