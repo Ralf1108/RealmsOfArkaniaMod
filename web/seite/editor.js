@@ -294,7 +294,7 @@ const Editor = (() => {
       triggerCharacters: ['.', ' '],
       provideCompletionItems(model, pos, kontext) {
         const vor = model.getValueInRange({ startLineNumber: pos.lineNumber, startColumn: 1, endLineNumber: pos.lineNumber, endColumn: pos.column });
-        const r = DSAKern.vorschlaege(vor, info, L, kontext.triggerCharacter === ' ');
+        const r = DSAKern.vorschlaege(vor, info, L, kontext.triggerCharacter === ' ', DSAKern.blockVon(model.getLinesContent(), pos.lineNumber - 1));
         const teil = (r.teil !== undefined ? r.teil : (/[A-Za-z0-9_äöüÄÖÜß]*$/.exec(vor) || [''])[0]);
         const range = { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column - teil.length, endColumn: pos.column };
         return { suggestions: r.liste.map(v => ({ label: v.label, kind: ART[v.art] ?? K.Text, detail: v.detail, documentation: v.doku ? { value: v.doku } : undefined, range,
@@ -334,6 +334,8 @@ const Editor = (() => {
     const stellen = wort => DSAKern.verweise(wort, info).filter(v => dateien().includes(v.datei)).map(v => { modell(v.datei); return { uri: uri(v.datei), range: { startLineNumber: v.zeile, endLineNumber: v.zeile, startColumn: v.spalte + 1, endColumn: v.spalte + 1 + v.laenge } }; });
     for (const sprache of ['dsa', 'json']) monaco.languages.registerReferenceProvider(sprache, { provideReferences(model, pos) { const w = wortBei(model, pos); return w ? stellen(w.wort) : []; } });
     monaco.languages.registerHoverProvider('json', { provideHover(model, pos) {
+      const k = DSAKern.kartenHilfe(model.getLinesContent(), pos.lineNumber - 1, pos.column - 1);   // Zeichen in Plan und Ebenen, "feld" einer Marke
+      if (k) return { contents: [{ value: k }], range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column, endColumn: pos.column + 1 } };
       const w = wortBei(model, pos), h = w && DSAKern.hilfe(w.wort, '', info, L); if (!h) return null;
       return { contents: [{ value: h }], range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: w.start, endColumn: w.ende } };
     } });
@@ -406,6 +408,20 @@ const Editor = (() => {
     return L;
   }
 
+  // Zurück zur Startseite: bei Ungespeichertem fragen. Das Ende des Spiels (start.js, spielZu) merkt gespeicherte Änderungen
+  async function zumHauptmenue() {
+    const L = [...modelle.keys()].filter(geaendert);
+    if (L.length) {
+      $('ed-frage-text').textContent = `Nicht gespeichert: ${L.join(', ')}. Vor dem Wechsel zum Hauptmenü speichern?`;
+      const d = $('ed-frage'); d.returnValue = ''; d.showModal();
+      await new Promise(ok => d.addEventListener('close', ok, { once: true }));
+      if (d.returnValue !== 'speichern' && d.returnValue !== 'verwerfen') { ed?.focus(); return; }   // Abbrechen oder Esc
+      if (d.returnValue === 'verwerfen') for (const n of L) { const e = modelle.get(n); try { e.model.setValue(new TextDecoder().decode(M.FS.readFile(pfad(n)))); } catch { /* nie gespeichert */ } e.gespeichert = e.model.getAlternativeVersionId(); }
+    }
+    status('Beende das Spiel …');
+    M._dsa_web_beenden();   // wie Fenster schließen: exit(0), dann onExit in start.js
+  }
+
   // opt: {M, ordner, titel, herunterladen(), veraendert()}
   async function starten(opt) {
     optionen = opt; M = opt.M; ordner = opt.ordner;
@@ -435,6 +451,7 @@ const Editor = (() => {
   addEventListener('beforeunload', e => { if ([...modelle.keys()].some(geaendert)) { e.preventDefault(); e.returnValue = ''; } });
   $('ed-speichern').onclick = () => speichern();
   $('ed-zip').onclick = () => zipHolen();
+  $('ed-hauptmenue').onclick = () => zumHauptmenue();
   $('ed-neu').onclick = () => neueDatei();
   $('ed-zurueck').onclick = () => zurueck();
   $('ed-vor').onclick = () => vor();

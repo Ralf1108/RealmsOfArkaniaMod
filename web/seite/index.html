@@ -60,6 +60,10 @@
   #ed-monaco { flex: 1; min-width: 0; }
   #ed-bildrahmen { flex: 1; min-width: 0; overflow: auto; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#333 0 25%, #2a2a2a 0 50%) 0 0 / 16px 16px; }
   #ed-bild { max-width: 100%; image-rendering: pixelated; }
+  #ed-frage { max-width: min(28rem, 92vw); border: 1px solid #8a6d3b; border-radius: 8px; background: #2a2116; color: #e8dfcc; }
+  #ed-frage::backdrop { background: #0009; }
+  #ed-frage p { margin: 0 0 .75rem; overflow-wrap: anywhere; } #ed-frage form { display: flex; flex-wrap: wrap; gap: .25rem; }
+  #ed-frage button[value=speichern] { background: #8a5a14; font-weight: 600; }
   #ed-werkzeug { display: flex; gap: 4px; padding: 0 4px 4px; background: #2a2116; }
   #ed-werkzeug button { margin: 0; min-height: 32px; padding: 0 .6rem; font-size: .9rem; }
   #ed-werkzeug button:disabled { opacity: .4; }
@@ -136,8 +140,13 @@
     <button id="ed-neu" title="Eine neue Datei im Abenteuer anlegen, zum Beispiel ort_xyz.abt.">Neue Datei</button>
     <label class="knopf" title="Bilder, .abt- oder JSON-Dateien ins Abenteuer aufnehmen. Du kannst sie auch einfach in den Editor ziehen."><input type="file" id="ed-hoch" multiple><span>Hochladen</span></label>
     <button id="ed-zip" title="Den aktuellen Stand des Abenteuers als ZIP-Datei herunterladen, auch Ungespeichertes.">ZIP herunterladen</button>
+    <button id="ed-hauptmenue" title="Das Spiel beenden und zurück zur Startseite, dort ein anderes Abenteuer wählen. Fragt vorher, ob Ungespeichertes gespeichert werden soll. Gespeicherte Änderungen bleiben gemerkt.">Hauptmenü</button>
     <button id="ed-zum-spiel" title="Editor ausblenden, das Spiel bekommt die ganze Breite. Unten mit „Editor“ wieder einblenden."><span class="pc">Ausblenden</span><span class="handy">Zum Spiel</span></button>
   </div>
+  <dialog id="ed-frage" aria-labelledby="ed-frage-text">
+    <p id="ed-frage-text"></p>
+    <form method="dialog"><button value="speichern" title="Änderungen speichern, dann zur Startseite.">Speichern</button><button value="verwerfen" title="Ungespeicherte Änderungen verwerfen, dann zur Startseite.">Nicht speichern</button><button value="abbrechen" title="Im Spiel und im Editor bleiben.">Abbrechen</button></form>
+  </dialog>
   <div id="ed-werkzeug">
     <button id="ed-zurueck" disabled title="Zurück zur vorigen Stelle (Alt+←), auch über Dateien hinweg.">◀</button>
     <button id="ed-vor" disabled title="Wieder vor zur nächsten Stelle (Alt+→).">▶</button>

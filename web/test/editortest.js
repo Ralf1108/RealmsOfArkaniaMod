@@ -238,7 +238,14 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
 
   // 9. Spiel beenden: Editor zu, Ungespeichertes gemerkt und gewählt, ZIP neben der Auswahl, Spiel starten mit diesem Stand
   await p.evaluate(() => { const e = monaco.editor.getEditors()[0], m = monaco.editor.getModel(monaco.Uri.from({ scheme: 'abenteuer', path: '/start.abt' })); e.setModel(m); m.applyEdits([{ range: new monaco.Range(1, 1, 1, 1), text: '# ungespeichert beim Beenden\n' }]); });
-  await p.evaluate(() => M._dsa_web_beenden());
+  if (HANDY) { await p.click('#leiste [data-editor]'); await p.waitForTimeout(300); }
+  await p.click('#ed-hauptmenue'); await p.waitForSelector('#ed-frage[open]', { timeout: 5000 }).catch(() => {});
+  pruefe(/start\.abt/.test(await p.textContent('#ed-frage-text').catch(() => '')), 'Hauptmenü: fragt nach Ungespeichertem');
+  await bild('hauptmenue_frage');
+  await p.click('#ed-frage button[value=abbrechen]'); await p.waitForTimeout(800);
+  pruefe(!(await p.isVisible('#ed-frage')) && !(await p.isVisible('#start')) && await p.evaluate(() => monaco.editor.getModels().some(m => /ungespeichert beim Beenden/.test(m.getValue()))), 'Hauptmenü, Abbrechen: Spiel und Editor bleiben');
+  await p.click('#ed-hauptmenue'); await p.waitForSelector('#ed-frage[open]', { timeout: 5000 }).catch(() => {});
+  await p.click('#ed-frage button[value=speichern]');
   await p.waitForFunction(() => !document.getElementById('start').hidden && /bearbeitet/.test(document.getElementById('abenteuer').selectedOptions[0]?.text), null, { timeout: 15000 }).catch(() => {});
   const nachEnde = await p.evaluate(() => document.getElementById('abenteuer').selectedOptions[0]?.text);
   pruefe(await p.isVisible('#start') && !(await p.isVisible('#editor')) && /Der Keller der Witwe \(bearbeitet/.test(nachEnde) && /gemerkt/.test(await p.textContent('#meldung')) && await p.isEnabled('#los'), 'Beendet: Startseite, Editor zu, bearbeiteter Stand gewählt, Starten frei: ' + nachEnde);
