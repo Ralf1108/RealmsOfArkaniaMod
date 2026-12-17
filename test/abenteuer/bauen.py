@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent; ROOT = HIER.parents[1]; N = ROOT / 'Nativ'
-EMSDK = Path(os.environ.get('EMSDK') or next((p for p in (ROOT / 'Compiler' / 'emsdk', ROOT.parent / 'emsdk') if p.exists()), ROOT / 'Compiler' / 'emsdk'))   # Compiler/ ist von .gitignore ausgeschlossen; EM = EMSDK / 'upstream' / 'emscripten'
+EMSDK = Path(os.environ.get('EMSDK') or next((p for p in (ROOT / 'Compiler' / 'emsdk', ROOT.parent / 'emsdk') if p.exists()), ROOT / 'Compiler' / 'emsdk')); EM = EMSDK / 'upstream' / 'emscripten'
 A = argparse.ArgumentParser(); A.add_argument('--stufe', type=int, default=2); A.add_argument('--ziel', default='spiel'); A.add_argument('--mit-c', action='store_true', help='mit dem C-Code der Schicksalsklinge, zum Vergleich mit den Skripten'); A.add_argument('--def', dest='defs', nargs='*', default=[]); a = A.parse_args()
 BAU = HIER / 'build' / a.ziel; BAU.mkdir(parents=True, exist_ok=True)
 for f in ('spiel.mjs', 'spiel.wasm'): (BAU / f).unlink(missing_ok=True)   # nach einem Baufehler nie die alte Fassung pruefen

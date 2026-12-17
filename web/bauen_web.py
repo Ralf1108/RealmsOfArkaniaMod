@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parent; ROOT = WEB.parent; N = ROOT / 'Nativ'
-EMSDK = Path(os.environ.get('EMSDK') or next((p for p in (ROOT / 'Compiler' / 'emsdk', ROOT.parent / 'emsdk') if p.exists()), ROOT / 'Compiler' / 'emsdk'))   # Compiler/ ist von .gitignore ausgeschlossen; EM = EMSDK / 'upstream' / 'emscripten'
+EMSDK = Path(os.environ.get('EMSDK') or next((p for p in (ROOT / 'Compiler' / 'emsdk', ROOT.parent / 'emsdk') if p.exists()), ROOT / 'Compiler' / 'emsdk')); EM = EMSDK / 'upstream' / 'emscripten'
 A = argparse.ArgumentParser(); A.add_argument('--stufe', type=int, default=2); A.add_argument('--debug', action='store_true'); A.add_argument('--oeffentlich', action='store_true'); a = A.parse_args()
 BAU = WEB / 'build' / f'stufe{a.stufe}{"d" if a.debug else ""}'; DIST = WEB / ('pages' if a.oeffentlich else 'dist')
 if a.oeffentlich: shutil.rmtree(DIST, ignore_errors=True)
