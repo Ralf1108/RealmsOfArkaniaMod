@@ -1,16 +1,19 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht herausgegeben
+## 0.6.5 (17.12.2026)
+
+Eigene Abenteuer aus 0.6.4 müssen umgestellt werden, siehe die Punkte mit **Bruch**. Die Prüfung sagt bei jeder Stelle, was zu tun ist.
 
 - **Bruch: `marken` in den Karten heißt `felder`, die Art darin `art` statt `feld`.** Links steht ein Buchstabe aus dem Plan oder neu die Lage: `"5,2": "spinnen"` (Ebene,x,y nur bei Dungeons mit mehreren Ebenen; bei einer Ebene auch `"feld": [x, y]`), ganz ohne Buchstaben im Plan. Der Name gilt überall, wo ein Feld steht, etwa `"feld": "spinnen", "flucht": "vor_den_spinnen"` bei Kämpfen. Steht noch `marken` da, sagt die Prüfung, was umzustellen ist. Die Vorlage benennt so ihre Kampffelder.
 - Neue Hinweise für Unbenutztes: `zahl` und `nenne`, die niemand benutzt (nicht in einer Datei nur mit Namen wie `spielressourcen.abt`), Felder mit Namen, die nichts bewirken, eigene Monster, die nirgends kämpfen, eigene Gegenstände, die nie vorkommen, und Begleiter, die nie dazukommen.
 - `nutzung.json` zählt nur noch, was im Spiel wirkt: `nenne` und reine Zuweisungen wie `x = talente.klettern` zählen nicht, ein eigener Name aus `nenne` zählt dort, wo er wirkt. Das steht auch im Hinweis oben in der Datei.
+- Editor im Browser: Die Hilfe neben der Vorschlagsliste ist von Anfang an offen.
 - Vorschlagsliste: Der markierte Name (`monster.oger`, `gegenstände.seil`, eigene Namen aus `nenne`) zeigt rechts daneben dieselbe Hilfe wie die Maus darüber, mit Werten und Bildern aus den Spieldateien. Sieht man nur die Namen, blendet Strg+Leertaste (noch einmal) die Hilfe ein, VS Code merkt sich das. Im Editor im Browser ist die Hilfe neben der Liste gleich offen.
 - Neu: `nenne mein_oger = monster.oger` gibt einem Ding des Spiels einen eigenen Namen. Er bekommt dieselbe Hilfe mit Bild und dieselbe Prüfung wie der Name des Spiels und zählt in `nutzung.json` mit. **Bruch:** `zahl` nimmt nur noch Zahlen, `zahl x = monster.oger` meldet die Prüfung und nennt `nenne`. Die Vorlage benutzt `nenne` in `skripte/spielressourcen.abt`.
 - **Bruch: `andere/test.json` heißt `andere/tests.json`.** Darin stehen mehrere Tests. Liegt noch eine `test.json` da, sagt das Werkzeug beim Durchspielen, wie sie heißen muss.
 - Vorlage: `hilfe_ansehen.abt` heißt jetzt `skripte/spielressourcen.abt` und wird geladen. Statt Kommentaren gibt sie Namen des Spiels mit `nenne` eigene Namen, mit Farbe und Hilfe im Editor, je Gruppe ein Beispiel, wie man sie benutzt.
 - **Bruch: weitere Skripte in `skripte/`.** Oben im Abenteuer liegt nur `start.abt`, alle anderen `.abt`-Dateien kommen nach `skripte/`. `lade "name"` bleibt gleich und liest `skripte/name.abt`. Liegt ein Skript noch oben, sagt die Prüfung, wohin es gehört. Im Browser legen neue und hochgeladene Skripte sich selbst dort ab.
-- **Marken in den Karten:** Nach `stelle ` und `truhe ` schlägt der Editor die Marken der Karte des Orts oder Dungeons vor. F12 springt von `stelle fackel` zur Marke in `orte/keller.json` und von dort zum Block, auch von `"feld": "treppe"` zur Marke. Umschalt+F12 zeigt alle Stellen, die Maus Buchstabe, Feld und Block. Strg+Klick auf den Buchstaben einer Marke springt ins Feld im Plan und markiert es. Umgekehrt springt Strg+Klick auf ein Zeichen im Plan zu seiner Marke, Umschalt+F12 dort zeigt Marke, Feld und Block. Die Hilfe zu einem Zeichen im Plan verlinkt die Liste aller Zeichen.
+- **Felder mit Namen im Editor:** Nach `stelle ` und `truhe ` schlägt der Editor die Felder der Karte des Orts oder Dungeons vor. F12 springt von `stelle fackel` zum Namen in `orte/keller.json` und von dort zum Block, auch von `"feld": "treppe"` zum Namen. Umschalt+F12 zeigt alle Stellen, die Maus Buchstabe, Lage und Block. Strg+Klick auf den Buchstaben unter `felder` springt ins Feld im Plan und markiert es, umgekehrt springt Strg+Klick auf ein Zeichen im Plan zu seinem Namen. Die Hilfe zu einem Zeichen im Plan verlinkt die Liste aller Zeichen.
 
 ## 0.6.4 (17.12.2026)
 
