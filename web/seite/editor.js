@@ -307,7 +307,7 @@ const Editor = (() => {
       triggerCharacters: ['.', ' '],
       provideCompletionItems(model, pos, kontext) {
         const vor = model.getValueInRange({ startLineNumber: pos.lineNumber, startColumn: 1, endLineNumber: pos.lineNumber, endColumn: pos.column });
-        const r = DSAKern.vorschlaege(vor, info, L, kontext.triggerCharacter === ' ', DSAKern.blockVon(model.getLinesContent(), pos.lineNumber - 1));
+        const r = DSAKern.vorschlaege(vor, info, L, kontext.triggerCharacter === ' ', DSAKern.blockVon(model.getLinesContent(), pos.lineNumber - 1), { datei: nameVon(model.uri), zeile: pos.lineNumber - 1 });
         const teil = (r.teil !== undefined ? r.teil : (/[A-Za-z0-9_äöüÄÖÜß]*$/.exec(vor) || [''])[0]);
         const range = { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column - teil.length, endColumn: pos.column };
         return { suggestions: r.liste.map(v => ({ label: v.label, kind: ART[v.art] ?? K.Text, detail: v.detail, documentation: v.doku ? { value: v.doku } : undefined, range,
@@ -333,7 +333,7 @@ const Editor = (() => {
     });
     monaco.languages.registerDefinitionProvider('dsa', {
       provideDefinition(model, pos) {
-        const w = model.getWordAtPosition(pos), d = DSAKern.definition(w ? w.word : '', model.getLineContent(pos.lineNumber), info);
+        const w = model.getWordAtPosition(pos), d = DSAKern.definition(w ? w.word : '', model.getLineContent(pos.lineNumber), info, { datei: nameVon(model.uri), zeile: pos.lineNumber - 1 });
         if (!d) return null;
         const n = d.datei.slice(ordner.length + 1); if (!dateien().includes(n)) return null;
         modell(n); return { uri: uri(n), range: { startLineNumber: d.zeile, endLineNumber: d.zeile, startColumn: 1, endColumn: 1 } };
@@ -341,21 +341,23 @@ const Editor = (() => {
     });
     // texte. und namen.: alle Verweise (Umschalt+F12), auch aus den JSON-Dateien; dort auch Hilfe, Gehe zu und Vorschläge
     const wortBei = (model, pos) => {
-      if (model.getLanguageId() === 'dsa') { const w = model.getWordAtPosition(pos); return w && { wort: w.word, start: w.startColumn, ende: w.endColumn }; }
+      if (model.getLanguageId() === 'dsa') { const w = model.getWordAtPosition(pos); return w && { wort: w.word, start: w.startColumn, ende: w.endColumn, wo: { datei: nameVon(model.uri), zeile: pos.lineNumber - 1 } }; }
+      const m = DSAKern.jsonMarke(nameVon(model.uri), model.getLinesContent(), pos.lineNumber - 1, pos.column - 1, info);   // Marke einer Karte
+      if (m) return { wort: m.wort, start: m.start + 1, ende: m.ende + 1, wo: { json: m.karte, zeile: pos.lineNumber - 1 } };
       const w = DSAKern.jsonWort(nameVon(model.uri), model.getLineContent(pos.lineNumber), pos.column - 1); return w && { wort: w.wort, start: w.start + 1, ende: w.ende + 1 };
     };
-    const stellen = wort => DSAKern.verweise(wort, info).filter(v => dateien().includes(v.datei)).map(v => { modell(v.datei); return { uri: uri(v.datei), range: { startLineNumber: v.zeile, endLineNumber: v.zeile, startColumn: v.spalte + 1, endColumn: v.spalte + 1 + v.laenge } }; });
-    for (const sprache of ['dsa', 'json']) monaco.languages.registerReferenceProvider(sprache, { provideReferences(model, pos) { const w = wortBei(model, pos); return w ? stellen(w.wort) : []; } });
+    const stellen = (wort, wo) => DSAKern.verweise(wort, info, wo).filter(v => dateien().includes(v.datei)).map(v => { modell(v.datei); return { uri: uri(v.datei), range: { startLineNumber: v.zeile, endLineNumber: v.zeile, startColumn: v.spalte + 1, endColumn: v.spalte + 1 + v.laenge } }; });
+    for (const sprache of ['dsa', 'json']) monaco.languages.registerReferenceProvider(sprache, { provideReferences(model, pos) { const w = wortBei(model, pos); return w ? stellen(w.wort, w.wo) : []; } });
     monaco.languages.registerHoverProvider('json', { provideHover(model, pos) {
       const k = DSAKern.kartenHilfe(model.getLinesContent(), pos.lineNumber - 1, pos.column - 1);   // Zeichen in Plan und Ebenen, "feld" einer Marke
       if (k) return { contents: [{ value: k }], range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column, endColumn: pos.column + 1 } };
-      const w = wortBei(model, pos), h = w && DSAKern.hilfe(w.wort, '', info, L); if (!h) return null;
+      const w = wortBei(model, pos), h = w && DSAKern.hilfe(w.wort, '', info, L, w.wo); if (!h) return null;
       return { contents: [{ value: h }], range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: w.start, endColumn: w.ende } };
     } });
     monaco.languages.registerDefinitionProvider('json', { provideDefinition(model, pos) {
       const s = DSAKern.stelleBei(model.getLineContent(pos.lineNumber), pos.column - 1, info);   // "datei.abt:55" in nutzung.json
       if (s) { const n = s.datei.slice(ordner.length + 1).replace(/\\/g, '/'); if (dateien().includes(n)) { modell(n); return { uri: uri(n), range: { startLineNumber: s.zeile, endLineNumber: s.zeile, startColumn: 1, endColumn: 1 } }; } }
-      const w = wortBei(model, pos), d = w && DSAKern.definition(w.wort, '', info); if (!d) return null;
+      const w = wortBei(model, pos), d = w && DSAKern.definition(w.wort, '', info, w.wo); if (!d) return null;
       const n = d.datei.slice(ordner.length + 1); if (!dateien().includes(n)) return null;
       modell(n); return { uri: uri(n), range: { startLineNumber: d.zeile, endLineNumber: d.zeile, startColumn: 1, endColumn: 1 } };
     } });

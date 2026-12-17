@@ -204,7 +204,7 @@ function vorschlaege(dok, pos, _t, ctx) {
   const vor = dok.lineAt(pos.line).text.slice(0, pos.character);
   if (/#/.test(vor.replace(/"[^"]*"/g, ''))) return;   // im Kommentar
   if ((vor.match(/"/g) || []).length % 2) return;      // im Text
-  const r = K.vorschlaege(vor, info(dok), L, ctx.triggerCharacter === ' ', K.blockVon(dok.getText().split(/\r?\n/), pos.line));
+  const i = info(dok), r = K.vorschlaege(vor, i, L, ctx.triggerCharacter === ' ', K.blockVon(dok.getText().split(/\r?\n/), pos.line), { datei: path.relative(i.ordner, dok.uri.fsPath).replace(/\\/g, '/'), zeile: pos.line });
   if (!r.liste.length) return;
   const bereich = r.teil !== undefined ? new vscode.Range(pos.line, pos.character - r.teil.length, pos.line, pos.character) : undefined;
   return r.liste.map(v => {
@@ -237,33 +237,36 @@ function angaben(dok, pos) {
 
 function definition(dok, pos) {
   const b = dok.getWordRangeAtPosition(pos, WORTBEREICH);
-  const d = K.definition(b ? dok.getText(b) : '', dok.lineAt(pos.line).text, info(dok));
+  const i = info(dok), d = K.definition(b ? dok.getText(b) : '', dok.lineAt(pos.line).text, i, { datei: path.relative(i.ordner, dok.uri.fsPath).replace(/\\/g, '/'), zeile: pos.line });
   return d && fs.existsSync(d.datei) ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;
 }
 
 /* ---------- texte. und namen.: alle Verweise, auch aus den JSON-Dateien ---------- */
 const JSON_DOK = [{ language: 'json', pattern: '**/*.json' }, { language: 'jsonc', pattern: '**/*.json' }];
 const imAbenteuer = dok => !!K.ordnerVon(dok.uri.fsPath);
-function wortBei(dok, pos) {   // -> {wort, bereich}
-  if (dok.languageId === 'dsa-script') { const b = dok.getWordRangeAtPosition(pos, WORTBEREICH); return b && { wort: dok.getText(b), bereich: b }; }
+function wortBei(dok, pos) {   // -> {wort, bereich, wo}; wo sagt, wo das Wort steht, für die Marken einer Karte
+  const i = info(dok), rel = path.relative(i.ordner, dok.uri.fsPath).replace(/\\/g, '/');
+  if (dok.languageId === 'dsa-script') { const b = dok.getWordRangeAtPosition(pos, WORTBEREICH); return b && { wort: dok.getText(b), bereich: b, wo: { datei: rel, zeile: pos.line } }; }
+  const m = K.jsonMarke(rel, dok.getText().split(/\r?\n/), pos.line, pos.character, i);
+  if (m) return { wort: m.wort, bereich: new vscode.Range(pos.line, m.start, pos.line, m.ende), wo: { json: m.karte, zeile: pos.line } };
   const w = K.jsonWort(dok.uri.fsPath, dok.lineAt(pos.line).text, pos.character);
   return w && { wort: w.wort, bereich: new vscode.Range(pos.line, w.start, pos.line, w.ende) };
 }
-function orte(wort, i) { return K.verweise(wort, i).map(v => new vscode.Location(vscode.Uri.file(path.join(i.ordner, v.datei)), new vscode.Range(v.zeile - 1, v.spalte, v.zeile - 1, v.spalte + v.laenge))); }
-function verweise(dok, pos) { if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); return w && orte(w.wort, info(dok)); }
+function orte(wort, i, wo) { return K.verweise(wort, i, wo).map(v => new vscode.Location(vscode.Uri.file(path.join(i.ordner, v.datei)), new vscode.Range(v.zeile - 1, v.spalte, v.zeile - 1, v.spalte + v.laenge))); }
+function verweise(dok, pos) { if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); return w && orte(w.wort, info(dok), w.wo); }
 function jsonHilfe(dok, pos) {
   if (!imAbenteuer(dok)) return;
   const k = K.kartenHilfe(dok.getText().split(/\r?\n/), pos.line, pos.character);   // Zeichen in Plan und Ebenen, "feld" einer Marke
   if (k) return new vscode.Hover(new vscode.MarkdownString(k), new vscode.Range(pos.line, pos.character, pos.line, pos.character + 1));
   const w = wortBei(dok, pos); if (!w) return;
-  const t = K.hilfe(w.wort, '', info(dok), L); return t ? new vscode.Hover(new vscode.MarkdownString(t), w.bereich) : undefined;
+  const t = K.hilfe(w.wort, '', info(dok), L, w.wo); return t ? new vscode.Hover(new vscode.MarkdownString(t), w.bereich) : undefined;
 }
 function jsonDefinition(dok, pos) {
   if (!imAbenteuer(dok)) return;
   const s = K.stelleBei(dok.lineAt(pos.line).text, pos.character, info(dok));   // "datei.abt:55" in nutzung.json
   if (s && fs.existsSync(s.datei)) return [{ originSelectionRange: new vscode.Range(pos.line, s.spalte, pos.line, s.spalte + s.laenge), targetUri: vscode.Uri.file(s.datei), targetRange: new vscode.Range(s.zeile - 1, 0, s.zeile - 1, 0) }];
   const w = wortBei(dok, pos); if (!w) return;
-  const d = K.definition(w.wort, '', info(dok)); return d ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;
+  const d = K.definition(w.wort, '', info(dok), w.wo); return d ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;
 }
 function jsonVorschlaege(dok, pos) {   // in "texte.| und "namen.|, feste Werte wie "blick": "|
   if (!imAbenteuer(dok)) return;

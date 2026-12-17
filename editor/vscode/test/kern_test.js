@@ -241,4 +241,20 @@ pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'
   for (const n of Object.keys(K.JSONWERTE)) pruef('JSONWERTE.' + n + ' wie in daten.c', K.JSONWERTE[n].map(K.ascii).join() === liste(n).join(), [K.JSONWERTE[n].map(K.ascii), liste(n)]);
 }
 
+// Marken einer Karte: "stelle fackel" im Skript und "f": "fackel" in orte/keller.json zeigen aufeinander
+{ const S = vorlage.zeilen['start.abt'], st = S.findIndex(z => /^\s+stelle fackel/.test(z)), wo = { datei: 'start.abt', zeile: st }, Z = vorlage.json['orte/keller.json'];
+  const mz = Z.findIndex(z => /"f"\s*:\s*"fackel"/.test(z)) + 1;
+  const d = K.definition('fackel', S[st], vorlage, wo); pruef('Marke: F12 von stelle fackel in die Karte', d && d.datei.endsWith(path.join('orte', 'keller.json')) && d.zeile === mz, d);
+  const v = K.verweise('fackel', vorlage, wo).map(x => x.datei + ':' + x.zeile); pruef('Marke: Verweise auf fackel', v.includes('orte/keller.json:' + mz) && v.includes('start.abt:' + (st + 1)) && v.length === 2, v);
+  const j = K.jsonMarke('orte/keller.json', Z, mz - 1, Z[mz - 1].indexOf('fackel') + 2, vorlage); pruef('Marke: Name in der Karte erkannt', j && j.wort === 'fackel' && j.karte === 'orte/keller.json', j);
+  const dj = j && K.definition(j.wort, '', vorlage, { json: j.karte, zeile: mz - 1 }); pruef('Marke: F12 aus der Karte zum Block', dj && dj.datei.endsWith('start.abt') && dj.zeile === st + 1, dj);
+  const tz = Z.findIndex(z => /"tore"/.test(z)), tj = K.jsonMarke('orte/keller.json', Z, tz, Z[tz].indexOf('"treppe"') + 2, vorlage);
+  const dt = tj && K.definition(tj.wort, '', vorlage, { json: tj.karte, zeile: tz }); pruef('Marke: "feld": "treppe" ohne Block springt zur Marke', dt && dt.datei.endsWith('keller.json') && dt.zeile === Z.findIndex(z => /"t"\s*:/.test(z)) + 1, dt);
+  pruef('Marke: kein Treffer bei "feld": "truhe"', !K.jsonMarke('orte/keller.json', Z, Z.findIndex(z => /"kiste"/.test(z)), Z[Z.findIndex(z => /"kiste"/.test(z))].indexOf('"truhe"') + 2, vorlage));
+  const h = K.hilfe('fackel', S[st], vorlage, L, wo); pruef('Marke: Hilfe im Skript', /Marke `fackel`[^]*Buchstabe `f`, Ebene 0, Feld 8, 8/.test(h || ''), h);
+  const hj = K.hilfe('fackel', '', vorlage, L, { json: 'orte/keller.json', zeile: mz - 1 }); pruef('Marke: Hilfe in der Karte nennt den Block', /start\.abt:\d+ `stelle fackel`/.test(hj || '') && !/#/.test(hj), hj);
+  const vs = K.vorschlaege('  stelle ', vorlage, L, true, null, wo); pruef('Marke: Vorschläge nach stelle', ['fackel', 'eingang', 'treppe', 'kiste'].every(n => labels(vs).includes(n)) && !labels(vs).includes('brunnen'), labels(vs));
+  const bz = S.findIndex(z => /^\s+stelle brunnen/.test(z)); pruef('Marke: Vorschläge im Dorf', labels(K.vorschlaege('  truhe ', vorlage, L, true, null, { datei: 'start.abt', zeile: bz })).sort().join() === 'brunnen,platz');
+  pruef('Marke: stelle mit Koordinaten bleibt ohne Marke', !K.definition('0', '  stelle 0,5,11', vorlage, { datei: 'start.abt', zeile: st })); }
+
 console.log(`Kern: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;

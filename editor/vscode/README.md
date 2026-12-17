@@ -42,7 +42,7 @@ Nur mal ansehen? Strg+Umschalt+P, `Beispiel öffnen`: zum Beispiel die Mühle am
 | **Strg+S** | speichern, prüfen, im Spiel neu laden |
 | **Strg+Leertaste** | zeigt, was an dieser Stelle möglich ist |
 | **Maus über ein Wort** | erklärt es, bei Befehlen mit Beispiel |
-| **F12** | springt dorthin, wo ein Name herkommt |
+| **F12** | springt dorthin, wo ein Name herkommt, von `stelle fackel` zur Marke in der Karte und zurück |
 | **Umschalt+F12** | zeigt alle Stellen, die ihn benutzen |
 | **F2** | benennt einen Text, Namen oder ein Bild überall um |
 | **Strg+Umschalt+P**, dann `DSA` | alle Befehle der Erweiterung |

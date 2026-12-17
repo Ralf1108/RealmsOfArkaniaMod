@@ -105,7 +105,16 @@ function blockVon(zeilen, nr) {
   }
   return null;
 }
-function vorschlaege(vor, info, L, leer = false, block = null) {
+function vorschlaege(vor, info, L, leer = false, block = null, wo = null) {   // wo = {datei, zeile ab 0}: für die Marken nach stelle und truhe
+  const st = new RegExp(`^\\s+(stelle|truhe)\\s+(${WORT})?$`).exec(vor), Z = wo && info.zeilen[wo.datei];
+  if (st && Z) {   // Marken der Karte des Orts oder Dungeons
+    const k = oben(Z, wo.zeile), o = k >= 0 && orteMitKarte(info).find(x => x.e.datei === wo.datei && x.e.zeile === k + 1);
+    if (o) {
+      const L2 = [], da = new Set(markenIn(info, o.karte).size ? Z.map(s => (/^\s+(stelle|truhe)\s+([^\s#,]+)/.exec(s) || [])[2]).filter(Boolean).map(ascii) : []);
+      for (const m of markenIn(info, o.karte).values()) { L2.push({ label: m.name, art: 'name', detail: `Marke ${m.buchstabe}` + (m.pos ? `, ${m.pos.join(', ')}` : '') + (da.has(ascii(m.name)) ? ', hat schon einen Block' : ''), doku: markeHilfe(info, { ort: o.e.name, karte: o.karte, marke: m }) }); }
+      if (L2.length) return { teil: st[2] || '', liste: L2 };
+    }
+  }
   const R = [], gp = new RegExp(`(${WORT})\\.(${WORT})?$`).exec(vor);
   if (gp && TABELLE[ascii(gp[1])]) {   // texte.|, namen.| und ressourcen.| : aus texte_de.json, namen.json und ressourcen.json
     for (const e of tabelle(info, gp[1]).values()) R.push({ label: e.name, art: 'text', detail: e.text.slice(0, 60), doku: e.text });
@@ -188,7 +197,8 @@ function aufruf(vor, L, info) {
 }
 
 /* --- Hilfe zum Wort unter der Maus, als Markdown --- */
-function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalte (ab 0)}: Stelle des Worts, für text(n) der Schicksalsklinge
+function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalte (ab 0)}: Stelle des Worts, für text(n) der Schicksalsklinge; {json} in einer Karte
+  const mk = markeVon(wort, info, wo); if (mk) return markeHilfe(info, mk, wo);
   const p = wort.split('.');
   if (p.length > 1 && TABELLE[ascii(p[0])]) {
     const e = tabelle(info, p[0]).get(ascii(p.slice(1).join('.'))), datei = TABELLE[ascii(p[0])], n = verweise(wort, info).filter(v => v.datei !== 'allgemein/' + datei).length;
@@ -657,7 +667,9 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
 }
 
 /* --- Definition: eigener Name oder lade "datei" --- */
-function definition(wort, zeile, info) {
+function definition(wort, zeile, info, wo) {   // wo: {datei, zeile ab 0} im Skript oder {json: 'orte/x.json'}, für Marken
+  const mk = markeVon(wort, info, wo);
+  if (mk) { if (!wo.json) return { datei: path.join(info.ordner, mk.karte), zeile: mk.marke.zeile }; const b = markeVerweise(info, mk).find(v => v.block) || (wo.zeile !== mk.marke.zeile - 1 && { datei: mk.karte, zeile: mk.marke.zeile }); return b ? { datei: path.join(info.ordner, b.datei), zeile: b.zeile } : null; }   // ohne Block: von "feld" zur Marke
   const l = /^\s*lade\s+"([^"]+)"/.exec(zeile); if (l) return { datei: path.join(info.ordner, l[1] + '.abt'), zeile: 1 };
   const t = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (t) { const e = tabelle(info, t[1]).get(ascii(t[2])); return e ? { datei: path.join(info.ordner, 'allgemein', TABELLE[ascii(t[1])]), zeile: e.zeile } : null; }
   const e = eigen(info, wort.split('.').pop()); return e ? { datei: path.join(info.ordner, e.datei), zeile: e.zeile } : null;
@@ -668,7 +680,8 @@ const TABELLE = { texte: 'texte_de.json', namen: 'namen.json', ressourcen: 'ress
 function tabelle(info, art) { return ascii(art) === 'namen' ? info.namen : ascii(art) === 'ressourcen' ? info.ressourcen : info.texte; }
 const EINTRAG_IN = (art, d) => art === 'namen' ? d === 'allgemein/namen.json' : art === 'ressourcen' ? d === 'allgemein/ressourcen.json' : /^allgemein\/texte_\w+\.json$/.test(d);   // d: Pfad im Abenteuer
 // Alle Stellen zu texte.x oder namen.x: Skripte, JSON-Dateien, der Eintrag selbst und seine Übersetzungen. {datei, zeile ab 1, spalte ab 0, laenge}
-function verweise(wort, info) {
+function verweise(wort, info, wo) {
+  const mk = markeVon(wort, info, wo); if (mk) return markeVerweise(info, mk);
   const m = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (!m) return [];
   const art = ascii(m[1]), name = ascii(m[2]), R = [], im = new RegExp(`\\b(texte|namen|ressourcen)\\.(${WORT})`, 'gi');
   for (const [d, Z] of Object.entries(info.zeilen)) Z.forEach((s, i) => { const ohne = s.replace(/"[^"]*"|#.*$/g, x => ' '.repeat(x.length)); for (const x of ohne.matchAll(im)) if (ascii(x[1]) === art && ascii(x[2]) === name) R.push({ datei: d, zeile: i + 1, spalte: x.index, laenge: x[0].length, vorsatz: x[1].length + 1 }); });
@@ -691,6 +704,75 @@ function umbenennen(wort, neu, info) {
   if (ascii(neu) !== ascii(m[2]) && tabelle(info, art).has(ascii(neu))) return { fehler: `${art}.${neu} gibt es schon` };
   return { aenderungen: verweise(wort, info).map(v => ({ datei: v.datei, zeile: v.zeile, spalte: v.spalte + v.vorsatz, laenge: v.laenge - v.vorsatz, text: neu })) };
 }
+/* --- Marken: Namen für Felder in orte/*.json ("marken"), im Skript "stelle fackel" und "truhe kiste" im Block des Orts oder Dungeons, auch "keller.fackel" --- */
+function karteVon(info, e) {   // Ort oder Dungeon -> 'orte/x.json' oder null
+  if (e.art === 'dungeon') { const m = /"([^"]+)"/.exec(e.zeile_text); return m ? `orte/${m[1]}.json` : null; }
+  if (e.art !== 'ort') return null;
+  const Z = info.zeilen[e.datei] || [];
+  for (let i = e.zeile; i < Z.length && (leer(Z[i]) || einzug(Z[i])); i++) { const m = /^\s+plan\s+"([^"]+)"/.exec(Z[i]); if (m) return `orte/${m[1]}.json`; }
+  return null;
+}
+function markenIn(info, karte) {   // -> Map ascii(name) -> {name, buchstabe, zeile ab 1, spalte ab 0, laenge, feld, pos}
+  const R = new Map(), Z = info.json[karte]; if (!Z) return R;
+  let J; try { J = JSON.parse(Z.join('\n')); } catch { return R; }
+  const M = J && J.marken; if (!M || typeof M !== 'object') return R;
+  const ab = Z.findIndex(z => /"marken"\s*:/.test(z));
+  const lagen = J.ebenen ? J.ebenen.map((e, n) => [n, e]) : J.plan ? [[null, J.plan]] : [];
+  for (const [b, v] of Object.entries(M)) {
+    const name = typeof v === 'string' ? v : v && v.name; if (!name) continue;
+    let zeile = 0, spalte = 0;
+    for (let i = Math.max(ab, 0); i < Z.length && !zeile; i++) { const x = new RegExp(`"${b.replace(/[^\w]/g, '\\$&')}"\\s*:\\s*(\\{[^}]*"name"\\s*:\\s*)?"${name}"`).exec(Z[i]); if (x) { zeile = i + 1; spalte = x.index + x[0].length - name.length - 1; } }
+    let pos = null;
+    for (const [n, L] of lagen) for (let y = 0; y < L.length && !pos; y++) { const x = String(L[y]).indexOf(b); if (x >= 0) pos = n === null ? [x, y] : [n, x, y]; }
+    R.set(ascii(name), { name, buchstabe: b, zeile, spalte, laenge: name.length, feld: typeof v === 'object' ? v.feld : null, pos });
+  }
+  return R;
+}
+function orteMitKarte(info) { return info.eigene.filter(e => e.art === 'ort' || e.art === 'dungeon').map(e => ({ e, karte: karteVon(info, e) })).filter(x => x.karte && info.json[x.karte]); }
+// Welche Marke meint das Wort? wo = {datei, zeile ab 0} im Skript, oder {json: 'orte/x.json'}. -> {ort, karte, marke} oder null
+function markeVon(wort, info, wo) {
+  if (!wo) return null;
+  const O = orteMitKarte(info), finde = (o, n) => { const m = markenIn(info, o.karte).get(ascii(n)); return m ? { ort: o.e.name, karte: o.karte, marke: m } : null; };
+  const p = String(wort).split('.');
+  if (p.length === 2) { const o = O.find(x => ascii(x.e.name) === ascii(p[0])); if (o) return finde(o, p[1]); }
+  if (wo.json) { const o = O.find(x => x.karte === wo.json) || { e: { name: wo.json.replace(/^orte\/|\.json$/g, '') }, karte: wo.json }; return p.length === 1 ? finde(o, wort) : null; }
+  const Z = info.zeilen[wo.datei]; if (!Z || p.length !== 1 || !new RegExp(`^\\s+(stelle|truhe)\\s+${wort}(\\s|$)`).test(Z[wo.zeile] || '')) return null;
+  const k = oben(Z, wo.zeile), o = k >= 0 && O.find(x => x.e.datei === wo.datei && x.e.zeile === k + 1);
+  return o ? finde(o, wort) : null;
+}
+function markeVerweise(info, m) {   // die Marke selbst, "feld": "name" in ihrer Karte, "stelle name" und "truhe name" im Block, "ort.name" überall
+  const R = [{ datei: m.karte, zeile: m.marke.zeile, spalte: m.marke.spalte, laenge: m.marke.laenge, vorsatz: 0, eintrag: true }], n = ascii(m.marke.name);
+  (info.json[m.karte] || []).forEach((s, i) => { for (const x of s.matchAll(/"feld"\s*:\s*"([^"]+)"/g)) if (ascii(x[1]) === n) R.push({ datei: m.karte, zeile: i + 1, spalte: x.index + x[0].length - x[1].length - 1, laenge: x[1].length, vorsatz: 0 }); });
+  const o = info.eigene.find(e => (e.art === 'ort' || e.art === 'dungeon') && ascii(e.name) === ascii(m.ort)), q = new RegExp(`(^|[^${BUCHSTABE}.])(${m.ort})\\.(${WORT})`, 'g');
+  for (const [d, Z] of Object.entries(info.zeilen)) {
+    let im = false;
+    Z.forEach((s, i) => {
+      if (!leer(s) && !einzug(s)) im = !!o && o.datei === d && o.zeile === i + 1;
+      const b = /^(\s+)(stelle|truhe)\s+([^\s#,]+)/.exec(s); if (im && b && ascii(b[3]) === n) R.push({ datei: d, zeile: i + 1, spalte: b[0].length - b[3].length, laenge: b[3].length, vorsatz: 0, block: true });
+      const ohne = s.replace(/"[^"]*"|#.*$/g, x => ' '.repeat(x.length));
+      for (const x of ohne.matchAll(q)) if (ascii(x[3]) === n) R.push({ datei: d, zeile: i + 1, spalte: x.index + x[1].length, laenge: x[0].length - x[1].length, vorsatz: x[2].length + 1 });
+    });
+  }
+  return R;
+}
+function markeHilfe(info, m, wo) {
+  const p = m.marke.pos, wo_ = p ? (p.length === 3 ? `Ebene ${p[0]}, Feld ${p[1]}, ${p[2]}` : `Feld ${p[0]}, ${p[1]}`) : 'nicht im Plan';
+  const B = markeVerweise(info, m).filter(v => v.block);
+  return `**Marke \`${m.marke.name}\`** in ${m.karte}\n\nBuchstabe \`${m.marke.buchstabe}\`, ${wo_}` + (m.marke.feld ? `, Feld wird ${m.marke.feld}` : '') +
+    (wo && wo.json ? '\n\n' + (B.length ? B.map(v => `${v.datei}:${v.zeile} \`${info.zeilen[v.datei][v.zeile - 1].replace(/\s*#.*$/, '').trim()}\``).join('\n\n') + '\n\nF12 springt hin.' : `Kein Block im Skript. Im Block von \`${m.ort}\`: \`stelle ${m.marke.name}\` oder \`truhe ${m.marke.name}\`.`)
+      : '\n\nF12 springt in die Karte.') + ' Alle Stellen zeigt Umschalt+F12.';
+}
+// Name einer Marke oder "feld": "name" in orte/*.json -> {wort, start, ende} oder null
+function jsonMarke(datei, zeilen, nr, spalte, info) {
+  const k = String(datei).replace(/\\/g, '/').match(/orte\/[^/]+\.json$/); if (!k) return null;
+  for (const x of zeilen[nr].matchAll(/"([^"\\]*)"/g)) {
+    if (spalte <= x.index || spalte > x.index + x[1].length + 1) continue;
+    const m = markeVon(x[1], info, { json: k[0] }); if (!m || (m.marke.zeile !== nr + 1 && !/"feld"\s*:\s*$/.test(zeilen[nr].slice(0, x.index)))) return null;
+    return { wort: x[1], start: x.index + 1, ende: x.index + 1 + x[1].length, karte: k[0] };
+  }
+  return null;
+}
+
 // Was steht in einer JSON-Datei an der Stelle? Ein Verweis "texte.x" oder in texte_de.json und namen.json der Name eines Eintrags. -> {wort, start, ende} oder null
 function jsonWort(datei, zeile, spalte) {
   const n = String(datei).split(/[\\/]/).pop(), eintrag = n === 'namen.json' ? 'namen' : n === 'ressourcen.json' ? 'ressourcen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null;
@@ -809,5 +891,5 @@ function stelleBei(zeile, spalte, info) {
   return null;
 }
 
-const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
+const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonMarke, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

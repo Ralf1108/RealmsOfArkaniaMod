@@ -1,5 +1,9 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht herausgegeben
+
+- **Marken in den Karten:** Nach `stelle ` und `truhe ` schlägt der Editor die Marken der Karte des Orts oder Dungeons vor. F12 springt von `stelle fackel` zur Marke in `orte/keller.json` und von dort zum Block, auch von `"feld": "treppe"` zur Marke. Umschalt+F12 zeigt alle Stellen, die Maus Buchstabe, Feld und Block.
+
 ## 0.6.4 (17.12.2026)
 
 Eigene Abenteuer aus 0.6.3 müssen umgestellt werden, siehe die ersten drei Punkte. Die Prüfung sagt bei jeder Stelle, was zu tun ist.
