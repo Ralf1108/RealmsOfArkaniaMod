@@ -35,6 +35,9 @@ exports.run = async function () {
     let v = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, ende(), '.');
     const namen = v.items.map(i => i.label.label || i.label);
     pruef('Vorschlag gegenstände.seil', namen.includes('seil') && !namen.includes('ausgabe'), namen.slice(0, 8));
+    const seil = (await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, ende(), '.', 1000)).items.find(i => (i.label.label || i.label) === 'seil');
+    const seilDoku = seil && (seil.documentation?.value || seil.documentation || '');
+    pruef('Markierter Vorschlag zeigt die volle Hilfe', /\*\*gegenstände\.seil\*\* = /.test(seilDoku), seilDoku && seilDoku.slice(0, 80));
     await setzeLetzte('  aus');
     v = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, ende());
     const aus = v.items.find(i => (i.label.label || i.label) === 'ausgabe');

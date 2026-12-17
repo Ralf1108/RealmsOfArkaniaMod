@@ -313,9 +313,15 @@ const Editor = (() => {
         const r = DSAKern.vorschlaege(vor, info, L, kontext.triggerCharacter === ' ', DSAKern.blockVon(model.getLinesContent(), pos.lineNumber - 1), { datei: nameVon(model.uri), zeile: pos.lineNumber - 1 });
         const teil = (r.teil !== undefined ? r.teil : (/[A-Za-z0-9_äöüÄÖÜß]*$/.exec(vor) || [''])[0]);
         const range = { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column - teil.length, endColumn: pos.column };
+        const wo = { datei: nameVon(model.uri), zeile: pos.lineNumber - 1 };
         return { suggestions: r.liste.map(v => ({ label: v.label, kind: ART[v.art] ?? K.Text, detail: v.detail, documentation: v.doku ? { value: v.doku } : undefined, range,
           insertText: v.snippet || v.label, insertTextRules: v.snippet ? monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet : undefined,
-          command: v.nochmal ? { id: 'editor.action.triggerSuggest' } : undefined })) };
+          command: v.nochmal ? { id: 'editor.action.triggerSuggest' } : undefined, voll: v.voll, wo })) };
+      },
+      // Der markierte Vorschlag zeigt dieselbe Hilfe wie die Maus über dem Namen, erst hier geholt, nicht für alle vorab.
+      resolveCompletionItem(v) {
+        const h = v.voll && DSAKern.hilfe(v.voll, '', info, L, v.wo);
+        return h ? { ...v, documentation: { value: h } } : v;
       },
     });
     monaco.languages.registerHoverProvider('dsa', {

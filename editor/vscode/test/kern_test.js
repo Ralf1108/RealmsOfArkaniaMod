@@ -20,6 +20,10 @@ pruef('texte. als Gruppe', labels(K.vorschlaege('  aus', vorlage, L)).includes('
 let ht = K.hilfe('texte.ankunft', '  ausgabe texte.ankunft', vorlage, L); pruef('Hilfe zu texte.ankunft zeigt den Text', /Euer Weg führt/.test(ht) && /texte_de\.json, Zeile \d+/.test(ht), ht);
 ht = K.hilfe('monster_oger', '  kampf monster_oger', vorlage, L); pruef('Hilfe zu einem Namen aus nenne zeigt seinen Wert', /monster\.oger/.test(ht) && /spielressourcen\.abt, Zeile \d+/.test(ht), ht);
 ht = K.hilfe('nenne', 'nenne monster_oger = monster.oger', vorlage, L); pruef('Hilfe zum Stichwort nenne', /Ding des Spiels/.test(ht), ht);
+{ const o = K.vorschlaege('  kampf monster.og', vorlage, L).liste.find(v => v.label === 'oger');
+  pruef('Vorschlag monster.oger nennt die volle Hilfe', o && o.voll === 'monster.oger' && /\*\*monster\.oger\*\* = /.test(K.hilfe(o.voll, '', vorlage, L)), o);
+  const e = K.vorschlaege('  kampf monster_o', vorlage, L).liste.find(v => v.label === 'monster_oger');
+  pruef('Vorschlag eines Namens aus nenne nennt die volle Hilfe', e && e.voll === 'monster_oger' && /monster\.oger/.test(K.hilfe(e.voll, '', vorlage, L)), e); }
 pruef('Hilfe zu unbekanntem Text', /steht nicht in texte_de\.json/.test(K.hilfe('texte.gibtsnicht', '', vorlage, L)));
 const dt = K.definition('texte.ankunft', '  ausgabe texte.ankunft', vorlage); pruef('Gehe zu texte_de.json', dt && dt.datei.endsWith('texte_de.json') && dt.zeile > 1, dt);
 const bs = K.abenteuer(path.join(REPO, 'test/abenteuer/bausteine'));

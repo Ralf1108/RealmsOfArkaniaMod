@@ -124,8 +124,8 @@ function vorschlaege(vor, info, L, leer = false, block = null, wo = null) {   //
   if (gp) {   // gegenstände.| : die Namen der Gruppe
     const g = L.gruppen.get(ascii(gp[1]));
     if (!g) return { teil: gp[2] || '', liste: [] };
-    for (const [n, w, intern] of L.namen[g]) if (!intern || info.intern) R.push({ label: n, art: 'name', detail: `${g}.${n} = ${w}`, doku: inhaltHilfe(g, n, w, L, {}) || undefined });   // ohne Bilder, die zeigt erst die Hilfe
-    for (const e of info.eigene) if (GRUPPE_EIGEN[e.art] === ascii(g)) R.push({ label: e.name, art: 'eigen', detail: e.zeile_text, doku: e.kommentar });
+    for (const [n, w, intern] of L.namen[g]) if (!intern || info.intern) R.push({ label: n, art: 'name', detail: `${g}.${n} = ${w}`, doku: inhaltHilfe(g, n, w, L, {}) || undefined, voll: `${g}.${n}` });   // ohne Bilder; die volle Hilfe mit Werten und Bildern holen die Editoren erst für den markierten Vorschlag (voll)
+    for (const e of info.eigene) if (GRUPPE_EIGEN[e.art] === ascii(g)) R.push({ label: e.name, art: 'eigen', detail: e.zeile_text, doku: e.kommentar, voll: e.name });
     return { teil: gp[2] || '', liste: R };
   }
   if (new RegExp(`^\\s*bei\\s+(${WORT})?$`).test(vor)) {
@@ -157,7 +157,7 @@ function vorschlaege(vor, info, L, leer = false, block = null, wo = null) {   //
   for (const e of info.eigene) if (!GRUPPE_EIGEN[e.art] && !gesehen.has(ascii(e.name))) {
     gesehen.add(ascii(e.name));
     const a = (e.angaben || []).map((x, i) => `\${${i + 1}:${x}}`);
-    R.push({ label: e.name, art: 'eigen', eigen: e.art, detail: e.zeile_text, doku: e.kommentar + (e.kommentar ? '\n\n' : '') + `${e.datei}, Zeile ${e.zeile}`,
+    R.push({ label: e.name, art: 'eigen', eigen: e.art, detail: e.zeile_text, doku: e.kommentar + (e.kommentar ? '\n\n' : '') + `${e.datei}, Zeile ${e.zeile}`, voll: e.name,
       snippet: e.art === 'funktion' ? (anfang ? e.name + (a.length ? ' ' + a.join(', ') : '') : `${e.name}(${a.join(', ')})`) : undefined });
   }
   return { liste: R };

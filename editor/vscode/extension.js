@@ -211,12 +211,23 @@ function vorschlaege(dok, pos, _t, ctx) {
     const c = new vscode.CompletionItem(v.label, vscode.CompletionItemKind[v.art === 'eigen' ? (EIGEN[v.eigen] || 'Reference') : ART[v.art]]);
     if (v.detail) c.detail = v.detail;
     if (v.doku) c.documentation = new vscode.MarkdownString(v.doku);
+    if (v.voll) c.voll = { name: v.voll, i, wo: { datei: path.relative(i.ordner, dok.uri.fsPath).replace(/\\/g, '/'), zeile: pos.line } };   // volle Hilfe erst beim Markieren (vorschauHolen)
     if (v.snippet) c.insertText = new vscode.SnippetString(v.snippet);
     if (bereich) c.range = bereich;
     if (v.nochmal) c.command = { command: 'editor.action.triggerSuggest', title: '' };
     if (v.art === 'eigen') c.sortText = '0' + v.label; else if (v.art === 'gruppe') c.sortText = '2' + v.label;
     return c;
   });
+}
+
+// Der markierte Vorschlag zeigt dieselbe Hilfe wie die Maus über dem Namen, mit Werten und Bildern aus den Spieldateien.
+// Erst hier, nicht für alle Vorschläge vorab: die Bilder brauchen Zeit.
+function vorschauHolen(c) {
+  if (!c.voll) return c;
+  if (spielordner() !== geladenAus) { geladenAus = spielordner(); K.spielDatenAus(geladenAus); }
+  const t = K.hilfe(c.voll.name, '', c.voll.i, L, c.voll.wo);
+  if (t) c.documentation = new vscode.MarkdownString(t);
+  return c;
 }
 
 function hilfe(dok, pos) {
@@ -418,7 +429,7 @@ function activate(ctx) {
   meldungen = vscode.languages.createDiagnosticCollection('dsa-script');
   leiste = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50); leiste.command = 'dsaScript.pruefen';
   ctx.subscriptions.push(kanal, meldungen, leiste,
-    vscode.languages.registerCompletionItemProvider(SPRACHE, { provideCompletionItems: vorschlaege }, '.', ' '),
+    vscode.languages.registerCompletionItemProvider(SPRACHE, { provideCompletionItems: vorschlaege, resolveCompletionItem: vorschauHolen }, '.', ' '),
     vscode.languages.registerHoverProvider(SPRACHE, { provideHover: hilfe }),
     vscode.languages.registerSignatureHelpProvider(SPRACHE, { provideSignatureHelp: angaben }, '(', ',', ' '),
     vscode.languages.registerDefinitionProvider(SPRACHE, { provideDefinition: definition }),
