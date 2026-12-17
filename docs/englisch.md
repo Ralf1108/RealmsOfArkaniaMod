@@ -8,8 +8,9 @@ Stand 17.12.2026, noch nicht begonnen. Beschlossen mit dem Nutzer am 17.12.2026.
 - **Editor, Hilfe und Meldungen zweisprachig**, Deutsch und Englisch: Hilfe beim Überfahren, Vorschläge, Beschreibungen der Befehle, Meldungen der Prüfung, Einführung, Oberfläche der Erweiterung und der Webseite. Die Sprache folgt VS Code bzw. dem Browser.
 - **Eine Vorlage**: englische Stichwörter und Kommentare, Spieltexte und Namen auf Deutsch und Englisch (`texte_de.json`, `texte_en.json` hat sie schon). Beim Anlegen fragt die Erweiterung nach der Sprache des Abenteuers und behält die passenden Texte, auf Wunsch beide.
 - **Alle Abenteuer im Repo werden umgestellt**, mit einem Umstellungsskript, das auch Autoren für eigene Abenteuer bekommen.
-- **Doku für Nutzer und Autoren nur Englisch**: README, `docs/installieren.md`, `docs/dsa-script/`, README und Einführung der Erweiterung. Die Befehlsübersicht nennt den alten deutschen Namen in einer Spalte, als Hilfe für Umsteiger.
-- **Bleibt Deutsch**: Bezeichner und Kommentare im Code, interne Doku (`CLAUDE.md`, `docs/gelerntes.md`, `docs/modularisierung.md`, dieser Plan), `docs/originalfehler.md` (für den deutschen Upstream), `README_HAUPTPROJEKT.md`, Commit-Nachrichten.
+- **Alle festgelegten Dateinamen Englisch**: jede Datei und jeder Ordner, deren Namen Spiel, Prüfung oder Werkzeuge erwarten (`nutzung.json` → `usage.json`, `versionen.json` → `versions.json`, `namen.json` → `names.json`, `texte_de.json` → `texts_de.json`, `loesung.json` → `solution.json`, `bilder/wand/` → `images/walls/` …). Namen, die der Autor selbst wählt (`dorf.json`, `keller.json`, eigene `.abt`), bleiben seine Sache.
+- **Die ganze Doku Englisch**, alle `.md` samt Dateinamen (`docs/dsa-script/befehle.md` → `commands.md` …): README, Installieren, `docs/dsa-script/`, README, CHANGELOG und Einführung der Erweiterung, aber auch die interne Doku (`CLAUDE.md`, `docs/gelerntes.md`, `docs/modularisierung.md`, `test/README.md`, `web/CLAUDE.md`, dieser Plan). Die Befehlsübersicht nennt den alten deutschen Namen in einer Spalte, als Hilfe für Umsteiger.
+- **Bleibt Deutsch**: Bezeichner und Kommentare im Code, Commit-Nachrichten, `README_HAUPTPROJEKT.md` (Kopie des Upstreams, unverändert). Offen: `docs/originalfehler.md` ist für den deutschen Upstream gedacht.
 
 Begründung: eine Form der Sprache ist eindeutig für Autoren, Beispiele und KI und kostet nur einmal. Der deutsche Autor schreibt seine Spieltexte weiter auf Deutsch, nur die rund 400 Stichwörter sind Englisch. DSA hat sein Publikum vor allem in Deutschland, deshalb bleiben Hilfe und Meldungen auch Deutsch.
 
@@ -23,13 +24,13 @@ Begründung: eine Form der Sprache ist eindeutig für Autoren, Beispiele und KI 
 | Hilfe im Editor | `editor/vscode/hilfe/*.json`, rund 150 KB |
 | Abenteuer | 44 `.abt` mit rund 10.000 Zeilen, dazu Karten, `loesung.json`, `test.json` |
 
-Geschätzt 9 bis 11 Arbeitstage.
+Geschätzt 10 bis 13 Arbeitstage (mit interner Doku und allen festen Dateinamen).
 
 ## Was beim ersten Plan vergessen war
 
 1. **Feldnamen der JSON-Dateien**: Karten (`plan`, `marken`, `gebäude`, `art`, `nummer` …), `loesung.json` und `test.json` (`schritte`, `geh`, `hinein`, `antworte`, `erwarte` …), `ressourcen.json`, `kaempfe.json`, `versionen.json`.
 2. **Zeichen in Karten**: Buchstaben wie `H`, `K`, `T` stehen für deutsche Wörter. Entscheiden: lassen oder englische Buchstaben.
-3. **Dateinamen der Abenteuer**: `namen.json`, `ressourcen.json`, `loesung.json`, `kaempfe.json`, `bilder/wand/`. Vorschlag: `names.json`, `resources.json`, `solution.json`, `fights.json`, `images/walls/`. `texte_de.json` wird `texts_de.json`.
+3. **Feste Dateinamen** (beschlossen: alle Englisch): `namen.json`, `ressourcen.json`, `loesung.json`, `kaempfe.json`, `nutzung.json`, `versionen.json`, `texte_<sprache>.json`, Ordner `bilder/`, `bilder/wand/`, `quelle/`, Stadtbilder (`HOUSE1_00.png` ist schon Englisch). Vorschlag: `names.json`, `resources.json`, `solution.json`, `fights.json`, `usage.json`, `versions.json`, `texts_de.json`, `images/`, `images/walls/`, `source/`. Etappe 0 sammelt alle festen Namen aus Code und Werkzeugen (`daten.c`, `paket.c`, `ressourcen.c`, `pruefen.mjs`, `anlegen.js`, `packe.js` …). Auch Namen im Spielstandpaket (`*spielstand`, `*sprache` in `paket.c`).
 4. **Ordner `DSA-Abenteuer`** im Benutzerordner und die Einstellungen der Erweiterung (Schlüssel in `package.json`): umbenennen, alten Ordner weiter finden.
 5. **Spielstände und `versionen.json`**: Spielstände der Version 0.6.1 laden nicht mehr. Ist bei 0.9 erlaubt, muss aber im CHANGELOG stehen. `versionen.json` der Abenteuer neu schreiben.
 6. **Umstellungsskript für Autoren**: ersetzt Namen in `.abt` und JSON, benennt Dateien um. Gebraucht für das private Abenteuer und für Nutzer von 0.6.1. Teil der Erweiterung („Abenteuer auf neue Sprache umstellen“).
@@ -53,7 +54,7 @@ Jede Etappe endet mit allen Tests aus `CLAUDE.md` (BESTANDEN) und einem Commit.
 | 2 | **Umstellungsskript** und damit alle Abenteuer im Repo umstellen: Schicksalsklinge, Sonnenkönig, Mühle, Südweg, Vorlage, Testabenteuer, Beispiele. Lösungen und Tests müssen danach wieder bestehen. | 1,5 |
 | 3 | **Meldungen zweisprachig**: Prüfung (C und JS), Hinweise der Grenzen. Sprache per Schalter bzw. aus VS Code. | 1,5 |
 | 4 | **Editor zweisprachig**: `package.nls.json` und `package.nls.de.json`, `vscode.l10n` für Meldungen, Hilfe-JSON mit `en`, Einführung in beiden Sprachen, Anlegen mit Wahl der Sprache, Befehl zum Umstellen alter Abenteuer. Editor im Browser gleich (`kern.js` ist gemeinsam). | 2 |
-| 5 | **Doku Englisch**: README, Installieren, `docs/dsa-script/` (Dateinamen englisch, Verweise anpassen), README und CHANGELOG der Erweiterung. | 2 |
+| 5 | **Doku Englisch**: alle `.md` außer `README_HAUPTPROJEKT.md`, mit englischen Dateinamen, alle Verweise anpassen (auch in Code, Erweiterung und `CLAUDE.md`). Zuerst die für Autoren, dann die interne. | 3 |
 | 6 | **Abschluss**: Browser-Bau, Rauchtest PC und Handy, Paket der Erweiterung bauen und ohne Repo erproben, Release vorbereiten (nur mit Freigabe veröffentlichen). | 0,5 |
 
 Etappe 7 (später, offen): englisches Original prüfen (Punkt 7).
