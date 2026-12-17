@@ -22,6 +22,13 @@ Neu am 17.12.2026: `ohne_weg` in `truhe`, `stelle`, `ort` und `kreuzung` sagt de
 
 Auch am 17.12.2026: Bilder einer Stadt liegen als PNG im Unterordner (`HOUSE1_00.png` …), Dateien des Spiels (`.NVF`) im Abenteuer liest das Spiel nicht mehr. Umstellen: `python abenteuer/stadtbilder.py auspacken <Ordner> <Ordner mit den NVF-Dateien>`, danach die NVF-Dateien löschen.
 
+Mit der Erweiterung 0.6.4 (17.12.2026), umzustellen:
+- **Feste Ordner:** Karten nach `orte/`, `texte_*.json`, `namen.json`, `ressourcen.json` und `kaempfe.json` nach `allgemein/`, `loesung.json` und `test.json` nach `andere/`, `versionen.json` und `nutzung.json` nach `meta/`. Die `.abt`-Dateien bleiben oben.
+- **`"feld"` einer Marke als Wort:** `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab`, `treppe_hinauf` statt `.`, `D`, `B`, `C`, `G`, `v`, `^`.
+- **`genus` statt `artikel`:** `genus männlich`, `weiblich` oder `sächlich` statt `artikel der`, `die`, `das`.
+
+Neu darin: `beute` bei Monstern, `kann_zaubern(held)`, `gehört_zur_gruppe(held, gruppe)`, in Tests `"ab"` und `"kampf": "ausspielen"`.
+
 Was es heute gibt, steht in [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und [sprache.md](sprache.md).
 
 ## Ab 1.0: was dann zugesagt ist

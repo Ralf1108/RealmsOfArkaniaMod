@@ -1,7 +1,12 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht herausgegeben
+## 0.6.4 (17.12.2026)
 
+Eigene Abenteuer aus 0.6.3 müssen umgestellt werden, siehe die ersten drei Punkte. Die Prüfung sagt bei jeder Stelle, was zu tun ist.
+
+- **Bruch: feste Ordner im Abenteuer.** Karten liegen in `orte/`, Texte, Namen, Ressourcen und Kämpfe in `allgemein/`, Lösung und Tests in `andere/`, `versionen.json` und `nutzung.json` in `meta/`. Die `.abt`-Dateien bleiben oben. Liegt eine Datei am falschen Ort, sagt die Prüfung, wohin sie gehört. Eigene Abenteuer bitte umräumen.
+- **Bruch: `"feld"` einer Marke als Wort:** `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab`, `treppe_hinauf` statt `.`, `D`, `B`, `C`, `G`, `v`, `^`. Der Editor bietet sie zur Auswahl an und erklärt jedes.
+- **Bruch: `genus` statt `artikel`** bei Gegenständen und Monstern: `genus männlich`, `weiblich` oder `sächlich`, das grammatische Geschlecht des Namens.
 - Neuer Befehl `gehört_zur_gruppe(held, gruppe)`: auf dem Platz steht ein Held, und er gehört zu dieser Gruppe, auch tot. Ersetzt `held.typ[held] != typen.kein und held.gruppe[held] = gruppe`, 21-mal in der Schicksalsklinge.
 - Neuer Befehl `kann_zaubern(held)`: 1 für Hexe, Druide, Magier und Elfen. Ersetzt den Vergleich `held.typ[held] < typen.hexe`, in der Vorlage und der Schicksalsklinge. Die Vorlage testet auch einen Helden, der nicht zaubern kann.
 - Tests (`andere/test.json`): `"ab": "Name"` im ersten Schritt baut auf einem anderen Test auf. So zweigen mehrere Tests von einem gemeinsamen Anfang ab, die Vorlage zeigt es mit „Im Keller“ und „Kampf ausgespielt“.
@@ -10,12 +15,9 @@
 - Tests (`andere/test.json`): `"kampf": "ausspielen"` kämpft wirklich, als Computerkampf mit den Würfeln des Spiels. Die Vorlage hat dafür den Test „Kampf ausgespielt“.
 - **Protokoll beim Spielen:** Das Ausgabefenster „DSA Script“ zeigt, was im Abenteuer geschieht: Ereignisse, Fragen mit Antwort, Proben mit Ergebnis, jeder Wurf des Spiels mit Würfel und Zielwert (Eigenschafts-, Talent- und Zauberproben, Attacke, Parade, Schaden jedes Treffers mit Würfeln und RS, Krankheit, Sturz, Überfall …), Kampfbeginn und besiegte Gegner, Gegenstände, Geld, Abenteuerpunkte, Begleiter und eigene Merker. Ein Klick auf `start.abt:72` springt hin. Einstellung `dsaScript.protokoll`.
 - Meldungen des Spiels mit Umlauten erscheinen im Ausgabefenster richtig (UTF-8 statt Latin-1).
-- **Bruch: feste Ordner im Abenteuer.** Karten liegen in `orte/`, Texte, Namen, Ressourcen und Kämpfe in `allgemein/`, Lösung und Tests in `andere/`, `versionen.json` und `nutzung.json` in `meta/`. Die `.abt`-Dateien bleiben oben. Liegt eine Datei am falschen Ort, sagt die Prüfung, wohin sie gehört. Eigene Abenteuer bitte umräumen.
 - `versionen.json` sagt oben unter `hinweis`, dass nur der Herausgeber sie mit `--version-festhalten` schreibt.
 - `nutzung.json` ohne Stufe (selten, mittel, oft), nur die Zahl der Stellen.
 - Browser-Editor: Dateien als Baum mit Ordnern zum Auf- und Zuklappen.
-- **Bruch: `"feld"` einer Marke als Wort:** `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab`, `treppe_hinauf` statt `.`, `D`, `B`, `C`, `G`, `v`, `^`. Der Editor bietet sie zur Auswahl an und erklärt jedes.
-- **Bruch: `genus` statt `artikel`** bei Gegenständen und Monstern: `genus männlich`, `weiblich` oder `sächlich`, das grammatische Geschlecht des Namens.
 - **`beute` bei Monstern:** `beute gegenstände.x, gegenstände.y` liegt nach jedem gewonnenen Kampf mit dem Monster bereit. In der Vorlage bringt die Spinnenmutter ein Amulett.
 - **Die Vorlage hat einen Begleiter und ein eigenes Monster:** Jorgen, der Knecht der Witwe, kommt mit dem Auftrag und kämpft mit (`begleiter`, `begleiter_kommt`, `begleiter_geht`). Die Spinnenmutter im Ostflügel ist eine Höhlenspinne mit eigenen Werten (`monster`).
 - **Hilfe in den Karten:** Die Maus über einem Zeichen im Plan einer Stadt oder in den Ebenen eines Dungeons zeigt das Feld mit seinen Koordinaten und was das Zeichen bedeutet, auch bei Marken und Gebäuden. Ebenso über `"feld": "truhe"` einer Marke, dort schlägt der Editor auch die Zeichen vor.
