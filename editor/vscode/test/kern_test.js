@@ -58,14 +58,14 @@ let r = K.vorschlaege('  gib gegenstände.se', vorlage, L);
 pruef('Gruppe: Teil nach dem Punkt', r.teil === 'se', r.teil); pruef('Gruppe: seil', labels(r).includes('seil')); pruef('Gruppe: nur ihre Namen', !labels(r).includes('ausgabe'));
 r = K.vorschlaege('  gib gegenstaende.', vorlage, L); pruef('Gruppe ohne Umlaut', labels(r).includes('seil'));
 { const Z = ['monster riesin "Riesenspinne"', '  wie monster.höhlenspinne', '  ']; const b = K.blockVon(Z, 2), v = labels(K.vorschlaege('  ', vorlage, L, false, b));
-  pruef('Im Block monster nur seine Zeilen', b === 'monster' && v.includes('tp') && v.includes('wie') && !v.includes('ausgabe') && !v.includes('gewicht'), v);
+  pruef('Im Block monster nur seine Zeilen', b === 'monster' && v.includes('tp') && v.includes('wie') && v.includes('genus') && v.includes('beute') && !v.includes('artikel') && !v.includes('ausgabe') && !v.includes('gewicht'), v);
   pruef('Außerhalb eines Blocks alle Befehle', K.blockVon(['bei neues_spiel', '  '], 1) === null); }
 { const Z = fs.readFileSync(path.join(REPO, 'abenteuer/vorlage', 'orte/keller.json'), 'utf8').split(/\r?\n/), n = Z.findIndex(z => z.includes('"#k....')), f = Z.findIndex(z => /"k": \{/.test(z));
   pruef('Karte: Truhe unter einer Marke', /\[0, 1, 1\].*Marke \*\*kiste\*\*.*Truhe/.test(K.kartenHilfe(Z, n, Z[n].indexOf('k')) || ''), K.kartenHilfe(Z, n, Z[n].indexOf('k')));
   pruef('Karte: Wand', /`#`: Wand/.test(K.kartenHilfe(Z, n, Z[n].indexOf('#')) || ''));
   { const Zv = [...Z]; Zv[f] = '    "k": {"name": "kiste", "feld": "'; const v = K.jsonVorschlaege(Zv, f, Zv[f].length, vorlage, L);
-    pruef('Vorschläge für feld einer Marke', v && v.liste.some(x => x.label === 'C' && /Truhe/.test(x.doku)) && !v.liste.some(x => x.label === '#'), v && v.liste.map(x => x.label)); }
-  pruef('Karte: feld "C" einer Marke', /Truhe/.test(K.kartenHilfe(Z, f, Z[f].indexOf('"C"') + 1) || '')); }
+    pruef('Vorschläge für feld einer Marke', v && v.liste.some(x => x.label === 'truhe' && /Truhe/.test(x.doku)) && v.liste.some(x => x.label === 'treppe_hinauf') && !v.liste.some(x => x.label === 'C' || x.label === '#'), v && v.liste.map(x => x.label)); }
+  pruef('Karte: feld "truhe" einer Marke', /Truhe.*`C`/.test(K.kartenHilfe(Z, f, Z[f].indexOf('"truhe"') + 1) || ''), K.kartenHilfe(Z, f, Z[f].indexOf('"truhe"') + 1)); }
 { const Z = fs.readFileSync(path.join(REPO, 'abenteuer/vorlage', 'orte/dorf.json'), 'utf8').split(/\r?\n/), n = Z.findIndex(z => /H\.\.1/.test(z));
   pruef('Stadtplan: Gebäude', /herberge/.test(K.kartenHilfe(Z, n, Z[n].indexOf('H')) || ''), K.kartenHilfe(Z, n, Z[n].indexOf('H'))); }
 r = K.vorschlaege('bei ', vorlage, L); pruef('Ereignisse nach bei', labels(r).includes('zeit_tag') && labels(r).includes('neues_spiel') && !labels(r).includes('ausgabe'), labels(r).slice(0, 5));

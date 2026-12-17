@@ -75,7 +75,7 @@
    }
   },
   "block": {
-   "match": "^\\s*(bei|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|ausgang|eingang|bilder|abblenden|plan|beginn|lade|dsa_script|abenteuer|kürzel|kuerzel|version|umstellung|nutzt|ergänzt|ergaenzt|beute|schloss|öffnen|oeffnen|falle|wie|gewicht|preis|artikel|benutzbar|von|nach|länge|laenge|über|ueber|gelände|gelaende|tempo|begegnungen|überfälle|ueberfaelle|proviant|ohne_weg)(?![A-Za-z0-9_äöüÄÖÜß])(?:\\s+([A-Za-z0-9_äöüÄÖÜß]+))?",
+   "match": "^\\s*(bei|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|ausgang|eingang|bilder|abblenden|plan|beginn|lade|dsa_script|abenteuer|kürzel|kuerzel|version|umstellung|nutzt|ergänzt|ergaenzt|beute|schloss|öffnen|oeffnen|falle|wie|gewicht|preis|genus|benutzbar|von|nach|länge|laenge|über|ueber|gelände|gelaende|tempo|begegnungen|überfälle|ueberfaelle|proviant|ohne_weg)(?![A-Za-z0-9_äöüÄÖÜß])(?:\\s+([A-Za-z0-9_äöüÄÖÜß]+))?",
    "captures": {
     "1": {
      "name": "keyword.other.dsa-script"
@@ -86,7 +86,7 @@
    }
   },
   "anweisung": {
-   "match": "^\\s*(?!(?:wenn|sonst|für|fuer|jeden|solange|wiederhole|abbruch|weiter|zurück|zurueck|nichts|einmal|ort|kreuzung|weg|dungeon|funktion|gegenstand|kennt|begleiter|monster|merker|variable|zahl|inhalt|bei|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|ausgang|eingang|bilder|abblenden|plan|beginn|lade|dsa_script|abenteuer|kürzel|kuerzel|version|umstellung|nutzt|ergänzt|ergaenzt|beute|schloss|öffnen|oeffnen|falle|wie|gewicht|preis|artikel|benutzbar|von|nach|länge|laenge|über|ueber|gelände|gelaende|tempo|begegnungen|überfälle|ueberfaelle|proviant|und|oder|nicht|wahl|wahr|falsch|bis)(?![A-Za-z0-9_äöüÄÖÜß]))([A-Za-z0-9_äöüÄÖÜß]+)(?=\\s+[^=:\\s]|\\s*(?:#.*)?$)",
+   "match": "^\\s*(?!(?:wenn|sonst|für|fuer|jeden|solange|wiederhole|abbruch|weiter|zurück|zurueck|nichts|einmal|ort|kreuzung|weg|dungeon|funktion|gegenstand|kennt|begleiter|monster|merker|variable|zahl|inhalt|bei|stelle|truhe|gebäude|gebaeude|ankunft|schritt|kampftext|ausgang|eingang|bilder|abblenden|plan|beginn|lade|dsa_script|abenteuer|kürzel|kuerzel|version|umstellung|nutzt|ergänzt|ergaenzt|beute|schloss|öffnen|oeffnen|falle|wie|gewicht|preis|genus|benutzbar|von|nach|länge|laenge|über|ueber|gelände|gelaende|tempo|begegnungen|überfälle|ueberfaelle|proviant|und|oder|nicht|wahl|wahr|falsch|bis)(?![A-Za-z0-9_äöüÄÖÜß]))([A-Za-z0-9_äöüÄÖÜß]+)(?=\\s+[^=:\\s]|\\s*(?:#.*)?$)",
    "captures": {
     "1": {
      "name": "support.function.dsa-script"

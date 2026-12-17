@@ -60,7 +60,7 @@ gegenstand glücksbringer "Altes Hufeisen"
   wie gegenstände.kristall
   gewicht 20
   preis 50
-  artikel das
+  genus sächlich
 ```
 
 **Nicht wundern:** Unter deinen neuen Zeilen erscheint eine gelbe Linie, „Text direkt im Skript“. Das ist nur ein Hinweis, das Abenteuer läuft. Was er bedeutet, steht in [Schritt 5](#5-prüfen).

@@ -73,13 +73,13 @@ const FAELLE = [
   ['Text unbenutzt', nur(K11, { 'texte_de.json': '{\n "gruss": "Hallo"\n}' }), H + 'texte_de.json, Zeile 2: texte.gruss wird nirgends benutzt'],
   ['Text doppelt', nur(K11 + 'bei zeit_tag\n  ausgabe texte.gruss\n', { 'texte_de.json': '{"gruss": "Hallo", "gruss": "Moin"}' }), F + 'texte_de.json, Zeile 1:'],
   // Namen: namen.json, im Skript und in den JSON-Dateien
-  ['Name fehlt im Skript', V(start, 'namen.birkenau', 'namen.birkenhain'), F + 'start.abt, Zeile 44: namen.birkenhain steht nicht in namen.json'],
+  ['Name fehlt im Skript', V(start, 'namen.birkenau', 'namen.birkenhain'), F + 'start.abt, Zeile 45: namen.birkenhain steht nicht in namen.json'],
   ['Name fehlt im Stadtplan', V('dorf.json', 'namen.kraemerladen', 'namen.kraemer'), F + 'dorf.json, Zeile 24: namen.kraemer steht nicht in namen.json'],
   ['Text fehlt im Stadtplan', V('dorf.json', 'texte.geruecht_2', 'texte.geruecht_3'), F + 'dorf.json, Zeile 30: texte.geruecht_3 steht nicht in texte_de.json'],
   ['Name unbenutzt', V('namen.json', '"kraemerladen": "Krämerladen",', '"kraemerladen": "Krämerladen",\n "alt": "Alt",'), H + 'namen.json, Zeile 8: namen.alt wird nirgends benutzt'],
   // mit texte_de.json oder namen.json: Texte direkt im Skript und in den JSON-Dateien sind ein Hinweis
-  ['Text direkt im Skript', V(start, 'ausgabe texte.ankunft', 'ausgabe "Hallo"\n  ausgabe texte.ankunft'), H + 'start.abt, Zeile 38: Text direkt im Skript. Er gehört nach texte_de.json'],
-  ['Name direkt im Skript', V(start, 'namen.birkenau', '"Birkenau"'), H + 'start.abt, Zeile 44: Name direkt im Skript. Er gehört nach namen.json'],
+  ['Text direkt im Skript', V(start, 'ausgabe texte.ankunft', 'ausgabe "Hallo"\n  ausgabe texte.ankunft'), H + 'start.abt, Zeile 39: Text direkt im Skript. Er gehört nach texte_de.json'],
+  ['Name direkt im Skript', V(start, 'namen.birkenau', '"Birkenau"'), H + 'start.abt, Zeile 45: Name direkt im Skript. Er gehört nach namen.json'],
   ['Text direkt im Stadtplan', V('dorf.json', '"texte.geruecht_2"', '"Spinnen!"'), H + 'dorf.json, Zeile 30: Text direkt in der Datei'],
   ['sprache "en" ist kein Text', V(start, 'ausgabe texte.ankunft', 'sprache "en"\n  ausgabe texte.ankunft'), GUT],
   ['ohne texte_de.json kein Hinweis', nur(K11 + 'bei zeit_tag\n  ausgabe "Hallo"\n'), GUT],
@@ -92,12 +92,12 @@ const FAELLE = [
   ['eigenes Bild kein PNG', eigen('bild ressourcen.halle', '{"halle": "halle.png"}', { 'halle.png': 'kein Bild' }), F + 'halle.png: ist kein lesbares PNG'],
   ['eigenes Bild fehlt', eigen('bild ressourcen.halle', '{"halle": "halle.png"}', {}), F + 'ressourcen.json, Zeile 1: halle.png gibt es nicht'],
   // eigene Gegenstände
-  ['eigener Gegenstand', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\nbei zeit_tag\n  gib gegenstände.feuerauge\n'), GUT],
+  ['eigener Gegenstand', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  genus sächlich\n  benutzbar\nbei zeit_tag\n  gib gegenstände.feuerauge\n'), GUT],
   ['eigener Gegenstand ohne wie', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  gewicht 3\n'), F + 'start.abt, Zeile 5: gegenstaende.feuerauge: es fehlt die Zeile wie, zum Beispiel wie gegenstände.seil. Von ihm kommen Bild und Art'],
   ['eigener Gegenstand heißt wie einer des Spiels', nur(KOPF + 'gegenstand seil "Seil"\n  wie gegenstände.seil\n'), F + 'start.abt, Zeile 5: gegenstaende.seil gibt es schon im Spiel, bitte einen anderen Namen'],
-  ['eigener Gegenstand Zeile unbekannt', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  farbe 3\n'), F + 'start.abt, Zeile 7: in einem Gegenstand gibt es nur wie, gewicht, preis, artikel, benutzbar und icon, nicht farbe'],
-  ['eigener Gegenstand wie eigener', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\ngegenstand zweites "Zweites"\n  wie gegenstände.feuerauge\n'), F + 'start.abt, Zeile 12: wie: hier gehört ein Gegenstand des Spiels hin, zum Beispiel gegenstände.seil'],
-  ['eigener Gegenstand in Truhe', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\ninhalt kiste = gegenstände.feuerauge\nbei zeit_tag\n  beute kiste\n'), GUT],
+  ['eigener Gegenstand Zeile unbekannt', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  farbe 3\n'), F + 'start.abt, Zeile 7: in einem Gegenstand gibt es nur wie, gewicht, preis, genus, benutzbar und icon, nicht farbe'],
+  ['eigener Gegenstand wie eigener', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  genus sächlich\n  benutzbar\ngegenstand zweites "Zweites"\n  wie gegenstände.feuerauge\n'), F + 'start.abt, Zeile 12: wie: hier gehört ein Gegenstand des Spiels hin, zum Beispiel gegenstände.seil'],
+  ['eigener Gegenstand in Truhe', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  genus sächlich\n  benutzbar\ninhalt kiste = gegenstände.feuerauge\nbei zeit_tag\n  beute kiste\n'), GUT],
   // Grenzen des heutigen Spiels: Hinweis und Ersatz statt Fehler
   ['fünfte Hausform', S(stadt, '"haus": 4}', '"haus": 5}'), H + 'flomersheim.json, Zeile 26: Gebäude S: haus 5 gibt es in diesem Spiel noch nicht, es kennt 4 Hausformen. Bis dahin zeigt es Form 1\n  In Ordnung, 1 Hinweise'],
   // über Abenteuer hinweg: kürzel, kennt, eigene Gegenstandsbilder
@@ -110,7 +110,7 @@ const FAELLE = [
   ['voller Name eines eigenen Gegenstands', nur(K11 + 'kürzel probe\ngegenstand stein "Stein"\n  wie gegenstände.kristall\nbei zeit_tag\n  gib gegenstände.probe.stein\n  gib gegenstände.stein\n'), GUT],
   ['Gegenstandsbild', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\n  icon ressourcen.stein\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"stein": "stein.png"}', 'stein.png': png(16, 16, 40) }), GUT],
   ['Gegenstandsbild zu groß', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\n  icon ressourcen.stein\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"stein": "stein.png"}', 'stein.png': png(24, 24) }), F + 'stein.png: ist 24 x 24 groß, ein Gegenstandsbild muss 16 x 16 sein'],
-  ['eigener Gegenstand Tippfehler', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  artikel das\n  benutzbar\nbei zeit_tag\n  gib gegenstände.feueraug\n'), F + 'start.abt, Zeile 12: unbekannt: gegenstaende.feueraug. Meinst du gegenstaende.feuerauge?'],
+  ['eigener Gegenstand Tippfehler', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  genus sächlich\n  benutzbar\nbei zeit_tag\n  gib gegenstände.feueraug\n'), F + 'start.abt, Zeile 12: unbekannt: gegenstaende.feueraug. Meinst du gegenstaende.feuerauge?'],
   // eigene Begleiter
   ['eigener Begleiter', nur(KOPF + 'begleiter pokallos \"Pokallos\"\n  wie vorlagen.thorwaler\n  gesicht gesichter.zwerg\n  le 25\nbei zeit_tag\n  wenn begleiter_kommt(begleiter.pokallos)\n    begleiter_geht "Lebt wohl"\n'), GUT],
   ['eigener Begleiter ohne Vorlage', nur(KOPF + 'begleiter pokallos "Pokallos"\n  gesicht gesichter.zwerg\n'), F + 'start.abt, Zeile 5: begleiter.pokallos: es fehlt die Zeile wie, zum Beispiel wie vorlagen.kriegerin. Von ihr kommen Werte, Talente und Ausrüstung'],
@@ -231,12 +231,12 @@ const FAELLE = [
   ['Tür schloss über 127', V('keller.json', '"schloss": 2', '"schloss": 128'), H + 'keller.json, Zeile 35: Tür: schloss 128, das Spiel rechnet höchstens mit 127 und nimmt 127. Die Probe gelingt dann fast nie'],
   ['zwanzig Wölfe', V('keller.json', '["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('grimwolf_stufe_1'))), GUT],
   // eigene Monster
-  ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  artikel die\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
-  ['eigenes Monster ohne Vorbild', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  le 20\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 84: monster.riesenspinne: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber'],
-  ['eigenes Monster falsche Würfel', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  le 3W8\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 86: le: das Spiel kennt nur W3, W4, W6 und W20'],
-  ['eigenes Monster wie Gegenstand', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie gegenstände.seil\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 85: wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger'],
-  ['eigenes Monster Name des Spiels', V('start.abt', 'dungeon keller "keller"', 'monster oger "Oger"\n  wie monster.oger\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 84: monster.oger gibt es schon im Spiel, bitte einen anderen Namen'],
-  ['eigenes Monster Zeile unbekannt', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  gift 3\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 86: in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp und artikel, nicht gift'],
+  ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  genus weiblich\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
+  ['eigenes Monster ohne Vorbild', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  le 20\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 85: monster.riesenspinne: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber'],
+  ['eigenes Monster falsche Würfel', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  le 3W8\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 87: le: das Spiel kennt nur W3, W4, W6 und W20'],
+  ['eigenes Monster wie Gegenstand', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie gegenstände.seil\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 86: wie: hier gehört ein Monster des Spiels hin, zum Beispiel monster.oger'],
+  ['eigenes Monster Name des Spiels', V('start.abt', 'dungeon keller "keller"', 'monster oger "Oger"\n  wie monster.oger\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 85: monster.oger gibt es schon im Spiel, bitte einen anderen Namen'],
+  ['eigenes Monster Zeile unbekannt', V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne "Riesenspinne"\n  wie monster.oger\n  gift 3\n\ndungeon keller "keller"'), F + 'start.abt, Zeile 87: in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp, genus und beute, nicht gift'],
   // Feste Ordner: orte/ Karten, allgemein/ Texte und Namen, andere/ Lösung und Tests, meta/ was die Werkzeuge schreiben
   ['Karte im Hauptordner', { von: 'vorlage', weg: ['orte/keller.json'], wie_geschrieben: true, neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8') } }, F + 'orte/keller.json fehlt, die Karte von keller. Sie liegt im Ordner des Abenteuers, Karten gehören nach orte/'],
   ['Karte fehlt', { von: 'vorlage', weg: ['orte/keller.json'] }, F + 'orte/keller.json fehlt, die Karte von keller\n'],
@@ -246,6 +246,11 @@ const FAELLE = [
   ['Karte in allgemein', { von: 'vorlage', wie_geschrieben: true, neu: { 'allgemein/turm.json': '{}' } }, H + 'allgemein/turm.json: hier liest das Spiel nur texte_*.json'],
   ['Bild in orte', { von: 'vorlage', wie_geschrieben: true, neu: { 'orte/bild.png': '' } }, H + 'orte/bild.png: hier liest das Spiel nur JSON-Dateien'],
   ['Karte ungenutzt in orte', { von: 'vorlage', wie_geschrieben: true, neu: { 'orte/turm.json': '{}' } }, H + 'orte/turm.json: keine Zeile im Skript nennt diese Datei'],
+  // genus, beute, feld als Wort
+  ['genus falsch', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  genus das\n'), F + 'start.abt, Zeile 7: genus: männlich, weiblich oder sächlich'],
+  ['Beute kein Gegenstand', V('start.abt', '  beute gegenstände.amulett_einfach', '  beute monster.oger'), 'beute: hier gehört ein Gegenstand hin'],
+  ['Beute mehrere', V('start.abt', '  beute gegenstände.amulett_einfach', '  beute gegenstände.amulett_einfach, gegenstände.heiltrank'), GUT],
+  ['feld als Zeichen', V('keller.json', '"feld": "truhe"', '"feld": "C"'), 'marken: feld ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, nicht "C"'],
   ['Kampf ungenutzt', { ...G(start), neu: { 'kaempfe.json': fs.readFileSync(path.join(WURZEL, 'docs/dsa-script/daten.md'), 'utf8').match(/```json\n(\{\s*"kämpfe"[\s\S]*?)```/)[1].replace('"nummer": 24', '"nummer": 25') } }, H + 'kaempfe.json, Zeile 3: Kampf 25 hat kein feld, und das Skript beginnt ihn nie'],
 ];
 export function pruefung() {

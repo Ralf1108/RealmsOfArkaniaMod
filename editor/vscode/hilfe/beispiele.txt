@@ -504,7 +504,7 @@ gegenstand glücksbringer "Altes Hufeisen"
   wie gegenstände.kristall
   gewicht 20
   preis 50
-  artikel das
+  genus sächlich
 
 == stichwort begleiter
 begleiter arnulf "Arnulf"

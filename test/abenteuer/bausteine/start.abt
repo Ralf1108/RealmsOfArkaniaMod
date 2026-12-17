@@ -31,13 +31,13 @@ gegenstand feuerauge namen.feuerauge
   icon ressourcen.feuerauge
   gewicht 3
   preis 9000
-  artikel das
+  genus sächlich
   benutzbar
 
 # ohne benutzbar: das Spiel sagt selbst, dass es nicht geht, mit eigenem Namen und Artikel
 gegenstand scherbe namen.scherbe
   wie gegenstände.kristall
-  artikel die
+  genus weiblich
 
 # eigener Begleiter: Werte, Talente und Ausrüstung von der Vorlage, darüber eigene
 begleiter pokallos namen.pokallos

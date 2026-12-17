@@ -268,9 +268,14 @@ static void ein_kampf(const struct wert *q)
 		for (j = 0; j < i; j++) if (f.heroes[j].x == f.heroes[i].x && f.heroes[j].y == f.heroes[i].y) fehler(k->zeile, "auf %d,%d steht schon ein Held", f.heroes[i].x, f.heroes[i].y);
 		for (j = 0; j < 20; j++) if (f.enemies[j].monster_id && !f.enemies[j].round_appear && f.enemies[j].x == f.heroes[i].x && f.enemies[j].y == f.heroes[i].y) fehler(k->zeile, "auf %d,%d steht schon ein Gegner", f.heroes[i].x, f.heroes[i].y);
 	}
+	i = 0;
 	if ((l = feld(q, "beute", LISTE))) {
 		if (l->anzahl > 30) fehler(l->zeile, "beute: höchstens 30 Gegenstände");
-		for (i = 0, k = l->kind; k; k = k->weiter) f.loot[i++] = (int16_t)benannt(k, "gegenstaende", "gegenstand");
+		for (k = l->kind; k; k = k->weiter) f.loot[i++] = (int16_t)benannt(k, "gegenstaende", "gegenstand");
+	}
+	for (j = 0; j < 20; j++) {	/* dazu die Beute eigener Monster aus dem Skript (beute im Block monster) */
+		const struct skript_monster *const m = f.enemies[j].monster_id ? skript_monster((uint8_t)f.enemies[j].monster_id) : NULL; int b;
+		for (b = 0; m && b < m->beute_n; b++) { if (i == 30) fehler(q->zeile, "beute: mit der Beute der Monster mehr als 30 Gegenstände"); f.loot[i++] = (int16_t)m->beute[b]; }
 	}
 	if ((l = feld(q, "geld", OBJEKT))) {
 		schluessel(l, "dukaten silber heller"); f.ducats = (int16_t)zahl(l, "dukaten", 0, 3000, 0); f.silver = (int16_t)zahl(l, "silber", 0, 30000, 0); f.heller = (int16_t)zahl(l, "heller", 0, 30000, 0);
@@ -286,7 +291,10 @@ static void nur_kaempfe(const struct wert *d)
 
 /* ==================== Dungeon ==================== */
 static char karte[16][16][17];
-/* Marken: "marken": { "h": "harun", "t": { "name": "tor", "feld": "D" } }. Der Buchstabe steht in der Karte, darunter liegt ein Gang oder das genannte Feld. */
+/* Marken: "marken": { "h": "harun", "t": { "name": "tor", "feld": "tür" } }. Der Buchstabe steht in der Karte, darunter liegt ein Gang oder das genannte Feld.
+   Im Plan ist jedes Feld ein Zeichen, damit er ein Bild bleibt. In "feld" steht dafür ein Wort */
+static const struct { const char *wort, *zeige; char zeichen; } feldwoerter[] = {
+	{ "gang", "gang", '.' }, { "tuer", "tür", 'D' }, { "saeule", "säule", 'B' }, { "truhe", "truhe", 'C' }, { "geheimwand", "geheimwand", 'G' }, { "treppe_hinab", "treppe_hinab", 'v' }, { "treppe_hinauf", "treppe_hinauf", '^' } };
 static struct { char name[64]; struct wert *k; int feld; } marken[200]; static int marken_n;
 static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene, int stadt_, const char *erlaubt)
 {
@@ -294,11 +302,20 @@ static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene,
 
 	marken_n = 0;
 	for (k = l ? l->kind : NULL; k; k = k->weiter) {
-		const char *name, *unten = "."; char *p; int n = 0;
+		const char *name, *unten = "gang"; char *p, zeichen[2] = "."; int n = 0;
 		if (!strcmp(k->name, "notiz")) continue;
 		if (strlen(k->name) != 1 || !((k->name[0] >= 'a' && k->name[0] <= 'z') || (k->name[0] >= '0' && k->name[0] <= '9')) || strchr(stadt_ ? "abcd" : "v", k->name[0])) fehler(k->zeile, "marken: ein kleiner Buchstabe oder eine Ziffer, außer %s, nicht \"%s\"", stadt_ ? "a bis d" : "v", k->name);
 		if (k->art == OBJEKT) { schluessel(k, "name feld"); name = muss(k, "name", TEXT)->text; if (feld(k, "feld", TEXT)) unten = feld(k, "feld", TEXT)->text; } else { art(k, TEXT); name = k->text; }
-		if (strlen(unten) != 1 || !strchr(erlaubt, unten[0])) fehler(k->zeile, "marken: feld ist eins dieser Zeichen: %s", erlaubt);
+		{	/* das Wort zum Zeichen im Plan */
+			char w[40], liste[200] = ""; size_t f; int gefunden = 0;
+			snprintf(w, sizeof(w), "%s", unten); skript_ohne_umlaute(w);
+			for (f = 0; f < sizeof(feldwoerter) / sizeof(*feldwoerter); f++) if (strchr(erlaubt, feldwoerter[f].zeichen)) {
+				if (!strcmp(w, feldwoerter[f].wort)) { gefunden = 1; zeichen[0] = feldwoerter[f].zeichen; }
+				snprintf(liste + strlen(liste), sizeof(liste) - strlen(liste), "%s%s", *liste ? ", " : "", feldwoerter[f].zeige);
+			}
+			if (!gefunden) fehler(k->zeile, "marken: feld ist eins dieser Wörter: %s, nicht \"%.40s\"", liste, unten);
+			unten = zeichen;
+		}
 		if (!*name || strlen(name) > 40 || strspn(name, "abcdefghijklmnopqrstuvwxyz0123456789_\xc3\xa4\xb6\xbc\x9f") != strlen(name)) fehler(k->zeile, "marken: ein Name besteht aus kleinen Buchstaben, Ziffern und _, nicht \"%.60s\"", name);
 		for (i = 0; i < plaene; i++) for (y = 0; y < 16; y++) while ((p = strchr(plan_[i * 16 + y], k->name[0]))) {
 			const int x = (int)(p - plan_[i * 16 + y]); *p = unten[0]; if (n++ || marken_n == 200) fehler(k->zeile, "marken: %s steht mehrmals im Plan, eine Marke ist genau ein Feld", k->name);

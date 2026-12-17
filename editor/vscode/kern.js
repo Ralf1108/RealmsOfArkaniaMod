@@ -88,10 +88,10 @@ const eigen = (info, wort) => info.eigene.find(e => ascii(e.name) === ascii(wort
 /* --- Vorschläge: vor = Text der Zeile bis zum Cursor, leer = ausgelöst durch ein Leerzeichen --- */
 /* Blöcke, in denen nur bestimmte Zeilen gelten (Nativ/abenteuer/skript.c: gegenstand_block, begleiter_block, monster_block) */
 const BLOCKZEILEN = {
-  gegenstand: [['wie', 'Pflicht: Bild, Art und Werte von diesem Gegenstand des Spiels', 'wie gegenstände.'], ['gewicht', 'Gewicht in Unzen'], ['preis', 'Preis in Hellern'], ['artikel', 'der, die oder das'], ['benutzbar', 'Benutzen fragt das Skript: bei gegenstand_benutzt', 'benutzbar'], ['icon', 'eigenes Bild 16 × 16 aus ressourcen.json', 'icon ressourcen.']],
+  gegenstand: [['wie', 'Pflicht: Bild, Art und Werte von diesem Gegenstand des Spiels', 'wie gegenstände.'], ['gewicht', 'Gewicht in Unzen'], ['preis', 'Preis in Hellern'], ['genus', 'grammatisches Geschlecht des Namens: männlich, weiblich oder sächlich, für „der, die, das“ in den Sätzen des Spiels', 'genus '], ['benutzbar', 'Benutzen fragt das Skript: bei gegenstand_benutzt', 'benutzbar'], ['icon', 'eigenes Bild 16 × 16 aus ressourcen.json', 'icon ressourcen.']],
   begleiter: [['wie', 'Pflicht: Werte, Talente, Zauber und Ausrüstung von dieser Vorlage', 'wie vorlagen.'], ['gesicht', 'Pflicht: Porträt', 'gesicht gesichter.'], ['geschlecht', 'männlich oder weiblich'], ['stufe', '1 bis 20'], ['le', 'Lebensenergie 1 bis 200'], ['ae', 'Astralenergie 0 bis 200'],
     ...['mu Mut', 'kl Klugheit', 'ch Charisma', 'ff Fingerfertigkeit', 'ge Gewandtheit', 'in Intuition', 'kk Körperkraft'].map(x => [x.slice(0, 2), x.slice(3) + ', 1 bis 30'])],
-  monster: [['wie', 'Pflicht: Figur, Angriffe, Zauber und alles Übrige von diesem Monster des Spiels', 'wie monster.'], ['le', 'Lebensenergie, auch gewürfelt: 3W20+40'], ['ae', 'Astralenergie, auch gewürfelt'], ['mr', 'Magieresistenz, auch gewürfelt: 2W6'], ['at', 'Attacke'], ['pa', 'Parade'], ['rs', 'Rüstungsschutz'], ['bp', 'Bewegungspunkte im Kampf'], ['tp', 'Trefferpunkte eines Schlags, gewürfelt: 1W6+2'], ['ap', 'Abenteuerpunkte beim ersten Sieg über diese Art'], ['artikel', 'der, die oder das']],
+  monster: [['wie', 'Pflicht: Figur, Angriffe, Zauber und alles Übrige von diesem Monster des Spiels', 'wie monster.'], ['le', 'Lebensenergie, auch gewürfelt: 3W20+40'], ['ae', 'Astralenergie, auch gewürfelt'], ['mr', 'Magieresistenz, auch gewürfelt: 2W6'], ['at', 'Attacke'], ['pa', 'Parade'], ['rs', 'Rüstungsschutz'], ['bp', 'Bewegungspunkte im Kampf'], ['tp', 'Trefferpunkte eines Schlags, gewürfelt: 1W6+2'], ['ap', 'Abenteuerpunkte beim ersten Sieg über diese Art'], ['genus', 'grammatisches Geschlecht des Namens: männlich, weiblich oder sächlich, für „die Spinnenmutter greift an“', 'genus '], ['beute', 'Gegenstände, die nach jedem gewonnenen Kampf mit diesem Monster bereitliegen, mehrere mit Komma', 'beute gegenstände.']],
 };
 BLOCKZEILEN.kennt = BLOCKZEILEN.gegenstand;
 // In welchem dieser Blöcke steht Zeile nr? -> 'monster', 'begleiter', 'gegenstand', 'kennt' oder null
@@ -698,6 +698,8 @@ const KARTENZEICHEN = {
   dungeon: { '#': 'Wand', '.': 'Gang', D: 'Tür. Verschlossen ist sie nur, wenn sie unter `türen` steht', v: 'Treppe hinab, oder ein Tor wie der Ausgang (`treppen`, `tore`)', '^': 'Treppe hinauf, oder ein Tor wie der Ausgang (`treppen`, `tore`)', B: 'Säule, versperrt den Weg', C: 'Truhe, ihr Inhalt steht im Skript bei `truhe`', G: 'sieht aus wie eine Wand, das Skript kann sie öffnen: `kartenfeld_setze x, y, kartenarten.gang`' },
   stadt: { '.': 'Straße, nur hier kann man gehen', ',': 'Wiese', '~': 'Wasser', a: 'Wohnhaus, Form 1', b: 'Wohnhaus, Form 2', c: 'Wohnhaus, Form 3', d: 'Wohnhaus, Form 4' },
 };
+// "feld" einer Marke: ein Wort statt des Zeichens (Nativ/abenteuer/daten.c: feldwoerter)
+const FELDWOERTER = { gang: '.', tür: 'D', säule: 'B', truhe: 'C', geheimwand: 'G', treppe_hinab: 'v', treppe_hinauf: '^' };
 function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte ab 0 -> Markdown oder null
   const text = zeilen.join('\n'), dungeon = /"ebenen"\s*:/.test(text), stadt = !dungeon && /"plan"\s*:/.test(text); if (!dungeon && !stadt) return null;
   const Z = KARTENZEICHEN[dungeon ? 'dungeon' : 'stadt'], z = zeilen[nr];
@@ -708,12 +710,12 @@ function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte 
   const bedeutung = c => {
     if (Z[c]) return Z[c];
     if (stadt && /[A-Z]/.test(c)) { const g = gebaeude(c); return g ? `Gebäude: ${g}` : 'Gebäude, steht aber nicht unter `gebäude`'; }
-    if (marken[c]) { const f = marken[c].feld; return `Marke **${marken[c].name}**, im Skript \`stelle ${marken[c].name}\`. Darunter liegt ${f ? `\`${f}\`: ${Z[f] || 'unbekannt'}` : dungeon ? 'ein Gang' : 'eine Straße'}`; }
+    if (marken[c]) { const f = marken[c].feld, w = f && FELDWOERTER[f.replace('tuer', 'tür').replace('saeule', 'säule')]; return `Marke **${marken[c].name}**, im Skript \`stelle ${marken[c].name}\`. Darunter liegt ${f ? `\`${f}\`: ${w ? Z[w] : 'unbekannt, möglich: ' + Object.keys(FELDWOERTER).join(', ')}` : dungeon ? 'ein Gang' : 'eine Straße'}`; }
     return 'unbekanntes Zeichen, als Marke fehlt es unter `marken`';
   };
-  // "feld": "C" in einer Marke
-  const fm = /"feld"\s*:\s*"([^"\\])"/.exec(z);
-  if (fm && spalte >= fm.index && spalte <= fm.index + fm[0].length && /"marken"/.test(zeilen.slice(0, nr + 1).join('\n').slice(-4000)) && Z[fm[1]]) return `\`${fm[1]}\`: ${Z[fm[1]]}`;
+  // "feld": "truhe" in einer Marke
+  const fm = /"feld"\s*:\s*"([^"\\]*)"/.exec(z), fw = fm && FELDWOERTER[fm[1].replace('tuer', 'tür').replace('saeule', 'säule')];
+  if (fw && spalte >= fm.index && spalte <= fm.index + fm[0].length && /"marken"/.test(zeilen.slice(0, nr + 1).join('\n').slice(-4000))) return `\`${fm[1]}\`: ${Z[fw]}. Im Plan steht dafür \`${fw}\``;
   // eine Zeile der Karte: nur Text in Anführungszeichen, darüber "plan" oder "ebenen"
   const r = /^(\s*)"([^"\\]*)"\s*,?\s*$/.exec(z); if (!r) return null;
   const x = spalte - r[1].length - 1; if (x < 0 || x >= r[2].length) return null;
@@ -743,7 +745,7 @@ function jsonVorschlaege(zeilen, nr, spalte, info, L) {   // zeilen der Datei, n
   const gruppe = g => L.namen[g].filter(x => !x[2] && x[0] !== 'kein').map(x => x[0]);
   if (/^(blick|zielblick|fluchtblick|tuer|bild)$/.test(schluessel)) return werte(JSONWERTE.richtung, 'Richtung');
   if (schluessel === 'feld' && k && zeilen.some(z => /"ebenen"\s*:/.test(z)) && zeilen.slice(0, nr + 1).reverse().find(z => /"(marken|tore|treppen|tueren|türen|kaempfe|kämpfe)"\s*:/.test(z))?.includes('marken'))   // "feld" einer Marke im Dungeon: was unter ihr liegt
-    return { teil: m[1], liste: Object.entries(KARTENZEICHEN.dungeon).filter(([c]) => c !== '#').map(([c, d]) => ({ label: c, art: 'name', detail: d.split(/[.,:]/)[0], doku: d })) };
+    return { teil: m[1], liste: Object.entries(FELDWOERTER).map(([w, c]) => ({ label: w, art: 'name', detail: KARTENZEICHEN.dungeon[c].split(/[.,:]/)[0], doku: `${KARTENZEICHEN.dungeon[c]}. Im Plan steht dafür \`${c}\`` })) };
   if (schluessel === 'gott') return werte(JSONWERTE.goetter, 'Gott');
   if (schluessel === 'beute' || schluessel === 'gegenstand') return werte([...gruppe('gegenstände'), ...info.eigene.filter(e => e.art === 'gegenstand').map(e => e.name)], 'Gegenstand');
   if (schluessel === 'art') {   // im Stadtplan unter "gebäude", im Kampf unter "gegner"

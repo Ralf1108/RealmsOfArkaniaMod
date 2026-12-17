@@ -78,7 +78,8 @@ monster spinnenmutter namen.spinnenmutter   # eigenes Monster: Figur und Angriff
   rs 3
   tp 1W6+3
   ap 20
-  artikel die                         # der, die oder das: für die Sätze im Kampf, „die Spinnenmutter greift an“
+  genus weiblich                      # grammatisches Geschlecht des Namens, für die Sätze des Spiels: „die Spinnenmutter greift an“
+  beute gegenstände.amulett_einfach   # nach dem Sieg liegt es bereit, mehrere mit Komma
 
 bei neues_spiel
   ausgabe texte.ankunft

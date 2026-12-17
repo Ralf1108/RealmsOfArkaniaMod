@@ -29,9 +29,10 @@ const FAELLE = [
   ['dungeon', GRAB, '"steppenhund", "x": 9', '"steppenhunt", "x": 9', 'monster "steppenhunt" gibt es nicht, alle Namen stehen in namen.md'], ['dungeon', GRAB, '["heiltrank"]', '["heiltrunk"]', 'gegenstand "heiltrunk" gibt es nicht'],
   ['dungeon', GRAB, '"x": 10, "y": 14', '"x": 9, "y": 12', 'auf 9,12 steht schon ein Gegner'], ['dungeon', GRAB, '"x": 11, "y": 3', '"x": 24, "y": 3', 'x: 0 bis 23'], ['dungeon', GRAB, '"nummer": 24', '"nummer": 23', 'Kampf 23 gibt es schon in probe.json'],
   ['dungeon', GRAB, '        {"x": 11, "y": 3, "blick": "nord"},\n', '', 'helden: genau 7 Plätze, hier sind es 6'],
+  ['dungeon', GRAB, '"feld": "treppe_hinauf"', '"feld": "säule"', 'auf Feld 0,7,15 steht in der Karte keine Treppe (v oder ^)'], ['dungeon', GRAB, '"feld": "treppe_hinauf"', '"feld": "leiter"', 'marken: feld ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, nicht "leiter"'],
   ['kaempfe', '{"kämpfe": [{"nummer": 5, "kampfplatz": 6, "gegner": [{"art": "oger", "x": 5, "y": 5, "blick": "süd"}], "helden": [' + [1, 2, 3, 4, 5, 6, 7].map(x => `{"x": ${x}, "y": 1, "blick": "nord"}`) + ']}]}', '', '', ''],
 ];
-export async function datentest(M, grab) {
+export async function datentest(M, grab, vorlage) {
   const rufe = (art, json) => { const a = M.stringToNewUTF8(art), b = M.stringToNewUTF8(json), r = M.UTF8ToString(M._daten(a, b)); return r; };
   let schlecht = 0;
   for (const [art, davor, suche, ersatz, soll, viele] of FAELLE) {
@@ -59,6 +60,10 @@ export async function datentest(M, grab) {
       const pal = d.subarray(o + 2); return bilder.map(([b, h, p]) => b + 'x' + h + ':' + [...p].map(v => v === 128 ? '-' : [...pal.subarray(3 * (v - 128), 3 * (v - 128) + 3)].join('.')).join(',')).join('|'); };
     const ist = zeigen(Buffer.from(G.HEAPU8.subarray(z, z + n))), soll = (await import('node:crypto')).createHash('sha256').update(ist).digest('hex');
     if (soll !== 'aada55113a6e4b2b968d5336ebef9ff45e500a3a46bae294071ae5614f7ca190') { schlecht++; console.log(`Wandbilder: ${n} Bytes, zeigen nicht dasselbe wie die alte MARBLESL.NVF`); } else console.log(`Wandbilder aus PNG: ${n} Bytes, zeigen dasselbe wie die alte MARBLESL.NVF`); }
+  // beute im Block monster: die Spinnenmutter der Vorlage bringt ihr Amulett (188) in Kampf 2
+  if (vorlage) { const V = (await vorlage()).M, z = V.stringToNewUTF8('x'.repeat(256)); let gefunden = null;
+    for (let i = 0; gefunden === null; i++) { const n = V._daten_kampf_lies(i, z); if (n < 0) break; if (n === 2) gefunden = [...new Int16Array(V.HEAPU8.slice(z + 150, z + 210).buffer)].filter(Boolean); }
+    if (!gefunden?.includes(188)) { schlecht++; console.log('Beute der Spinnenmutter fehlt in Kampf 2: ' + gefunden); } else console.log('Beute eines Monsters im Kampf: ' + gefunden.join(', ')); }
   console.log(`Beispiele aus der Doku: ${beispiele}`);
   console.log(`Daten: ${FAELLE.length} Fälle ${schlecht ? 'NICHT BESTANDEN (' + schlecht + ')' : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
 }

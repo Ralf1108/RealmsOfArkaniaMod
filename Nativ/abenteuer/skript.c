@@ -1012,7 +1012,12 @@ static char *dateiname(const char *wofuer)
 	n = kopie(tok_text, (int)strlen(tok_text)); lies(); return n;
 }
 /* vor allem anderen: die Namen, damit sie ueberall gelten, egal in welcher Datei sie stehen */
-/* gegenstand name "Anzeige" mit Block: wie, gewicht, preis, artikel, benutzbar.
+static int32_t genus3(void)	/* genus bei Gegenstand und Monster, das grammatische Geschlecht des Namens: welcher Artikel in den Saetzen des Spiels, der, die oder das */
+{
+	if (nimm("maennlich")) return 0; if (nimm("weiblich")) return 1; if (nimm("saechlich")) return 2;
+	fehler("genus: männlich, weiblich oder sächlich, für der, die oder das in den Sätzen des Spiels"); return -1;
+}
+/* gegenstand name "Anzeige" mit Block: wie, gewicht, preis, genus, benutzbar.
  * kennt kuerzel.name "Anzeige" ebenso: ein Gegenstand aus einem anderen Abenteuer. Bringt ihn ein Held mit, gelten Bild und Werte von dort,
  * sonst die hier beschriebenen. benutzbar gilt immer von hier */
 static void gegenstand_block(int kennt)
@@ -1034,13 +1039,13 @@ static void gegenstand_block(int kennt)
 			if (nimm("wie")) { char z[200]; name_gelesen = NULL; einzahl("wie", &w); if (!art_passt("wie", 'g', w, name_gelesen, z, sizeof(z)) || w >= SKRIPT_GEGENSTAND_ERSTER) fehler("wie: hier gehört ein Gegenstand des Spiels hin, zum Beispiel gegenstände.seil"); if (w < 1) fehler("wie: hier fehlt ein Gegenstand"); g.wie = w; }
 			else if (nimm("gewicht")) { einzahl("gewicht", &w); if (w < 0 || w > 32767) fehler("gewicht: 0 bis 32767 Unzen"); g.gewicht = w; }
 			else if (nimm("preis")) { einzahl("preis", &w); if (w < 0 || w > 3276700) fehler("preis: in Hellern, 0 bis 3276700"); g.preis = w; }
-			else if (nimm("artikel")) { if (nimm("der")) g.artikel = 0; else if (nimm("die")) g.artikel = 1; else if (nimm("das")) g.artikel = 2; else fehler("artikel: der, die oder das"); }
+			else if (nimm("genus")) g.artikel = genus3();
 			else if (nimm("benutzbar")) g.benutzbar = 1;
 			else if (nimm("icon")) {	/* Bild des Gegenstands, 16 x 16: icon ressourcen.name */
 				const struct rdatei *const r = ressource_lesen("icon", 0); if (kennt) fehler("icon: bei kennt gilt das Bild aus dem anderen Abenteuer");
 				daten_icon(g.name + 13, r->datei, r->pfad, zeile);
 			}
-			else fehler("in %s gibt es nur wie, gewicht, preis, artikel, benutzbar und icon, nicht %s", kennt ? "kennt" : "einem Gegenstand", tok_text);
+			else fehler("in %s gibt es nur wie, gewicht, preis, genus, benutzbar und icon, nicht %s", kennt ? "kennt" : "einem Gegenstand", tok_text);
 			zeilenende();
 		}
 		blockende();
@@ -1103,7 +1108,7 @@ static int32_t wuerfelvorlage(const char *wofuer, int bis)
 	if (fest < -128 || fest > bis) fehler("%s: der feste Teil geht bis %d", wofuer, bis);
 	return n << 12 | art << 8 | (fest & 0xff);
 }
-/* monster name "Anzeige" mit Block: wie, le, ae, mr, at, pa, rs, tp, ap, bp, artikel */
+/* monster name "Anzeige" mit Block: wie, le, ae, mr, at, pa, rs, tp, ap, bp, genus, beute */
 static void monster_block(void)
 {
 	struct skript_monster m; char n[120]; int32_t w;
@@ -1128,8 +1133,14 @@ static void monster_block(void)
 			else if (nimm("rs")) { einzahl("rs", &w); if (w < 0 || w > 20) fehler("rs: 0 bis 20"); m.rs = w; }
 			else if (nimm("ap")) { einzahl("ap", &w); if (w < 0 || w > 127) fehler("ap: 0 bis 127"); m.ap = w; }
 			else if (nimm("bp")) { einzahl("bp", &w); if (w < 1 || w > 20) fehler("bp: 1 bis 20"); m.bp = w; }
-			else if (nimm("artikel")) { if (nimm("der")) m.artikel = 0; else if (nimm("die")) m.artikel = 1; else if (nimm("das")) m.artikel = 2; else fehler("artikel: der, die oder das"); }
-			else fehler("in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp und artikel, nicht %s", tok_text);
+			else if (nimm("genus")) m.artikel = genus3();
+			else if (nimm("beute")) do {	/* liegt nach jedem gewonnenen Kampf bereit, in dem das Monster mitkaempft */
+				char z[200]; name_gelesen = NULL; einzahl("beute", &w);
+				if (w < 1 || !art_passt("beute", 'g', w, name_gelesen, z, sizeof(z))) fehler("beute: hier gehört ein Gegenstand hin, zum Beispiel gegenstände.amulett_einfach");
+				if (m.beute_n == SKRIPT_MONSTER_BEUTE) fehler("beute: höchstens %d Gegenstände je Monster", SKRIPT_MONSTER_BEUTE);
+				m.beute[m.beute_n++] = w;
+			} while (nimm(","));
+			else fehler("in einem Monster gibt es nur wie, le, ae, mr, at, pa, rs, tp, ap, bp, genus und beute, nicht %s", tok_text);
 			zeilenende();
 		}
 		blockende();

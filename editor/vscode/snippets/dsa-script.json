@@ -150,7 +150,7 @@
    "  wie gegenstände.${3:kristall}",
    "  gewicht ${4:3}",
    "  preis ${5:100}",
-   "  artikel ${6|der,die,das|}",
+   "  genus ${6|männlich,weiblich,sächlich|}",
    "  benutzbar$0"
   ],
   "description": "eigener Gegenstand"

@@ -20,7 +20,7 @@ inhalt muehlenkiste = gegenstände.weinflasche, gegenstände.schnapsflasche
 gegenstand pistole namen.pistole
   wie gegenstände.armbrust
   gewicht 40
-  artikel die
+  genus weiblich
   icon ressourcen.pistole
 
 bei neues_spiel

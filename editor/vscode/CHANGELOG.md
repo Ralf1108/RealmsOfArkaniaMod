@@ -6,8 +6,11 @@
 - `versionen.json` sagt oben unter `hinweis`, dass nur der Herausgeber sie mit `--version-festhalten` schreibt.
 - `nutzung.json` ohne Stufe (selten, mittel, oft), nur die Zahl der Stellen.
 - Browser-Editor: Dateien als Baum mit Ordnern zum Auf- und Zuklappen.
+- **Bruch: `"feld"` einer Marke als Wort:** `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab`, `treppe_hinauf` statt `.`, `D`, `B`, `C`, `G`, `v`, `^`. Der Editor bietet sie zur Auswahl an und erklärt jedes.
+- **Bruch: `genus` statt `artikel`** bei Gegenständen und Monstern: `genus männlich`, `weiblich` oder `sächlich`, das grammatische Geschlecht des Namens.
+- **`beute` bei Monstern:** `beute gegenstände.x, gegenstände.y` liegt nach jedem gewonnenen Kampf mit dem Monster bereit. In der Vorlage bringt die Spinnenmutter ein Amulett.
 - **Die Vorlage hat einen Begleiter und ein eigenes Monster:** Jorgen, der Knecht der Witwe, kommt mit dem Auftrag und kämpft mit (`begleiter`, `begleiter_kommt`, `begleiter_geht`). Die Spinnenmutter im Ostflügel ist eine Höhlenspinne mit eigenen Werten (`monster`).
-- **Hilfe in den Karten:** Die Maus über einem Zeichen im Plan einer Stadt oder in den Ebenen eines Dungeons zeigt das Feld mit seinen Koordinaten und was das Zeichen bedeutet, auch bei Marken und Gebäuden. Ebenso über `"feld": "C"` einer Marke, dort schlägt der Editor auch die Zeichen vor.
+- **Hilfe in den Karten:** Die Maus über einem Zeichen im Plan einer Stadt oder in den Ebenen eines Dungeons zeigt das Feld mit seinen Koordinaten und was das Zeichen bedeutet, auch bei Marken und Gebäuden. Ebenso über `"feld": "truhe"` einer Marke, dort schlägt der Editor auch die Zeichen vor.
 - **Vorschläge je Block:** In `monster`, `begleiter`, `gegenstand` und `kennt` schlägt der Editor nur die Zeilen vor, die dort gelten.
 
 ## 0.6.3 (17.12.2026)

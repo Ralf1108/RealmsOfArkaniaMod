@@ -15724,7 +15724,7 @@ false
 "beute": "truhe 0,6,1\n  beute\n    ausgabe \"In der Truhe liegt der Ring!\"\n    auftrag = 2",
 "kampftext": "kampftext (kampf)\n  wenn kampf = 1\n    ausgabe \"Riesige Spinnen lassen sich von der Decke fallen!\"",
 "inhalt": "inhalt vorräte = gegenstände.seil, gegenstände.heiltrank",
-"gegenstand": "gegenstand glücksbringer \"Altes Hufeisen\"\n  wie gegenstände.kristall\n  gewicht 20\n  preis 50\n  artikel das",
+"gegenstand": "gegenstand glücksbringer \"Altes Hufeisen\"\n  wie gegenstände.kristall\n  gewicht 20\n  preis 50\n  genus sächlich",
 "begleiter": "begleiter arnulf \"Arnulf\"\n  wie vorlagen.thorwaler\n  gesicht gesichter.zwerg\n  stufe 4",
 "monster": "monster gubbruz \"Ogerfürst\"\n  wie monster.oger\n  le 3W20+40\n  at 14\n  ap 60"
 },

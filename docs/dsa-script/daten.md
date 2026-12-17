@@ -39,12 +39,12 @@ Eine Marke gibt einem Feld der Karte einen Namen. In den Plan kommt ein kleiner 
 ```
   "marken": {
     "h": "harun",
-    "k": {"name": "kiste", "feld": "C"}
+    "k": {"name": "kiste", "feld": "truhe"}
   }
 ```
 
 - Jede Marke ist genau ein Feld. Nicht möglich sind in Dungeons `v`, in Städten `a` bis `d`, denn sie haben schon eine Bedeutung.
-- Unter der Marke liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `feld`, im Beispiel eine Truhe.
+- Unter der Marke liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `feld` als Wort: `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab` oder `treppe_hinauf`, im Beispiel eine Truhe. Im Plan selbst bleibt jedes Feld ein Zeichen, damit er ein Bild der Karte bleibt.
 - Namen: kleine Buchstaben, Ziffern und `_`.
 - Im Skript heißt das Feld dann `stelle harun`, siehe [sprache.md](sprache.md#marken). In der JSON-Datei steht der Name überall, wo sonst `[ebene, x, y]` steht: `{"feld": "kiste", ...}`.
 

@@ -40,7 +40,7 @@
   ],
   "marken": {
     "e": "eingang",
-    "t": {"name": "tor", "feld": "^"},
+    "t": {"name": "tor", "feld": "treppe_hinauf"},
     "g": "gerippe",
     "p": "pfeile",
     "h": "harun",

@@ -88,7 +88,8 @@ const struct skript_begleiter *skript_begleiter(int nr);
 /* eigene Monster: Nummern ab 79, hinter MONSTER.DAT. Werte als Wuerfelvorlage des Spiels (n << 12 | art << 8 | fest), -1 = wie das Vorbild */
 #define SKRIPT_MONSTER_ERSTER 79
 #define SKRIPT_EIGENE_MONSTER 40
-struct skript_monster { char *name, *titel; int32_t wie, le, ae, mr, at, pa, rs, tp, ap, bp, artikel; struct skript_quelle q; };
+#define SKRIPT_MONSTER_BEUTE 10
+struct skript_monster { char *name, *titel; int32_t wie, le, ae, mr, at, pa, rs, tp, ap, bp, artikel, beute[SKRIPT_MONSTER_BEUTE]; int beute_n; struct skript_quelle q; };	/* artikel: 0 der, 1 die, 2 das, im Skript genus */
 const struct skript_monster *skript_monster(int nr);	/* nr ab SKRIPT_MONSTER_ERSTER */
 int skript_eigener_name(const char *name, int32_t *wert);	/* eigene Gegenstaende und Monster, fuer kaempfe.json */	/* nr ab 1, NULL = keiner */	/* nr ab SKRIPT_GEGENSTAND_ERSTER, NULL = keiner */
 const struct skript_landweg *skript_landweg(int nr);

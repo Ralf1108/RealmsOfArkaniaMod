@@ -24,11 +24,11 @@
     "e": "eingang",
     "s": "spuren",
     "f": "fackel",
-    "k": {"name": "kiste", "feld": "C"},
-    "t": {"name": "treppe", "feld": "^"},
+    "k": {"name": "kiste", "feld": "truhe"},
+    "t": {"name": "treppe", "feld": "treppe_hinauf"},
     "z": "zeichen",
     "r": "tafel",
-    "h": {"name": "schatz", "feld": "C"}
+    "h": {"name": "schatz", "feld": "truhe"}
   },
   "tore": [{"feld": "treppe", "bild": "nord"}],
   "türen": [

@@ -22,7 +22,7 @@ gegenstand feuerauge "Feuerauge"       # Name im Skript, Name im Spiel (höchste
   wie gegenstände.kristall             # Pflicht: Bild, Art und Werte kommen von diesem Gegenstand des Spiels
   gewicht 3                            # Unzen, ohne die Zeile wie beim Vorbild
   preis 9000                           # Heller, ebenso
-  artikel das                          # der, die oder das, ebenso
+  genus sächlich                       # grammatisches Geschlecht des Namens: männlich, weiblich oder sächlich, ebenso
   benutzbar                            # Benutzen fragt das Skript
   icon ressourcen.feuerauge            # eigenes Bild, 16 x 16, Name aus ressourcen.json
 
@@ -88,10 +88,14 @@ monster gubbruz "Ogerfürst"            # Name im Skript, Name im Spiel (höchst
   bp 6
   tp 3W6+4                             # Trefferpunkte eines Schlags
   ap 60                                # Abenteuerpunkte beim ersten Sieg über diese Art
-  artikel der                          # für die Sätze im Kampf, sonst wie das Vorbild
+  genus männlich                       # grammatisches Geschlecht, sonst wie das Vorbild: „der Ogerfürst greift an“
+  beute gegenstände.amulett_einfach, gegenstände.heiltrank   # liegt nach jedem gewonnenen Kampf mit ihm bereit
 ```
 
 Im Kampf steht es wie die Monster des Spiels, ohne `monster.`: in der Liste `kämpfe` eines Dungeons oder in `kaempfe.json`, zum Beispiel `"gegner": ["gubbruz", "oger"]`. Eigene Gegenstände gehen dort auch als `beute`.
+
+- **genus:** Das Spiel bildet seine Sätze selbst und braucht dafür den Artikel des Namens: „**der** Ogerfürst greift an“, „Ihr findet **ein** Amulett“. Ohne die Zeile gilt der des Vorbilds, bei einem Oger als Vorbild für „Spinnenkönigin“ käme „der Spinnenkönigin“. Ebenso bei Gegenständen.
+- **beute:** Gewinnt die Gruppe einen Kampf, in dem das Monster mitkämpft, kommt seine Beute zu der des Kampfs (`beute` in der Karte), zusammen höchstens 30 Gegenstände. Kämpfen zwei davon mit, liegt sie zweimal da. Höchstens 10 Gegenstände je Monster.
 
 - **Ohne Zeile** gilt der Wert des Vorbilds.
 - **Abenteuerpunkte:** Das Spiel merkt sich, welche Arten die Gruppe schon besiegt hat, und gibt beim zweiten Mal nur ein Zehntel. Ein eigenes Monster zählt dabei als sein Vorbild.
