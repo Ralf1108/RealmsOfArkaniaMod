@@ -130,11 +130,13 @@ signed int __wrap_GUI_input(char *s, const signed int digits)
 	logge("GUI_input(%s,%d)=%d", s, digits, r);
 	return r;
 }
-signed int __wrap_GUI_bool(char *s) { if (spielt) return js_antwort(S(s), "JA\nNEIN\n") == 1; int r = start_phase ? 1 : wuerfel(3) > 0; logge("GUI_bool(%s)=%d", S(s), r); return r; }
+static int g_autofight_echt;	/* im ausgekaempften Kampf: Computerkampf ohne Magie */
+signed int __wrap_GUI_bool(char *s) { if (g_autofight_echt) { logge("GUI_bool(%s)=0 im Kampf", S(s)); return 0; } if (spielt) return js_antwort(S(s), "JA\nNEIN\n") == 1; int r = start_phase ? 1 : wuerfel(3) > 0; logge("GUI_bool(%s)=%d", S(s), r); return r; }
 signed int __wrap_GUI_radio(char *kopf, const signed int n, ...)
 {
 	va_list a; int i, r = start_phase ? 1 : (wuerfel(9) ? wuerfel((signed char)n) + 1 : -1);
-	if (spielt) { va_start(a, n); r = antworten_lassen(kopf, (signed char)n, a); va_end(a); }
+	if (g_autofight_echt && (signed char)n == 13) r = 11;	/* Kampfmenue: COMPUTERKAMPF */
+	else if (spielt) { va_start(a, n); r = antworten_lassen(kopf, (signed char)n, a); va_end(a); }
 	if (bilder && n == 13 && (wuerfel(5) || r == 12)) r = 11; /* Kampfmenue: meist COMPUTERKAMPF, nie VERLASSEN */
 	logge("GUI_radio(%s,%d)=%d", S(kopf), n, r);
 	va_start(a, n); for (i = 0; i < (signed char)n; i++) logge("  %s", S(va_arg(a, char *))); va_end(a);
@@ -149,14 +151,16 @@ signed int __wrap_GUI_dialogbox(unsigned char *bild, char *name, char *text, sig
 	return r;
 }
 void __wrap_GUI_dialog_na(const signed int kopf, char *t) { logge("GUI_dialog_na(%d,%s)", kopf, S(t)); }
-static int kampf_ausgang, proben;	/* Loesungsweg: 0 gewonnen, 1 verloren, 2 geflohen; Proben 1 = gelingen, -1 = misslingen, 0 = Wuerfel */
+static int kampf_ausgang, proben;	/* Loesungsweg: 0 gewonnen, 1 verloren, 2 geflohen, -1 wirklich auskaempfen (Computerkampf); Proben 1 = gelingen, -1 = misslingen, 0 = Wuerfel */
 signed int __real_test_talent(const struct struct_hero *, const signed int, signed char); signed int __real_test_attrib(const struct struct_hero *, const signed int, const signed int);
 signed int __wrap_test_talent(const struct struct_hero *h, const signed int t, signed char e) { const int r = __real_test_talent(h, t, e); return spielt && proben ? proben : r; }
 signed int __wrap_test_attrib(const struct struct_hero *h, const signed int t, const signed int e) { const int r = __real_test_attrib(h, t, e); return spielt && proben ? proben : r; }
+signed int __real_do_fight(const signed int);
 signed int __wrap_do_fight(const signed int id)
 {
 	int i, r = wuerfel(8); r = r < 5 ? 0 : r - 4;
 	if (id == 0) { logge("do_fight(0)"); return 0; }
+	if (spielt && kampf_ausgang == -1) { const int b = bilder; g_autofight_echt = bilder = 1; r = __real_do_fight(id); g_autofight_echt = 0; bilder = b; logge("do_fight(%d)=%d ausgekaempft", id, r); return r; }
 	if (spielt) { char t[30]; sprintf(t, "KAMPF %d", id); js_antwort(t, NULL); r = kampf_ausgang; }
 	logge("do_fight(%d)=%d lose=%d init=%d max=%d esc=%d,%d,%d,%d", id, r, g_fig_discard, g_fig_initiative, g_max_enemies,
 		g_fig_escape_position[0], g_fig_escape_position[1], g_fig_escape_position[2], g_fig_escape_position[3]);

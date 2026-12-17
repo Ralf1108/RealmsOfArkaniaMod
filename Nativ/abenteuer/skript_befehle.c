@@ -463,6 +463,7 @@ void abenteuer_wuerfel(int art, const char *name, int n, const int *w)
 	if (!skript_protokoll_an()) return;
 	if (art == 4 && n >= 6 && w[3] == 0) { snprintf(vorher, sizeof(vorher), "%s Talentprobe %s (TaW %d, %+d)", pname(name), tname(w[0] >= 0 && w[0] < TA__END ? names_talent[w[0]] : NULL), w[1], w[2]); return; }
 	if (art == 5 && n >= 3) { snprintf(vorher, sizeof(vorher), "%s Zauberprobe %s (ZfW %d, %+d)", pname(name), tname(w[0] >= 0 && w[0] < SP__END ? names_spell[w[0]] : NULL), w[1], w[2]); return; }
+	if (art == 9 && n >= 5 && w[0] == 1) { skript_protokoll(NULL, 0, "Kampf %d beginnt, %d Gegner", w[1], w[4]); return; }
 	if (art == 3 && n >= 11) {
 		if (vorher[0]) l = (size_t)snprintf(z, sizeof(z), "%s:", vorher);
 		else l = (size_t)snprintf(z, sizeof(z), "%s Probe %s/%s/%s (%+d):", pname(name), kurz(w[0]), kurz(w[1]), kurz(w[2]), w[6]);
@@ -474,11 +475,41 @@ void abenteuer_wuerfel(int art, const char *name, int n, const int *w)
 		char wer[80], gegen[80];
 		snprintf(wer, sizeof(wer), "%s", w[3] == 0 ? pname(name) : skript_protokoll_monster(w[2]));
 		snprintf(gegen, sizeof(gegen), "%s", w[3] == 0 ? (w[2] < 0 ? "einen Helden" : skript_protokoll_monster(w[2])) : w[3] == 1 ? pname(name) : "einen Gegner");
-		if (art == 6) snprintf(z, sizeof(z), "Kampf: %s greift %s an, AT %d, W20 %d → %s", wer, gegen, w[0], w[1], w[1] <= w[0] && w[1] != 20 ? "trifft" : "daneben");
-		else snprintf(z, sizeof(z), "Kampf: %s pariert, PA %d, W20 %d → %s", name ? pname(name) : gegen, w[0], w[1], w[1] <= w[0] && w[1] != 20 ? "gelungen" : "misslungen");
+		if (art == 6 && (w[3] == 3 || w[3] == 4)) snprintf(z, sizeof(z), "Kampf: %s schlägt nach dem Patzer zurück%s%s, AT %d, W20 %d → %s", w[3] == 3 ? pname(name) : skript_protokoll_monster(w[2]), w[3] == 4 ? " gegen " : "", w[3] == 4 ? pname(name) : "", w[0], w[1], w[1] <= w[0] && w[1] != 20 ? "trifft" : "daneben");	/* freier Gegenschlag, seg042.c */
+		else if (art == 6 && w[3] == 2) snprintf(z, sizeof(z), "Kampf: %s greift an, AT %d, W20 %d → %s", wer, w[0], w[1], w[1] <= w[0] && w[1] != 20 ? "trifft" : "daneben");	/* das Ziel nennt die Zeile zum Schaden */
+		else if (art == 6) snprintf(z, sizeof(z), "Kampf: %s greift %s an, AT %d, W20 %d → %s", wer, gegen, w[0], w[1], w[1] <= w[0] && w[1] != 20 ? "trifft" : "daneben");
+		else snprintf(z, sizeof(z), "Kampf: %s pariert, PA %d, W20 %d → %s", w[3] == 0 ? (w[2] < 0 ? pname(name) : skript_protokoll_monster(w[2])) : w[3] == 1 ? pname(name) : "ein Gegner", w[0], w[1], w[1] <= w[0] && w[1] != 20 ? "gelungen" : "misslungen");
+	} else if (art == 9 && n >= 17 && (w[0] == 17 || w[0] == 18)) {	/* Schaden eines Treffers, Werte siehe seg041.c */
+		static const char *const SONDER17[] = { "", ", versteinert", ", nur magische Waffen wirken", ", auf LE + 1 begrenzt", ", Kukris" }, *const SONDER18[] = { "", ", versteinert", ", nur magische Waffen wirken", ", Totenkopfgürtel" };
+		char ziel[80];
+		if (w[14] == 2) snprintf(ziel, sizeof(ziel), "%s", skript_protokoll_monster(w[15]));
+		else if (w[0] == 18 && name) snprintf(ziel, sizeof(ziel), "%s", pname(name));
+		else if (w[15] >= 1 && w[15] <= 7) snprintf(ziel, sizeof(ziel), "%s", pname(get_hero(w[15] - 1)->alias));
+		else snprintf(ziel, sizeof(ziel), "einen Helden");
+		if (w[0] == 17) {
+			l = (size_t)snprintf(z, sizeof(z), "Schaden: %s trifft %s mit %dW6%+d = %d", pname(name), ziel, w[3], w[4], w[5] + w[4]);
+			if (w[6]) l += (size_t)snprintf(z + l, sizeof(z) - l, ", %s %+d", w[2] == 1 ? "Entfernung" : "KK", w[6]);
+			if (w[8]) l += (size_t)snprintf(z + l, sizeof(z) - l, ", gegen diese Gegner %+d", w[8]);
+			if (w[9]) l += (size_t)snprintf(z + l, sizeof(z) - l, ", Saft Kraft Monstermacht %+d", w[9]);
+			if (w[11] == 1) l += (size_t)snprintf(z + l, sizeof(z) - l, ", Ecliptifactus verdoppelt");
+			snprintf(z + l, sizeof(z) - l, ", RS %d%s → %d TP", w[12], w[13] >= 0 && w[13] <= 4 ? SONDER17[w[13]] : "", w[16] > 0 ? w[16] : 0);
+		} else {
+			l = (size_t)snprintf(z, sizeof(z), "Schaden: %s trifft %s mit %dW%d%+d = %d", skript_protokoll_monster(w[1]), ziel, w[4], w[5], w[6], w[7] + w[6]);
+			if (w[8] >= 0) l += (size_t)snprintf(z + l, sizeof(z) - l, ", Fernkampf 80 %% = %d", w[8]);
+			if (w[10]) l += (size_t)snprintf(z + l, sizeof(z) - l, ", %+d", w[10]);
+			if (w[12]) l += (size_t)snprintf(z + l, sizeof(z) - l, ", Saft Kraft Monstermacht %+d", w[12]);
+			if (w[13] == 1) l += (size_t)snprintf(z + l, sizeof(z) - l, ", Waffe zerbrochen, halbiert");
+			snprintf(z + l, sizeof(z) - l, ", RS %d%s → %d TP", w[9], w[11] >= 0 && w[11] <= 3 ? SONDER18[w[11]] : "", w[16] > 0 ? w[16] : 0);
+		}
 	} else {
-		l = (size_t)snprintf(z, sizeof(z), "Würfel (Art %d%s%s):", art, name ? ", " : "", name ? pname(name) : "");
+		static const char *const TYP9[24] = { NULL, "Kampfbeginn", "Überfall im Nachtlager", "Überfall beim Lagern im Dungeon", NULL, NULL, NULL, NULL, NULL,
+			"Krankheitsprobe", "Gardianum", "Sturz", "Zufallsbegegnung", "Treffen unterwegs", "Regeneration im Schlaf", "Wundfieber", "Schaden durch Zauber",
+			NULL, NULL, "Tür einschlagen", "Erdrutsch", "Krakenmolch", "Krankheitsverlauf", "Göttergunst" };
+		const char *was = art == 8 ? "Stufenanstieg" : art == 9 && n > 0 && w[0] >= 0 && w[0] < 24 && TYP9[w[0]] ? TYP9[w[0]] : NULL;
+		if (was) { l = (size_t)snprintf(z, sizeof(z), "Würfel, %s%s%s:", was, name ? ", " : "", name ? pname(name) : ""); if (art == 9) { w++; n--; } }	/* Werte wie im Probenlog, siehe die Kommentare im Spielcode */
+		else l = (size_t)snprintf(z, sizeof(z), "Würfel (Art %d%s%s):", art, name ? ", " : "", name ? pname(name) : "");
 		for (i = 0; i < n && l < sizeof(z) - 12; i++) l += (size_t)snprintf(z + l, sizeof(z) - l, " %d", w[i]);
 	}
 	skript_protokoll(NULL, 0, "%s", z);
 }
+void abenteuer_besiegt(int monster) { if (skript_protokoll_an()) skript_protokoll(NULL, 0, "Kampf: %s besiegt", skript_protokoll_monster((uint8_t)monster)); }

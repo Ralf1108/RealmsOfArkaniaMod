@@ -4,7 +4,7 @@
 // Laufen, Türen, Treppen, Truhen, Speichern und Laden macht das Spiel selbst. Nur Bedienung kommt von hier.
 import fs from 'node:fs'; import path from 'node:path';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const HANDLUNG = ['übernimm', 'geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2 };
+const HANDLUNG = ['übernimm', 'geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2, ausspielen: -1 };
 
 /* Zeilen mit Anweisungen, die kein Weg erreicht hat. Angaben wie eingang oder plan zählen nicht */
 const ANGABE = /^(sonst$|gelände |begegnungen |überfälle |tempo |über |stelle |gebäude |gebaeude |truhe |eingang |ausgang |plan |von |länge |laenge |kampftext\b|ankunft|schritt$|bilder |abblenden|schloss |öffnen\b|oeffnen\b|falle\b|beute$|inhalt |proviant |geld \d|ap \d+$|wiederhole$|nichts$|bis |abbruch$|weiter$)/;

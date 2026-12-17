@@ -146,6 +146,7 @@ void abenteuer_gegenstaende(void);
 void abenteuer_monster(void);	/* nach dem Laden von MONSTER.DAT: eigene Monster ab 79 einrichten */
 int abenteuer_monster_bekannt(int monster);
 int abenteuer_monster_genus(int monster);
+void abenteuer_besiegt(int monster);	/* ein Gegner ist besiegt: ins Protokoll */
 void abenteuer_wuerfel(int art, const char *name, int n, const int *w);	/* eine Zeile des Probenlogs ins Protokoll */
 void abenteuer_wegkampf(void);	/* Vorgabe: Überfall auf eigenen Wegen */	/* Geschlecht eines eigenen Monsters: 0 der, 1 die, 2 das */	/* Platz in gs_known_monsters: eigene zaehlen als ihr Vorbild */	/* nach dem Laden von ITEMS.DAT: eigene Gegenstaende ab 254 einrichten */
 void ressourcen_karte(const char *pfad);

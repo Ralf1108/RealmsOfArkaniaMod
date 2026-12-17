@@ -242,6 +242,7 @@ void FIG_damage_enemy(struct enemy_sheet *enemy, const signed int damage, const 
 		enemy->le = 0;
 
 #if !defined(__BORLANDC__)
+		abenteuer_besiegt(enemy->monster_id);	/* Protokoll beim Spielen */
 		g_abenteuer.kampf_gegner_tot(enemy);
 #else
 		if ((g_current_fight_id == FIGHT_ID_F126_08) && (enemy->monster_id == MONSTER_ID_KULTIST__LVL_4)) {

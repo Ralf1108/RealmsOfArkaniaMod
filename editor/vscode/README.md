@@ -74,11 +74,13 @@ Oft steht die Lösung gleich dabei: „unbekannt: talente.feilshen. Meinst du ta
 Protokoll: start.abt:75  frage „Was tut ihr?“ → 1 „Still stehen und lauschen“
 Protokoll: Arbosh Talentprobe Sinnenschärfe (TaW 5, +0): W20 4 gegen KL 13, W20 12 gegen IN 13, W20 9 gegen IN 13 → gelungen (6)
 Protokoll: start.abt:78  talentprobe Arbosh, sinnesschaerfe, 0 → gelungen (6)
-Protokoll: kampf 2 beginnt
+Protokoll: Kampf 1 beginnt, 2 Gegner
+Protokoll: Kampf: Jorgen greift hoehlenspinne_stufe_1 an, AT 10, W20 1 → trifft
+Protokoll: Schaden: Jorgen trifft hoehlenspinne_stufe_1 mit 1W6+5 = 11, KK +1, RS 1 → 11 TP
 Protokoll: start.abt:63  merker auftrag = 1
 ```
 
-Ein Klick auf `start.abt:75` springt an die Stelle. Mitgeschrieben werden Ereignisse (`bei …`), Fragen mit Antwort, jeder Wurf des Spiels (Proben, Zauber, Attacke und Parade, je mit Würfel und Zielwert), Kämpfe, Gegenstände, Geld, Abenteuerpunkte, Begleiter und eigene Merker, wenn sich ihr Wert ändert. Sehr häufige Ereignisse wie jeder Schritt im Dungeon fehlen.
+Ein Klick auf `start.abt:75` springt an die Stelle. Mitgeschrieben werden Ereignisse (`bei …`), Fragen mit Antwort, jeder Wurf des Spiels (Proben, Zauber, Attacke und Parade, je mit Würfel und Zielwert, dazu der Schaden jedes Treffers mit Würfeln und Rüstungsschutz), Kampfbeginn und besiegte Gegner, Kämpfe, Gegenstände, Geld, Abenteuerpunkte, Begleiter und eigene Merker, wenn sich ihr Wert ändert. Sehr häufige Ereignisse wie jeder Schritt im Dungeon fehlen.
 
 **Sie hält Ordnung.** Karten liegen in `orte/`, Texte, Namen und Bilder in `allgemein/texte_de.json`, `namen.json` und `ressourcen.json`. Über jedem Eintrag steht, wie oft er benutzt wird. Auch in den Karten (`dorf.json` und andere) gibt es Vorschläge und Hilfe.
 
