@@ -247,7 +247,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   const ohneTipp = await p.evaluate(() => [...document.querySelectorAll(':is(#start, #leiste, #ed-kopf) :is(button, label.knopf, a.knopf)')].filter(k => !k.title).map(k => k.textContent.trim()));
   pruefe(!ohneTipp.length, 'Tooltips an allen Knöpfen' + (ohneTipp.length ? ', fehlen: ' + ohneTipp.join(', ') : ''));
   await p.click('#los');   // lädt die Seite neu und startet dort gleich
-  await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 120000 }).catch(() => {});
+  await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor') && /ungespeichert beim Beenden/.test(monaco.editor.getModels().find(m => m.uri.path === '/start.abt')?.getValue() || '') && /pistole_klein\.png/.test(document.getElementById('ed-dateien').textContent), null, { timeout: 120000 }).catch(() => {});   // nach dem Neuladen der Seite: erst Monaco, dann die Dateien
   const neu = await p.evaluate(() => monaco.editor.getModels().find(m => m.uri.path === '/start.abt')?.getValue() || '');
   pruefe(/ungespeichert beim Beenden/.test(neu) && /Ein neuer Tag im Dorf/.test(neu) && /pistole_klein\.png/.test(await p.textContent('#ed-dateien')), 'Spiel starten nach dem Ende: gleich gestartet mit diesem Stand, Änderungen und hochgeladene Dateien da');
   await p.waitForFunction(() => document.getElementById('start').hidden && !document.getElementById('spiel').hidden, null, { timeout: 90000 }).catch(() => {});   // nach dem Neuladen braucht der Start eine Weile, je nach Rechner
