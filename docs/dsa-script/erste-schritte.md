@@ -112,7 +112,7 @@ Und im Block `ort dorf` das Gespräch:
 
 ## 5. Prüfen
 
-VS Code prüft bei jedem Speichern. In der Konsole geht es so, im Ordner des Repos:
+VS Code prüft bei jedem Speichern, mehr musst du nicht tun. Wer das [Repo selbst gebaut](../installieren.md#selbst-bauen) hat, kann auch in der Konsole prüfen, im Ordner des Repos:
 
 ```powershell
 node abenteuer/pruefen.mjs abenteuer/mein_abenteuer
@@ -154,6 +154,8 @@ Lass den Rechner testen. Ersetze den Inhalt von `test.json`:
   }
 }
 ```
+
+Das automatische Durchspielen gibt es bisher nur im [selbst gebauten Repo](../installieren.md#selbst-bauen), die Erweiterung allein kann es nicht:
 
 ```powershell
 node abenteuer/spielen.mjs abenteuer/mein_abenteuer
