@@ -59,7 +59,6 @@ funktion DNG15_collapsing_ceiling(ptr)
 
 # the group tries to clear a blocked passage
 funktion DNG15_clear_way(ptr)
-  held = 0
   i = 0
   wenn besitzer(gegenstände.schaufel) != -1 und besitzer(gegenstände.hacke) != -1 und besitzer(gegenstände.brecheisen) != -1 und besitzer(gegenstände.wurfbeil) != -1
     i = 1
@@ -101,7 +100,6 @@ dungeon 15
     textbreite = 7
     hier = feld(ebene, x, y)
     viewdir = blick
-    held = erster_held()
     wenn ((hier = feld(0, 6, 3) oder hier = feld(0, 6, 6) oder hier = feld(0, 6, 9)) und viewdir = ost oder (hier = feld(0, 12, 10) oder hier = feld(0, 8, 10)) und viewdir = nord) und hier != feld_davor
       ausgabe text(1)
     sonst wenn (hier = feld(0, 3, 4) und viewdir = nord oder hier = feld(0, 4, 3) und viewdir = west) und hier != feld_davor
