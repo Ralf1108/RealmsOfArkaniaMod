@@ -12,4 +12,6 @@
 
 Fang mit `start.abt` und `texte_de.json` an. Die anderen Dateien kommen später dran.
 
+Der neue Ordner liegt in `DSA-Abenteuer` in deinem Benutzerordner. Zum Weitergeben genügt es, ihn als ZIP zu verpacken.
+
 Fragt VS Code, ob du den Autoren des Ordners vertraust, sag Ja. Sonst darf die Erweiterung das Spiel nicht starten.

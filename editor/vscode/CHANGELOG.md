@@ -1,5 +1,12 @@
 # Neues in DSA Script für VS Code
 
+## 0.6.0 (17.12.2026)
+
+- **Läuft ohne Repo:** Prüfung, Vorlage, Beispiele und das Spielprogramm (Windows) sind in der fertigen `.vsix` enthalten. Git, Python, Node und Compiler braucht nur noch, wer am Spiel selbst arbeitet.
+- Neue Abenteuer und Spielstände liegen in `DSA-Abenteuer` im Benutzerordner, änderbar mit `dsaScript.abenteuerordner`. Wer das Repo hat, arbeitet weiter dort.
+- Befehl „Beispiel öffnen“: drei fertige Abenteuer zum Ansehen, Spielen und Ändern.
+- Als inoffizielles Fanprojekt gekennzeichnet, Lizenz GPL 3. Braucht VS Code 1.93 oder neuer.
+
 ## 0.5.1 (17.12.2026)
 
 - Hinweis, dass man das Originalspiel braucht, mit Link zu GOG: in der Beschreibung, in der Einführung, in den Einstellungen und in der Meldung, wenn das Spiel nicht gefunden wird.

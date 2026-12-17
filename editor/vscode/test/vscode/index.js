@@ -106,12 +106,20 @@ exports.run = async function () {
     pruef('nur beim ersten Öffnen', !await ext.exports.neuGeoeffnet());
 
     // Spiel starten und beenden, wenn ein Programm eingetragen ist
-    if (vscode.workspace.getConfiguration('dsaScript').get('programm')) {
+    const heim = process.env.DSA_TEST_HEIM;
+    if (heim) {   // fertiges Paket: nichts darf aus dem Repo kommen, nichts in den Ordner der Erweiterung
+      const O = ext.exports.orte(), gleich = (a, b) => !!a && path.relative(a, b) === '', mit = path.join(ext.extensionPath, 'mit');
+      pruef('Paket: Prüfung und Spiel sind dabei', gleich(O.pruefer, mit) && gleich(O.programm, path.join(mit, 'SCHICK_PORT.EXE')), O);
+      pruef('Paket: Abenteuer im Benutzerordner', gleich(O.abenteuer, path.join(heim, 'DSA-Abenteuer')), O);
+      pruef('Paket: keine Vorgabe für das Repo', !vscode.workspace.getConfiguration('dsaScript').get('repo'));
+    }
+    if (heim || vscode.workspace.getConfiguration('dsaScript').get('programm')) {
       await vscode.commands.executeCommand('dsaScript.spielStarten');
       const lauf = await bis(() => ext.exports.protokoll().includes('Neu laden: beobachte'), 30);
       pruef('Spiel gestartet, beobachtet den Ordner', lauf && ext.exports.protokoll().includes(path.basename(ordner)), ext.exports.protokoll().slice(-500));
       await vscode.commands.executeCommand('dsaScript.spielBeenden');
       pruef('Spiel beendet', await bis(() => !ext.exports.spiel(), 15));
+      if (heim) pruef('Paket: Spielstände im Benutzerordner, nicht im Paket', fs.existsSync(path.join(heim, 'DSA-Abenteuer/Spielstaende/TEMP')) && !fs.existsSync(path.join(ext.extensionPath, 'mit/Spielstaende')), fs.readdirSync(heim));
     }
   } catch (e) { F.push('Abbruch: ' + (e.stack || e)); }
   fs.writeFileSync(process.env.DSA_TEST_ERGEBNIS, JSON.stringify({ fehler: F, schritte }, null, 1));

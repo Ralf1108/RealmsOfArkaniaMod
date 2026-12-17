@@ -2,9 +2,10 @@
 // Startet VS Code mit eigenem, leerem Profil (die Einstellungen des Nutzers bleiben unberührt), lädt die Erweiterung aus diesem Ordner
 // und öffnet eine Kopie von abenteuer/vorlage. Die Schritte stehen in test/vscode/index.js.
 // Braucht: python test/abenteuer/bauen.py (für die Prüfung). Mit DSA_PROGRAMM=<Pfad zu SCHICK_PORT.EXE> auch Spiel starten und beenden.
+// Mit DSA_PAKET=<.vsix aus packen.py --release>: prüft das fertige Paket ohne Repo, mit leerem Benutzerordner, samt Spiel starten.
 'use strict';
 const { spawnSync, execSync } = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
-const EXT = path.resolve(__dirname, '..'), REPO = path.resolve(EXT, '../..');
+let EXT = path.resolve(__dirname, '..'); const REPO = path.resolve(EXT, '../..'), PAKET = process.env.DSA_PAKET;
 
 function vscodeExe() {
   if (process.env.VSCODE_EXE) return process.env.VSCODE_EXE;
@@ -14,8 +15,10 @@ function vscodeExe() {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsa-vscode-')), ordner = path.join(tmp, 'vorlage'), ergebnis = path.join(tmp, 'ergebnis.json');
 fs.cpSync(path.join(REPO, 'abenteuer/vorlage'), ordner, { recursive: true });
 fs.mkdirSync(path.join(ordner, '.vscode'));
-fs.writeFileSync(path.join(ordner, '.vscode/settings.json'), JSON.stringify({ 'dsaScript.repo': REPO, 'dsaScript.programm': process.env.DSA_PROGRAMM || '' }, null, 1));
+if (PAKET) { const r = spawnSync('python', ['-m', 'zipfile', '-e', path.resolve(PAKET), path.join(tmp, 'paket')]); if (r.status) throw new Error('Auspacken: ' + r.stderr); EXT = path.join(tmp, 'paket', 'extension'); fs.mkdirSync(path.join(tmp, 'heim')); }
+fs.writeFileSync(path.join(ordner, '.vscode/settings.json'), JSON.stringify(PAKET ? {} : { 'dsaScript.repo': REPO, 'dsaScript.programm': process.env.DSA_PROGRAMM || '' }, null, 1));
 const env = { ...process.env, DSA_TEST_ORDNER: ordner, DSA_TEST_ERGEBNIS: ergebnis }; delete env.ELECTRON_RUN_AS_NODE;
+if (PAKET) { env.DSA_TEST_HEIM = env.USERPROFILE = path.join(tmp, 'heim'); delete env.DSA_SAVE_DIR; }
 const r = spawnSync(vscodeExe(), [ordner, `--extensionDevelopmentPath=${EXT}`, `--extensionTestsPath=${path.join(__dirname, 'vscode')}`,
   `--user-data-dir=${path.join(tmp, 'profil')}`, `--extensions-dir=${path.join(tmp, 'erweiterungen')}`, '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--new-window'],
   { env, stdio: 'ignore', timeout: 240000 });

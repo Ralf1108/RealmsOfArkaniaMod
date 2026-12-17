@@ -77,10 +77,28 @@ function eigenesBild(datei) {
   } catch { return null; }
 }
 
-function repo(ordner) {
+/* Prüfung, Vorlage, Beispiele und Spiel: aus dem Ordner RealmsOfArkaniaMod, wenn es ihn gibt und er gebaut ist, sonst aus dem Paket (packen.py --release) */
+const MIT = path.join(__dirname, 'mit'), PRUEFER = ['test', 'abenteuer', 'build', 'spiel', 'spiel.mjs'], da = (...t) => fs.existsSync(path.join(...t));
+function repo(ordner) {   // Ordner RealmsOfArkaniaMod oder null
   const r = cfg().get('repo');
-  if (r && fs.existsSync(path.join(r, 'abenteuer', 'pruefen.mjs'))) return r;
+  if (r && da(r, 'abenteuer', 'pruefen.mjs')) return r;
   return K.repoVon(ordner) || (vscode.workspace.workspaceFolders || []).map(w => K.repoVon(w.uri.fsPath)).find(Boolean) || null;
+}
+const quellen = ordner => [repo(ordner), MIT].filter(r => r && da(r, 'abenteuer', 'pruefen.mjs'));
+function pruefer(ordner) { const q = quellen(ordner); return q.find(r => da(r, ...PRUEFER)) || q[0] || null; }
+function programm(ordner) {   // SCHICK_PORT.EXE oder null
+  if (cfg().get('programm')) return cfg().get('programm');
+  return quellen(ordner).flatMap(r => r === MIT ? [path.join(r, 'SCHICK_PORT.EXE')] : [path.join(r, 'Nativ', 'build', 'SCHICK_PORT.EXE')]).find(p => fs.existsSync(p)) || null;
+}
+/* Wohin neue Abenteuer kommen. Nie in den Ordner der Erweiterung: VS Code löscht ihn bei jeder neuen Version */
+function abenteuerordner() {
+  const e = cfg().get('abenteuerordner'), r = repo('');
+  return e || (r ? path.join(r, 'abenteuer') : path.join(require('os').homedir(), 'DSA-Abenteuer'));
+}
+/* Spielstände: Das Spiel schreibt sonst neben die EXE, beim mitgelieferten also in den Ordner der Erweiterung */
+function spielstaende(exe) {
+  if (cfg().get('spielstaende')) return cfg().get('spielstaende');
+  return !process.env.DSA_SAVE_DIR && path.dirname(exe) === MIT ? path.join(abenteuerordner(), 'Spielstaende') : '';
 }
 function spielordner() { return cfg().get('spielordner') || process.env.DSA_GAME_DIR || ''; }
 const KAUFEN = 'https://www.gog.com/game/realms_of_arkania_1_2', kaufen = () => vscode.env.openExternal(vscode.Uri.parse(KAUFEN));   // ohne das Originalspiel läuft nichts
@@ -115,14 +133,25 @@ async function pruefungFehlt(text, laut) {   // die Prüfung selbst läuft nicht
 
 /* ---------- Einstieg: neues Abenteuer, Einführung ---------- */
 const einfuehrung = () => vscode.commands.executeCommand('workbench.action.openWalkthrough', 'realms-of-arkania-mod.dsa-script#einstieg', false);
-async function neuesAbenteuer() {   // kopiert abenteuer/vorlage nach abenteuer/<titel> und öffnet den Ordner
-  const r = repo(''); if (!r) { einrichten('DSA Script: RealmsOfArkaniaMod nicht gefunden. Den Ordner in der Einstellung „dsaScript.repo“ angeben.'); return; }
-  const titel = await vscode.window.showInputBox({ title: 'Neues Abenteuer', prompt: 'Wie heißt dein Abenteuer? Der Titel lässt sich später ändern.', placeHolder: 'Der Schatz im Moor', ignoreFocusOut: true,
-    validateInput: t => t ? NEU.pruefeTitel(t, r) : null });
-  if (!titel?.trim()) return;
-  let o; try { o = NEU.anlegen(r, titel); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); return; }
+const OHNE_TEILE = 'DSA Script: Vorlage und Prüfung fehlen. Nimm die fertige Erweiterung von GitHub oder gib den Ordner RealmsOfArkaniaMod in der Einstellung „dsaScript.repo“ an.';
+async function oeffnen(o) {
   await merken.update('oeffnen', o);   // das neue Fenster zeigt gleich start.abt
   await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(o), { forceNewWindow: !!vscode.workspace.workspaceFolders?.length });
+}
+async function neuesAbenteuer() {   // kopiert abenteuer/vorlage in den Ordner für Abenteuer und öffnet die Kopie
+  const r = quellen('')[0], wurzel = abenteuerordner(); if (!r) { einrichten(OHNE_TEILE); return; }
+  const titel = await vscode.window.showInputBox({ title: 'Neues Abenteuer', prompt: 'Wie heißt dein Abenteuer? Der Titel lässt sich später ändern.', placeHolder: 'Der Schatz im Moor', ignoreFocusOut: true,
+    validateInput: t => t ? NEU.pruefeTitel(t, wurzel) : null });
+  if (!titel?.trim()) return;
+  let o; try { o = NEU.anlegen(path.join(r, 'abenteuer', 'vorlage'), wurzel, titel); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); return; }
+  await oeffnen(o);
+}
+const BEISPIELE = [['muehle', 'Die Mühle am Schwarzbach', 'Dorf, Weg und Dungeon, vier Enden'], ['sonnenkoenig', 'Das Grab des Sonnenkönigs', 'ein Dungeon mit Rätsel und eigenen Wänden'], ['suedweg', 'Der Südweg', 'eine eigene Stadt und ein neuer Weg ab Thorwal']];
+async function beispielOeffnen() {
+  const r = quellen('')[0]; if (!r) { einrichten(OHNE_TEILE); return; }
+  const w = await vscode.window.showQuickPick(BEISPIELE.map(([ordner, label, detail]) => ({ ordner, label, detail })), { title: 'Beispiel öffnen', placeHolder: 'Ein fertiges Abenteuer zum Ansehen, Spielen und Ändern' }); if (!w) return;
+  const von = path.join(r, 'abenteuer', w.ordner);
+  try { await oeffnen(r === MIT ? NEU.beispiel(von, abenteuerordner()) : von); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); }
 }
 async function begruessen() {   // einmal nach dem Einbauen. -> true, wenn die Begrüßung erscheint
   if (merken.get('begruesst')) return false;
@@ -134,7 +163,7 @@ async function neuGeoeffnet() {   // Fenster eines gerade angelegten Abenteuers
   const o = merken.get('oeffnen'); if (!o || !(vscode.workspace.workspaceFolders || []).some(w => path.relative(w.uri.fsPath, o) === '')) return false;
   await merken.update('oeffnen', undefined);
   await vscode.window.showTextDocument(vscode.Uri.file(path.join(o, 'start.abt')), { preview: false });
-  vscode.window.showInformationMessage('Dein Abenteuer ist angelegt. F5 oder ▶ oben rechts startet es. Danach einen Text in texte_de.json ändern und speichern.', 'Erste Schritte lesen').then(w => { if (w) seite('dsa-script/erste-schritte.md'); });
+  vscode.window.showInformationMessage('Das Abenteuer ist offen. F5 oder ▶ oben rechts startet es. Danach einen Text in texte_de.json ändern und speichern.', 'Erste Schritte lesen').then(w => { if (w) seite('dsa-script/erste-schritte.md'); });
   return true;
 }
 
@@ -245,8 +274,8 @@ async function umbenennen(dok, pos, neu) {
 
 /* ---------- Prüfung: abenteuer/pruefen.mjs, Meldungen als Markierungen ---------- */
 function pruefen(ordner, laut = false) {
-  const r = repo(ordner);
-  if (!r) { if (laut) einrichten('DSA Script: RealmsOfArkaniaMod nicht gefunden. Den Ordner in der Einstellung „dsaScript.repo“ angeben.'); return; }
+  const r = pruefer(ordner);
+  if (!r) { if (laut) einrichten(OHNE_TEILE); return; }
   laeufe.get(ordner)?.kill();
   const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };   // VS Code bringt Node mit
   if (spielordner()) env.DSA_GAME_DIR = spielordner();
@@ -295,7 +324,8 @@ function ordnerJetzt() {
 async function spielStarten() {
   const o = ordnerJetzt();
   if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen. Eine Datei aus einem Ordner mit start.abt öffnen.'); return; }
-  const r = repo(o), exe = cfg().get('programm') || (r && path.join(r, 'Nativ', 'build', 'SCHICK_PORT.EXE'));
+  const exe = programm(o);
+  if (process.platform !== 'win32' && !cfg().get('programm')) { vscode.window.showWarningMessage('DSA Script: Das mitgelieferte Spiel läuft nur unter Windows. Schreiben und Prüfen geht auch hier, spielen kannst du im Browser.', 'Im Browser spielen').then(w => { if (w) vscode.env.openExternal(vscode.Uri.parse('https://ralf1108.github.io/RealmsOfArkaniaMod/')); }); return; }
   if (!exe || !fs.existsSync(exe)) { einrichten(`DSA Script: Das Spiel ist noch nicht gebaut${exe ? ` (${exe} fehlt)` : ''}. Im Ordner RealmsOfArkaniaMod „python Nativ/bauen_port.py alles“ ausführen. Liegt es woanders, den Pfad in „dsaScript.programm“ angeben.`); return; }
   if (spiel) {
     const w = await vscode.window.showInformationMessage('Das Spiel läuft schon. Neu starten?', 'Neu starten'); if (!w) return;
@@ -305,7 +335,7 @@ async function spielStarten() {
   await vscode.workspace.saveAll(false);
   const env = { ...process.env, DSA_BEOBACHTEN: '1' };
   if (spielordner()) env.DSA_GAME_DIR = spielordner();
-  if (cfg().get('spielstaende')) env.DSA_SAVE_DIR = cfg().get('spielstaende');
+  const sp = spielstaende(exe); if (sp) { env.DSA_SAVE_DIR = sp; try { fs.mkdirSync(sp, { recursive: true }); } catch (e) { kanal.appendLine('Spielstände: ' + e.message); } }
   const args = ['--abenteuer', o, ...(cfg().get('fenster') ? ['--fenstermodus'] : [])];
   kanal.appendLine(`> ${exe} ${args.join(' ')}`); kanal.show(true);
   const p = spawn(exe, args, { cwd: path.dirname(exe), env }); spiel = p;
@@ -351,6 +381,7 @@ function activate(ctx) {
     vscode.commands.registerCommand('dsaScript.spielBeenden', spielBeenden),
     vscode.commands.registerCommand('dsaScript.spielordnerWaehlen', spielordnerWaehlen),
     vscode.commands.registerCommand('dsaScript.neuesAbenteuer', neuesAbenteuer),
+    vscode.commands.registerCommand('dsaScript.beispielOeffnen', beispielOeffnen),
     vscode.commands.registerCommand('dsaScript.einfuehrung', einfuehrung),
     vscode.commands.registerCommand('dsaScript.anleitung', () => seite('dsa-script/README.md')),
     vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('dsaScript.spielordner')) { geladenAus = null; kontext('spielGefunden', !!spielordnerGefunden()); } }),
@@ -359,7 +390,7 @@ function activate(ctx) {
   const o = ordnerJetzt(); if (o && cfg().get('pruefenBeimSpeichern')) pruefen(o);
   zeigeLeiste(); kontext('spielGefunden', !!spielordnerGefunden());
   (async () => { if (!await neuGeoeffnet() && !await begruessen()) spielordnerPruefen(); })();   // höchstens eine Meldung beim Start
-  return { kern: K, pruefen, stand: o2 => stand.get(o2), spiel: () => spiel, protokoll: () => protokoll, merken, neuGeoeffnet };   // für die Tests
+  return { kern: K, pruefen, stand: o2 => stand.get(o2), spiel: () => spiel, protokoll: () => protokoll, merken, neuGeoeffnet, orte: () => ({ pruefer: pruefer(''), programm: programm(''), abenteuer: abenteuerordner(), mit: MIT }) };   // für die Tests
 }
 function deactivate() { spielBeenden(); }
 module.exports = { activate, deactivate };

@@ -8,6 +8,7 @@ Bedienung: [README.md](README.md). Wie das Neuladen im Spiel funktioniert: [live
 | Test ohne VS Code | `node editor/vscode/test/kern_test.js` |
 | Test in VS Code | `node editor/vscode/test/vscode_test.js`, mit `DSA_PROGRAMM=<SCHICK_PORT.EXE>` auch Spiel starten und beenden. Eigenes, leeres Profil |
 | Packen und einbauen | `python editor/vscode/packen.py --einbauen`, dann „Developer: Reload Window“ |
+| Fertiges Paket für andere | alles committen, dann `python editor/vscode/packen.py --release` (Umgebung wie beim [Desktop-Bau](../../docs/bauen-und-testen.md#desktop-bau)). Prüfen: `DSA_PAKET=editor/vscode/build/dsa-script-<version>.vsix node editor/vscode/test/vscode_test.js` |
 | Ohne Einbauen ausprobieren | diesen Ordner öffnen und F5, oder `code --extensionDevelopmentPath=editor/vscode abenteuer/muehle` |
 
 **Aufbau:**
@@ -27,5 +28,10 @@ Bedienung: [README.md](README.md). Wie das Neuladen im Spiel funktioniert: [live
 - Die Bilder legt die Erweiterung vergrößert in `%TEMP%/dsa-script-hilfe/` ab.
 
 **Icons:** `icon.py` schneidet sie beim Packen aus den Spieldaten: die Kugel aus dem Logo „Das Schwarze Auge“ (`DSALOGO.DAT` in `DSAGEN.DAT`) und den Schriftzug aus dem Intro (`TLOGO.ULI`). Sie stehen nur in der `.vsix`, nie im Repo.
+
+**Das fertige Paket** bringt im Ordner `mit/` alles mit, was sonst aus dem Repo kommt: `SCHICK_PORT.EXE`, die Prüfung, die Schicksalsklinge als Skript, Vorlage und Beispiele.
+- Es nimmt nur Abenteuer, die in Git stehen. Private Ordner unter `abenteuer/` kommen nicht hinein.
+- Es baut Spiel und Prüfung vorher neu und nennt in `mit/QUELLTEXT.txt` den Commit. Die GPL verlangt den passenden Quelltext, deshalb den Commit vor dem Veröffentlichen pushen.
+- Ein gebautes Repo hat Vorrang vor `mit/`. In den Ordner der Erweiterung schreibt nichts: VS Code löscht ihn bei jeder neuen Version. Deshalb setzt `extension.js` beim mitgelieferten Spiel `DSA_SAVE_DIR`.
 
 **Häkchen „Automatische Aktualisierung“:** Nach jedem `packen.py --einbauen` ist es aus. Das macht VS Code selbst (gelesen im Programmcode von 1.151): Wer eine `.vsix` einbaut, legt damit diese Version fest (`pinned` in `~/.vscode/extensions/extensions.json`). Ohne Folgen, weil die Erweiterung nicht im Marketplace steht und es dort nichts zu aktualisieren gibt.

@@ -122,13 +122,15 @@ pruef('Repo zum Ordner', K.repoVon(path.join(REPO, 'abenteuer/vorlage')) === REP
 
 // Neues Abenteuer aus der Vorlage, in einem Ordner auf Zeit
 {
-  const N = require('../anlegen'), tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dsa-neu-')); fs.cpSync(path.join(REPO, 'abenteuer/vorlage'), path.join(tmp, 'abenteuer/vorlage'), { recursive: true });
-  const o = N.anlegen(tmp, ' Anjas Höhle '), s = fs.readFileSync(path.join(o, 'start.abt'), 'utf8');
+  const N = require('../anlegen'), tmp = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'dsa-neu-')), 'DSA-Abenteuer'), VOR = path.join(REPO, 'abenteuer/vorlage'), vorher = fs.readFileSync(path.join(VOR, 'start.abt'), 'utf8');   // der Ordner DSA-Abenteuer fehlt noch
+  const o = N.anlegen(VOR, tmp, ' Anjas Höhle '), s = fs.readFileSync(path.join(o, 'start.abt'), 'utf8');
   pruef('Neues Abenteuer: Ordner und Titel', path.basename(o) === 'anjas_hoehle' && /^abenteuer "Anjas Höhle"$/m.test(s) && !/^abenteuer "Der Keller/m.test(s), o);
   pruef('Neues Abenteuer: ohne versionen.json und nutzung.json', fs.existsSync(path.join(o, 'texte_de.json')) && !fs.existsSync(path.join(o, 'versionen.json')) && !fs.existsSync(path.join(o, 'nutzung.json')), fs.readdirSync(o));
-  pruef('Neues Abenteuer: Vorlage unverändert', fs.readFileSync(path.join(tmp, 'abenteuer/vorlage/start.abt'), 'utf8') === fs.readFileSync(path.join(REPO, 'abenteuer/vorlage/start.abt'), 'utf8'));
+  pruef('Neues Abenteuer: Vorlage unverändert', fs.readFileSync(path.join(VOR, 'start.abt'), 'utf8') === vorher);
+  const b = N.beispiel(path.join(REPO, 'abenteuer/muehle'), tmp); fs.writeFileSync(path.join(b, 'start.abt'), 'meins'); N.beispiel(path.join(REPO, 'abenteuer/muehle'), tmp);
+  pruef('Beispiel: kopiert, eine geänderte Kopie bleibt', fs.existsSync(path.join(b, 'texte_de.json')) && fs.readFileSync(path.join(b, 'start.abt'), 'utf8') === 'meins', b);
   pruef('Neues Abenteuer: Titel geprüft', /gibt es schon/.test(N.pruefeTitel('Anjas Höhle', tmp)) && /Gib einen Titel/.test(N.pruefeTitel('?!', tmp)) && /Anführungszeichen/.test(N.pruefeTitel('a"b', tmp)) && N.pruefeTitel('Der Schatz', tmp) === null);
-  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
 }
 // package.json: jeder Befehl ist angemeldet, jede Seite der Einführung gibt es, ihre Knöpfe zeigen auf Befehle
 {

@@ -1,15 +1,16 @@
 {
  "name": "dsa-script",
- "displayName": "DSA Script",
- "description": "Schreib dein eigenes Abenteuer für „Das Schwarze Auge: Die Schicksalsklinge“ (1992). Mit fertiger Vorlage, Hilfe samt Beispielen und dem Spiel daneben: speichern, und die Änderung ist drin.",
- "version": "0.5.1",
+ "displayName": "DSA Script (inoffizielles Fanprojekt)",
+ "description": "Schreib dein eigenes Abenteuer für „Das Schwarze Auge: Die Schicksalsklinge“ (1992). Mit fertiger Vorlage, Hilfe samt Beispielen und dem Spiel daneben: speichern, und die Änderung ist drin. Inoffizielles Fanprojekt, das Originalspiel brauchst du dazu.",
+ "version": "0.6.0",
  "publisher": "realms-of-arkania-mod",
  "private": true,
+ "license": "GPL-3.0-or-later",
  "homepage": "https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/README.md",
  "repository": { "type": "git", "url": "https://github.com/Ralf1108/RealmsOfArkaniaMod" },
  "bugs": { "url": "https://github.com/Ralf1108/RealmsOfArkaniaMod/issues" },
  "keywords": ["dsa", "das schwarze auge", "schicksalsklinge", "realms of arkania", "abenteuer", "modding"],
- "engines": { "vscode": "^1.80.0" },
+ "engines": { "vscode": "^1.93.0" },
  "categories": ["Programming Languages", "Snippets", "Linters"],
  "main": "./extension.js",
  "activationEvents": ["onLanguage:dsa-script", "workspaceContains:**/start.abt", "onWalkthrough:einstieg"],
@@ -24,6 +25,7 @@
    { "command": "dsaScript.spielBeenden", "title": "Spiel beenden", "category": "DSA Script", "icon": "$(debug-stop)" },
    { "command": "dsaScript.pruefen", "title": "Abenteuer prüfen", "category": "DSA Script", "icon": "$(check)" },
    { "command": "dsaScript.spielordnerWaehlen", "title": "Spielordner wählen (SCHICK.DAT, SCHICKM.EXE)", "category": "DSA Script", "icon": "$(folder)" },
+   { "command": "dsaScript.beispielOeffnen", "title": "Beispiel öffnen …", "category": "DSA Script", "icon": "$(library)" },
    { "command": "dsaScript.einfuehrung", "title": "Einführung öffnen", "category": "DSA Script", "icon": "$(mortar-board)" },
    { "command": "dsaScript.anleitung", "title": "Anleitung öffnen (im Browser)", "category": "DSA Script", "icon": "$(book)" }
   ],
@@ -46,7 +48,7 @@
    "id": "einstieg", "title": "Dein erstes DSA-Abenteuer", "description": "In fünf Schritten von der Vorlage zum laufenden Spiel.",
    "steps": [
     { "id": "spielordner", "title": "Zeig VS Code dein Spiel", "description": "Du brauchst die Schicksalsklinge in der deutschen Fassung, zum Beispiel von GOG. Liegt sie im üblichen Ordner von GOG, ist dieser Schritt schon erledigt.\n[Spielordner wählen](command:dsaScript.spielordnerWaehlen)\nNoch kein Spiel? [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2)", "media": { "markdown": "einfuehrung/spielordner.md" }, "completionEvents": ["onContext:dsaScript.spielGefunden"] },
-    { "id": "neu", "title": "Leg dein Abenteuer an", "description": "Du gibst nur den Titel ein. Die Vorlage bringt ein Dorf, einen Auftrag und einen Keller mit, alles zum Umbauen.\n[Neues Abenteuer anlegen](command:dsaScript.neuesAbenteuer)", "media": { "markdown": "einfuehrung/neu.md" }, "completionEvents": ["onContext:dsaScript.imAbenteuer"] },
+    { "id": "neu", "title": "Leg dein Abenteuer an", "description": "Du gibst nur den Titel ein. Die Vorlage bringt ein Dorf, einen Auftrag und einen Keller mit, alles zum Umbauen.\n[Neues Abenteuer anlegen](command:dsaScript.neuesAbenteuer)\nErst mal nur ansehen? [Beispiel öffnen](command:dsaScript.beispielOeffnen)", "media": { "markdown": "einfuehrung/neu.md" }, "completionEvents": ["onContext:dsaScript.imAbenteuer"] },
     { "id": "spielen", "title": "Spiel es", "description": "Öffne start.abt und drücke F5 oder oben rechts ▶. Das Spiel öffnet sich in einem eigenen Fenster.\n[Spiel starten](command:dsaScript.spielStarten)", "media": { "markdown": "einfuehrung/spielen.md" }, "completionEvents": ["onContext:dsaScript.spielLaeuft"] },
     { "id": "aendern", "title": "Ändere etwas und speichere", "description": "Lass das Spiel offen, ändere einen Text und drücke Strg+S. Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.", "media": { "markdown": "einfuehrung/aendern.md" }, "completionEvents": ["onContext:dsaScript.gespeichert"] },
     { "id": "hilfe", "title": "Lass dir helfen", "description": "Maus über ein Wort: Erklärung mit Beispiel. Strg+Leertaste: was hier möglich ist.\n[Erste Schritte lesen](https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/erste-schritte.md)", "media": { "markdown": "einfuehrung/hilfe.md" }, "completionEvents": ["onLink:https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/erste-schritte.md"] }
@@ -58,9 +60,10 @@
     "dsaScript.spielordner": { "order": 1, "type": "string", "default": "", "markdownDescription": "Wo liegt deine Schicksalsklinge? Gemeint ist der Ordner mit `SCHICK.DAT` und `SCHICKM.EXE` (deutsche Fassung 3.02). Von dort kommen die Werte und Bilder in der Hilfe, und das Spiel startet damit. Leer lassen, wenn das Spiel im üblichen Ordner von GOG liegt oder in der Umgebungsvariablen `DSA_GAME_DIR` steht.\n\n[Spielordner wählen …](command:dsaScript.spielordnerWaehlen)\n\nNoch kein Spiel? [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2)" },
     "dsaScript.pruefenBeimSpeichern": { "order": 2, "type": "boolean", "default": true, "description": "Bei jedem Speichern das Abenteuer prüfen: Fehler rot, Hinweise gelb." },
     "dsaScript.fenster": { "order": 3, "type": "boolean", "default": true, "description": "Das Spiel im Fenster starten, damit es neben dem Editor Platz hat. Aus: Vollbild." },
-    "dsaScript.spielstaende": { "order": 4, "type": "string", "default": "", "description": "Eigener Ordner für Spielstände. Leer: Das Spiel wählt selbst." },
-    "dsaScript.repo": { "order": 5, "type": "string", "default": "", "markdownDescription": "Ordner von RealmsOfArkaniaMod (darin liegt `abenteuer/pruefen.mjs`). Steht nach dem Einbauen schon richtig. Nur ändern, wenn du den Ordner verschoben hast." },
-    "dsaScript.programm": { "order": 6, "type": "string", "default": "", "markdownDescription": "Pfad zum gebauten Spiel `SCHICK_PORT.EXE`. Leer: `Nativ/build/SCHICK_PORT.EXE` im Ordner von RealmsOfArkaniaMod." }
+    "dsaScript.spielstaende": { "order": 4, "type": "string", "default": "", "description": "Eigener Ordner für Spielstände. Leer: Das mitgelieferte Spiel nimmt „Spielstaende“ im Ordner für Abenteuer, ein selbst gebautes wählt selbst." },
+    "dsaScript.abenteuerordner": { "order": 5, "type": "string", "default": "", "markdownDescription": "Hierhin kommen neue Abenteuer und die Beispiele. Leer: `DSA-Abenteuer` in deinem Benutzerordner, mit RealmsOfArkaniaMod dessen Ordner `abenteuer`." },
+    "dsaScript.repo": { "order": 6, "type": "string", "default": "", "markdownDescription": "Nur für Entwickler: Ordner von RealmsOfArkaniaMod (darin liegt `abenteuer/pruefen.mjs`). Leer: Die Erweiterung nimmt, was sie mitbringt." },
+    "dsaScript.programm": { "order": 7, "type": "string", "default": "", "markdownDescription": "Nur für Entwickler: Pfad zu einem selbst gebauten Spiel `SCHICK_PORT.EXE`. Leer: das aus RealmsOfArkaniaMod, sonst das mitgelieferte." }
    }
   }
  }
