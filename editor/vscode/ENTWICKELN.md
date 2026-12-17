@@ -37,7 +37,7 @@ Bedienung: [README.md](README.md). Wie das Neuladen im Spiel funktioniert: [live
 
 ## Ein Release herausgeben
 
-Nur mit Freigabe. Bisher: [0.6.0](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases/tag/dsa-script-0.6.0) vom 17.12.2026, das erste.
+Nur mit Freigabe. Bisher: [0.6.0](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases/tag/dsa-script-0.6.0) und [0.6.1](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases/tag/dsa-script-0.6.1), beide vom 17.12.2026.
 
 1. Neue Nummer in `package.json`, Eintrag in [CHANGELOG.md](CHANGELOG.md). Was alte Abenteuer bricht, mit der Umstellung nennen.
 2. Alle Tests aus [CLAUDE.md](../../CLAUDE.md), dann committen.
