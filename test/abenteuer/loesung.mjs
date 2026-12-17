@@ -26,11 +26,20 @@ function lies(ordner, datei, falsch) {
   for (const [w, S] of W) S.forEach((s, i) => {
     const wo = `${datei}, ${test ? `Test ${w}, ` : ''}Schritt ${i + 1}`;
     for (const k of Object.keys(s))
-      if (k === 'speichern_laden') falsch.push(`${wo}: speichern_laden entfällt, das geschieht nach jedem Schritt von selbst`);
+      if (k === 'ab') { if (!test) falsch.push(`${wo}: ab gibt es nur in test.json`); else if (i) falsch.push(`${wo}: ab steht nur im ersten Schritt eines Tests`); else if (!(s.ab in (L.tests ?? {}))) falsch.push(`${wo}: ab: den Test ${JSON.stringify(s.ab)} gibt es nicht`); }
+      else if (k === 'speichern_laden') falsch.push(`${wo}: speichern_laden entfällt, das geschieht nach jedem Schritt von selbst`);
       else if (!test && PRUEFUNG.includes(k)) falsch.push(`${wo}: ${k} gehört in test.json. In loesung.json stehen nur Handlungen, das Ende prüft das Werkzeug selbst`);
       else if (!erlaubt.includes(k)) falsch.push(`${wo}: ${k} gibt es nicht. Möglich: ${erlaubt.join(', ')}`);
     if (s.proben && !(s.proben in PROBEN)) falsch.push(`${wo}: proben: ${Object.keys(PROBEN).join(', ')}`); if (s.kampf && !(s.kampf in KAMPF)) falsch.push(`${wo}: kampf: ${Object.keys(KAMPF).join(', ')}`);
   });
+  if (test && !falsch.length) {   // "ab": erst die Schritte des anderen Tests, dann die eigenen
+    const T = L.tests, auf = (w, kette) => {
+      if (kette.includes(w)) { falsch.push(`${datei}: Test ${w}: ab im Kreis: ${[...kette, w].join(' → ')}`); return []; }
+      const S = T[w], erster = S[0]?.ab; if (erster === undefined) return S;
+      const { ab, ...rest } = S[0]; return [...auf(erster, [...kette, w]), ...(Object.keys(rest).length ? [rest] : []), ...S.slice(1)];
+    };
+    return [W.map(([w]) => [w, auf(w, [])]), L.sonst ?? {}];
+  }
   return [W, L.sonst ?? {}];
 }
 

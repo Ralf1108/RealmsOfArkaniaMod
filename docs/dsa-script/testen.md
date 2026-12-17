@@ -106,6 +106,7 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 
 | Angabe | Bedeutung |
 |---|---|
+| `"ab": "Name"` | nur im ersten Schritt eines Tests: erst die Schritte des Tests „Name“, dann diese. So zweigen mehrere Tests von einem gemeinsamen Anfang ab, siehe unten |
 | `"proben": "gelingen"` | ab hier gelingt jede Talent- und Eigenschaftsprobe. Sonst `"misslingen"` oder `"würfeln"` (Anfang) |
 | `"kampf": "gewonnen"` | ab hier das Ergebnis jedes Kampfs (Anfang). Sonst `"verloren"` oder `"geflohen"`. `"ausspielen"` kämpft wirklich, als Computerkampf ohne Magie, mit den Würfeln des Spiels |
 | `"warte": 12` | so viele Stunden vergehen |
@@ -121,6 +122,27 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"pruefe": {"merker": 1}` | nur in `test.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
 
 Versetzt eine `stelle` die Gruppe auf derselben Ebene, endet `geh` dort. Auf dem Zielfeld gilt das immer, auch für das Zurückschieben auf das Feld davor („Die Tür ist verschlossen“). Unterwegs gilt es, wenn die Gruppe woanders steht als vorher. Ein Weg, den nur das Skript kennt, etwa eine Rutsche, ist also ein `geh` auf das Feld, das sie auslöst.
+
+**Verzweigen:** Ein Test, der mit `"ab"` beginnt, spielt zuerst einen anderen Test und macht dort weiter. So steht ein gemeinsamer Anfang nur einmal da:
+
+```
+{
+  "tests": {
+    "Im Keller": [
+      {"stadt": [6, 4]},
+      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}}
+    ],
+    "Fackel mitnehmen": [
+      {"ab": "Im Keller", "geh": [0, 8, 8], "antworte": {"ALTE FACKEL": "JA"}, "pruefe": {"fackel_genommen": 1}}
+    ],
+    "Fackel liegen lassen": [
+      {"ab": "Im Keller", "geh": [0, 8, 8], "antworte": {"ALTE FACKEL": "NEIN"}, "pruefe": {"fackel_genommen": 0}}
+    ]
+  }
+}
+```
+
+Auch ein Test mit `"ab"` kann Anfang eines anderen sein. Jeder Test spielt trotzdem von vorn: Die Schritte des Anfangs laufen in jedem Test erneut, und die Nummern der Schritte in Meldungen zählen ab dem Anfang.
 
 Antworten für alle Schritte stehen einmal unter `"sonst"` neben `"schritte"` oder `"tests"`. Eine Frage, auf die keine Antwort passt, beendet den Lauf mit einer Meldung.
 

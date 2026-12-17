@@ -25,10 +25,12 @@
       {"geh": [0, 11, 2], "antworte": {"WIE VIELE BEINE": "30"}, "erwarte": "WAND NEBEN DER TAFEL", "pruefe": {"raetsel_geloest": 1}},
       {"geh": [0, 11, 1], "truhe": [12, 1], "erwarte": "250|HEILTRANK|DIETRICH"}
     ],
-    "Kampf ausgespielt": [
+    "Im Keller": [
       {"stadt": [6, 4]},
-      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}},
-      {"geh": [0, 5, 2], "kampf": "ausspielen", "antworte": {"ALTE FACKEL": "NEIN"}}
+      {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}, "pruefe": {"dungeon_nr": 1}}
+    ],
+    "Kampf ausgespielt": [
+      {"ab": "Im Keller", "geh": [0, 5, 2], "kampf": "ausspielen", "antworte": {"ALTE FACKEL": "NEIN"}}
     ]
   }
 }
