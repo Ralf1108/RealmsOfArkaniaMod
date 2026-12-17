@@ -1119,6 +1119,21 @@
 "gruppe": "Helden"
 },
 {
+"name": "gehört_zur_gruppe",
+"ab": "0.9",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"gruppe"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = auf dem Platz steht ein Held, und er gehört zu dieser Gruppe, auch tot oder bewusstlos. Die aktive Gruppe ist gruppe",
+"gruppe": "Helden"
+},
+{
 "name": "kann_zaubern",
 "ab": "0.9",
 "bis": "",

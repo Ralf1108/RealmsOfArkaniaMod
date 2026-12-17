@@ -252,7 +252,7 @@ dungeon 3
           held = 0
           für i von 0 bis 6
             held = i
-            wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
+            wenn gehört_zur_gruppe(held, gruppe)
               verschwinden held, i, -2
           wenn spielzustand = zustände.main
             gruppe_wechseln 2

@@ -68,7 +68,7 @@ bei reiseereignis 86
   antwort = dialog_pflicht(mit_gesicht, 0, text2(100), text2(101), text2(102))
   wenn antwort = 1
     für held von 0 bis 6
-      wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
+      wenn gehört_zur_gruppe(held, gruppe)
         schaden held, 2
     dialog_kurz gesichter.ritter, text2(103)
     wenn nicht gs_tevent086_flag

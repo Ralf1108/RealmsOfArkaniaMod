@@ -236,7 +236,7 @@ funktion THO_academy()
   verfluchter = -1
   für i von 0 bis 6
     held = i
-    wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe und (held.abtrünnig[held] oder held.verwandelt[held])
+    wenn gehört_zur_gruppe(held, gruppe) und (held.abtrünnig[held] oder held.verwandelt[held])
       verfluchter = i
       abbruch
   antwort = frage_pflicht(text2(49), text2(50), text2(51), text2(52))

@@ -2,6 +2,7 @@
 
 ## Noch nicht herausgegeben
 
+- Neuer Befehl `gehört_zur_gruppe(held, gruppe)`: auf dem Platz steht ein Held, und er gehört zu dieser Gruppe, auch tot. Ersetzt `held.typ[held] != typen.kein und held.gruppe[held] = gruppe`, 21-mal in der Schicksalsklinge.
 - Neuer Befehl `kann_zaubern(held)`: 1 für Hexe, Druide, Magier und Elfen. Ersetzt den Vergleich `held.typ[held] < typen.hexe`, in der Vorlage und der Schicksalsklinge. Die Vorlage testet auch einen Helden, der nicht zaubern kann.
 - Tests (`andere/test.json`): `"ab": "Name"` im ersten Schritt baut auf einem anderen Test auf. So zweigen mehrere Tests von einem gemeinsamen Anfang ab, die Vorlage zeigt es mit „Im Keller“ und „Kampf ausgespielt“.
 - Editor: Die Zeilen in `monster`, `begleiter` und `gegenstand` (`le`, `at`, `pa`, `mu` …) haben die Farbe der übrigen Stichwörter und eine Hilfe unter der Maus, passend zum Block. Ebenso `tempo`, `überfälle` und `proviant`. Ein Test hält fest, dass jedes farbige Stichwort eine Hilfe hat.

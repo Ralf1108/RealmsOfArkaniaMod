@@ -43,7 +43,7 @@ dungeon 2
     sonst wenn (hier = feld(0, 10, 12) oder hier = feld(0, 10, 10)) und hier != feld_davor
       held = 0
       für i von (weight_sum := 0) bis 6
-        wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
+        wenn gehört_zur_gruppe(held, gruppe)
           weight_sum = weight_sum + gewicht(held)
         held = held + 1
       für i von 0 bis 5
@@ -82,7 +82,7 @@ dungeon 2
     sonst wenn hier = feld(0, 11, 6) und hier != feld_davor
       held = 0
       für i von (weight_sum := 0) bis 6
-        wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
+        wenn gehört_zur_gruppe(held, gruppe)
           weight_sum = weight_sum + gewicht(held)
         held = held + 1
       wenn weight_sum >= 4000
@@ -94,7 +94,7 @@ dungeon 2
       für i von 0 bis 5
         wenn gs_groups_x[i] = 11 und gs_groups_y[i] = 6 und gs_groups_dng_level[i] = ebene und gs_groups_dungeon_id[i] = dungeon_nr
           für held von 0 bis 6
-            wenn held.typ[held] != typen.kein und held.gruppe[held] = i
+            wenn gehört_zur_gruppe(held, i)
               weight_sum = weight_sum + gewicht(held)
           abbruch
         sonst wenn gs_groups_x[i] = 11 und gs_groups_y[i] = 8 und gs_groups_dng_level[i] = ebene und gs_groups_dungeon_id[i] = dungeon_nr
@@ -240,7 +240,7 @@ dungeon 2
         sonst
           gs_dng02_apparatus_destroyed = 1
           für held von 0 bis 6
-            wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
+            wenn gehört_zur_gruppe(held, gruppe)
               schaden held, zufall(6)
       sonst
         ausgabe spieltext(522)

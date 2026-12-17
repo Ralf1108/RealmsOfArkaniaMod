@@ -199,7 +199,7 @@ bei reiseereignis 143
   antwort = frage_pflicht(text2(0), text2(1), text2(2))
   wenn antwort = 1
     für held von 0 bis 6
-      wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
+      wenn gehört_zur_gruppe(held, gruppe)
         schaden held, zufall(2) + 1
     zeit stunden(4)
     ausgabe wahl((i := talentprobe(erster_held(), talente.orientierung, 2)) > 0, text2(3), text2(5))

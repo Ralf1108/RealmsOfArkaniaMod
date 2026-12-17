@@ -6,7 +6,7 @@ funktion DNG09_pitfall()
   wenn nicht gs_dng09_pit_flag
     held = 0
     für i von (l3 := 0) bis 6
-      wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 4) > 0
+      wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 4) > 0
         l3 = 1
       held = held + 1
     wenn l3 != 0
@@ -97,7 +97,7 @@ dungeon 6
     sonst wenn hier = feld(0, 9, 7) und hier != feld_davor
       wenn nicht und_bits(gs_dng06_pitdoor_flag, 3)
         für held von 0 bis 6
-          wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 5) > 0
+          wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 5) > 0
             gs_dng06_pitdoor_flag = oder_bits(gs_dng06_pitdoor_flag, 2)
             abbruch
       l3 = 0
@@ -105,7 +105,7 @@ dungeon 6
         ausgabe text(8)
         wenn nicht und_bits(gs_dng06_pitdoor_flag, 5)
           für held von 0 bis 6
-            wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 5) > 0
+            wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 5) > 0
               gs_dng06_pitdoor_flag = oder_bits(gs_dng06_pitdoor_flag, 4)
               abbruch
         wenn und_bits(gs_dng06_pitdoor_flag, 5) und janein(text(9))
@@ -145,7 +145,7 @@ dungeon 6
         schaden held, 3W6
       sonst
         für held von 0 bis 6
-          wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe und handlungsfähig(held) und talentprobe(held, talente.koerperbeherrschung, held.rs[held]) <= 0
+          wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe(held, talente.koerperbeherrschung, held.rs[held]) <= 0
             ausgabe format(text(20), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.dativ))
             schaden held, 3W6
     sonst wenn hier = feld(1, 1, 2) und hier != feld_davor
@@ -153,7 +153,7 @@ dungeon 6
         für i von (l3 := 0) bis 5
           wenn gs_groups_x[i] = 3 und gs_groups_y[i] = 6 und gs_groups_dungeon_id[i] = dungeon_nr und gs_groups_dng_level[i] = ebene und gruppe != i
             für held von 0 bis 6
-              wenn held.typ[held] != typen.kein und held.gruppe[held] = i
+              wenn gehört_zur_gruppe(held, i)
                 l3 = 1
                 abbruch
         wenn l3 != 0
@@ -168,7 +168,7 @@ dungeon 6
         für i von (l3 := 0) bis 5
           wenn gs_groups_x[i] = 1 und gs_groups_y[i] = 2 und gs_groups_dungeon_id[i] = dungeon_nr und gs_groups_dng_level[i] = ebene und gruppe != i
             für held von 0 bis 6
-              wenn held.typ[held] != typen.kein und held.gruppe[held] = i
+              wenn gehört_zur_gruppe(held, i)
                 l3 = 1
                 abbruch
         wenn l3 != 0

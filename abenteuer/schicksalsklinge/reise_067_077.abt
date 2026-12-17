@@ -27,7 +27,7 @@ bei reiseereignis 67
       sonst
         ausgabe text2(95)
         für held von 0 bis 6
-          wenn held.typ[held] != typen.kein und held.gruppe[held] = gruppe
+          wenn gehört_zur_gruppe(held, gruppe)
             schaden held, zufall(8)
         ortsart = ortsarten.wildnislager
         ort_besuchen
