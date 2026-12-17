@@ -29,6 +29,11 @@ export async function umstellung(lade, laufzeitfehler) {
   passt_nicht('neuerer Stand', A, neu, 'STAMMT AUS VERSION 3');
   const fremd = new Map([...alt].map(([f, d]) => { d = Buffer.from(d); const i = d.indexOf('*spielstand 1 ABENTEUER'); if (i >= 0) d.write('X', i + 14); return [f, d]; }));
   passt_nicht('fremder Stand', A, fremd, 'ANDEREN ABENTEUER');
+  // die Sprache gehört zum Spielstand: steht dort en, gilt sie nach dem Laden, und ein neuer Spielstand trägt sie weiter
+  const text = m => [...m.values()].map(d => Buffer.from(d).toString('latin1')).join('');
+  gleich('Sprache im Spielstand', /\*sprache de\n/.test(text(neu)), true);
+  const englisch = new Map([...neu].map(([f, d]) => { d = Buffer.from(d); const i = d.indexOf('*sprache de'); if (i >= 0) d.write('en', i + 9); return [f, d]; }));
+  B.nimm(englisch); B.laden(); B.speichern(); gleich('Sprache nach dem Laden', /\*sprache en\n/.test(text(B.stand())), true);
   for (const f of laufzeitfehler) { schlecht++; console.log(f); }
   console.log(`Umstellung: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;
 }

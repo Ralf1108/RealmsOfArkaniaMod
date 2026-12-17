@@ -297,6 +297,7 @@ void abenteuer_anfang(void)
  *                                       je 8 Ziffern Stelle, Byte im Plan, Byte jetzt
  *   *dungeon 1 grab 0123a5b6...         ebenso
  *   *kampf 23                           dieser eigene Kampf hat schon stattgefunden, seine Aufstellung im Spielstand gilt
+ *   *sprache en                         die Sprache der Texte (texte_en.json), gewaehlt mit sprache im Skript oder beim Start
  *
  * Beim Laden entstehen eigene Karten und Kaempfe neu aus den heutigen Dateien des Abenteuers, darauf kommt, was der Spieler veraendert hat.
  * Aendert eine neue Version eine Karte, gilt das so auch in alten Spielstaenden. Das Spiel merkt sich Orte und Dungeons als Nummer, die mit der
@@ -331,7 +332,7 @@ void abenteuer_sichern(void)
 
 	if (!abenteuer_eigenstaendig()) return;
 	stand_mehr(0, 300 + (size_t)skript_sichern_platz()); z = stand_z;
-	n = (size_t)sprintf(z, "*spielstand %d %.200s\n", skript_version(), ordnername());
+	n = (size_t)sprintf(z, "*spielstand %d %.200s\n*sprache %.7s\n", skript_version(), ordnername(), skript_sprache_jetzt());
 	n += (size_t)skript_sichern(z + n, (int)(stand_platz - n));
 	{ const struct skript_gegenstand *g; int i; for (i = SKRIPT_GEGENSTAND_ERSTER; (g = skript_gegenstand(i)); i++) { const size_t m = 2 * (size_t)g->png_n + 300; stand_mehr(n, m); z = stand_z; n += (size_t)steckbrief(z + n, (int)m, i, g); } }
 	if ((f = fopen(KAMPFDATEI, "rb"))) {
@@ -414,6 +415,7 @@ void abenteuer_lesen(void)
 	if (!(stand_text = malloc((size_t)l + 1))) abort();
 	n = fread(stand_text, 1, (size_t)l, f); stand_text[n] = 0; fclose(f); 
 	stand_version = skript_version(); sscanf(stand_text, "*spielstand %d", &stand_version);
+	{ char s[8]; const char *z = zeile_mit(stand_text, "*sprache "); if (z && sscanf(z, "%7[a-z]", s) == 1 && strcmp(s, skript_sprache_jetzt())) skript_sprache(s); }	/* die Sprache, in der gespielt wurde */
 	steckbriefe_lesen(stand_text); skript_lesen(stand_text); skript_inhalte_umstellen(umbau); karten_erneuern();
 }
 

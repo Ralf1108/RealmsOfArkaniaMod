@@ -1,0 +1,20 @@
+{
+ "notiz": "English. Whatever is missing here stays German.",
+ "ankunft": "Your road leads into a small village. In a house on the square a light is still burning.",
+ "brunnen_geruecht": "At the well you overhear two maids whispering: \"Something rumbles in widow Alruna's cellar at night.\"",
+ "witwe_dank": "\"My ring! I never thought I would see it again.\"",
+ "ende": "The widow feeds you until dawn.\n\nYou have completed the adventure!",
+ "witwe_bitte": "\"There are spiders in my cellar, as big as dogs. And somewhere down there lies my wedding ring. Will you help me?\"",
+ "natuerlich": "\"Of course.\"",
+ "ein_andermal": "\"Another time.\"",
+ "kellertuer": "The cellar door stands open. Go down?",
+ "spuren_gefunden": "%s kneels down. Sticky threads, quite fresh. They lead west.",
+ "spuren_nichts": "Something crunches under your feet, but you can make out nothing more.",
+ "spinnen_greifen_an": "Many eyes glitter in the darkness. The spiders attack!",
+ "ring_in_der_truhe": "Between rags and old webs gleams a slender gold ring.",
+ "truhe_leer": "There is nothing left to take.",
+ "haustuer_da": "We're not buying anything!",
+ "haustuer_niemand": "Nobody answers.",
+ "geruecht_1": "Widow Alruna has lost her wedding ring.",
+ "geruecht_2": "Spiders in the cellar? Only fire helps, I say."
+}

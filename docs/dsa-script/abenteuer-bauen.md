@@ -132,6 +132,8 @@ dungeon keller "keller"
 }
 ```
 
+Die Vorlage bringt dazu `texte_en.json` mit, dieselben Namen auf Englisch. Im Browser erscheint deshalb auf der Startseite die Auswahl „Sprache“. Was in einer Übersetzung fehlt, bleibt deutsch. Wer nur Deutsch braucht, löscht die Datei.
+
 Namen, die das Spiel zeigt (Ort, Gebäude, Personen), stehen in `namen.json` und heißen `namen.name`. Auch `dorf.json` und `keller.json` nennen sie so, ebenso die Texte an der Haustür und die Gerüchte:
 
 ```json

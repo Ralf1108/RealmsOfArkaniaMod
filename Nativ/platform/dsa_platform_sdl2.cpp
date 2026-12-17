@@ -4029,6 +4029,8 @@ extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_rechtsklick(void) { g_mouse_right_e
 extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_taste(int bios_key) { keyq_push((unsigned short)bios_key); }
 /* Editor der Seite: Abenteuer gespeichert, an der naechsten ruhigen Stelle neu laden wie mit F9 (abenteuer/neuladen.c) */
 extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_neuladen(void) { abenteuer_neuladen_taste = 1; }
+/* Sprache der Texte (texte_en.json ...), von der Startseite vor dem Start; ein Spielstand bringt seine eigene mit */
+extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_sprache(const char *s) { setenv("DSA_SPRACHE", s, 1); }
 /* Editor der Seite: Tasten nur am Spielbild, sonst liest das Spiel mit, was im Editor getippt wird. Vor main(), ENV liest Emscripten schon beim Laden */
 extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_tasten_am_bild(void) { SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas"); }
 /* Spielstand geschrieben: Seite soll ihn in den Browserspeicher uebernehmen */

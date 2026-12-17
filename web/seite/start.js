@@ -45,8 +45,13 @@ function groesse() {
 }
 
 const gewaehlt = () => ABENTEUER[$('abenteuer').selectedIndex];
+const SPRACHEN = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', nl: 'Nederlands', pl: 'Polski', cs: 'Čeština' };
+const sprachenVon = a => [...new Set(['de', ...(a?.dateien || []).map(n => /^texte_([a-z]{2,7})\.json$/.exec(n)?.[1]).filter(Boolean)])];
 function abenteuerZeigen() {
   const a = gewaehlt(); $('hinweis').hidden = !a?.eigen; $('introzeile').hidden = !!a?.eigen;
+  const L = sprachenVon(a), vorher = localStorage.getItem('dsa-sprache-' + (a?.ordner || '')) || $('sprache').value;   // je Abenteuer gemerkt
+  $('sprache').replaceChildren(...L.map(s => new Option(SPRACHEN[s] || s.toUpperCase(), s))); $('sprache').value = L.includes(vorher) ? vorher : 'de';
+  $('sprachzeile').hidden = L.length < 2;
   $('gemerkt').hidden = !a?.gemerkt; if (a?.gemerkt) $('gemerkt-text').textContent = `Bearbeiteter Stand vom ${new Date(a.gemerkt).toLocaleString('de-DE')}, ${a.zip.length} Dateien. Er bleibt in diesem Browser, bis du ihn verwirfst.`;
 }
 
@@ -99,6 +104,7 @@ async function starten() {
   M.sichern = sichern;
   setInterval(sichern, 5000);
   document.addEventListener('visibilitychange', sichern);
+  if (!$('sprachzeile').hidden) { M.ccall('dsa_web_sprache', null, ['string'], [$('sprache').value]); localStorage.setItem('dsa-sprache-' + (a?.ordner || ''), $('sprache').value); }
   try { M.callMain(['--gamedir', ORDNER, ...wahl, '--music=cd', $('intro').checked && !a?.eigen ? '--intro' : '--kein-intro']); groesse(); }
   catch (e) { if (e?.name !== 'ExitStatus') throw e; }
 }
@@ -151,7 +157,7 @@ const GEAENDERT_TEXT = 'Deine Änderungen sind gemerkt und oben als „bearbeite
 // Nach dem Ende läuft das Spiel in dieser Seite nicht wieder an: Wahl merken, Seite neu laden, dort gleich starten
 async function neustartVorbereiten() {
   const a = gewaehlt();
-  const n = { titel: a?.titel, gemerkt: !!a?.gemerkt, zip: a?.zip && !a.gemerkt ? a : null, editor: $('mit-editor').checked, intro: $('intro').checked };
+  const n = { titel: a?.titel, gemerkt: !!a?.gemerkt, zip: a?.zip && !a.gemerkt ? a : null, editor: $('mit-editor').checked, intro: $('intro').checked, sprache: $('sprache').value };
   await anfrage((await lager('readwrite')).put(n, 'neustart'));
   location.reload();
 }
@@ -162,7 +168,7 @@ async function neustartHolen() {
   if (n.zip) { ABENTEUER = ABENTEUER.filter(x => !(x.zip && !x.gemerkt && x.ordner === n.zip.ordner)); ABENTEUER.push(n.zip); $('abenteuer').replaceChildren(...ABENTEUER.map(x => new Option(x.titel))); }
   const i = ABENTEUER.findIndex(x => n.gemerkt ? x.gemerkt : x.titel === n.titel);
   if (i >= 0) $('abenteuer').selectedIndex = i;
-  $('mit-editor').checked = n.editor; $('intro').checked = n.intro; abenteuerZeigen();
+  $('mit-editor').checked = n.editor; $('intro').checked = n.intro; abenteuerZeigen(); if (n.sprache && [...$('sprache').options].some(o => o.value === n.sprache)) $('sprache').value = n.sprache;
   return !$('los').disabled;
 }
 

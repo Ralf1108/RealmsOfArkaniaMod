@@ -85,7 +85,8 @@ Welche Sprache gilt:
 
 | Wie | Wirkung |
 |---|---|
-| Umgebungsvariable `DSA_SPRACHE=en` vor dem Start | gilt vom Laden an |
+| Auswahl „Sprache“ auf der Startseite im Browser | erscheint, sobald das Abenteuer eine zweite `texte_xx.json` hat, gilt vom Start an. Die Seite merkt sich die Wahl je Abenteuer |
+| Umgebungsvariable `DSA_SPRACHE=en` vor dem Start | ebenso, für die Windows-Fassung und die Tests |
 | `sprache "en"` im Skript | wechselt sofort, zum Beispiel nach einer Frage zu Beginn. `sprache "de"` schaltet zurück |
 | `sprache_jetzt()` | das Kürzel der gewählten Sprache, groß geschrieben wie alle Texte: `DE`, `EN` |
 
@@ -100,7 +101,7 @@ bei neues_spiel
 
 Haustür und Gerüchte einer Stadt wechseln die Sprache, wenn die Gruppe die Stadt das nächste Mal betritt.
 
-Der Spielstand merkt sich die Sprache nicht: Beim nächsten Start gilt wieder `DSA_SPRACHE` oder Deutsch. Das Neuladen im laufenden Spiel behält die zuletzt gewählte.
+Der Spielstand merkt sich die Sprache (Zeile `*sprache en` in seiner Datei des Abenteuers): Nach dem Laden gilt die Sprache, in der gespielt wurde, auch wenn auf der Startseite eine andere gewählt war. Das Neuladen im laufenden Spiel behält die zuletzt gewählte. Geprüft in `pruefe.mjs --umstellung`.
 
 Geprüft mit `test/abenteuer/bausteine` (Test „Sprache“: umschalten, Übersetzung, fehlender Text bleibt deutsch) und den Fällen in `pruefe.mjs --pruefung`.
 
