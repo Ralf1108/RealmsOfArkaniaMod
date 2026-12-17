@@ -63,6 +63,10 @@ exports.run = async function () {
     const dj = vscode.Uri.file(path.join(path.dirname(uri.fsPath), 'dorf.json')), dd = await vscode.workspace.openTextDocument(dj), dk = dd.getText().split(/\r?\n/).findIndex(s => s.includes('"K"'));
     const hj = await vscode.commands.executeCommand('vscode.executeHoverProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('namen.') + 3));
     pruef('Hilfe zu namen. im Stadtplan', hj.flatMap(x => x.contents.map(c => c.value || String(c))).join().includes('Krämerladen'));
+    const mu = vscode.Uri.file(path.resolve(__dirname, '../../../../abenteuer/muehle/start.abt')), md = await vscode.workspace.openTextDocument(mu), mz = md.getText().split(/\r?\n/).findIndex(s => /icon ressourcen\.pistole/.test(s));
+    const hm = (await vscode.commands.executeCommand('vscode.executeHoverProvider', mu, new vscode.Position(mz, md.lineAt(mz).text.indexOf('pistole') + 2))).flatMap(x => x.contents.map(c => c.value || String(c))).join();
+    const bm = /\]\((file:[^)]+)\)/.exec(hm), bf = bm && vscode.Uri.parse(bm[1]).fsPath, bgr = bf && fs.existsSync(bf) ? fs.readFileSync(bf).readUInt32BE(16) : 0;
+    pruef('Hilfe zu ressourcen.pistole zeigt das Bild vergrößert', bgr === 64, { hm, bf, bgr });
     const vj = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', dj, new vscode.Position(dk, dd.lineAt(dk).text.indexOf('krämer')));
     const vl = vj.items.map(i => String(i.label.label || i.label).replace(/"/g, ''));
     pruef('Gebäudearten im Stadtplan, keine doppelt', vl.includes('schmied') && vl.filter(x => x === 'herberge').length <= 1, vl.slice(0, 12));

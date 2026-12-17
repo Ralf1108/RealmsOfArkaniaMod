@@ -162,7 +162,7 @@ const Editor = (() => {
     for (const n of dateien().filter(n => /\.(abt|json)$/.test(n) && !n.includes('/'))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
     info = DSAKern.abenteuer(ordner, texte);
     info.bildUrl = d => {   // Vorschau in der Hilfe zu ressourcen.x: das Bild als data:-Adresse
-      try { const b = M.FS.readFile(pfad(d)); if (b.length > 200000) return null; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return 'data:image/png;base64,' + btoa(s); } catch { return null; }
+      try { const b = M.FS.readFile(pfad(d)); if (b.length > 200000) return null; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); const w = b.length > 24 ? (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) : 0, h = b.length > 24 ? (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) : 0, z = w <= 32 ? 4 : w <= 100 ? 2 : 1; return 'data:image/png;base64,' + btoa(s) + (z > 1 && h ? `|width=${w * z},height=${h * z}` : ''); } catch { return null; }   // kleine Bilder vergrößert, wie in VS Code
     };
     info.rohBildUrl = (name, b) => {   // Bilder des Spiels (Gesichter, Gegenstände) aus SCHICK.DAT: vergrößert als data:-Adresse
       if (rohBilder.has(name)) return rohBilder.get(name);
