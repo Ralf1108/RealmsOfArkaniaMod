@@ -35,7 +35,7 @@ const Editor = (() => {
   }
   const geaendert = n => { const e = modelle.get(n); return e && e.model.getAlternativeVersionId() !== e.gespeichert; };
 
-  // Dateiliste als Baum: oben die Skripte, dann orte/, allgemein/ und die übrigen Ordner zum Auf- und Zuklappen
+  // Dateiliste als Baum: oben start.abt, dann skripte/, orte/, allgemein/ und die übrigen Ordner zum Auf- und Zuklappen
   const zu = new Set();   // zugeklappte Ordner, Pfad relativ zum Abenteuer
   function liste() {
     const ul = $('ed-dateien'); ul.replaceChildren();
@@ -46,7 +46,7 @@ const Editor = (() => {
       const li = document.createElement('li'), b = document.createElement('button');
       b.textContent = text; b.title = titel; b.className = art; b.style.paddingLeft = `${0.5 + tiefe * 0.9}rem`; b.onclick = klick; li.append(b); ul.append(li); return b;
     };
-    const RANG = { orte: 0, allgemein: 1, andere: 2, meta: 4 };
+    const RANG = { skripte: -1, orte: 0, allgemein: 1, andere: 2, meta: 4 };
     const zeigeBaum = (k, tiefe, vor) => {
       for (const n of k.dateien) zeile(n.slice(vor.length) + (geaendert(n) ? ' ●' : ''), tiefe, n, () => zeigen(n), (n === offen ? 'offen ' : '') + (TEXT.test(n) || BILD.test(n) ? '' : 'fremd'));
       for (const [u, kind] of [...k.ordner].sort(([a], [b]) => (RANG[a] ?? 3) - (RANG[b] ?? 3) || a.localeCompare(b))) {
@@ -185,7 +185,7 @@ const Editor = (() => {
   const rohBilder = new Map();
   function infoNeu() {
     const texte = {};
-    for (const n of dateien().filter(n => /^[^/]+\.abt$|^(orte|allgemein)\/[^/]+\.json$/.test(n))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
+    for (const n of dateien().filter(n => /^[^/]+\.abt$|^skripte\/[^/]+\.abt$|^(orte|allgemein)\/[^/]+\.json$/.test(n))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
     info = DSAKern.abenteuer(ordner, texte);
     info.bildUrl = d => {   // Vorschau in der Hilfe zu ressourcen.x: das Bild als data:-Adresse
       try { const b = M.FS.readFile(pfad(d)); if (b.length > 200000) return null; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); const w = b.length > 24 ? (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) : 0, h = b.length > 24 ? (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) : 0, z = w <= 32 ? 4 : w <= 100 ? 2 : 1; return 'data:image/png;base64,' + btoa(s) + (z > 1 && h ? `|width=${w * z},height=${h * z}` : ''); } catch { return null; }   // kleine Bilder vergrößert, wie in VS Code
@@ -222,11 +222,12 @@ const Editor = (() => {
     // wohin: in den Ordner der offenen Datei; Bilder sonst nach bilder/, wenn es den gibt
     const istOrdner = o => { try { return M.FS.isDir(M.FS.stat(pfad(o)).mode); } catch { return false; } };
     const hier = offen?.includes('/') ? offen.slice(0, offen.lastIndexOf('/') + 1) : '';
-    const ziel = d => hier || (BILD.test(d.name) && istOrdner('bilder') ? 'bilder/' : '');
+    const ziel = d => /\.abt$/i.test(d.name) ? (d.name === 'start.abt' ? '' : 'skripte/') : hier || (BILD.test(d.name) && istOrdner('bilder') ? 'bilder/' : '');   // Skripte: start.abt oben, alle weiteren in skripte/
     const da = dateien(), ersetzt = L.filter(d => da.includes(ziel(d) + d.name)).map(d => ziel(d) + d.name);
     if (ersetzt.length && !confirm(`Ersetzen: ${ersetzt.join(', ')}?`)) return;
     for (const d of L) {
       const daten = new Uint8Array(await d.arrayBuffer()), n = ziel(d) + d.name;
+      if (n.startsWith('skripte/')) try { M.FS.mkdir(pfad('skripte')); } catch { /* gibt es schon */ }
       M.FS.writeFile(pfad(n), daten);
       const e = modelle.get(n);
       if (e) { e.model.setValue(new TextDecoder().decode(daten)); e.gespeichert = e.model.getAlternativeVersionId(); }
@@ -264,9 +265,11 @@ const Editor = (() => {
     const n = (prompt('Name der neuen Datei, zum Beispiel teil2.abt oder keller.json:') || '').trim();
     if (!n) return;
     if (!/^[\wäöüß-]+\.(abt|json)$/i.test(n)) { alert('Nur Buchstaben, Ziffern, _ und -, Endung .abt oder .json.'); return; }
-    if (dateien().includes(n)) { zeigen(n); return; }
-    M.FS.writeFile(pfad(n), n.endsWith('.json') ? '{\n}\n' : 'dsa_script 0.9\n\n'); zeigen(n);
-    status(`${n} angelegt. Eine .abt-Datei lädt start.abt mit lade "${n.replace(/\.abt$/, '')}".`);
+    const voll = n.endsWith('.abt') ? (n === 'start.abt' ? n : 'skripte/' + n) : n;   // weitere Skripte liegen in skripte/
+    if (dateien().includes(voll)) { zeigen(voll); return; }
+    if (voll.startsWith('skripte/')) try { M.FS.mkdir(pfad('skripte')); } catch { /* gibt es schon */ }
+    M.FS.writeFile(pfad(voll), n.endsWith('.json') ? '{\n}\n' : 'dsa_script 0.9\n\n'); zeigen(voll);
+    status(`${voll} angelegt.` + (voll.startsWith('skripte/') ? ` start.abt lädt sie mit lade "${n.replace(/\.abt$/, '')}".` : ''));
   }
 
   /* --- DSA Script in Monaco --- */

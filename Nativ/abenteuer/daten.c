@@ -526,7 +526,7 @@ fertig_bilder:
 }
 
 /* ==================== Laden ==================== */
-/* Feste Ordner im Abenteuer, die .abt-Dateien liegen oben:
+/* Feste Ordner im Abenteuer, oben liegt nur start.abt, weitere Skripte in skripte/ (skript.c):
    orte/ Karten (Stadtplaene, Dungeons), allgemein/ Texte, Namen, Ressourcen, Kaempfe, andere/ Loesung und Tests, meta/ was die Werkzeuge schreiben */
 const char *daten_ordner(const char *name)	/* name ohne .json */
 {

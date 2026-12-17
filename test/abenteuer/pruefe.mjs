@@ -11,6 +11,7 @@
 //   node pruefe.mjs --zeige ART A B S   Protokoll eines Falls ausgeben
 //   Auswahl: --art feld,reise  --nur 4  --saaten 8  --ziel NAME
 import fs from 'node:fs'; import os from 'node:os'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const skriptDateien = o => ['start.abt', ...(fs.existsSync(`${o}/skripte`) ? fs.readdirSync(`${o}/skripte`).filter(f => f.endsWith('.abt')).sort().map(f => 'skripte/' + f) : [])].filter(f => fs.existsSync(`${o}/${f}`));   // start.abt oben, alle weiteren in skripte/
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const arg = (n, v) => { const i = process.argv.indexOf('--' + n); return i < 0 ? v : process.argv[i + 1]; }, hat = n => process.argv.includes('--' + n);
 const SPIEL = process.env.DSA_GAME_DIR || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
@@ -65,9 +66,9 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript'), SKRIPTE_
   const FS = M.FS; FS.mkdir('/spiel');
   for (const f of fs.readdirSync(SPIEL)) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) FS.writeFile('/spiel/' + f.toUpperCase(), fs.readFileSync(`${SPIEL}/${f}`));
   if (!FS.analyzePath('/spiel/TEMP').exists) FS.mkdir('/spiel/TEMP');
-  for (const f of skript ? fs.readdirSync(SKRIPTE).filter(f => f.endsWith('.abt')) : []) {   // baut auf einem anderen Abenteuer auf
+  for (const f of skript && fs.existsSync(SKRIPTE) ? skriptDateien(SKRIPTE) : []) {   // baut auf einem anderen Abenteuer auf
     const g = fs.readFileSync(`${SKRIPTE}/${f}`, 'utf8').match(/^ergänzt "(.+)"/m)?.[1]; if (!g) continue;
-    FS.mkdirTree('/spiel/abenteuer/' + g); for (const n of fs.readdirSync(`${HIER}/../../abenteuer/${g}`)) if (n.endsWith('.abt')) FS.writeFile(`/spiel/abenteuer/${g}/${n}`, fs.readFileSync(`${HIER}/../../abenteuer/${g}/${n}`));
+    FS.mkdirTree(`/spiel/abenteuer/${g}/skripte`); for (const n of skriptDateien(`${HIER}/../../abenteuer/${g}`)) FS.writeFile(`/spiel/abenteuer/${g}/${n}`, fs.readFileSync(`${HIER}/../../abenteuer/${g}/${n}`));
   }
   if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); const hinein = (von, nach, tiefe) => { for (const f of fs.readdirSync(von)) { const p = `${von}/${f}`; if (fs.statSync(p).isFile()) FS.writeFile(`${nach}/${f}`, fs.readFileSync(p)); else if (tiefe < 3 && !(tiefe === 0 && f === 'quelle')) { FS.mkdir(`${nach}/${f}`); hinein(p, `${nach}/${f}`, tiefe + 1); } } }; hinein(SKRIPTE, '/spiel/ABENTEUER', 0); }   // Unterordner: Bildersatz einer Stadt, bilder/ mit bilder/wand/
   FS.chdir('/spiel');
@@ -156,7 +157,7 @@ async function leite() {
   }
   if (!hat('leer') && !hat('ohne-skript') && fs.existsSync(SKRIPTE)) {   // welche Skriptzeilen liefen
     let alle = 0; const offen = [];
-    for (const f of fs.readdirSync(SKRIPTE).filter(f => /\.abt$/i.test(f))) fs.readFileSync(`${SKRIPTE}/${f}`, 'utf8').split(/\r?\n/).forEach((z, i) => {
+    for (const f of skriptDateien(SKRIPTE)) fs.readFileSync(`${SKRIPTE}/${f}`, 'utf8').split(/\r?\n/).forEach((z, i) => {
       if (/^\s+\S/.test(z) && !/^\s+(#|sonst\s*$|wiederhole\s*$|schritt\s*$|kampftext|truhe |öffnen|falle\b|beute\s*$|inhalt|schloss|ap \d|geld \d|proviant)/.test(z)) { alle++; if (!skriptzeilen.has(`${f}:${i + 1}`)) offen.push(`${f}:${i + 1}: ${z.trim()}`); }
     });
     console.log(`Skriptzeilen erreicht: ${alle - offen.length} von ${alle}`); if (hat('zeilen')) console.log(offen.join('\n'));

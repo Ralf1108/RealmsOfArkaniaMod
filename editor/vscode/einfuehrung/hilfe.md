@@ -10,4 +10,4 @@
 
 **Fertige Bausteine:** Tippe am Zeilenanfang `stelle`, `gebäude`, `frage` oder `truhe` und wähle den Eintrag mit dem Kästchen-Symbol. Tab springt zur nächsten Lücke.
 
-In `hilfe_ansehen.abt` stehen viele Namen zum Ausprobieren. Das Spiel liest die Datei nicht, du kannst sie jederzeit löschen.
+In `skripte/hilfe_ansehen.abt` stehen viele Namen zum Ausprobieren. Das Spiel liest die Datei nicht, du kannst sie jederzeit löschen.

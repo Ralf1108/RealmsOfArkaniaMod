@@ -55,7 +55,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 });
   pruefe(await p.evaluate(() => monaco.editor.getModels()[0]?.uri.path === '/start.abt'), 'Monaco zeigt start.abt');
   const baum = await p.$$eval('#ed-dateien button', L => L.map(b => b.classList.contains('ordner') ? b.textContent : b.title).filter(n => n !== 'meta/nutzung.json' && n !== '▾ meta/'));
-  pruefe(baum.join(',') === 'start.abt,hilfe_ansehen.abt,▾ orte/,orte/dorf.json,orte/keller.json,▾ allgemein/,allgemein/namen.json,allgemein/texte_de.json,allgemein/texte_en.json', 'Dateibaum: ' + baum.join(', '));
+  pruefe(baum.join(',') === 'start.abt,▾ skripte/,skripte/hilfe_ansehen.abt,▾ orte/,orte/dorf.json,orte/keller.json,▾ allgemein/,allgemein/namen.json,allgemein/texte_de.json,allgemein/texte_en.json', 'Dateibaum: ' + baum.join(', '));
   await p.evaluate(() => [...document.querySelectorAll('#ed-dateien button.ordner')].find(b => b.textContent.includes('orte/')).click()); await p.waitForTimeout(200);   // auf dem Handy liegt der Editor hier noch verdeckt
   const zugeklappt = await p.$$eval('#ed-dateien button', L => L.map(b => b.title));
   pruefe(!zugeklappt.includes('orte/dorf.json') && zugeklappt.includes('allgemein/namen.json'), 'Ordner orte/ zugeklappt: ' + zugeklappt.join(', '));
@@ -225,7 +225,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     z.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
   });
   await p.waitForFunction(() => /gezogen\.abt/.test(document.getElementById('ed-dateien').textContent), null, { timeout: 30000 }).catch(() => {});
-  pruefe(await p.evaluate(() => ZIEHEN_SICHTBAR && monaco.editor.getEditors()[0].getModel()?.uri.path === '/gezogen.abt' && /gezogenen Datei/.test(monaco.editor.getEditors()[0].getValue())), 'Datei in den Editor gezogen, offen');
+  pruefe(await p.evaluate(() => ZIEHEN_SICHTBAR && monaco.editor.getEditors()[0].getModel()?.uri.path === '/skripte/gezogen.abt' && /gezogenen Datei/.test(monaco.editor.getEditors()[0].getValue())), 'Datei in den Editor gezogen, offen, in skripte/');
   await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 60000 }).catch(() => {});
 
   // 6. Bild in der Dateiliste: keins in der Vorlage, darum JSON öffnen
@@ -236,7 +236,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ed-zip')]);
   const ziel = path.join(BILDER, `editor_${HANDY ? 'handy' : 'pc'}_vorlage.zip`); await dl.saveAs(ziel);
   const inhalt = py(`import zipfile; z=zipfile.ZipFile(r'${ziel.replace(/\\/g, '/')}'); assert z.testzip() is None; print(sorted(z.namelist())); print(z.read('vorlage/start.abt').decode('utf-8').splitlines()[-1])`).toString();
-  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /vorlage\/pistole_klein\.png/.test(inhalt) && /vorlage\/gezogen\.abt/.test(inhalt) && /vorlage\/orte\/keller\.json/.test(inhalt) && /vorlage\/allgemein\/namen\.json/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
+  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /vorlage\/pistole_klein\.png/.test(inhalt) && /vorlage\/skripte\/gezogen\.abt/.test(inhalt) && /vorlage\/orte\/keller\.json/.test(inhalt) && /vorlage\/allgemein\/namen\.json/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
 
   // 8. Spiel läuft noch
   if (HANDY) { await p.click('#ed-zum-spiel'); await p.waitForTimeout(500); pruefe(await p.isVisible('#canvas') && !(await p.isVisible('#editor')), 'Handy: zurück zum Spiel'); }

@@ -41,7 +41,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 | `kürzel al_anfa` | Kürzel des Abenteuers, nur Kleinbuchstaben, Ziffern und `_`. Ohne die Zeile kommt es aus dem Titel: „Die Mühle am Schwarzbach“ wird `die_muehle_am_schwarzbach`. Siehe [Gegenstände über Abenteuer hinweg](gegenstaende-figuren.md#gegenstände-über-abenteuer-hinweg) |
 | `version 2` | Version des Abenteuers, ohne die Zeile 1. Siehe [Neue Version](spielstaende.md) |
 | `umstellung 2` | Block: bringt Spielstände der Version 1 auf Version 2 |
-| `lade "thorwal"` | lädt `thorwal.abt` aus demselben Ordner |
+| `lade "thorwal"` | lädt `skripte/thorwal.abt`, nur in `start.abt` |
 | `beginn ort, x, y, blick` | Anfang eines neuen Spiels auf einer Straße. Statt `x, y` geht auch eine [Marke](#marken) |
 | `beginn ort, x, y, blick, stunde, wochentag, tag, monat, jahr` | dazu die Zeit. Ohne sie 8 Uhr am ersten Tag des Originals |
 | `merker harun`, `merker preis = 5`, `merker tür[4] = 1, 2` | eigener Merker: eine Zahl, steht im Spielstand und ist nach dem Laden wieder da. Alles, was die Geschichte sich merken muss. Umbenennen braucht eine [Umstellung](spielstaende.md) |

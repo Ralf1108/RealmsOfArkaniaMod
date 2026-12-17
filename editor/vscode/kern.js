@@ -20,7 +20,7 @@ const STICHWORT = {
   dungeon: 'eigener Dungeon: `dungeon name "karte"` (Karte in karte.json)', bei: 'Block für ein Ereignis, also etwas, das im Spiel passiert: `bei zeit_tag`. Nach `bei ` zeigt Strg+Leertaste alle', stelle: 'Block beim Betreten eines Felds (Ort, Dungeon) oder nach Meilen (Weg), mit `einmal` nur beim ersten Mal',
   truhe: 'Truhe im Dungeon: `truhe ebene,x,y` oder `truhe marke`', gebäude: 'im Ort: läuft, bevor sich das Haus öffnet, `zurück 1` = die Gruppe bleibt draußen', ankunft: 'an der Kreuzung: beim Ankommen', schritt: 'im Dungeon: nach jedem Schritt',
   kampftext: 'im Dungeon: vor jedem Kampf, `kampftext (kampf)`', eingang: 'im Dungeon, Pflicht: `eingang ebene,x,y, blick`', ausgang: 'im Dungeon: wer das Feld betritt, verlässt den Dungeon', bilder: 'Wände im Dungeon (`holz`, `marmor`, `stein`), mit eigenen PNG: `bilder marmor ressourcen.wand`. Als Block darunter: wählt während des Spiels, auch im `ort`',
-  abblenden: 'im Dungeon: Bild beim Betreten langsam aufblenden', plan: 'im Ort: Stadtplan, `plan "datei"`', beginn: 'Anfang eines neuen Spiels: `beginn ort, x, y, blick`', lade: 'lädt eine weitere Datei: `lade "thorwal"` für thorwal.abt',
+  abblenden: 'im Dungeon: Bild beim Betreten langsam aufblenden', plan: 'im Ort: Stadtplan, `plan "datei"`', beginn: 'Anfang eines neuen Spiels: `beginn ort, x, y, blick`', lade: 'lädt eine weitere Datei: `lade "thorwal"` für skripte/thorwal.abt. Nur in start.abt',
   dsa_script: '**Pflicht**: Fassung der Sprache, `dsa_script 0.9`', abenteuer: '**Pflicht** in start.abt: `abenteuer "Titel"`', kürzel: 'kurzer Name des Abenteuers, etwa `kürzel al_anfa`. Darunter kennen andere Abenteuer seine Gegenstände. Ohne die Zeile kommt er aus dem Titel', version: 'Version des Abenteuers, ohne die Zeile 1', umstellung: 'Block: bringt alte Spielstände auf diese Version, `umstellung 2`',
   nutzt: '`nutzt intern`: erlaubt die inneren Befehle, ohne Zusage', ergänzt: 'baut auf einem anderen Abenteuer auf: `ergänzt "schicksalsklinge"`', inhalt: 'Inhalt einer Truhe: `inhalt kiste = gegenstände.seil, …`',
   gegenstand: 'eigener Gegenstand: `gegenstand name "Name im Spiel"`, darin `wie gegenstände.…`', kennt: 'Gegenstand eines anderen Abenteuers', begleiter: 'eigener Begleiter: `begleiter name "Name"`', monster: 'eigenes Monster: `monster name "Name"`',
@@ -56,8 +56,8 @@ function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien
   let namen = [], alle = [];
   try {
     alle = texte ? Object.keys(texte) : fs.readdirSync(ordner);
-    if (!texte) for (const u of ['orte', 'allgemein']) try { alle.push(...fs.readdirSync(path.join(ordner, u)).map(n => `${u}/${n}`)); } catch { /* fehlt */ }   // Karten in orte/, feste JSON-Dateien in allgemein/
-    namen = alle.filter(n => n.endsWith('.abt') && !n.includes('/')).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
+    if (!texte) for (const u of ['skripte', 'orte', 'allgemein']) try { alle.push(...fs.readdirSync(path.join(ordner, u)).map(n => `${u}/${n}`)); } catch { /* fehlt */ }   // weitere Skripte in skripte/, Karten in orte/, feste JSON-Dateien in allgemein/
+    namen = alle.filter(n => n.endsWith('.abt') && (!n.includes('/') || /^skripte\/[^/]+$/.test(n))).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
   for (const n of alle) {   // JSON-Dateien in orte/ und allgemein/: Zeilen für die Verweise, dazu texte_de.json, Übersetzungen und namen.json
     if (!/^(orte|allgemein)\/[^/]+\.json$/.test(n)) continue;   // nicht andere/ (Lösung, Tests) und meta/ (versionen, nutzung)
     let roh; try { roh = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'); } catch { continue; }
@@ -368,7 +368,7 @@ function textQuellen(info, L, datei, i, art, bind = {}, tiefe = 0, gesehen = new
     for (const [n, zz] of Object.entries(info.zeilen)) zz.forEach((s, j) => { if (j !== k && ruf.test(s.replace(/#.*$/, '')) && oben(zz, j) !== j) for (const x of textQuellen(info, L, n, j, art, {}, tiefe + 1, gesehen)) R.add(x); });
   }
   if (!R.size && art === 'text') {   // im Ort: die Textdatei der Stadt
-    const ort = B.ort || ((m = /^(\w+)\.abt$/.exec(datei)) && rechne('orte.' + m[1], {}, L));
+    const ort = B.ort || ((m = /(?:^|\/)(\w+)\.abt$/.exec(datei)) && rechne('orte.' + m[1], {}, L));
     if (ort) for (const o of ort) R.add(D('city_ltx') + o);
   }
   return [...R];
@@ -670,7 +670,7 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
 function definition(wort, zeile, info, wo) {   // wo: {datei, zeile ab 0} im Skript oder {json: 'orte/x.json'}, für Marken
   const mk = markeVon(wort, info, wo);
   if (mk) { if (!wo.json) return { datei: path.join(info.ordner, mk.karte), zeile: mk.marke.zeile }; const b = markeVerweise(info, mk).find(v => v.block) || (wo.zeile !== mk.marke.zeile - 1 && { datei: mk.karte, zeile: mk.marke.zeile }); return b ? { datei: path.join(info.ordner, b.datei), zeile: b.zeile } : null; }   // ohne Block: von "feld" zur Marke
-  const l = /^\s*lade\s+"([^"]+)"/.exec(zeile); if (l) return { datei: path.join(info.ordner, l[1] + '.abt'), zeile: 1 };
+  const l = /^\s*lade\s+"([^"]+)"/.exec(zeile); if (l) return { datei: path.join(info.ordner, 'skripte', l[1] + '.abt'), zeile: 1 };
   const t = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (t) { const e = tabelle(info, t[1]).get(ascii(t[2])); return e ? { datei: path.join(info.ordner, 'allgemein', TABELLE[ascii(t[1])]), zeile: e.zeile } : null; }
   const e = eigen(info, wort.split('.').pop()); return e ? { datei: path.join(info.ordner, e.datei), zeile: e.zeile } : null;
 }

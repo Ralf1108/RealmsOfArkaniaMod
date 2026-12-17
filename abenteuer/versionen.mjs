@@ -15,7 +15,7 @@ function stand(zeilen) {
   }
   return S;
 }
-function skripte(ordner) { return fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).map(f => [f, fs.readFileSync(path.join(ordner, f), 'utf8').replace(/\r/g, '')]); }
+function skripte(ordner) { return ['start.abt', ...(fs.existsSync(path.join(ordner, 'skripte')) ? fs.readdirSync(path.join(ordner, 'skripte')).filter(f => f.endsWith('.abt')).sort().map(f => 'skripte/' + f) : [])].filter(f => fs.existsSync(path.join(ordner, f))).map(f => [f, fs.readFileSync(path.join(ordner, f), 'utf8').replace(/\r/g, '')]); }
 /* was umstellung-Blöcke setzen und welche alten Namen alter_wert liest */
 function umstellungen(ordner) {
   const gesetzt = new Set(), gelesen = new Set(), entfaellt = new Set();

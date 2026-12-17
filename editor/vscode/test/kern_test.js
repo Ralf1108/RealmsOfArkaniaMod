@@ -26,13 +26,13 @@ pruef('Übersetzung in der Hilfe', /\*en:\* > The fire eye/.test(K.hilfe('texte.
 // Texte der Schicksalsklinge: welche Datei gilt wo (ohne Spieldaten prüfbar), der Text selbst nur mit SCHICK.DAT
 const sk = K.abenteuer(path.join(REPO, 'abenteuer/schicksalsklinge')), D = n => L.namen.dateien.find(x => x[0] === n)[1];
 const stelle = (d, s) => sk.zeilen[d].findIndex(z => z.includes(s));
-pruef('text2 in Phexcaer: über den Aufruf im Sondergebäude', K.textQuellen(sk, L, 'phexcaer.abt', stelle('phexcaer.abt', 'text2(14)'), 'text2').join() === String(D('phex1_ltx')));
-pruef('text2 in Thorwal, Haus 35: wahl(haus < 41, …)', K.textQuellen(sk, L, 'handlung.abt', stelle('handlung.abt', 'text2(70)'), 'text2').join() === String(D('thorwal1_ltx')));
-pruef('text2 im Reiseereignis 53: FEATURE3', K.textQuellen(sk, L, 'reise_053_066.abt', stelle('reise_053_066.abt', 'text2('), 'text2').join() === String(D('feature3_ltx')));
-pruef('text im Dungeon 1', K.textQuellen(sk, L, 'dng01_totenschiff.abt', stelle('dng01_totenschiff.abt', 'ausgabe text('), 'text').join() === String(D('dngs_dtx') + 1));
-pruef('text2 nach pause_traveling: WILD.LTX', K.textQuellen(sk, L, 'reise_begegnungen.abt', stelle('reise_begegnungen.abt', 'frage_pflicht(text2(0)'), 'text2').join() === String(D('wild_ltx')));
-pruef('spieltext: TEXT.LTX', K.textQuellen(sk, L, 'dng01_totenschiff.abt', 0, 'spieltext').join() === String(D('text_ltx')));
-const daten = K.spielDatenAus(), z14 = '  antwort = frage_pflicht(text2(14), text2(15))'; ht = K.hilfe('14', z14, sk, L, { datei: 'phexcaer.abt', zeile: stelle('phexcaer.abt', 'text2(14)'), spalte: z14.indexOf('14') });
+pruef('text2 in Phexcaer: über den Aufruf im Sondergebäude', K.textQuellen(sk, L, 'skripte/phexcaer.abt', stelle('skripte/phexcaer.abt', 'text2(14)'), 'text2').join() === String(D('phex1_ltx')));
+pruef('text2 in Thorwal, Haus 35: wahl(haus < 41, …)', K.textQuellen(sk, L, 'skripte/handlung.abt', stelle('skripte/handlung.abt', 'text2(70)'), 'text2').join() === String(D('thorwal1_ltx')));
+pruef('text2 im Reiseereignis 53: FEATURE3', K.textQuellen(sk, L, 'skripte/reise_053_066.abt', stelle('skripte/reise_053_066.abt', 'text2('), 'text2').join() === String(D('feature3_ltx')));
+pruef('text im Dungeon 1', K.textQuellen(sk, L, 'skripte/dng01_totenschiff.abt', stelle('skripte/dng01_totenschiff.abt', 'ausgabe text('), 'text').join() === String(D('dngs_dtx') + 1));
+pruef('text2 nach pause_traveling: WILD.LTX', K.textQuellen(sk, L, 'skripte/reise_begegnungen.abt', stelle('skripte/reise_begegnungen.abt', 'frage_pflicht(text2(0)'), 'text2').join() === String(D('wild_ltx')));
+pruef('spieltext: TEXT.LTX', K.textQuellen(sk, L, 'skripte/dng01_totenschiff.abt', 0, 'spieltext').join() === String(D('text_ltx')));
+const daten = K.spielDatenAus(), z14 = '  antwort = frage_pflicht(text2(14), text2(15))'; ht = K.hilfe('14', z14, sk, L, { datei: 'skripte/phexcaer.abt', zeile: stelle('skripte/phexcaer.abt', 'text2(14)'), spalte: z14.indexOf('14') });
 if (daten) pruef('Text aus SCHICK.DAT', /PHEX1\.LTX/.test(ht) && /STADTHAUS/.test(ht), ht);
 else pruef('ohne SCHICK.DAT ein Hinweis', /Spielordner/.test(ht), ht);
 
@@ -126,7 +126,7 @@ h = K.hilfe('wenn', '  wenn a', vorlage, L); pruef('Hilfe Stichwort', h && h.inc
 
 // Definition
 let d = K.definition('witwe', '  witwe "a"', vorlage); pruef('Definition Funktion', d && d.datei.endsWith('start.abt') && d.zeile > 1, d);
-d = K.definition('', 'lade "thorwal"', vorlage); pruef('Definition lade', d && d.datei.endsWith('thorwal.abt'));
+d = K.definition('', 'lade "thorwal"', vorlage); pruef('Definition lade', d && d.datei.endsWith(path.join('skripte', 'thorwal.abt')));
 const sued = K.abenteuer(path.join(REPO, 'abenteuer/suedweg'));
 pruef('Orte und Wege über Dateien', sued.eigene.some(e => e.art === 'ort') && sued.eigene.some(e => e.art === 'weg'), sued.eigene.map(e => e.art + ' ' + e.name));
 

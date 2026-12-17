@@ -9,7 +9,7 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 | Datei | Inhalt |
 |---|---|
 | `start.abt` | **Pflicht**, der Einstieg: Fassung, Titel, Beginn. Kleine Abenteuer stehen ganz darin |
-| weitere `*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"` |
+| `skripte/*.abt` | Teile größerer Abenteuer. `start.abt` lädt sie mit `lade "name"`, oben liegt nur `start.abt` |
 | `orte/*.json` | Stadtpläne und Dungeonkarten, siehe [daten.md](daten.md). Der Name ist frei, `plan "dorf"` liest `orte/dorf.json` |
 | `allgemein/texte_de.json`, `allgemein/texte_en.json` … | freiwillig: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
 | `allgemein/namen.json` | freiwillig: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
@@ -21,7 +21,7 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 | `meta/nutzung.json` | schreibt das Werkzeug: wie oft das Abenteuer Talente, Zauber und Eigenschaften nennt, siehe [Talente und Zauber zählen](talente.md). Nicht von Hand ändern |
 | `andere/loesung.json`, `andere/test.json` | freiwillig: Lösung und Tests zum automatischen [Durchspielen](testen.md#durchspielen). Das Spiel liest sie nicht |
 
-Die Ordner sind fest: Karten nur in `orte/`, Texte, Namen, Ressourcen und Kämpfe nur in `allgemein/`, Lösung und Tests in `andere/`, in `meta/` schreiben die Werkzeuge. Liegt eine Datei am falschen Ort, sagt die Prüfung, wohin sie gehört. Die `.abt`-Dateien liegen oben im Ordner des Abenteuers.
+Die Ordner sind fest: weitere Skripte nur in `skripte/`, Karten nur in `orte/`, Texte, Namen, Ressourcen und Kämpfe nur in `allgemein/`, Lösung und Tests in `andere/`, in `meta/` schreiben die Werkzeuge. Liegt eine Datei am falschen Ort, sagt die Prüfung, wohin sie gehört. Oben im Ordner des Abenteuers liegt nur `start.abt`.
 
 Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles beim Start und nennt Fehler mit Datei und Zeile.
 
@@ -298,8 +298,8 @@ Wird `start.abt` zu lang, teilst du sie auf:
 dsa_script 0.9
 abenteuer "Der Südweg"
 
-lade "thorwal"          # thorwal.abt
-lade "flomersheim"      # flomersheim.abt
+lade "thorwal"          # skripte/thorwal.abt
+lade "flomersheim"      # skripte/flomersheim.abt
 ```
 
 - Fassung, `nutzt`, Titel, `version`, `ergänzt` und `lade` stehen hier und gelten für alle Dateien.

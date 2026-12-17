@@ -7,7 +7,7 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:101"
+    "start.abt:102"
    ]
   },
   "sinnesschaerfe": {
@@ -16,7 +16,7 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:77"
+    "start.abt:78"
    ]
   }
  },
@@ -28,10 +28,10 @@
     "zauberprobe": 1
    },
    "stellen": [
-    "start.abt:138",
-    "start.abt:141",
+    "start.abt:139",
     "start.abt:142",
-    "start.abt:148"
+    "start.abt:143",
+    "start.abt:149"
    ]
   }
  },

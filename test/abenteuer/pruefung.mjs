@@ -6,7 +6,7 @@ const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei,
 const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF;
 // Wo eine Datei im Abenteuer liegt, wie in Nativ/abenteuer/daten.c (daten_ordner): Namen ohne Ordner bekommen ihn hier
 const ORDNER = { namen: 'allgemein', ressourcen: 'allgemein', kaempfe: 'allgemein', loesung: 'andere', test: 'andere', versionen: 'meta', nutzung: 'meta' };
-const IM = n => n.includes('/') || !n.endsWith('.json') ? n : `${/^texte_/.test(n) ? 'allgemein' : ORDNER[n.slice(0, -5)] ?? 'orte'}/${n}`;
+const IM = n => n.includes('/') ? n : n.endsWith('.abt') ? (n === 'start.abt' ? n : 'skripte/' + n) : !n.endsWith('.json') ? n : `${/^texte_/.test(n) ? 'allgemein' : ORDNER[n.slice(0, -5)] ?? 'orte'}/${n}`;
 const OHNE_ORDNER = t => t?.replace(/(^|[\s(„"])(orte|allgemein|andere|meta)\//gm, '$1');   // Meldungen vergleichen wie früher, wenn die Erwartung keinen Ordner nennt
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
 const MU = (datei, ...tausch) => ({ von: 'muehle', datei, tausch });
@@ -50,14 +50,16 @@ const FAELLE = [
   ['nur start.abt', nur(KOPF), GUT],
   ['zweite Datei', nur(KOPF + 'lade "zwei"\nbei zeit_tag\n  probe()\n', { 'zwei.abt': 'funktion probe()\n  zurück 1\n' }), GUT],
   ['gleiche Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'dsa_script 0.9\n' }), GUT],
-  ['andere Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': '# zwei\ndsa_script 1.0\n' }), F + 'zwei.abt, Zeile 2: Hier steht dsa_script 1.0, in start.abt aber 0.9. Alle Dateien eines Abenteuers brauchen dieselbe Fassung'],
+  ['andere Fassung', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': '# zwei\ndsa_script 1.0\n' }), F + 'skripte/zwei.abt, Zeile 2: Hier steht dsa_script 1.0, in start.abt aber 0.9. Alle Dateien eines Abenteuers brauchen dieselbe Fassung'],
   ['Fassung nur in der zweiten', nur('abenteuer "Probe"\nlade "zwei"\n', { 'zwei.abt': 'dsa_script 0.9\n' }), F + 'start.abt, Zeile 1: Im Abenteuer fehlt die Zeile, mit welcher Fassung es arbeitet. Schreib dsa_script 0.9'],
   ['unbekannte Fassung', nur('dsa_script 9.0\nabenteuer "Probe"\n'), F + 'start.abt, Zeile 1: Das Abenteuer braucht dsa_script 9.0, dieses Spiel kann'],
-  ['Datei fehlt', nur(KOPF + 'lade "fehlt"\n'), F + 'start.abt, Zeile 5: fehlt.abt gibt es nicht'],
-  ['doppelt', nur(KOPF + 'lade "zwei"\nlade "zwei"\n', { 'zwei.abt': '' }), F + 'start.abt, Zeile 6: zwei.abt ist schon geladen'],
-  ['lade in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'lade "drei"\n' }), F + 'zwei.abt, Zeile 1: lade steht nur in start.abt'],
-  ['Schreibfehler in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'bei zeit_tag\n  unsinn 5\n' }), F + 'zwei.abt, Zeile 2: unbekannt: unsinn'],
-  ['nicht geladen', nur(KOPF, { 'drei.abt': 'funktion drei\nende\n' }), H + 'drei.abt: wird nicht geladen, in start.abt fehlt lade "drei"'],
+  ['Datei fehlt', nur(KOPF + 'lade "fehlt"\n'), F + 'start.abt, Zeile 5: skripte/fehlt.abt gibt es nicht'],
+  ['doppelt', nur(KOPF + 'lade "zwei"\nlade "zwei"\n', { 'zwei.abt': '' }), F + 'start.abt, Zeile 6: skripte/zwei.abt ist schon geladen'],
+  ['lade in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'lade "drei"\n' }), F + 'skripte/zwei.abt, Zeile 1: lade steht nur in start.abt'],
+  ['Schreibfehler in der zweiten', nur(KOPF + 'lade "zwei"\n', { 'zwei.abt': 'bei zeit_tag\n  unsinn 5\n' }), F + 'skripte/zwei.abt, Zeile 2: unbekannt: unsinn'],
+  ['nicht geladen', nur(KOPF, { 'drei.abt': 'funktion drei\nende\n' }), H + 'skripte/drei.abt: wird nicht geladen, in start.abt fehlt lade "drei"'],
+  ['Skript oben statt in skripte/', { neu: { 'start.abt': KOPF, 'zwei.abt': 'funktion zwei\n  zurück 1\n' }, wie_geschrieben: true }, H + 'zwei.abt: oben liest das Spiel nur start.abt, weitere Skripte gehören nach skripte/'],
+  ['lade, Datei liegt oben', { neu: { 'start.abt': KOPF + 'lade "zwei"\n', 'zwei.abt': '' }, wie_geschrieben: true }, F + 'start.abt, Zeile 5: skripte/zwei.abt fehlt, zwei.abt liegt oben und gehört nach skripte/'],
   ['nicht geladen, nur Kommentare', nur(KOPF, { 'notizen.abt': '# nur Notizen\n\n# monster.oger\n' }), GUT],
   ['kein Beginn', nur('dsa_script 0.9\nabenteuer "Probe"\n'), H + 'start.abt: wo das Abenteuer beginnt, steht nirgends'],
   ['Datei ohne Zeile', nur(KOPF, { 'wald.json': '{}' }), H + 'wald.json: keine Zeile im Skript nennt diese Datei'],
@@ -106,7 +108,7 @@ const FAELLE = [
   ['kennt das eigene Kürzel', nur(K11 + 'kürzel probe\nkennt probe.feuerauge "Feuerauge"\n  wie gegenstände.kristall\n'), F + 'start.abt, Zeile 6: kennt probe.feuerauge: das ist das Kürzel dieses Abenteuers, eigene Gegenstände entstehen mit gegenstand'],
   ['kennt ohne wie', nur(K11 + 'kennt al_anfa.feuerauge "Feuerauge"\n  benutzbar\n'), F + 'start.abt, Zeile 5: gegenstaende.al_anfa.feuerauge: es fehlt die Zeile wie, zum Beispiel wie gegenstände.seil. Von ihm kommen Bild und Art'],
   ['kürzel falsch', nur(K11 + 'kürzel Al-Anfa\n'), F + 'start.abt, Zeile 5: kürzel: nur Kleinbuchstaben ohne Umlaute, Ziffern und _'],
-  ['kürzel in der zweiten Datei', nur(K11 + 'lade "zwei"\n', { 'zwei.abt': 'kürzel probe\n' }), F + 'zwei.abt, Zeile 1: kürzel steht nur in start.abt und gilt für alle Dateien'],
+  ['kürzel in der zweiten Datei', nur(K11 + 'lade "zwei"\n', { 'zwei.abt': 'kürzel probe\n' }), F + 'skripte/zwei.abt, Zeile 1: kürzel steht nur in start.abt und gilt für alle Dateien'],
   ['voller Name eines eigenen Gegenstands', nur(K11 + 'kürzel probe\ngegenstand stein "Stein"\n  wie gegenstände.kristall\nbei zeit_tag\n  gib gegenstände.probe.stein\n  gib gegenstände.stein\n'), GUT],
   ['Gegenstandsbild', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\n  icon ressourcen.stein\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"stein": "stein.png"}', 'stein.png': png(16, 16, 40) }), GUT],
   ['Gegenstandsbild zu groß', nur(K11 + 'gegenstand stein "Stein"\n  wie gegenstände.kristall\n  icon ressourcen.stein\nbei zeit_tag\n  gib gegenstände.stein\n', { 'ressourcen.json': '{"stein": "stein.png"}', 'stein.png': png(24, 24) }), F + 'stein.png: ist 24 x 24 groß, ein Gegenstandsbild muss 16 x 16 sein'],

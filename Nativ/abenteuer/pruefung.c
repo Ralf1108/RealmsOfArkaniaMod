@@ -411,7 +411,7 @@ static void stadtbilder(const char *ordner)
 	}
 	if (!(d = opendir(ordner))) return;
 	while ((e = readdir(d))) {
-		if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle") || !strcmp(e->d_name, "orte") || !strcmp(e->d_name, "allgemein") || !strcmp(e->d_name, "andere") || !strcmp(e->d_name, "meta")) continue;	/* die festen Ordner prueft dateien() */
+		if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle") || !strcmp(e->d_name, "orte") || !strcmp(e->d_name, "allgemein") || !strcmp(e->d_name, "andere") || !strcmp(e->d_name, "meta") || !strcmp(e->d_name, "skripte")) continue;	/* die festen Ordner prueft dateien() */
 		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name);
 		if ((s = opendir(pfad))) { closedir(s); if (!wandsatz(ordner, e->d_name) && !ressourcenordner(ordner, e->d_name)) ein_satz(ordner, e->d_name); }
 	}
@@ -428,7 +428,7 @@ static void json_dateien(const char *ordner, const char *u)
 		const char *const n = e->d_name, *const p = strrchr(n, '.'); const struct skript_ort *ort; const char *w; int da = 0; char name[80]; struct skript_quelle q;
 		if (n[0] == '.') continue;
 		snprintf(z, sizeof(z), "%s/%.50s", u, n); q.datei = z; q.zeile = 0;
-		if (!p || !gleich(p, ".json")) { hinweis(q, "hier liest das Spiel nur JSON-Dateien. Bilder gehören nach bilder/, Skripte (.abt) in den Ordner des Abenteuers"); continue; }
+		if (!p || !gleich(p, ".json")) { hinweis(q, "hier liest das Spiel nur JSON-Dateien. Bilder gehören nach bilder/, Skripte (.abt) nach skripte/, nur start.abt bleibt oben"); continue; }
 		snprintf(name, sizeof(name), "%.*s", (int)(p - n), n);
 		if (strcmp(w = daten_ordner(name), u)) { hinweis(q, !strcmp(w, "orte") ? "hier liest das Spiel nur texte_*.json, namen.json, ressourcen.json und kaempfe.json (allgemein/), loesung.json und test.json (andere/), versionen.json und nutzung.json (meta/). Karten gehören nach orte/" : "gehört nach %s/", w); continue; }
 		if (strcmp(u, "orte")) continue;

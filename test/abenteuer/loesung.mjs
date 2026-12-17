@@ -6,10 +6,11 @@ import fs from 'node:fs'; import path from 'node:path';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const HANDLUNG = ['übernimm', 'geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2, ausspielen: -1 };
 
+const skriptDateien = o => ['start.abt', ...(fs.existsSync(`${o}/skripte`) ? fs.readdirSync(`${o}/skripte`).filter(f => f.endsWith('.abt')).sort().map(f => 'skripte/' + f) : [])].filter(f => fs.existsSync(`${o}/${f}`));   // start.abt oben, alle weiteren in skripte/
 /* Zeilen mit Anweisungen, die kein Weg erreicht hat. Angaben wie eingang oder plan zählen nicht */
 const ANGABE = /^(sonst$|gelände |begegnungen |überfälle |tempo |über |stelle |gebäude |gebaeude |truhe |eingang |ausgang |plan |von |länge |laenge |kampftext\b|ankunft|schritt$|bilder |abblenden|schloss |öffnen\b|oeffnen\b|falle\b|beute$|inhalt |proviant |geld \d|ap \d+$|wiederhole$|nichts$|bis |abbruch$|weiter$)/;
 function unerreicht(ordner, erreicht) {
-  return fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).flatMap(f => {
+  return skriptDateien(ordner).flatMap(f => {
     let kampf = -1; const z = fs.readFileSync(`${ordner}/${f}`, 'utf8').split('\n').flatMap((t, i) => { const tief = t.search(/\S/); if (tief < 0) return []; if (tief <= kampf) kampf = -1; if (/^(\s*kampftext\b|bei neues_spiel|gegenstand |kennt |monster |begleiter )/.test(t)) kampf = tief; if (kampf >= 0) return []; /* Kämpfe finden hier nicht statt, der Anfang läuft vor dem ersten Schritt, Gegenstände, kennt, Monster und Begleiter sind nur Angaben */ const a = t.replace(/\s#[^"]*$/, '').trim(); return /^\s/.test(t) && a && a[0] !== '#' && !ANGABE.test(a) && !erreicht.has(`${f}:${i + 1}`) ? [i + 1] : []; }), r = [];
     for (const n of z) if (r.length && r.at(-1)[1] === n - 1) r.at(-1)[1] = n; else r.push([n, n]);
     return r.length ? [`  ${f}: Zeile ${r.map(([a, b]) => a === b ? a : `${a}–${b}`).join(', ')}`] : [];
@@ -92,7 +93,7 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
     throw new Error(`Frage ohne Antwort. In loesung.json fehlt bei diesem Schritt antworte: {"Teil der Frage": "Teil der Antwort"}\n  ${kopf} ${JSON.stringify(liste)}`);
   };
   M.eintippen = kopf => { kopf = klar(kopf); const k = Object.keys(antworten).find(k => kopf.includes(k)); if (!k && /SPIELSTAND/.test(kopf)) return 'TEST'; if (!k && /SEHR ERSCHÖPFT/.test(kopf)) return ''; if (!k) throw new Error('Eingabe ohne Antwort: ' + kopf); log.push(kopf, '  > ' + antworten[k]); return String(antworten[k]).toUpperCase().replace(/[ÄÖÜ]/g, c => ({ Ä: '\x8e', Ö: '\x99', Ü: '\x9a' })[c]); };
-  M.titel = fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).map(f => fs.readFileSync(`${ordner}/${f}`, 'utf8').match(/^abenteuer "(.*)"/m)?.[1]).find(Boolean).toUpperCase();
+  M.titel = skriptDateien(ordner).map(f => fs.readFileSync(`${ordner}/${f}`, 'utf8').match(/^abenteuer "(.*)"/m)?.[1]).find(Boolean).toUpperCase();
   const wert = n => { const p = M.stringToNewUTF8(n); return M._spiel_wert(p); };
   const wo = () => [wert('ebene'), wert('x'), wert('y')], feld = (x, y) => M.HEAPU8[M._spiel_karte() + y * 16 + x] >> 4;
   const drehe = r => { for (let i = 0; i < 4 && wert('blick') !== r; i++) M._spiel_tun(0, (r - wert('blick') + 4) % 4 === 3 ? LINKS : RECHTS); };
@@ -104,7 +105,7 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
   }
   let text = '';
   /* Nach jedem Schritt speichern und laden: Ort, Karte und alle eigenen Merker müssen danach gleich sein */
-  const MERKER = fs.readdirSync(ordner).filter(f => f.endsWith('.abt')).flatMap(f => [...fs.readFileSync(`${ordner}/${f}`, 'utf8').matchAll(/^merker\s+([^\s=\[]+)\s*(?:=\s*[-\w.]+\s*)?(?:#.*)?$/gm)].map(m => m[1]));
+  const MERKER = skriptDateien(ordner).flatMap(f => [...fs.readFileSync(`${ordner}/${f}`, 'utf8').matchAll(/^merker\s+([^\s=\[]+)\s*(?:=\s*[-\w.]+\s*)?(?:#.*)?$/gm)].map(m => m[1]));
   const zustand = () => ({ ort: [wert('ort'), wert('dungeon_nr'), ...wo(), wert('blick')], karte: [...M.HEAPU8.slice(M._spiel_karte(), M._spiel_karte() + 512)], merker: MERKER.map(m => wert(m)) });
   const speichern_laden = () => {
     const vor = zustand(), l = log.length; M._spiel_tun(1, 0);

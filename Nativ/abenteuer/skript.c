@@ -1568,13 +1568,22 @@ static int nur_kommentar(const char *ordner, const char *n)	/* nur Kommentare un
 	fclose(f);
 	return leer;
 }
+static int skripte_zaehlen(const char *ordner)	/* .abt oben und in skripte/ */
+{
+	char p[600]; DIR *d; struct dirent *e; int n = 0, k;
+	for (k = 0; k < 2; k++) {
+		snprintf(p, sizeof(p), k ? "%s/skripte" : "%s", ordner);
+		if (!(d = opendir(p))) continue;
+		while ((e = readdir(d))) n += ist_skript(e->d_name);
+		closedir(d);
+	}
+	return n;
+}
 int skript_ordner(const char *ordner, char *ergaenzt, size_t platz)
 {
-	DIR *d = opendir(ordner); struct dirent *e; int n = 0, z = 0; char *t; const char *p;
+	int n = skripte_zaehlen(ordner), z = 0; char *t; const char *p;
 
-	ergaenzt[0] = 0; if (!d) return 0;
-	while ((e = readdir(d))) n += ist_skript(e->d_name);
-	closedir(d);
+	ergaenzt[0] = 0; if (!n) return 0;
 	if ((t = dateiinhalt(ordner, "start.abt"))) { p = t; if (!kopfzeile(&p, "ergänzt", ergaenzt, platz, &z)) { p = t; kopfzeile(&p, "ergaenzt", ergaenzt, platz, &z); } free(t); }
 	return n;
 }
@@ -1582,16 +1591,17 @@ int skript_lade_ordner(const char *ordner)
 {
 	DIR *d; struct dirent *e; char *namen[256], *texte_[256], z[60], name[70]; const char *p; int n = 0, i, zl = 0, gut = 1, da = 0;
 
-	if (!(d = opendir(ordner))) return 0;
-	while ((e = readdir(d))) da += ist_skript(e->d_name);
-	closedir(d); if (!da) return 0;
+	if (!(da = skripte_zaehlen(ordner))) return 0;
 	if (!(texte_[0] = dateiinhalt(ordner, "start.abt"))) { strcpy(meldung, "start.abt fehlt. Dort beginnt jedes Abenteuer"); fprintf(stderr, "Skript: %s\n", meldung); return -1; }
 	namen[n++] = kopie("start.abt", 9);
 	for (p = texte_[0]; gut && kopfzeile(&p, "lade", z, sizeof(z), &zl); ) {
-		snprintf(name, sizeof(name), "%s.abt", z);
+		snprintf(name, sizeof(name), "skripte/%s.abt", z);	/* weitere Skripte liegen in skripte/, oben nur start.abt */
 		for (i = 0; i < n; i++) if (!strcmp(namen[i], name)) { snprintf(meldung, sizeof(meldung), "start.abt, Zeile %d: %s ist schon geladen", zl, name); gut = 0; }
 		if (gut && n == 256) { strcpy(meldung, "zu viele Skriptdateien"); gut = 0; }
-		if (gut && !(texte_[n] = dateiinhalt(ordner, name))) { snprintf(meldung, sizeof(meldung), "start.abt, Zeile %d: %s gibt es nicht", zl, name); gut = 0; }
+		if (gut && !(texte_[n] = dateiinhalt(ordner, name))) {
+			char *oben = dateiinhalt(ordner, name + 8);
+			snprintf(meldung, sizeof(meldung), oben ? "start.abt, Zeile %d: %s fehlt, %s liegt oben und gehört nach skripte/" : "start.abt, Zeile %d: %s gibt es nicht", zl, name, name + 8); free(oben); gut = 0;
+		}
 		if (gut) namen[n++] = kopie(name, (int)strlen(name));
 	}
 	if (gut) { const char *f = daten_ressourcen(ordner); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); gut = 0; } }
@@ -1616,9 +1626,20 @@ int skript_lade_ordner(const char *ordner)
 		if (gut) for (i = 0; i < textname_n; i++) if (textnamen[i].ordner == textordner_n - 1 && !textnamen[i].benutzt) { struct skript_quelle s; s.datei = textdatei[textnamen[i].art]; s.zeile = textnamen[i].zeile; pruefung_hinweis(s, "%s%s wird nirgends benutzt", textvorsatz[textnamen[i].art], textnamen[i].name); }
 	}
 	if (gut) { const char *f = daten_gegenstandsbilder(); if (f) { snprintf(meldung, sizeof(meldung), "%s", f); fprintf(stderr, "Skript: %s\n", meldung); gut = 0; } }
-	if (gut && (d = opendir(ordner))) {	/* vergessen? */
-		while ((e = readdir(d))) if (ist_skript(e->d_name)) { for (i = 0; i < n && strcmp(namen[i], e->d_name); i++) { } if (i == n && !nur_kommentar(ordner, e->d_name)) { struct skript_quelle s; s.datei = e->d_name; s.zeile = 0; pruefung_hinweis(s, "wird nicht geladen, in start.abt fehlt lade \"%.*s\"", (int)strlen(e->d_name) - 4, e->d_name); } }
+	if (gut && (d = opendir(ordner))) {	/* oben nur start.abt */
+		while ((e = readdir(d))) if (ist_skript(e->d_name) && strcmp(e->d_name, "start.abt")) { struct skript_quelle s; s.datei = e->d_name; s.zeile = 0; pruefung_hinweis(s, "oben liest das Spiel nur start.abt, weitere Skripte gehören nach skripte/"); }
 		closedir(d);
+	}
+	if (gut) {	/* vergessen? */
+		char pfad[600]; snprintf(pfad, sizeof(pfad), "%s/skripte", ordner);
+		if ((d = opendir(pfad))) {
+			while ((e = readdir(d))) if (ist_skript(e->d_name)) {
+				char voll[300]; snprintf(voll, sizeof(voll), "skripte/%s", e->d_name);
+				for (i = 0; i < n && strcmp(namen[i], voll); i++) { }
+				if (i == n && !nur_kommentar(ordner, voll)) { struct skript_quelle s; s.datei = voll; s.zeile = 0; pruefung_hinweis(s, "wird nicht geladen, in start.abt fehlt lade \"%.*s\"", (int)strlen(e->d_name) - 4, e->d_name); }
+			}
+			closedir(d);
+		}
 	}
 	for (i = 0; i < n; i++) { free(namen[i]); free(texte_[i]); }
 	return gut ? n : -1;
