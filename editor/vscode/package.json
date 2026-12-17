@@ -2,7 +2,7 @@
  "name": "dsa-script",
  "displayName": "DSA Script (inoffizielles Fanprojekt)",
  "description": "Schreib dein eigenes Abenteuer für „Das Schwarze Auge: Die Schicksalsklinge“ (1992). Mit fertiger Vorlage, Hilfe samt Beispielen und dem Spiel daneben: speichern, und die Änderung ist drin. Inoffizielles Fanprojekt, das Originalspiel brauchst du dazu.",
- "version": "0.6.0",
+ "version": "0.6.1",
  "publisher": "realms-of-arkania-mod",
  "private": true,
  "license": "GPL-3.0-or-later",
@@ -26,6 +26,7 @@
    { "command": "dsaScript.pruefen", "title": "Abenteuer prüfen", "category": "DSA Script", "icon": "$(check)" },
    { "command": "dsaScript.spielordnerWaehlen", "title": "Spielordner wählen (SCHICK.DAT, SCHICKM.EXE)", "category": "DSA Script", "icon": "$(folder)" },
    { "command": "dsaScript.beispielOeffnen", "title": "Beispiel öffnen …", "category": "DSA Script", "icon": "$(library)" },
+   { "command": "dsaScript.alsZip", "title": "Abenteuer als ZIP packen", "category": "DSA Script", "icon": "$(file-zip)" },
    { "command": "dsaScript.einfuehrung", "title": "Einführung öffnen", "category": "DSA Script", "icon": "$(mortar-board)" },
    { "command": "dsaScript.anleitung", "title": "Anleitung öffnen (im Browser)", "category": "DSA Script", "icon": "$(book)" }
   ],
@@ -41,16 +42,18 @@
     { "command": "dsaScript.anleitung", "when": "dsaScript.imAbenteuer", "group": "1_dsa@1" },
     { "command": "dsaScript.einfuehrung", "when": "dsaScript.imAbenteuer", "group": "1_dsa@2" },
     { "command": "dsaScript.neuesAbenteuer", "when": "dsaScript.imAbenteuer", "group": "1_dsa@3" },
-    { "command": "dsaScript.spielordnerWaehlen", "when": "dsaScript.imAbenteuer", "group": "1_dsa@4" }
+    { "command": "dsaScript.spielordnerWaehlen", "when": "dsaScript.imAbenteuer", "group": "1_dsa@4" },
+    { "command": "dsaScript.alsZip", "when": "dsaScript.imAbenteuer", "group": "1_dsa@0" }
    ]
   },
   "walkthroughs": [{
-   "id": "einstieg", "title": "Dein erstes DSA-Abenteuer", "description": "In fünf Schritten von der Vorlage zum laufenden Spiel.",
+   "id": "einstieg", "title": "Dein erstes DSA-Abenteuer", "description": "In sechs Schritten von der Vorlage zum fertigen Abenteuer.",
    "steps": [
     { "id": "spielordner", "title": "Zeig VS Code dein Spiel", "description": "Du brauchst die Schicksalsklinge in der deutschen Fassung, zum Beispiel von GOG. Liegt sie im üblichen Ordner von GOG, ist dieser Schritt schon erledigt.\n[Spielordner wählen](command:dsaScript.spielordnerWaehlen)\nNoch kein Spiel? [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2)", "media": { "markdown": "einfuehrung/spielordner.md" }, "completionEvents": ["onContext:dsaScript.spielGefunden"] },
     { "id": "neu", "title": "Leg dein Abenteuer an", "description": "Du gibst nur den Titel ein. Die Vorlage bringt ein Dorf, einen Auftrag und einen Keller mit, alles zum Umbauen.\n[Neues Abenteuer anlegen](command:dsaScript.neuesAbenteuer)\nErst mal nur ansehen? [Beispiel öffnen](command:dsaScript.beispielOeffnen)", "media": { "markdown": "einfuehrung/neu.md" }, "completionEvents": ["onContext:dsaScript.imAbenteuer"] },
     { "id": "spielen", "title": "Spiel es", "description": "Öffne start.abt und drücke F5 oder oben rechts ▶. Das Spiel öffnet sich in einem eigenen Fenster.\n[Spiel starten](command:dsaScript.spielStarten)", "media": { "markdown": "einfuehrung/spielen.md" }, "completionEvents": ["onContext:dsaScript.spielLaeuft"] },
     { "id": "aendern", "title": "Ändere etwas und speichere", "description": "Lass das Spiel offen, ändere einen Text und drücke Strg+S. Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.", "media": { "markdown": "einfuehrung/aendern.md" }, "completionEvents": ["onContext:dsaScript.gespeichert"] },
+    { "id": "weitergeben", "title": "Pack es ein und gib es weiter", "description": "Ein Klick macht aus deinem Abenteuer eine ZIP-Datei. Damit spielst du es im Browser oder gibst es Freunden.\n[Abenteuer als ZIP packen](command:dsaScript.alsZip)", "media": { "markdown": "einfuehrung/weitergeben.md" }, "completionEvents": ["onContext:dsaScript.gepackt"] },
     { "id": "hilfe", "title": "Lass dir helfen", "description": "Maus über ein Wort: Erklärung mit Beispiel. Strg+Leertaste: was hier möglich ist.\n[Erste Schritte lesen](https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/erste-schritte.md)", "media": { "markdown": "einfuehrung/hilfe.md" }, "completionEvents": ["onLink:https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/erste-schritte.md"] }
    ]
   }],

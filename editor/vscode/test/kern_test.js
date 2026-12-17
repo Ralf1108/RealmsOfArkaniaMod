@@ -130,6 +130,13 @@ pruef('Repo zum Ordner', K.repoVon(path.join(REPO, 'abenteuer/vorlage')) === REP
   const b = N.beispiel(path.join(REPO, 'abenteuer/muehle'), tmp); fs.writeFileSync(path.join(b, 'start.abt'), 'meins'); N.beispiel(path.join(REPO, 'abenteuer/muehle'), tmp);
   pruef('Beispiel: kopiert, eine geänderte Kopie bleibt', fs.existsSync(path.join(b, 'texte_de.json')) && fs.readFileSync(path.join(b, 'start.abt'), 'utf8') === 'meins', b);
   pruef('Neues Abenteuer: Titel geprüft', /gibt es schon/.test(N.pruefeTitel('Anjas Höhle', tmp)) && /Gib einen Titel/.test(N.pruefeTitel('?!', tmp)) && /Anführungszeichen/.test(N.pruefeTitel('a"b', tmp)) && N.pruefeTitel('Der Schatz', tmp) === null);
+  // als ZIP: von Python gelesen, also von fremder Hand geprüft
+  fs.mkdirSync(path.join(o, '.vscode')); fs.writeFileSync(path.join(o, '.vscode/settings.json'), '{}'); fs.mkdirSync(path.join(o, 'quelle')); fs.writeFileSync(path.join(o, 'quelle/roh.txt'), 'x');
+  fs.mkdirSync(path.join(o, 'bilder/wand'), { recursive: true }); fs.writeFileSync(path.join(o, 'bilder/wand/Höhle.png'), Buffer.from([1, 2, 3])); fs.writeFileSync(path.join(o, 'leer.txt'), '');
+  const P0 = require('../packe'); P0.packe(o); const z = P0.packe(o), aus = path.join(path.dirname(tmp), 'aus'), py = require('child_process').spawnSync('python', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; z.extractall(sys.argv[2])', z.datei, aus], { encoding: 'utf8' });
+  pruef('ZIP: liegt neben dem Ordner und ist heil', z.datei === o + '.zip' && py.status === 0, py.stderr);
+  const alle = fs.readdirSync(aus, { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => path.relative(aus, path.join(e.parentPath || e.path, e.name)).replace(/\\/g, '/'));
+  pruef('ZIP: Inhalt gleich, ohne .vscode und quelle', alle.length === z.anzahl && alle.includes('anjas_hoehle/bilder/wand/Höhle.png') && !alle.some(n => /vscode|quelle/.test(n)) && alle.every(n => fs.readFileSync(path.join(aus, n)).equals(fs.readFileSync(path.join(tmp, n)))), alle);
   fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
 }
 // package.json: jeder Befehl ist angemeldet, jede Seite der Einführung gibt es, ihre Knöpfe zeigen auf Befehle

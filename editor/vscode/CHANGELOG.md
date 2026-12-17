@@ -1,5 +1,9 @@
 # Neues in DSA Script für VS Code
 
+## 0.6.1 (17.12.2026)
+
+- Befehl „Abenteuer als ZIP packen“: prüft das Abenteuer und legt ein ZIP daneben, zum Spielen auf der Webseite und zum Weitergeben. Auch als neuer Schritt in der Einführung.
+
 ## 0.6.0 (17.12.2026)
 
 - **Läuft ohne Repo:** Prüfung, Vorlage, Beispiele und das Spielprogramm (Windows) sind in der fertigen `.vsix` enthalten. Git, Python, Node und Compiler braucht nur noch, wer am Spiel selbst arbeitet.

@@ -34,6 +34,9 @@ web/test/package*.json
 web/test/bilder/
 Nativ/build/
 
+# Abenteuer als ZIP (Befehl der Erweiterung)
+abenteuer/*.zip
+
 # Erweiterung für VS Code: gepackte .vsix
 editor/vscode/build/
 

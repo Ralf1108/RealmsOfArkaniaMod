@@ -95,6 +95,10 @@ exports.run = async function () {
     const nuNeu = await bis(() => /"hinweis": "Nicht von Hand/.test(fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8')), 30);
     pruef('nutzung.json beim Speichern neu geschrieben', nuNeu, fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8').slice(0, 200));
 
+    // als ZIP packen: prüft zuerst, schreibt neben den Ordner
+    const zipPfad = await vscode.commands.executeCommand('dsaScript.alsZip');
+    pruef('Als ZIP gepackt', zipPfad === ordner + '.zip' && fs.readFileSync(zipPfad).toString('latin1').includes(path.basename(ordner) + '/start.abt'), zipPfad);
+
     // Einstieg: Einführung öffnen, Fenster eines neu angelegten Abenteuers zeigt start.abt
     const reiter = () => vscode.window.tabGroups.all.flatMap(g => g.tabs.map(t => t.label));
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');

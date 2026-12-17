@@ -1,7 +1,7 @@
 // DSA Script für VS Code: verbindet kern.js mit dem Editor, startet Prüfung und Spiel. Beschreibung: README.md, Plan: docs/live-skript.md
 'use strict';
 const vscode = require('vscode'), path = require('path'), fs = require('fs'), { spawn } = require('child_process');
-const K = require('./kern'), NEU = require('./anlegen');
+const K = require('./kern'), NEU = require('./anlegen'), { packe } = require('./packe');
 
 let L, kanal, meldungen, leiste, merken, spiel = null, protokoll = '', geladenAus = null;
 const infos = new Map(), laeufe = new Map(), stand = new Map();   // je Ordner: eigene Namen, laufende Prüfung, letztes Ergebnis
@@ -156,7 +156,7 @@ async function beispielOeffnen() {
 async function begruessen() {   // einmal nach dem Einbauen. -> true, wenn die Begrüßung erscheint
   if (merken.get('begruesst')) return false;
   await merken.update('begruesst', true);
-  vscode.window.showInformationMessage('DSA Script ist bereit. Die Einführung zeigt in fünf Schritten, wie dein erstes Abenteuer entsteht.', 'Einführung ansehen', 'Später').then(w => { if (w === 'Einführung ansehen') einfuehrung(); });
+  vscode.window.showInformationMessage('DSA Script ist bereit. Die Einführung zeigt in sechs Schritten, wie dein erstes Abenteuer entsteht.', 'Einführung ansehen', 'Später').then(w => { if (w === 'Einführung ansehen') einfuehrung(); });
   return true;
 }
 async function neuGeoeffnet() {   // Fenster eines gerade angelegten Abenteuers
@@ -273,9 +273,9 @@ async function umbenennen(dok, pos, neu) {
 }
 
 /* ---------- Prüfung: abenteuer/pruefen.mjs, Meldungen als Markierungen ---------- */
-function pruefen(ordner, laut = false) {
+function pruefen(ordner, laut = false, fertig = () => {}) {   // fertig(Zahl der Fehler, oder null, wenn die Prüfung nicht läuft)
   const r = pruefer(ordner);
-  if (!r) { if (laut) einrichten(OHNE_TEILE); return; }
+  if (!r) { if (laut) einrichten(OHNE_TEILE); fertig(null); return; }
   laeufe.get(ordner)?.kill();
   const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };   // VS Code bringt Node mit
   if (spielordner()) env.DSA_GAME_DIR = spielordner();
@@ -283,12 +283,12 @@ function pruefen(ordner, laut = false) {
   let aus = ''; p.stdout.on('data', d => aus += d); p.stderr.on('data', d => aus += d);
   leiste.text = '$(sync~spin) DSA: prüfe'; leiste.show();
   p.on('close', code => {
-    if (laeufe.get(ordner) !== p) return;   // abgelöst von einer neueren Prüfung
+    if (laeufe.get(ordner) !== p) { fertig(null); return; }   // abgelöst von einer neueren Prüfung
     laeufe.delete(ordner);
     if (code === 2 || code === null) {
       stand.set(ordner, { text: '$(warning) DSA: Prüfung geht nicht', tip: aus.trim() }); zeigeLeiste();
       kanal.appendLine(aus.trim()); if (code === 2) pruefungFehlt(aus.trim(), laut);
-      return;
+      fertig(null); return;
     }
     const M = K.meldungen(aus, ordner), je = new Map();
     for (const m of M) {
@@ -302,7 +302,7 @@ function pruefen(ordner, laut = false) {
     for (const [datei, D] of je) meldungen.set(vscode.Uri.file(datei), D);
     const f = M.filter(m => m.fehler).length, h = M.length - f;
     stand.set(ordner, f ? { text: `$(error) DSA: ${f} Fehler, ${h} Hinweise`, tip: 'Klick: neu prüfen' } : { text: `$(check) DSA: in Ordnung${h ? `, ${h} Hinweise` : ''}`, tip: 'Klick: neu prüfen' });
-    zeigeLeiste();
+    zeigeLeiste(); fertig(f);
   });
 }
 
@@ -320,12 +320,29 @@ function ordnerJetzt() {
   return (vscode.workspace.workspaceFolders || []).map(w => w.uri.fsPath).find(p => fs.existsSync(path.join(p, 'start.abt')));
 }
 
+/* ---------- Weitergeben: prüfen, als ZIP neben den Ordner legen ---------- */
+const WEBSEITE = 'https://ralf1108.github.io/RealmsOfArkaniaMod/', webseite = () => vscode.env.openExternal(vscode.Uri.parse(WEBSEITE));
+async function alsZip() {   // -> Pfad des ZIP oder undefined
+  const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen. Eine Datei aus einem Ordner mit start.abt öffnen.'); return; }
+  await vscode.workspace.saveAll(false);
+  const f = await new Promise(fertig => pruefen(o, false, fertig));
+  if (f) {
+    const w = await vscode.window.showWarningMessage(`Dein Abenteuer hat ${f} Fehler und startet so nicht. Trotzdem packen?`, 'Fehler zeigen', 'Trotzdem packen');
+    if (w !== 'Trotzdem packen') { if (w) vscode.commands.executeCommand('workbench.actions.view.problems'); return; }
+  }
+  let z; try { z = packe(o); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); return; }
+  kontext('gepackt', true); kanal.appendLine(`ZIP: ${z.datei} (${z.anzahl} Dateien)`);
+  vscode.window.showInformationMessage(`Gepackt: ${z.datei}. Auf der Webseite „Eigenes Abenteuer als ZIP wählen“ anklicken.`, 'Im Browser spielen', 'Ordner zeigen').then(w => {
+    if (w === 'Im Browser spielen') webseite(); else if (w) vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(z.datei)); });
+  return z.datei;
+}
+
 /* ---------- Spiel starten: SCHICK_PORT.EXE --abenteuer ordner, mit Neuladen ---------- */
 async function spielStarten() {
   const o = ordnerJetzt();
   if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen. Eine Datei aus einem Ordner mit start.abt öffnen.'); return; }
   const exe = programm(o);
-  if (process.platform !== 'win32' && !cfg().get('programm')) { vscode.window.showWarningMessage('DSA Script: Das mitgelieferte Spiel läuft nur unter Windows. Schreiben und Prüfen geht auch hier, spielen kannst du im Browser.', 'Im Browser spielen').then(w => { if (w) vscode.env.openExternal(vscode.Uri.parse('https://ralf1108.github.io/RealmsOfArkaniaMod/')); }); return; }
+  if (process.platform !== 'win32' && !cfg().get('programm')) { vscode.window.showWarningMessage('DSA Script: Das mitgelieferte Spiel läuft nur unter Windows. Schreiben und Prüfen geht auch hier, spielen kannst du im Browser.', 'Im Browser spielen').then(w => { if (w) webseite(); }); return; }
   if (!exe || !fs.existsSync(exe)) { einrichten(`DSA Script: Das Spiel ist noch nicht gebaut${exe ? ` (${exe} fehlt)` : ''}. Im Ordner RealmsOfArkaniaMod „python Nativ/bauen_port.py alles“ ausführen. Liegt es woanders, den Pfad in „dsaScript.programm“ angeben.`); return; }
   if (spiel) {
     const w = await vscode.window.showInformationMessage('Das Spiel läuft schon. Neu starten?', 'Neu starten'); if (!w) return;
@@ -382,6 +399,7 @@ function activate(ctx) {
     vscode.commands.registerCommand('dsaScript.spielordnerWaehlen', spielordnerWaehlen),
     vscode.commands.registerCommand('dsaScript.neuesAbenteuer', neuesAbenteuer),
     vscode.commands.registerCommand('dsaScript.beispielOeffnen', beispielOeffnen),
+    vscode.commands.registerCommand('dsaScript.alsZip', alsZip),
     vscode.commands.registerCommand('dsaScript.einfuehrung', einfuehrung),
     vscode.commands.registerCommand('dsaScript.anleitung', () => seite('dsa-script/README.md')),
     vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('dsaScript.spielordner')) { geladenAus = null; kontext('spielGefunden', !!spielordnerGefunden()); } }),

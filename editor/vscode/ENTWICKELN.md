@@ -15,6 +15,7 @@ Bedienung: [README.md](README.md). Wie das Neuladen im Spiel funktioniert: [live
 - `kern.js` enthält alles ohne VS Code: Vorschläge, Hilfe, eigene Namen, Verweise, Umbenennen, Meldungen der Prüfung. Den Kern nutzt auch der Editor im Browser (`web/seite/editor.js`).
 - `extension.js` verbindet ihn mit VS Code und startet Prüfung und Spiel.
 - `anlegen.js` kopiert `abenteuer/vorlage` für den Befehl „Neues Abenteuer anlegen“.
+- `packe.js` schreibt das ZIP für „Abenteuer als ZIP packen“. Gegenstück beim Lesen: `zipWaehlen` in `web/seite/start.js`.
 - `einfuehrung/*.md` sind die Seiten der Einführung in VS Code. Ihre Schritte stehen in `package.json` unter `walkthroughs`.
 - Keine fremden Pakete, nichts zu übersetzen.
 

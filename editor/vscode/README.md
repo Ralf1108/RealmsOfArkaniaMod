@@ -24,9 +24,11 @@ stelle brunnen
 Noch nicht eingebaut? Die Datei `dsa-script-….vsix` von [GitHub](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) laden, in VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen. Danach:
 
 1. **Anlegen:** Strg+Umschalt+P drücken, `Neues Abenteuer` tippen, Enter. Einen Titel eingeben. VS Code öffnet den neuen Ordner (er liegt in `DSA-Abenteuer` in deinem Benutzerordner), darin ist schon ein kleines, spielbares Abenteuer. Fragt VS Code, ob du den Autoren vertraust: Ja.
-2. **Spielen:** **F5** drücken oder oben rechts auf **▶** klicken. Im Spiel „Neu beginnen“ wählen.
+2. **Spielen:** **F5** drücken oder oben rechts auf **▶** klicken. Das Spiel startet auf deinem Rechner in einem eigenen Fenster, mit den Daten aus deinem Spielordner. Im Spiel „Neu beginnen“ wählen.
 3. **Nebeneinander stellen:** Das Spielfenster mit Windows-Taste und Pfeil neben VS Code schieben.
 4. **Ändern:** In `texte_de.json` den Satz bei `witwe_bitte` umschreiben und mit **Strg+S** speichern. Im Spiel steht kurz „NEU GELADEN.“. Geh ins Haus der Witwe, dort steht dein Satz.
+
+5. **Im Browser spielen oder weitergeben:** Strg+Umschalt+P, `Als ZIP`. Das ZIP liegt danach neben dem Ordner deines Abenteuers. Auf der [Webseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) deinen Spielordner wählen, dann „Eigenes Abenteuer als ZIP wählen“ und starten. Nichts wird hochgeladen. Freunde brauchen nur das ZIP, die Webseite und ihr eigenes Originalspiel.
 
 Weiter geht es mit [Erste Schritte](../../docs/dsa-script/erste-schritte.md): ein Fundstück, ein Haus mit einer Figur, ein eigener Gegenstand. Dieselben Schritte zeigt VS Code selbst: Strg+Umschalt+P, `Einführung öffnen`.
 
