@@ -5651,6 +5651,9 @@ void fix_probenlog(const signed int art, const char *name, const signed int n, c
 	signed int i;
 	signed int fd;
 
+#if !defined(__BORLANDC__)
+	abenteuer_wuerfel(art, name, n, w);	/* Protokoll beim Spielen (DSA_PROTOKOLL), unabhaengig von PROBEN.CSV */
+#endif
 	z[0] = 'P'; z[1] = 'R'; z[2] = 'O'; z[3] = 'B'; z[4] = 'E'; z[5] = 'N';
 	z[6] = '.'; z[7] = 'C'; z[8] = 'S'; z[9] = 'V'; z[10] = '\0';
 	if ((fd = open(z, O_BINARY | O_WRONLY)) == -1) {

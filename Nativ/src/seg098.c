@@ -742,7 +742,7 @@ signed int test_spell(struct struct_hero *hero, const signed int spell_id, signe
 	if ((spell_id >= 1) && (spell_id <= 85)) {
 
 #if !defined(__BORLANDC__)
-		D1_INFO("%s Zauberprobe %s %+d (TaW %d)", hero->alias, names_spell[spell_id], handicap, hero->spells[spell_id]);
+		D1_INFO("%s Zauberprobe %s %+d (TaW %d)\n", hero->alias, names_spell[spell_id], handicap, hero->spells[spell_id]);
 #endif
 
 #if FIX_PROBENLOG

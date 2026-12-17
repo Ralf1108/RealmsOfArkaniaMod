@@ -8,7 +8,7 @@ Links der Editor, rechts das Spiel. Du speicherst, und das Spiel zeigt die Ände
 2. Das Spielfenster neben VS Code schieben (Windows-Taste und Pfeil).
 3. Ändern und speichern. Im Spiel zur Stelle laufen und ansehen.
 
-Im Ausgabefenster „DSA Script“ steht beim Spielen, was im Abenteuer geschieht: Ereignisse, Antworten, Proben, Kämpfe, Gegenstände und gesetzte Merker, je mit Datei und Zeile zum Anklicken. Ohne VS Code schaltet `DSA_PROTOKOLL=1` dasselbe ein, die Zeilen beginnen mit `Protokoll:` und gehen in die Fehlerausgabe.
+Im Ausgabefenster „DSA Script“ steht beim Spielen, was im Abenteuer geschieht: Ereignisse, Antworten, Proben mit jedem Würfelwurf, Kämpfe, Gegenstände und gesetzte Merker, je mit Datei und Zeile zum Anklicken. Ohne VS Code schaltet `DSA_PROTOKOLL=1` dasselbe ein, die Zeilen beginnen mit `Protokoll:` und gehen in die Fehlerausgabe.
 
 Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alles in [der README der Erweiterung](../../editor/vscode/README.md). Einbau: [Installieren](../installieren.md), eine Datei genügt.
 

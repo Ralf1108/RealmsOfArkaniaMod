@@ -450,3 +450,35 @@ const char *skript_protokoll_monster(int id)	/* Name eines Monsters ohne monster
 	for (s = skript_namen; s->name; s++) if (s->wert == id && !strncmp(s->name, "monster.", 8)) return s->name + 8;
 	snprintf(z, sizeof(z), "%d", id); return z;
 }
+
+/* Wuerfe des Spiels im Protokoll, aus den Zeilen des Probenlogs (fix_probenlog, Bedeutung der Werte dort) */
+static const char *pname(const char *dos) { static char z[2][80]; static int k; k ^= 1; skript_protokoll_text(z[k], sizeof(z[k]), dos ? dos : "?"); return z[k]; }
+static const char *tname(const char *t) { return t ? t : "?"; }	/* Namen von Talenten und Zaubern stehen schon in UTF-8 im Programm */
+static const char *pergebnis(int e) { return e == -99 ? "Patzer" : e > 0 ? "gelungen" : "misslungen"; }
+static const char *kurz(int a) { static const char *const K[] = { "MU", "KL", "CH", "FF", "GE", "IN", "KK", "AG", "HA", "RA", "GG", "TA", "NG", "JZ" }; return a >= 0 && a < 14 ? K[a] : "?"; }
+void abenteuer_wuerfel(int art, const char *name, int n, const int *w)
+{
+	static char vorher[160];	/* Talent- oder Zauberprobe: die Wuerfe folgen in der Dreifachprobe */
+	char z[300]; size_t l = 0; int i;
+	if (!skript_protokoll_an()) return;
+	if (art == 4 && n >= 6 && w[3] == 0) { snprintf(vorher, sizeof(vorher), "%s Talentprobe %s (TaW %d, %+d)", pname(name), tname(w[0] >= 0 && w[0] < TA__END ? names_talent[w[0]] : NULL), w[1], w[2]); return; }
+	if (art == 5 && n >= 3) { snprintf(vorher, sizeof(vorher), "%s Zauberprobe %s (ZfW %d, %+d)", pname(name), tname(w[0] >= 0 && w[0] < SP__END ? names_spell[w[0]] : NULL), w[1], w[2]); return; }
+	if (art == 3 && n >= 11) {
+		if (vorher[0]) l = (size_t)snprintf(z, sizeof(z), "%s:", vorher);
+		else l = (size_t)snprintf(z, sizeof(z), "%s Probe %s/%s/%s (%+d):", pname(name), kurz(w[0]), kurz(w[1]), kurz(w[2]), w[6]);
+		for (i = 0; i < 3; i++) if (w[7 + i]) l += (size_t)snprintf(z + l, sizeof(z) - l, "%s W20 %d gegen %s %d", i ? "," : "", w[7 + i], kurz(w[i]), w[3 + i]);
+		snprintf(z + l, sizeof(z) - l, " → %s (%d)", pergebnis(w[10]), w[10]); vorher[0] = 0;
+	} else if (art == 1 && n >= 5) snprintf(z, sizeof(z), "%s Probe %s %d (%+d): W20 %d → %s (%d)", pname(name), kurz(w[0]), w[1], w[2], w[3], pergebnis(w[4]), w[4]);
+	else if (art == 4 && n >= 6) snprintf(z, sizeof(z), "%s Fernkampf %s (Wert %d, %+d): W20 %d → %s", pname(name), tname(w[0] >= 0 && w[0] < TA__END ? names_talent[w[0]] : NULL), w[1], w[2], w[4], w[5] > 0 ? "Treffer" : "daneben");
+	else if ((art == 6 || art == 7) && n >= 4) {
+		char wer[80], gegen[80];
+		snprintf(wer, sizeof(wer), "%s", w[3] == 0 ? pname(name) : skript_protokoll_monster(w[2]));
+		snprintf(gegen, sizeof(gegen), "%s", w[3] == 0 ? (w[2] < 0 ? "einen Helden" : skript_protokoll_monster(w[2])) : w[3] == 1 ? pname(name) : "einen Gegner");
+		if (art == 6) snprintf(z, sizeof(z), "Kampf: %s greift %s an, AT %d, W20 %d → %s", wer, gegen, w[0], w[1], w[1] <= w[0] && w[1] != 20 ? "trifft" : "daneben");
+		else snprintf(z, sizeof(z), "Kampf: %s pariert, PA %d, W20 %d → %s", name ? pname(name) : gegen, w[0], w[1], w[1] <= w[0] && w[1] != 20 ? "gelungen" : "misslungen");
+	} else {
+		l = (size_t)snprintf(z, sizeof(z), "Würfel (Art %d%s%s):", art, name ? ", " : "", name ? pname(name) : "");
+		for (i = 0; i < n && l < sizeof(z) - 12; i++) l += (size_t)snprintf(z + l, sizeof(z) - l, " %d", w[i]);
+	}
+	skript_protokoll(NULL, 0, "%s", z);
+}

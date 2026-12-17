@@ -201,7 +201,7 @@ signed int test_talent(const struct struct_hero* hero, const signed int talent_i
 	if ((talent_id >= TA_SCHUSSWAFFEN) && (talent_id <= TA_SINNESSCHAERFE)) {
 
 #if !defined(__BORLANDC__)
-		D1_INFO("%s Talentprobe %s %+d (TaW %d)", hero->alias, names_talent[talent_id], handicap, hero->talents[talent_id]);
+		D1_INFO("%s Talentprobe %s %+d (TaW %d)\n", hero->alias, names_talent[talent_id], handicap, hero->talents[talent_id]);
 #endif
 
 		/* special test if talent is a range weapon talent */
