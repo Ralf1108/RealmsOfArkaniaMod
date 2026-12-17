@@ -213,7 +213,8 @@ function pruefen(ordner, laut = false) {
   laeufe.get(ordner)?.kill();
   const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };   // VS Code bringt Node mit
   if (spielordner()) env.DSA_GAME_DIR = spielordner();
-  const p = spawn(process.execPath, [path.join(r, 'abenteuer', 'pruefen.mjs'), ordner], { cwd: r, env }); laeufe.set(ordner, p);
+  const nutzung = fs.existsSync(path.join(ordner, 'nutzung.json')) ? ['--nutzung'] : [];   // erzeugte Datei: hat das Abenteuer eine, bleibt sie aktuell
+  const p = spawn(process.execPath, [path.join(r, 'abenteuer', 'pruefen.mjs'), ...nutzung, ordner], { cwd: r, env }); laeufe.set(ordner, p);
   let aus = ''; p.stdout.on('data', d => aus += d); p.stderr.on('data', d => aus += d);
   leiste.text = '$(sync~spin) DSA: prüfe'; leiste.show();
   p.on('close', code => {

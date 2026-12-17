@@ -85,9 +85,12 @@ exports.run = async function () {
     pruef('Fehler als Markierung', diag && diag[0].range.start.line === fz && diag[0].severity === vscode.DiagnosticSeverity.Error, diag && diag.map(x => [x.range.start.line, x.message]));
     pruef('Leiste zeigt Fehler', /1 Fehler/.test(ext.exports.stand(ordner)?.text || ''), ext.exports.stand(ordner));
 
+    fs.writeFileSync(path.join(ordner, 'nutzung.json'), '{}\n');   // veraltet: das Speichern schreibt sie neu
     await ed.edit(e => e.replace(new vscode.Range(0, 0, dok.lineCount, 0), alt)); await dok.save();
     const weg = await bis(() => !vscode.languages.getDiagnostics(uri).length && /in Ordnung/.test(ext.exports.stand(ordner)?.text || ''), 60);
     pruef('Fehler weg nach Korrektur', weg, vscode.languages.getDiagnostics(uri).map(x => x.message));
+    const nuNeu = await bis(() => /"hinweis": "Nicht von Hand/.test(fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8')), 30);
+    pruef('nutzung.json beim Speichern neu geschrieben', nuNeu, fs.readFileSync(path.join(ordner, 'nutzung.json'), 'utf8').slice(0, 200)); fs.rmSync(path.join(ordner, 'nutzung.json'));
 
     // Spiel starten und beenden, wenn ein Programm eingetragen ist
     if (vscode.workspace.getConfiguration('dsaScript').get('programm')) {

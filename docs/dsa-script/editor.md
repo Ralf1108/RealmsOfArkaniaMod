@@ -25,7 +25,7 @@ Vorschläge, Hilfe unter der Maus (auch mit Werten und Bildern des Spiels), Umbe
 - **Suchen:** das Feld oben sucht in allen Dateien (Enter, Strg+Umschalt+F). Ein Klick auf einen Treffer öffnet die Stelle.
 - **Vorlagen:** am Anfang einer Zeile `ort`, `stelle`, `dungeon`, `wenn` … tippen und die Vorlage aus der Liste wählen, wie in VS Code.
 
-Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Nur mit der Installation: der Vergleich mit `versionen.json` und die Übersicht `--nutzung`.
+Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Hat das Abenteuer eine `nutzung.json`, schreibt das Speichern sie hier wie in VS Code neu. Nur mit der Installation: der Vergleich mit `versionen.json` und die Übersicht `--nutzung` als Text.
 
 ## Regeln beim Neuladen
 

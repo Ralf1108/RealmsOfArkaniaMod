@@ -1,7 +1,8 @@
 // Wie oft nennt ein Abenteuer Talente, Zauber und Eigenschaften? Teil von pruefen.mjs, Aufruf: pruefen.mjs --nutzung <Ordner>
 // Die Zeilen "Nutzung: talente.x datei zeile befehl" schreibt die Prüfung (skript_nutzung() in Nativ/abenteuer/skript.c).
 // Gezählt werden Stellen im Skript, nicht wie oft sie beim Spielen laufen. Ein Talent, das nur als Zahl oder in einer Variablen steht, fehlt.
-import fs from 'node:fs'; import path from 'node:path';
+const NODE = typeof process !== 'undefined' && !!process.versions?.node;   // auch im Browser-Editor geladen, dort nur nutzungDaten und nutzungText
+const fs = NODE ? (await import('node:fs')).default : null, path = NODE ? (await import('node:path')).default : null;
 
 export const STUFEN = 'selten 1 bis 3, mittel 4 bis 15, oft ab 16';
 export const stufe = n => n === 0 ? 'nie' : n <= 3 ? 'selten' : n <= 15 ? 'mittel' : 'oft';
@@ -41,8 +42,8 @@ export const GRUNDSPIEL = {
 };
 
 // zeilen: "talente.klettern dateien.abt 12 talentprobe". Ergebnis: Daten für nutzung.json, Übersicht als Text, Hinweis, wenn nutzung.json veraltet ist
-export function nutzung(ordner, zeilen, schreiben) {
-  const daten = { erzeugt: 'node abenteuer/pruefen.mjs --nutzung, nicht von Hand ändern', stufen: STUFEN, talente: {}, zauber: {}, eigenschaften: {} };
+export function nutzungDaten(zeilen) {
+  const daten = { hinweis: 'Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.', stufen: STUFEN, talente: {}, zauber: {}, eigenschaften: {} };
   for (const z of zeilen) {
     const m = z.match(/^(talente|zauber|eigenschaften)\.(\S+) (.+) (\d+) (\S+)$/); if (!m) continue;
     const e = daten[m[1]][m[2]] ??= { anzahl: 0, stufe: '', befehle: {}, stellen: [] };
@@ -52,8 +53,15 @@ export function nutzung(ordner, zeilen, schreiben) {
     daten[art] = Object.fromEntries(Object.entries(daten[art]).sort((a, b) => b[1].anzahl - a[1].anzahl || a[0].localeCompare(b[0])));
     for (const e of Object.values(daten[art])) e.stufe = stufe(e.anzahl);
   }
+  return daten;
+}
+export const nutzungText = daten => JSON.stringify(daten, null, 1) + '\n';
+
+// Mit fs: schreibt nutzung.json (nur wenn sie sich ändert) oder meldet, dass sie veraltet ist
+export function nutzung(ordner, zeilen, schreiben) {
+  const daten = nutzungDaten(zeilen);
   const datei = path.join(ordner, 'nutzung.json'), hinweise = []; let meldung = '';
-  if (schreiben) { fs.writeFileSync(datei, JSON.stringify(daten, null, 1) + '\n'); meldung = 'nutzung.json geschrieben'; }
+  if (schreiben) { const neu = nutzungText(daten); let alt = ''; try { alt = fs.readFileSync(datei, 'utf8'); } catch { } if (alt !== neu) fs.writeFileSync(datei, neu); meldung = alt === neu ? 'nutzung.json unverändert' : 'nutzung.json geschrieben'; }
   else if (fs.existsSync(datei)) {
     let alt = {}; try { alt = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch { }
     const kurz = d => JSON.stringify(['talente', 'zauber', 'eigenschaften'].map(a => Object.entries(d[a] ?? {}).map(([n, e]) => [n, e.anzahl])));

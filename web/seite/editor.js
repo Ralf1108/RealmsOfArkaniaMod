@@ -119,10 +119,10 @@ const Editor = (() => {
   let pruefNr = 0;
   async function pruefen(laut) {
     const nr = ++pruefNr; $('ed-pruefen').disabled = true; if (laut) status('Prüfe …', 'wartet');
-    const zeilen = [];
+    const zeilen = [], genutzt = [];
     try {
       const P = await Schick({ canvas: document.createElement('canvas'), preRun: [m => { m.ENV.DSA_PRUEFEN = '1'; }],
-        print: s => { if (/^(Hinweis:|In Ordnung|\d+ Fehler)/.test(s)) zeilen.push(s); },
+        print: s => { if (/^(Hinweis:|In Ordnung|\d+ Fehler)/.test(s)) zeilen.push(s); else if (s.startsWith('Nutzung: ')) genutzt.push(s.slice(9)); },
         printErr: s => { if (/^(Skript|Abenteuer|Kein Abenteuer)/.test(s)) zeilen.push(s.replace(/^Skript:/, 'Fehler: ').replace('  ', ' ')); } });
       P.FS.mkdirTree('/spiel/TEMP'); P.FS.mkdir('/spiel/ABENTEUER');
       for (const f of M.FS.readdir(optionen.spielordner || '/spiel')) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) P.FS.writeFile('/spiel/' + f.toUpperCase(), M.FS.readFile(`${optionen.spielordner || '/spiel'}/${f}`));
@@ -133,6 +133,7 @@ const Editor = (() => {
       P.FS.chdir('/spiel'); let schlecht = true;
       try { schlecht = P.callMain([]) !== 0; } catch (e) { if (e?.name !== 'ExitStatus') zeilen.push(`Fehler: Die Prüfung ist abgebrochen (${e?.message ?? e})`); else schlecht = e.status !== 0; }
       if (schlecht && !zeilen.some(z => z.startsWith('Fehler:'))) zeilen.push('Fehler: Die Prüfung ließ sich nicht starten');
+      if (!schlecht && nr === pruefNr && dateien().includes('nutzung.json')) await nutzungNeu(genutzt);
     } catch (e) { zeilen.push('Fehler: Die Prüfung ließ sich nicht starten (' + (e?.message ?? e) + ')'); }
     if (nr !== pruefNr) return;   // abgelöst
     $('ed-pruefen').disabled = false;
@@ -153,6 +154,17 @@ const Editor = (() => {
       else if ($('ed-liste-titel').textContent.startsWith('Prüfung')) $('ed-liste').hidden = true;
       if (laut) status(titel, f ? 'schlecht' : 'gut');
     }
+  }
+
+  // nutzung.json: erzeugt, nicht von Hand. Hat das Abenteuer eine, schreibt die Prüfung sie nach jedem Speichern neu, wie pruefen.mjs --nutzung
+  async function nutzungNeu(genutzt) {
+    try {
+      const { nutzungDaten, nutzungText } = await import('./editor/nutzung.js'), neu = nutzungText(nutzungDaten(genutzt));
+      if (new TextDecoder().decode(M.FS.readFile(pfad('nutzung.json'))) === neu) return;
+      M.FS.writeFile(pfad('nutzung.json'), neu);
+      const e = modelle.get('nutzung.json'); if (e && !geaendert('nutzung.json')) { e.model.setValue(neu); e.gespeichert = e.model.getAlternativeVersionId(); }
+      liste(); optionen.veraendert?.();
+    } catch (e) { console.warn('nutzung.json', e); }
   }
 
   // Wissen über das Abenteuer für Vorschläge, Hilfe und Gehe zu: aus den offenen Modellen, sonst aus den Dateien

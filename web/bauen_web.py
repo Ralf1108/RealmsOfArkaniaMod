@@ -57,11 +57,12 @@ if MONACO.exists(): shutil.copytree(MONACO, DIST / 'monaco' / 'vs', dirs_exist_o
 else: print('Hinweis: Monaco fehlt, der Editor geht nicht. Abhilfe: npm install in web/editor')
 (DIST / 'editor').mkdir(exist_ok=True)
 for n in ('kern.js', 'befehle.json'): shutil.copy(ROOT / 'editor' / 'vscode' / n, DIST / 'editor' / n)
+shutil.copy(ROOT / 'abenteuer' / 'nutzung.mjs', DIST / 'editor' / 'nutzung.js')   # nutzung.json im Browser neu schreiben; .js, weil nicht jeder Server .mjs als JavaScript ausliefert
 shutil.copy(ROOT / 'editor' / 'vscode' / 'snippets' / 'dsa-script.json', DIST / 'editor' / 'snippets.json')   # Vorlagen für den Editor
 # Abenteuer: jeder Ordner in abenteuer/ mit Skripten, Titel aus der Zeile abenteuer "..."
 shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):
-    dateien = sorted(p.name for p in d.iterdir() if p.is_file() and p.name not in ('loesung.json', 'test.json', 'versionen.json', 'nutzung.json')) if d.is_dir() else []
+    dateien = sorted(p.name for p in d.iterdir() if p.is_file() and p.name not in ('loesung.json', 'test.json', 'versionen.json')) if d.is_dir() else []
     dateien += sorted(p.relative_to(d).as_posix() for u in d.iterdir() if u.is_dir() and u.name != 'quelle' for p in u.rglob('*') if p.is_file() and len(p.relative_to(d).parts) <= 3) if d.is_dir() else []   # Bildersatz einer Stadt, bilder/ mit bilder/wand/, quelle/ nur zum Bauen
     if a.oeffentlich:   # nur, was im Repo steht: private Abenteuer und lokale Dateien bleiben draußen
         im_repo = set(subprocess.run(['git', 'ls-files', '--', f'abenteuer/{d.name}'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8').stdout.split('\n'))
