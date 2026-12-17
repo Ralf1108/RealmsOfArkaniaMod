@@ -325,6 +325,8 @@ const Editor = (() => {
       return { contents: [{ value: h }], range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: w.start, endColumn: w.ende } };
     } });
     monaco.languages.registerDefinitionProvider('json', { provideDefinition(model, pos) {
+      const s = DSAKern.stelleBei(model.getLineContent(pos.lineNumber), pos.column - 1, info);   // "datei.abt:55" in nutzung.json
+      if (s) { const n = s.datei.slice(ordner.length + 1).replace(/\\/g, '/'); if (dateien().includes(n)) { modell(n); return { uri: uri(n), range: { startLineNumber: s.zeile, endLineNumber: s.zeile, startColumn: 1, endColumn: 1 } }; } }
       const w = wortBei(model, pos), d = w && DSAKern.definition(w.wort, '', info); if (!d) return null;
       const n = d.datei.slice(ordner.length + 1); if (!dateien().includes(n)) return null;
       modell(n); return { uri: uri(n), range: { startLineNumber: d.zeile, endLineNumber: d.zeile, startColumn: 1, endColumn: 1 } };

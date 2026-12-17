@@ -166,7 +166,10 @@ function jsonHilfe(dok, pos) {
   const t = K.hilfe(w.wort, '', info(dok), L); return t ? new vscode.Hover(new vscode.MarkdownString(t), w.bereich) : undefined;
 }
 function jsonDefinition(dok, pos) {
-  if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); if (!w) return;
+  if (!imAbenteuer(dok)) return;
+  const s = K.stelleBei(dok.lineAt(pos.line).text, pos.character, info(dok));   // "datei.abt:55" in nutzung.json
+  if (s && fs.existsSync(s.datei)) return [{ originSelectionRange: new vscode.Range(pos.line, s.spalte, pos.line, s.spalte + s.laenge), targetUri: vscode.Uri.file(s.datei), targetRange: new vscode.Range(s.zeile - 1, 0, s.zeile - 1, 0) }];
+  const w = wortBei(dok, pos); if (!w) return;
   const d = K.definition(w.wort, '', info(dok)); return d ? new vscode.Location(vscode.Uri.file(d.datei), new vscode.Position(d.zeile - 1, 0)) : undefined;
 }
 function jsonVorschlaege(dok, pos) {   // in "texte.| und "namen.|, feste Werte wie "blick": "|

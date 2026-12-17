@@ -706,5 +706,14 @@ function repoVon(ordner) {
   return null;
 }
 
-const KERN = { ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, WORT };
+/* "reise_110_123.abt:55" in nutzung.json und ähnlichen Listen: die Stelle unter der Spalte, für Strg+Klick */
+function stelleBei(zeile, spalte, info) {
+  for (const m of String(zeile).matchAll(/([\w./\\äöüÄÖÜß-]+\.(?:abt|json)):(\d+)/g)) {
+    if (spalte < m.index || spalte > m.index + m[0].length) continue;
+    return { datei: path.join(info.ordner, m[1]), zeile: +m[2], spalte: m.index, laenge: m[0].length };
+  }
+  return null;
+}
+
+const KERN = { stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

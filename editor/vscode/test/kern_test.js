@@ -139,6 +139,7 @@ const mu = K.abenteuer(path.join(REPO, 'abenteuer/muehle'));
 pruef('ressourcen.json gelesen', mu.ressourcen.get('pistole')?.text === 'bilder/pistole_klein.png', [...mu.ressourcen]);
 pruef('Vorschlag ressourcen.', labels(K.vorschlaege('  icon ressourcen.pi', mu, L)).includes('pistole'));
 const hr = K.hilfe('ressourcen.pistole', '', { ...mu, bildUrl: d => 'datei:' + d }, L); pruef('Hilfe zu ressourcen. mit Bild', hr.includes('bilder/pistole_klein.png') && hr.includes('![bilder/pistole_klein.png](datei:bilder/pistole_klein.png)'), hr);
+{ const s = K.stelleBei('    "reise_110_123.abt:55",', 10, { ordner: 'X' }); pruef('Stelle in nutzung.json', s && s.datei.endsWith('reise_110_123.abt') && s.zeile === 55 && s.spalte === 5, s); pruef('keine Stelle neben dem Text', !K.stelleBei('    "reise_110_123.abt:55",', 1, { ordner: 'X' })); }
 pruef('Gehe zu ressourcen.json', K.definition('ressourcen.pistole', '', mu)?.datei.endsWith('ressourcen.json'));
 pruef('Verweise auf ressourcen.pistole', K.verweise('ressourcen.pistole', mu).map(v => v.datei).sort().join() === 'ressourcen.json,start.abt');
 // Umbenennen: Eintrag, Verweise in Skript und JSON, Übersetzungen
