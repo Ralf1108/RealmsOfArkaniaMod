@@ -10,6 +10,7 @@ const fassung = s => { const m = /^(\d+)\.(\d+)$/.exec(s || ''); return m ? +m[1
 
 // Stichwörter der Sprache, Kurzbeschreibung aus docs/dsa-script/sprache.md und welt.md
 const STICHWORT = {
+  tempo: 'im `weg`: schneller oder langsamer in Prozent, -50 bis 100, `tempo -20`', überfälle: 'im `weg`: Prozent je Tag für einen Überfall mit 5 bis 10 Gegnern, 0 bis 85', ueberfaelle: 'wie `überfälle`', proviant: 'in der `truhe`: Proviant für die Gruppe',
   wenn: 'Nur wenn die Bedingung stimmt, läuft der eingerückte Teil darunter. Weiter geht es mit `sonst wenn` und `sonst`', sonst: 'läuft, wenn die Bedingung bei `wenn` nicht stimmt', für: 'Schleife: `für jeden held` oder `für i von 0 bis 6`', jeden: 'in `für jeden held`: alle lebenden Helden der Gruppe',
   von: '`für i von 0 bis 6`, im `weg`: `von ort nach ort`', bis: '`für i von 0 bis 6`, `wiederhole` … `bis bedingung`', solange: 'Schleife, prüft vor jedem Durchlauf', wiederhole: 'Schleife bis `bis bedingung`, prüft nach jedem Durchlauf',
   abbruch: 'verlässt die Schleife', weiter: 'nächster Durchlauf der Schleife', zurück: 'beendet Funktion oder Block, mit Ergebnis: `zurück 1`', nichts: 'tut nichts, für leere Blöcke', und: 'beides wahr', oder: 'eines wahr', nicht: 'verneint',
@@ -216,8 +217,17 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
   const m = finde(L.merkerNach, wort, info); if (m) return `**Merker \`${m.name}${m.anzahl[1] > 1 ? '[i, j]' : m.anzahl[0] > 1 ? '[i]' : ''}\`**${m.lesen ? ', nur lesen' : ''}\n\n${m.text}${hinweise(m, info)}`;
   const t = finde(L.teil, wort, info); if (t && /^\s*(öffnen|oeffnen|falle)\b/.test(zeile)) return `**${t.name}** (fertiges Teil einer Truhe)\n\n${t.text}`;
   const e = eigen(info, wort); if (e) return eigenHilfe(e, info);
+  const bz = blockzeileHilfe(wort, zeile, info, wo); if (bz) return bz;
   const k = Object.keys(STICHWORT).find(k => ascii(k) === ascii(wort)); if (k) return `**${k}**\n\n${STICHWORT[k]}` + beispiel('stichwort', k, L) + mehrDazu(k);
   return null;
+}
+// Zeile in einem Block monster, begleiter, gegenstand oder kennt: le, at, genus …; ohne bekannten Block alle Bedeutungen
+function blockzeileHilfe(wort, zeile, info, wo) {
+  if (!new RegExp(`^\\s+${wort}(\\s|$)`).test(zeile || '')) return null;
+  const Z = wo && info?.zeilen?.[wo.datei], block = Z ? blockVon(Z, wo.zeile) : null;
+  const t = (block ? [block] : ['monster', 'begleiter', 'gegenstand']).map(b => [b, (BLOCKZEILEN[b] || []).find(z => z[0] === wort)]).filter(x => x[1]);
+  if (!t.length) return null;
+  return `**${wort}**\n\n` + t.map(([b, z]) => (t.length > 1 ? `im Block \`${b}\`: ` : '') + z[1]).join('\n\n');
 }
 const hinweise = (e, info) => (e.ab && e.ab !== '0.9' ? `\n\nab dsa_script ${e.ab}` : '') + (e.bis ? `\n\nnur bis dsa_script ${e.bis}` : '') + (e.intern ? '\n\ninnerer Befehl: braucht `nutzt intern`, ohne Zusage' : '') + (fassung(e.ab) > info.fassung ? `\n\n**Gibt es in dsa_script ${info.fassung / 100 | 0}.${info.fassung % 100} noch nicht.**` : '');
 function befehlHilfe(e, info, L) { return '```\n' + signatur(e).text + (e.ergebnis ? ' → ' + e.ergebnis : '') + '\n```\n' + e.text + beispiel('befehl', e.name, L) + (e.gruppe ? `\n\n*${e.gruppe}*` : '') + hinweise(e, info); }
@@ -715,7 +725,7 @@ function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte 
   };
   // "feld": "truhe" in einer Marke
   const fm = /"feld"\s*:\s*"([^"\\]*)"/.exec(z), fw = fm && FELDWOERTER[fm[1].replace('tuer', 'tür').replace('saeule', 'säule')];
-  if (fw && spalte >= fm.index && spalte <= fm.index + fm[0].length && /"marken"/.test(zeilen.slice(0, nr + 1).join('\n').slice(-4000))) return `\`${fm[1]}\`: ${Z[fw]}. Im Plan steht dafür \`${fw}\``;
+  if (fw && spalte >= fm.index && spalte <= fm.index + fm[0].length && /"marken"/.test(zeilen.slice(0, nr + 1).join('\n').slice(-4000))) return `\`${fm[1]}\`: ${Z[fw]}.\n\nDas Feld dieser Marke wird im Spiel dazu, im Plan steht weiter ihr Buchstabe. Ohne Marke schreibt man im Plan \`${fw}\``;
   // eine Zeile der Karte: nur Text in Anführungszeichen, darüber "plan" oder "ebenen"
   const r = /^(\s*)"([^"\\]*)"\s*,?\s*$/.exec(z); if (!r) return null;
   const x = spalte - r[1].length - 1; if (x < 0 || x >= r[2].length) return null;
@@ -745,7 +755,7 @@ function jsonVorschlaege(zeilen, nr, spalte, info, L) {   // zeilen der Datei, n
   const gruppe = g => L.namen[g].filter(x => !x[2] && x[0] !== 'kein').map(x => x[0]);
   if (/^(blick|zielblick|fluchtblick|tuer|bild)$/.test(schluessel)) return werte(JSONWERTE.richtung, 'Richtung');
   if (schluessel === 'feld' && k && zeilen.some(z => /"ebenen"\s*:/.test(z)) && zeilen.slice(0, nr + 1).reverse().find(z => /"(marken|tore|treppen|tueren|türen|kaempfe|kämpfe)"\s*:/.test(z))?.includes('marken'))   // "feld" einer Marke im Dungeon: was unter ihr liegt
-    return { teil: m[1], liste: Object.entries(FELDWOERTER).map(([w, c]) => ({ label: w, art: 'name', detail: KARTENZEICHEN.dungeon[c].split(/[.,:]/)[0], doku: `${KARTENZEICHEN.dungeon[c]}. Im Plan steht dafür \`${c}\`` })) };
+    return { teil: m[1], liste: Object.entries(FELDWOERTER).map(([w, c]) => ({ label: w, art: 'name', detail: KARTENZEICHEN.dungeon[c].split(/[.,:]/)[0], doku: `${KARTENZEICHEN.dungeon[c]}.\n\nDas Feld dieser Marke wird im Spiel dazu, im Plan steht weiter ihr Buchstabe. Ohne Marke schreibt man im Plan \`${c}\`` })) };
   if (schluessel === 'gott') return werte(JSONWERTE.goetter, 'Gott');
   if (schluessel === 'beute' || schluessel === 'gegenstand') return werte([...gruppe('gegenstände'), ...info.eigene.filter(e => e.art === 'gegenstand').map(e => e.name)], 'Gegenstand');
   if (schluessel === 'art') {   // im Stadtplan unter "gebäude", im Kampf unter "gegner"

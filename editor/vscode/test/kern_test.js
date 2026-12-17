@@ -57,6 +57,13 @@ if (K.spielDatenAus() && /Probe/.test(ht)) {
 let r = K.vorschlaege('  gib gegenstände.se', vorlage, L);
 pruef('Gruppe: Teil nach dem Punkt', r.teil === 'se', r.teil); pruef('Gruppe: seil', labels(r).includes('seil')); pruef('Gruppe: nur ihre Namen', !labels(r).includes('ausgabe'));
 r = K.vorschlaege('  gib gegenstaende.', vorlage, L); pruef('Gruppe ohne Umlaut', labels(r).includes('seil'));
+{ // jedes rote Stichwort der Grammatik hat eine Hilfe unter der Maus
+  const g = JSON.parse(fs.readFileSync(path.join(__dirname, '../syntaxes/dsa-script.tmLanguage.json'), 'utf8')), W = new Set();
+  const lauf = o => { if (Array.isArray(o)) o.forEach(lauf); else if (o && typeof o === 'object') { if (o.match && /keyword/.test(JSON.stringify(o.name || '') + JSON.stringify(o.captures || '')) && !/^\^\\s\*\(\?!/.test(o.match)) for (const m of o.match.matchAll(/\((?:\?:)?([A-Za-zäöüß_|]+)\)/g)) m[1].split('|').forEach(w => w && W.add(w)); for (const k in o) lauf(o[k]); } };
+  lauf(g); const ohne = [...W].filter(w => !K.hilfe(w, '  ' + w + ' x', vorlage, L));
+  pruef('Hilfe zu jedem Stichwort der Farben', W.size > 80 && !ohne.length, ohne);
+  const Z = vorlage.zeilen['start.abt'], i = Z.findIndex(z => /^\s+le 3W6/.test(z));
+  pruef('Hilfe zu le im Block monster', /gewürfelt/.test(K.hilfe('le', Z[i], vorlage, L, { datei: 'start.abt', zeile: i, spalte: 2 })) && !/begleiter/.test(K.hilfe('le', Z[i], vorlage, L, { datei: 'start.abt', zeile: i, spalte: 2 }))); }
 { const st = K.stellenImText('Protokoll: start.abt:72  frage „Was tut ihr?“ → 1\nSkript: orte/keller.json, Zeile 5: x');
   pruef('Protokoll: Stellen im Ausgabefenster', st.length === 2 && st[0].datei === 'start.abt' && st[0].zeile === 72 && st[1].datei === 'orte/keller.json' && st[1].zeile === 5, st);
   pruef('Ausgabe des Spiels: UTF-8 und DOS', K.ausgabeText(Buffer.from('größer')) === 'größer' && K.ausgabeText(Buffer.from([0x84, 0x94, 0x81])) === 'äöü'); }
@@ -68,7 +75,7 @@ r = K.vorschlaege('  gib gegenstaende.', vorlage, L); pruef('Gruppe ohne Umlaut'
   pruef('Karte: Wand', /`#`: Wand/.test(K.kartenHilfe(Z, n, Z[n].indexOf('#')) || ''));
   { const Zv = [...Z]; Zv[f] = '    "k": {"name": "kiste", "feld": "'; const v = K.jsonVorschlaege(Zv, f, Zv[f].length, vorlage, L);
     pruef('Vorschläge für feld einer Marke', v && v.liste.some(x => x.label === 'truhe' && /Truhe/.test(x.doku)) && v.liste.some(x => x.label === 'treppe_hinauf') && !v.liste.some(x => x.label === 'C' || x.label === '#'), v && v.liste.map(x => x.label)); }
-  pruef('Karte: feld "truhe" einer Marke', /Truhe.*`C`/.test(K.kartenHilfe(Z, f, Z[f].indexOf('"truhe"') + 1) || ''), K.kartenHilfe(Z, f, Z[f].indexOf('"truhe"') + 1)); }
+  pruef('Karte: feld "truhe" einer Marke', /Truhe[^]*Ohne Marke[^]*`C`/.test(K.kartenHilfe(Z, f, Z[f].indexOf('"truhe"') + 1) || ''), K.kartenHilfe(Z, f, Z[f].indexOf('"truhe"') + 1)); }
 { const Z = fs.readFileSync(path.join(REPO, 'abenteuer/vorlage', 'orte/dorf.json'), 'utf8').split(/\r?\n/), n = Z.findIndex(z => /H\.\.1/.test(z));
   pruef('Stadtplan: Gebäude', /herberge/.test(K.kartenHilfe(Z, n, Z[n].indexOf('H')) || ''), K.kartenHilfe(Z, n, Z[n].indexOf('H'))); }
 r = K.vorschlaege('bei ', vorlage, L); pruef('Ereignisse nach bei', labels(r).includes('zeit_tag') && labels(r).includes('neues_spiel') && !labels(r).includes('ausgabe'), labels(r).slice(0, 5));

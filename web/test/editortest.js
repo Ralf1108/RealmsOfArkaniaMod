@@ -213,7 +213,8 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   // Hochladen: Knopf und Ziehen in den Editor. Bild erscheint in der Liste und als Vorschau, das Spiel lädt neu
   const BILD = path.join(ROOT, 'abenteuer', 'muehle', 'bilder', 'pistole_klein.png');
   await p.setInputFiles('#ed-hoch', BILD);
-  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 60000 }).catch(() => {});
+  await p.waitForFunction(() => /hochgeladen/.test(document.getElementById('ed-status').textContent), null, { timeout: 60000 }).catch(() => {});   // sonst gilt noch das „Neu geladen“ von vorhin
+  await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 180000 }).catch(() => {});   // unter Last (test/alles.mjs) dauert das Neuladen
   pruefe(/pistole_klein\.png/.test(await p.textContent('#ed-dateien')) && await p.isVisible('#ed-bild') && /^Neu geladen/.test(await status()), 'Bild per Knopf hochgeladen, Vorschau, neu geladen: ' + await status());
   await bild('bild_hochgeladen');
   await p.evaluate(async () => {
@@ -223,7 +224,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     window.ZIEHEN_SICHTBAR = document.getElementById('editor').classList.contains('ziehen');
     z.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
   });
-  await p.waitForFunction(() => /gezogen\.abt/.test(document.getElementById('ed-dateien').textContent), null, { timeout: 5000 }).catch(() => {});
+  await p.waitForFunction(() => /gezogen\.abt/.test(document.getElementById('ed-dateien').textContent), null, { timeout: 30000 }).catch(() => {});
   pruefe(await p.evaluate(() => ZIEHEN_SICHTBAR && monaco.editor.getEditors()[0].getModel()?.uri.path === '/gezogen.abt' && /gezogenen Datei/.test(monaco.editor.getEditors()[0].getValue())), 'Datei in den Editor gezogen, offen');
   await p.waitForFunction(() => /Neu geladen|Fehler/.test(document.getElementById('ed-status').textContent), null, { timeout: 60000 }).catch(() => {});
 

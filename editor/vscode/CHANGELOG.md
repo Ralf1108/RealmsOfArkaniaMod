@@ -2,7 +2,10 @@
 
 ## Noch nicht herausgegeben
 
-- **Protokoll beim Spielen:** Das Ausgabefenster „DSA Script“ zeigt, was im Abenteuer geschieht: Ereignisse, Fragen mit Antwort, Proben mit Ergebnis, jeder Wurf des Spiels mit Würfel und Zielwert (Eigenschafts-, Talent- und Zauberproben, Attacke, Parade), Kämpfe und besiegte Gegner, Gegenstände, Geld, Abenteuerpunkte, Begleiter und eigene Merker. Ein Klick auf `start.abt:72` springt hin. Einstellung `dsaScript.protokoll`.
+- Editor: Die Zeilen in `monster`, `begleiter` und `gegenstand` (`le`, `at`, `pa`, `mu` …) haben die Farbe der übrigen Stichwörter und eine Hilfe unter der Maus, passend zum Block. Ebenso `tempo`, `überfälle` und `proviant`. Ein Test hält fest, dass jedes farbige Stichwort eine Hilfe hat.
+- Die Hilfe zu `"feld"` einer Marke sagt, dass im Plan der Buchstabe der Marke bleibt und das Zeichen nur ohne Marke gebraucht wird.
+- Tests (`andere/test.json`): `"kampf": "ausspielen"` kämpft wirklich, als Computerkampf mit den Würfeln des Spiels. Die Vorlage hat dafür den Test „Kampf ausgespielt“.
+- **Protokoll beim Spielen:** Das Ausgabefenster „DSA Script“ zeigt, was im Abenteuer geschieht: Ereignisse, Fragen mit Antwort, Proben mit Ergebnis, jeder Wurf des Spiels mit Würfel und Zielwert (Eigenschafts-, Talent- und Zauberproben, Attacke, Parade, Schaden jedes Treffers mit Würfeln und RS, Krankheit, Sturz, Überfall …), Kampfbeginn und besiegte Gegner, Gegenstände, Geld, Abenteuerpunkte, Begleiter und eigene Merker. Ein Klick auf `start.abt:72` springt hin. Einstellung `dsaScript.protokoll`.
 - Meldungen des Spiels mit Umlauten erscheinen im Ausgabefenster richtig (UTF-8 statt Latin-1).
 - **Bruch: feste Ordner im Abenteuer.** Karten liegen in `orte/`, Texte, Namen, Ressourcen und Kämpfe in `allgemein/`, Lösung und Tests in `andere/`, `versionen.json` und `nutzung.json` in `meta/`. Die `.abt`-Dateien bleiben oben. Liegt eine Datei am falschen Ort, sagt die Prüfung, wohin sie gehört. Eigene Abenteuer bitte umräumen.
 - `versionen.json` sagt oben unter `hinweis`, dass nur der Herausgeber sie mit `--version-festhalten` schreibt.
