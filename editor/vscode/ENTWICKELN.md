@@ -27,3 +27,5 @@ Bedienung: [README.md](README.md). Wie das Neuladen im Spiel funktioniert: [live
 - Die Bilder legt die Erweiterung vergrößert in `%TEMP%/dsa-script-hilfe/` ab.
 
 **Icons:** `icon.py` schneidet sie beim Packen aus den Spieldaten: die Kugel aus dem Logo „Das Schwarze Auge“ (`DSALOGO.DAT` in `DSAGEN.DAT`) und den Schriftzug aus dem Intro (`TLOGO.ULI`). Sie stehen nur in der `.vsix`, nie im Repo.
+
+**Häkchen „Automatische Aktualisierung“:** Nach jedem `packen.py --einbauen` ist es aus. Das macht VS Code selbst (gelesen im Programmcode von 1.151): Wer eine `.vsix` einbaut, legt damit diese Version fest (`pinned` in `~/.vscode/extensions/extensions.json`). Ohne Folgen, weil die Erweiterung nicht im Marketplace steht und es dort nichts zu aktualisieren gibt.
