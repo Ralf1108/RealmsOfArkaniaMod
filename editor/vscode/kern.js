@@ -15,6 +15,7 @@ const STICHWORT = {
   von: '`für i von 0 bis 6`, im `weg`: `von ort nach ort`', bis: '`für i von 0 bis 6`, `wiederhole` … `bis bedingung`', solange: 'Schleife, prüft vor jedem Durchlauf', wiederhole: 'Schleife bis `bis bedingung`, prüft nach jedem Durchlauf',
   abbruch: 'verlässt die Schleife', weiter: 'nächster Durchlauf der Schleife', zurück: 'beendet Funktion oder Block, mit Ergebnis: `zurück 1`', nichts: 'tut nichts, für leere Blöcke', und: 'beides wahr', oder: 'eines wahr', nicht: 'verneint',
   wahl: '`wahl(bedingung, dann, sonst)`: wählt einen Wert, nur der passende Teil wird berechnet', wahr: 'Ja, als Zahl 1', falsch: 'Nein, als Zahl 0', einmal: 'nach `stelle`: nur beim ersten Betreten',
+  nenne: 'eigener Name für ein Ding des Spiels: `nenne mein_oger = monster.oger`. Danach steht `mein_oger` überall, wo `monster.oger` stehen kann, mit derselben Hilfe und Prüfung. Für Zahlen gibt es `zahl`',
   merker: 'merkt sich eine Zahl, auch im Spielstand. Ohne Angabe beginnt er mit 0, also „nein“. Für alles, was die Geschichte sich merken muss: `merker auftrag`, `merker preis = 5`, mehrere auf einmal: `merker tür[4] = 1, 2`', variable: 'wird **nicht** gespeichert, beginnt nach Laden wieder mit dem Anfangswert', zahl: 'gibt einer festen Zahl einen Namen: `zahl preis = 20`',
   funktion: 'eigener Befehl: `funktion name(a, b)`, Ergebnis mit `zurück`', ort: 'Ort der eigenen Welt: `ort name "Aufschrift", x, y`', kreuzung: 'Kreuzung der eigenen Welt: `kreuzung name "Aufschrift", x, y`', weg: 'Weg der eigenen Welt: `weg name`, darin `von … nach …`, `länge`',
   dungeon: 'eigener Dungeon: `dungeon name "karte"` (Karte in karte.json)', bei: 'Block für ein Ereignis, also etwas, das im Spiel passiert: `bei zeit_tag`. Nach `bei ` zeigt Strg+Leertaste alle', stelle: 'Block beim Betreten eines Felds (Ort, Dungeon) oder nach Meilen (Weg), mit `einmal` nur beim ersten Mal',
@@ -32,7 +33,7 @@ const STICHWORT = {
 const ANLEITUNG = 'https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/docs/dsa-script/';
 const SEITE = {
   'sprache.md#in-blöcken': ['Die Sprache', 'wenn sonst für jeden solange wiederhole abbruch weiter zurück nichts und oder nicht wahl'],
-  'sprache.md#außerhalb-von-blöcken': ['Die Sprache', 'merker variable zahl funktion beginn lade dsa_script abenteuer inhalt'],
+  'sprache.md#außerhalb-von-blöcken': ['Die Sprache', 'merker variable zahl nenne funktion beginn lade dsa_script abenteuer inhalt'],
   'sprache.md#dungeon': ['Dungeons', 'dungeon eingang ausgang kampftext schritt abblenden bilder'], 'sprache.md#truhen': ['Truhen', 'truhe schloss öffnen falle beute'],
   'welt.md': ['Eigene Welt', 'ort kreuzung weg gebäude ankunft plan länge über gelände'], 'ereignisse.md': ['Ereignisse', 'bei'], 'spielstaende.md': ['Versionen und Spielstände', 'version umstellung'],
   'gegenstaende-figuren.md': ['Gegenstände und Figuren', 'gegenstand begleiter monster kennt kürzel wie benutzbar'], 'sprache.md#marken': ['Marken', 'stelle'],
@@ -50,7 +51,7 @@ const gilt = (e, info) => (!e.intern || info.intern) && fassung(e.ab) <= info.fa
 const finde = (m, wort, info) => { const L = m.get(ascii(wort)) || []; return L.find(e => gilt(e, info)) || L[0]; };
 
 /* --- das Abenteuer im Ordner: Fassung, nutzt intern, eigene Namen --- */
-const KOPF = new RegExp(`^(merker|variable|zahl|funktion|ort|kreuzung|weg|dungeon|gegenstand|begleiter|monster|inhalt)\\s+(${WORT})(\\s*\\([^)]*\\))?([^#]*)(#.*)?$`);
+const KOPF = new RegExp(`^(merker|variable|zahl|nenne|funktion|ort|kreuzung|weg|dungeon|gegenstand|begleiter|monster|inhalt)\\s+(${WORT})(\\s*\\([^)]*\\))?([^#]*)(#.*)?$`);
 function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien im Ordner
   const info = { ordner, fassung: 9, intern: false, eigene: [], dateien: [], zeilen: {}, json: {}, texte: new Map(), namen: new Map(), ressourcen: new Map(), sprachen: {} };
   let namen = [], alle = [];
@@ -226,7 +227,9 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
   const b = finde(L.befehl, wort, info); if (b) return befehlHilfe(b, info, L);
   const m = finde(L.merkerNach, wort, info); if (m) return `**Merker \`${m.name}${m.anzahl[1] > 1 ? '[i, j]' : m.anzahl[0] > 1 ? '[i]' : ''}\`**${m.lesen ? ', nur lesen' : ''}\n\n${m.text}${hinweise(m, info)}`;
   const t = finde(L.teil, wort, info); if (t && /^\s*(öffnen|oeffnen|falle)\b/.test(zeile)) return `**${t.name}** (fertiges Teil einer Truhe)\n\n${t.text}`;
-  const e = eigen(info, wort); if (e) return eigenHilfe(e, info);
+  const e = eigen(info, wort);
+  if (e && e.art === 'nenne') { const v = /=\s*([^\s#]+)/.exec(e.zeile_text || ''), h = v && hilfe(v[1], '', info, L); return `**${e.name}** = \`${v ? v[1] : '?'}\`, eigener Name aus ${e.datei}, Zeile ${e.zeile}` + (h ? '\n\n' + h : ''); }
+  if (e) return eigenHilfe(e, info);
   const bz = blockzeileHilfe(wort, zeile, info, wo); if (bz) return bz;
   const k = Object.keys(STICHWORT).find(k => ascii(k) === ascii(wort)); if (k) return `**${k}**\n\n${STICHWORT[k]}` + beispiel('stichwort', k, L) + mehrDazu(k);
   return null;

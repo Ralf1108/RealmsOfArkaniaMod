@@ -29,7 +29,7 @@ static int32_t *code; static int code_n, code_max;
 static struct eintrag { int art, schluessel, start, parameter, lokale, datei, zeile, naechster, folge, einmal, streng, ohne_weg; } *eintraege; static int eintrag_n, eintrag_max;
 static struct { char *name; int eintrag, parameter, benutzt; } *funktionen; static int funktion_n;
 static struct { char *name; int merker, benutzt, gelesen, gesetzt; struct skript_quelle q; } *aliase; static int alias_n, alias_treffer;
-static struct { char *name; int32_t wert; } *konstanten; static int konstante_n;
+static struct { char *name; int32_t wert; const char *quelle; } *konstanten; static int konstante_n;	/* quelle: bei nenne der Name des Spiels, sonst NULL */
 static struct { char name[80], pfad[4400]; int32_t wert; char art; } *ressourcen; static int ressource_n;	/* eigene Bilder und Portraets aus ressourcen.json, art 'a' Ortsbild, 'h' Portraet */
 /* ressourcen.json: {"name": "bilder/datei.png"}, ein Name je Datei oder Ordner. Das Skript nennt ihn ressourcen.name bei bild, gesicht, icon, karte und bilder */
 static struct rdatei { char name[80], datei[200], pfad[4400]; int zeile, ordner, benutzt; } *rdateien; static int rdatei_n;
@@ -288,7 +288,7 @@ static int ressource_wert(const char *n, int32_t *w);
 static int suche_name(const char *n, int32_t *w)
 {
 	int u = 0, o = skript_namen_anzahl - 1, i; name_gelesen = NULL;
-	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; return 1; }
+	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; if ((name_gelesen = konstanten[i].quelle)) nutzung(name_gelesen, *w); return 1; }	/* nenne: wie der Name des Spiels */
 	for (i = 0; i < ressource_n; i++) if (!strcmp(ressourcen[i].name, n)) { *w = ressourcen[i].wert; name_gelesen = ressourcen[i].name; return 1; }
 	if (!strncmp(n, "ressourcen.", 11)) return ressource_wert(n, w);
 	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; name_gelesen = skript_namen[m].name; nutzung(name_gelesen, *w); return 1; } if (v < 0) o = m - 1; else u = m + 1; }
@@ -1002,7 +1002,7 @@ static void datei_beginnen(const char *quelltext) { if (!strncmp(quelltext, "\xe
 static void eigener_name(char *n, int32_t w)
 {
 	int32_t alt; if (suche_name(n, &alt)) fehler("%s gibt es schon", n);
-	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n++].wert = w;
+	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n].quelle = NULL; konstanten[konstante_n++].wert = w;
 }
 static char *dateiname(const char *wofuer)
 {
@@ -1290,8 +1290,14 @@ static void vereinbarungen(void)
 			if (tok != T_NAME || (m = streu_suche(tok_text, 0, 0)) < 0) unbekannt(tok_text);
 			alias_neu(n, m); lies(); zeilenende();
 		} else if (nimm("zahl")) {
-			int32_t w; char *n = neuer_name("zahl"); brauche("="); einzahl(n, &w);
-			konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n++].wert = w; zeilenende();
+			int32_t w; char *n = neuer_name("zahl"); brauche("="); name_gelesen = NULL; einzahl(n, &w);
+			if (name_gelesen) fehler("zahl %s: %s ist ein Name des Spiels, dafür gibt es nenne %s = %s", n, name_gelesen, n, name_gelesen);
+			konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n].quelle = NULL; konstanten[konstante_n++].wert = w; zeilenende();
+		} else if (nimm("nenne")) {	/* eigener Name für ein Ding des Spiels: nenne mein_oger = monster.oger */
+			int32_t w; char *n = neuer_name("nenne"); brauche("="); name_gelesen = NULL;
+			if (tok != T_NAME) fehler("nenne %s: hier gehört ein Name des Spiels hin, zum Beispiel monster.oger. Für Zahlen gibt es zahl", n);
+			einzahl(n, &w); if (!name_gelesen) fehler("nenne %s: hier gehört ein Name des Spiels hin, zum Beispiel monster.oger. Für Zahlen gibt es zahl", n);
+			konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n].quelle = name_gelesen; konstanten[konstante_n++].wert = w; zeilenende();
 		} else if (nimm("variable")) {
 			char *n = neuer_name("variable"); int32_t w = 1; int i = 0;
 			if (nimm("[")) { einzahl(n, &w); brauche("]"); if (w < 1 || w > 4096) fehler("variable: zwischen 1 und 4096 Plätzen"); }
@@ -1352,7 +1358,7 @@ static void ereignisse(void)
 		if ((ist("wegweiser") || ist("hafen")) && titel && !intern_frei) fehler("%s gehört zum Inneren des Spiels. Eigene Wege entstehen mit ort und weg", tok_text);
 		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
 		else if (nimm("gegenstand") || nimm("kennt") || nimm("monster") || (ist("begleiter") && (nur_eigenstaendig("begleiter"), nimm("begleiter")))) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); if (tok == T_EIN) { int t = 0; do { if (tok == T_EIN) t++; if (tok == T_AUS) t--; lies(); } while (t && tok != T_ENDE); } }
-		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("version") || ist("kuerzel") || ist("karte") || ist("merker") || ist("zahl") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("version") || ist("kuerzel") || ist("karte") || ist("merker") || ist("zahl") || ist("nenne") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("umstellung")) {
 			int32_t v; nur_eigenstaendig("umstellung"); einzahl("umstellung", &v); if (v < 2) fehler("umstellung: ab 2, denn die erste Version des Abenteuers ist 1");
 			if (v > version) fehler("umstellung %d: das Abenteuer hat erst version %d", (int)v, version);
@@ -1464,7 +1470,7 @@ int32_t *skript_herkunft(void) { return herkunft_nr < 0 ? NULL : (int32_t *)eige
 void skript_marke(const char *ort, const char *name, int32_t feld)	/* Aufruf waehrend marken_lesen() */
 {
 	char n[140]; int32_t w; snprintf(n, sizeof(n), "%s.%s", ort, name); ohne_umlaute(n); if (suche_name(n, &w)) return;	/* doppelt: das meldet daten.c */
-	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = kopie(n, (int)strlen(n)); konstanten[konstante_n++].wert = feld;
+	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = kopie(n, (int)strlen(n)); konstanten[konstante_n].quelle = NULL; konstanten[konstante_n++].wert = feld;
 }
 
 /* Kuerzel des Abenteuers, ohne Angabe aus dem Titel: "Die Mühle am Schwarzbach" wird die_muehle_am_schwarzbach. Jeder eigene Gegenstand heisst damit auch gegenstaende.kuerzel.name, ueberall gleich: kuerzel.name */

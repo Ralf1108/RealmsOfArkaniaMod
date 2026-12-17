@@ -18,6 +18,8 @@ pruef('Texte gelesen', vorlage.texte.get('ankunft')?.text.startsWith('Euer Weg')
 let t = K.vorschlaege('  ausgabe texte.an', vorlage, L); pruef('texte.: Namen aus texte_de.json', t.teil === 'an' && labels(t).includes('ankunft') && !labels(t).includes('seil'), labels(t));
 pruef('texte. als Gruppe', labels(K.vorschlaege('  aus', vorlage, L)).includes('texte.'));
 let ht = K.hilfe('texte.ankunft', '  ausgabe texte.ankunft', vorlage, L); pruef('Hilfe zu texte.ankunft zeigt den Text', /Euer Weg führt/.test(ht) && /texte_de\.json, Zeile \d+/.test(ht), ht);
+ht = K.hilfe('monster_oger', '  kampf monster_oger', vorlage, L); pruef('Hilfe zu einem Namen aus nenne zeigt seinen Wert', /monster\.oger/.test(ht) && /spielressourcen\.abt, Zeile \d+/.test(ht), ht);
+ht = K.hilfe('nenne', 'nenne monster_oger = monster.oger', vorlage, L); pruef('Hilfe zum Stichwort nenne', /Ding des Spiels/.test(ht), ht);
 pruef('Hilfe zu unbekanntem Text', /steht nicht in texte_de\.json/.test(K.hilfe('texte.gibtsnicht', '', vorlage, L)));
 const dt = K.definition('texte.ankunft', '  ausgabe texte.ankunft', vorlage); pruef('Gehe zu texte_de.json', dt && dt.datei.endsWith('texte_de.json') && dt.zeile > 1, dt);
 const bs = K.abenteuer(path.join(REPO, 'test/abenteuer/bausteine'));

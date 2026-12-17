@@ -198,7 +198,7 @@ async function einrichten(text) {
 
 /* ---------- Vorschläge, Hilfe, Angaben, Definition ---------- */
 const ART = { befehl: 'Function', merker: 'Variable', stichwort: 'Keyword', ereignis: 'Event', name: 'EnumMember', gruppe: 'Module', teil: 'Value', text: 'Text' };
-const EIGEN = { funktion: 'Function', merker: 'Variable', variable: 'Variable', zahl: 'Constant', ort: 'Class', kreuzung: 'Class', weg: 'Class', dungeon: 'Class', gegenstand: 'EnumMember', begleiter: 'EnumMember', monster: 'EnumMember', inhalt: 'Struct' };
+const EIGEN = { funktion: 'Function', merker: 'Variable', variable: 'Variable', zahl: 'Constant', nenne: 'Constant', ort: 'Class', kreuzung: 'Class', weg: 'Class', dungeon: 'Class', gegenstand: 'EnumMember', begleiter: 'EnumMember', monster: 'EnumMember', inhalt: 'Struct' };
 
 function vorschlaege(dok, pos, _t, ctx) {
   const vor = dok.lineAt(pos.line).text.slice(0, pos.character);

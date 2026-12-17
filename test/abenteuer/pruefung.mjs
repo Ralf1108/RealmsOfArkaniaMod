@@ -138,7 +138,11 @@ const FAELLE = [
   // Tippfehler und stille Fehler
   ['lokaler Tippfehler', nur(KOPF + 'merker tür\nbei zeit_tag\n  wenn nicht tür\n    tüür = 1\n'), H + 'start.abt, Zeile 8: tueuer bekommt einen Wert, den niemand liest. Meinst du tuer?'],
   ['Merker nie gesetzt', zeile('wenn offen\n    nichts', 'merker offen\n'), H + 'start.abt, Zeile 5: der Merker offen bekommt nie einen Wert'], ['Merker nie gelesen', zeile('offen = 1', 'merker offen\n'), H + 'start.abt, Zeile 5: offen bekommt einen Wert, den niemand liest'],
-  ['nur lesen', zeile('x = 3'), F + 'start.abt, Zeile 6: x lässt sich nur lesen. Ändern: versetze'], ['falscher Vorsatz', zeile('gib talente.klettern'), F + 'start.abt, Zeile 6: gib: hier gehört ein Name mit gegenstaende. hin, nicht talente.klettern'],
+  ['nur lesen', zeile('x = 3'), F + 'start.abt, Zeile 6: x lässt sich nur lesen. Ändern: versetze'], ['nenne wie der Name des Spiels', zeile('gib meine_fackel', 'nenne meine_fackel = gegenstände.fackel\n'), GUT],
+  ['nenne mit falscher Art', zeile('gib mein_talent', 'nenne mein_talent = talente.klettern\n'), F + 'start.abt, Zeile 7: gib: hier gehört ein Name mit gegenstaende. hin, nicht talente.klettern'],
+  ['nenne mit Zahl', zeile('nichts', 'nenne mein_wert = 5\n'), F + 'start.abt, Zeile 5: nenne mein_wert: hier gehört ein Name des Spiels hin, zum Beispiel monster.oger. Für Zahlen gibt es zahl'],
+  ['zahl mit Namen des Spiels', zeile('nichts', 'zahl mein_wert = monster.oger\n'), F + 'start.abt, Zeile 5: zahl mein_wert: monster.oger ist ein Name des Spiels, dafür gibt es nenne mein_wert = monster.oger'],
+  ['falscher Vorsatz', zeile('gib talente.klettern'), F + 'start.abt, Zeile 6: gib: hier gehört ein Name mit gegenstaende. hin, nicht talente.klettern'],
   ['Porträt fehlt', zeile('gesicht 71'), F + 'start.abt, Zeile 6: gesicht: 71 gibt es bei gesichter nicht, nur 0 bis 70'], ['Platzhalter ohne format', zeile('ausgabe "Es sind %d."'), H + 'start.abt, Zeile 6: ausgabe: %s und %d füllt nur format(...) aus'],
   ['zwei Fehler', zeile('unsinn 5\n  schadne 1, 2'), F + 'start.abt, Zeile 7: unbekannt: schadne. Meinst du schaden?'],
   // Marken und Gebäude
