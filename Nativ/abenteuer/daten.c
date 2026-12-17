@@ -291,21 +291,33 @@ static void nur_kaempfe(const struct wert *d)
 
 /* ==================== Dungeon ==================== */
 static char karte[16][16][17];
-/* Marken: "marken": { "h": "harun", "t": { "name": "tor", "feld": "tür" } }. Der Buchstabe steht in der Karte, darunter liegt ein Gang oder das genannte Feld.
-   Im Plan ist jedes Feld ein Zeichen, damit er ein Bild bleibt. In "feld" steht dafür ein Wort */
+/* Felder mit Namen: "felder": { "h": "harun", "t": { "name": "tor", "art": "tür" }, "0,5,2": "spinnen" }.
+   Links ein Buchstabe, der im Plan steht (darunter liegt ein Gang oder die genannte Art), oder die Lage: Ebene,x,y, in der Stadt x,y.
+   Im Plan ist jedes Feld ein Zeichen, damit er ein Bild bleibt. In "art" steht dafür ein Wort. Hieß bis 0.9 "marken" mit "feld" für die Art */
 static const struct { const char *wort, *zeige; char zeichen; } feldwoerter[] = {
 	{ "gang", "gang", '.' }, { "tuer", "tür", 'D' }, { "saeule", "säule", 'B' }, { "truhe", "truhe", 'C' }, { "geheimwand", "geheimwand", 'G' }, { "treppe_hinab", "treppe_hinab", 'v' }, { "treppe_hinauf", "treppe_hinauf", '^' } };
-static struct { char name[64]; struct wert *k; int feld; } marken[200]; static int marken_n;
+static struct { char name[64]; int feld, zeile; char wirkt; } marken[200]; static int marken_n;	/* wirkt: setzt im Plan eine Tür, Truhe … */
+static int lage_lesen(const char *t, int stadt_, int *w)	/* "0,5,2" oder in der Stadt "5,2"; 1 = eine Lage */
+{
+	int n = 0; const char *p = t;
+	for (;;) { if (*p < '0' || *p > '9') return 0; w[n] = 0; while (*p >= '0' && *p <= '9') w[n] = w[n] * 10 + *p++ - '0'; n++; if (*p != ',' || n == 3) break; p++; while (*p == ' ') p++; }
+	if (*p || n != (stadt_ ? 2 : 3)) return 0;
+	if (stadt_) { w[2] = w[1]; w[1] = w[0]; w[0] = 0; }
+	return 1;
+}
 static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene, int stadt_, const char *erlaubt)
 {
-	const struct wert *l = feld(d, "marken", OBJEKT), *k; int i, y;
+	const struct wert *l, *k; int i, y;
 
 	marken_n = 0;
-	for (k = l ? l->kind : NULL; k; k = k->weiter) {
-		const char *name, *unten = "gang"; char *p, zeichen[2] = "."; int n = 0;
+	if ((l = feld(d, "marken", OBJEKT))) fehler(l->zeile, "marken heißt jetzt felder, die Art steht dort in art statt in feld: \"k\": {\"name\": \"kiste\", \"art\": \"truhe\"}");
+	for (k = (l = feld(d, "felder", OBJEKT)) ? l->kind : NULL; k; k = k->weiter) {
+		const char *name, *unten = "gang"; char *p, zeichen[2] = "."; int n = 0, lage[3], ist_lage;
 		if (!strcmp(k->name, "notiz")) continue;
-		if (strlen(k->name) != 1 || !((k->name[0] >= 'a' && k->name[0] <= 'z') || (k->name[0] >= '0' && k->name[0] <= '9')) || strchr(stadt_ ? "abcd" : "v", k->name[0])) fehler(k->zeile, "marken: ein kleiner Buchstabe oder eine Ziffer, außer %s, nicht \"%s\"", stadt_ ? "a bis d" : "v", k->name);
-		if (k->art == OBJEKT) { schluessel(k, "name feld"); name = muss(k, "name", TEXT)->text; if (feld(k, "feld", TEXT)) unten = feld(k, "feld", TEXT)->text; } else { art(k, TEXT); name = k->text; }
+		ist_lage = lage_lesen(k->name, stadt_, lage);
+		if (!ist_lage && (strlen(k->name) != 1 || !((k->name[0] >= 'a' && k->name[0] <= 'z') || (k->name[0] >= '0' && k->name[0] <= '9')) || strchr(stadt_ ? "abcd" : "v", k->name[0])))
+			fehler(k->zeile, "felder: links steht ein kleiner Buchstabe oder eine Ziffer aus dem Plan, außer %s, oder die Lage wie \"%s\", nicht \"%s\"", stadt_ ? "a, b, c und d" : "v", stadt_ ? "5,2" : "0,5,2", k->name);
+		if (k->art == OBJEKT) { schluessel(k, "name art"); name = muss(k, "name", TEXT)->text; if (feld(k, "art", TEXT)) unten = feld(k, "art", TEXT)->text; } else { art(k, TEXT); name = k->text; }
 		{	/* das Wort zum Zeichen im Plan */
 			char w[40], liste[200] = ""; size_t f; int gefunden = 0;
 			snprintf(w, sizeof(w), "%s", unten); skript_ohne_umlaute(w);
@@ -313,30 +325,54 @@ static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene,
 				if (!strcmp(w, feldwoerter[f].wort)) { gefunden = 1; zeichen[0] = feldwoerter[f].zeichen; }
 				snprintf(liste + strlen(liste), sizeof(liste) - strlen(liste), "%s%s", *liste ? ", " : "", feldwoerter[f].zeige);
 			}
-			if (!gefunden) fehler(k->zeile, "marken: feld ist eins dieser Wörter: %s, nicht \"%.40s\"", liste, unten);
+			if (!gefunden) fehler(k->zeile, "felder: art ist eins dieser Wörter: %s, nicht \"%.40s\"", liste, unten);
 			unten = zeichen;
 		}
-		if (!*name || strlen(name) > 40 || strspn(name, "abcdefghijklmnopqrstuvwxyz0123456789_\xc3\xa4\xb6\xbc\x9f") != strlen(name)) fehler(k->zeile, "marken: ein Name besteht aus kleinen Buchstaben, Ziffern und _, nicht \"%.60s\"", name);
+		if (!*name || strlen(name) > 40 || strspn(name, "abcdefghijklmnopqrstuvwxyz0123456789_\xc3\xa4\xb6\xbc\x9f") != strlen(name)) fehler(k->zeile, "felder: ein Name besteht aus kleinen Buchstaben, Ziffern und _, nicht \"%.60s\"", name);
+		if (marken_n == 200) fehler(k->zeile, "felder: höchstens 200");
+		if (ist_lage) {
+			char *const z = &plan_[lage[0] * 16 + lage[2]][lage[1]];
+			if (lage[0] >= plaene || lage[1] > 15 || lage[2] > 15) fehler(k->zeile, "felder: das Feld %s gibt es nicht", k->name);
+			if (*z == '#') fehler(k->zeile, "felder: %s liegt in einer Wand", k->name);
+			if (unten[0] != '.') *z = unten[0];
+			snprintf(marken[marken_n].name, sizeof(marken[0].name), "%s", name); skript_ohne_umlaute(marken[marken_n].name);
+			marken[marken_n].feld = stadt_ ? lage[1] << 8 | lage[2] : lage[0] << 12 | lage[1] << 8 | lage[2];
+			marken[marken_n].zeile = k->zeile; marken[marken_n].wirkt = unten[0] != '.';
+			for (i = 0; i < marken_n; i++) if (!strcmp(marken[i].name, marken[marken_n].name)) fehler(k->zeile, "felder: den Namen %s gibt es schon", name);
+			marken_n++; continue;
+		}
 		for (i = 0; i < plaene; i++) for (y = 0; y < 16; y++) while ((p = strchr(plan_[i * 16 + y], k->name[0]))) {
-			const int x = (int)(p - plan_[i * 16 + y]); *p = unten[0]; if (n++ || marken_n == 200) fehler(k->zeile, "marken: %s steht mehrmals im Plan, eine Marke ist genau ein Feld", k->name);
+			const int x = (int)(p - plan_[i * 16 + y]); *p = unten[0]; if (n++ || marken_n == 200) fehler(k->zeile, "felder: %s steht mehrmals im Plan, ein Buchstabe ist genau ein Feld", k->name);
 			snprintf(marken[marken_n].name, sizeof(marken[0].name), "%s", name); skript_ohne_umlaute(marken[marken_n].name); marken[marken_n].feld = stadt_ ? x << 8 | y : i << 12 | x << 8 | y;
-			for (i = 0; i < marken_n; i++) if (!strcmp(marken[i].name, marken[marken_n].name)) fehler(k->zeile, "marken: den Namen %s gibt es schon", name);
+			marken[marken_n].zeile = k->zeile; marken[marken_n].wirkt = unten[0] != '.';
+			for (i = 0; i < marken_n; i++) if (!strcmp(marken[i].name, marken[marken_n].name)) fehler(k->zeile, "felder: den Namen %s gibt es schon", name);
 			i = marken[marken_n++].feld >> 12; if (stadt_) i = 0;
 		}
-		if (!n) fehler(k->zeile, "marken: %s steht nicht im Plan", k->name);
+		if (!n) fehler(k->zeile, "felder: %s steht nicht im Plan", k->name);
 	}
+}
+/* Nennt die Karte den Namen anderswo, etwa "feld": "kiste"? Dann wirkt das Feld. Der Block felder selbst zählt nicht */
+static int genannt(const struct wert *w, const char *name)
+{
+	const struct wert *k;
+	for (k = w->kind; k; k = k->weiter) {
+		if (k->name && !strcmp(k->name, "felder") && w->art == OBJEKT) continue;
+		if (k->art == TEXT) { char z[80]; snprintf(z, sizeof(z), "%s", k->text); skript_ohne_umlaute(z); if (!strcmp(z, name)) return 1; }
+		if ((k->art == OBJEKT || k->art == LISTE) && genannt(k, name)) return 1;
+	}
+	return 0;
 }
 static int ebenen;
 struct ort3 { int e, x, y; };
-static struct ort3 feld3(const struct wert *o, const char *n)	/* [ebene, x, y] oder der Name einer Marke */
+static struct ort3 feld3(const struct wert *o, const char *n)	/* [ebene, x, y] oder der Name aus felder */
 {
 	const struct wert *l, *k; int i = 0, w[3]; struct ort3 f;
 
 	for (k = o->kind; k && strcmp(k->name, n); k = k->weiter) { }
-	if (k && k->art == TEXT) {	/* Name einer Marke */
+	if (k && k->art == TEXT) {	/* Name aus felder */
 		char z[80]; snprintf(z, sizeof(z), "%s", k->text); skript_ohne_umlaute(z);
 		for (i = 0; i < marken_n; i++) if (!strcmp(marken[i].name, z)) { f.e = marken[i].feld >> 12; f.x = marken[i].feld >> 8 & 15; f.y = marken[i].feld & 15; return f; }
-		fehler(k->zeile, "%s: die Marke \"%.60s\" gibt es nicht", n, k->text);
+		fehler(k->zeile, "%s: das Feld \"%.60s\" steht nicht in felder", n, k->text);
 	}
 	l = muss(o, n, LISTE); i = 0;
 
@@ -379,7 +415,7 @@ static void dungeon(const struct wert *d, const char *name)
 	const struct wert *k, *l, *treppen, *tore, *tueren;
 	struct puffer dng = { 0 }, kl = { 0 }, tl = { 0 }, sl = { 0 }, ddt = { 0 }, dtx = { 0 }; struct ort3 f; int n = 0;
 
-	schluessel(d, "name ebenen marken treppen tore tueren kaempfe"); l = muss(d, "ebenen", LISTE); ebenen = l->anzahl;
+	schluessel(d, "name ebenen marken felder treppen tore tueren kaempfe"); l = muss(d, "ebenen", LISTE); ebenen = l->anzahl;
 	if (ebenen < 1 || ebenen > 15) fehler(l->zeile, "ebenen: 1 bis 15");
 	for (k = l->kind; k; k = k->weiter) plan16(k, karte[n++]);
 	marken_einlesen(d, &karte[0][0], ebenen, 0, ".DBCGv^");
@@ -468,7 +504,7 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 	static const char *const boden = ".,~", *const haus = "abcd"; static const uint8_t bodenwert[] = { 0x00, 0xb0, 0xa0 };
 	int anzahl[16] = { 0 }, texte = 1, x, y, i, n, weiser = 0; const struct wert *k, *l, *pl; struct puffer dat = { 0 }, orte = { 0 }, ltx = { 0 };
 
-	schluessel(d, "plan marken gebaeude haustuer geruechte bilder"); pl = muss(d, "plan", LISTE); plan16(pl, plan); marken_einlesen(d, plan, 1, 1, "."); memset(haeuser, 0, sizeof(haeuser)); fest(&ltx, titel);
+	schluessel(d, "plan marken felder gebaeude haustuer geruechte bilder"); pl = muss(d, "plan", LISTE); plan16(pl, plan); marken_einlesen(d, plan, 1, 1, "."); memset(haeuser, 0, sizeof(haeuser)); fest(&ltx, titel);
 	if ((l = feld(d, "gebaeude", OBJEKT))) for (k = l->kind; k; k = k->weiter) {
 		if (!strcmp(k->name, "notiz")) continue;
 		if (strlen(k->name) != 1 || k->name[0] < 'A' || k->name[0] > 'Z') fehler(k->zeile, "gebaeude: ein Großbuchstabe von A bis Z, nicht \"%s\"", k->name);
@@ -557,10 +593,10 @@ const char *daten_marken(const char *ordner, const char *name, const char *ort)
 		char p[4400]; FILE *f; int oben; snprintf(p, sizeof(p), "%s/%s.json", ordner, name); oben = (f = fopen(p, "rb")) != NULL; if (f) fclose(f);
 		snprintf(meldung, sizeof(meldung), "%s fehlt, die Karte von %s%s", datei, ort, oben ? ". Sie liegt im Ordner des Abenteuers, Karten gehören nach orte/" : ""); return meldung;
 	}
-	w = lies_json(t); if (!feld(w, "marken", OBJEKT)) { weg(w); free(t); return NULL; }
+	w = lies_json(t); if (!feld(w, "marken", OBJEKT) && !feld(w, "felder", OBJEKT)) { weg(w); free(t); return NULL; }	/* marken: meldet marken_einlesen() */
 	if ((l = feld(w, "plan", LISTE))) { plan16(l, plan); marken_einlesen(w, plan, 1, 1, "."); }
 	else { l = muss(w, "ebenen", LISTE); if (l->anzahl > 15) fehler(l->zeile, "ebenen"); for (k = l->kind; k; k = k->weiter) plan16(k, karte[n++]); marken_einlesen(w, &karte[0][0], n, 0, ".DBCGv^"); }
-	for (i = 0; i < marken_n; i++) skript_marke(ort, marken[i].name, marken[i].feld);
+	for (i = 0; i < marken_n; i++) skript_marke(ort, marken[i].name, marken[i].feld, datei, marken[i].zeile, marken[i].wirkt || genannt(w, marken[i].name));
 	weg(w); free(t); return NULL;
 }
 /* eigene Gegenstandsbilder: erst nach dem Skript, denn erst dann sind die Gegenstaende bekannt */

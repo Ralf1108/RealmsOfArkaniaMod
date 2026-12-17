@@ -2,6 +2,9 @@
 
 ## Noch nicht herausgegeben
 
+- **Bruch: `marken` in den Karten heißt `felder`, die Art darin `art` statt `feld`.** Links steht ein Buchstabe aus dem Plan oder neu die Lage: `"0,5,2": "spinnen"` (in der Stadt `"5,2"`), ganz ohne Buchstaben im Plan. Der Name gilt überall, wo ein Feld steht, etwa `"feld": "spinnen", "flucht": "vor_den_spinnen"` bei Kämpfen. Steht noch `marken` da, sagt die Prüfung, was umzustellen ist. Die Vorlage benennt so ihre Kampffelder.
+- Neue Hinweise für Unbenutztes: `zahl` und `nenne`, die niemand benutzt (nicht in einer Datei nur mit Namen wie `spielressourcen.abt`), Felder mit Namen, die nichts bewirken, eigene Monster, die nirgends kämpfen, eigene Gegenstände, die nie vorkommen, und Begleiter, die nie dazukommen.
+- `nutzung.json` zählt nur noch, was im Spiel wirkt: `nenne` und reine Zuweisungen wie `x = talente.klettern` zählen nicht, ein eigener Name aus `nenne` zählt dort, wo er wirkt. Das steht auch im Hinweis oben in der Datei.
 - Vorschlagsliste: Der markierte Name (`monster.oger`, `gegenstände.seil`, eigene Namen aus `nenne`) zeigt rechts daneben dieselbe Hilfe wie die Maus darüber, mit Werten und Bildern aus den Spieldateien. Sieht man nur die Namen, blendet Strg+Leertaste (noch einmal) die Hilfe ein, VS Code merkt sich das. Im Editor im Browser ist die Hilfe neben der Liste gleich offen.
 - Neu: `nenne mein_oger = monster.oger` gibt einem Ding des Spiels einen eigenen Namen. Er bekommt dieselbe Hilfe mit Bild und dieselbe Prüfung wie der Name des Spiels und zählt in `nutzung.json` mit. **Bruch:** `zahl` nimmt nur noch Zahlen, `zahl x = monster.oger` meldet die Prüfung und nennt `nenne`. Die Vorlage benutzt `nenne` in `skripte/spielressourcen.abt`.
 - **Bruch: `andere/test.json` heißt `andere/tests.json`.** Darin stehen mehrere Tests. Liegt noch eine `test.json` da, sagt das Werkzeug beim Durchspielen, wie sie heißen muss.

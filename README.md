@@ -80,7 +80,7 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 - **VS Code** färbt das Skript, schlägt Befehle und Namen vor und markiert Fehler beim Speichern. Schon in der Vorschlagsliste steht neben dem markierten Namen seine Hilfe mit Bild und Werten.
 - **Hilfe unter der Maus** zu jedem Befehl, meist mit Beispiel, und zu jedem Namen des Spiels: bei `gegenstände.schwert` Bild, Schaden und Gewicht, bei `zauber.…` Probe, Kosten und Wirkung, bei `gesichter.…` das Porträt. Die Werte kommen aus deinem Spiel.
-- **Umbenennen und Verweise:** F2 benennt einen Text oder ein Bild in allen Dateien um, Umschalt+F12 zeigt, wo er benutzt wird. F12 springt von `stelle fackel` zur Marke in der Karte und zurück.
+- **Umbenennen und Verweise:** F2 benennt einen Text oder ein Bild in allen Dateien um, Umschalt+F12 zeigt, wo er benutzt wird. F12 springt von `stelle fackel` zum Feld in der Karte und zurück.
 - **Eigene Namen statt Nummern:** `nenne mein_oger = monster.oger` gibt einem Ding des Spiels einen eigenen Namen, mit derselben Hilfe und Prüfung. Die Vorlage zeigt in `skripte/spielressourcen.abt`, welche Namen es gibt.
 - **Die Prüfung** findet Tippfehler, fehlende Bilder, unerreichbare Truhen und vieles mehr, ohne dass jemand spielt.
 - **Das automatische Durchspielen** zeigt, ob dein Abenteuer lösbar ist. Tests können auf einem gemeinsamen Anfang aufbauen und Kämpfe wirklich auswürfeln.

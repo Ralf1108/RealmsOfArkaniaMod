@@ -17,7 +17,7 @@
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,"
   ],
-  "marken": {"p": "platz"},
+  "felder": {"p": "platz"},
   "gebäude": {
     "M": {"art": "sonder", "nummer": 1, "name": "namen.haus_des_muellers"},
     "T": {"art": "kneipe", "name": "namen.zum_schwarzen_bach"},

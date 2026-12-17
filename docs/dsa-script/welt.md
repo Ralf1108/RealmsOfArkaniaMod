@@ -63,7 +63,7 @@ bei weg_gesperrt salzpfad
   Eine Begegnung startet `bei reise_begegnung` mit dem Weg, ohne diesen Block geschieht nichts. Ein Überfall ist ein Kampf gegen 5 bis 10 Gegner wie in der Schicksalsklinge.
 - **Rastplatz:** `rastplatz rastplätze.einfach`, `.jagd` oder `.kräuter` schlägt sofort das Lager auf, mit Wache, Kräutersuche und Vorräten wie im Menü. Bei `jagd` ist Vorräte auffüllen um 3 leichter, bei `kräuter` die Kräutersuche. Ob die Gruppe rasten will, fragt das Skript vorher selbst.
 - `stelle` gilt bei jedem Betreten, mit `einmal` nur beim ersten Mal. Das geht im Ort, am Weg und im Dungeon.
-- Felder im Ort lassen sich in der Karte benennen: `stelle brunnen`, siehe [Marken](sprache.md#marken).
+- Felder im Ort lassen sich in der Karte benennen: `stelle brunnen`, siehe [Felder mit Namen](sprache.md#felder-mit-namen).
 - `gebäude` läuft, bevor sich das Haus öffnet. Danach geht es wie üblich weiter. Mit `zurück 1` bleibt die Gruppe stattdessen draußen. Für ein Gebäude der Art `sonder` ist das die einzige Handlung.
 - In einen Dungeon kommt die Gruppe mit `dungeon_betreten` aus einem `gebäude`, einer `stelle` oder einer `ankunft`. `ausgang` und `dungeon_verlassen` bringen sie zurück: vor das Haus, an die Kreuzung oder, wenn es unterwegs war, ans Ziel der Reise. An der Kreuzung läuft `ankunft` dann noch einmal. Was dort nur einmal geschehen soll, braucht einen Merker.
 - `auf_karte galgenberg` stellt die Gruppe an eine Kreuzung.
@@ -80,4 +80,4 @@ Wohin ein Wegweiser führt, steht nur beim Weg: Jeder Weg, der an diesem Wegweis
 
 52 Orte und Kreuzungen zusammen, 59 Wege, 5 Wege je Wegweiser, 15 Stellen je Weg und 150 insgesamt, 255 Meilen je Weg, 15 Dungeons, 149 Gebäudefelder je Stadt. Seewege gibt es für eigene Orte noch nicht.
 
-Geprüft durch automatisches Durchspielen: Reise, Stellen am Weg, in der Stadt und im Dungeon, `einmal`, Marken, Kreuzung, Umkehren, Speichern und Laden, Herberge und Krämer betreten, `gebäude` mit `sonder`, Dungeon aus der Stadt betreten und über `ausgang` verlassen. Noch nicht ausprobiert: Dungeon von einer Kreuzung oder vom Weg aus, `auf_karte`, `tempo`, `begegnungen`, Einkaufen und Übernachten in eigenen Städten.
+Geprüft durch automatisches Durchspielen: Reise, Stellen am Weg, in der Stadt und im Dungeon, `einmal`, Felder mit Namen, Kreuzung, Umkehren, Speichern und Laden, Herberge und Krämer betreten, `gebäude` mit `sonder`, Dungeon aus der Stadt betreten und über `ausgang` verlassen. Noch nicht ausprobiert: Dungeon von einer Kreuzung oder vom Weg aus, `auf_karte`, `tempo`, `begegnungen`, Einkaufen und Übernachten in eigenen Städten.

@@ -29,7 +29,10 @@ static int32_t *code; static int code_n, code_max;
 static struct eintrag { int art, schluessel, start, parameter, lokale, datei, zeile, naechster, folge, einmal, streng, ohne_weg; } *eintraege; static int eintrag_n, eintrag_max;
 static struct { char *name; int eintrag, parameter, benutzt; } *funktionen; static int funktion_n;
 static struct { char *name; int merker, benutzt, gelesen, gesetzt; struct skript_quelle q; } *aliase; static int alias_n, alias_treffer;
-static struct { char *name; int32_t wert; const char *quelle; } *konstanten; static int konstante_n;	/* quelle: bei nenne der Name des Spiels, sonst NULL */
+static struct konstante { char *name; int32_t wert; const char *quelle; char art, benutzt, wirkt; struct skript_quelle q; } *konstanten; static int konstante_n;	/* quelle: bei nenne der Name des Spiels, sonst NULL */
+/* art: z zahl, n nenne, f Feld aus felder in einer Karte, g Gegenstand, M Monster, b Begleiter, 0 sonst. Wird ein Name nie benutzt, meldet skript_ungenutztes() einen Hinweis.
+   wirkt: das Feld hat eine art (Tür, Truhe …) oder die Karte nennt es, dann braucht es kein stelle */
+static void konstante_neu(char *n, int32_t w, const char *quelle, char art, struct skript_quelle q);
 static struct { char name[80], pfad[4400]; int32_t wert; char art; } *ressourcen; static int ressource_n;	/* eigene Bilder und Portraets aus ressourcen.json, art 'a' Ortsbild, 'h' Portraet */
 /* ressourcen.json: {"name": "bilder/datei.png"}, ein Name je Datei oder Ordner. Das Skript nennt ihn ressourcen.name bei bild, gesicht, icon, karte und bilder */
 static struct rdatei { char name[80], datei[200], pfad[4400]; int zeile, ordner, benutzt; } *rdateien; static int rdatei_n;
@@ -64,9 +67,10 @@ const struct skript_ort *skript_ort(int nr) { return nr >= 1 && nr <= ort_n ? &o
 const struct skript_monster *skript_monster(int nr) { nr -= SKRIPT_MONSTER_ERSTER; return nr >= 0 && nr < monster_n ? &monster[nr] : NULL; }
 int skript_eigener_name(const char *name, int32_t *wert)
 {
-	int i; for (i = 0; i < gegenstand_n; i++) if (gegenstaende[i].name && !strcmp(gegenstaende[i].name, name)) { *wert = SKRIPT_GEGENSTAND_ERSTER + i; return 1; }
-	for (i = 0; i < monster_n; i++) if (!strcmp(monster[i].name, name)) { *wert = SKRIPT_MONSTER_ERSTER + i; return 1; }
-	return 0;
+	int i; for (i = 0; i < gegenstand_n; i++) if (gegenstaende[i].name && !strcmp(gegenstaende[i].name, name)) { *wert = SKRIPT_GEGENSTAND_ERSTER + i; break; }
+	if (i == gegenstand_n) { for (i = 0; i < monster_n; i++) if (!strcmp(monster[i].name, name)) { *wert = SKRIPT_MONSTER_ERSTER + i; break; } if (i == monster_n) return 0; }
+	for (i = 0; i < konstante_n; i++) if (konstanten[i].wert == *wert && (konstanten[i].art == 'g' || konstanten[i].art == 'M')) konstanten[i].benutzt = 1;	/* aus einer Karte, etwa "gegner" */
+	return 1;
 }
 const struct skript_begleiter *skript_begleiter(int nr) { return nr >= 1 && nr <= begleiter_n ? &begleiter[nr - 1] : NULL; }
 const struct skript_gegenstand *skript_gegenstand(int nr) { nr -= SKRIPT_GEGENSTAND_ERSTER; return nr >= 0 && nr < gegenstand_n ? &gegenstaende[nr] : NULL; }
@@ -297,7 +301,7 @@ static int ressource_wert(const char *n, int32_t *w);
 static int suche_name(const char *n, int32_t *w)
 {
 	int u = 0, o = skript_namen_anzahl - 1, i; name_gelesen = NULL;
-	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; if ((name_gelesen = konstanten[i].quelle)) nutzung(name_gelesen, *w); return 1; }	/* nenne: wie der Name des Spiels */
+	for (i = 0; i < konstante_n; i++) if (!strcmp(konstanten[i].name, n)) { *w = konstanten[i].wert; konstanten[i].benutzt = 1; if ((name_gelesen = konstanten[i].quelle)) nutzung(name_gelesen, *w); return 1; }	/* nenne: wie der Name des Spiels */
 	for (i = 0; i < ressource_n; i++) if (!strcmp(ressourcen[i].name, n)) { *w = ressourcen[i].wert; name_gelesen = ressourcen[i].name; return 1; }
 	if (!strncmp(n, "ressourcen.", 11)) return ressource_wert(n, w);
 	while (u <= o) { const int m = (u + o) / 2, v = strcmp(n, skript_namen[m].name); if (!v) { if (skript_namen[m].intern && !intern_frei) nicht_sichtbar(n, 1, 100, 0); *w = skript_namen[m].wert; name_gelesen = skript_namen[m].name; nutzung(name_gelesen, *w); return 1; } if (v < 0) o = m - 1; else u = m + 1; }
@@ -819,7 +823,7 @@ static int namensliste(void)	/* (a, b, c) */
 	if (!ist(")")) do { if (tok != T_NAME) fehler("hier fehlt ein Name"); neu_lokal(tok_text); lies(); } while (nimm(","));
 	brauche(")"); return lokal_n;
 }
-/* Marken: Namen fuer Felder. Sie stehen in der JSON-Datei der Karte und heissen im Skript grab.harun, im Block des Dungeons oder Orts nur harun */
+/* Felder mit Namen ("felder" in der Karte, bis 0.9 "marken"). Sie stehen in der JSON-Datei der Karte und heissen im Skript grab.harun, im Block des Dungeons oder Orts nur harun */
 static const char *quellordner;		/* NULL = der Text kommt nicht aus einem Ordner */
 static void marken_lesen(const char *ort, const char *json)	/* ein Fehler in der Karte beendet das Laden gleich, sonst fehlen nur lauter Marken */
 {
@@ -831,7 +835,7 @@ static int marke(const char *ort, int32_t *w)	/* 1 = hier stand eine */
 	char n[140]; int32_t v; const size_t l = strlen(ort); if (tok != T_NAME || !l) return 0;
 	snprintf(n, sizeof(n), "%s.%s", ort, tok_text); if (suche_name(n, w)) { lies(); return 1; }
 	if (!strncmp(tok_text, ort, l) && tok_text[l] == '.' && suche_name(tok_text, w)) { lies(); return 1; }
-	if (!suche_name(tok_text, &v)) fehler("die Karte von %s hat keine Marke %s", ort, tok_text);
+	if (!suche_name(tok_text, &v)) fehler("die Karte von %s hat kein Feld %s in felder", ort, tok_text);
 	return 0;
 }
 static const char *eigenname(int32_t nr, int dungeon)	/* Name eines eigenen Orts oder Dungeons, sonst "" */
@@ -1010,10 +1014,19 @@ static void kopfzeilen(int n, char **namen, char **inhalte)
 static void datei_beginnen(const char *quelltext) { if (!strncmp(quelltext, "\xef\xbb\xbf", 3)) quelltext += 3; q = quelltext; lesezeile = 1; tiefe_n = tiefen[0] = wartend = klammern = lokal_n = 0; zeilenanfang = 1; lies(); }
 
 /* ---------- eigene Welt ---------- */
-static void eigener_name(char *n, int32_t w)
+static void konstante_neu(char *n, int32_t w, const char *quelle, char art, struct skript_quelle q)
+{
+	struct konstante *k; konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); k = &konstanten[konstante_n++];
+	k->name = n; k->wert = w; k->quelle = quelle; k->art = art; k->benutzt = k->wirkt = 0; k->q = q;
+}
+/* Dateien mit mehr als zahl und nenne. Eine Datei nur mit Namen ist zum Nachschlagen da (spielressourcen.abt), dort meldet die Prüfung Unbenutztes nicht */
+static const char *mehr_dateien[128]; static int mehr_n;
+static void mehr_als_namen(const char *d) { int i; for (i = 0; i < mehr_n && strcmp(mehr_dateien[i], d); i++) { } if (i == mehr_n && mehr_n < 128) mehr_dateien[mehr_n++] = d; }
+static int nur_namen(const char *d) { int i; for (i = 0; i < mehr_n; i++) if (!strcmp(mehr_dateien[i], d)) return 0; return 1; }
+static void eigener_name(char *n, int32_t w, char art, struct skript_quelle q)
 {
 	int32_t alt; if (suche_name(n, &alt)) fehler("%s gibt es schon", n);
-	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n].quelle = NULL; konstanten[konstante_n++].wert = w;
+	konstante_neu(n, w, NULL, art, q);
 }
 static char *dateiname(const char *wofuer)
 {
@@ -1062,7 +1075,7 @@ static void gegenstand_block(int kennt)
 		blockende();
 	}
 	if (g.wie < 0) { zeile = g.q.zeile; fehler("%s: es fehlt die Zeile wie, zum Beispiel wie gegenstände.seil. Von ihm kommen Bild und Art", g.name); }
-	gegenstaende[gegenstand_n] = g; if (!kennt) eigener_name(g.name, SKRIPT_GEGENSTAND_ERSTER + gegenstand_n); gegenstand_n++;	/* kennt: in volle_namen(), dort ist das Kuerzel bekannt */
+	gegenstaende[gegenstand_n] = g; if (!kennt) eigener_name(g.name, SKRIPT_GEGENSTAND_ERSTER + gegenstand_n, 'g', g.q); gegenstand_n++;	/* kennt: in volle_namen(), dort ist das Kuerzel bekannt */
 }
 /* begleiter name "Anzeige" mit Block: wie vorlagen.*, gesicht, geschlecht, stufe, le, ae, mu bis kk */
 static void begleiter_block(void)
@@ -1102,7 +1115,7 @@ static void begleiter_block(void)
 		blockende();
 	}
 	if (b.vorlage < 0 || b.gesicht < 0) { zeile = b.q.zeile; fehler("%s: es fehlt die Zeile %s", b.name, b.vorlage < 0 ? "wie, zum Beispiel wie vorlagen.kriegerin. Von ihr kommen Werte, Talente und Ausrüstung" : "gesicht, zum Beispiel gesicht gesichter.zwerg"); }
-	begleiter[begleiter_n] = b; eigener_name(b.name, begleiter_n + 1); begleiter_n++;
+	begleiter[begleiter_n] = b; eigener_name(b.name, begleiter_n + 1, 'b', b.q); begleiter_n++;
 }
 /* Wuerfel wie im Spiel: 3W6+4, 2W20, 15. Ergebnis die Vorlage n << 12 | art << 8 | fest (dice_template(), seg007.c) */
 static int32_t wuerfelvorlage(const char *wofuer, int bis)
@@ -1157,7 +1170,7 @@ static void monster_block(void)
 		blockende();
 	}
 	if (m.wie < 0) { zeile = m.q.zeile; fehler("%s: es fehlt die Zeile wie, zum Beispiel wie monster.oger. Von ihm kommen Bild, Angriffe und Zauber", m.name); }
-	monster[monster_n] = m; eigener_name(m.name, SKRIPT_MONSTER_ERSTER + monster_n); monster_n++;
+	monster[monster_n] = m; eigener_name(m.name, SKRIPT_MONSTER_ERSTER + monster_n, 'M', m.q); monster_n++;
 }
 static void weltnamen(void)
 {
@@ -1175,7 +1188,7 @@ static void weltnamen(void)
 			o.name = neuer_name("ort"); o.titel = zeigname(o.name, 0, ""); lies();
 			brauche(","); einzahl("x", &w); o.x = w; brauche(","); einzahl("y", &w); o.y = w;
 			if (o.x < 0 || o.x > 318 || o.y < 0 || o.y > 198) fehler("%s liegt nicht auf der Karte (0 bis 318, 0 bis 198)", o.name);
-			orte[++ort_n] = o; eigener_name(o.name, ort_n); im_ort = !kreuzung;
+			orte[++ort_n] = o; eigener_name(o.name, ort_n, 0, hier()); im_ort = !kreuzung;
 		} else if (anfang && nimm("gegenstand")) {
 			gegenstand_block(0); vorher = T_ZEILE;
 		} else if (anfang && ist("kennt")) {
@@ -1193,12 +1206,12 @@ static void weltnamen(void)
 			monster_block(); vorher = T_ZEILE;
 		} else if (nimm("weg")) {
 			if (landweg_n == 59) fehler("höchstens 59 Wege");
-			memset(&landwege[++landweg_n], 0, sizeof(landwege[0])); landwege[landweg_n].q = hier(); landwege[landweg_n].name = neuer_name("weg"); eigener_name(landwege[landweg_n].name, landweg_n);
+			memset(&landwege[++landweg_n], 0, sizeof(landwege[0])); landwege[landweg_n].q = hier(); landwege[landweg_n].name = neuer_name("weg"); eigener_name(landwege[landweg_n].name, landweg_n, 0, hier());
 		} else if (nimm("dungeon")) {
 			char *n; if (tok != T_NAME) { lies(); continue; }
 			n = kopie(tok_text, (int)strlen(tok_text)); lies(); if (tok != T_TEXT) continue;	/* vorhandener Name */
 			if (eigener_dungeon_n == 15) fehler("höchstens 15 Dungeons");
-			eigene_dungeons[++eigener_dungeon_n].datei = dateiname(n); eigene_dungeons[eigener_dungeon_n].name = n; eigener_name(n, eigener_dungeon_n); im_ort = 0; marken_lesen(n, eigene_dungeons[eigener_dungeon_n].datei);
+			eigene_dungeons[++eigener_dungeon_n].datei = dateiname(n); eigene_dungeons[eigener_dungeon_n].name = n; eigener_name(n, eigener_dungeon_n, 0, hier()); im_ort = 0; marken_lesen(n, eigene_dungeons[eigener_dungeon_n].datei);
 		} else lies();
 	}
 }
@@ -1287,6 +1300,7 @@ static void vereinbarungen(void)
 {
 	char name[64];
 	while (tok != T_ENDE) {
+		if (!ist("zahl") && !ist("nenne")) mehr_als_namen(hier().datei);
 		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
 		else if (nimm("merker")) {
 			char *n = neuer_name("merker"); int m; int32_t w = 1; int i = 0;
@@ -1301,15 +1315,15 @@ static void vereinbarungen(void)
 			if (tok != T_NAME || (m = streu_suche(tok_text, 0, 0)) < 0) unbekannt(tok_text);
 			alias_neu(n, m); lies(); zeilenende();
 		} else if (nimm("zahl")) {
-			int32_t w; char *n = neuer_name("zahl"); brauche("="); name_gelesen = NULL; einzahl(n, &w);
+			const struct skript_quelle q = hier(); int32_t w; char *n = neuer_name("zahl"); brauche("="); name_gelesen = NULL; einzahl(n, &w);
 			if (name_gelesen) fehler("zahl %s: %s ist ein Name des Spiels, dafür gibt es nenne %s = %s", n, name_gelesen, n, name_gelesen);
-			konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n].quelle = NULL; konstanten[konstante_n++].wert = w; zeilenende();
+			konstante_neu(n, w, NULL, 'z', q); zeilenende();
 		} else if (nimm("nenne")) {	/* eigener Name für ein Ding des Spiels: nenne mein_oger = monster.oger */
-			int32_t w; char *n = neuer_name("nenne"); brauche("="); name_gelesen = NULL;
+			const struct skript_quelle q = hier(); int32_t w; char *n = neuer_name("nenne"); brauche("="); name_gelesen = NULL;
 			if (tok != T_NAME) fehler("nenne %s: hier gehört ein Name des Spiels hin, zum Beispiel monster.oger. Für Zahlen gibt es zahl", n);
 			{ const int ab = nutzung_n; einzahl(n, &w); nutzung_n = ab; }	/* nenne gibt nur einen Namen, gezählt wird, wo er wirkt */
 			if (!name_gelesen) fehler("nenne %s: hier gehört ein Name des Spiels hin, zum Beispiel monster.oger. Für Zahlen gibt es zahl", n);
-			konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = n; konstanten[konstante_n].quelle = name_gelesen; konstanten[konstante_n++].wert = w; zeilenende();
+			konstante_neu(n, w, name_gelesen, 'n', q); zeilenende();
 		} else if (nimm("variable")) {
 			char *n = neuer_name("variable"); int32_t w = 1; int i = 0;
 			if (nimm("[")) { einzahl(n, &w); brauche("]"); if (w < 1 || w > 4096) fehler("variable: zwischen 1 und 4096 Plätzen"); }
@@ -1479,10 +1493,11 @@ void skript_umstellen(int von, const char *alt)
 }
 static int herkunft_nr = -1;
 int32_t *skript_herkunft(void) { return herkunft_nr < 0 ? NULL : (int32_t *)eigene[herkunft_nr].p; }
-void skript_marke(const char *ort, const char *name, int32_t feld)	/* Aufruf waehrend marken_lesen() */
+void skript_marke(const char *ort, const char *name, int32_t feld, const char *datei, int zeile, int wirkt)	/* Aufruf waehrend marken_lesen() */
 {
-	char n[140]; int32_t w; snprintf(n, sizeof(n), "%s.%s", ort, name); ohne_umlaute(n); if (suche_name(n, &w)) return;	/* doppelt: das meldet daten.c */
-	konstanten = groesser(konstanten, konstante_n, sizeof(*konstanten)); konstanten[konstante_n].name = kopie(n, (int)strlen(n)); konstanten[konstante_n].quelle = NULL; konstanten[konstante_n++].wert = feld;
+	char n[140]; int32_t w; struct skript_quelle q; snprintf(n, sizeof(n), "%s.%s", ort, name); ohne_umlaute(n); if (suche_name(n, &w)) return;	/* doppelt: das meldet daten.c */
+	q.datei = kopie(datei, (int)strlen(datei)); q.zeile = zeile;
+	konstante_neu(kopie(n, (int)strlen(n)), feld, NULL, 'f', q); konstanten[konstante_n - 1].wirkt = (char)wirkt;
 }
 
 /* Kuerzel des Abenteuers, ohne Angabe aus dem Titel: "Die Mühle am Schwarzbach" wird die_muehle_am_schwarzbach. Jeder eigene Gegenstand heisst damit auch gegenstaende.kuerzel.name, ueberall gleich: kuerzel.name */
@@ -1504,10 +1519,10 @@ static void volle_namen(char *const *inhalte, int n_dateien)
 		struct skript_gegenstand *const g = &gegenstaende[i];
 		if (g->fremd) {
 			if (!strncmp(g->voll, kuerzel, strlen(kuerzel)) && g->voll[strlen(kuerzel)] == '.') { dort(g->q); fehler("kennt %s: das ist das Kürzel dieses Abenteuers, eigene Gegenstände entstehen mit gegenstand", g->voll); }
-			eigener_name(g->name, SKRIPT_GEGENSTAND_ERSTER + i); continue;
+			eigener_name(g->name, SKRIPT_GEGENSTAND_ERSTER + i, 'g', g->q); continue;
 		}
 		snprintf(n, sizeof(n), "%s.%s", kuerzel, g->name + 13); g->voll = kopie(n, (int)strlen(n));
-		snprintf(n, sizeof(n), "gegenstaende.%s", g->voll); eigener_name(kopie(n, (int)strlen(n)), SKRIPT_GEGENSTAND_ERSTER + i);
+		snprintf(n, sizeof(n), "gegenstaende.%s", g->voll); eigener_name(kopie(n, (int)strlen(n)), SKRIPT_GEGENSTAND_ERSTER + i, 'g', g->q);
 	}
 }
 /* Alle Texte zusammen uebersetzen; bei einem Fehler gilt keiner davon */
@@ -1702,6 +1717,16 @@ void skript_ungenutztes(void)
 		else if (e < 0 || eigen_zusatz[e].sichern == 2) continue;
 		else if (!aliase[i].gelesen) pruefung_hinweis(s, "%s bekommt einen Wert, den niemand liest", n);
 		else if (!aliase[i].gesetzt && eigen_zusatz[e].sichern == 1) pruefung_hinweis(s, "der Merker %s bekommt nie einen Wert, er bleibt immer wie am Anfang", n);
+	}
+	for (i = 0; i < konstante_n; i++) {	/* eigene Namen, die im Spiel nichts bewirken */
+		const struct konstante *const k = &konstanten[i]; const char *const kurz = strchr(k->name, '.') ? strrchr(k->name, '.') + 1 : k->name; int j, da = k->benutzt;
+		for (j = 0; j < konstante_n && !da; j++) da = konstanten[j].benutzt && konstanten[j].art == k->art && konstanten[j].wert == k->wert && (k->art == 'g' || k->art == 'M');	/* Gegenstand mit Kürzel: einer der beiden Namen genügt */
+		if (da || !k->art) continue;
+		if (k->art == 'z' || k->art == 'n') { if (!nur_namen(k->q.datei)) pruefung_hinweis(k->q, "%s %s wird nie benutzt", k->art == 'z' ? "zahl" : "nenne", k->name); }
+		else if (k->art == 'f' && !k->wirkt) pruefung_hinweis(k->q, "das Feld %s bewirkt nichts: kein stelle oder truhe im Skript und kein \"feld\" in der Karte nennt es", kurz);
+		else if (k->art == 'g' && !strchr(k->name + 13, '.')) pruefung_hinweis(k->q, "der Gegenstand %s kommt im Spiel nie vor: kein gib, keine Truhe, kein Händler nennt ihn", k->name);
+		else if (k->art == 'M') pruefung_hinweis(k->q, "das Monster %s kämpft nirgends: kein Kampf nennt es", k->name);
+		else if (k->art == 'b') pruefung_hinweis(k->q, "der Begleiter %s kommt nie dazu: kein Befehl nennt ihn", k->name);
 	}
 }
 
@@ -1926,7 +1951,7 @@ const struct abenteuer_zustand *skript_zustand(void)
 		ZUSTAND(begleiter), ZUSTAND(begleiter_n), ZUSTAND(monster), ZUSTAND(monster_n), ZUSTAND(landwege), ZUSTAND(landweg_n),
 		ZUSTAND(stellen), ZUSTAND(stelle_n), ZUSTAND(gebaeude), ZUSTAND(gebaeude_n), ZUSTAND(eigene_dungeons), ZUSTAND(eigener_dungeon_n),
 		ZUSTAND(rufe), ZUSTAND(ruf_n), ZUSTAND(funktion_alt), ZUSTAND(alias_alt), ZUSTAND(eintrag_alt), ZUSTAND(truhe_alt), ZUSTAND(weg_alt),
-		ZUSTAND(fassung), ZUSTAND(intern_frei), ZUSTAND(version), ZUSTAND(version_da), ZUSTAND(nutzungen), ZUSTAND(nutzung_n), ZUSTAND(im_platz), ZUSTAND(im_befehl),
+		ZUSTAND(fassung), ZUSTAND(intern_frei), ZUSTAND(version), ZUSTAND(version_da), ZUSTAND(nutzungen), ZUSTAND(nutzung_n), ZUSTAND(im_platz), ZUSTAND(im_befehl), ZUSTAND(mehr_n),
 		ZUSTAND(ereignis_streu), ZUSTAND(ereignis_max), ZUSTAND(ereignis_zahl), ZUSTAND(herkunft_nr),
 		ZUSTAND(textnamen), ZUSTAND(textname_n), ZUSTAND(textordner), ZUSTAND(textordner_n),	/* sprache nicht: die gewaehlte gilt auch nach dem Neuladen */
 		ZUSTAND_ENDE

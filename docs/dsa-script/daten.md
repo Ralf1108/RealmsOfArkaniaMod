@@ -32,22 +32,25 @@ Welche JSON-Datei wozu gehört, steht im Skript:
 - Richtungen heißen `nord`, `ost`, `süd`, `west`.
 - Texte: höchstens 420 Zeichen, das Spiel zeigt sie in Großbuchstaben. Es kennt Ä Ö Ü ß é á „ “ – ’ und die Zeichen einer einfachen Tastatur. `\n` beginnt eine neue Zeile.
 
-## Marken
+## Felder mit Namen
 
-Eine Marke gibt einem Feld der Karte einen Namen. In den Plan kommt ein kleiner Buchstabe oder eine Ziffer, unter `marken` steht, was er bedeutet. Das geht in Dungeons und Städten gleich:
+Unter `felder` bekommt ein Feld der Karte einen Namen. Links steht entweder ein kleiner Buchstabe oder eine Ziffer, die im Plan steht, oder die Lage des Felds: im Dungeon `"Ebene,x,y"`, in der Stadt `"x,y"`. Das geht in Dungeons und Städten gleich:
 
 ```
-  "marken": {
+  "felder": {
     "h": "harun",
-    "k": {"name": "kiste", "feld": "truhe"}
+    "k": {"name": "kiste", "art": "truhe"},
+    "0,5,2": "spinnen"
   }
 ```
 
-- Jede Marke ist genau ein Feld. Nicht möglich sind in Dungeons `v`, in Städten `a` bis `d`, denn sie haben schon eine Bedeutung.
-- Unter der Marke liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `feld` als Wort: `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab` oder `treppe_hinauf`, im Beispiel eine Truhe. Im Plan selbst bleibt jedes Feld ein Zeichen, damit er ein Bild der Karte bleibt.
+- Ein Buchstabe ist genau ein Feld. Nicht möglich sind in Dungeons `v`, in Städten `a` bis `d`, denn sie haben schon eine Bedeutung. Mit der Lage braucht das Feld keinen Buchstaben im Plan, etwa für Kampffelder.
+- Dort liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `art` als Wort: `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab` oder `treppe_hinauf`, im Beispiel eine Truhe. Im Plan selbst bleibt jedes Feld ein Zeichen, damit er ein Bild der Karte bleibt.
 - Namen: kleine Buchstaben, Ziffern und `_`.
-- Im Skript heißt das Feld dann `stelle harun`, siehe [sprache.md](sprache.md#marken). In der JSON-Datei steht der Name überall, wo sonst `[ebene, x, y]` steht: `{"feld": "kiste", ...}`.
-- Im Editor: Nach `stelle ` und `truhe ` schlägt er die Marken der Karte vor. F12 springt von `stelle harun` zur Marke und von der Marke zu ihrem Block, vom Buchstaben unter `marken` ins Feld im Plan und markiert es, vom Zeichen im Plan zurück zu seiner Marke, Umschalt+F12 zeigt alle Stellen, die Maus zeigt Buchstabe und Feld.
+- Im Skript heißt das Feld dann `stelle harun`, siehe [sprache.md](sprache.md#felder-mit-namen). In der JSON-Datei steht der Name überall, wo sonst `[ebene, x, y]` steht: `{"feld": "spinnen", "flucht": "vor_den_spinnen", ...}`.
+- Bewirkt ein Feld nichts (keine `art`, kein `stelle` oder `truhe` im Skript, kein `"feld"` in der Karte nennt es), meldet die Prüfung einen Hinweis.
+- Bis zur Erweiterung 0.6.4 hieß der Block `marken` und die Art `feld`. Die Prüfung sagt, was umzustellen ist.
+- Im Editor: Nach `stelle ` und `truhe ` schlägt er die Felder der Karte vor. F12 springt von `stelle harun` zum Namen und vom Namen zu seinem Block, vom Buchstaben unter `felder` ins Feld im Plan und markiert es, vom Zeichen im Plan zurück zu seinem Namen, Umschalt+F12 zeigt alle Stellen, die Maus zeigt Buchstabe und Feld.
 
 ## Stadt
 
@@ -89,7 +92,7 @@ Eine Marke gibt einem Feld der Karte einen Namen. In den Plan kommt ein kleiner 
 |---|---|
 | `plan` | **Pflicht.** Die Karte, Zeichen siehe unten |
 | `gebäude` | je Großbuchstabe im Plan ein Eintrag. Steht ein Buchstabe auf mehreren Feldern, ist es dasselbe Gebäude |
-| `marken` | Namen für Felder, siehe [Marken](#marken) |
+| `felder` | Namen für Felder, siehe [Felder mit Namen](#felder-mit-namen) |
 | `haustür` | genau zwei Antworten an gewöhnlichen Wohnhäusern: jemand ist da, niemand ist da |
 | `gerüchte` | 1 bis 10 Sätze, die man in der Kneipe hört |
 | `bilder` | Unterordner mit einem eigenen Bildersatz für diese Stadt, siehe [Bildersatz einer Stadt](bilder.md#bildersatz-einer-stadt) |
@@ -100,7 +103,7 @@ Jeder Text hier darf auch `"texte.name"` aus `texte_de.json` sein, jeder Name `"
 
 ### Zeichen im Stadtplan
 
-Ziffern und Kleinbuchstaben (außer `a` bis `d`) sind [Marken](#marken).
+Ziffern und Kleinbuchstaben (außer `a` bis `d`) sind [Felder mit Namen](#felder-mit-namen).
 
 | Zeichen | Feld |
 |---|---|
@@ -190,7 +193,7 @@ Geprüft wird: Jedes Gebäude grenzt an eine Straße, höchstens 149 Felder mit 
 |---|---|
 | `name` | **Pflicht.** Anzeige im Spiel |
 | `ebenen` | **Pflicht.** 1 bis 15 Karten, Ebene 0 ist die oberste |
-| `marken` | Namen für Felder, siehe [Marken](#marken) |
+| `felder` | Namen für Felder, siehe [Felder mit Namen](#felder-mit-namen) |
 | `treppen` | für jedes `v` und `^`, das auf eine andere Ebene führt |
 | `tore` | für jedes `v` und `^`, das nur wie eine Treppe aussieht, zum Beispiel der Ausgang. Was beim Betreten geschieht, bestimmt `ausgang` oder `stelle` im Skript |
 | `türen` | verschlossene Türen. Jede Tür ohne Eintrag ist nicht verschlossen |
@@ -198,7 +201,7 @@ Geprüft wird: Jedes Gebäude grenzt an eine Straße, höchstens 149 Felder mit 
 
 ### Zeichen in den Ebenen
 
-Ziffern und Kleinbuchstaben (außer `v`) sind [Marken](#marken).
+Ziffern und Kleinbuchstaben (außer `v`) sind [Felder mit Namen](#felder-mit-namen).
 
 | Zeichen | Feld |
 |---|---|
@@ -210,7 +213,7 @@ Ziffern und Kleinbuchstaben (außer `v`) sind [Marken](#marken).
 | `C` | Truhe, ihr Inhalt steht im Skript bei `truhe` |
 | `G` | sieht aus wie eine Wand, das Skript kann sie öffnen |
 
-Ein Feld ist immer `[ebene, x, y]` oder der Name einer Marke.
+Ein Feld ist immer `[ebene, x, y]` oder ein Name aus `felder`.
 
 | Schlüssel | Bedeutung |
 |---|---|

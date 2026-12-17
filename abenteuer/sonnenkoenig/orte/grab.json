@@ -38,9 +38,9 @@
       "################"
     ]
   ],
-  "marken": {
+  "felder": {
     "e": "eingang",
-    "t": {"name": "tor", "feld": "treppe_hinauf"},
+    "t": {"name": "tor", "art": "treppe_hinauf"},
     "g": "gerippe",
     "p": "pfeile",
     "h": "harun",

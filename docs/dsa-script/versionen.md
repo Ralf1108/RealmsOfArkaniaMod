@@ -30,7 +30,7 @@ Mit der Erweiterung 0.6.4 (17.12.2026), umzustellen:
 Neu darin: `beute` bei Monstern, `kann_zaubern(held)`, `gehört_zur_gruppe(held, gruppe)`, in Tests `"ab"` und `"kampf": "ausspielen"`.
 
 Nach der Erweiterung 0.6.4, umzustellen: **weitere Skripte in `skripte/`.** Oben liegt nur noch `start.abt`, alle anderen `.abt`-Dateien kommen nach `skripte/`. `lade "name"` bleibt, wie es ist. **`andere/test.json` heißt `andere/tests.json`**, darin stehen ja mehrere Tests.
-Ebenso: **`zahl` nur noch für Zahlen**, für Namen des Spiels `nenne`: `nenne mein_oger = monster.oger`.
+Ebenso: **`zahl` nur noch für Zahlen**, für Namen des Spiels `nenne`: `nenne mein_oger = monster.oger`. **`marken` in den Karten heißt `felder`**, die Art darin `art` statt `feld`: `"k": {"name": "kiste", "art": "truhe"}`. Links darf jetzt auch die Lage stehen, `"0,5,2": "spinnen"`, ohne Buchstaben im Plan.
 
 Was es heute gibt, steht in [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und [sprache.md](sprache.md).
 

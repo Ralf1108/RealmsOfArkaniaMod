@@ -51,7 +51,7 @@ int32_t *skript_herkunft(void);						/* 5 Werte im Spielstand: woher die Gruppe 
 struct skript_quelle { const char *datei; int zeile; };			/* Stelle im Skript, fuer Meldungen */
 struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; char *wand; struct skript_quelle q; };	/* wand: Unterordner mit eigenen Wandbildern als PNG, sonst NULL */	/* x, y, blick, ebene */
 const int32_t *skript_beginn(void);					/* 13 Werte der Zeile beginn oder NULL */
-void skript_marke(const char *ort, const char *name, int32_t feld);	/* daten.c: Marke in einer Karte, heisst im Skript ort.name */
+void skript_marke(const char *ort, const char *name, int32_t feld, const char *datei, int zeile, int wirkt);	/* daten.c: Marke in einer Karte, heisst im Skript ort.name */
 struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */
 const struct skript_weg *skript_weg(int nr);				/* NULL = Ende */
 /* eigene Welt, Nummern ab 1, NULL = gibt es nicht */

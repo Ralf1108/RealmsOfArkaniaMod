@@ -49,6 +49,7 @@ Ohne Ordner prüft das Werkzeug alle Abenteuer.
 - Gebäude `sonder` ohne Block `gebäude`, Abenteuer ohne Beginn.
 - Neue Version gegenüber `meta/versionen.json`: Merker, deren Wert verloren geht, neue Merker ohne Umstellung, fehlende Orte und Dungeons. Bei gleicher Version und anderem Spielstand ist es ein Fehler, siehe [Version festhalten](spielstaende.md#version-festhalten).
 - Funktion, Merker oder Datei wird nicht benutzt, Zeile wird nie erreicht.
+- Vereinbart, aber ohne Wirkung im Spiel: `zahl` und `nenne`, die niemand benutzt (nicht in einer Datei nur mit Namen, wie `spielressourcen.abt`), ein Feld mit Namen ohne `art`, `stelle`, `truhe` und `"feld"`, ein eigenes Monster, das nirgends kämpft, ein eigener Gegenstand, der nie vorkommt, ein Begleiter, der nie dazukommt.
 - `meta/nutzung.json` veraltet.
 - Ein Wert wird gesetzt, aber nie gelesen (meist ein Tippfehler), ein Merker wird nie gesetzt.
 - `%s` oder `%d` in einem Text ohne `format`.

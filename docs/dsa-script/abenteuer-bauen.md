@@ -30,7 +30,7 @@ Mehr braucht es nicht, auch keinen Übersetzungsschritt. Das Spiel prüft alles 
 In dieser Reihenfolge:
 
 1. Orte und Dungeons der Geschichte auflisten, je einen kurzen Namen vergeben.
-2. Karten zeichnen (JSON), Felder mit Bedeutung als [Marken](daten.md#marken) benennen.
+2. Karten zeichnen (JSON), Felder mit Bedeutung unter [felder](daten.md#felder-mit-namen) benennen.
 3. Merker festlegen: Was muss sich das Spiel für später merken? Je Faden der Geschichte einer, mit Stufen 0, 1, 2.
 4. Handlung an `stelle`, `gebäude`, `ankunft`, `truhe` und `kampftext` hängen.
 5. Ende mit `abenteuer_ende`.

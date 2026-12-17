@@ -145,8 +145,8 @@ const FAELLE = [
   ['falscher Vorsatz', zeile('gib talente.klettern'), F + 'start.abt, Zeile 6: gib: hier gehört ein Name mit gegenstaende. hin, nicht talente.klettern'],
   ['Porträt fehlt', zeile('gesicht 71'), F + 'start.abt, Zeile 6: gesicht: 71 gibt es bei gesichter nicht, nur 0 bis 70'], ['Platzhalter ohne format', zeile('ausgabe "Es sind %d."'), H + 'start.abt, Zeile 6: ausgabe: %s und %d füllt nur format(...) aus'],
   ['zwei Fehler', zeile('unsinn 5\n  schadne 1, 2'), F + 'start.abt, Zeile 7: unbekannt: schadne. Meinst du schaden?'],
-  // Marken und Gebäude
-  ['Marke fehlt', G(start, '  stelle krug\n', '  stelle kruk\n'), F + 'start.abt, Zeile 126: die Karte von grab hat keine Marke kruk'], ['Marke nicht im Plan', G(grab, '"k": "krug"', '"k": "krug", "z": "zelt"'), F + 'grab.json, Zeile 48: marken: z steht nicht im Plan'],
+  // Felder mit Namen und Gebäude
+  ['Marke fehlt', G(start, '  stelle krug\n', '  stelle kruk\n'), F + 'start.abt, Zeile 126: die Karte von grab hat kein Feld kruk in felder'], ['Marke nicht im Plan', G(grab, '"k": "krug"', '"k": "krug", "z": "zelt"'), F + 'grab.json, Zeile 48: felder: z steht nicht im Plan'],
   ['Gebäude fehlt', S(start, '  stelle 8,4 ', '  gebäude "Rehkeuhle"\n    nichts\n  stelle 8,4 '), F + 'start.abt, Zeile 18: gebäude: im Stadtplan von flomersheim heißt keins REHKEUHLE'], ['Gebäude', S(start, '  stelle 8,4 ', '  gebäude namen.rehkeule\n    nichts\n  stelle 8,4 '), GUT],
   // Aufrufe
   ['Dungeon fehlt', zeile('dungeon_betreten 16'), F + 'start.abt, Zeile 6: dungeon_betreten: diesen Dungeon gibt es nicht'], ['Kartenfeld', zeile('kartenfeld_setze 16, 3, kartenarten.gang'), F + 'start.abt, Zeile 6: kartenfeld_setze: dieses Feld gibt es nicht'],
@@ -163,7 +163,7 @@ const FAELLE = [
   ['Rastplatz als Zahl', S(start, '  von galgenberg nach thorwal 1\n  länge 20\n', '  von galgenberg nach thorwal 1\n  länge 20\n  stelle 10\n    rastplatz 1\n'), F + 'start.abt, Zeile 46: rastplatz: hier geht keine Zahl, nur ein Name wie rastplaetze.name. Alle Namen stehen in namen.md'],
   ['stelle im Haus', S(start, 'stelle 8,4', 'stelle 4,3'), F + 'start.abt, Zeile 18: stelle: auf Feld 4,3 von flomersheim ist keine Straße'], ['Beginn im Haus', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 4, 3, süd'), F + 'start.abt, Zeile 8: beginn: auf Feld 4,3 von flomersheim ist keine Straße'],
   ['Beginn auf der Straße', S(start, 'beginn thorwal, 24, 11, süd', 'beginn flomersheim, 8, 4, süd'), GUT], ['Ort abgeschnitten', S(start, 'kreuzung galgenberg', 'ort insel "Insel", 10, 10\n  plan "flomersheim"\n\nkreuzung galgenberg'), H + 'start.abt, Zeile 23: nach insel führt vom Beginn kein Weg'],
-  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald namen.waldrand, 238, 185\n', 'kreuzung wald namen.waldrand, 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'namen.turm').replace('"spinnenmutter"', '"höhlenspinne_stufe_2"') } }, 'In Ordnung, 3 Hinweise'],
+  ['Sackgasse mit Dungeon', { von: '../test/abenteuer/bausteine', datei: start, tausch: ['kreuzung wald namen.waldrand, 238, 185\n', 'kreuzung wald namen.waldrand, 238, 185\n  ankunft\n    dungeon_betreten keller\n\ndungeon keller "keller"\n  eingang 0,8,9, nord\n  ausgang 0,8,10\n'], neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('namen.der_keller_der_witwe', 'namen.turm').replace('"spinnenmutter"', '"höhlenspinne_stufe_2"') } }, 'In Ordnung, 8 Hinweise'],
   // versionen.json (Vorlage: Version 1 festgehalten, Merker auftrag und ring_gefunden)
   ['Version unverändert', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\n'), GUT],
   ['neuer Merker ohne neue Version', V(start, 'merker ring_gefunden\n', 'merker ring_gefunden\nmerker belohnt\nbei zeit_tag\n  belohnt = 1\n  wenn belohnt\n    nichts\n'), F + 'start.abt, Zeile 6: Version 1 ist herausgegeben, seitdem haben sich geändert: Merker. Alte Spielstände passen nicht mehr: version 2 schreiben'],
@@ -183,7 +183,7 @@ const FAELLE = [
   ['Talent aus Variable', zeile('t = talente.klettern\n  wenn talentprobe(0, t, 0) > 0\n    nichts'), GUT],
   ['Talent mit Namen', zeile('wenn talentprobe(0, talente.klettern, 0) > 0\n    nichts'), GUT],
   ['nutzung.json veraltet', V(start, 'talente.faehrtensuchen', 'talente.klettern'), H + 'nutzung.json ist veraltet, neu schreiben: node abenteuer/pruefen.mjs --nutzung'],
-  ['nenne zählt nicht für nutzung.json', V(start, 'version 1\n', 'version 1\nnenne mein_talent = talente.klettern\n'), 'In Ordnung, 0 Hinweise'],
+  ['nenne zählt nicht für nutzung.json, nie benutzt ist ein Hinweis', V(start, 'version 1\n', 'version 1\nnenne mein_talent = talente.klettern\n'), H + 'start.abt, Zeile 7: nenne mein_talent wird nie benutzt'],
   ['Zuweisung zählt nicht für nutzung.json', V(start, 'version 1\n', 'version 1\nbei zeit_tag\n  gewählt = wahl(1, talente.klettern, talente.schwimmen)\n  wenn gewählt > 0\n    nichts\n'), 'In Ordnung, 0 Hinweise'],
   ['eigener Name aus nenne zählt, wo er wirkt', V(start, 'version 1\n', 'version 1\nnenne mein_talent = talente.klettern\nbei zeit_tag\n  wenn talentprobe(0, mein_talent, 0) > 0\n    nichts\n'), H + 'nutzung.json ist veraltet, neu schreiben: node abenteuer/pruefen.mjs --nutzung'],
   ['Merker entfällt', V(start, 'version 1\n', 'version 2\numstellung 2\n  entfällt "ring_gefunden"\n', 'ring_gefunden', 'ring_da', 'entfällt "ring_da"', 'entfällt "ring_gefunden"'), 'In Ordnung, 1 Hinweise'], // nur noch: ring_da ist neu
@@ -235,9 +235,9 @@ const FAELLE = [
   ['Stadtbilder fremde Datei', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HAUS.NVF': '' } }, H + 'satz/HAUS.NVF: gehört zu keinem Bild einer Stadt'],
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
-  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 38: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
-  ['Tür einschlagen über 127', V('keller.json', '"einschlagen": 15', '"einschlagen": 200'), H + 'keller.json, Zeile 35: Tür: einschlagen 200, das Spiel rechnet höchstens mit 127 und nimmt 127. So viel Körperkraft haben zwei Helden nie, einschlagen geht also nicht'],
-  ['Tür schloss über 127', V('keller.json', '"schloss": 2', '"schloss": 128'), H + 'keller.json, Zeile 35: Tür: schloss 128, das Spiel rechnet höchstens mit 127 und nimmt 127. Die Probe gelingt dann fast nie'],
+  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 40: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
+  ['Tür einschlagen über 127', V('keller.json', '"einschlagen": 15', '"einschlagen": 200'), H + 'keller.json, Zeile 37: Tür: einschlagen 200, das Spiel rechnet höchstens mit 127 und nimmt 127. So viel Körperkraft haben zwei Helden nie, einschlagen geht also nicht'],
+  ['Tür schloss über 127', V('keller.json', '"schloss": 2', '"schloss": 128'), H + 'keller.json, Zeile 37: Tür: schloss 128, das Spiel rechnet höchstens mit 127 und nimmt 127. Die Probe gelingt dann fast nie'],
   ['zwanzig Wölfe', V('keller.json', '["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('grimwolf_stufe_1'))), GUT],
   // eigene Monster
   ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  genus weiblich\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],
@@ -259,7 +259,14 @@ const FAELLE = [
   ['genus falsch', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  genus das\n'), F + 'start.abt, Zeile 7: genus: männlich, weiblich oder sächlich'],
   ['Beute kein Gegenstand', V('start.abt', '  beute gegenstände.amulett_einfach', '  beute monster.oger'), 'beute: hier gehört ein Gegenstand hin'],
   ['Beute mehrere', V('start.abt', '  beute gegenstände.amulett_einfach', '  beute gegenstände.amulett_einfach, gegenstände.heiltrank'), GUT],
-  ['feld als Zeichen', V('keller.json', '"feld": "truhe"', '"feld": "C"'), 'marken: feld ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, nicht "C"'],
+  ['Feld mit unbekanntem Namen', V('keller.json', '"feld": "spinnen"', '"feld": "spinne"'), 'das Feld "spinne" steht nicht in felder'],
+  ['Feld in der Wand', V('keller.json', '"0,5,2": "spinnen"', '"0,0,0": "spinnen"'), 'felder: 0,0,0 liegt in einer Wand'],
+  ['Feld ohne Wirkung', V('keller.json', '"0,11,4": "mutter",', '"0,11,4": "mutter", "0,1,1": "frei",'), H + 'keller.json, Zeile 33: das Feld frei bewirkt nichts: kein stelle oder truhe im Skript und kein "feld" in der Karte nennt es'],
+  ['zahl nie benutzt', V(start, 'version 1\n', 'version 1\nzahl preis = 20\n'), H + 'start.abt, Zeile 7: zahl preis wird nie benutzt'],
+  ['Monster ohne Kampf', V('keller.json', '"gegner": ["spinnenmutter"]', '"gegner": ["höhlenspinne_stufe_1"]'), 'kämpft nirgends: kein Kampf nennt es'],
+  ['marken heißt jetzt felder', V('keller.json', '"felder": {', '"marken": {'), 'marken heißt jetzt felder, die Art steht dort in art statt in feld'],
+  ['Feld mit Lage in der Stadt', V('dorf.json', '"felder": {', '"felder": {\n    "3,4": "markt",'), 'das Feld markt bewirkt nichts'],
+  ['art als Zeichen', V('keller.json', '"art": "truhe"', '"art": "C"'), 'felder: art ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, nicht "C"'],
   ['Kampf ungenutzt', { ...G(start), neu: { 'kaempfe.json': fs.readFileSync(path.join(WURZEL, 'docs/dsa-script/daten.md'), 'utf8').match(/```json\n(\{\s*"kämpfe"[\s\S]*?)```/)[1].replace('"nummer": 24', '"nummer": 25') } }, H + 'kaempfe.json, Zeile 3: Kampf 25 hat kein feld, und das Skript beginnt ihn nie'],
 ];
 export function pruefung() {

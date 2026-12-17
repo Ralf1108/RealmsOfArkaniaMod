@@ -17,7 +17,7 @@
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,"
   ],
-  "marken": {"p": "platz"},
+  "felder": {"p": "platz"},
   "gebäude": {"W": {"art": "wegweiser", "nummer": 1}},
   "haustür": ["texte.haustuer_da", "texte.haustuer_niemand"],
   "gerüchte": ["texte.nichts_neues"]

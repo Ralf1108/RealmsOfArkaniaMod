@@ -29,7 +29,7 @@ const FAELLE = [
   ['dungeon', GRAB, '"steppenhund", "x": 9', '"steppenhunt", "x": 9', 'monster "steppenhunt" gibt es nicht, alle Namen stehen in namen.md'], ['dungeon', GRAB, '["heiltrank"]', '["heiltrunk"]', 'gegenstand "heiltrunk" gibt es nicht'],
   ['dungeon', GRAB, '"x": 10, "y": 14', '"x": 9, "y": 12', 'auf 9,12 steht schon ein Gegner'], ['dungeon', GRAB, '"x": 11, "y": 3', '"x": 24, "y": 3', 'x: 0 bis 23'], ['dungeon', GRAB, '"nummer": 24', '"nummer": 23', 'Kampf 23 gibt es schon in probe.json'],
   ['dungeon', GRAB, '        {"x": 11, "y": 3, "blick": "nord"},\n', '', 'helden: genau 7 Plätze, hier sind es 6'],
-  ['dungeon', GRAB, '"feld": "treppe_hinauf"', '"feld": "säule"', 'auf Feld 0,7,15 steht in der Karte keine Treppe (v oder ^)'], ['dungeon', GRAB, '"feld": "treppe_hinauf"', '"feld": "leiter"', 'marken: feld ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, nicht "leiter"'],
+  ['dungeon', GRAB, '"art": "treppe_hinauf"', '"art": "säule"', 'auf Feld 0,7,15 steht in der Karte keine Treppe (v oder ^)'], ['dungeon', GRAB, '"art": "treppe_hinauf"', '"art": "leiter"', 'felder: art ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, nicht "leiter"'],
   ['kaempfe', '{"kämpfe": [{"nummer": 5, "kampfplatz": 6, "gegner": [{"art": "oger", "x": 5, "y": 5, "blick": "süd"}], "helden": [' + [1, 2, 3, 4, 5, 6, 7].map(x => `{"x": ${x}, "y": 1, "blick": "nord"}`) + ']}]}', '', '', ''],
 ];
 export async function datentest(M, grab, vorlage) {

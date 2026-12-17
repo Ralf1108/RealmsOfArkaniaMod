@@ -36,7 +36,7 @@ const SEITE = {
   'sprache.md#außerhalb-von-blöcken': ['Die Sprache', 'merker variable zahl nenne funktion beginn lade dsa_script abenteuer inhalt'],
   'sprache.md#dungeon': ['Dungeons', 'dungeon eingang ausgang kampftext schritt abblenden bilder'], 'sprache.md#truhen': ['Truhen', 'truhe schloss öffnen falle beute'],
   'welt.md': ['Eigene Welt', 'ort kreuzung weg gebäude ankunft plan länge über gelände'], 'ereignisse.md': ['Ereignisse', 'bei'], 'spielstaende.md': ['Versionen und Spielstände', 'version umstellung'],
-  'gegenstaende-figuren.md': ['Gegenstände und Figuren', 'gegenstand begleiter monster kennt kürzel wie benutzbar'], 'sprache.md#marken': ['Marken', 'stelle'],
+  'gegenstaende-figuren.md': ['Gegenstände und Figuren', 'gegenstand begleiter monster kennt kürzel wie benutzbar'], 'sprache.md#felder-mit-namen': ['Felder mit Namen', 'stelle'],
 };
 const mehrDazu = k => { const s = Object.entries(SEITE).find(([, [, w]]) => w.split(' ').includes(k)); return s ? `\n\n[Mehr dazu: ${s[1][0]}](${ANLEITUNG}${encodeURI(s[0])})` : ''; };
 function beispiel(art, name, L) { const b = L.beispiele?.[art]?.[ascii(name)]; return b ? '\n\n**Beispiel**\n```dsa-script\n' + b + '\n```' : ''; }   // aus hilfe/beispiele.txt
@@ -112,7 +112,7 @@ function vorschlaege(vor, info, L, leer = false, block = null, wo = null) {   //
     const k = oben(Z, wo.zeile), o = k >= 0 && orteMitKarte(info).find(x => x.e.datei === wo.datei && x.e.zeile === k + 1);
     if (o) {
       const L2 = [], da = new Set(markenIn(info, o.karte).size ? Z.map(s => (/^\s+(stelle|truhe)\s+([^\s#,]+)/.exec(s) || [])[2]).filter(Boolean).map(ascii) : []);
-      for (const m of markenIn(info, o.karte).values()) { L2.push({ label: m.name, art: 'name', detail: `Marke ${m.buchstabe}` + (m.pos ? `, ${m.pos.join(', ')}` : '') + (da.has(ascii(m.name)) ? ', hat schon einen Block' : ''), doku: markeHilfe(info, { ort: o.e.name, karte: o.karte, marke: m }) }); }
+      for (const m of markenIn(info, o.karte).values()) { L2.push({ label: m.name, art: 'name', detail: (m.buchstabe ? `Feld ${m.buchstabe}` : 'Feld') + (m.pos ? `, ${m.pos.join(', ')}` : '') + (da.has(ascii(m.name)) ? ', hat schon einen Block' : ''), doku: markeHilfe(info, { ort: o.e.name, karte: o.karte, marke: m }) }); }
       if (L2.length) return { teil: st[2] || '', liste: L2 };
     }
   }
@@ -707,7 +707,7 @@ function umbenennen(wort, neu, info) {
   if (ascii(neu) !== ascii(m[2]) && tabelle(info, art).has(ascii(neu))) return { fehler: `${art}.${neu} gibt es schon` };
   return { aenderungen: verweise(wort, info).map(v => ({ datei: v.datei, zeile: v.zeile, spalte: v.spalte + v.vorsatz, laenge: v.laenge - v.vorsatz, text: neu })) };
 }
-/* --- Marken: Namen für Felder in orte/*.json ("marken"), im Skript "stelle fackel" und "truhe kiste" im Block des Orts oder Dungeons, auch "keller.fackel" --- */
+/* --- Felder mit Namen in orte/*.json ("felder", links ein Buchstabe aus dem Plan oder die Lage "0,5,2"), im Skript "stelle fackel" und "truhe kiste" im Block des Orts oder Dungeons, auch "keller.fackel" --- */
 function karteVon(info, e) {   // Ort oder Dungeon -> 'orte/x.json' oder null
   if (e.art === 'dungeon') { const m = /"([^"]+)"/.exec(e.zeile_text); return m ? `orte/${m[1]}.json` : null; }
   if (e.art !== 'ort') return null;
@@ -715,19 +715,21 @@ function karteVon(info, e) {   // Ort oder Dungeon -> 'orte/x.json' oder null
   for (let i = e.zeile; i < Z.length && (leer(Z[i]) || einzug(Z[i])); i++) { const m = /^\s+plan\s+"([^"]+)"/.exec(Z[i]); if (m) return `orte/${m[1]}.json`; }
   return null;
 }
-function markenIn(info, karte) {   // -> Map ascii(name) -> {name, buchstabe, zeile ab 1, spalte ab 0, laenge, feld, pos}
+const LAGE = /^\d+\s*,\s*\d+(\s*,\s*\d+)?$/;   // "0,5,2" im Dungeon, "5,2" in der Stadt
+function markenIn(info, karte) {   // -> Map ascii(name) -> {name, buchstabe (null bei einer Lage), zeile ab 1, spalte ab 0, laenge, feld (die art), pos}
   const R = new Map(), Z = info.json[karte]; if (!Z) return R;
   let J; try { J = JSON.parse(Z.join('\n')); } catch { return R; }
-  const M = J && J.marken; if (!M || typeof M !== 'object') return R;
-  const ab = Z.findIndex(z => /"marken"\s*:/.test(z));
+  const M = J && J.felder; if (!M || typeof M !== 'object') return R;
+  const ab = Z.findIndex(z => /"felder"\s*:/.test(z));
   const lagen = J.ebenen ? J.ebenen.map((e, n) => [n, e]) : J.plan ? [[null, J.plan]] : [];
   for (const [b, v] of Object.entries(M)) {
     const name = typeof v === 'string' ? v : v && v.name; if (!name) continue;
     let zeile = 0, spalte = 0;
     for (let i = Math.max(ab, 0); i < Z.length && !zeile; i++) { const x = new RegExp(`"${b.replace(/[^\w]/g, '\\$&')}"\\s*:\\s*(\\{[^}]*"name"\\s*:\\s*)?"${name}"`).exec(Z[i]); if (x) { zeile = i + 1; spalte = x.index + x[0].length - name.length - 1; } }
-    let pos = null;
-    for (const [n, L] of lagen) for (let y = 0; y < L.length && !pos; y++) { const x = String(L[y]).indexOf(b); if (x >= 0) pos = n === null ? [x, y] : [n, x, y]; }
-    R.set(ascii(name), { name, buchstabe: b, zeile, spalte, laenge: name.length, feld: typeof v === 'object' ? v.feld : null, pos });
+    let pos = null; const lage = LAGE.test(b);
+    if (lage) pos = b.split(',').map(Number);
+    else for (const [n, L] of lagen) for (let y = 0; y < L.length && !pos; y++) { const x = String(L[y]).indexOf(b); if (x >= 0) pos = n === null ? [x, y] : [n, x, y]; }
+    R.set(ascii(name), { name, buchstabe: lage ? null : b, zeile, spalte, laenge: name.length, feld: typeof v === 'object' ? v.art : null, pos });
   }
   return R;
 }
@@ -745,9 +747,9 @@ function markeVon(wort, info, wo) {
 }
 function markeVerweise(info, m) {   // die Marke selbst, "feld": "name" in ihrer Karte, "stelle name" und "truhe name" im Block, "ort.name" überall
   const R = [{ datei: m.karte, zeile: m.marke.zeile, spalte: m.marke.spalte, laenge: m.marke.laenge, vorsatz: 0, eintrag: true }], n = ascii(m.marke.name);
-  const p = m.marke.pos, Zk = info.json[m.karte] || [], pz = p && planZeilen(Zk)[p.length === 3 ? p[0] * 16 + p[2] : p[1]];   // das Feld im Plan
-  if (pz !== undefined && pz !== null && p) R.push({ datei: m.karte, zeile: pz + 1, spalte: Zk[pz].indexOf('"') + 1 + p[p.length - 2], laenge: 1, vorsatz: 0 });
-  (info.json[m.karte] || []).forEach((s, i) => { for (const x of s.matchAll(/"feld"\s*:\s*"([^"]+)"/g)) if (ascii(x[1]) === n) R.push({ datei: m.karte, zeile: i + 1, spalte: x.index + x[0].length - x[1].length - 1, laenge: x[1].length, vorsatz: 0 }); });
+  const p = m.marke.pos, Zk = info.json[m.karte] || [], pz = p && m.marke.buchstabe && planZeilen(Zk)[p.length === 3 ? p[0] * 16 + p[2] : p[1]];   // der Buchstabe im Plan
+  if (pz !== undefined && pz !== null && pz !== false && p) R.push({ datei: m.karte, zeile: pz + 1, spalte: Zk[pz].indexOf('"') + 1 + p[p.length - 2], laenge: 1, vorsatz: 0 });
+  (info.json[m.karte] || []).forEach((s, i) => { for (const x of s.matchAll(/"(?:feld|flucht|ziel)"\s*:\s*"([^"]+)"/g)) if (ascii(x[1]) === n) R.push({ datei: m.karte, zeile: i + 1, spalte: x.index + x[0].length - x[1].length - 1, laenge: x[1].length, vorsatz: 0 }); });
   const o = info.eigene.find(e => (e.art === 'ort' || e.art === 'dungeon') && ascii(e.name) === ascii(m.ort)), q = new RegExp(`(^|[^${BUCHSTABE}.])(${m.ort})\\.(${WORT})`, 'g');
   for (const [d, Z] of Object.entries(info.zeilen)) {
     let im = false;
@@ -763,21 +765,21 @@ function markeVerweise(info, m) {   // die Marke selbst, "feld": "name" in ihrer
 function markeHilfe(info, m, wo) {
   const p = m.marke.pos, wo_ = p ? (p.length === 3 ? `Ebene ${p[0]}, Feld ${p[1]}, ${p[2]}` : `Feld ${p[0]}, ${p[1]}`) : 'nicht im Plan';
   const B = markeVerweise(info, m).filter(v => v.block);
-  return `**Marke \`${m.marke.name}\`** in ${m.karte}\n\nBuchstabe \`${m.marke.buchstabe}\`, ${wo_}` + (m.marke.feld ? `, Feld wird ${m.marke.feld}` : '') +
+  return `**Feld \`${m.marke.name}\`** in ${m.karte}\n\n${m.marke.buchstabe ? `Buchstabe \`${m.marke.buchstabe}\`, ` : ''}${wo_}` + (m.marke.feld ? `, wird ${m.marke.feld}` : '') +
     (wo && wo.json ? '\n\n' + (B.length ? B.map(v => `${v.datei}:${v.zeile} \`${info.zeilen[v.datei][v.zeile - 1].replace(/\s*#.*$/, '').trim()}\``).join('\n\n') + '\n\nF12 springt hin.' : `Kein Block im Skript. Im Block von \`${m.ort}\`: \`stelle ${m.marke.name}\` oder \`truhe ${m.marke.name}\`.`)
       : '\n\nF12 springt in die Karte.') + ' Alle Stellen zeigt Umschalt+F12.';
 }
-// Zeilen des Plans in der Datei, der Reihe nach (Ebene 0 zuerst): nur ein Text je Zeile, nach "plan" oder "ebenen", vor "marken"
+// Zeilen des Plans in der Datei, der Reihe nach (Ebene 0 zuerst): nur ein Text je Zeile, nach "plan" oder "ebenen", vor "felder"
 function planZeilen(zeilen) {
   const a = zeilen.findIndex(z => /"(plan|ebenen)"\s*:/.test(z)); if (a < 0) return [];
-  const R = []; for (let i = a + 1; i < zeilen.length && !/"marken"\s*:/.test(zeilen[i]); i++) if (/^\s*"[^"\\]*"\s*,?\s*$/.test(zeilen[i])) R.push(i);
+  const R = []; for (let i = a + 1; i < zeilen.length && !/"felder"\s*:/.test(zeilen[i]); i++) if (/^\s*"[^"\\]*"\s*,?\s*$/.test(zeilen[i])) R.push(i);
   return R;
 }
-// Zeichen im Plan, das eine Marke ist (zeilen der Karte, nr und spalte ab 0) -> {name, start, ende, ziel: {zeile, spalte} ab 0}: ihr Buchstabe unter "marken", oder null
+// Zeichen im Plan mit Namen (zeilen der Karte, nr und spalte ab 0) -> {name, start, ende, ziel: {zeile, spalte} ab 0}: sein Buchstabe unter "felder", oder null
 function planMarke(zeilen, nr, spalte) {
   if (!planZeilen(zeilen).includes(nr)) return null;
   const q = zeilen[nr].indexOf('"'), c = zeilen[nr][spalte]; if (spalte <= q || !c || c === '"' || !/[a-z0-9]/.test(c)) return null;
-  const ab = zeilen.findIndex(z => /"marken"\s*:/.test(z)); if (ab < 0) return null;
+  const ab = zeilen.findIndex(z => /"felder"\s*:/.test(z)); if (ab < 0) return null;
   for (let i = ab; i < zeilen.length; i++) {
     const x = new RegExp(`"${c}"\\s*:\\s*(?:"([^"\\\\]*)"|\\{[^}]*?"name"\\s*:\\s*"([^"\\\\]*)")`).exec(zeilen[i]);
     if (x) return { name: x[1] ?? x[2], start: spalte, ende: spalte + 1, ziel: { zeile: i, spalte: x.index + 1 } };
@@ -785,15 +787,15 @@ function planMarke(zeilen, nr, spalte) {
   }
   return null;
 }
-// Buchstabe einer Marke unter "marken" (zeilen der Karte, nr und spalte ab 0) -> {start, ende, ziel: {zeile, spalte} ab 0}: wo er im Plan steht, oder null
+// Buchstabe unter "felder" (zeilen der Karte, nr und spalte ab 0) -> {start, ende, ziel: {zeile, spalte} ab 0}: wo er im Plan steht, oder null
 function markeImPlan(zeilen, nr, spalte) {
-  const ab = zeilen.findIndex(z => /"marken"\s*:/.test(z)); if (ab < 0 || nr < ab) return null;
+  const ab = zeilen.findIndex(z => /"felder"\s*:/.test(z)); if (ab < 0 || nr < ab) return null;
   let tief = 0; for (let i = ab; i < nr; i++) for (const c of zeilen[i].replace(/"(?:[^"\\]|\\.)*"/g, '')) tief += c === '{' ? 1 : c === '}' ? -1 : 0;
-  if (tief <= 0 && nr > ab) return null;   // "marken" ist schon zu
+  if (tief <= 0 && nr > ab) return null;   // "felder" ist schon zu
   for (const x of zeilen[nr].matchAll(/"([^"\\]+)"\s*:/g)) {
-    if (spalte <= x.index || spalte > x.index + x[1].length + 1 || x[1] === 'marken') continue;
-    if (x[1] === 'name' || x[1] === 'feld') return null;
-    for (let i = 0; i < zeilen.length; i++) {   // Zeilen des Plans: nur ein Text je Zeile, vor "marken" in "plan" oder "ebenen"
+    if (spalte <= x.index || spalte > x.index + x[1].length + 1 || x[1] === 'felder') continue;
+    if (x[1] === 'name' || x[1] === 'art' || x[1].length !== 1) return null;   // eine Lage wie "0,5,2" steht nicht im Plan
+    for (let i = 0; i < zeilen.length; i++) {   // Zeilen des Plans: nur ein Text je Zeile, vor "felder" in "plan" oder "ebenen"
       if (i === ab) break; const r = /^\s*"([^"]*)"\s*,?\s*$/.exec(zeilen[i]); if (!r) continue;
       const k = r[1].indexOf(x[1]); if (k >= 0) return { start: x.index + 1, ende: x.index + 1 + x[1].length, ziel: { zeile: i, spalte: zeilen[i].indexOf('"') + 1 + k } };
     }
@@ -801,12 +803,12 @@ function markeImPlan(zeilen, nr, spalte) {
   }
   return null;
 }
-// Name einer Marke oder "feld": "name" in orte/*.json -> {wort, start, ende} oder null
+// Name unter "felder" oder "feld": "name" (auch flucht, ziel) in orte/*.json -> {wort, start, ende} oder null
 function jsonMarke(datei, zeilen, nr, spalte, info) {
   const k = String(datei).replace(/\\/g, '/').match(/orte\/[^/]+\.json$/); if (!k) return null;
   for (const x of zeilen[nr].matchAll(/"([^"\\]*)"/g)) {
     if (spalte <= x.index || spalte > x.index + x[1].length + 1) continue;
-    const m = markeVon(x[1], info, { json: k[0] }); if (!m || (m.marke.zeile !== nr + 1 && !/"feld"\s*:\s*$/.test(zeilen[nr].slice(0, x.index)))) return null;
+    const m = markeVon(x[1], info, { json: k[0] }); if (!m || (m.marke.zeile !== nr + 1 && !/"(feld|flucht|ziel)"\s*:\s*$/.test(zeilen[nr].slice(0, x.index)))) return null;
     return { wort: x[1], start: x.index + 1, ende: x.index + 1 + x[1].length, karte: k[0] };
   }
   return null;
@@ -823,30 +825,30 @@ function jsonWort(datei, zeile, spalte) {
   return null;
 }
 
-/* --- Karten: was bedeutet das Zeichen unter dem Mauszeiger? Im Plan einer Stadt, in den Ebenen eines Dungeons und bei "feld" einer Marke.
+/* --- Karten: was bedeutet das Zeichen unter dem Mauszeiger? Im Plan einer Stadt, in den Ebenen eines Dungeons und bei "art" unter "felder".
    Die Zeichen stehen so in docs/dsa-script/daten.md und Nativ/abenteuer/daten.c --- */
 const KARTENZEICHEN = {
   dungeon: { '#': 'Wand', '.': 'Gang', D: 'Tür. Verschlossen ist sie nur, wenn sie unter `türen` steht', v: 'Treppe hinab, oder ein Tor wie der Ausgang (`treppen`, `tore`)', '^': 'Treppe hinauf, oder ein Tor wie der Ausgang (`treppen`, `tore`)', B: 'Säule, versperrt den Weg', C: 'Truhe, ihr Inhalt steht im Skript bei `truhe`', G: 'sieht aus wie eine Wand, das Skript kann sie öffnen: `kartenfeld_setze x, y, kartenarten.gang`' },
   stadt: { '.': 'Straße, nur hier kann man gehen', ',': 'Wiese', '~': 'Wasser', a: 'Wohnhaus, Form 1', b: 'Wohnhaus, Form 2', c: 'Wohnhaus, Form 3', d: 'Wohnhaus, Form 4' },
 };
-// "feld" einer Marke: ein Wort statt des Zeichens (Nativ/abenteuer/daten.c: feldwoerter)
+// "art" unter "felder": ein Wort statt des Zeichens (Nativ/abenteuer/daten.c: feldwoerter)
 const FELDWOERTER = { gang: '.', tür: 'D', säule: 'B', truhe: 'C', geheimwand: 'G', treppe_hinab: 'v', treppe_hinauf: '^' };
 function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte ab 0 -> Markdown oder null
   const text = zeilen.join('\n'), dungeon = /"ebenen"\s*:/.test(text), stadt = !dungeon && /"plan"\s*:/.test(text); if (!dungeon && !stadt) return null;
   const Z = KARTENZEICHEN[dungeon ? 'dungeon' : 'stadt'], z = zeilen[nr];
-  const marken = {}, mi = text.search(/"marken"\s*:\s*\{/); let mb = null;
+  const marken = {}, mi = text.search(/"felder"\s*:\s*\{/); let mb = null;
   if (mi >= 0) { let t = 0, k = text.indexOf('{', mi); const a = k; for (; k < text.length; k++) { if (text[k] === '{') t++; else if (text[k] === '}' && !--t) break; } mb = [null, text.slice(a + 1, k)]; }
-  if (mb) for (const m of mb[1].matchAll(/"([^"\\])"\s*:\s*(?:"([^"\\]*)"|\{([^}]*)\})/g)) marken[m[1]] = { name: m[2] ?? (/"name"\s*:\s*"([^"\\]*)"/.exec(m[3] || '') || [])[1], feld: (/"feld"\s*:\s*"([^"\\]*)"/.exec(m[3] || '') || [])[1] };
+  if (mb) for (const m of mb[1].matchAll(/"([^"\\])"\s*:\s*(?:"([^"\\]*)"|\{([^}]*)\})/g)) marken[m[1]] = { name: m[2] ?? (/"name"\s*:\s*"([^"\\]*)"/.exec(m[3] || '') || [])[1], feld: (/"art"\s*:\s*"([^"\\]*)"/.exec(m[3] || '') || [])[1] };
   const gebaeude = c => { const g = new RegExp(`"${c}"\\s*:\\s*\\{([^}]*)\\}`).exec(text.slice(text.search(/"geb(ä|ae)ude"\s*:/))); if (!g) return null; const w = k => (new RegExp(`"${k}"\\s*:\\s*"?([^",}]*)`).exec(g[1]) || [])[1]; return [w('art'), w('name')].filter(Boolean).join(', '); };
   const bedeutung = c => {
     if (Z[c]) return Z[c];
     if (stadt && /[A-Z]/.test(c)) { const g = gebaeude(c); return g ? `Gebäude: ${g}` : 'Gebäude, steht aber nicht unter `gebäude`'; }
-    if (marken[c]) { const f = marken[c].feld, w = f && FELDWOERTER[f.replace('tuer', 'tür').replace('saeule', 'säule')]; return `Marke **${marken[c].name}**, im Skript \`stelle ${marken[c].name}\`. Darunter liegt ${f ? `\`${f}\`: ${w ? Z[w] : 'unbekannt, möglich: ' + Object.keys(FELDWOERTER).join(', ')}` : dungeon ? 'ein Gang' : 'eine Straße'}`; }
-    return 'unbekanntes Zeichen, als Marke fehlt es unter `marken`';
+    if (marken[c]) { const f = marken[c].feld, w = f && FELDWOERTER[f.replace('tuer', 'tür').replace('saeule', 'säule')]; return `Feld **${marken[c].name}**, im Skript \`stelle ${marken[c].name}\`. Darunter liegt ${f ? `\`${f}\`: ${w ? Z[w] : 'unbekannt, möglich: ' + Object.keys(FELDWOERTER).join(', ')}` : dungeon ? 'ein Gang' : 'eine Straße'}`; }
+    return 'unbekanntes Zeichen, es fehlt unter `felder`';
   };
-  // "feld": "truhe" in einer Marke
-  const fm = /"feld"\s*:\s*"([^"\\]*)"/.exec(z), fw = fm && FELDWOERTER[fm[1].replace('tuer', 'tür').replace('saeule', 'säule')];
-  if (fw && spalte >= fm.index && spalte <= fm.index + fm[0].length && /"marken"/.test(zeilen.slice(0, nr + 1).join('\n').slice(-4000))) return `\`${fm[1]}\`: ${Z[fw]}.\n\nDas Feld dieser Marke wird im Spiel dazu, im Plan steht weiter ihr Buchstabe. Ohne Marke schreibt man im Plan \`${fw}\``;
+  // "art": "truhe" unter "felder"
+  const fm = /"art"\s*:\s*"([^"\\]*)"/.exec(z), fw = fm && FELDWOERTER[fm[1].replace('tuer', 'tür').replace('saeule', 'säule')];
+  if (fw && spalte >= fm.index && spalte <= fm.index + fm[0].length && /"felder"/.test(zeilen.slice(0, nr + 1).join('\n').slice(-4000))) return `\`${fm[1]}\`: ${Z[fw]}.\n\nDas Feld wird im Spiel dazu, im Plan steht weiter sein Buchstabe. Ohne Namen schreibt man im Plan \`${fw}\``;
   // eine Zeile der Karte: nur Text in Anführungszeichen, darüber "plan" oder "ebenen"
   const r = /^(\s*)"([^"\\]*)"\s*,?\s*$/.exec(z); if (!r) return null;
   const x = spalte - r[1].length - 1; if (x < 0 || x >= r[2].length) return null;
@@ -875,8 +877,8 @@ function jsonVorschlaege(zeilen, nr, spalte, info, L) {   // zeilen der Datei, n
   const werte = (W, art) => ({ teil: m[1], liste: W.filter(w => !da.has(w)).map(w => ({ label: w, art: 'name', detail: art })) });
   const gruppe = g => L.namen[g].filter(x => !x[2] && x[0] !== 'kein').map(x => x[0]);
   if (/^(blick|zielblick|fluchtblick|tuer|bild)$/.test(schluessel)) return werte(JSONWERTE.richtung, 'Richtung');
-  if (schluessel === 'feld' && k && zeilen.some(z => /"ebenen"\s*:/.test(z)) && zeilen.slice(0, nr + 1).reverse().find(z => /"(marken|tore|treppen|tueren|türen|kaempfe|kämpfe)"\s*:/.test(z))?.includes('marken'))   // "feld" einer Marke im Dungeon: was unter ihr liegt
-    return { teil: m[1], liste: Object.entries(FELDWOERTER).map(([w, c]) => ({ label: w, art: 'name', detail: KARTENZEICHEN.dungeon[c].split(/[.,:]/)[0], doku: `${KARTENZEICHEN.dungeon[c]}.\n\nDas Feld dieser Marke wird im Spiel dazu, im Plan steht weiter ihr Buchstabe. Ohne Marke schreibt man im Plan \`${c}\`` })) };
+  if (schluessel === 'art' && k && zeilen.some(z => /"ebenen"\s*:/.test(z)) && zeilen.slice(0, nr + 1).reverse().find(z => /"(felder|tore|treppen|tueren|türen|kaempfe|kämpfe)"\s*:/.test(z))?.includes('felder'))   // "art" unter "felder" im Dungeon: was dort liegt
+    return { teil: m[1], liste: Object.entries(FELDWOERTER).map(([w, c]) => ({ label: w, art: 'name', detail: KARTENZEICHEN.dungeon[c].split(/[.,:]/)[0], doku: `${KARTENZEICHEN.dungeon[c]}.\n\nDas Feld wird im Spiel dazu, im Plan steht weiter sein Buchstabe. Ohne Namen schreibt man im Plan \`${c}\`` })) };
   if (schluessel === 'gott') return werte(JSONWERTE.goetter, 'Gott');
   if (schluessel === 'beute' || schluessel === 'gegenstand') return werte([...gruppe('gegenstände'), ...info.eigene.filter(e => e.art === 'gegenstand').map(e => e.name)], 'Gegenstand');
   if (schluessel === 'art') {   // im Stadtplan unter "gebäude", im Kampf unter "gegner"

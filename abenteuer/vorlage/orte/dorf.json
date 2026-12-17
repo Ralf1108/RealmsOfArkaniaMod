@@ -17,7 +17,7 @@
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,"
   ],
-  "marken": {"p": "platz", "1": "brunnen"},
+  "felder": {"p": "platz", "1": "brunnen"},
   "gebäude": {
     "W": {"art": "sonder", "nummer": 1, "name": "namen.haus_der_witwe"},
     "H": {"art": "herberge", "name": "namen.zur_alten_birke"},

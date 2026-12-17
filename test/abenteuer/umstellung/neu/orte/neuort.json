@@ -17,7 +17,7 @@
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,"
   ],
-  "marken": {"p": "platz"},
+  "felder": {"p": "platz"},
   "gebäude": {
     "W": {"art": "wegweiser"},
     "S": {"art": "sonder", "nummer": 1, "name": "Der alte Keller"}

@@ -42,7 +42,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 | `version 2` | Version des Abenteuers, ohne die Zeile 1. Siehe [Neue Version](spielstaende.md) |
 | `umstellung 2` | Block: bringt Spielstände der Version 1 auf Version 2 |
 | `lade "thorwal"` | lädt `skripte/thorwal.abt`, nur in `start.abt` |
-| `beginn ort, x, y, blick` | Anfang eines neuen Spiels auf einer Straße. Statt `x, y` geht auch eine [Marke](#marken) |
+| `beginn ort, x, y, blick` | Anfang eines neuen Spiels auf einer Straße. Statt `x, y` geht auch ein [Feld mit Namen](#felder-mit-namen) |
 | `beginn ort, x, y, blick, stunde, wochentag, tag, monat, jahr` | dazu die Zeit. Ohne sie 8 Uhr am ersten Tag des Originals |
 | `merker harun`, `merker preis = 5`, `merker tür[4] = 1, 2` | eigener Merker: eine Zahl, steht im Spielstand und ist nach dem Laden wieder da. Alles, was die Geschichte sich merken muss. Umbenennen braucht eine [Umstellung](spielstaende.md) |
 | `variable tür = 0`, `variable liste[4] = 1, 2` | wird **nicht** gespeichert: Nach dem Laden eines Spielstands oder einem Neustart beginnt sie wieder mit ihrem Anfangswert. Für Tabellen und Zwischenstände einer Sitzung. Darf auch Text sein |
@@ -89,14 +89,14 @@ dungeon schloss "schloss"
       zurück "marmor"
 ```
 
-## Marken
+## Felder mit Namen
 
-Statt Feldnummern abzuzählen, gibt man dem Feld in der Karte einen Namen ([daten.md](daten.md#marken)) und benutzt ihn im Skript:
+Statt Feldnummern abzuzählen, gibt man dem Feld in der Karte unter `felder` einen Namen ([daten.md](daten.md#felder-mit-namen)) und benutzt ihn im Skript:
 
 | Schreibweise | Wo |
 |---|---|
 | `stelle harun`, `eingang tor, nord`, `truhe kiste` | im Block des eigenen Dungeons oder Orts |
-| `beginn dorf, platz, nord` | Marke des genannten Orts |
+| `beginn dorf, platz, nord` | Feld des genannten Orts |
 | `grab.harun` | überall, als Zahl: so viel wie `feld(0,3,7)`. In einem Ort so viel wie `x * 256 + y` |
 
 ## Ereignisse
