@@ -50,7 +50,7 @@ beginn dorf, platz, nord
 merker geholfen                       # merkt sich das Spiel, auch im Spielstand
 
 ort dorf "Birkenau", 200, 150         # Name und Lage auf der Landkarte
-  plan "dorf"                         # Stadtplan aus dorf.json
+  plan "dorf"                         # Stadtplan aus orte/dorf.json
   stelle brunnen                      # wenn die Gruppe zum Brunnen kommt
     wenn nicht geholfen
       wenn janein("„Räuber haben mein Seil gestohlen! Habt ihr eins für mich?“")
@@ -78,11 +78,11 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 ## Hilfen beim Schreiben
 
-- **VS Code** färbt das Skript, schlägt Befehle und Namen vor und markiert Fehler beim Speichern. Schon in der Vorschlagsliste steht neben dem markierten Namen seine Hilfe mit Bild und Werten.
+- **VS Code** färbt das Skript, schlägt Befehle und Namen vor und markiert Fehler beim Speichern. Schon in der Vorschlagsliste steht neben dem markierten Namen seine Hilfe mit Bild und Werten (in VS Code einmal mit Strg+Leertaste aufklappen, im Browser gleich offen).
 - **Hilfe unter der Maus** zu jedem Befehl, meist mit Beispiel, und zu jedem Namen des Spiels: bei `gegenstände.schwert` Bild, Schaden und Gewicht, bei `zauber.…` Probe, Kosten und Wirkung, bei `gesichter.…` das Porträt. Die Werte kommen aus deinem Spiel.
 - **Umbenennen und Verweise:** F2 benennt einen Text oder ein Bild in allen Dateien um, Umschalt+F12 zeigt, wo er benutzt wird. F12 springt von `stelle fackel` zum Feld in der Karte und zurück.
 - **Eigene Namen statt Nummern:** `nenne mein_oger = monster.oger` gibt einem Ding des Spiels einen eigenen Namen, mit derselben Hilfe und Prüfung. Die Vorlage zeigt in `skripte/spielressourcen.abt`, welche Namen es gibt.
-- **Die Prüfung** findet Tippfehler, fehlende Bilder, unerreichbare Truhen und vieles mehr, ohne dass jemand spielt.
+- **Die Prüfung** findet Tippfehler, fehlende Bilder, unerreichbare Truhen, Unbenutztes wie Felder, Kämpfe oder Namen ohne Wirkung und vieles mehr, ohne dass jemand spielt.
 - **Das automatische Durchspielen** zeigt, ob dein Abenteuer lösbar ist. Tests können auf einem gemeinsamen Anfang aufbauen und Kämpfe wirklich auswürfeln.
 - **Das Protokoll** zeigt beim Spielen, was im Abenteuer geschieht: Ereignisse, Antworten, jeden Würfelwurf mit Zielwert, Attacke, Parade und Schaden im Kampf. Ein Klick springt an die Stelle im Skript.
 - **Im Browser** geht es auch ohne Installation von VS Code: Spiel und Editor nebeneinander, Bilder per Ziehen hochladen, Ergebnis als ZIP.
