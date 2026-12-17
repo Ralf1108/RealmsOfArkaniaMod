@@ -55,7 +55,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.waitForFunction(() => window.monaco && document.querySelector('#ed-monaco .monaco-editor'), null, { timeout: 30000 });
   pruefe(await p.evaluate(() => monaco.editor.getModels()[0]?.uri.path === '/start.abt'), 'Monaco zeigt start.abt');
   const baum = await p.$$eval('#ed-dateien button', L => L.map(b => b.classList.contains('ordner') ? b.textContent : b.title).filter(n => n !== 'meta/nutzung.json' && n !== '▾ meta/'));
-  pruefe(baum.join(',') === 'start.abt,▾ skripte/,skripte/hilfe_ansehen.abt,▾ orte/,orte/dorf.json,orte/keller.json,▾ allgemein/,allgemein/namen.json,allgemein/texte_de.json,allgemein/texte_en.json', 'Dateibaum: ' + baum.join(', '));
+  pruefe(baum.join(',') === 'start.abt,▾ skripte/,skripte/spielressourcen.abt,▾ orte/,orte/dorf.json,orte/keller.json,▾ allgemein/,allgemein/namen.json,allgemein/texte_de.json,allgemein/texte_en.json', 'Dateibaum: ' + baum.join(', '));
   await p.evaluate(() => [...document.querySelectorAll('#ed-dateien button.ordner')].find(b => b.textContent.includes('orte/')).click()); await p.waitForTimeout(200);   // auf dem Handy liegt der Editor hier noch verdeckt
   const zugeklappt = await p.$$eval('#ed-dateien button', L => L.map(b => b.title));
   pruefe(!zugeklappt.includes('orte/dorf.json') && zugeklappt.includes('allgemein/namen.json'), 'Ordner orte/ zugeklappt: ' + zugeklappt.join(', '));

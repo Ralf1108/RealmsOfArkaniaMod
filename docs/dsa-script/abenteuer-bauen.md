@@ -50,6 +50,7 @@ Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Dazu e
 dsa_script 0.9
 abenteuer "Der Keller der Witwe"
 version 1
+lade "spielressourcen"                # skripte/spielressourcen.abt: Namen des Spiels zum Nachschlagen
 
 beginn dorf, platz, nord
 

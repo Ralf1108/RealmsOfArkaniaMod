@@ -1,0 +1,67 @@
+# Spielressourcen: was das Spiel mitbringt, je Gruppe ein paar Beispiele.
+# Maus über einen Namen zeigt Bild und Werte, Strg+Leertaste nach dem Punkt alle Namen der Gruppe.
+# Jede Zeile gibt einem Namen des Spiels einen eigenen. So kannst du sie kopieren oder dir merken.
+# Brauchst du die Datei nicht mehr, lösch sie und die Zeile lade "spielressourcen" in start.abt.
+
+# Monster: in Kämpfen ("gegner" in orte/*.json) und als Vorbild eigener Monster (wie monster.oger)
+zahl monster_oger = monster.oger
+zahl monster_magier = monster.magier_stufe_3
+zahl monster_thorwaler = monster.thorwaler_stufe_6
+zahl monster_spinnendaemon = monster.spinnendaemon
+zahl monster_harpyie = monster.harpyie
+
+# Zauber: zauberprobe(held, zauber.odem_arcanum, 0), zauberkosten(zauber.odem_arcanum, 0)
+zahl zauber_mimikry = zauber.chamaelioni_mimikry
+zahl zauber_see_und_fluss = zauber.in_see_und_fluss
+zahl zauber_brenne = zauber.brenne_toter_stoff
+zahl zauber_fesseln = zauber.band_und_fessel
+zahl zauber_sturm = zauber.sturmgebruell_besaenftge_dich
+
+# Talente: talentprobe(held, talente.klettern, 2), gruppenprobe(talente.sinnesschaerfe, 0)
+zahl talent_klettern = talente.klettern
+zahl talent_sinnesschaerfe = talente.sinnesschaerfe
+zahl talent_schwerter = talente.schwerter
+zahl talent_bekehren = talente.bekehren
+zahl talent_hiebwaffen = talente.hiebwaffen
+
+# Eigenschaften, gute und schlechte: eigenschaftsprobe(held, eigenschaften.klugheit, 0)
+zahl eigenschaft_klugheit = eigenschaften.klugheit
+zahl eigenschaft_raumangst = eigenschaften.raumangst
+zahl eigenschaft_neugier = eigenschaften.neugier
+zahl eigenschaft_totenangst = eigenschaften.totenangst
+zahl eigenschaft_goldgier = eigenschaften.goldgier
+
+# Gegenstände: gib(gegenstände.fackel), gib_held held, gegenstände.schwert, nimm_gruppe(gegenstände.seil)
+zahl gegenstand_schwert = gegenstände.schwert
+zahl gegenstand_eisenschild = gegenstände.eisenschild
+zahl gegenstand_zaubertrank = gegenstände.zaubertrank_stark
+zahl gegenstand_donfstengel = gegenstände.donfstengel
+zahl gegenstand_stiefel = gegenstände.stiefel
+
+# Gesichter für Dialoge: gesicht gesichter.reiter, dialog_kurz gesichter.berg, "…"
+zahl gesicht_pelzkappe = gesichter.mann_mit_pelzkappe
+zahl gesicht_reiter = gesichter.reiter
+zahl gesicht_jaeger = gesichter.jäger
+zahl gesicht_thorwalerin = gesichter.lachende_thorwalerin
+zahl gesicht_berg = gesichter.berg
+
+# Ortsbilder: bild bilder.schenke_voll, danach bild_ende
+zahl bild_schenke = bilder.schenke_voll
+zahl bild_baer = bilder.bär
+zahl bild_schlange = bilder.schlange
+zahl bild_krake = bilder.krake
+zahl bild_heerlager = bilder.heerlager_abendrot
+
+# Krankheiten: krankheit held, krankheiten.wundfieber, 20
+zahl krankheit_dumpfschaedel = krankheiten.dumpfschaedel
+zahl krankheit_wundfieber = krankheiten.wundfieber
+zahl krankheit_schlachtenfieber = krankheiten.schlachtenfieber
+zahl krankheit_blaue_keuche = krankheiten.blaue_keuche
+zahl krankheit_frost = krankheiten.frostschaeden
+
+# Götter: göttergunst[götter.boron], im Tempel "gott" in orte/*.json
+zahl gott_boron = götter.boron
+zahl gott_swafnir = götter.swafnir
+zahl gott_tsa = götter.tsa
+zahl gott_efferd = götter.efferd
+zahl gott_firun = götter.firun

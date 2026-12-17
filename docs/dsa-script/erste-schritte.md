@@ -17,7 +17,7 @@ Darin liegt eine Kopie der Vorlage, schon spielbar:
 | `allgemein/namen.json` | Namen von Orten, Häusern und Personen |
 | `andere/loesung.json`, `andere/test.json` | zum automatischen Durchspielen |
 | `meta/` | entsteht erst, wenn du eine Version herausgibst. Die Werkzeuge schreiben ihn, hier änderst du nichts |
-| `skripte/hilfe_ansehen.abt` | Namen zum Ausprobieren der Hilfe, darf weg |
+| `skripte/spielressourcen.abt` | Namen des Spiels zum Nachschlagen: Monster, Zauber, Talente, Gegenstände, Bilder. Darf weg, dann auch `lade "spielressourcen"` |
 
 <details><summary>Ohne VS Code: von Hand kopieren</summary>
 

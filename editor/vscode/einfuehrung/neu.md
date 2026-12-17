@@ -8,7 +8,7 @@
 | `allgemein/texte_de.json` | alles, was das Spiel erzählt |
 | `allgemein/namen.json` | Namen von Orten, Häusern und Personen |
 | `andere/loesung.json`, `andere/test.json` | zum automatischen Durchspielen |
-| `skripte/hilfe_ansehen.abt` | Namen zum Ausprobieren der Hilfe, darf weg |
+| `skripte/spielressourcen.abt` | Namen des Spiels zum Nachschlagen, darf weg |
 
 Weitere Skripte kommen immer nach `skripte/`, Karten nach `orte/`, Texte und Namen nach `allgemein/`. In `meta/` schreiben die Werkzeuge selbst, dort änderst du nichts. Fang mit `start.abt` und `allgemein/texte_de.json` an. Die anderen Dateien kommen später dran.
 
