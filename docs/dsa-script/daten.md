@@ -207,8 +207,8 @@ Ein Feld ist immer `[ebene, x, y]` oder der Name einer Marke.
 |---|---|
 | `bild` | zu dieser Seite ist die Treppe offen, also dorthin, wo der Gang liegt |
 | `ziel`, `zielblick` | Ankunftsfeld genau eine Ebene höher oder tiefer, und die Blickrichtung dort. Das Feld daneben wählen, nicht die Gegentreppe |
-| `einschlagen` | 1 bis 255: nötige Körperkraft zum Einschlagen. 0 = die Tür ist nicht verschlossen |
-| `schloss`, `foramen` | Erschwernis 0 bis 255 beim Schlösserknacken und beim Zauber Foramen |
+| `einschlagen` | 1 bis 255: nötige Körperkraft zum Einschlagen, zusammen von den ersten beiden Helden. 0 = die Tür ist nicht verschlossen. Über 127 nimmt das Spiel 127 ([Grenzen](grenzen.md#technische-grenzen)), dann geht Einschlagen nicht |
+| `schloss`, `foramen` | Erschwernis 0 bis 255 beim Schlösserknacken und beim Zauber Foramen. Über 127 nimmt das Spiel 127 |
 
 Höchstens 44 Türen, 44 Kämpfe und 19 Treppen je Dungeon.
 

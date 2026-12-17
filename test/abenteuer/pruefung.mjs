@@ -223,6 +223,8 @@ const FAELLE = [
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
   ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 38: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
+  ['Tür einschlagen über 127', V('keller.json', '"einschlagen": 15', '"einschlagen": 200'), H + 'keller.json, Zeile 35: Tür: einschlagen 200, das Spiel rechnet höchstens mit 127 und nimmt 127. So viel Körperkraft haben zwei Helden nie, einschlagen geht also nicht'],
+  ['Tür schloss über 127', V('keller.json', '"schloss": 2', '"schloss": 128'), H + 'keller.json, Zeile 35: Tür: schloss 128, das Spiel rechnet höchstens mit 127 und nimmt 127. Die Probe gelingt dann fast nie'],
   ['zwanzig Wölfe', V('keller.json', '["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('grimwolf_stufe_1'))), GUT],
   // eigene Monster
   ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  artikel die\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/keller.json', 'utf8').replace('["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]', '["riesenspinne", "höhlenspinne_stufe_1"]') } }, GUT],

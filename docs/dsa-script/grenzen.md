@@ -40,6 +40,7 @@ Diese kommen aus dem Spiel, nicht aus den Regeln. Heute sind sie Fehler beim Üb
 | 52 Orte und Kreuzungen | Ortstabelle des Originals | `skript.c` | größere Tabelle |
 | 59 Wege, 15 Stellen je Weg, 150 an allen Wegen | Wegetabelle `struct_land_route` und Ereignistabelle des Originals | `skript.c` | größere Tabellen |
 | 15 Dungeons, 15 Ebenen je Dungeon | Dungeontabellen des Originals (Grund nicht im Einzelnen geprüft) | `skript.c`, `daten.c` | größere Tabellen |
+| Türen: `einschlagen`, `schloss`, `foramen` wirken nur bis 127 | ein Byte mit Vorzeichen (`int8_t` in `struct dungeon_door`), darüber wäre es negativ und die Tür ginge immer auf | `tuerwert`, `daten.c` | **schon umgebaut:** über 127 nimmt das Spiel 127 und meldet einen Hinweis. Einschlagen schafft dann keine Gruppe, Schloss und Foramen kaum jemand |
 | 44 Türen, 19 Treppen, 44 Kämpfe je Dungeon | feste Listen je Dungeon im Original | `TUEREN_MAX`, `TREPPEN_MAX`, `KAEMPFE_MAX`, `daten.c` | längere Listen |
 | Dungeonwände: `holz`, `marmor`, `stein` | drei Wandsätze des Originals | `skript.c` | unbekannter Name wird `stein` mit Hinweis, später eigene Sätze wie bei Städten |
 | 20 Antworten bei `frage` und `dialog` | Auswahlfenster `GUI_radio` | `skript.c` | seitenweise wie bei Truhen |

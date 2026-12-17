@@ -346,6 +346,16 @@ static void nur_auf(const struct wert *l, const char *schluessel_, const char *e
 		if (eintrag(l, f) != k) fehler(k->zeile, "dieses Feld hat schon einen Eintrag");
 	}
 }
+/* Tuerwerte: die Sprache erlaubt 0 bis 255, das Spiel liest ein Byte mit Vorzeichen (struct dungeon_door, int8_t).
+   Ueber 127 waere es negativ und die Tuer ginge immer auf, deshalb 127: Einschlagen schafft dann keine Gruppe, Schloss und Foramen kaum jemand */
+static int tuerwert(const struct wert *t, const char *name)
+{
+	const int w = t ? zahl(t, name, 0, 255, 0) : 0;
+	if (w <= 127) return w;
+	hinweis(t->zeile, "Tür: %s %d, das Spiel rechnet höchstens mit 127 und nimmt 127. %s", name, w, !strcmp(name, "einschlagen") ? "So viel Körperkraft haben zwei Helden nie, einschlagen geht also nicht" : "Die Probe gelingt dann fast nie");
+	return 127;
+}
+
 static void dungeon(const struct wert *d, const char *name)
 {
 	static const char *const boden = "#.DBCG"; static const uint8_t bodenwert[] = { 0xf0, 0x01, 0x11, 0x70, 0x80, 0xa0 };	/* Bit 0: beleuchtet */
@@ -370,7 +380,7 @@ static void dungeon(const struct wert *d, const char *name)
 			else fehler(planzeile(k, f.y), "Ebene %d, Feld %d,%d: das Zeichen %c gibt es nicht. Möglich: # . D v ^ B C G", f.e, f.x, f.y, c);
 			if (c == 'D') {	/* auch ohne Angaben noetig, sonst laesst sich die Tuer nicht oeffnen */
 				const struct wert *const t = eintrag(tueren, f);
-				wort(&tl, stelle(f, 0)); raus(&tl, t ? zahl(t, "einschlagen", 0, 255, 0) : 0); raus(&tl, t ? zahl(t, "schloss", 0, 255, 0) : 0); raus(&tl, t ? zahl(t, "foramen", 0, 255, 0) : 0);
+				wort(&tl, stelle(f, 0)); raus(&tl, tuerwert(t, "einschlagen")); raus(&tl, tuerwert(t, "schloss")); raus(&tl, tuerwert(t, "foramen"));
 			}
 		}
 		viele(&dng, 0, 64);
