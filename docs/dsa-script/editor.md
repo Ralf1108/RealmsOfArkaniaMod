@@ -16,7 +16,7 @@ Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alle
 2. Spielordner wählen, das Abenteuer wählen und **Live-Edit** einschalten.
 3. Rechts stehen die Dateien des Abenteuers. Ändern, Strg+S, das Spiel lädt neu.
 
-- **Eigenes Abenteuer:** „Eigenes Abenteuer als ZIP wählen“ neben der Auswahl.
+- **Eigenes Abenteuer:** „Eigenes Abenteuer als ZIP wählen“ neben der Auswahl. Das ZIP macht VS Code mit Strg+Umschalt+P, `Als ZIP`.
 - **Bilder und Dateien:** in den Editor ziehen oder „Hochladen“. Bilder landen in `bilder/`.
 - **Sichern:** „Als ZIP herunterladen“. Der letzte Stand bleibt außerdem im Browser und steht beim nächsten Besuch als „bearbeitet“ in der Liste.
 - **Editor ausblenden:** „Ausblenden“ oben, „Editor“ unten holt ihn zurück. Auf dem Handy liegt der Editor über dem Spiel.

@@ -163,6 +163,10 @@ node abenteuer/spielen.mjs abenteuer/mein_abenteuer
 
 Am Ende steht „BESTANDEN“. `loesung.json` spielt dabei die Geschichte der Vorlage bis zum Schluss. Baust du sie um, passe auch die Lösung an.
 
+## Fertig? Im Browser spielen und weitergeben
+
+Strg+Umschalt+P, `Als ZIP`. Auf der [Webseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) wählst du deinen Spielordner und das ZIP, dann startest du. Freunden schickst du das ZIP und den Link, mehr brauchen sie außer ihrem eigenen Originalspiel nicht. Einzelheiten: [Abenteuer weitergeben](../installieren.md#abenteuer-weitergeben).
+
 ## Wie weiter?
 
 | Du willst | Lies |

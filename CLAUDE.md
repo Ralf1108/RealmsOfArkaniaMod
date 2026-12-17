@@ -9,7 +9,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Thema | Datei |
 |---|---|
 | Analyse: Module, Extension Points, Stufenplan | [docs/modularisierung.md](docs/modularisierung.md) |
-| Startseite für Anfänger: kurz halten, Einzelheiten in die Unterseiten | [README.md](README.md), [docs/installieren.md](docs/installieren.md), [docs/dsa-script/erste-schritte.md](docs/dsa-script/erste-schritte.md) |
+| Startseite für Anfänger: Schnellstart bleibt ganz oben, kurz halten, Einzelheiten in die Unterseiten | [README.md](README.md), [docs/installieren.md](docs/installieren.md), [docs/dsa-script/erste-schritte.md](docs/dsa-script/erste-schritte.md) |
 | Übersicht für Entwickler | [docs/README.md](docs/README.md) |
 | README des Hauptprojekts, unverändert | [README_HAUPTPROJEKT.md](README_HAUPTPROJEKT.md) |
 | Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
@@ -61,6 +61,6 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 **Veröffentlicht:** Erweiterung 0.6.0 als [GitHub-Release](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) (Tag `dsa-script-0.6.0`), läuft unter Windows ohne Repo und Compiler: Spiel, Prüfung, Vorlage und Beispiele sind im Paket, Abenteuer und Spielstände liegen in `DSA-Abenteuer` im Benutzerordner. Nur mit Repo: `spielen.mjs`, `--version-festhalten`, `bild.py`. Noch nie auf einem fremden PC erprobt, nicht im Marketplace. Fertige Programme stehen unter GPL 3 ([RECHTE.md](RECHTE.md)). Neues Release: [ENTWICKELN.md](editor/vscode/ENTWICKELN.md#ein-release-herausgeben).
 
-**Editoren:** VS-Code-Erweiterung (neues Abenteuer anlegen, Beispiel öffnen, Einführung in fünf Schritten) und Editor im Browser teilen `editor/vscode/kern.js`: Vorschläge, Hilfe, Verweise, Umbenennen (F2), Hilfe zu jedem festen Namen mit Werten und Bildern aus den Spieldateien des Nutzers (Beschreibungen selbst geschrieben in `editor/vscode/hilfe/*.json`), Beispiele zu Befehlen und Stichwörtern (`hilfe/beispiele.txt`, geprüft von `pruefe.mjs --sprache`), Spielordner wählbar. Browser: Live-Edit neben dem Spiel, ZIP, Hochladen per Ziehen ([web/CLAUDE.md](web/CLAUDE.md)).
+**Editoren:** VS-Code-Erweiterung (neues Abenteuer anlegen, Beispiel öffnen, als ZIP packen für Webseite und Mitspieler, Einführung in sechs Schritten) und Editor im Browser teilen `editor/vscode/kern.js`: Vorschläge, Hilfe, Verweise, Umbenennen (F2), Hilfe zu jedem festen Namen mit Werten und Bildern aus den Spieldateien des Nutzers (Beschreibungen selbst geschrieben in `editor/vscode/hilfe/*.json`), Beispiele zu Befehlen und Stichwörtern (`hilfe/beispiele.txt`, geprüft von `pruefe.mjs --sprache`), Spielordner wählbar. Browser: Live-Edit neben dem Spiel, ZIP, Hochladen per Ziehen ([web/CLAUDE.md](web/CLAUDE.md)).
 
 Erprobt auch mit einem privaten Abenteuer aus einem gekauften Heft, das nur lokal liegt und nie eingecheckt wird. Die Schicksalsklinge bleibt nicht eigenständig und speichert wie das Original.

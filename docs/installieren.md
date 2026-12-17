@@ -12,10 +12,12 @@ VS Code bietet danach eine kurze Einführung an. Weiter geht es mit [Erste Schri
 
 ## Abenteuer weitergeben
 
-Pack den Ordner deines Abenteuers als ZIP. Spielen kann es jeder, der das Originalspiel hat:
+In VS Code Strg+Umschalt+P, `Als ZIP` (ab Erweiterung 0.6.1). Das prüft dein Abenteuer und legt die ZIP-Datei neben seinen Ordner. Von Hand geht es auch: den Ordner im Explorer als ZIP komprimieren.
 
+Spielen kann es jeder, der das Originalspiel hat:
+
+- **im Browser, ohne Installation:** auf der [Webseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) erst „Spielordner wählen“ (nur beim ersten Mal), dann „Eigenes Abenteuer als ZIP wählen“, dann starten. Alles bleibt im Browser, nichts wird hochgeladen.
 - **in VS Code:** Erweiterung einbauen, ZIP auspacken, den Ordner öffnen, **F5**
-- **im Browser:** auf der [Startseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) „Eigenes Abenteuer als ZIP wählen“
 
 ## Was nur mit dem Repo geht
 

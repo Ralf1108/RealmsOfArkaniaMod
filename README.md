@@ -1,10 +1,32 @@
 # Schreib dein eigenes Abenteuer für die Schicksalsklinge
 
-**[▶ Im Browser spielen und Abenteuer bearbeiten](https://ralf1108.github.io/RealmsOfArkaniaMod/)**: das Spiel samt Editor, ohne Installation. Die Spieldateien deiner eigenen Schicksalsklinge wählst du dort einmal aus, sie bleiben in deinem Browser. Die Seite zählt Besuche anonym und ohne Cookies mit [GoatCounter](https://www.goatcounter.com).
-
 ![Links VS Code mit dem Skript eines Abenteuers, rechts das laufende Spiel mit einem selbst gemachten Gegenstand im Gepäck](docs/dsa-script/Example%20-%20Develop%20own%20adventures.png)
 
 *Links das Skript, rechts das Spiel. Speichern genügt, und die neue Pistole ist im Spiel.*
+
+## Schnellstart: dein Abenteuer in wenigen Minuten
+
+**Einmal einrichten**
+
+1. **Das Spiel** installieren: [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2), deutsche Fassung.
+2. **[VS Code](https://code.visualstudio.com/)** installieren, den kostenlosen Editor.
+3. **[Die Erweiterung laden](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases/latest)** (`dsa-script-….vsix`). In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen.
+
+**Abenteuer machen**
+
+4. **Anlegen:** Strg+Umschalt+P, `Neues Abenteuer`, Titel eingeben. Es ist sofort spielbar.
+5. **Schreiben und spielen:** **F5** startet das Spiel auf deinem Rechner, in einem Fenster neben VS Code. Text ändern, speichern, schon ist er im Spiel.
+
+**Im Browser spielen und weitergeben**
+
+6. **Packen:** Strg+Umschalt+P, `Als ZIP` (ab Version 0.6.1).
+7. **[Webseite öffnen](https://ralf1108.github.io/RealmsOfArkaniaMod/)**, deinen Spielordner und das ZIP wählen, starten.
+
+**Das ist alles.** Dieses Repo, Git, Python, Node oder einen Compiler brauchst du nicht. Auf der Webseite bleiben Spiel und Abenteuer in deinem Browser, nichts wird hochgeladen. Freunde brauchen nur dein ZIP, die Webseite und ihr eigenes Originalspiel.
+
+Wie es weitergeht: [Erste Schritte](docs/dsa-script/erste-schritte.md). Erst mal ansehen? Strg+Umschalt+P, `Beispiel öffnen`. Schreiben geht auch ohne VS Code: Die Webseite hat mit „Live-Edit“ einen eigenen Editor.
+
+## Was ist das?
 
 **Das Schwarze Auge: Die Schicksalsklinge** (1992) ist hier in zwei Teile getrennt:
 
@@ -54,14 +76,6 @@ ort dorf "Birkenau", 200, 150         # Name und Lage auf der Landkarte
 
 Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
-## Schnellstart (Windows)
-
-1. **Das Spiel** bei [GOG](https://www.gog.com/game/realms_of_arkania_1_2) holen und installieren.
-2. **[VS Code](https://code.visualstudio.com/)** installieren.
-3. **Die Erweiterung** `dsa-script-….vsix` von [Releases](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) laden. In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen.
-4. **Ausprobieren:** Strg+Umschalt+P, `Beispiel öffnen`, „Die Mühle am Schwarzbach“. Dann **F5** oder oben rechts **▶**. Einen Text ändern und speichern: Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.
-5. **Dein eigenes Abenteuer:** Strg+Umschalt+P, `Neues Abenteuer` tippen und einen Titel eingeben. Es ist sofort spielbar, umgebaut wird es Schritt für Schritt in [Erste Schritte](docs/dsa-script/erste-schritte.md).
-
 ## Hilfen beim Schreiben
 
 - **VS Code** färbt das Skript, schlägt Befehle und Namen vor und markiert Fehler beim Speichern.
@@ -93,4 +107,5 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 - Dieses Repo ist ein Fork von [MeowMuhMuhCow/schicksalsklinge](https://github.com/MeowMuhMuhCow/schicksalsklinge), dem rekonstruierten Quelltext des Spiels. Ohne diese Arbeit und das Projekt Bright-Eyes, auf dem sie aufbaut, gäbe es das hier nicht. Dank und Einzelheiten: [README des Hauptprojekts](README_HAUPTPROJEKT.md).
 - **Spieldaten sind nicht enthalten.** Du brauchst eine eigene Kopie des Spiels, etwa [von GOG](https://www.gog.com/game/realms_of_arkania_1_2).
+- Die [Webseite](https://ralf1108.github.io/RealmsOfArkaniaMod/) zählt Besuche anonym und ohne Cookies mit [GoatCounter](https://www.goatcounter.com).
 - Lizenz: [LICENSE](LICENSE), Rechte Dritter: [RECHTE.md](RECHTE.md).
