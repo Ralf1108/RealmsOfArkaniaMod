@@ -122,14 +122,22 @@ pruef('Repo zum Ordner', K.repoVon(path.join(REPO, 'abenteuer/vorlage')) === REP
 
 // Neues Abenteuer aus der Vorlage, in einem Ordner auf Zeit
 {
-  const N = require('../anlegen'), tmp = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'dsa-neu-')), 'DSA-Abenteuer'), VOR = path.join(REPO, 'abenteuer/vorlage'), vorher = fs.readFileSync(path.join(VOR, 'start.abt'), 'utf8');   // der Ordner DSA-Abenteuer fehlt noch
-  const o = N.anlegen(VOR, tmp, ' Anjas Höhle '), s = fs.readFileSync(path.join(o, 'start.abt'), 'utf8');
+  const N = require('../anlegen'), tmp = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'dsa-neu-')), 'Abenteuer'), VOR = path.join(REPO, 'abenteuer/vorlage'), vorher = fs.readFileSync(path.join(VOR, 'start.abt'), 'utf8');   // der Ordner Abenteuer fehlt noch
+  const Z = { wurzel: tmp, direkt: false }, o = N.anlegen(VOR, Z, ' Anjas Höhle '), s = fs.readFileSync(path.join(o, 'start.abt'), 'utf8');
   pruef('Neues Abenteuer: Ordner und Titel', path.basename(o) === 'anjas_hoehle' && /^abenteuer "Anjas Höhle"$/m.test(s) && !/^abenteuer "Der Keller/m.test(s), o);
   pruef('Neues Abenteuer: ohne versionen.json und nutzung.json', fs.existsSync(path.join(o, 'texte_de.json')) && !fs.existsSync(path.join(o, 'versionen.json')) && !fs.existsSync(path.join(o, 'nutzung.json')), fs.readdirSync(o));
   pruef('Neues Abenteuer: Vorlage unverändert', fs.readFileSync(path.join(VOR, 'start.abt'), 'utf8') === vorher);
-  const b = N.beispiel(path.join(REPO, 'abenteuer/muehle'), tmp); fs.writeFileSync(path.join(b, 'start.abt'), 'meins'); N.beispiel(path.join(REPO, 'abenteuer/muehle'), tmp);
+  const b = N.beispiel(path.join(REPO, 'abenteuer/muehle'), Z); fs.writeFileSync(path.join(b, 'start.abt'), 'meins'); N.beispiel(path.join(REPO, 'abenteuer/muehle'), Z);
   pruef('Beispiel: kopiert, eine geänderte Kopie bleibt', fs.existsSync(path.join(b, 'texte_de.json')) && fs.readFileSync(path.join(b, 'start.abt'), 'utf8') === 'meins', b);
-  pruef('Neues Abenteuer: Titel geprüft', /gibt es schon/.test(N.pruefeTitel('Anjas Höhle', tmp)) && /Gib einen Titel/.test(N.pruefeTitel('?!', tmp)) && /Anführungszeichen/.test(N.pruefeTitel('a"b', tmp)) && N.pruefeTitel('Der Schatz', tmp) === null);
+  pruef('Neues Abenteuer: Titel geprüft', /gibt es schon/.test(N.pruefeTitel('Anjas Höhle', Z)) && /Gib einen Titel/.test(N.pruefeTitel('?!', Z)) && /Anführungszeichen/.test(N.pruefeTitel('a"b', Z)) && N.pruefeTitel('Der Schatz', Z) === null && N.pruefeTitel('Anjas Höhle') === null);
+  // direkt in einen leeren Ordner (nur .vscode darin), und was die Erweiterung vorschlägt
+  const leer = path.join(path.dirname(tmp), 'leer'); fs.mkdirSync(path.join(leer, '.vscode'), { recursive: true });
+  const d = N.anlegen(VOR, { wurzel: leer, direkt: true }, 'Direkt');
+  pruef('Neues Abenteuer: direkt in den leeren Ordner', d === leer && fs.existsSync(path.join(leer, 'start.abt')) && !N.leer(leer) && /nicht mehr leer/.test(N.pruefeTitel('Noch eins', { wurzel: leer, direkt: true })));
+  const leer2 = path.join(path.dirname(tmp), 'leer2'); fs.mkdirSync(leer2);
+  const V = N.vorschlaege([leer2, o, REPO, path.join(REPO, 'docs')], '', K.repoVon);
+  pruef('Vorschläge: leer direkt, neben dem Abenteuer, im Repo abenteuer, sonst darin', V.length === 4 && V[0].wurzel === leer2 && V[0].direkt && V[1].wurzel === tmp && !V[1].direkt && V[2].wurzel === path.join(REPO, 'abenteuer') && V[3].wurzel === path.join(REPO, 'docs') && !V[3].direkt, V);
+  pruef('Vorschläge: nichts offen, nichts eingestellt, also kein Benutzerordner', N.vorschlaege([], '', K.repoVon).length === 0 && N.vorschlaege([], tmp, K.repoVon)[0].wurzel === tmp);
   // als ZIP: von Python gelesen, also von fremder Hand geprüft
   fs.mkdirSync(path.join(o, '.vscode')); fs.writeFileSync(path.join(o, '.vscode/settings.json'), '{}'); fs.mkdirSync(path.join(o, 'quelle')); fs.writeFileSync(path.join(o, 'quelle/roh.txt'), 'x');
   fs.mkdirSync(path.join(o, 'bilder/wand'), { recursive: true }); fs.writeFileSync(path.join(o, 'bilder/wand/Höhle.png'), Buffer.from([1, 2, 3])); fs.writeFileSync(path.join(o, 'leer.txt'), '');

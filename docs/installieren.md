@@ -30,7 +30,7 @@ Schreiben, Prüfen und Spielen geht mit der Erweiterung allein. Einige Anleitung
 | automatisch durchspielen | `node abenteuer/spielen.mjs` | Repo holen, Node, Prüfung gebaut |
 | eine herausgegebene Version festhalten | `node abenteuer/pruefen.mjs --version-festhalten` | Repo holen, Node, Prüfung gebaut |
 
-„Repo holen“ ist Schritt 1 unten, „Prüfung gebaut“ Schritt 3. Dein Abenteuer darf bleiben, wo es ist. Statt `abenteuer/mein_abenteuer` gibst du seinen Ordner an, zum Beispiel `"$HOME\DSA-Abenteuer\mein_abenteuer"`.
+„Repo holen“ ist Schritt 1 unten, „Prüfung gebaut“ Schritt 3. Dein Abenteuer darf bleiben, wo es ist. Statt `abenteuer/mein_abenteuer` gibst du seinen Ordner an, zum Beispiel `"$HOME\Documents\mein_abenteuer"`.
 
 ## Selbst bauen
 

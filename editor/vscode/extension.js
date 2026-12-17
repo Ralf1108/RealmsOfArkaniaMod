@@ -90,7 +90,8 @@ function programm(ordner) {   // SCHICK_PORT.EXE oder null
   if (cfg().get('programm')) return cfg().get('programm');
   return quellen(ordner).flatMap(r => r === MIT ? [path.join(r, 'SCHICK_PORT.EXE')] : [path.join(r, 'Nativ', 'build', 'SCHICK_PORT.EXE')]).find(p => fs.existsSync(p)) || null;
 }
-/* Wohin neue Abenteuer kommen. Nie in den Ordner der Erweiterung: VS Code löscht ihn bei jeder neuen Version */
+/* Darin der Ordner Spielstaende des mitgelieferten Spiels. Nie in den Ordner der Erweiterung: VS Code löscht ihn bei jeder neuen Version.
+   Neue Abenteuer und Beispiele kommen dorthin, wo der Nutzer es beim Anlegen wählt (ordnerWaehlen) */
 function abenteuerordner() {
   const e = cfg().get('abenteuerordner'), r = repo('');
   return e || (r ? path.join(r, 'abenteuer') : path.join(require('os').homedir(), 'DSA-Abenteuer'));
@@ -138,20 +139,43 @@ async function oeffnen(o) {
   await merken.update('oeffnen', o);   // das neue Fenster zeigt gleich start.abt
   await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(o), { forceNewWindow: !!vscode.workspace.workspaceFolders?.length });
 }
-async function neuesAbenteuer() {   // kopiert abenteuer/vorlage in den Ordner für Abenteuer und öffnet die Kopie
-  const r = quellen('')[0], wurzel = abenteuerordner(); if (!r) { einrichten(OHNE_TEILE); return; }
-  const titel = await vscode.window.showInputBox({ title: 'Neues Abenteuer', prompt: 'Wie heißt dein Abenteuer? Der Titel lässt sich später ändern.', placeHolder: 'Der Schatz im Moor', ignoreFocusOut: true,
-    validateInput: t => t ? NEU.pruefeTitel(t, wurzel) : null });
-  if (!titel?.trim()) return;
-  let o; try { o = NEU.anlegen(path.join(r, 'abenteuer', 'vorlage'), wurzel, titel); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); return; }
-  await oeffnen(o);
+/* Wohin? Vorschläge aus den offenen Ordnern und „Anderen Ordner wählen“. Ohne offenen Ordner gleich die Auswahl. -> { wurzel, direkt } oder undefined */
+const offeneOrdner = () => (vscode.workspace.workspaceFolders || []).map(w => w.uri.fsPath);
+async function ordnerWaehlen(titel, name) {
+  const v = NEU.vorschlaege(offeneOrdner(), cfg().get('abenteuerordner'), K.repoVon), ANDERER = { label: '$(folder) Anderen Ordner wählen …', detail: 'Ein leerer Ordner nimmt das Abenteuer direkt auf, sonst kommt es in einen neuen Ordner darin' };
+  const w = v.length ? await vscode.window.showQuickPick([...v, ANDERER], { title: `${titel}: wohin?`, placeHolder: `Wo soll der Ordner ${name} liegen?`, ignoreFocusOut: true }) : ANDERER;
+  if (!w) return;
+  if (w !== ANDERER) return { wurzel: w.wurzel, direkt: w.direkt };
+  const docs = path.join(require('os').homedir(), 'Documents'), start = offeneOrdner()[0] || (fs.existsSync(docs) ? docs : require('os').homedir());
+  const d = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, title: `${titel}: Ordner wählen. Ein leerer Ordner nimmt es direkt auf`, openLabel: 'Hierhin', defaultUri: vscode.Uri.file(start) });
+  if (!d?.length) return;
+  return { wurzel: d[0].fsPath, direkt: NEU.leer(d[0].fsPath) };
+}
+async function nachDemAnlegen(o) {   // der offene Ordner selbst: nur start.abt zeigen, sonst den neuen Ordner öffnen
+  if (offeneOrdner().some(w => path.relative(w, o) === '')) { await merken.update('oeffnen', o); await neuGeoeffnet(); }
+  else await oeffnen(o);
+}
+async function neuesAbenteuer() {   // kopiert abenteuer/vorlage in den gewählten Ordner und öffnet die Kopie
+  const r = quellen('')[0]; if (!r) { einrichten(OHNE_TEILE); return; }
+  const titel = (await vscode.window.showInputBox({ title: 'Neues Abenteuer', prompt: 'Wie heißt dein Abenteuer? Der Titel lässt sich später ändern.', placeHolder: 'Der Schatz im Moor', ignoreFocusOut: true,
+    validateInput: t => t ? NEU.pruefeTitel(t) : null }))?.trim();
+  if (!titel) return;
+  for (;;) {
+    const ziel = await ordnerWaehlen('Neues Abenteuer', NEU.ordnername(titel)); if (!ziel) return;
+    const f = NEU.pruefeTitel(titel, ziel);
+    if (f) { if (await vscode.window.showWarningMessage('DSA Script: ' + f, 'Anderen Ort wählen')) continue; return; }
+    let o; try { o = NEU.anlegen(path.join(r, 'abenteuer', 'vorlage'), ziel, titel); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); return; }
+    return nachDemAnlegen(o);
+  }
 }
 const BEISPIELE = [['muehle', 'Die Mühle am Schwarzbach', 'Dorf, Weg und Dungeon, vier Enden'], ['sonnenkoenig', 'Das Grab des Sonnenkönigs', 'ein Dungeon mit Rätsel und eigenen Wänden'], ['suedweg', 'Der Südweg', 'eine eigene Stadt und ein neuer Weg ab Thorwal']];
 async function beispielOeffnen() {
   const r = quellen('')[0]; if (!r) { einrichten(OHNE_TEILE); return; }
   const w = await vscode.window.showQuickPick(BEISPIELE.map(([ordner, label, detail]) => ({ ordner, label, detail })), { title: 'Beispiel öffnen', placeHolder: 'Ein fertiges Abenteuer zum Ansehen, Spielen und Ändern' }); if (!w) return;
   const von = path.join(r, 'abenteuer', w.ordner);
-  try { await oeffnen(r === MIT ? NEU.beispiel(von, abenteuerordner()) : von); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); }
+  if (r !== MIT) { await oeffnen(von); return; }   // im Repo: das Beispiel selbst
+  const ziel = await ordnerWaehlen(w.label, w.ordner); if (!ziel) return;   // aus dem Paket: eine Kopie, das Paket ersetzt VS Code bei jeder neuen Version
+  try { await nachDemAnlegen(NEU.beispiel(von, ziel)); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); }
 }
 async function begruessen() {   // einmal nach dem Einbauen. -> true, wenn die Begrüßung erscheint
   if (merken.get('begruesst')) return false;
@@ -407,6 +431,9 @@ function activate(ctx) {
   kontext('spielLaeuft', false);
   const o = ordnerJetzt(); if (o && cfg().get('pruefenBeimSpeichern')) pruefen(o);
   zeigeLeiste(); kontext('spielGefunden', !!spielordnerGefunden());
+  /* F5 startet das Spiel, sobald ein Abenteuer offen ist, auch ohne Cursor im Editor. Sonst greift das F5 von VS Code und sucht eine Erweiterung zum Debuggen */
+  const offen = () => kontext('abenteuerOffen', offeneOrdner().some(w => fs.existsSync(path.join(w, 'start.abt'))));
+  offen(); ctx.subscriptions.push(vscode.workspace.onDidChangeWorkspaceFolders(offen));
   (async () => { if (!await neuGeoeffnet() && !await begruessen()) spielordnerPruefen(); })();   // höchstens eine Meldung beim Start
   return { kern: K, pruefen, stand: o2 => stand.get(o2), spiel: () => spiel, protokoll: () => protokoll, merken, neuGeoeffnet, orte: () => ({ pruefer: pruefer(''), programm: programm(''), abenteuer: abenteuerordner(), mit: MIT }) };   // für die Tests
 }

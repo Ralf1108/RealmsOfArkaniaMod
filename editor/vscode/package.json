@@ -31,8 +31,8 @@
    { "command": "dsaScript.anleitung", "title": "Anleitung öffnen (im Browser)", "category": "DSA Script", "icon": "$(book)" }
   ],
   "keybindings": [
-   { "command": "dsaScript.spielStarten", "key": "f5", "when": "dsaScript.imAbenteuer && editorTextFocus && !dsaScript.spielLaeuft && !inDebugMode" },
-   { "command": "dsaScript.spielBeenden", "key": "shift+f5", "when": "dsaScript.imAbenteuer && editorTextFocus && dsaScript.spielLaeuft && !inDebugMode" }
+   { "command": "dsaScript.spielStarten", "key": "f5", "when": "(dsaScript.imAbenteuer || dsaScript.abenteuerOffen) && !inDebugMode" },
+   { "command": "dsaScript.spielBeenden", "key": "shift+f5", "when": "(dsaScript.imAbenteuer || dsaScript.abenteuerOffen) && dsaScript.spielLaeuft && !inDebugMode" }
   ],
   "menus": {
    "file/newFile": [{ "command": "dsaScript.neuesAbenteuer", "group": "file" }],
@@ -64,7 +64,7 @@
     "dsaScript.pruefenBeimSpeichern": { "order": 2, "type": "boolean", "default": true, "description": "Bei jedem Speichern das Abenteuer prüfen: Fehler rot, Hinweise gelb." },
     "dsaScript.fenster": { "order": 3, "type": "boolean", "default": true, "description": "Das Spiel im Fenster starten, damit es neben dem Editor Platz hat. Aus: Vollbild." },
     "dsaScript.spielstaende": { "order": 4, "type": "string", "default": "", "description": "Eigener Ordner für Spielstände. Leer: Das mitgelieferte Spiel nimmt „Spielstaende“ im Ordner für Abenteuer, ein selbst gebautes wählt selbst." },
-    "dsaScript.abenteuerordner": { "order": 5, "type": "string", "default": "", "markdownDescription": "Hierhin kommen neue Abenteuer und die Beispiele. Leer: `DSA-Abenteuer` in deinem Benutzerordner, mit RealmsOfArkaniaMod dessen Ordner `abenteuer`." },
+    "dsaScript.abenteuerordner": { "order": 5, "type": "string", "default": "", "markdownDescription": "Wird beim Anlegen neuer Abenteuer und Beispiele zusätzlich vorgeschlagen, neben dem Ordner, der gerade offen ist. Darin liegt auch der Ordner `Spielstaende` des mitgelieferten Spiels. Leer: für Spielstände `DSA-Abenteuer` in deinem Benutzerordner, mit RealmsOfArkaniaMod dessen Ordner `abenteuer`." },
     "dsaScript.repo": { "order": 6, "type": "string", "default": "", "markdownDescription": "Nur für Entwickler: Ordner von RealmsOfArkaniaMod (darin liegt `abenteuer/pruefen.mjs`). Leer: Die Erweiterung nimmt, was sie mitbringt." },
     "dsaScript.programm": { "order": 7, "type": "string", "default": "", "markdownDescription": "Nur für Entwickler: Pfad zu einem selbst gebauten Spiel `SCHICK_PORT.EXE`. Leer: das aus RealmsOfArkaniaMod, sonst das mitgelieferte." }
    }

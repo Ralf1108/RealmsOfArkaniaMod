@@ -23,7 +23,7 @@ stelle brunnen
 
 Noch nicht eingebaut? Die Datei `dsa-script-….vsix` von [GitHub](https://github.com/Ralf1108/RealmsOfArkaniaMod/releases) laden, in VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen. Danach:
 
-1. **Anlegen:** Strg+Umschalt+P drücken, `Neues Abenteuer` tippen, Enter. Einen Titel eingeben. VS Code öffnet den neuen Ordner (er liegt in `DSA-Abenteuer` in deinem Benutzerordner), darin ist schon ein kleines, spielbares Abenteuer. Fragt VS Code, ob du den Autoren vertraust: Ja.
+1. **Anlegen:** Strg+Umschalt+P drücken, `Neues Abenteuer` tippen, Enter. Einen Titel eingeben. Dann wählen, wohin: in den Ordner, der gerade offen ist, oder einen anderen. Ein leerer Ordner nimmt das Abenteuer direkt auf. VS Code öffnet den neuen Ordner, darin ist schon ein kleines, spielbares Abenteuer. Fragt VS Code, ob du den Autoren vertraust: Ja.
 2. **Spielen:** **F5** drücken oder oben rechts auf **▶** klicken. Das Spiel startet auf deinem Rechner in einem eigenen Fenster, mit den Daten aus deinem Spielordner. Im Spiel „Neu beginnen“ wählen.
 3. **Nebeneinander stellen:** Das Spielfenster mit Windows-Taste und Pfeil neben VS Code schieben.
 4. **Ändern:** In `texte_de.json` den Satz bei `witwe_bitte` umschreiben und mit **Strg+S** speichern. Im Spiel steht kurz „NEU GELADEN.“. Geh ins Haus der Witwe, dort steht dein Satz.
@@ -94,7 +94,7 @@ Meist musst du nichts einstellen. Strg+Komma, dann `DSA Script` tippen:
 | `dsaScript.pruefenBeimSpeichern` | bei jedem Speichern prüfen | ja |
 | `dsaScript.fenster` | Spiel im Fenster statt im Vollbild | ja |
 | `dsaScript.spielstaende` | eigener Ordner für Spielstände | `Spielstaende` im Ordner für Abenteuer |
-| `dsaScript.abenteuerordner` | hierhin kommen neue Abenteuer und Beispiele | `DSA-Abenteuer` in deinem Benutzerordner |
+| `dsaScript.abenteuerordner` | wird beim Anlegen zusätzlich vorgeschlagen, darin liegen die Spielstände des mitgelieferten Spiels | für Spielstände: `DSA-Abenteuer` in deinem Benutzerordner |
 | `dsaScript.repo` | nur für Entwickler: Ordner von RealmsOfArkaniaMod | was die Erweiterung mitbringt |
 | `dsaScript.programm` | nur für Entwickler: ein selbst gebautes `SCHICK_PORT.EXE` | das mitgelieferte Spiel |
 

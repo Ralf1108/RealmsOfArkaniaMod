@@ -12,6 +12,6 @@
 
 Fang mit `start.abt` und `texte_de.json` an. Die anderen Dateien kommen später dran.
 
-Der neue Ordner liegt in `DSA-Abenteuer` in deinem Benutzerordner.
+Wohin der Ordner kommt, wählst du beim Anlegen. Vorgeschlagen wird der Ordner, der gerade in VS Code offen ist. Ein leerer Ordner nimmt das Abenteuer direkt auf, sonst kommt es in einen neuen Ordner darin. Mit „Anderen Ordner wählen …“ geht es überallhin.
 
 Fragt VS Code, ob du den Autoren des Ordners vertraust, sag Ja. Sonst darf die Erweiterung das Spiel nicht starten.

@@ -1,5 +1,10 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht herausgegeben
+
+- **Neues Abenteuer: du wählst, wohin.** Vorgeschlagen wird der Ordner, der gerade offen ist. Ein leerer Ordner nimmt das Abenteuer direkt auf, sonst kommt es in einen neuen Ordner darin. „Anderen Ordner wählen …“ geht überallhin. Ohne offenen Ordner erscheint gleich die Auswahl. Der Ordner `DSA-Abenteuer` im Benutzerordner entsteht nicht mehr von selbst für Abenteuer, nur noch für Spielstände des mitgelieferten Spiels. Ebenso bei „Beispiel öffnen“.
+- **F5 startet das Spiel, sobald ein Abenteuer offen ist,** auch wenn der Cursor nicht im Editor steht. Vorher griff dann das F5 von VS Code und fragte nach einer Erweiterung zum Debuggen. Läuft das Spiel, fragt F5, ob es neu starten soll.
+
 ## 0.6.1 (17.12.2026)
 
 - Befehl „Abenteuer als ZIP packen“: prüft das Abenteuer und legt ein ZIP daneben, zum Spielen auf der Webseite und zum Weitergeben. Auch als neuer Schritt in der Einführung.
