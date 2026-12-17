@@ -204,7 +204,7 @@ function vorschlaege(dok, pos, _t, ctx) {
   const vor = dok.lineAt(pos.line).text.slice(0, pos.character);
   if (/#/.test(vor.replace(/"[^"]*"/g, ''))) return;   // im Kommentar
   if ((vor.match(/"/g) || []).length % 2) return;      // im Text
-  const r = K.vorschlaege(vor, info(dok), L, ctx.triggerCharacter === ' ');
+  const r = K.vorschlaege(vor, info(dok), L, ctx.triggerCharacter === ' ', K.blockVon(dok.getText().split(/\r?\n/), pos.line));
   if (!r.liste.length) return;
   const bereich = r.teil !== undefined ? new vscode.Range(pos.line, pos.character - r.teil.length, pos.line, pos.character) : undefined;
   return r.liste.map(v => {
@@ -252,7 +252,10 @@ function wortBei(dok, pos) {   // -> {wort, bereich}
 function orte(wort, i) { return K.verweise(wort, i).map(v => new vscode.Location(vscode.Uri.file(path.join(i.ordner, v.datei)), new vscode.Range(v.zeile - 1, v.spalte, v.zeile - 1, v.spalte + v.laenge))); }
 function verweise(dok, pos) { if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); return w && orte(w.wort, info(dok)); }
 function jsonHilfe(dok, pos) {
-  if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos); if (!w) return;
+  if (!imAbenteuer(dok)) return;
+  const k = K.kartenHilfe(dok.getText().split(/\r?\n/), pos.line, pos.character);   // Zeichen in Plan und Ebenen, "feld" einer Marke
+  if (k) return new vscode.Hover(new vscode.MarkdownString(k), new vscode.Range(pos.line, pos.character, pos.line, pos.character + 1));
+  const w = wortBei(dok, pos); if (!w) return;
   const t = K.hilfe(w.wort, '', info(dok), L); return t ? new vscode.Hover(new vscode.MarkdownString(t), w.bereich) : undefined;
 }
 function jsonDefinition(dok, pos) {
