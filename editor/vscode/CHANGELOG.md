@@ -1,9 +1,10 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht herausgegeben
+## 0.6.3 (17.12.2026)
 
 - **Die Vorlage hat einen kleinen Dungeon:** Beim Betreten des Kellers eine Meldung und eine Wahl, eine Fackel zum Aufnehmen und ein Ostflügel mit verschlossener Tür (Einschlagen, Schloss knacken, Foramen), magischen Zeichen für Odem Arcanum, einem Rechenrätsel vor einer Geheimwand, einem zweiten Kampf und einer Schatztruhe. Für die Lösung bleibt er freiwillig.
 - Ein neues Abenteuer beginnt immer mit `version 1`.
+- Verschlossene Türen: `einschlagen`, `schloss` und `foramen` über 127 öffneten die Tür sofort. Jetzt nimmt das Spiel 127, die Prüfung nennt es.
 
 ## 0.6.2 (17.12.2026)
 
