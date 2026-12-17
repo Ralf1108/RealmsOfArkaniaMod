@@ -31,7 +31,7 @@ Wie es weitergeht: [Erste Schritte](docs/dsa-script/erste-schritte.md). Erst mal
 **Das Schwarze Auge: Die Schicksalsklinge** (1992) ist hier in zwei Teile getrennt:
 
 - **Das Basisspiel:** Regeln, Kampf, Magie, Helden, Reisen, Oberfläche.
-- **Das Abenteuer:** ein Ordner mit Text, Karten und Bildern. Das Basisspiel lädt ihn beim Start.
+- **Das Abenteuer:** ein Ordner mit Text, Karten und Bildern. Das Basisspiel lädt ihn beim Start. Oben liegt nur `start.abt`, die übrigen Skripte in `skripte/`, Karten in `orte/`, Texte und Namen in `allgemein/`, Lösung und Tests in `andere/`.
 
 Die Schicksalsklinge selbst ist jetzt nur noch eines dieser Abenteuer. **Deins kann das nächste sein.** Du schreibst es in **DSA Script**, einer einfachen deutschen Skriptsprache. Programmieren in C oder ein Neubau des Spiels ist dafür nicht nötig.
 
@@ -78,9 +78,10 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 ## Hilfen beim Schreiben
 
-- **VS Code** färbt das Skript, schlägt Befehle und Namen vor und markiert Fehler beim Speichern.
+- **VS Code** färbt das Skript, schlägt Befehle und Namen vor und markiert Fehler beim Speichern. Schon in der Vorschlagsliste steht neben dem markierten Namen seine Hilfe mit Bild und Werten.
 - **Hilfe unter der Maus** zu jedem Befehl, meist mit Beispiel, und zu jedem Namen des Spiels: bei `gegenstände.schwert` Bild, Schaden und Gewicht, bei `zauber.…` Probe, Kosten und Wirkung, bei `gesichter.…` das Porträt. Die Werte kommen aus deinem Spiel.
-- **Umbenennen und Verweise:** F2 benennt einen Text oder ein Bild in allen Dateien um, Umschalt+F12 zeigt, wo er benutzt wird.
+- **Umbenennen und Verweise:** F2 benennt einen Text oder ein Bild in allen Dateien um, Umschalt+F12 zeigt, wo er benutzt wird. F12 springt von `stelle fackel` zur Marke in der Karte und zurück.
+- **Eigene Namen statt Nummern:** `nenne mein_oger = monster.oger` gibt einem Ding des Spiels einen eigenen Namen, mit derselben Hilfe und Prüfung. Die Vorlage zeigt in `skripte/spielressourcen.abt`, welche Namen es gibt.
 - **Die Prüfung** findet Tippfehler, fehlende Bilder, unerreichbare Truhen und vieles mehr, ohne dass jemand spielt.
 - **Das automatische Durchspielen** zeigt, ob dein Abenteuer lösbar ist. Tests können auf einem gemeinsamen Anfang aufbauen und Kämpfe wirklich auswürfeln.
 - **Das Protokoll** zeigt beim Spielen, was im Abenteuer geschieht: Ereignisse, Antworten, jeden Würfelwurf mit Zielwert, Attacke, Parade und Schaden im Kampf. Ein Klick springt an die Stelle im Skript.

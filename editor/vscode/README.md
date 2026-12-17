@@ -82,7 +82,7 @@ Protokoll: start.abt:63  merker auftrag = 1
 
 Ein Klick auf `start.abt:75` springt an die Stelle. Mitgeschrieben werden Ereignisse (`bei …`), Fragen mit Antwort, jeder Wurf des Spiels (Proben, Zauber, Attacke und Parade, je mit Würfel und Zielwert, dazu der Schaden jedes Treffers mit Würfeln und Rüstungsschutz), Kampfbeginn und besiegte Gegner, Kämpfe, Gegenstände, Geld, Abenteuerpunkte, Begleiter und eigene Merker, wenn sich ihr Wert ändert. Sehr häufige Ereignisse wie jeder Schritt im Dungeon fehlen.
 
-**Sie hält Ordnung.** Karten liegen in `orte/`, Texte, Namen und Bilder in `allgemein/texte_de.json`, `namen.json` und `ressourcen.json`. Über jedem Eintrag steht, wie oft er benutzt wird. Auch in den Karten (`dorf.json` und andere) gibt es Vorschläge und Hilfe.
+**Sie hält Ordnung.** Oben liegt nur `start.abt`, weitere Skripte in `skripte/`, Karten in `orte/`, Texte, Namen und Bilder in `allgemein/texte_de.json`, `namen.json` und `ressourcen.json`, Lösung und Tests in `andere/`. Liegt eine Datei falsch, sagt die Prüfung, wohin sie gehört. Über jedem Eintrag steht, wie oft er benutzt wird. Auch in den Karten (`dorf.json` und andere) gibt es Vorschläge und Hilfe.
 
 ## Wenn etwas nicht klappt
 
