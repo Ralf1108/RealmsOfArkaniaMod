@@ -46,7 +46,7 @@ Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Dazu e
 # Dazu ein Ostflügel im Keller, für die Lösung nicht nötig: verschlossene Tür, Zauber, Rätsel, zweiter Kampf, Schatztruhe.
 dsa_script 0.9
 abenteuer "Der Keller der Witwe"
-version 2
+version 1
 
 beginn dorf, platz, nord
 
