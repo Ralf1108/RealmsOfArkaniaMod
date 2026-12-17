@@ -4,11 +4,11 @@ Links der Editor, rechts das Spiel. Du speicherst, und das Spiel zeigt die Ände
 
 ## In VS Code
 
-1. Den Ordner deines Abenteuers öffnen und auf **▶** klicken.
+1. Den Ordner deines Abenteuers öffnen und **F5** drücken oder auf **▶** klicken. Noch keins? Strg+Umschalt+P, `Neues Abenteuer`.
 2. Das Spielfenster neben VS Code schieben (Windows-Taste und Pfeil).
 3. Ändern und speichern. Im Spiel zur Stelle laufen und ansehen.
 
-Vorschläge, Hilfe unter der Maus (auch mit Werten und Bildern des Spiels), Umbenennen, Fehler beim Speichern: alles in [der README der Erweiterung](../../editor/vscode/README.md). Einbau: [Installieren](../installieren.md).
+Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alles in [der README der Erweiterung](../../editor/vscode/README.md). Einbau: [Installieren](../installieren.md).
 
 ## Im Browser
 

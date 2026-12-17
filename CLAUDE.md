@@ -23,7 +23,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Automatische Tests | [test/README.md](test/README.md) |
 | Browser-Fassung | [web/CLAUDE.md](web/CLAUDE.md) |
 | Plan: Abenteuer bearbeiten, während das Spiel läuft (Neuladen, Erweiterung für VS Code) | [docs/live-skript.md](docs/live-skript.md) |
-| Erweiterung für VS Code: Bedienung, Tests (`node editor/vscode/test/kern_test.js`, `vscode_test.js`), Packen | [editor/vscode/README.md](editor/vscode/README.md) |
+| Erweiterung für VS Code: README für Einsteiger (erscheint in VS Code), Aufbau, Tests (`node editor/vscode/test/kern_test.js`, `vscode_test.js`) und Packen, Neues je Version | [README.md](editor/vscode/README.md), [ENTWICKELN.md](editor/vscode/ENTWICKELN.md), [CHANGELOG.md](editor/vscode/CHANGELOG.md) |
 
 ## Aufbau
 
@@ -59,6 +59,6 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 **Grenzen** des heutigen Spiels werden Hinweis und Ersatz, nicht Fehler, gesammelt in [grenzen.md](docs/dsa-script/grenzen.md). Der Spielstand nimmt Dateien über 64 KB auf.
 
-**Editoren:** VS-Code-Erweiterung 0.4.0 und Editor im Browser teilen `editor/vscode/kern.js`: Vorschläge, Hilfe, Verweise, Umbenennen (F2), Hilfe zu jedem festen Namen mit Werten und Bildern aus den Spieldateien des Nutzers (Beschreibungen selbst geschrieben in `editor/vscode/hilfe/*.json`), Spielordner wählbar. Browser: Live-Edit neben dem Spiel, ZIP, Hochladen per Ziehen ([web/CLAUDE.md](web/CLAUDE.md)).
+**Editoren:** VS-Code-Erweiterung 0.5.0 (neues Abenteuer anlegen, Einführung in fünf Schritten) und Editor im Browser teilen `editor/vscode/kern.js`: Vorschläge, Hilfe, Verweise, Umbenennen (F2), Hilfe zu jedem festen Namen mit Werten und Bildern aus den Spieldateien des Nutzers (Beschreibungen selbst geschrieben in `editor/vscode/hilfe/*.json`), Beispiele zu Befehlen und Stichwörtern (`hilfe/beispiele.txt`, geprüft von `pruefe.mjs --sprache`), Spielordner wählbar. Browser: Live-Edit neben dem Spiel, ZIP, Hochladen per Ziehen ([web/CLAUDE.md](web/CLAUDE.md)).
 
 Erprobt auch mit einem privaten Abenteuer aus einem gekauften Heft, das nur lokal liegt und nie eingecheckt wird. Die Schicksalsklinge bleibt nicht eigenständig und speichert wie das Original.

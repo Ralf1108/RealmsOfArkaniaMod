@@ -77,7 +77,7 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 | `bilder` als Block | welcher der drei Sätze gerade gilt, `zurück "marmor"`. Ohne `zurück` gilt die Zeile `bilder`, sonst Stein. Das Spiel fragt bei jedem Schritt, ein Wechsel wirkt sofort |
 | `abblenden` | Bild beim Betreten langsam aufblenden |
 
-Treppen und Gruben verbinden benachbarte Ebenen. `springe feld(ebene, x, y), blick` die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt. Mit dem Block `bilder` sieht dann jede Ebene anders aus:
+Treppen und Gruben verbinden benachbarte Ebenen. `springe feld(ebene, x, y), blick` stellt die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt. Mit dem Block `bilder` sieht dann jede Ebene anders aus:
 
 ```
 dungeon schloss "schloss"

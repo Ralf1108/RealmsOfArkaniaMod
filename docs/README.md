@@ -16,7 +16,7 @@
 | Was wir dabei gelernt haben | [gelerntes.md](gelerntes.md) |
 | Wie Basisspiel und Abenteuer getrennt wurden | [modularisierung.md](modularisierung.md) |
 | Eigene Welt: wie sie im Spiel umgesetzt ist | [welt.md](welt.md) |
-| Neuladen im laufenden Spiel und Erweiterung für VS Code | [live-skript.md](live-skript.md), [editor/vscode](../editor/vscode/README.md) |
+| Neuladen im laufenden Spiel und Erweiterung für VS Code | [live-skript.md](live-skript.md), [editor/vscode](../editor/vscode/ENTWICKELN.md) |
 | Alle Bilder des Originals | [bilder-original.md](bilder-original.md) |
 | Gefundene Fehler des Originals | [originalfehler.md](originalfehler.md) |
 | Browser-Fassung | [web/CLAUDE.md](../web/CLAUDE.md) |

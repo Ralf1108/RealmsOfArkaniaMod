@@ -49,7 +49,7 @@ Liegt Emscripten woanders, den Ordner vorher angeben: `$env:EMSDK = "D:\emsdk"`.
 python editor/vscode/packen.py --einbauen
 ```
 
-Danach VS Code neu starten.
+Danach VS Code neu starten. Es bietet eine kurze Einführung an, später findest du sie mit Strg+Umschalt+P, `Einführung öffnen`.
 
 **5. Testen**
 

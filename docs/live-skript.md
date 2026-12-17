@@ -67,7 +67,7 @@ Bedienung für Autoren: [editor.md](dsa-script/editor.md). Code: `Nativ/abenteue
 
 ### Stufe 2: Erweiterung für VS Code (gebaut am 16.12.2026)
 
-Ordner `editor/vscode/`, Bedienung und Einstellungen in seiner [README](../editor/vscode/README.md). Reines JavaScript ohne fremde Pakete und ohne Übersetzen. `kern.js` enthält alles, was VS Code nicht braucht, `extension.js` verbindet es mit dem Editor.
+Ordner `editor/vscode/`, Bedienung und Einstellungen in seiner [README](../editor/vscode/README.md), Aufbau, Tests und Packen in [ENTWICKELN.md](../editor/vscode/ENTWICKELN.md). Reines JavaScript ohne fremde Pakete und ohne Übersetzen. `kern.js` enthält alles, was VS Code nicht braucht, `extension.js` verbindet es mit dem Editor.
 
 - **Farben:** TextMate-Grammatik `syntaxes/dsa-script.tmLanguage.json`. Einrücken nach Blockzeilen und Falten nach Einrückung in `language-configuration.json`.
 - **Vorschläge, Hilfe, Angaben:** `Nativ/tools/skript_tabellen.py` schreibt `editor/vscode/befehle.json` mit allen Befehlen, Merkern, Ereignissen (Beschreibung aus `ereignisse.md`), Namen und Teilen von Truhen. Was die Fassung aus `dsa_script` noch nicht kennt oder `nutzt intern` braucht, schlägt die Erweiterung nicht vor. Eigene Namen (Merker, Funktionen mit Angaben, Orte, Wege, Dungeons, Gegenstände) liest sie aus den `.abt`-Dateien des Ordners, dazu „Gehe zu Definition“.

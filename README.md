@@ -69,15 +69,15 @@ python editor/vscode/packen.py --einbauen     # die Erweiterung für VS Code
 **2. Ausprobieren**
 
 1. In VS Code den Ordner `abenteuer/muehle` öffnen. Liegt das Spiel nicht im Ordner von GOG, fragt VS Code nach ihm.
-2. `start.abt` öffnen und oben rechts auf **▶** klicken. Das Spiel startet im Fenster.
+2. `start.abt` öffnen und **F5** drücken oder oben rechts auf **▶** klicken. Das Spiel startet im Fenster.
 3. Einen Text ändern und speichern. Das Spiel lädt neu, deine Gruppe bleibt, wo sie ist.
 
-**3. Dein eigenes Abenteuer:** die Vorlage kopieren und umbauen, Schritt für Schritt in [Erste Schritte](docs/dsa-script/erste-schritte.md).
+**3. Dein eigenes Abenteuer:** in VS Code Strg+Umschalt+P drücken, `Neues Abenteuer` tippen und einen Titel eingeben. Es ist sofort spielbar, umgebaut wird es Schritt für Schritt in [Erste Schritte](docs/dsa-script/erste-schritte.md).
 
 ## Hilfen beim Schreiben
 
 - **VS Code** färbt das Skript, schlägt Befehle und Namen vor und markiert Fehler beim Speichern.
-- **Hilfe unter der Maus** zu jedem Befehl und jedem Namen des Spiels: bei `gegenstände.schwert` Bild, Schaden und Gewicht, bei `zauber.…` Probe, Kosten und Wirkung, bei `gesichter.…` das Porträt. Die Werte kommen aus deinem Spiel.
+- **Hilfe unter der Maus** zu jedem Befehl, meist mit Beispiel, und zu jedem Namen des Spiels: bei `gegenstände.schwert` Bild, Schaden und Gewicht, bei `zauber.…` Probe, Kosten und Wirkung, bei `gesichter.…` das Porträt. Die Werte kommen aus deinem Spiel.
 - **Umbenennen und Verweise:** F2 benennt einen Text oder ein Bild in allen Dateien um, Umschalt+F12 zeigt, wo er benutzt wird.
 - **Die Prüfung** findet Tippfehler, fehlende Bilder, unerreichbare Truhen und vieles mehr, ohne dass jemand spielt.
 - **Das automatische Durchspielen** zeigt, ob dein Abenteuer lösbar ist.
