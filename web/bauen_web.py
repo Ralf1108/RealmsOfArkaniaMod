@@ -57,6 +57,7 @@ if MONACO.exists(): shutil.copytree(MONACO, DIST / 'monaco' / 'vs', dirs_exist_o
 else: print('Hinweis: Monaco fehlt, der Editor geht nicht. Abhilfe: npm install in web/editor')
 (DIST / 'editor').mkdir(exist_ok=True)
 for n in ('kern.js', 'befehle.json'): shutil.copy(ROOT / 'editor' / 'vscode' / n, DIST / 'editor' / n)
+shutil.copy(ROOT / 'editor' / 'vscode' / 'snippets' / 'dsa-script.json', DIST / 'editor' / 'snippets.json')   # Vorlagen für den Editor
 # Abenteuer: jeder Ordner in abenteuer/ mit Skripten, Titel aus der Zeile abenteuer "..."
 shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):

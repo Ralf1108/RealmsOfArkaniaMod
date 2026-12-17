@@ -20,8 +20,12 @@ Vorschläge, Hilfe unter der Maus (auch mit Werten und Bildern des Spiels), Umbe
 - **Bilder und Dateien:** in den Editor ziehen oder „Hochladen“. Bilder landen in `bilder/`.
 - **Sichern:** „Als ZIP herunterladen“. Der letzte Stand bleibt außerdem im Browser und steht beim nächsten Besuch als „bearbeitet“ in der Liste.
 - **Editor ausblenden:** „Ausblenden“ oben, „Editor“ unten holt ihn zurück. Auf dem Handy liegt der Editor über dem Spiel.
+- **Prüfen:** läuft beim Öffnen und nach jedem Speichern, auch von Hand mit „Prüfen“. Fehler und Hinweise wie in VS Code, als Marke im Text und als Liste. Der Knopf zeigt das Ergebnis: ✓, ⚠ mit der Zahl der Hinweise oder ✕ mit der Zahl der Fehler.
+- **Springen:** Strg+Klick oder F12 springt zur Stelle, wo ein Name steht, auch in eine andere Datei. ◀ und ▶ (Alt+← und Alt+→, auch die Maustasten zurück und vor) gehen die Stellen zurück und wieder vor.
+- **Suchen:** das Feld oben sucht in allen Dateien (Enter, Strg+Umschalt+F). Ein Klick auf einen Treffer öffnet die Stelle.
+- **Vorlagen:** am Anfang einer Zeile `ort`, `stelle`, `dungeon`, `wenn` … tippen und die Vorlage aus der Liste wählen, wie in VS Code.
 
-Vorschläge und Hilfe sind dieselben wie in VS Code. Spielen und Prüfen ohne Spiel (`pruefen.mjs`) gibt es nur mit der Installation.
+Vorschläge, Hilfe und Vorlagen sind dieselben wie in VS Code. Nur mit der Installation: der Vergleich mit `versionen.json` und die Übersicht `--nutzung`.
 
 ## Regeln beim Neuladen
 

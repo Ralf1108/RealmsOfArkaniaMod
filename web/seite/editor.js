@@ -4,7 +4,7 @@
 const Editor = (() => {
   const $ = id => document.getElementById(id);
   const TEXT = /\.(abt|json|txt|md)$/i, BILD = /\.png$/i;
-  let M, ordner, optionen, ed, L, info, monaco, offen = null, warten = false;
+  let M, ordner, optionen, ed, L, info, monaco, offen = null, warten = false, SNIPPETS = [];
   const modelle = new Map();   // Name relativ zum Ordner -> {model, gespeichert}
 
   const status = (t, art = '') => { const s = $('ed-status'); s.textContent = t; s.className = art; };
@@ -47,6 +47,8 @@ const Editor = (() => {
   }
 
   function zeigen(n) {
+    if (!springen && n !== offen) merke(wo);
+    if (offen && modelle.has(offen) && ed.getModel() === modelle.get(offen).model) modelle.get(offen).ansicht = ed.saveViewState();
     offen = n;
     if (BILD.test(n)) {
       const url = URL.createObjectURL(new Blob([M.FS.readFile(pfad(n))], { type: 'image/png' }));
@@ -60,9 +62,97 @@ const Editor = (() => {
       $('ed-bildrahmen').hidden = false; $('ed-monaco').hidden = true;   // vor onload, sonst hat der Rahmen keine Größe
     } else if (TEXT.test(n)) {
       $('ed-bildrahmen').hidden = true; $('ed-monaco').hidden = false;
-      ed.setModel(modell(n).model); ed.layout(); ed.focus();
+      const e = modell(n); if (ed.getModel() !== e.model) { ed.setModel(e.model); if (e.ansicht) ed.restoreViewState(e.ansicht); } ed.layout(); ed.focus();
     } else status(`${n} lässt sich hier nicht bearbeiten.`);
-    liste();
+    liste(); wo = stelle();
+  }
+
+  /* --- Vor und zurück: wie in VS Code zählen Dateiwechsel und Sprünge ab 10 Zeilen --- */
+  let wo = null, springen = false; const ZURUECK = [], VOR = [];
+  const stelle = () => offen && { datei: offen, zeile: TEXT.test(offen) && ed.getModel() ? ed.getPosition().lineNumber : 1, spalte: TEXT.test(offen) && ed.getModel() ? ed.getPosition().column : 1 };
+  const knoepfe = () => { $('ed-zurueck').disabled = !ZURUECK.length; $('ed-vor').disabled = !VOR.length; };
+  function merke(s) {
+    if (!s) return; const l = ZURUECK[ZURUECK.length - 1];
+    if (!(l && l.datei === s.datei && l.zeile === s.zeile)) { ZURUECK.push(s); if (ZURUECK.length > 100) ZURUECK.shift(); }
+    VOR.length = 0; knoepfe();
+  }
+  function hin(s, auswahl) {   // springen ohne selbst etwas zu merken
+    springen = true;
+    try {
+      if (!dateien().includes(s.datei)) return;
+      zeigen(s.datei);
+      if (TEXT.test(s.datei)) { if (auswahl) ed.setSelection(auswahl); else ed.setPosition({ lineNumber: s.zeile, column: s.spalte || 1 }); ed.revealRangeInCenterIfOutsideViewport(ed.getSelection()); ed.focus(); }
+    } finally { springen = false; wo = stelle(); }
+  }
+  function oeffnen(n, auswahl) { merke(wo); hin({ datei: n, zeile: auswahl?.startLineNumber || 1 }, auswahl); }   // Gehe zu, Treffer, Meldungen
+  function zurueck() { const s = ZURUECK.pop(); if (!s) return; if (wo) VOR.push(wo); hin(s); knoepfe(); }
+  function vor() { const s = VOR.pop(); if (!s) return; if (wo) ZURUECK.push(wo); hin(s); knoepfe(); }
+
+  /* --- Liste unter dem Editor: Suchtreffer und Meldungen der Prüfung --- */
+  function listeZeigen(titel, eintraege) {   // eintraege: [{datei, zeile, auswahl, teile: [[text, klasse]]}]
+    $('ed-liste-titel').textContent = titel; const ul = $('ed-treffer'); ul.replaceChildren();
+    for (const e of eintraege) {
+      const li = document.createElement('li'), b = document.createElement('button');
+      for (const [s, k] of e.teile) { const x = document.createElement(k === 'treffer' ? 'mark' : 'span'); x.textContent = s; if (k && k !== 'treffer') x.className = k; b.append(x); }
+      b.title = e.datei + (e.zeile ? ', Zeile ' + e.zeile : ''); b.onclick = () => { oeffnen(e.datei, e.auswahl || { startLineNumber: e.zeile, endLineNumber: e.zeile, startColumn: 1, endColumn: 1 }); };
+      li.append(b); ul.append(li);
+    }
+    $('ed-liste').hidden = false; ed?.layout();
+  }
+  const text = n => modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
+  function suchen(was) {
+    was = was.trim(); if (!was) { $('ed-liste').hidden = true; return; }
+    const R = [], klein = was.toLowerCase(); let n = 0;
+    for (const d of dateien().filter(d => TEXT.test(d))) {
+      text(d).split(/\r?\n/).forEach((z, i) => {
+        let p = z.toLowerCase().indexOf(klein); if (p < 0) return; n++;
+        if (R.length >= 500) return;
+        const vorn = Math.max(0, p - 40), s = z.slice(vorn).trimStart(), v = p - vorn - (z.slice(vorn).length - s.length);
+        R.push({ datei: d, zeile: i + 1, auswahl: { startLineNumber: i + 1, endLineNumber: i + 1, startColumn: p + 1, endColumn: p + 1 + was.length },
+          teile: [[`${d}:${i + 1}  `, 'wo'], [(vorn ? '…' : '') + s.slice(0, v), ''], [s.slice(v, v + was.length), 'treffer'], [s.slice(v + was.length, v + was.length + 120), '']] });
+      });
+    }
+    listeZeigen(n ? `„${was}“: ${n} ${n === 1 ? 'Treffer' : 'Treffer'} in ${new Set(R.map(r => r.datei)).size} ${new Set(R.map(r => r.datei)).size === 1 ? 'Datei' : 'Dateien'}${n > R.length ? `, die ersten ${R.length}` : ''}` : `„${was}“: nichts gefunden`, R);
+  }
+
+  /* --- Prüfung ohne Spiel: ein zweites Spiel im Speicher mit DSA_PRUEFEN, wie abenteuer/pruefen.mjs --- */
+  let pruefNr = 0;
+  async function pruefen(laut) {
+    const nr = ++pruefNr; $('ed-pruefen').disabled = true; if (laut) status('Prüfe …', 'wartet');
+    const zeilen = [];
+    try {
+      const P = await Schick({ canvas: document.createElement('canvas'), preRun: [m => { m.ENV.DSA_PRUEFEN = '1'; }],
+        print: s => { if (/^(Hinweis:|In Ordnung|\d+ Fehler)/.test(s)) zeilen.push(s); },
+        printErr: s => { if (/^(Skript|Abenteuer|Kein Abenteuer)/.test(s)) zeilen.push(s.replace(/^Skript:/, 'Fehler: ').replace('  ', ' ')); } });
+      P.FS.mkdirTree('/spiel/TEMP'); P.FS.mkdir('/spiel/ABENTEUER');
+      for (const f of M.FS.readdir(optionen.spielordner || '/spiel')) if (/\.(DAT|LTX|NVF|CHR|GAM|CFG|EXE|NAM|ADV)$/i.test(f) && !/^unins/i.test(f)) P.FS.writeFile('/spiel/' + f.toUpperCase(), M.FS.readFile(`${optionen.spielordner || '/spiel'}/${f}`));
+      const hinein = (von, nach, tiefe, nimm) => { for (const f of M.FS.readdir(von)) { if (f === '.' || f === '..') continue; const q = `${von}/${f}`; if (!M.FS.isDir(M.FS.stat(q).mode)) P.FS.writeFile(`${nach}/${f}`, nimm(q)); else if (tiefe < 3 && !(tiefe === 0 && f === 'quelle')) { P.FS.mkdir(`${nach}/${f}`); hinein(q, `${nach}/${f}`, tiefe + 1, nimm); } } };
+      hinein(ordner, '/spiel/ABENTEUER', 0, q => { const n = q.slice(ordner.length + 1); return modelle.has(n) ? modelle.get(n).model.getValue() : M.FS.readFile(q); });   // auch Ungespeichertes
+      const unten = /^erg(?:ä|ae)nzt "([\w-]+)"/m.exec(text('start.abt'))?.[1], von = ordner.replace(/[^/]+$/, '') + unten;
+      if (unten && M.FS.analyzePath(von).exists) { P.FS.mkdirTree('/spiel/abenteuer/' + unten); hinein(von, '/spiel/abenteuer/' + unten, 0, q => M.FS.readFile(q)); }
+      P.FS.chdir('/spiel'); let schlecht = true;
+      try { schlecht = P.callMain([]) !== 0; } catch (e) { if (e?.name !== 'ExitStatus') zeilen.push(`Fehler: Die Prüfung ist abgebrochen (${e?.message ?? e})`); else schlecht = e.status !== 0; }
+      if (schlecht && !zeilen.some(z => z.startsWith('Fehler:'))) zeilen.push('Fehler: Die Prüfung ließ sich nicht starten');
+    } catch (e) { zeilen.push('Fehler: Die Prüfung ließ sich nicht starten (' + (e?.message ?? e) + ')'); }
+    if (nr !== pruefNr) return;   // abgelöst
+    $('ed-pruefen').disabled = false;
+    const MELD = DSAKern.meldungen(zeilen.join('\n'), ''), je = new Map();
+    for (const m of MELD) { m.datei = m.datei.replace(/^\//, ''); if (!je.has(m.datei)) je.set(m.datei, []); je.get(m.datei).push(m); }
+    for (const [n, e] of modelle) monaco.editor.setModelMarkers(e.model, 'pruefung', []);
+    for (const [n, A] of je) {
+      if (!dateien().includes(n) || !TEXT.test(n)) continue;
+      const model = modell(n).model;
+      monaco.editor.setModelMarkers(model, 'pruefung', A.map(m => { const z = Math.min(m.zeile, model.getLineCount()); return { severity: m.fehler ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning, message: m.text, source: 'Prüfung', startLineNumber: z, endLineNumber: z, startColumn: model.getLineFirstNonWhitespaceColumn(z) || 1, endColumn: model.getLineMaxColumn(z) }; }));
+    }
+    const f = MELD.filter(m => m.fehler).length, h = MELD.length - f;
+    const titel = f ? `Prüfung: ${f} Fehler, ${h} Hinweise` : `Prüfung: in Ordnung${h ? `, ${h} ${h === 1 ? 'Hinweis' : 'Hinweise'}` : ''}`;
+    $('ed-pruefen').textContent = f ? `Prüfen: ${f} ✕` : h ? `Prüfen: ${h} ⚠` : 'Prüfen ✓';
+    $('ed-pruefen').className = f ? 'schlecht' : h ? 'hinweis' : 'gut';
+    if (laut || MELD.length && $('ed-liste-titel').textContent.startsWith('Prüfung')) {
+      if (MELD.length) listeZeigen(titel, MELD.sort((a, b) => b.fehler - a.fehler).map(m => ({ datei: m.datei, zeile: m.genau ? m.zeile : 1, teile: [[m.fehler ? 'Fehler ' : 'Hinweis ', m.fehler ? 'fehler' : 'hinweis'], [`${m.datei}${m.genau ? ':' + m.zeile : ''}  `, 'wo'], [m.text, '']] })));
+      else if ($('ed-liste-titel').textContent.startsWith('Prüfung')) $('ed-liste').hidden = true;
+      if (laut) status(titel, f ? 'schlecht' : 'gut');
+    }
   }
 
   // Wissen über das Abenteuer für Vorschläge, Hilfe und Gehe zu: aus den offenen Modellen, sonst aus den Dateien
@@ -89,7 +179,7 @@ const Editor = (() => {
     if (!offeneAenderung.length) { status('Nichts geändert.'); return; }
     for (const n of offeneAenderung) { const e = modelle.get(n); M.FS.writeFile(pfad(n), e.model.getValue()); e.gespeichert = e.model.getAlternativeVersionId(); }
     liste(); optionen.veraendert?.();
-    neuLaden(`${offeneAenderung.join(', ')} gespeichert.`);
+    neuLaden(`${offeneAenderung.join(', ')} gespeichert.`); pruefen(false);
   }
   function neuLaden(was) {
     for (const m of monaco.editor.getModels()) monaco.editor.setModelMarkers(m, 'spiel', []);
@@ -115,7 +205,7 @@ const Editor = (() => {
       const e = modelle.get(n);
       if (e) { e.model.setValue(new TextDecoder().decode(daten)); e.gespeichert = e.model.getAlternativeVersionId(); }
     }
-    optionen.veraendert?.(); infoNeu();
+    optionen.veraendert?.(); infoNeu(); pruefen(false);
     zeigen(ziel(L[L.length - 1]) + L[L.length - 1].name);
     neuLaden(`${L.map(d => ziel(d) + d.name).join(', ')} hochgeladen.`);
   }
@@ -271,7 +361,15 @@ const Editor = (() => {
         return { edits: r.aenderungen.filter(a => dateien().includes(a.datei)).map(a => { const m = modell(a.datei).model; return { resource: m.uri, versionId: undefined, textEdit: { range: { startLineNumber: a.zeile, endLineNumber: a.zeile, startColumn: a.spalte + 1, endColumn: a.spalte + 1 + a.laenge }, text: a.text } }; }) };
       },
     });
-    monaco.editor.registerEditorOpener({ openCodeEditor(_, u, auswahl) { zeigen(nameVon(u)); if (auswahl) { ed.setSelection(auswahl); ed.revealRangeInCenter(auswahl); } return true; } });
+    monaco.editor.registerEditorOpener({ openCodeEditor(_, u, auswahl) { oeffnen(nameVon(u), auswahl && (auswahl.startLineNumber ? auswahl : { startLineNumber: auswahl.lineNumber, endLineNumber: auswahl.lineNumber, startColumn: auswahl.column, endColumn: auswahl.column })); return true; } });
+    // Vorlagen (Snippets der Erweiterung für VS Code) am Anfang einer Zeile
+    monaco.languages.registerCompletionItemProvider('dsa', { provideCompletionItems(model, pos) {
+      const vor = model.getValueInRange({ startLineNumber: pos.lineNumber, startColumn: 1, endLineNumber: pos.lineNumber, endColumn: pos.column }), m = /^(\s*)([A-Za-zäöüß_]*)$/.exec(vor);
+      if (!m) return { suggestions: [] };
+      const range = { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column - m[2].length, endColumn: pos.column };
+      return { suggestions: SNIPPETS.map(([name, s]) => ({ label: s.prefix, kind: K.Snippet, detail: 'Vorlage: ' + name, documentation: { value: (s.description ? s.description + '\n\n' : '') + '```\n' + s.body.join('\n').replace(/\$\{\d+:([^}]*)\}/g, '$1').replace(/\$\d+/g, '') + '\n```' }, sortText: '~' + s.prefix,
+        insertText: s.body.map((z, i) => i ? m[1] + z : z).join('\n'), insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet, range })) };
+    } });
     monaco.editor.defineTheme('dsa', { base: 'vs-dark', inherit: true, rules: [
       { token: 'befehl', foreground: 'DCDCAA' }, { token: 'gruppe', foreground: '4EC9B0' }, { token: 'konstante', foreground: '569CD6' }, { token: 'platzhalter', foreground: '9CDCFE' },
       { token: 'type', foreground: '569CD6' }, { token: 'keyword.control', foreground: 'C586C0' }, { token: 'keyword.operator', foreground: 'C586C0' } ], colors: {} });
@@ -299,13 +397,23 @@ const Editor = (() => {
     $('ed-titel').textContent = opt.titel;
     status('Lade den Editor …');
     monaco = await monacoLaden();
-    if (!L) spracheAnmelden(await (await fetch('editor/befehle.json')).json());
+    if (!L) { spracheAnmelden(await (await fetch('editor/befehle.json')).json()); try { SNIPPETS = Object.entries(await (await fetch('editor/snippets.json')).json()); } catch { /* ohne Vorlagen */ } }
     infoNeu();
     try { if (opt.spieldaten) { let exe = null; try { exe = M.FS.readFile(opt.spieldaten.replace(/SCHICK\.DAT$/, 'SCHICKM.EXE')); } catch { /* ohne Tabellen */ } DSAKern.spielDaten(M.FS.readFile(opt.spieldaten), exe); } } catch { /* ohne SCHICK.DAT keine Texte der Schicksalsklinge */ }
     ed = monaco.editor.create($('ed-monaco'), { theme: 'dsa', automaticLayout: true, fontSize: 14, minimap: { enabled: false }, tabSize: 2, insertSpaces: true, detectIndentation: false, wordWrap: 'on', scrollBeyondLastLine: false, editContext: false, unicodeHighlight: { ambiguousCharacters: false } });
     ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, speichern);
+    ed.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.LeftArrow, zurueck);
+    ed.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.RightArrow, vor);
+    ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyF, () => { const s = ed.getModel()?.getValueInRange(ed.getSelection()); if (s && !s.includes('\n')) $('ed-suche').value = s; $('ed-suche').focus(); $('ed-suche').select(); });
+    ed.onDidChangeCursorPosition(e => {   // große Sprünge in derselben Datei (Gehe zu, Klick weit weg) merken
+      if (springen) return;
+      const s = stelle(); if (!s) return;
+      if (wo && wo.datei === s.datei && Math.abs(s.zeile - wo.zeile) >= 10 && (e.reason === 0 || e.reason === 3) && e.source !== 'keyboard') merke(wo);
+      wo = s;
+    });
     zeigen(dateien().includes('start.abt') ? 'start.abt' : dateien().find(n => TEXT.test(n)));
     status('Ändern, dann Speichern (Strg+S). Das Spiel lädt das Abenteuer neu.');
+    pruefen(false);
   }
 
   // Gespeichertes merkt sich start.js im Browser (Neustart mit diesem Stand), nur Ungespeichertes ginge verloren
@@ -313,6 +421,13 @@ const Editor = (() => {
   $('ed-speichern').onclick = () => speichern();
   $('ed-zip').onclick = () => zipHolen();
   $('ed-neu').onclick = () => neueDatei();
+  $('ed-zurueck').onclick = () => zurueck();
+  $('ed-vor').onclick = () => vor();
+  $('ed-pruefen').onclick = () => pruefen(true);
+  $('ed-liste-zu').onclick = () => { $('ed-liste').hidden = true; ed?.layout(); };
+  $('ed-suche').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); suchen(e.target.value); } else if (e.key === 'Escape') { $('ed-liste').hidden = true; ed?.focus(); } });
+  $('ed-suche').addEventListener('search', e => { if (!e.target.value) $('ed-liste').hidden = true; });
+  $('editor').addEventListener('mouseup', e => { if (e.button === 3) { e.preventDefault(); zurueck(); } else if (e.button === 4) { e.preventDefault(); vor(); } });   // Maustasten zurück und vor
   $('ed-hoch').addEventListener('change', e => { hochladen(e.target.files); e.target.value = ''; });
   let ziehen = 0;   // dragenter/dragleave kommen auch von Kindern: zählen
   const ziel = $('editor');

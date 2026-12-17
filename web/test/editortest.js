@@ -104,6 +104,56 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await bild('verweise_zaehler');
   await p.click('#ed-dateien button:text-is("start.abt")'); await p.waitForTimeout(500);
 
+  { // Prüfung, Gehe zu, Zurück und Vor, Suche, Vorlagen
+  // Prüfung ohne Spiel: lief beim Start, die Vorlage ist in Ordnung
+  await p.waitForFunction(() => /✓|⚠|✕/.test(document.getElementById('ed-pruefen').textContent), null, { timeout: 60000 }).catch(() => {});
+  pruefe(/Prüfen ✓/.test(await p.textContent('#ed-pruefen')), 'Prüfung beim Start: ' + await p.textContent('#ed-pruefen'));
+  // Gehe zu (wie Strg+Klick) auf texte.ankunft springt in texte_de.json, Zurück kommt wieder, Vor geht wieder hin
+  const wo = () => p.evaluate(() => { const e = monaco.editor.getEditors()[0]; return e.getModel().uri.path.slice(1) + ':' + e.getPosition().lineNumber; });
+  await p.evaluate(() => { const e = monaco.editor.getEditors()[0], m = e.getModel(), z = m.getValue().split('\n').findIndex(s => s.includes('texte.ankunft')) + 1; e.setPosition({ lineNumber: z, column: m.getLineContent(z).indexOf('ankunft') + 2 }); e.focus(); });
+  const vorher = await wo();
+  await p.evaluate(() => monaco.editor.getEditors()[0].trigger('test', 'editor.action.revealDefinition', {})); await p.waitForTimeout(1000);
+  const dort = await wo();
+  pruefe(/^texte_de\.json:\d+$/.test(dort) && dort !== 'texte_de.json:1', `Gehe zu texte.ankunft: ${vorher} → ${dort}`);
+  await p.click('#ed-zurueck'); await p.waitForTimeout(500);
+  pruefe(await wo() === vorher, 'Zurück: ' + await wo());
+  await p.click('#ed-vor'); await p.waitForTimeout(500);
+  pruefe(await wo() === dort, 'Vor: ' + await wo());
+  await p.click('#ed-zurueck'); await p.waitForTimeout(300);
+  // Suche über alle Dateien, Klick auf einen Treffer öffnet die Datei an der Stelle
+  await p.fill('#ed-suche', 'witwe'); await p.press('#ed-suche', 'Enter'); await p.waitForTimeout(500);
+  const treffer = await p.$$eval('#ed-treffer button', L => L.map(b => b.textContent));
+  pruefe(treffer.some(x => x.startsWith('namen.json:')) && treffer.some(x => x.startsWith('start.abt:')) && /Treffer in \d+ Dateien/.test(await p.textContent('#ed-liste-titel')), `Suche „witwe“: ${await p.textContent('#ed-liste-titel')}`);
+  await bild('suche');
+  await p.click('#ed-treffer button:has-text("namen.json:")'); await p.waitForTimeout(500);
+  pruefe(/^namen\.json:\d+$/.test(await wo()) && await p.evaluate(() => monaco.editor.getEditors()[0].getModel().getValueInRange(monaco.editor.getEditors()[0].getSelection()).toLowerCase() === 'witwe'), 'Treffer öffnet die Stelle: ' + await wo());
+  await p.click('#ed-liste-zu');
+  await p.click('#ed-zurueck'); await p.waitForTimeout(300);
+  pruefe(await wo() === vorher, 'Zurück nach dem Treffer: ' + await wo());
+  await p.evaluate(() => { window.__vorher = monaco.editor.getEditors()[0].getModel().getValue(); });
+  const zurueckSetzen = () => p.evaluate(() => { const m = monaco.editor.getEditors()[0].getModel(); if (m.getValue() !== window.__vorher) m.setValue(window.__vorher); });
+  // Fehler im Skript: die Prüfung meldet ihn ohne Speichern, als Marke und in der Liste
+  await p.evaluate(() => { const m = monaco.editor.getEditors()[0].getModel(), z = m.getLineCount() + 1; m.applyEdits([{ range: new monaco.Range(z, 1, z, 1), text: '\nbei zeit_tag\n  ausgabe texte.gibt_es_nicht' }]); });
+  await p.click('#ed-pruefen');
+  await p.waitForFunction(() => /✕/.test(document.getElementById('ed-pruefen').textContent), null, { timeout: 60000 }).catch(() => {});
+  const pMarken = await p.evaluate(() => monaco.editor.getModelMarkers({ owner: 'pruefung' }).map(m => `${m.resource.path.slice(1)}:${m.startLineNumber} ${m.message}`));
+  pruefe(pMarken.some(m => /^start\.abt:\d+ .*gibt_es_nicht/.test(m)) && /Fehler/.test(await p.textContent('#ed-liste-titel')), 'Prüfen findet den Fehler: ' + pMarken.join(' | ').slice(0, 120));
+  await bild('pruefung');
+  await zurueckSetzen();
+  await p.click('#ed-pruefen');
+  await p.waitForFunction(() => /✓/.test(document.getElementById('ed-pruefen').textContent), null, { timeout: 60000 }).catch(() => {});
+  pruefe(/✓/.test(await p.textContent('#ed-pruefen')) && !(await p.evaluate(() => monaco.editor.getModelMarkers({ owner: 'pruefung' }).length)), 'nach dem Zurücknehmen wieder in Ordnung: ' + await p.textContent('#ed-pruefen'));
+  await p.click('#ed-liste-zu').catch(() => {});
+  // Vorlage (Snippet) am Zeilenanfang
+  await p.evaluate(() => { const e = monaco.editor.getEditors()[0], m = e.getModel(), z = m.getLineCount() + 1; m.applyEdits([{ range: new monaco.Range(z, 1, z, 1), text: '\n' }]); e.setPosition({ lineNumber: m.getLineCount(), column: 1 }); e.focus(); });
+  await p.keyboard.type('stelle'); await p.keyboard.press('Control+Space');
+  await p.waitForSelector('.suggest-widget.visible', { timeout: 5000 }).catch(() => {});
+  const vl = await p.$$eval('.suggest-widget.visible .monaco-list-row', L => L.map(r => r.getAttribute('aria-label') || r.textContent));
+  pruefe(vl.some(v => /^stelle, (Ausschnitt|Snippet)/i.test(v)), 'Vorlage „stelle“ unter den Vorschlägen: ' + vl.slice(0, 4).join(' | '));
+  await p.keyboard.press('Escape');
+  await zurueckSetzen();
+  }
+
   // 3. Tippen im Editor erreicht das Spiel nicht, Vorschläge kommen aus kern.js
   await p.evaluate(() => { const e = monaco.editor.getEditors()[0], m = e.getModel(), z = m.getLineCount() + 1; m.applyEdits([{ range: new monaco.Range(z, 1, z, 1), text: '\nbei zeit_tag\n  ' }]); e.setPosition({ lineNumber: m.getLineCount(), column: 3 }); e.focus(); });
   await p.keyboard.type('ausga');

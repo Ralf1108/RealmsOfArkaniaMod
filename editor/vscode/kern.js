@@ -584,6 +584,16 @@ function inhaltHilfe(gruppe, name, nr, L, info) {   // Markdown oder null
         `- ${k.name}: ${k.gegner.filter(x => x === nr).length} von ${k.gegner.length} Gegnern` + (k.geld ? `, ${geld(k.geld)}` : '') + (k.beute.length ? `, ${[...new Set(k.beute)].map(x => { const z = k.beute.filter(y => y === x).length; return (z > 1 ? z + '× ' : '') + (gn.get(x) || '#' + x); }).join(', ')}` : '')).join('\n') +
         (mit.length > 6 ? `\n- und ${mit.length - 6} weitere` : ''));
     }
+  } else if (g === 'kaempfe') {   // FIGHT.LST: Gegner, Beute, Geld
+    const k = kaempfe()?.[nr];
+    if (k) {
+      const nameIn = gruppe => { const g2 = Object.keys(L.namen).find(x => ascii(x) === gruppe); return new Map((L.namen[g2] || []).map(x => [x[1], g2 + '.' + x[0]])); };
+      const mn = nameIn('monster'), gn = nameIn('gegenstaende'), zaehle = A => [...new Set(A)].map(x => { const z = A.filter(y => y === x).length; return [x, z]; });
+      R.push(werte([['Im Spiel', k.name], ['Gegner', k.gegner.length], k.geld && ['Geld', geld(k.geld)]]));
+      if (k.gegner.length) R.push('**Gegner**  \n' + zaehle(k.gegner).map(([x, z]) => `${z}× \`${mn.get(x) || 'monster #' + x}\``).join('  \n'));
+      if (k.beute.length) R.push('**Beute**  \n' + zaehle(k.beute).map(([x, z]) => `${z}× \`${gn.get(x) || 'gegenstand #' + x}\``).join('  \n'));
+    }
+    text();
   } else if (g === 'gesichter') {
     const b = bild('kopf', nr); if (b) R.push(b);
     text();
