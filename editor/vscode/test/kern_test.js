@@ -86,7 +86,17 @@ a = K.aufruf('  witwe ', L, vorlage); pruef('eigene Funktion', a && a.befehl.nam
 pruef('Zuweisung ist kein Aufruf', !K.aufruf('  auftrag = ', L, vorlage));
 
 // Hilfe
-let h = K.hilfe('ausgabe', '  ausgabe "x"', vorlage, L); pruef('Hilfe Befehl', h && h.includes('ausgabe(text)') && h.includes('Textfenster'), h);
+let h = K.hilfe('ausgabe', '  ausgabe "x"', vorlage, L); pruef('Hilfe Befehl', h && h.includes('ausgabe(text)') && h.includes('wartet auf eine Taste') && /\*\*Beispiel\*\*\n```dsa-script\nausgabe "/.test(h), h);
+h = K.hilfe('truhe', '  truhe kiste', vorlage, L); pruef('Hilfe Stichwort: Beispiel und Link zur Anleitung', h && h.includes('öffnen dietrich') && h.includes('docs/dsa-script/sprache.md#truhen'), h);
+h = K.hilfe('gift', '  falle gift', vorlage, L); pruef('Hilfe fertiges Truhenteil', h && h.includes('2W6 Schaden'), h);
+for (const a of ['befehl', 'stichwort', 'ereignis']) for (const n of Object.keys(L.beispiele[a])) pruef(`Beispiel zu ${a} ${n} hat ein Ziel`, a === 'befehl' ? L.befehl.has(n) : a === 'ereignis' ? L.ereignis.has(n) : Object.keys(K.STICHWORT).some(k => K.ascii(k) === n));
+{   // „Mehr dazu“: jede Seite und jede Überschrift gibt es, jedes Wort ist ein Stichwort
+  const anker = t => [...t.matchAll(/^#+ (.+)$/gm)].map(m => m[1].toLowerCase().replace(/[^\wäöüß -]/g, '').replace(/ /g, '-'));
+  for (const [s, [, w]] of Object.entries(K.SEITE)) {
+    const [datei, a] = s.split('#'), f = path.join(REPO, 'docs/dsa-script', datei); pruef('Seite ' + s, fs.existsSync(f) && (!a || anker(fs.readFileSync(f, 'utf8')).includes(a)));
+    for (const k of w.split(' ')) pruef('Seite zu ' + k, k in K.STICHWORT);
+  }
+}
 h = K.hilfe('gegenstände.seil', '  gib gegenstände.seil', vorlage, L); pruef('Hilfe Name', h && /= \d+/.test(h), h);
 h = K.hilfe('zeit_tag', 'bei zeit_tag', vorlage, L); pruef('Hilfe Ereignis', h && h.includes('Mitternacht'), h);
 h = K.hilfe('auftrag', '  wenn auftrag', vorlage, L); pruef('Hilfe eigener Merker', h && h.includes('merker auftrag') && h.includes('start.abt, Zeile'), h);

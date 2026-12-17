@@ -1,0 +1,539 @@
+# Beispiele für die Hilfe unter der Maus. Nativ/tools/skript_tabellen.py übernimmt sie nach befehle.json.
+# == befehl name, == stichwort name oder == ereignis name, darunter das Beispiel. Kurz halten: höchstens acht Zeilen.
+# Jedes Beispiel muss sich übersetzen lassen, das prüft: node test/abenteuer/pruefe.mjs --sprache
+# Die Namen darin (held, dorf, keller, auftrag, pokallos ...) legt test/abenteuer/sprache.mjs an.
+
+== befehl ausgabe
+ausgabe "Am Brunnen steht ein Händler."
+
+== befehl format
+ausgabe format("%s findet %d Dukaten.", name(held), 5)
+
+== befehl verbinde
+ausgabe verbinde("Vor euch steht ", name(held), ".")
+
+== befehl gleich
+wenn gleich(eingabe_text(), "SESAM")
+  ausgabe "Die Tür öffnet sich."
+
+== befehl eingabe
+wenn eingabe("Wie lautet das Losungswort?", 10) >= 0
+  wenn gleich(eingabe_text(), "SESAM")
+    ausgabe "Die Tür öffnet sich."
+
+== befehl eingabe_text
+wenn eingabe("Wie lautet das Losungswort?", 10) >= 0
+  ausgabe format("Ihr ruft: %s!", eingabe_text())
+
+== befehl janein
+wenn janein("In den Keller hinabsteigen?")
+  dungeon_betreten keller
+
+== befehl frage
+antwort = frage("Was tut ihr?", "Anklopfen", "Weitergehen")
+wenn antwort = 1
+  ausgabe "Niemand öffnet."
+
+== befehl frage_pflicht
+antwort = frage_pflicht("Welchen Gang nehmt ihr?", "Links", "Rechts")
+wenn antwort = 1
+  ausgabe "Der linke Gang wird enger."
+
+== befehl gesicht
+gesicht gesichter.alte_frau
+dialog mit_gesicht, "Alte Frau", "„Seid gegrüßt!“"
+
+== befehl gesicht_von
+gesicht_von held
+dialog mit_gesicht, name(held), "„Hier stimmt etwas nicht.“"
+
+== befehl dialog
+gesicht gesichter.alte_frau
+antwort = dialog(mit_gesicht, "Alte Frau", "„Helft ihr mir?“", "Gern!", "Nein.")
+wenn antwort = 1
+  auftrag = 1
+
+== befehl dialog_pflicht
+gesicht gesichter.alte_frau
+antwort = dialog_pflicht(mit_gesicht, "Alte Frau", "„Helft ihr mir?“", "Gern!", "Nein.")
+wenn antwort = 1
+  auftrag = 1
+
+== befehl dialog_kurz
+dialog_kurz gesichter.ritter, "„Halt! Wer da?“"
+
+== befehl fürwort
+ausgabe format("%s stolpert, weil %s nicht aufpasst.", name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+
+== befehl sprache
+wenn janein("Play in English?")
+  sprache "en"
+
+== befehl bild
+bild bilder.tempel
+ausgabe "Ihr betretet die stille Halle."
+bild_ende
+
+== befehl bild_ende
+bild bilder.tempel
+ausgabe "Ihr betretet die stille Halle."
+bild_ende
+
+== befehl klang
+klang klänge.tür
+ausgabe "Hinter euch fällt die Tür ins Schloss."
+
+== befehl musik
+musik musikstücke.tempel
+
+== befehl rastplatz
+wenn janein("Hier rasten?")
+  rastplatz rastplätze.einfach
+
+== befehl zufall
+wenn zufall(6) = 1
+  ausgabe "Ein Rabe krächzt."
+
+== befehl zufall_von
+gib_geld silber(zufall_von(5, 10))
+
+== befehl würfle
+schaden held, würfle(2, 6)
+
+== befehl talentprobe
+held = bester_held(talente.klettern)
+wenn talentprobe(held, talente.klettern, 2) > 0
+  ausgabe format("%s klettert hinauf.", name(held))
+sonst
+  ausgabe format("%s rutscht ab.", name(held))
+  schaden held, 2
+
+== befehl eigenschaftsprobe
+wenn eigenschaftsprobe(held, eigenschaften.mut, 0) > 0
+  ausgabe format("%s geht voran.", name(held))
+
+== befehl zauberprobe
+wenn zauberprobe(held, zauber.balsam_salabunde, 0) > 0
+  heilung held, 10
+
+== befehl gruppenprobe
+held = gruppenprobe(talente.sinnesschaerfe, 0)
+wenn held >= 0
+  ausgabe format("%s hört Schritte.", name(held))
+
+== befehl gruppenprobe_eigenschaft
+held = gruppenprobe_eigenschaft(eigenschaften.körperkraft, 0)
+wenn held >= 0
+  ausgabe format("%s stemmt die Tür auf.", name(held))
+
+== befehl erster_held
+held = erster_held()
+ausgabe format("%s geht voran.", name(held))
+
+== befehl bester_held
+held = bester_held(talente.feilschen)
+wenn talentprobe(held, talente.feilschen, 0) > 0
+  ausgabe format("%s handelt den Preis herunter.", name(held))
+
+== befehl zufallsheld
+held = zufallsheld()
+schaden held, 3
+ausgabe format("Ein Stein trifft %s.", name(held))
+
+== befehl wähle_held
+held = wähle_held("Wer geht hinein?")
+wenn held >= 0
+  ausgabe format("%s geht hinein.", name(held))
+
+== befehl wähle_held_pflicht
+held = wähle_held_pflicht("Wer trinkt aus dem Kelch?")
+heilung held, 5
+
+== befehl name
+ausgabe format("%s findet eine Spur.", name(held))
+
+== befehl schaden
+schaden held, 5
+schaden held, 2W6
+
+== befehl schaden_gruppe
+ausgabe "Die Decke stürzt ein!"
+schaden_gruppe 1W6
+
+== befehl heilung
+heilung held, 10
+
+== befehl heilung_gruppe
+ausgabe "Das Wasser der Quelle tut gut."
+heilung_gruppe 5
+
+== befehl ap
+ap held, 5
+
+== befehl ap_jeder
+ausgabe "Das Rätsel ist gelöst!"
+ap_jeder 20
+
+== befehl ap_verteilt
+ap_verteilt 100
+
+== befehl krankheit
+krankheit held, krankheiten.wundfieber, 20
+
+== befehl eigenschaft_ändern
+eigenschaft_ändern held, eigenschaften.mut, -3, stunden(5)
+
+== befehl kletterzeug
+wenn kletterzeug()
+  ausgabe "Mit Seil und Haken ist es leicht."
+sonst
+  ausgabe "Ohne Seil kommt ihr hier nicht hinauf."
+
+== befehl begleiter_kommt
+wenn begleiter_kommt(begleiter.pokallos)
+  ausgabe "Pokallos schließt sich euch an."
+
+== befehl begleiter_geht
+begleiter_geht "„Lebt wohl, Freunde!“"
+
+== befehl begleiter_da
+wenn begleiter_da(begleiter.pokallos)
+  ausgabe "Pokallos kennt den Weg."
+
+== befehl gib
+gib gegenstände.seil
+gib gegenstände.heiltrank, 2
+
+== befehl gib_held
+gib_held held, gegenstände.schwert, 1
+
+== befehl nimm_gruppe
+wenn nimm_gruppe(gegenstände.seil)
+  ausgabe "Ihr gebt das Seil her."
+sonst
+  ausgabe "Keiner von euch hat ein Seil."
+
+== befehl nimm
+platz = platz_von(held, gegenstände.seil)
+wenn platz >= 0
+  nimm held, platz, 1
+
+== befehl platz_von
+wenn platz_von(held, gegenstände.seil) >= 0
+  ausgabe format("%s hat ein Seil dabei.", name(held))
+
+== befehl besitzer
+held = besitzer(gegenstände.seil)
+wenn held >= 0
+  ausgabe format("%s holt das Seil hervor.", name(held))
+
+== befehl anzahl_gruppe
+wenn anzahl_gruppe(gegenstände.seil) >= 2
+  ausgabe "Die Seile reichen bis zum Grund."
+
+== befehl gegenstandsname
+ausgabe format("Ihr findet: %s.", gegenstandsname(gegenstände.seil))
+
+== befehl geld
+wenn geld() < dukaten(1)
+  ausgabe "„Ihr seid ja arme Schlucker!“"
+
+== befehl gib_geld
+gib_geld dukaten(5)
+
+== befehl bezahle
+wenn bezahle(silber(5))
+  ausgabe "Der Fährmann setzt euch über."
+sonst
+  ausgabe "„Ohne Geld keine Überfahrt!“"
+
+== befehl dukaten
+gib_geld dukaten(5) + silber(3)
+
+== befehl silber
+wenn bezahle(silber(5))
+  ausgabe "Der Fährmann setzt euch über."
+
+== befehl kräuter_suchen
+kräuter_suchen 0, gegenstände.belmart_blatt
+
+== befehl vorräte_suchen
+vorräte_suchen 0
+
+== befehl beute
+beute kiste_inhalt
+
+== befehl beute_text
+beute_text kiste_inhalt, "In der Kiste liegen:", "Die Kiste ist leer."
+
+== befehl kampf
+wenn kampf(1) = 0
+  ausgabe "Der Weg ist frei."
+
+== befehl springe
+springe feld(1, 5, 3), nord
+
+== befehl versetze
+versetze 5, 3, nord
+
+== befehl versetze_stadt
+versetze_stadt dorf, 9, 5, nord
+
+== befehl auf_karte
+auf_karte galgenberg
+
+== befehl flucht_nach
+flucht_nach feld(0, 2, 6, nord)
+
+== befehl feld
+springe feld(1, 5, 3), nord
+
+== befehl dungeon_betreten
+wenn janein("In den Keller hinabsteigen?")
+  dungeon_betreten keller
+
+== befehl dungeon_verlassen
+ausgabe "Ein Lichtblitz, und ihr steht wieder im Freien."
+dungeon_verlassen
+
+== befehl grube
+ausgabe "Der Boden gibt nach!"
+grube 6
+
+== befehl kartenfeld_setze
+ausgabe "Die Wand gleitet zur Seite."
+kartenfeld_setze 3, 3, kartenarten.gang
+
+== befehl zeit
+ausgabe "Ihr grabt zwei Stunden lang."
+zeit stunden(2)
+
+== befehl zeit_bis
+ausgabe "Ihr wartet bis zum Morgen."
+zeit_bis stunden(7)
+
+== befehl stunden
+zeit stunden(2)
+
+== befehl minuten
+zeit minuten(30)
+
+== befehl tage
+zeit tage(1)
+
+== befehl stunde
+wenn stunde() >= 20 oder stunde() < 6
+  ausgabe "Es ist Nacht, das Tor ist zu."
+
+== befehl heute
+wenn auftrag_tag und heute() - auftrag_tag > 7
+  ausgabe "Ihr kommt zu spät."
+
+== befehl jahreszeit
+wenn jahreszeit() = jahreszeiten.winter
+  ausgabe "Der Pass ist verschneit."
+
+== befehl umkehren
+wenn nicht janein("Die Brücke ist morsch. Trotzdem hinüber?")
+  umkehren
+
+== befehl abenteuer_ende
+ap_jeder 50
+abenteuer_ende "Das Dorf ist gerettet!"
+
+== stichwort wenn
+wenn auftrag = 0
+  ausgabe "Euch kennt hier niemand."
+sonst wenn auftrag = 1
+  ausgabe "„Habt ihr den Ring?“"
+sonst
+  ausgabe "„Habt Dank!“"
+
+== stichwort sonst
+wenn janein("Anklopfen?")
+  ausgabe "Niemand öffnet."
+sonst
+  ausgabe "Ihr geht weiter."
+
+== stichwort für
+für jeden held
+  wenn talentprobe(held, talente.klettern, 0) <= 0
+    schaden held, 2
+
+== stichwort jeden
+für jeden held
+  heilung held, 5
+
+== stichwort solange
+solange janein("Noch einen Krug?")
+  bezahle silber(1)
+
+== stichwort wiederhole
+wiederhole
+  antwort = frage("Was nun?", "Warten", "Gehen")
+bis antwort = 2
+
+== stichwort und
+wenn auftrag = 1 und stunde() >= 20
+  ausgabe "Im Dunkeln wartet die Witwe."
+
+== stichwort oder
+wenn stunde() >= 20 oder stunde() < 6
+  ausgabe "Es ist Nacht."
+
+== stichwort nicht
+wenn nicht auftrag
+  ausgabe "Euch kennt hier niemand."
+
+== stichwort wahl
+ausgabe wahl(auftrag, "„Da seid ihr ja!“", "„Wer seid ihr?“")
+
+== stichwort merker
+merker ring_gefunden
+
+bei neues_spiel
+  ring_gefunden = 1
+  wenn ring_gefunden
+    ausgabe "Ihr habt den Ring."
+
+== stichwort zahl
+zahl preis = 20
+
+== stichwort variable
+variable besuche = 0
+
+== stichwort funktion
+funktion witwe(satz)
+  gesicht gesichter.alte_frau
+  dialog mit_gesicht, "Witwe Alruna", satz
+
+bei neues_spiel
+  witwe "„Helft mir!“"
+
+== stichwort zurück
+gebäude "Haus der Witwe"
+  ausgabe "Niemand öffnet."
+  zurück 1
+
+== stichwort bei
+bei zeit_tag
+  wenn zufall(6) = 1
+    ausgabe "In der Nacht heulten Wölfe."
+
+== stichwort beginn
+beginn dorf, 9, 5, nord
+
+== stichwort ort
+ort birkenau "Birkenau", 200, 150
+  plan "dorf"
+  stelle 10,5 einmal
+    ausgabe "Im Gras blinkt etwas."
+
+== stichwort stelle
+stelle 10,5 einmal
+  ausgabe "Ihr findet ein Seil."
+  gib gegenstände.seil
+
+== stichwort einmal
+stelle 10,5 einmal
+  ausgabe "Das seht ihr nur beim ersten Mal."
+
+== stichwort gebäude
+gebäude "Haus der Witwe"
+  wenn janein("Anklopfen?")
+    ausgabe "„Wer ist da?“"
+  zurück 1
+
+== stichwort kreuzung
+kreuzung alter_baum "Alter Baum", 230, 180
+  ankunft
+    ausgabe "Hier gabelt sich der Weg."
+
+== stichwort weg
+weg waldweg
+  von dorf nach galgenberg
+  länge 20
+  gelände wald
+  stelle 12
+    ausgabe "Ein Wagen liegt im Graben."
+
+== stichwort dungeon
+dungeon grab "grab"
+  eingang 0,7,14, nord
+  bilder stein
+  ausgang 0,7,15
+  stelle 0,7,9 einmal
+    ausgabe "Es riecht nach Harz."
+
+== stichwort truhe
+truhe 0,6,1
+  schloss 3
+  öffnen dietrich
+  falle gift
+  geld 500
+  inhalt kiste_inhalt
+
+== stichwort öffnen
+truhe 0,6,1
+  schloss 3
+  öffnen dietrich
+  geld 500
+
+== stichwort falle
+truhe 0,6,1
+  öffnen dietrich
+  falle bolzen
+  geld 500
+
+== stichwort beute
+truhe 0,6,1
+  beute
+    ausgabe "In der Truhe liegt der Ring!"
+    auftrag = 2
+
+== stichwort kampftext
+kampftext (kampf)
+  wenn kampf = 1
+    ausgabe "Riesige Spinnen lassen sich von der Decke fallen!"
+
+== stichwort inhalt
+inhalt vorräte = gegenstände.seil, gegenstände.heiltrank
+
+== stichwort gegenstand
+gegenstand glücksbringer "Altes Hufeisen"
+  wie gegenstände.kristall
+  gewicht 20
+  preis 50
+  artikel das
+
+== stichwort begleiter
+begleiter arnulf "Arnulf"
+  wie vorlagen.thorwaler
+  gesicht gesichter.zwerg
+  stufe 4
+
+== stichwort monster
+monster gubbruz "Ogerfürst"
+  wie monster.oger
+  le 3W20+40
+  at 14
+  ap 60
+
+== ereignis neues_spiel
+bei neues_spiel
+  ausgabe "Euer Weg führt in ein kleines Dorf."
+
+== ereignis zeit_tag
+bei zeit_tag
+  wenn auftrag_tag und heute() - auftrag_tag > 7
+    ausgabe "Die Frist ist verstrichen."
+
+== ereignis gegenstand_benutzt
+bei gegenstand_benutzt gegenstände.feuerauge
+  ausgabe "Das Feuerauge glüht in der Hand."
+
+== ereignis weg_gesperrt
+bei weg_gesperrt salzpfad
+  wenn jahreszeit() = jahreszeiten.winter
+    ausgabe "Der Pfad ist verschneit."
+    zurück 1

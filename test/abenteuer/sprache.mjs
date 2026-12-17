@@ -84,6 +84,45 @@ FAELLE.push(
   W('ort b "B-Dorf", 1, 1\n  plan "../b"\n', 'probe.abt, Zeile 6: plan: im Dateinamen gehen nur Buchstaben ohne Umlaute, Ziffern, _ und -, ohne Endung'),
   ['kreuzung k "Kreuz", 30, 40\n', UTF('probe.abt, Zeile 1: kreuzung gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"')],
 );
+/* Die Beispiele in der Hilfe der Editoren (editor/vscode/hilfe/beispiele.txt) und die Bausteine müssen sich übersetzen lassen, jedes für sich in diesem Rahmen */
+const RAHMEN = `dsa_script 0.9
+abenteuer "Probe"
+merker auftrag
+merker auftrag_tag
+inhalt kiste_inhalt = gegenstände.seil
+gegenstand feuerauge "Feuerauge"
+  wie gegenstände.kristall
+  benutzbar
+begleiter pokallos "Pokallos"
+  wie vorlagen.thorwaler
+  gesicht gesichter.zwerg
+kreuzung galgenberg "Galgenberg", 230, 180
+weg salzpfad
+  von dorf nach galgenberg
+  länge 20
+ort dorf "Dorf", 200, 150
+  plan "dorf"
+ORTdungeon keller "keller"
+  eingang 0,1,1, nord
+KELLER`;
+function inRahmen(text) {   // wohin das Stück gehört, zeigt sein erstes Wort
+  const rein = n => text.replace(/^(?=.)/gm, ' '.repeat(n)) + '\n', wort = /^\S+/.exec(text)[0], r = (ort, keller, ende) => RAHMEN.replace('ORT', ort).replace('KELLER', keller) + ende;
+  if (wort === 'dsa_script') return text + '\n';
+  if (/^(stelle|gebäude)$/.test(wort)) return r(rein(2), '', ''); if (/^(truhe|kampftext)$/.test(wort)) return r('', rein(2), '');
+  if (/^(merker|zahl|variable|funktion|bei|beginn|ort|kreuzung|weg|dungeon|inhalt|gegenstand|begleiter|monster)$/.test(wort)) return r('', '', text + '\n');
+  return r('', '', 'funktion beispiel(held)\n' + rein(2));
+}
+function hilfetest(S) {
+  const EDITOR = new URL('../../editor/vscode/', import.meta.url), lies = n => JSON.parse(fs.readFileSync(new URL(n, EDITOR), 'utf8')); let schlecht = 0, zahl = 0;
+  const pruefe = (was, text) => { zahl++; const ist = S.sprache(inRahmen(text)); if (/^probe\.abt, Zeile/.test(ist)) { schlecht++; console.log(`${was}: ${Buffer.from(ist, 'latin1').toString('utf8')}\n${inRahmen(text).split('\n').map((z, i) => `${i + 1}  ${z}`).join('\n')}`); } };
+  for (const [art, L] of Object.entries(lies('befehle.json').beispiele)) for (const [name, text] of Object.entries(L)) pruefe(`beispiele.txt, ${art} ${name}`, text);
+  for (const [name, b] of Object.entries(lies('snippets/dsa-script.json'))) {   // Platzhalter füllen. Marken stehen in Karten, die es hier nicht gibt: Feldnummern nehmen
+    let t = b.body.join('\n').replace(/\$\{\d+\|([^,|]*)[^}]*\}/g, '$1'); for (let i = 0; i < 3; i++) t = t.replace(/\$\{\d+:([^${}]*)\}/g, '$1');
+    t = t.replace(/^(\s+)\$\d$/gm, '$1nichts').replace(/\$\d/g, '').replace(/^beginn (\w+), \w+,/m, 'beginn $1, 1, 1,').replace(/^(\s*eingang) \w+,/m, '$1 0,1,1,').replace(/^(\s*ausgang) \w+/m, '$1 0,1,2');
+    const keller = /^(dungeon|truhe)/.test(t); pruefe('Baustein ' + name, t.replace(/^(\s*(?:stelle|truhe)) [a-z]\w*/gm, `$1 ${keller ? '0,2,2' : '2,2'}`).replace(/ort_a/g, 'dorf').replace(/ort_b/g, 'galgenberg').replace(/= ?bedingung|\bbedingung\b/g, 'auftrag'));
+  }
+  console.log(`Beispiele und Bausteine der Editoren: ${zahl - schlecht} von ${zahl}`); return schlecht;
+}
 export function sprachtest(S) {
   let schlecht = 0;
   for (const [rumpf, soll, kopf] of FAELLE) { const text = kopf ? rumpf : rumpf + KOPF, ist = S.sprache(text); if (ist !== String(soll)) { schlecht++; console.log(`${text}\n  soll: ${soll}\n  ist:  ${ist}\n`); } }
@@ -95,5 +134,6 @@ export function sprachtest(S) {
     const ist = S.sprache(text); if (/^probe\.abt, Zeile/.test(ist)) { schlecht++; console.log(`${f}: ${ist}`); }
   }
   console.log(`Beispiele aus der Doku: ${beispiele}`);
-  console.log(`Sprache: ${FAELLE.length - schlecht} von ${FAELLE.length} ${schlecht ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); process.exitCode = schlecht ? 1 : 0;
+  const hilfe = hilfetest(S);
+  console.log(`Sprache: ${FAELLE.length - schlecht} von ${FAELLE.length} ${schlecht || hilfe ? 'NICHT BESTANDEN' : 'BESTANDEN'}`); process.exitCode = schlecht || hilfe ? 1 : 0;
 }

@@ -74,7 +74,7 @@
  "Funktion": {
   "prefix": "funktion",
   "body": [
-   "funktion ${1:name}(${2:a})",
+   "funktion ${1:mein_befehl}(${2:satz})",
    "  $0",
    "  zurück 0"
   ],
@@ -154,6 +154,27 @@
    "  benutzbar$0"
   ],
   "description": "eigener Gegenstand"
+ },
+ "Begleiter": {
+  "prefix": "begleiter",
+  "body": [
+   "begleiter ${1:arnulf} \"${2:Arnulf}\"",
+   "  wie vorlagen.${3|thorwaler,kriegerin,magier,jägerin,streuner,streunerin|}",
+   "  gesicht gesichter.${4:zwerg}",
+   "  stufe ${5:1}$0"
+  ],
+  "description": "eigener Begleiter, kommt mit begleiter_kommt(begleiter.name) in die Gruppe"
+ },
+ "Monster": {
+  "prefix": "monster",
+  "body": [
+   "monster ${1:ogerfürst} \"${2:Ogerfürst}\"",
+   "  wie monster.${3:oger}",
+   "  le ${4:3W20+40}",
+   "  at ${5:14}",
+   "  ap ${6:60}$0"
+  ],
+  "description": "eigenes Monster, kämpft in der Liste kämpfe eines Dungeons oder in kaempfe.json"
  },
  "Ereignis": {
   "prefix": "bei",

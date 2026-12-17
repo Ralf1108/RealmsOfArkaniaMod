@@ -112,7 +112,7 @@ def beschreibung(R, A, GS, T):
     def merker(L): return ['| Merker | Bedeutung |', '|---|---|'] + [f'| `{e.name}{"[i, j]" if e.m > 1 else "[i]" if e.n > 1 else ""}`{seit(e)} | {"nur lesen. " if e.lesen else ""}{e.text} |' for e in L]
     oeffentlich, innen = ([e for e in R['befehle'] if e.intern == i] for i in (False, True))
     D = ['# Befehle und Merker', '', KOPF, '', 'Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](versionen.md). Einführung: [sprache.md](sprache.md), feste Namen wie `gegenstände.seil`: [namen.md](namen.md).', *befehle(oeffentlich)]
-    D += ['', '## Merker', '', 'Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Setzen beim Laden als Fehler, dafür gibt es Befehle: `versetze`, `zeit`, `schaden`, `heilung`.', '', *merker([e for e in R['merker'] if not e.intern]), '', '## Fertige Truhenteile', '', ', '.join(f'`{e.name}`' for e in T), '']
+    D += ['', '## Merker', '', 'Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Setzen beim Laden als Fehler, dafür gibt es Befehle: `versetze`, `zeit`, `schaden`, `heilung`.', '', *merker([e for e in R['merker'] if not e.intern]), '', '## Fertige Truhenteile', '', 'Für `öffnen` und `falle` in einer [Truhe](sprache.md#truhen). Schaden trifft den ersten handlungsfähigen Helden.', '', '| Teil | Wirkung |', '|---|---|', *[f'| `{e.name}` | {e.text} |' for e in T], '']
     (DOCS / 'befehle.md').write_text('\n'.join(D), encoding='utf-8', newline='\n')
     D = ['# Feste Namen', '', KOPF, '', 'Sie stehen für Nummern des Spiels: `gegenstände.seil` statt 121. Im Skript gehen nur die Namen, eine Zahl an ihrer Stelle ist ein Fehler (außer bei der Blickrichtung).', '', 'Was hinter einem Namen steckt (Probe eines Talents, Wirkung eines Zaubers, Werte und Bild eines Gegenstands, Porträt), zeigt der Editor, wenn die Maus darüber steht: [Im Editor](editor.md).', '']; G = {}
     for n, w, intern in A.values():
@@ -130,6 +130,15 @@ def beschreibung(R, A, GS, T):
     for datei, intern in (('ereignisse.md', False), ('intern.md', True)):   # die Tabellen der Ereignisse sind von Hand
         soll = {e.name for e in R['ereignisse'] if e.intern == intern}; ist = set(re.findall(r'(?m)^\| `(\w+)` \|(?:[^|\n]*\|){4}$', (DOCS / datei).read_text(encoding='utf-8')))
         if soll != ist: print(f'{datei}: Ereignisse fehlen oder sind zu viel: {sorted(soll ^ ist)}')
+
+def beispiele(R):
+    """editor/vscode/hilfe/beispiele.txt -> {art: {name ohne Umlaute: Text}}, für die Hilfe unter der Maus"""
+    gibt = {'befehl': {ascii_(e.name) for e in R['befehle']}, 'ereignis': {ascii_(e.name) for e in R['ereignisse']}}; D = {}
+    for stueck in re.split(r'(?m)^== ', (N.parent / 'editor/vscode/hilfe/beispiele.txt').read_text(encoding='utf-8'))[1:]:
+        kopf, _, text = stueck.partition('\n'); art, name = kopf.split(); name = ascii_(name)
+        if name not in gibt.get(art, {name}) or name in D.setdefault(art, {}): raise SystemExit(f'beispiele.txt: {kopf}: unbekannt oder doppelt')
+        D[art][name] = text.strip('\n')
+    return D
 
 def editor(R, A):
     """Liste aller Befehle, Merker, Ereignisse und Namen für die Erweiterung in editor/vscode/ (Vorschläge und Hilfe)"""
@@ -157,6 +166,7 @@ def editor(R, A):
     for f in sorted((N.parent / 'editor/vscode/hilfe').glob('*.json')):
         I.setdefault(f.stem.split('_')[0] if f.stem.startswith('gegenstaende') else f.stem, {}).update(json.loads(f.read_text(encoding='utf-8')))
     D['inhalt'] = I
+    D['beispiele'] = beispiele(R)
     (N.parent / 'editor/vscode').mkdir(parents=True, exist_ok=True)
     (N.parent / 'editor/vscode/befehle.json').write_text(json.dumps(D, ensure_ascii=False, indent=0), encoding='utf-8', newline='\n')
 

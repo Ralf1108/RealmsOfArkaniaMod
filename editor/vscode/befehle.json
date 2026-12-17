@@ -139,7 +139,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "",
-"text": "Textfenster, wartet auf eine Taste",
+"text": "zeigt einen Text im Fenster und wartet auf eine Taste",
 "gruppe": "Text und Fragen"
 },
 {
@@ -196,7 +196,7 @@
 "pflicht": 2,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "fragt nach einer Zahl oder einem Text, Ergebnis -1 = abgebrochen",
+"text": "der Spieler tippt eine Zahl oder einen Text mit höchstens so vielen Stellen. Den Text liefert danach eingabe_text(), -1 = abgebrochen",
 "gruppe": "Text und Fragen"
 },
 {
@@ -725,7 +725,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "",
-"text": "wartet oder bis eine Taste kommt",
+"text": "wartet so viele Bilder lang oder bis eine Taste kommt",
 "gruppe": "Bild und Ton"
 },
 {
@@ -859,7 +859,7 @@
 "pflicht": 3,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "über 0 = gelungen, -99 = Patzer",
+"text": "würfelt eine Probe auf ein Talent. Über 0 = gelungen, -99 = Patzer. Erschwernis 0 = normal, darüber schwerer, darunter leichter",
 "gruppe": "Zufall und Proben"
 },
 {
@@ -875,7 +875,7 @@
 "pflicht": 3,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "über 0 = gelungen, -99 = Patzer",
+"text": "würfelt eine Probe auf eine Eigenschaft. Über 0 = gelungen, -99 = Patzer",
 "gruppe": "Zufall und Proben"
 },
 {
@@ -891,7 +891,7 @@
 "pflicht": 3,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "über 0 = gelungen, -99 = Patzer",
+"text": "würfelt eine Probe auf einen Zauber. Über 0 = gelungen, -99 = Patzer",
 "gruppe": "Zufall und Proben"
 },
 {
@@ -12379,112 +12379,112 @@ false
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "der erste handlungsfähige Held knackt das Schloss mit Dietrichen: Probe auf Schlösser, erschwert um `schloss`. Misslingt sie, löst die Falle aus. Ohne Dietriche geht es nicht"
 },
 {
 "name": "schlüssel",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "der erste handlungsfähige Held braucht den Schlüssel aus `schloss schlüssel.…`. Hat er ihn nicht, löst die Falle aus"
 },
 {
 "name": "gesichert",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: 1W6 Schaden"
 },
 {
 "name": "schwer_gesichert",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: Giftdorn, 2W6 Schaden, ohne Vergiftung"
 },
 {
 "name": "sehr_schwer_gesichert",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: Giftdorn, 4W6 Schaden, ohne Vergiftung"
 },
 {
 "name": "verschlossen",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "kein Schaden, die Truhe bleibt nur zu"
 },
 {
 "name": "verflucht",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: verwandelt den Helden, alle guten Eigenschaften sinken um 1"
 },
 {
 "name": "fulminictus",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: Zauber Fulminictus, 4W6+5 Schaden"
 },
 {
 "name": "gift_leicht",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: 2W6 Schaden und Shurinknollengift"
 },
 {
 "name": "gift",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: 2W6 Schaden und das Gift Arax"
 },
 {
 "name": "gift_stark",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: 1W6 Schaden und das Gift Kukris"
 },
 {
 "name": "versteinert",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: Giftnadel, der Held versteinert"
 },
 {
 "name": "ignifax",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: Zauber Ignifax, 2W6 Schaden"
 },
 {
 "name": "ignifax_stark",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: Zauber Ignifax, 3W6 Schaden"
 },
 {
 "name": "ignifax_sehr_stark",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: Zauber Ignifax, 4W6 Schaden"
 },
 {
 "name": "bolzen",
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": ""
+"text": "Falle: zwei Armbrustbolzen, 2W6+6 Schaden"
 }
 ],
 "inhalt": {
@@ -15602,6 +15602,137 @@ false
 "text": "Der Endkampf ist gewonnen: Helden können noch aufsteigen, Speichern legt den Spielstand für die Fortsetzung (DSA 2) an, ohne AP-Abzug. Danach zeigt das Spiel den Abspann und beendet sich.",
 "code": "seg116.c, seg002.c, seg026.c"
 }
+}
+},
+"beispiele": {
+"befehl": {
+"ausgabe": "ausgabe \"Am Brunnen steht ein Händler.\"",
+"format": "ausgabe format(\"%s findet %d Dukaten.\", name(held), 5)",
+"verbinde": "ausgabe verbinde(\"Vor euch steht \", name(held), \".\")",
+"gleich": "wenn gleich(eingabe_text(), \"SESAM\")\n  ausgabe \"Die Tür öffnet sich.\"",
+"eingabe": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  wenn gleich(eingabe_text(), \"SESAM\")\n    ausgabe \"Die Tür öffnet sich.\"",
+"eingabe_text": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  ausgabe format(\"Ihr ruft: %s!\", eingabe_text())",
+"janein": "wenn janein(\"In den Keller hinabsteigen?\")\n  dungeon_betreten keller",
+"frage": "antwort = frage(\"Was tut ihr?\", \"Anklopfen\", \"Weitergehen\")\nwenn antwort = 1\n  ausgabe \"Niemand öffnet.\"",
+"frage_pflicht": "antwort = frage_pflicht(\"Welchen Gang nehmt ihr?\", \"Links\", \"Rechts\")\nwenn antwort = 1\n  ausgabe \"Der linke Gang wird enger.\"",
+"gesicht": "gesicht gesichter.alte_frau\ndialog mit_gesicht, \"Alte Frau\", \"„Seid gegrüßt!“\"",
+"gesicht_von": "gesicht_von held\ndialog mit_gesicht, name(held), \"„Hier stimmt etwas nicht.“\"",
+"dialog": "gesicht gesichter.alte_frau\nantwort = dialog(mit_gesicht, \"Alte Frau\", \"„Helft ihr mir?“\", \"Gern!\", \"Nein.\")\nwenn antwort = 1\n  auftrag = 1",
+"dialog_pflicht": "gesicht gesichter.alte_frau\nantwort = dialog_pflicht(mit_gesicht, \"Alte Frau\", \"„Helft ihr mir?“\", \"Gern!\", \"Nein.\")\nwenn antwort = 1\n  auftrag = 1",
+"dialog_kurz": "dialog_kurz gesichter.ritter, \"„Halt! Wer da?“\"",
+"fuerwort": "ausgabe format(\"%s stolpert, weil %s nicht aufpasst.\", name(held), fürwort(held.geschlecht[held], fälle.nominativ))",
+"sprache": "wenn janein(\"Play in English?\")\n  sprache \"en\"",
+"bild": "bild bilder.tempel\nausgabe \"Ihr betretet die stille Halle.\"\nbild_ende",
+"bild_ende": "bild bilder.tempel\nausgabe \"Ihr betretet die stille Halle.\"\nbild_ende",
+"klang": "klang klänge.tür\nausgabe \"Hinter euch fällt die Tür ins Schloss.\"",
+"musik": "musik musikstücke.tempel",
+"rastplatz": "wenn janein(\"Hier rasten?\")\n  rastplatz rastplätze.einfach",
+"zufall": "wenn zufall(6) = 1\n  ausgabe \"Ein Rabe krächzt.\"",
+"zufall_von": "gib_geld silber(zufall_von(5, 10))",
+"wuerfle": "schaden held, würfle(2, 6)",
+"talentprobe": "held = bester_held(talente.klettern)\nwenn talentprobe(held, talente.klettern, 2) > 0\n  ausgabe format(\"%s klettert hinauf.\", name(held))\nsonst\n  ausgabe format(\"%s rutscht ab.\", name(held))\n  schaden held, 2",
+"eigenschaftsprobe": "wenn eigenschaftsprobe(held, eigenschaften.mut, 0) > 0\n  ausgabe format(\"%s geht voran.\", name(held))",
+"zauberprobe": "wenn zauberprobe(held, zauber.balsam_salabunde, 0) > 0\n  heilung held, 10",
+"gruppenprobe": "held = gruppenprobe(talente.sinnesschaerfe, 0)\nwenn held >= 0\n  ausgabe format(\"%s hört Schritte.\", name(held))",
+"gruppenprobe_eigenschaft": "held = gruppenprobe_eigenschaft(eigenschaften.körperkraft, 0)\nwenn held >= 0\n  ausgabe format(\"%s stemmt die Tür auf.\", name(held))",
+"erster_held": "held = erster_held()\nausgabe format(\"%s geht voran.\", name(held))",
+"bester_held": "held = bester_held(talente.feilschen)\nwenn talentprobe(held, talente.feilschen, 0) > 0\n  ausgabe format(\"%s handelt den Preis herunter.\", name(held))",
+"zufallsheld": "held = zufallsheld()\nschaden held, 3\nausgabe format(\"Ein Stein trifft %s.\", name(held))",
+"waehle_held": "held = wähle_held(\"Wer geht hinein?\")\nwenn held >= 0\n  ausgabe format(\"%s geht hinein.\", name(held))",
+"waehle_held_pflicht": "held = wähle_held_pflicht(\"Wer trinkt aus dem Kelch?\")\nheilung held, 5",
+"name": "ausgabe format(\"%s findet eine Spur.\", name(held))",
+"schaden": "schaden held, 5\nschaden held, 2W6",
+"schaden_gruppe": "ausgabe \"Die Decke stürzt ein!\"\nschaden_gruppe 1W6",
+"heilung": "heilung held, 10",
+"heilung_gruppe": "ausgabe \"Das Wasser der Quelle tut gut.\"\nheilung_gruppe 5",
+"ap": "ap held, 5",
+"ap_jeder": "ausgabe \"Das Rätsel ist gelöst!\"\nap_jeder 20",
+"ap_verteilt": "ap_verteilt 100",
+"krankheit": "krankheit held, krankheiten.wundfieber, 20",
+"eigenschaft_aendern": "eigenschaft_ändern held, eigenschaften.mut, -3, stunden(5)",
+"kletterzeug": "wenn kletterzeug()\n  ausgabe \"Mit Seil und Haken ist es leicht.\"\nsonst\n  ausgabe \"Ohne Seil kommt ihr hier nicht hinauf.\"",
+"begleiter_kommt": "wenn begleiter_kommt(begleiter.pokallos)\n  ausgabe \"Pokallos schließt sich euch an.\"",
+"begleiter_geht": "begleiter_geht \"„Lebt wohl, Freunde!“\"",
+"begleiter_da": "wenn begleiter_da(begleiter.pokallos)\n  ausgabe \"Pokallos kennt den Weg.\"",
+"gib": "gib gegenstände.seil\ngib gegenstände.heiltrank, 2",
+"gib_held": "gib_held held, gegenstände.schwert, 1",
+"nimm_gruppe": "wenn nimm_gruppe(gegenstände.seil)\n  ausgabe \"Ihr gebt das Seil her.\"\nsonst\n  ausgabe \"Keiner von euch hat ein Seil.\"",
+"nimm": "platz = platz_von(held, gegenstände.seil)\nwenn platz >= 0\n  nimm held, platz, 1",
+"platz_von": "wenn platz_von(held, gegenstände.seil) >= 0\n  ausgabe format(\"%s hat ein Seil dabei.\", name(held))",
+"besitzer": "held = besitzer(gegenstände.seil)\nwenn held >= 0\n  ausgabe format(\"%s holt das Seil hervor.\", name(held))",
+"anzahl_gruppe": "wenn anzahl_gruppe(gegenstände.seil) >= 2\n  ausgabe \"Die Seile reichen bis zum Grund.\"",
+"gegenstandsname": "ausgabe format(\"Ihr findet: %s.\", gegenstandsname(gegenstände.seil))",
+"geld": "wenn geld() < dukaten(1)\n  ausgabe \"„Ihr seid ja arme Schlucker!“\"",
+"gib_geld": "gib_geld dukaten(5)",
+"bezahle": "wenn bezahle(silber(5))\n  ausgabe \"Der Fährmann setzt euch über.\"\nsonst\n  ausgabe \"„Ohne Geld keine Überfahrt!“\"",
+"dukaten": "gib_geld dukaten(5) + silber(3)",
+"silber": "wenn bezahle(silber(5))\n  ausgabe \"Der Fährmann setzt euch über.\"",
+"kraeuter_suchen": "kräuter_suchen 0, gegenstände.belmart_blatt",
+"vorraete_suchen": "vorräte_suchen 0",
+"beute": "beute kiste_inhalt",
+"beute_text": "beute_text kiste_inhalt, \"In der Kiste liegen:\", \"Die Kiste ist leer.\"",
+"kampf": "wenn kampf(1) = 0\n  ausgabe \"Der Weg ist frei.\"",
+"springe": "springe feld(1, 5, 3), nord",
+"versetze": "versetze 5, 3, nord",
+"versetze_stadt": "versetze_stadt dorf, 9, 5, nord",
+"auf_karte": "auf_karte galgenberg",
+"flucht_nach": "flucht_nach feld(0, 2, 6, nord)",
+"feld": "springe feld(1, 5, 3), nord",
+"dungeon_betreten": "wenn janein(\"In den Keller hinabsteigen?\")\n  dungeon_betreten keller",
+"dungeon_verlassen": "ausgabe \"Ein Lichtblitz, und ihr steht wieder im Freien.\"\ndungeon_verlassen",
+"grube": "ausgabe \"Der Boden gibt nach!\"\ngrube 6",
+"kartenfeld_setze": "ausgabe \"Die Wand gleitet zur Seite.\"\nkartenfeld_setze 3, 3, kartenarten.gang",
+"zeit": "ausgabe \"Ihr grabt zwei Stunden lang.\"\nzeit stunden(2)",
+"zeit_bis": "ausgabe \"Ihr wartet bis zum Morgen.\"\nzeit_bis stunden(7)",
+"stunden": "zeit stunden(2)",
+"minuten": "zeit minuten(30)",
+"tage": "zeit tage(1)",
+"stunde": "wenn stunde() >= 20 oder stunde() < 6\n  ausgabe \"Es ist Nacht, das Tor ist zu.\"",
+"heute": "wenn auftrag_tag und heute() - auftrag_tag > 7\n  ausgabe \"Ihr kommt zu spät.\"",
+"jahreszeit": "wenn jahreszeit() = jahreszeiten.winter\n  ausgabe \"Der Pass ist verschneit.\"",
+"umkehren": "wenn nicht janein(\"Die Brücke ist morsch. Trotzdem hinüber?\")\n  umkehren",
+"abenteuer_ende": "ap_jeder 50\nabenteuer_ende \"Das Dorf ist gerettet!\""
+},
+"stichwort": {
+"wenn": "wenn auftrag = 0\n  ausgabe \"Euch kennt hier niemand.\"\nsonst wenn auftrag = 1\n  ausgabe \"„Habt ihr den Ring?“\"\nsonst\n  ausgabe \"„Habt Dank!“\"",
+"sonst": "wenn janein(\"Anklopfen?\")\n  ausgabe \"Niemand öffnet.\"\nsonst\n  ausgabe \"Ihr geht weiter.\"",
+"fuer": "für jeden held\n  wenn talentprobe(held, talente.klettern, 0) <= 0\n    schaden held, 2",
+"jeden": "für jeden held\n  heilung held, 5",
+"solange": "solange janein(\"Noch einen Krug?\")\n  bezahle silber(1)",
+"wiederhole": "wiederhole\n  antwort = frage(\"Was nun?\", \"Warten\", \"Gehen\")\nbis antwort = 2",
+"und": "wenn auftrag = 1 und stunde() >= 20\n  ausgabe \"Im Dunkeln wartet die Witwe.\"",
+"oder": "wenn stunde() >= 20 oder stunde() < 6\n  ausgabe \"Es ist Nacht.\"",
+"nicht": "wenn nicht auftrag\n  ausgabe \"Euch kennt hier niemand.\"",
+"wahl": "ausgabe wahl(auftrag, \"„Da seid ihr ja!“\", \"„Wer seid ihr?“\")",
+"merker": "merker ring_gefunden\n\nbei neues_spiel\n  ring_gefunden = 1\n  wenn ring_gefunden\n    ausgabe \"Ihr habt den Ring.\"",
+"zahl": "zahl preis = 20",
+"variable": "variable besuche = 0",
+"funktion": "funktion witwe(satz)\n  gesicht gesichter.alte_frau\n  dialog mit_gesicht, \"Witwe Alruna\", satz\n\nbei neues_spiel\n  witwe \"„Helft mir!“\"",
+"zurueck": "gebäude \"Haus der Witwe\"\n  ausgabe \"Niemand öffnet.\"\n  zurück 1",
+"bei": "bei zeit_tag\n  wenn zufall(6) = 1\n    ausgabe \"In der Nacht heulten Wölfe.\"",
+"beginn": "beginn dorf, 9, 5, nord",
+"ort": "ort birkenau \"Birkenau\", 200, 150\n  plan \"dorf\"\n  stelle 10,5 einmal\n    ausgabe \"Im Gras blinkt etwas.\"",
+"stelle": "stelle 10,5 einmal\n  ausgabe \"Ihr findet ein Seil.\"\n  gib gegenstände.seil",
+"einmal": "stelle 10,5 einmal\n  ausgabe \"Das seht ihr nur beim ersten Mal.\"",
+"gebaeude": "gebäude \"Haus der Witwe\"\n  wenn janein(\"Anklopfen?\")\n    ausgabe \"„Wer ist da?“\"\n  zurück 1",
+"kreuzung": "kreuzung alter_baum \"Alter Baum\", 230, 180\n  ankunft\n    ausgabe \"Hier gabelt sich der Weg.\"",
+"weg": "weg waldweg\n  von dorf nach galgenberg\n  länge 20\n  gelände wald\n  stelle 12\n    ausgabe \"Ein Wagen liegt im Graben.\"",
+"dungeon": "dungeon grab \"grab\"\n  eingang 0,7,14, nord\n  bilder stein\n  ausgang 0,7,15\n  stelle 0,7,9 einmal\n    ausgabe \"Es riecht nach Harz.\"",
+"truhe": "truhe 0,6,1\n  schloss 3\n  öffnen dietrich\n  falle gift\n  geld 500\n  inhalt kiste_inhalt",
+"oeffnen": "truhe 0,6,1\n  schloss 3\n  öffnen dietrich\n  geld 500",
+"falle": "truhe 0,6,1\n  öffnen dietrich\n  falle bolzen\n  geld 500",
+"beute": "truhe 0,6,1\n  beute\n    ausgabe \"In der Truhe liegt der Ring!\"\n    auftrag = 2",
+"kampftext": "kampftext (kampf)\n  wenn kampf = 1\n    ausgabe \"Riesige Spinnen lassen sich von der Decke fallen!\"",
+"inhalt": "inhalt vorräte = gegenstände.seil, gegenstände.heiltrank",
+"gegenstand": "gegenstand glücksbringer \"Altes Hufeisen\"\n  wie gegenstände.kristall\n  gewicht 20\n  preis 50\n  artikel das",
+"begleiter": "begleiter arnulf \"Arnulf\"\n  wie vorlagen.thorwaler\n  gesicht gesichter.zwerg\n  stufe 4",
+"monster": "monster gubbruz \"Ogerfürst\"\n  wie monster.oger\n  le 3W20+40\n  at 14\n  ap 60"
+},
+"ereignis": {
+"neues_spiel": "bei neues_spiel\n  ausgabe \"Euer Weg führt in ein kleines Dorf.\"",
+"zeit_tag": "bei zeit_tag\n  wenn auftrag_tag und heute() - auftrag_tag > 7\n    ausgabe \"Die Frist ist verstrichen.\"",
+"gegenstand_benutzt": "bei gegenstand_benutzt gegenstände.feuerauge\n  ausgabe \"Das Feuerauge glüht in der Hand.\"",
+"weg_gesperrt": "bei weg_gesperrt salzpfad\n  wenn jahreszeit() = jahreszeiten.winter\n    ausgabe \"Der Pfad ist verschneit.\"\n    zurück 1"
 }
 }
 }

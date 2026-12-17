@@ -14,9 +14,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `verbinde(texte ...)` | Text | hängt Texte aneinander |
 | `gleich(a, b)` | Zahl | 1 = beide Texte sind gleich |
 | `eingabe_text()` | Text | der zuletzt eingetippte Text |
-| `ausgabe(text)` |  | Textfenster, wartet auf eine Taste |
+| `ausgabe(text)` |  | zeigt einen Text im Fenster und wartet auf eine Taste |
 | `janein(frage)` | Zahl | Frage mit Ja und Nein, 1 = ja |
-| `eingabe(frage, stellen)` | Zahl | fragt nach einer Zahl oder einem Text, Ergebnis -1 = abgebrochen |
+| `eingabe(frage, stellen)` | Zahl | der Spieler tippt eine Zahl oder einen Text mit höchstens so vielen Stellen. Den Text liefert danach eingabe_text(), -1 = abgebrochen |
 | `frage(frage, antworten ...)` | Zahl | Auswahl, Ergebnis ab 1, -1 = abgebrochen |
 | `frage_pflicht(frage, antworten ...)` | Zahl | wie frage, fragt aber, bis eine Antwort kommt |
 | `gesicht(gesicht)` |  | lädt ein Porträt für den nächsten Dialog, gesichter.* |
@@ -37,7 +37,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `klang(klang)` |  | spielt ein Geräusch, klänge.* |
 | `rastplatz(rastplatz)` |  | die Gruppe schlägt ein Lager auf, wie im Lager-Menü: rastplätze.einfach, rastplätze.jagd (Vorräte auffüllen um 3 leichter) oder rastplätze.kräuter (Kräuter suchen um 3 leichter). Gedacht für eine stelle am Weg |
 | `musik(musikstück)` |  | wechselt die Musik, musikstücke.*. Betritt die Gruppe danach ein Haus, eine Stadt, einen Dungeon oder einen Kampf, wählt das Spiel wieder selbst |
-| `warte(bilder)` |  | wartet oder bis eine Taste kommt |
+| `warte(bilder)` |  | wartet so viele Bilder lang oder bis eine Taste kommt |
 
 ## Zufall und Proben
 
@@ -46,9 +46,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `zufall(hoch)` | Zahl | 1 bis hoch |
 | `zufall_von(niedrig, hoch)` | Zahl | niedrig bis hoch |
 | `würfle(anzahl, seiten)` | Zahl | Summe mehrerer Würfel, kurz 2W6 |
-| `talentprobe(held, talent, erschwernis)` | Zahl | über 0 = gelungen, -99 = Patzer |
-| `eigenschaftsprobe(held, eigenschaft, erschwernis)` | Zahl | über 0 = gelungen, -99 = Patzer |
-| `zauberprobe(held, zauber, erschwernis)` | Zahl | über 0 = gelungen, -99 = Patzer |
+| `talentprobe(held, talent, erschwernis)` | Zahl | würfelt eine Probe auf ein Talent. Über 0 = gelungen, -99 = Patzer. Erschwernis 0 = normal, darüber schwerer, darunter leichter |
+| `eigenschaftsprobe(held, eigenschaft, erschwernis)` | Zahl | würfelt eine Probe auf eine Eigenschaft. Über 0 = gelungen, -99 = Patzer |
+| `zauberprobe(held, zauber, erschwernis)` | Zahl | würfelt eine Probe auf einen Zauber. Über 0 = gelungen, -99 = Patzer |
 | `gruppenprobe(talent, erschwernis)` | Held | die Helden der Gruppe versuchen es der Reihe nach. Ergebnis: der erste, dem es gelingt, -1 = keinem |
 | `gruppenprobe_eigenschaft(eigenschaft, erschwernis)` | Held | wie gruppenprobe mit einer Eigenschaft |
 | `zauberkosten(zauber, halb)` | Zahl | Astralpunkte |
@@ -215,4 +215,23 @@ Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Set
 
 ## Fertige Truhenteile
 
-`dietrich`, `schlüssel`, `gesichert`, `schwer_gesichert`, `sehr_schwer_gesichert`, `verschlossen`, `verflucht`, `fulminictus`, `gift_leicht`, `gift`, `gift_stark`, `versteinert`, `ignifax`, `ignifax_stark`, `ignifax_sehr_stark`, `bolzen`
+Für `öffnen` und `falle` in einer [Truhe](sprache.md#truhen). Schaden trifft den ersten handlungsfähigen Helden.
+
+| Teil | Wirkung |
+|---|---|
+| `dietrich` | der erste handlungsfähige Held knackt das Schloss mit Dietrichen: Probe auf Schlösser, erschwert um `schloss`. Misslingt sie, löst die Falle aus. Ohne Dietriche geht es nicht |
+| `schlüssel` | der erste handlungsfähige Held braucht den Schlüssel aus `schloss schlüssel.…`. Hat er ihn nicht, löst die Falle aus |
+| `gesichert` | Falle: 1W6 Schaden |
+| `schwer_gesichert` | Falle: Giftdorn, 2W6 Schaden, ohne Vergiftung |
+| `sehr_schwer_gesichert` | Falle: Giftdorn, 4W6 Schaden, ohne Vergiftung |
+| `verschlossen` | kein Schaden, die Truhe bleibt nur zu |
+| `verflucht` | Falle: verwandelt den Helden, alle guten Eigenschaften sinken um 1 |
+| `fulminictus` | Falle: Zauber Fulminictus, 4W6+5 Schaden |
+| `gift_leicht` | Falle: 2W6 Schaden und Shurinknollengift |
+| `gift` | Falle: 2W6 Schaden und das Gift Arax |
+| `gift_stark` | Falle: 1W6 Schaden und das Gift Kukris |
+| `versteinert` | Falle: Giftnadel, der Held versteinert |
+| `ignifax` | Falle: Zauber Ignifax, 2W6 Schaden |
+| `ignifax_stark` | Falle: Zauber Ignifax, 3W6 Schaden |
+| `ignifax_sehr_stark` | Falle: Zauber Ignifax, 4W6 Schaden |
+| `bolzen` | Falle: zwei Armbrustbolzen, 2W6+6 Schaden |

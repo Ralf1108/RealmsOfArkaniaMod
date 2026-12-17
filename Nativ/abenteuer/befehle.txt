@@ -20,11 +20,11 @@ format = *format t* > t | setzt Werte der Reihe nach in %s und %d ein (vorlage, 
 verbinde = *verbinde t* > t | hängt Texte aneinander (texte ...)
 gleich = *gleich tt > z | 1 = beide Texte sind gleich (a, b)
 eingabe_text = *eingabe_text > t | der zuletzt eingetippte Text
-ausgabe = *ausgabe T > - | Textfenster, wartet auf eine Taste (text)
+ausgabe = *ausgabe T > - | zeigt einen Text im Fenster und wartet auf eine Taste (text)
 !meldung_held = print_msg_with_first_hero t > - | Textfenster, setzt den ersten handlungsfähigen Helden für %s ein (vorlage)
 !ortszeile = GUI_print_loc_line t > - | Text in die Zeile unter dem Bild (text)
 janein = *janein t > z | Frage mit Ja und Nein, 1 = ja (frage)
-eingabe = *eingabe tz > z | fragt nach einer Zahl oder einem Text, Ergebnis -1 = abgebrochen (frage, stellen)
+eingabe = *eingabe tz > z | der Spieler tippt eine Zahl oder einen Text mit höchstens so vielen Stellen. Den Text liefert danach eingabe_text(), -1 = abgebrochen (frage, stellen)
 frage = *frage Tt* > z | Auswahl, Ergebnis ab 1, -1 = abgebrochen (frage, antworten ...)
 frage_pflicht = *frage_pflicht Tt* > z | wie frage, fragt aber, bis eine Antwort kommt (frage, antworten ...)
 !frage_n = *frage_n Tzt* > z | wie frage, zeigt nur die ersten antworten (frage, anzahl, antworten ...)
@@ -63,7 +63,7 @@ bild_ende = *bild_ende > - | beendet das große Bild
 klang = play_voc z > - | spielt ein Geräusch, klänge.* (klang)
 rastplatz = *rastplatz z > - | die Gruppe schlägt ein Lager auf, wie im Lager-Menü: rastplätze.einfach, rastplätze.jagd (Vorräte auffüllen um 3 leichter) oder rastplätze.kräuter (Kräuter suchen um 3 leichter). Gedacht für eine stelle am Weg (rastplatz)
 musik = *musik z > - | wechselt die Musik, musikstücke.*. Betritt die Gruppe danach ein Haus, eine Stadt, einen Dungeon oder einen Kampf, wählt das Spiel wieder selbst (musikstück)
-warte = vsync_or_key z > - | wartet oder bis eine Taste kommt (bilder)
+warte = vsync_or_key z > - | wartet so viele Bilder lang oder bis eine Taste kommt (bilder)
 !maus_aus = call_mouse_bg > - | Mauszeiger verstecken
 !maus_an = call_mouse > - | Mauszeiger zeigen
 !bedienung = handle_gui_input > - | wartet auf eine Bedienung, Ergebnis in aktion
@@ -75,9 +75,9 @@ warte = vsync_or_key z > - | wartet oder bis eine Taste kommt (bilder)
 zufall = random_schick z > z | 1 bis hoch (hoch)
 zufall_von = random_interval zz > z | niedrig bis hoch (niedrig, hoch)
 würfle = *wuerfle zz > z | Summe mehrerer Würfel, kurz 2W6 (anzahl, seiten)
-talentprobe = test_talent hzz > z | über 0 = gelungen, -99 = Patzer (held, talent, erschwernis)
-eigenschaftsprobe = test_attrib hzz > z | über 0 = gelungen, -99 = Patzer (held, eigenschaft, erschwernis)
-zauberprobe = test_spell hzz > z | über 0 = gelungen, -99 = Patzer (held, zauber, erschwernis)
+talentprobe = test_talent hzz > z | würfelt eine Probe auf ein Talent. Über 0 = gelungen, -99 = Patzer. Erschwernis 0 = normal, darüber schwerer, darunter leichter (held, talent, erschwernis)
+eigenschaftsprobe = test_attrib hzz > z | würfelt eine Probe auf eine Eigenschaft. Über 0 = gelungen, -99 = Patzer (held, eigenschaft, erschwernis)
+zauberprobe = test_spell hzz > z | würfelt eine Probe auf einen Zauber. Über 0 = gelungen, -99 = Patzer (held, zauber, erschwernis)
 !zauberprobe_gruppe = test_spell_group zz > z | wie zauberprobe, aber irgendein Held (zauber, erschwernis)
 gruppenprobe = *gruppenprobe zz > i | die Helden der Gruppe versuchen es der Reihe nach. Ergebnis: der erste, dem es gelingt, -1 = keinem (talent, erschwernis)
 gruppenprobe_eigenschaft = *gruppenprobe_eigenschaft zz > i | wie gruppenprobe mit einer Eigenschaft (eigenschaft, erschwernis)
@@ -561,22 +561,22 @@ rastplätze.kräuter = 2
 
 [truhen]
 # öffnen und falle in einem truhe-Block: fertige Teile
-dietrich = use_lockpicks_on_chest
-schlüssel = use_key_on_chest
-gesichert = chest_protected_normal
-schwer_gesichert = chest_protected_heavy
-sehr_schwer_gesichert = chest_protected_brutal
-verschlossen = chest_closed
-verflucht = chest_cursed
-fulminictus = chest_fulminictus
-gift_leicht = chest_poisoned1
-gift = chest_poisoned2
-gift_stark = chest_poisoned3
-versteinert = chest_petrified
-ignifax = chest_ignifax_normal
-ignifax_stark = chest_ignifax_heavy
-ignifax_sehr_stark = chest_ignifax_brutal
-bolzen = chest_crossbow_bolts
+dietrich = use_lockpicks_on_chest | der erste handlungsfähige Held knackt das Schloss mit Dietrichen: Probe auf Schlösser, erschwert um `schloss`. Misslingt sie, löst die Falle aus. Ohne Dietriche geht es nicht
+schlüssel = use_key_on_chest | der erste handlungsfähige Held braucht den Schlüssel aus `schloss schlüssel.…`. Hat er ihn nicht, löst die Falle aus
+gesichert = chest_protected_normal | Falle: 1W6 Schaden
+schwer_gesichert = chest_protected_heavy | Falle: Giftdorn, 2W6 Schaden, ohne Vergiftung
+sehr_schwer_gesichert = chest_protected_brutal | Falle: Giftdorn, 4W6 Schaden, ohne Vergiftung
+verschlossen = chest_closed | kein Schaden, die Truhe bleibt nur zu
+verflucht = chest_cursed | Falle: verwandelt den Helden, alle guten Eigenschaften sinken um 1
+fulminictus = chest_fulminictus | Falle: Zauber Fulminictus, 4W6+5 Schaden
+gift_leicht = chest_poisoned1 | Falle: 2W6 Schaden und Shurinknollengift
+gift = chest_poisoned2 | Falle: 2W6 Schaden und das Gift Arax
+gift_stark = chest_poisoned3 | Falle: 1W6 Schaden und das Gift Kukris
+versteinert = chest_petrified | Falle: Giftnadel, der Held versteinert
+ignifax = chest_ignifax_normal | Falle: Zauber Ignifax, 2W6 Schaden
+ignifax_stark = chest_ignifax_heavy | Falle: Zauber Ignifax, 3W6 Schaden
+ignifax_sehr_stark = chest_ignifax_brutal | Falle: Zauber Ignifax, 4W6 Schaden
+bolzen = chest_crossbow_bolts | Falle: zwei Armbrustbolzen, 2W6+6 Schaden
 
 [ereignisse]
 # Name = Nummer (oder -)  Angaben ...  > Ergebnis ohne zurueck, nur wenn das Spiel eins erwartet. Beschreibung: docs/dsa-script/ereignisse.md

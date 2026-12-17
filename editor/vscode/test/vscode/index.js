@@ -48,7 +48,7 @@ exports.run = async function () {
     const za = suche(/^\s*ausgabe texte\.ankunft/);
     const h = await vscode.commands.executeCommand('vscode.executeHoverProvider', uri, new vscode.Position(za, dok.lineAt(za).firstNonWhitespaceCharacterIndex + 2));
     const ht = h.flatMap(x => x.contents.map(c => c.value || String(c))).join('\n');
-    pruef('Hilfe zu ausgabe', ht.includes('Textfenster'), ht);
+    pruef('Hilfe zu ausgabe', ht.includes('wartet auf eine Taste') && ht.includes('Beispiel'), ht);
     const h2 = await vscode.commands.executeCommand('vscode.executeHoverProvider', uri, new vscode.Position(za, dok.lineAt(za).text.indexOf('ankunft')));
     const ht2 = h2.flatMap(x => x.contents.map(c => c.value || String(c))).join('\n');
     pruef('Hilfe zu texte.ankunft zeigt den Text', ht2.includes('Euer Weg'), ht2);

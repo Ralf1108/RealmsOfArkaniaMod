@@ -10,22 +10,34 @@ const fassung = s => { const m = /^(\d+)\.(\d+)$/.exec(s || ''); return m ? +m[1
 
 // Stichwörter der Sprache, Kurzbeschreibung aus docs/dsa-script/sprache.md und welt.md
 const STICHWORT = {
-  wenn: 'Bedingung: `wenn a = 1` … `sonst wenn` … `sonst`', sonst: 'zu `wenn`', für: 'Schleife: `für jeden held` oder `für i von 0 bis 6`', jeden: 'in `für jeden held`: alle lebenden Helden der Gruppe',
+  wenn: 'Nur wenn die Bedingung stimmt, läuft der eingerückte Teil darunter. Weiter geht es mit `sonst wenn` und `sonst`', sonst: 'läuft, wenn die Bedingung bei `wenn` nicht stimmt', für: 'Schleife: `für jeden held` oder `für i von 0 bis 6`', jeden: 'in `für jeden held`: alle lebenden Helden der Gruppe',
   von: '`für i von 0 bis 6`, im `weg`: `von ort nach ort`', bis: '`für i von 0 bis 6`, `wiederhole` … `bis bedingung`', solange: 'Schleife, prüft vor jedem Durchlauf', wiederhole: 'Schleife bis `bis bedingung`, prüft nach jedem Durchlauf',
   abbruch: 'verlässt die Schleife', weiter: 'nächster Durchlauf der Schleife', zurück: 'beendet Funktion oder Block, mit Ergebnis: `zurück 1`', nichts: 'tut nichts, für leere Blöcke', und: 'beides wahr', oder: 'eines wahr', nicht: 'verneint',
-  wahl: '`wahl(bedingung, dann, sonst)`: wählt einen Wert, nur der passende Teil wird berechnet', wahr: '1', falsch: '0', einmal: 'nach `stelle`: nur beim ersten Betreten',
-  merker: 'eigener Merker, steht im Spielstand: `merker auftrag`, `merker preis = 5`, `merker tür[4] = 1, 2`', variable: 'wird **nicht** gespeichert, beginnt nach Laden wieder mit dem Anfangswert', zahl: 'fester Wert: `zahl preis = 20`',
+  wahl: '`wahl(bedingung, dann, sonst)`: wählt einen Wert, nur der passende Teil wird berechnet', wahr: 'Ja, als Zahl 1', falsch: 'Nein, als Zahl 0', einmal: 'nach `stelle`: nur beim ersten Betreten',
+  merker: 'merkt sich eine Zahl, auch im Spielstand. Ohne Angabe beginnt er mit 0, also „nein“. Für alles, was die Geschichte sich merken muss: `merker auftrag`, `merker preis = 5`, mehrere auf einmal: `merker tür[4] = 1, 2`', variable: 'wird **nicht** gespeichert, beginnt nach Laden wieder mit dem Anfangswert', zahl: 'gibt einer festen Zahl einen Namen: `zahl preis = 20`',
   funktion: 'eigener Befehl: `funktion name(a, b)`, Ergebnis mit `zurück`', ort: 'Ort der eigenen Welt: `ort name "Aufschrift", x, y`', kreuzung: 'Kreuzung der eigenen Welt: `kreuzung name "Aufschrift", x, y`', weg: 'Weg der eigenen Welt: `weg name`, darin `von … nach …`, `länge`',
-  dungeon: 'eigener Dungeon: `dungeon name "karte"` (Karte in karte.json)', bei: 'Block für ein Ereignis: `bei zeit_tag`, Liste in docs/dsa-script/ereignisse.md', stelle: 'Block beim Betreten eines Felds (Ort, Dungeon) oder nach Meilen (Weg), mit `einmal` nur beim ersten Mal',
+  dungeon: 'eigener Dungeon: `dungeon name "karte"` (Karte in karte.json)', bei: 'Block für ein Ereignis, also etwas, das im Spiel passiert: `bei zeit_tag`. Nach `bei ` zeigt Strg+Leertaste alle', stelle: 'Block beim Betreten eines Felds (Ort, Dungeon) oder nach Meilen (Weg), mit `einmal` nur beim ersten Mal',
   truhe: 'Truhe im Dungeon: `truhe ebene,x,y` oder `truhe marke`', gebäude: 'im Ort: läuft, bevor sich das Haus öffnet, `zurück 1` = die Gruppe bleibt draußen', ankunft: 'an der Kreuzung: beim Ankommen', schritt: 'im Dungeon: nach jedem Schritt',
-  kampftext: 'im Dungeon: vor jedem Kampf, `kampftext (kampf)`', eingang: 'im Dungeon, Pflicht: `eingang ebene,x,y, blick`', ausgang: 'im Dungeon: wer das Feld betritt, verlässt den Dungeon', bilder: 'Wände im Dungeon (`holz`, `marmor`, `stein`), mit eigenen PNG: `bilder marmor ressourcen.wand`. Oder Bildersatz im Ort, als Block ab 1.1',
+  kampftext: 'im Dungeon: vor jedem Kampf, `kampftext (kampf)`', eingang: 'im Dungeon, Pflicht: `eingang ebene,x,y, blick`', ausgang: 'im Dungeon: wer das Feld betritt, verlässt den Dungeon', bilder: 'Wände im Dungeon (`holz`, `marmor`, `stein`), mit eigenen PNG: `bilder marmor ressourcen.wand`. Als Block darunter: wählt während des Spiels, auch im `ort`',
   abblenden: 'im Dungeon: Bild beim Betreten langsam aufblenden', plan: 'im Ort: Stadtplan, `plan "datei"`', beginn: 'Anfang eines neuen Spiels: `beginn ort, x, y, blick`', lade: 'lädt eine weitere Datei: `lade "thorwal"` für thorwal.abt',
-  dsa_script: '**Pflicht**: Fassung der Sprache, `dsa_script 0.9`', abenteuer: '**Pflicht** in start.abt: `abenteuer "Titel"`', kürzel: 'Kürzel des Abenteuers', version: 'Version des Abenteuers, ohne die Zeile 1', umstellung: 'Block: bringt alte Spielstände auf diese Version, `umstellung 2`',
+  dsa_script: '**Pflicht**: Fassung der Sprache, `dsa_script 0.9`', abenteuer: '**Pflicht** in start.abt: `abenteuer "Titel"`', kürzel: 'kurzer Name des Abenteuers, etwa `kürzel al_anfa`. Darunter kennen andere Abenteuer seine Gegenstände. Ohne die Zeile kommt er aus dem Titel', version: 'Version des Abenteuers, ohne die Zeile 1', umstellung: 'Block: bringt alte Spielstände auf diese Version, `umstellung 2`',
   nutzt: '`nutzt intern`: erlaubt die inneren Befehle, ohne Zusage', ergänzt: 'baut auf einem anderen Abenteuer auf: `ergänzt "schicksalsklinge"`', inhalt: 'Inhalt einer Truhe: `inhalt kiste = gegenstände.seil, …`',
   gegenstand: 'eigener Gegenstand: `gegenstand name "Name im Spiel"`, darin `wie gegenstände.…`', kennt: 'Gegenstand eines anderen Abenteuers', begleiter: 'eigener Begleiter: `begleiter name "Name"`', monster: 'eigenes Monster: `monster name "Name"`',
-  beute: 'in der Truhe: Block, läuft beim Öffnen', schloss: 'in der Truhe: Erschwernis oder `schlüssel.…`', öffnen: 'in der Truhe: fertiges Teil, etwa `dietrich`', falle: 'in der Truhe: fertiges Teil, etwa `gift`', wie: 'im Gegenstand, Pflicht: Vorbild `wie gegenstände.kristall`',
+  beute: 'in der Truhe: Block, läuft beim Öffnen', schloss: 'in der Truhe: wie schwer das Schloss ist (0 = normal, darüber schwerer), oder der passende Schlüssel `schlüssel.…`', öffnen: 'in der Truhe: fertiges Teil, etwa `dietrich`', falle: 'in der Truhe: fertiges Teil, etwa `gift`', wie: 'im Gegenstand, Pflicht: Vorbild `wie gegenstände.kristall`',
   benutzbar: 'im Gegenstand: Benutzen fragt das Skript (`bei gegenstand_benutzt`)', länge: 'im Weg: Meilen', über: 'im Weg: Punkte auf der Karte', gelände: 'im Weg: `straße`, `wald`, `hügel`, `gebirge`, `wildnis`', nach: 'im Weg: `von ort nach ort`',
 };
+
+// „Mehr dazu“ in der Hilfe: Seite der Anleitung je Stichwort
+const ANLEITUNG = 'https://github.com/Ralf1108/RealmsOfArkaniaMod/blob/modularisierung/docs/dsa-script/';
+const SEITE = {
+  'sprache.md#in-blöcken': ['Die Sprache', 'wenn sonst für jeden solange wiederhole abbruch weiter zurück nichts und oder nicht wahl'],
+  'sprache.md#außerhalb-von-blöcken': ['Die Sprache', 'merker variable zahl funktion beginn lade dsa_script abenteuer inhalt'],
+  'sprache.md#dungeon': ['Dungeons', 'dungeon eingang ausgang kampftext schritt abblenden bilder'], 'sprache.md#truhen': ['Truhen', 'truhe schloss öffnen falle beute'],
+  'welt.md': ['Eigene Welt', 'ort kreuzung weg gebäude ankunft plan länge über gelände'], 'ereignisse.md': ['Ereignisse', 'bei'], 'spielstaende.md': ['Versionen und Spielstände', 'version umstellung'],
+  'gegenstaende-figuren.md': ['Gegenstände und Figuren', 'gegenstand begleiter monster kennt kürzel wie benutzbar'], 'sprache.md#marken': ['Marken', 'stelle'],
+};
+const mehrDazu = k => { const s = Object.entries(SEITE).find(([, [, w]]) => w.split(' ').includes(k)); return s ? `\n\n[Mehr dazu: ${s[1][0]}](${ANLEITUNG}${encodeURI(s[0])})` : ''; };
+function beispiel(art, name, L) { const b = L.beispiele?.[art]?.[ascii(name)]; return b ? '\n\n**Beispiel**\n```dsa-script\n' + b + '\n```' : ''; }   // aus hilfe/beispiele.txt
 
 /* --- Befehlsliste (befehle.json, erzeugt von Nativ/tools/skript_tabellen.py) --- */
 function liste(datei = path.join(__dirname, 'befehle.json')) {   // datei: Pfad oder schon gelesene befehle.json
@@ -85,7 +97,7 @@ function vorschlaege(vor, info, L, leer = false) {
     return { teil: gp[2] || '', liste: R };
   }
   if (new RegExp(`^\\s*bei\\s+(${WORT})?$`).test(vor)) {
-    for (const e of L.ereignisse) if (gilt(e, info)) R.push({ label: e.name, art: 'ereignis', detail: e.nummer ? `mit ${e.nummer_text || e.nummer}` : '', doku: e.wann });
+    for (const e of L.ereignisse) if (gilt(e, info)) R.push({ label: e.name, art: 'ereignis', detail: e.nummer ? `mit ${e.nummer_text || e.nummer}` : '', doku: e.wann + beispiel('ereignis', e.name, L) });
     return { liste: R };
   }
   if (new RegExp(`^\\s*(öffnen|oeffnen|falle)\\s+(${WORT})?$`).test(vor)) {
@@ -97,11 +109,11 @@ function vorschlaege(vor, info, L, leer = false) {
   for (const e of L.befehle) {
     if (!gilt(e, info) || gesehen.has(ascii(e.name))) continue; gesehen.add(ascii(e.name));
     const a = e.angaben.slice(0, e.pflicht).map((x, i) => `\${${i + 1}:${x.replace(/[$}\\]/g, '')}}`);
-    R.push({ label: e.name, art: 'befehl', detail: signatur(e).text + (e.ergebnis ? ' → ' + e.ergebnis : ''), doku: e.text,
+    R.push({ label: e.name, art: 'befehl', detail: signatur(e).text + (e.ergebnis ? ' → ' + e.ergebnis : ''), doku: e.text + beispiel('befehl', e.name, L),
       snippet: anfang ? e.name + (a.length ? ' ' + a.join(', ') : '') : `${e.name}(${a.join(', ')})` });
   }
   for (const e of L.merker) if (gilt(e, info) && !gesehen.has(ascii(e.name))) { gesehen.add(ascii(e.name)); R.push({ label: e.name, art: 'merker', detail: e.lesen ? 'Merker des Spiels, nur lesen' : 'Merker des Spiels', doku: e.text }); }
-  for (const [k, d] of Object.entries(STICHWORT)) if (!gesehen.has(ascii(k))) { gesehen.add(ascii(k)); R.push({ label: k, art: 'stichwort', doku: d }); }
+  for (const [k, d] of Object.entries(STICHWORT)) if (!gesehen.has(ascii(k))) { gesehen.add(ascii(k)); R.push({ label: k, art: 'stichwort', doku: d + beispiel('stichwort', k, L) }); }
   for (const g of Object.keys(L.namen)) if (L.namen[g].some(x => !x[2] || info.intern)) R.push({ label: g + '.', art: 'gruppe', detail: `feste Namen, ${L.namen[g].length}`, nochmal: true });
   if (info.texte.size) R.push({ label: 'texte.', art: 'gruppe', detail: `Texte aus texte_de.json, ${info.texte.size}`, nochmal: true });
   if (info.namen.size) R.push({ label: 'namen.', art: 'gruppe', detail: `Namen aus namen.json, ${info.namen.size}`, nochmal: true });
@@ -174,16 +186,16 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
     const e = eigen(info, p[0]); if (e) return eigenHilfe(e, info);   // grab.harun: Marke eines eigenen Dungeons
     return null;
   }
-  if (new RegExp(`^\\s*bei\\s+${wort}\\b`).test(zeile)) { const e = finde(L.ereignis, wort, info); if (e) return ereignisHilfe(e); }
-  const b = finde(L.befehl, wort, info); if (b) return befehlHilfe(b, info);
+  if (new RegExp(`^\\s*bei\\s+${wort}\\b`).test(zeile)) { const e = finde(L.ereignis, wort, info); if (e) return ereignisHilfe(e) + beispiel('ereignis', e.name, L); }
+  const b = finde(L.befehl, wort, info); if (b) return befehlHilfe(b, info, L);
   const m = finde(L.merkerNach, wort, info); if (m) return `**Merker \`${m.name}${m.anzahl[1] > 1 ? '[i, j]' : m.anzahl[0] > 1 ? '[i]' : ''}\`**${m.lesen ? ', nur lesen' : ''}\n\n${m.text}${hinweise(m, info)}`;
   const t = finde(L.teil, wort, info); if (t && /^\s*(öffnen|oeffnen|falle)\b/.test(zeile)) return `**${t.name}** (fertiges Teil einer Truhe)\n\n${t.text}`;
   const e = eigen(info, wort); if (e) return eigenHilfe(e, info);
-  const k = Object.keys(STICHWORT).find(k => ascii(k) === ascii(wort)); if (k) return `**${k}**\n\n${STICHWORT[k]}`;
+  const k = Object.keys(STICHWORT).find(k => ascii(k) === ascii(wort)); if (k) return `**${k}**\n\n${STICHWORT[k]}` + beispiel('stichwort', k, L) + mehrDazu(k);
   return null;
 }
 const hinweise = (e, info) => (e.ab && e.ab !== '0.9' ? `\n\nab dsa_script ${e.ab}` : '') + (e.bis ? `\n\nnur bis dsa_script ${e.bis}` : '') + (e.intern ? '\n\ninnerer Befehl: braucht `nutzt intern`, ohne Zusage' : '') + (fassung(e.ab) > info.fassung ? `\n\n**Gibt es in dsa_script ${info.fassung / 100 | 0}.${info.fassung % 100} noch nicht.**` : '');
-function befehlHilfe(e, info) { return '```\n' + signatur(e).text + (e.ergebnis ? ' → ' + e.ergebnis : '') + '\n```\n' + e.text + (e.gruppe ? `\n\n*${e.gruppe}*` : '') + hinweise(e, info); }
+function befehlHilfe(e, info, L) { return '```\n' + signatur(e).text + (e.ergebnis ? ' → ' + e.ergebnis : '') + '\n```\n' + e.text + beispiel('befehl', e.name, L) + (e.gruppe ? `\n\n*${e.gruppe}*` : '') + hinweise(e, info); }
 function ereignisHilfe(e) {
   return `**bei ${e.name}**${e.nummer ? ` *${e.nummer_text || e.nummer}*` : ''}\n\n${e.wann || ''}` + (e.angaben.length ? `\n\nAngaben: ${e.angaben_text && e.angaben_text !== '–' ? e.angaben_text : e.angaben.join(', ')}` : '') + (e.ergebnis && e.ergebnis !== 'nichts' ? `\n\nErgebnis: ${e.ergebnis}` : '') + (e.intern ? '\n\ninneres Ereignis: braucht `nutzt intern`' : '');
 }
@@ -715,5 +727,5 @@ function stelleBei(zeile, spalte, info) {
   return null;
 }
 
-const KERN = { stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, WORT };
+const KERN = { stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonVorschlaege, JSONWERTE, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

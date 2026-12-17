@@ -260,7 +260,7 @@ const Editor = (() => {
   function spracheAnmelden(befehle) {
     L = DSAKern.liste(befehle);
     const WORT = /[A-Za-z_äöüÄÖÜß][\wäöüÄÖÜß]*/;
-    monaco.languages.register({ id: 'dsa', extensions: ['.abt'] });
+    monaco.languages.register({ id: 'dsa', extensions: ['.abt'], aliases: ['DSA Script', 'dsa-script'] });   // dsa-script: so heißt die Sprache in den Beispielen der Hilfe
     monaco.languages.setMonarchTokensProvider('dsa', {
       kopf: ['ort', 'kreuzung', 'weg', 'dungeon', 'funktion', 'gegenstand', 'kennt', 'begleiter', 'monster', 'merker', 'variable', 'zahl', 'inhalt'],
       block: ['bei', 'stelle', 'truhe', 'gebäude', 'gebaeude', 'ankunft', 'schritt', 'kampftext', 'ausgang', 'eingang', 'bilder', 'abblenden', 'plan', 'beginn', 'lade', 'dsa_script', 'abenteuer', 'kürzel', 'kuerzel', 'version', 'umstellung', 'nutzt', 'ergänzt', 'ergaenzt', 'beute', 'schloss', 'öffnen', 'oeffnen', 'falle', 'wie', 'gewicht', 'preis', 'artikel', 'benutzbar', 'nach', 'länge', 'laenge', 'über', 'ueber', 'gelände', 'gelaende', 'tempo', 'begegnungen', 'überfälle', 'ueberfaelle', 'proviant'],
