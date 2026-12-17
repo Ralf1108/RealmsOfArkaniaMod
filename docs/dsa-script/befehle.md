@@ -64,6 +64,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `wähle_held_pflicht(frage)` | Held | der Spieler muss wählen |
 | `name(held)` | Text | Name des Helden |
 | `handlungsfähig(held)` | Zahl | 1 = lebt, schläft nicht, nicht versteinert ... |
+| `kann_zaubern(held)` | Zahl | 1 = der Held kann zaubern: Hexe, Druide, Magier oder Elf |
 | `lebt_in_gruppe(held)` | Zahl | 1 = der Platz ist besetzt, der Held lebt und gehört zur aktiven Gruppe, auch wenn er schläft |
 | `helden_zahl()` | Zahl | lebende Helden der Gruppe |
 | `schaden(held, punkte)` |  | Held verliert Lebenspunkte |

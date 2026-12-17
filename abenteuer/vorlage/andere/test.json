@@ -29,6 +29,10 @@
       {"stadt": [6, 4]},
       {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}, "pruefe": {"dungeon_nr": 1}}
     ],
+    "Wer nicht zaubern kann": [
+      {"ab": "Im Keller", "proben": "gelingen", "geh": [0, 10, 5]},
+      {"geh": [0, 13, 5], "antworte": {"FREMDE ZEICHEN": "ODEM", "WER ZAUBERT": "ARBOSH"}, "erwarte": "VERSTEHT NICHTS VON MAGIE", "pruefe": {"zeichen_gelesen": 0}}
+    ],
     "Kampf ausgespielt": [
       {"ab": "Im Keller", "geh": [0, 5, 2], "kampf": "ausspielen", "antworte": {"ALTE FACKEL": "NEIN"}}
     ]

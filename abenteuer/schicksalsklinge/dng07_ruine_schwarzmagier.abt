@@ -63,7 +63,7 @@ dungeon 7
             meldung_held spieltext(530)
         sonst wenn i = 2
           held = wähle_held_pflicht(spieltext(317))
-          wenn held.typ[held] < typen.hexe
+          wenn nicht kann_zaubern(held)
             ausgabe spieltext(330)
           sonst
             zauberwurf = zauberprobe(held, zauber.foramen_foraminor, 5)

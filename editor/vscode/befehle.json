@@ -1119,6 +1119,20 @@
 "gruppe": "Helden"
 },
 {
+"name": "kann_zaubern",
+"ab": "0.9",
+"bis": "",
+"intern": false,
+"angaben": [
+"held"
+],
+"pflicht": 1,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = der Held kann zaubern: Hexe, Druide, Magier oder Elf",
+"gruppe": "Helden"
+},
+{
 "name": "lebt_in_gruppe",
 "ab": "0.9",
 "bis": "",

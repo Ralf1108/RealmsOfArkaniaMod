@@ -149,6 +149,7 @@ B(eigenschaft_aendern)
 	if (w[1] < 0 || w[1] > 13) { skript_abbruch("diese Eigenschaft gibt es nicht"); return 0; }
 	set_mod_slot(platz, w[3], (uint8_t *)&get_hero(w[0])->attrib[w[1]].current, (signed char)w[2], (signed char)w[0]); return 0;
 }
+B(kann_zaubern) { return get_hero(w[0])->typus >= HERO_TYPE_HEXE; }	/* die Typen ab Hexe zaubern, siehe common.h */
 B(lebt_in_gruppe) { const struct struct_hero *h; if (w[0] < 0 || w[0] > 6) return 0; h = get_hero(w[0]); return h->typus && h->group_id == gs_active_group_id && !h->flags.dead; }
 B(gib) { return give_new_item_to_group(w[0], 1, n > 1 ? w[1] : 1); }
 

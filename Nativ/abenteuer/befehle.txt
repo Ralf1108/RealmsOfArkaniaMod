@@ -98,6 +98,7 @@ wähle_held = select_hero_ok t > i | der Spieler wählt, -1 = abgebrochen (frage
 wähle_held_pflicht = select_hero_ok_forced t > i | der Spieler muss wählen (frage)
 name = *name h > t | Name des Helden (held)
 handlungsfähig = check_hero h > z | 1 = lebt, schläft nicht, nicht versteinert ... (held)
+kann_zaubern = *kann_zaubern h > z | 1 = der Held kann zaubern: Hexe, Druide, Magier oder Elf (held)
 lebt_in_gruppe = *lebt_in_gruppe z > z | 1 = der Platz ist besetzt, der Held lebt und gehört zur aktiven Gruppe, auch wenn er schläft (held)
 !in_gruppe = is_hero_available_in_group h > z | 1 = handlungsfähig und in der aktiven Gruppe (held)
 helden_zahl = count_heroes_in_group > z | lebende Helden der Gruppe

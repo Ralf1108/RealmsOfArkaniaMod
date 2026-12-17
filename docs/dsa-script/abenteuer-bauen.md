@@ -179,7 +179,7 @@ dungeon keller "keller"
       held = wähle_held(texte.wer_zaubert)
       wenn held = -1
         zurück
-      wenn held.typ[held] < typen.hexe     # Hexen, Druiden, Magier und Elfen zaubern
+      wenn nicht kann_zaubern(held)     # Hexen, Druiden, Magier und Elfen zaubern
         ausgabe format(texte.kann_nicht_zaubern, name(held))
         zurück
       wenn held.ae[held] < zauberkosten(zauber.odem_arcanum, 0)

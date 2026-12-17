@@ -106,7 +106,7 @@ bei reiseereignis 95
           fertig = 1
         sonst wenn counter_failed = 2
           held = wähle_held_pflicht(spieltext(317))
-          wenn held.typ[held] < typen.hexe
+          wenn nicht kann_zaubern(held)
             ausgabe spieltext(330)
           sonst
             ret_spell_test = zauberprobe(held, zauber.bannbaladin, 0)

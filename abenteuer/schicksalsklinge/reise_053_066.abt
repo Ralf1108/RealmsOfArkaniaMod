@@ -214,7 +214,7 @@ bei reiseereignis 64
       antwort = frage_pflicht(wahl(silentium_flag != 0, text2(102), text2(49)), text2(50), text2(51), text2(52))
       wenn antwort = 1
         held = wähle_held_pflicht(spieltext(317))
-        wenn held.typ[held] < typen.hexe
+        wenn nicht kann_zaubern(held)
           ausgabe spieltext(330)
         sonst wenn zauberprobe(held, zauber.silentium_silentille, 0) > 0
           approach_flag = 1
