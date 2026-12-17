@@ -42,3 +42,4 @@ editor/vscode/build/
 
 # Editor der Browser-Fassung: Monaco aus npm
 web/editor/node_modules/
+test/ausgabe/

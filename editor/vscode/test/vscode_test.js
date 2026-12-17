@@ -26,5 +26,5 @@ if (!fs.existsSync(ergebnis)) { console.log(`VS Code lieferte kein Ergebnis (End
 const { fehler, schritte } = JSON.parse(fs.readFileSync(ergebnis, 'utf8'));
 for (const f of fehler) console.log('FEHLER: ' + f);
 console.log(`VS Code: ${schritte.length} Schritte, ${fehler.length ? 'NICHT ' : ''}BESTANDEN`);
-if (!fehler.length) fs.rmSync(tmp, { recursive: true, force: true }); else console.log('Ordner bleibt: ' + tmp);
+if (!fehler.length) { try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); } catch (e) { console.log('Ordner bleibt (VS Code hält ihn noch): ' + tmp); } } else console.log('Ordner bleibt: ' + tmp);
 process.exitCode = fehler.length ? 1 : 0;

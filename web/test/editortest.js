@@ -233,7 +233,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
 
   // 7. ZIP herunterladen und prüfen
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ed-zip')]);
-  const ziel = path.join(BILDER, 'editor_vorlage.zip'); await dl.saveAs(ziel);
+  const ziel = path.join(BILDER, `editor_${HANDY ? 'handy' : 'pc'}_vorlage.zip`); await dl.saveAs(ziel);
   const inhalt = py(`import zipfile; z=zipfile.ZipFile(r'${ziel.replace(/\\/g, '/')}'); assert z.testzip() is None; print(sorted(z.namelist())); print(z.read('vorlage/start.abt').decode('utf-8').splitlines()[-1])`).toString();
   pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /vorlage\/pistole_klein\.png/.test(inhalt) && /vorlage\/gezogen\.abt/.test(inhalt) && /vorlage\/orte\/keller\.json/.test(inhalt) && /vorlage\/allgemein\/namen\.json/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
 
@@ -258,7 +258,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   pruefe(await p.isVisible('#start') && !(await p.isVisible('#editor')) && /Der Keller der Witwe \(bearbeitet/.test(nachEnde) && /gemerkt/.test(await p.textContent('#meldung')) && await p.isEnabled('#los'), 'Beendet: Startseite, Editor zu, bearbeiteter Stand gewählt, Starten frei: ' + nachEnde);
   await bild('beendet');
   const [dl2] = await Promise.all([p.waitForEvent('download'), p.click('#zip-holen')]);
-  const ziel2 = path.join(BILDER, 'editor_beendet.zip'); await dl2.saveAs(ziel2);
+  const ziel2 = path.join(BILDER, `editor_${HANDY ? 'handy' : 'pc'}_beendet.zip`); await dl2.saveAs(ziel2);
   pruefe(/ungespeichert beim Beenden/.test(py(`import zipfile; print(zipfile.ZipFile(r'${ziel2.replace(/\\/g, '/')}').read('vorlage/start.abt').decode('utf-8')[:40])`).toString()), 'ZIP des gemerkten Stands, mit der ungespeicherten Änderung');
   const ohneTipp = await p.evaluate(() => [...document.querySelectorAll(':is(#start, #leiste, #ed-kopf) :is(button, label.knopf, a.knopf)')].filter(k => !k.title).map(k => k.textContent.trim()));
   pruefe(!ohneTipp.length, 'Tooltips an allen Knöpfen' + (ohneTipp.length ? ', fehlen: ' + ohneTipp.join(', ') : ''));

@@ -1,5 +1,7 @@
 # Automatische Tests
 
+**Alles auf einmal:** `node test/alles.mjs` wählt nach den Änderungen seit dem letzten Commit (samt neuen Dateien) aus, was zu bauen und zu testen ist, und lässt es parallel laufen, so viele gleichzeitig, wie der Rechner logische Kerne hat, weniger zwei (`--parallel <n>` wählt selbst). `--seit origin/modularisierung` nimmt alle Änderungen seit dem Push, `--alle` alles, `--zeige` zeigt nur die Auswahl. Spielcode (`Quelle/`, `Nativ/`) zieht alles nach sich, eine Änderung an der Erweiterung nur Kern, VS Code, Browser-Editor und `--sprache`, eine an der Doku nur `--sprache`. Die Ausgabe jedes Laufs liegt in `test/ausgabe/`, am Ende steht, was nicht bestanden hat. Den Editortest bedient es mit einem eigenen Server.
+
 Zwei Arten, beide brauchen die eigenen Spieldateien (`DSA_GAME_DIR`, sonst der GOG-Ordner) und Emscripten (`EMSDK`).
 
 | Test | Was er prüft | Dauer |
