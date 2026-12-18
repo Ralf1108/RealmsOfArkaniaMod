@@ -242,6 +242,7 @@ pruef('JSON: Monster bei art im Kampf', labels(K.jsonVorschlaege(gj, gn, gj[gn].
 pruef('JSON: Blickrichtungen, ohne die schon im Dokument', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)).join() === 'ost,süd,west', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)));
 const gb = gj.findIndex(s => s.includes('"beute"'));
 pruef('JSON: Gegenstände in beute', labels(K.jsonVorschlaege(gj, gb, gj[gb].lastIndexOf('"') , gz, L)).includes('gegenstände.goldschmuck'));
+{ const kz = vorlage.json['orte/keller.json'], zn = kz.findIndex(x => x.includes('"art": "ausgang"')); pruef('JSON: Hilfe zur art ausgang', /führt aus dem Dungeon/.test(K.kartenHilfe(kz, zn, kz[zn].indexOf('"ausgang"') + 2) || '')); }
 pruef('JSON: Kampfplätze mit Namen und Hilfe', (r => r && r.liste.some(x => x.label === 'kampfplätze.dungeon_gewölbe' && /Kampfplatz 101/.test(x.doku || '')))(K.jsonVorschlaege(['  "kampfplatz": "'], 0, 17, vorlage, L)));
 pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'], 0, 21, vorlage, L)).includes('haustür_da'));
 {   // die Listen gleich wie in daten.c
@@ -263,8 +264,8 @@ pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'
   const v = K.verweise('fackel', vorlage, wo).map(x => x.datei + ':' + x.zeile); pruef('Marke: Verweise auf fackel', v.includes('orte/keller.json:' + mz) && v.includes('start.abt:' + (st + 1)) && v.length === 3, v);
   const j = K.jsonMarke('orte/keller.json', Z, mz - 1, Z[mz - 1].indexOf('fackel') + 2, vorlage); pruef('Marke: Name in der Karte erkannt', j && j.wort === 'fackel' && j.karte === 'orte/keller.json', j);
   const dj = j && K.definition(j.wort, '', vorlage, { json: j.karte, zeile: mz - 1 }); pruef('Marke: F12 aus der Karte zum Block', dj && dj.datei.endsWith('start.abt') && dj.zeile === st + 1, dj);
-  const tz = Z.findIndex(z => /"tore"/.test(z)), tj = K.jsonMarke('orte/keller.json', Z, tz, Z[tz].indexOf('"treppe"') + 2, vorlage);
-  const dt = tj && K.definition(tj.wort, '', vorlage, { json: tj.karte, zeile: tz }); pruef('Marke: "feld": "treppe" ohne Block springt zur Marke', dt && dt.datei.endsWith('keller.json') && dt.zeile === Z.findIndex(z => /"t"\s*:/.test(z)) + 1, dt);
+  const tz = Z.findIndex(z => /"feld": "spinnen"/.test(z)), tj = K.jsonMarke('orte/keller.json', Z, tz, Z[tz].indexOf('"spinnen"') + 2, vorlage);
+  const dt = tj && K.definition(tj.wort, '', vorlage, { json: tj.karte, zeile: tz }); pruef('Marke: "feld": "spinnen" ohne Block springt zum Feld', dt && dt.datei.endsWith('keller.json') && dt.zeile === Z.findIndex(z => /"5,2"\s*:/.test(z)) + 1, dt);
   pruef('Marke: kein Treffer bei "art": "truhe"', !K.jsonMarke('orte/keller.json', Z, Z.findIndex(z => /"kiste"/.test(z)), Z[Z.findIndex(z => /"kiste"/.test(z))].indexOf('"truhe"') + 2, vorlage));
   const h = K.hilfe('fackel', S[st], vorlage, L, wo); pruef('Marke: Hilfe im Skript', /Feld `fackel`[^]*Buchstabe `f`, Ebene 0, x 8, y 8/.test(h || ''), h);
   const hj = K.hilfe('fackel', '', vorlage, L, { json: 'orte/keller.json', zeile: mz - 1 }); pruef('Marke: Hilfe in der Karte nennt den Block', /start\.abt:\d+ `stelle fackel`/.test(hj || '') && !/#/.test(hj), hj);

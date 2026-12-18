@@ -52,9 +52,8 @@
    "dungeon ${1:name} \"${2:${1:name}}\"",
    "  eingang ${3:eingang}, nord",
    "  bilder ${4|stein,holz,marmor|}",
-   "  ausgang ${5:treppe}",
    "",
-   "  stelle ${6:marke} einmal",
+   "  stelle ${5:feld} einmal",
    "    $0"
   ],
   "description": "eigener Dungeon, Karte in name.json"

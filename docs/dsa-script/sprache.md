@@ -71,7 +71,7 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 | `eingang ebene,x,y, blick` | **Pflicht.** Hier steht die Gruppe nach `dungeon_betreten`. Wie überall in dieser Tabelle: bei nur einer Ebene reicht `x,y` (`eingang 8,9, nord`), und statt der Zahlen geht ein [Feld mit Namen](#felder-mit-namen) |
 | `stelle ebene,x,y` | Block: beim Betreten des Felds, jedes Mal |
 | `stelle ebene,x,y einmal` | Block: nur beim ersten Mal |
-| `ausgang ebene,x,y` | wer das Feld betritt, verlässt den Dungeon und steht wieder dort, wo er ihn betrat |
+| `ausgang ebene,x,y` | wer das Feld betritt, verlässt den Dungeon und steht wieder dort, wo er ihn betrat. Nicht nötig, wenn das Feld in der Karte schon `"art": "ausgang"` hat ([daten.md](daten.md#felder-mit-namen)) |
 | `truhe ebene,x,y` | Block, siehe [Truhen](#truhen) |
 | `kampftext (kampf)` | Block: vor jedem Kampf in diesem Dungeon, `kampf` ist seine Nummer |
 | `schritt` | Block: nach jedem Schritt, auf jedem Feld. Meist reicht `stelle` |

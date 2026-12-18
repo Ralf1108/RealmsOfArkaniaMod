@@ -25,14 +25,13 @@
     "s": "spuren",
     "f": "fackel",
     "k": {"name": "kiste", "art": "truhe"},
-    "t": {"name": "treppe", "art": "treppe_hinauf"},
+    "t": {"name": "treppe", "art": "ausgang"},
     "z": "zeichen",
     "r": "tafel",
     "h": {"name": "schatz", "art": "truhe"},
     "5,2": "spinnen",
     "11,4": "mutter", "11,5": "vor_der_mutter", "11,1": "geheimwand"
   },
-  "tore": [{"feld": "treppe", "bild": "nord"}],
   "türen": [
     {"notiz": "zum Ostflügel: einschlagen mit Körperkraft 15, Schloss und Foramen um 2 erschwert", "feld": [9, 5], "einschlagen": 15, "schloss": 2, "foramen": 2}
   ],

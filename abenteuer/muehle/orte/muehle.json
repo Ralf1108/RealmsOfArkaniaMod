@@ -38,11 +38,11 @@
       "################"
     ]
   ],
+  "felder": {"0,4,15": {"name": "ausgang", "art": "ausgang"}},
   "treppen": [
     {"feld": [0, 1, 2], "bild": "ost", "ziel": [1, 2, 2], "zielblick": "ost"},
     {"feld": [1, 1, 2], "bild": "ost", "ziel": [0, 2, 2], "zielblick": "ost"}
   ],
-  "tore": [{"feld": [0, 4, 15], "bild": "nord"}],
   "türen": [{"feld": [0, 4, 13], "einschlagen": 20, "schloss": 2, "foramen": 2}],
   "kämpfe": [
     {

@@ -44,7 +44,7 @@ Unter `felder` bekommt ein Feld der Karte einen Namen. Links steht entweder ein 
 ```
 
 - Ein Buchstabe ist genau ein Feld. Nicht möglich sind in Dungeons `v`, in Städten `a` bis `d`, denn sie haben schon eine Bedeutung. Mit der Lage braucht das Feld keinen Buchstaben im Plan, etwa für Kampffelder.
-- Dort liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `art` als Wort: `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab` oder `treppe_hinauf`, im Beispiel eine Truhe. Im Plan selbst bleibt jedes Feld ein Zeichen, damit er ein Bild der Karte bleibt.
+- Dort liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `art` als Wort: `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab`, `treppe_hinauf`, `ausgang` oder `ausgang_hinab`, im Beispiel eine Truhe. Ein `ausgang` sieht aus wie eine Treppe hinauf (`ausgang_hinab`: hinab) und führt aus dem Dungeon, dorthin, wo die Gruppe ihn betrat. Mehr braucht es dafür nicht: kein Eintrag in `tore`, keine Zeile im Skript. Das Bild zeigt zum Gang davor. Im Plan selbst bleibt jedes Feld ein Zeichen, damit er ein Bild der Karte bleibt.
 - Namen: kleine Buchstaben, Ziffern und `_`.
 - Im Skript heißt das Feld dann `stelle harun`, siehe [sprache.md](sprache.md#felder-mit-namen). In der JSON-Datei steht der Name überall, wo sonst `[ebene, x, y]` steht: `{"feld": "mutter", "flucht": "vor_der_mutter", ...}`.
 - Bewirkt ein Feld nichts (keine `art`, kein `stelle` oder `truhe` im Skript, kein `"feld"` in der Karte nennt es), meldet die Prüfung einen Hinweis.
@@ -179,9 +179,9 @@ Geprüft wird: Jedes Gebäude grenzt an eine Straße, höchstens 149 Felder mit 
     {"feld": [0, 1, 1], "bild": "ost", "ziel": [1, 2, 1], "zielblick": "ost"},
     {"feld": [1, 1, 1], "bild": "ost", "ziel": [0, 2, 1], "zielblick": "ost"}
   ],
-  "tore": [
-    {"feld": [0, 3, 15], "bild": "nord", "notiz": "Ausgang, das Skript entscheidet"}
-  ],
+  "felder": {
+    "0,3,15": {"name": "ausgang", "art": "ausgang"}
+  },
   "türen": [
     {"feld": [0, 7, 3], "einschlagen": 22, "schloss": 2, "foramen": 2}
   ]
@@ -194,7 +194,7 @@ Geprüft wird: Jedes Gebäude grenzt an eine Straße, höchstens 149 Felder mit 
 | `ebenen` | **Pflicht.** 1 bis 15 Karten, Ebene 0 ist die oberste |
 | `felder` | Namen für Felder, siehe [Felder mit Namen](#felder-mit-namen) |
 | `treppen` | für jedes `v` und `^`, das auf eine andere Ebene führt |
-| `tore` | für jedes `v` und `^`, das nur wie eine Treppe aussieht, zum Beispiel der Ausgang. Was beim Betreten geschieht, bestimmt `ausgang` oder `stelle` im Skript |
+| `tore` | selten nötig: für ein `v` oder `^`, das nur wie eine Treppe aussieht und bei dem das Skript mit `stelle` bestimmt, was geschieht. Der gewöhnliche Ausgang ist ein Feld mit `"art": "ausgang"` unter `felder` |
 | `türen` | verschlossene Türen. Jede Tür ohne Eintrag ist nicht verschlossen |
 | `kämpfe` | siehe [Kämpfe](#kämpfe) |
 

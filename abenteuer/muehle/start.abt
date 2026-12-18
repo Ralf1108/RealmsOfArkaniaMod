@@ -138,7 +138,6 @@ bei weg_gesperrt strasse
 
 dungeon mühle "muehle"
   eingang 0,4,14, nord
-  ausgang 0,4,15
 
   stelle 0,4,9 einmal
     h = erster_held()

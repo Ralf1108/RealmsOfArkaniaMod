@@ -312,8 +312,9 @@ static char karte[16][16][17];
    Links ein Buchstabe, der im Plan steht (darunter liegt ein Gang oder die genannte Art), oder die Lage: Ebene,x,y, in der Stadt x,y.
    Im Plan ist jedes Feld ein Zeichen, damit er ein Bild bleibt. In "art" steht dafür ein Wort. Hieß bis 0.9 "marken" mit "feld" für die Art */
 static const struct { const char *wort, *zeige; char zeichen; } feldwoerter[] = {
-	{ "gang", "gang", '.' }, { "tuer", "tür", 'D' }, { "saeule", "säule", 'B' }, { "truhe", "truhe", 'C' }, { "geheimwand", "geheimwand", 'G' }, { "treppe_hinab", "treppe_hinab", 'v' }, { "treppe_hinauf", "treppe_hinauf", '^' } };
-static struct { char name[64]; int feld, zeile; char wirkt; } marken[200]; static int marken_n;	/* wirkt: setzt im Plan eine Tür, Truhe … */
+	{ "gang", "gang", '.' }, { "tuer", "tür", 'D' }, { "saeule", "säule", 'B' }, { "truhe", "truhe", 'C' }, { "geheimwand", "geheimwand", 'G' }, { "treppe_hinab", "treppe_hinab", 'v' }, { "treppe_hinauf", "treppe_hinauf", '^' },
+	{ "ausgang", "ausgang", '^' }, { "ausgang_hinab", "ausgang_hinab", 'v' } };	/* Treppe, die aus dem Dungeon fuehrt: ohne tore und ohne Zeile im Skript */
+static struct { char name[64]; int feld, zeile; char wirkt; } marken[200]; static int marken_n;	/* wirkt: 1 = setzt im Plan eine Tür, Truhe …, 2 = Ausgang */
 static int lage_lesen(const char *t, int stadt_, int plaene, int *w)	/* "0,5,2", in der Stadt und im Dungeon mit einer Ebene "5,2"; 1 = eine Lage */
 {
 	int n = 0; const char *p = t;
@@ -329,7 +330,7 @@ static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene,
 	marken_n = 0;
 	if ((l = feld(d, "marken", OBJEKT))) fehler(l->zeile, "marken heißt jetzt felder, die Art steht dort in art statt in feld: \"k\": {\"name\": \"kiste\", \"art\": \"truhe\"}");
 	for (k = (l = feld(d, "felder", OBJEKT)) ? l->kind : NULL; k; k = k->weiter) {
-		const char *name, *unten = "gang"; char *p, zeichen[2] = "."; int n = 0, lage[3], ist_lage;
+		const char *name, *unten = "gang"; char *p, zeichen[2] = "."; int n = 0, lage[3], ist_lage, raus_ = 0;
 		if (!strcmp(k->name, "notiz")) continue;
 		ist_lage = lage_lesen(k->name, stadt_, plaene, lage);
 		if (!ist_lage && (strlen(k->name) != 1 || !((k->name[0] >= 'a' && k->name[0] <= 'z') || (k->name[0] >= '0' && k->name[0] <= '9')) || strchr(stadt_ ? "abcd" : "v", k->name[0])))
@@ -339,7 +340,7 @@ static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene,
 			char w[40], liste[200] = ""; size_t f; int gefunden = 0;
 			snprintf(w, sizeof(w), "%s", unten); skript_ohne_umlaute(w);
 			for (f = 0; f < sizeof(feldwoerter) / sizeof(*feldwoerter); f++) if (strchr(erlaubt, feldwoerter[f].zeichen)) {
-				if (!strcmp(w, feldwoerter[f].wort)) { gefunden = 1; zeichen[0] = feldwoerter[f].zeichen; }
+				if (!strcmp(w, feldwoerter[f].wort)) { gefunden = 1; zeichen[0] = feldwoerter[f].zeichen; raus_ = !strncmp(w, "ausgang", 7); }
 				snprintf(liste + strlen(liste), sizeof(liste) - strlen(liste), "%s%s", *liste ? ", " : "", feldwoerter[f].zeige);
 			}
 			if (!gefunden) fehler(k->zeile, "felder: art ist eins dieser Wörter: %s, nicht \"%.40s\"", liste, unten);
@@ -354,14 +355,14 @@ static void marken_einlesen(const struct wert *d, char (*plan_)[17], int plaene,
 			if (unten[0] != '.') *z = unten[0];
 			snprintf(marken[marken_n].name, sizeof(marken[0].name), "%s", name); skript_ohne_umlaute(marken[marken_n].name);
 			marken[marken_n].feld = stadt_ ? lage[1] << 8 | lage[2] : lage[0] << 12 | lage[1] << 8 | lage[2];
-			marken[marken_n].zeile = k->zeile; marken[marken_n].wirkt = unten[0] != '.';
+			marken[marken_n].zeile = k->zeile; marken[marken_n].wirkt = raus_ ? 2 : unten[0] != '.';
 			for (i = 0; i < marken_n; i++) if (!strcmp(marken[i].name, marken[marken_n].name)) fehler(k->zeile, "felder: den Namen %s gibt es schon", name);
 			marken_n++; continue;
 		}
 		for (i = 0; i < plaene; i++) for (y = 0; y < 16; y++) while ((p = strchr(plan_[i * 16 + y], k->name[0]))) {
 			const int x = (int)(p - plan_[i * 16 + y]); *p = unten[0]; if (n++ || marken_n == 200) fehler(k->zeile, "felder: %s steht mehrmals im Plan, ein Buchstabe ist genau ein Feld", k->name);
 			snprintf(marken[marken_n].name, sizeof(marken[0].name), "%s", name); skript_ohne_umlaute(marken[marken_n].name); marken[marken_n].feld = stadt_ ? x << 8 | y : i << 12 | x << 8 | y;
-			marken[marken_n].zeile = k->zeile; marken[marken_n].wirkt = unten[0] != '.';
+			marken[marken_n].zeile = k->zeile; marken[marken_n].wirkt = raus_ ? 2 : unten[0] != '.';
 			for (i = 0; i < marken_n; i++) if (!strcmp(marken[i].name, marken[marken_n].name)) fehler(k->zeile, "felder: den Namen %s gibt es schon", name);
 			i = marken[marken_n++].feld >> 12; if (stadt_) i = 0;
 		}
@@ -427,6 +428,7 @@ static int tuerwert(const struct wert *t, const char *name)
 	return 127;
 }
 
+static const int schritt4[4][2] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };	/* nord, ost, sued, west */
 static void dungeon(const struct wert *d, const char *name)
 {
 	static const char *const boden = "#.DBCG"; static const uint8_t bodenwert[] = { 0xf0, 0x01, 0x11, 0x70, 0x80, 0xa0 };	/* Bit 0: beleuchtet */
@@ -444,9 +446,15 @@ static void dungeon(const struct wert *d, const char *name)
 		for (f.y = 0; f.y < 16; f.y++) for (f.x = 0; f.x < 16; f.x++) {
 			const char c = zeichen(f); const char *const b = strchr(boden, c);
 			if (c == 'v' || c == '^') {
-				const struct wert *const t = eintrag(treppen, f), *const u = eintrag(tore, f);
-				if (!t == !u) fehler(planzeile(k, f.y), "Ebene %d, Feld %d,%d: eine Treppe braucht genau einen Eintrag in treppen oder tore", f.e, f.x, f.y);
-				raus(&dng, (c == 'v' ? 0x30 : 0x40) | blick(t ? t : u, "bild"));
+				const struct wert *const t = eintrag(treppen, f), *const u = eintrag(tore, f); int a = 0, i, b = -1;
+				for (i = 0; i < marken_n; i++) if (marken[i].wirkt == 2 && marken[i].feld == (f.e << 12 | f.x << 8 | f.y)) a = 1;
+				if (a && t) fehler(t->zeile, "Ebene %d, Feld %d,%d ist in felder ein Ausgang und führt aus dem Dungeon. Eine Treppe zu einer anderen Ebene hat die art treppe_hinauf oder treppe_hinab", f.e, f.x, f.y);
+				if (!a && !t == !u) fehler(planzeile(k, f.y), "Ebene %d, Feld %d,%d: eine Treppe braucht einen Eintrag in treppen (zu einer anderen Ebene) oder in felder die art ausgang (hinaus)", f.e, f.x, f.y);
+				if (a && !u) {	/* das Bild zeigt zum Gang davor */
+					for (i = 0; i < 4 && b < 0; i++) { const int x = f.x + schritt4[i][0], y = f.y + schritt4[i][1]; if (x >= 0 && x < 16 && y >= 0 && y < 16 && karte[f.e][y][x] != '#') b = i; }
+					if (b < 0) fehler(planzeile(k, f.y), "Ebene %d, Feld %d,%d: der Ausgang ist eingemauert, neben ihm liegt kein Gang", f.e, f.x, f.y);
+				} else b = blick(t ? t : u, "bild");
+				raus(&dng, (c == 'v' ? 0x30 : 0x40) | b);
 			} else if (b) raus(&dng, bodenwert[b - boden]);
 			else fehler(planzeile(k, f.y), "Ebene %d, Feld %d,%d: das Zeichen %c gibt es nicht. Möglich: # . D v ^ B C G", f.e, f.x, f.y, c);
 			if (c == 'D') {	/* auch ohne Angaben noetig, sonst laesst sich die Tuer nicht oeffnen */
@@ -624,7 +632,7 @@ const char *daten_marken(const char *ordner, const char *name, const char *ort)
 	if (!feld(w, "marken", OBJEKT) && !feld(w, "felder", OBJEKT)) { weg(w); free(t); return NULL; }	/* marken: meldet marken_einlesen() */
 	if ((l = feld(w, "plan", LISTE))) { plan16(l, plan); marken_einlesen(w, plan, 1, 1, "."); }
 	else { l = muss(w, "ebenen", LISTE); if (l->anzahl > 15) fehler(l->zeile, "ebenen"); for (k = l->kind; k; k = k->weiter) plan16(k, karte[n++]); marken_einlesen(w, &karte[0][0], n, 0, ".DBCGv^"); }
-	for (i = 0; i < marken_n; i++) skript_marke(ort, marken[i].name, marken[i].feld, datei, marken[i].zeile, marken[i].wirkt || genannt(w, marken[i].name));
+	for (i = 0; i < marken_n; i++) skript_marke(ort, marken[i].name, marken[i].feld, datei, marken[i].zeile, marken[i].wirkt ? marken[i].wirkt : genannt(w, marken[i].name));
 	weg(w); free(t); return NULL;
 }
 /* eigene Gegenstandsbilder: erst nach dem Skript, denn erst dann sind die Gegenstaende bekannt */

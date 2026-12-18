@@ -235,9 +235,9 @@ const FAELLE = [
   ['Stadtbilder fremde Datei', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HAUS.NVF': '' } }, H + 'satz/HAUS.NVF: gehört zu keinem Bild einer Stadt'],
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
-  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"ap": 10,', '"ap": 10, "kampfplatz": "kampfplätze.land_frei",'), F + 'keller.json, Zeile 40: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
-  ['Tür einschlagen über 127', V('keller.json', '"einschlagen": 15', '"einschlagen": 200'), H + 'keller.json, Zeile 37: Tür: einschlagen 200, das Spiel rechnet höchstens mit 127 und nimmt 127. So viel Körperkraft haben zwei Helden nie, einschlagen geht also nicht'],
-  ['Tür schloss über 127', V('keller.json', '"schloss": 2', '"schloss": 128'), H + 'keller.json, Zeile 37: Tür: schloss 128, das Spiel rechnet höchstens mit 127 und nimmt 127. Die Probe gelingt dann fast nie'],
+  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"ap": 10,', '"ap": 10, "kampfplatz": "kampfplätze.land_frei",'), F + 'keller.json, Zeile 39: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
+  ['Tür einschlagen über 127', V('keller.json', '"einschlagen": 15', '"einschlagen": 200'), H + 'keller.json, Zeile 36: Tür: einschlagen 200, das Spiel rechnet höchstens mit 127 und nimmt 127. So viel Körperkraft haben zwei Helden nie, einschlagen geht also nicht'],
+  ['Tür schloss über 127', V('keller.json', '"schloss": 2', '"schloss": 128'), H + 'keller.json, Zeile 36: Tür: schloss 128, das Spiel rechnet höchstens mit 127 und nimmt 127. Die Probe gelingt dann fast nie'],
   ['zwanzig Wölfe', V('keller.json', '["monster.höhlenspinne_stufe_1", "monster.höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('monster.grimwolf_stufe_1'))), GUT],
   // eigene Monster
   ['eigenes Monster im Kampf', { ...V('start.abt', 'dungeon keller "keller"', 'monster riesenspinne namen.witwe_alruna\n  wie monster.höhlenspinne_stufe_1\n  le 4W6+10\n  at 12\n  tp 2W6\n  genus weiblich\n\ndungeon keller "keller"'), neu: { 'keller.json': fs.readFileSync(WURZEL + '/abenteuer/vorlage/orte/keller.json', 'utf8').replace('["monster.höhlenspinne_stufe_1", "monster.höhlenspinne_stufe_1"]', '["monster.riesenspinne", "monster.höhlenspinne_stufe_1"]') } }, GUT],
@@ -277,6 +277,9 @@ const FAELLE = [
   ['Kampf: flucht weiter weg mit Blick', V('keller.json', '"flucht": "vor_der_mutter",', '"flucht": [8, 8], "fluchtblick": "nord",'), 'das Feld vor_der_mutter bewirkt nichts'],
   ['zurück 1 im Gebäude', V('start.abt', '        bleibt_draußen', '        zurück 1'), 'im Gebäude steht zurück ohne Wert: die Gruppe geht hinein. Soll sie vor dem Haus bleiben, heißt die Zeile bleibt_draußen'],
   ['bleibt_draußen außerhalb', V('start.abt', 'bei neues_spiel\n', 'bei neues_spiel\n  bleibt_draußen\n'), 'bleibt_draußen gibt es nur in einem Block gebäude'],
+  ['Ausgang mit Treppe zugleich', V('keller.json', '"türen": [', '"treppen": [{"feld": "treppe", "bild": "nord", "ziel": [8, 9], "zielblick": "nord"}],\n  "türen": ['), 'ist in felder ein Ausgang und führt aus dem Dungeon'],
+  ['Treppe ohne Eintrag', V('keller.json', '"art": "ausgang"}', '"art": "treppe_hinauf"}'), 'eine Treppe braucht einen Eintrag in treppen (zu einer anderen Ebene) oder in felder die art ausgang (hinaus)'],
+  ['Ausgang und Zeile ausgang', V('start.abt', '  bilder stein\n', '  bilder stein\n  ausgang treppe\n'), GUT],
   ['Kampfplatz unbekannt', V('keller.json', '"kampfplätze.dungeon_gewölbe"', '"kampfplätze.keller"'), 'kampfplatz "kampfplätze.keller" gibt es nicht. Möglich: eine Nummer von 1 bis 251 oder ein Name mit kampfplätze. davor'],
   ['Kampfplatz als Nummer', V('keller.json', '"kampfplätze.dungeon_gewölbe"', '127'), GUT], ['Kampfplatz 0', V('keller.json', '"kampfplätze.dungeon_gewölbe"', '0'), 'kampfplatz: 1 bis 251 oder ein Name wie kampfplätze.dungeon_raum'],
   ['Gegner ohne Gruppe', V('keller.json', '"gegner": ["monster.spinnenmutter"]', '"gegner": ["spinnenmutter"]'), 'monster: "spinnenmutter" heißt wie im Skript "monster.spinnenmutter"'],
@@ -285,7 +288,7 @@ const FAELLE = [
   ['Monster ohne Kampf', V('keller.json', '"gegner": ["monster.spinnenmutter"]', '"gegner": ["monster.höhlenspinne_stufe_1"]'), 'kämpft nirgends: kein Kampf nennt es'],
   ['marken heißt jetzt felder', V('keller.json', '"felder": {', '"marken": {'), 'marken heißt jetzt felder, die Art steht dort in art statt in feld'],
   ['Feld mit Lage in der Stadt', V('dorf.json', '"felder": {', '"felder": {\n    "3,4": "markt",'), 'das Feld markt bewirkt nichts'],
-  ['art als Zeichen', V('keller.json', '"art": "truhe"', '"art": "C"'), 'felder: art ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, nicht "C"'],
+  ['art als Zeichen', V('keller.json', '"art": "truhe"', '"art": "C"'), 'felder: art ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, ausgang, ausgang_hinab, nicht "C"'],
   ['Kampf ungenutzt', { ...G(start), neu: { 'kaempfe.json': fs.readFileSync(path.join(WURZEL, 'docs/dsa-script/daten.md'), 'utf8').match(/```json\n(\{\s*"kämpfe"[\s\S]*?)```/)[1].replace('"nummer": 24', '"nummer": 25') } }, H + 'kaempfe.json, Zeile 3: Kampf 25 hat kein feld, und das Skript beginnt ihn nie'],
 ];
 export function pruefung() {

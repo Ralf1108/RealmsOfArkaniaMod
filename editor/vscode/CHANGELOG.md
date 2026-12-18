@@ -9,6 +9,7 @@
 - **Bruch: in `tests.json` heißt `"pruefe"` jetzt `"prüfe"`.** Das Werkzeug sagt es beim Durchspielen.
 - **Bruch: Gegner und Beute in den Karten heißen wie im Skript,** mit der Gruppe davor: `"gegner": ["monster.oger"]`, `"beute": ["gegenstände.heiltrank"]`. Die Prüfung nennt bei der alten Form den neuen Namen.
 - **Bruch: `bleibt_draußen` statt `zurück 1` im Block `gebäude`.** Bei Gebäuden der Art `sonder` steht am Ende nichts mehr, die Gruppe bleibt dort von selbst draußen, und `"nummer"` braucht es nicht mehr.
+- Ausgang eines Dungeons mit einem Eintrag: `"t": {"name": "treppe", "art": "ausgang"}` unter `felder`. `tore` und die Zeile `ausgang` im Skript braucht es dafür nicht mehr, sie gehen weiter.
 - `kampfplatz` ist freiwillig und geht mit Namen: `"kampfplatz": "kampfplätze.dungeon_gewölbe"`, mit Vorschlägen und Hilfe. Ohne Angabe nimmt das Spiel im Dungeon einen Raum, sonst Gelände.
 - Kampf im Dungeon: `flucht` und `fluchtblick` sind freiwillig. Ohne `flucht` flieht die Gruppe auf das Feld, von dem sie kam. `fluchtblick` braucht nur, wer ein Feld nennt, das kein Nachbarfeld des Kampfs ist.
 

@@ -834,7 +834,8 @@ const KARTENZEICHEN = {
   stadt: { '.': 'Straße, nur hier kann man gehen', ',': 'Wiese', '~': 'Wasser', a: 'Wohnhaus, Form 1', b: 'Wohnhaus, Form 2', c: 'Wohnhaus, Form 3', d: 'Wohnhaus, Form 4' },
 };
 // "art" unter "felder": ein Wort statt des Zeichens (Nativ/abenteuer/daten.c: feldwoerter)
-const FELDWOERTER = { gang: '.', tür: 'D', säule: 'B', truhe: 'C', geheimwand: 'G', treppe_hinab: 'v', treppe_hinauf: '^' };
+const FELDWOERTER = { gang: '.', tür: 'D', säule: 'B', truhe: 'C', geheimwand: 'G', treppe_hinab: 'v', treppe_hinauf: '^', ausgang: '^', ausgang_hinab: 'v' };
+const AUSGANG = 'Ausgang: sieht aus wie eine Treppe und führt aus dem Dungeon, dorthin, wo die Gruppe ihn betrat. Braucht keinen Eintrag unter `tore` und keine Zeile im Skript';   // art ausgang, ausgang_hinab
 function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte ab 0 -> Markdown oder null
   const text = zeilen.join('\n'), dungeon = /"ebenen"\s*:/.test(text), stadt = !dungeon && /"plan"\s*:/.test(text); if (!dungeon && !stadt) return null;
   const Z = KARTENZEICHEN[dungeon ? 'dungeon' : 'stadt'], z = zeilen[nr];
@@ -850,7 +851,7 @@ function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte 
   };
   // "art": "truhe" unter "felder"
   const fm = /"art"\s*:\s*"([^"\\]*)"/.exec(z), fw = fm && FELDWOERTER[fm[1].replace('tuer', 'tür').replace('saeule', 'säule')];
-  if (fw && spalte >= fm.index && spalte <= fm.index + fm[0].length && /"felder"/.test(zeilen.slice(0, nr + 1).join('\n').slice(-4000))) return `\`${fm[1]}\`: ${Z[fw]}.\n\nDas Feld wird im Spiel dazu, im Plan steht weiter sein Buchstabe. Ohne Namen schreibt man im Plan \`${fw}\``;
+  if (fw && spalte >= fm.index && spalte <= fm.index + fm[0].length && /"felder"/.test(zeilen.slice(0, nr + 1).join('\n').slice(-4000))) return `\`${fm[1]}\`: ${/^ausgang/.test(fm[1]) ? AUSGANG : Z[fw]}.\n\nDas Feld wird im Spiel dazu, im Plan steht weiter sein Buchstabe. Ohne Namen schreibt man im Plan \`${fw}\``;
   // eine Zeile der Karte: nur Text in Anführungszeichen, darüber "plan" oder "ebenen"
   const r = /^(\s*)"([^"\\]*)"\s*,?\s*$/.exec(z); if (!r) return null;
   const x = spalte - r[1].length - 1; if (x < 0 || x >= r[2].length) return null;
@@ -880,7 +881,7 @@ function jsonVorschlaege(zeilen, nr, spalte, info, L) {   // zeilen der Datei, n
   const gruppe = g => L.namen[g].filter(x => !x[2] && x[0] !== 'kein').map(x => x[0]);
   if (/^(blick|zielblick|fluchtblick|tuer|bild)$/.test(schluessel)) return werte(JSONWERTE.richtung, 'Richtung');
   if (schluessel === 'art' && k && zeilen.some(z => /"ebenen"\s*:/.test(z)) && zeilen.slice(0, nr + 1).reverse().find(z => /"(felder|tore|treppen|tueren|türen|kaempfe|kämpfe)"\s*:/.test(z))?.includes('felder'))   // "art" unter "felder" im Dungeon: was dort liegt
-    return { teil: m[1], liste: Object.entries(FELDWOERTER).map(([w, c]) => ({ label: w, art: 'name', detail: KARTENZEICHEN.dungeon[c].split(/[.,:]/)[0], doku: `${KARTENZEICHEN.dungeon[c]}.\n\nDas Feld wird im Spiel dazu, im Plan steht weiter sein Buchstabe. Ohne Namen schreibt man im Plan \`${c}\`` })) };
+    return { teil: m[1], liste: Object.entries(FELDWOERTER).map(([w, c]) => ({ label: w, art: 'name', detail: (/^ausgang/.test(w) ? AUSGANG : KARTENZEICHEN.dungeon[c]).split(/[.,:]/)[0], doku: `${/^ausgang/.test(w) ? AUSGANG : KARTENZEICHEN.dungeon[c]}.\n\nDas Feld wird im Spiel dazu, im Plan steht weiter sein Buchstabe. Ohne Namen schreibt man im Plan \`${c}\`` })) };
   if (schluessel === 'gott') return werte(JSONWERTE.goetter, 'Gott');
   // Gegner und Beute heißen wie im Skript, mit der Gruppe davor
   const monster = () => werte([...gruppe('monster'), ...info.eigene.filter(e => e.art === 'monster').map(e => e.name)].map(n => 'monster.' + n), 'Monster');

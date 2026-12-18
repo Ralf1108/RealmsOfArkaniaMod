@@ -1054,6 +1054,16 @@ static void dungeon_block(void)
 		} else if (nimm("abblenden")) { k.abblenden = 1; zeilenende(); }
 		else fehler("in einem Dungeon gibt es nur eingang, ausgang, bilder, abblenden, schritt, stelle, truhe und kampftext, nicht %s", tok_text);
 	}
+	{	/* Felder der Karte mit art ausgang: wie die Zeile ausgang, wenn das Skript auf dem Feld nichts eigenes hat */
+		const char *const n = eigenname(d, 1); const size_t l = strlen(n); int i, j;
+		for (i = 0; l && i < konstante_n; i++) if (konstanten[i].art == 'f' && konstanten[i].wirkt == 2 && !strncmp(konstanten[i].name, n, l) && konstanten[i].name[l] == '.') {
+			const int schluessel = d << 16 | (int)konstanten[i].wert; int e;
+			for (j = 0; j < eintrag_n && !(eintraege[j].art == EV_dungeon_stelle && eintraege[j].schluessel == schluessel); j++) { }
+			if (j < eintrag_n) continue;
+			e = eintrag_neu(EV_dungeon_stelle, schluessel, 0); eigene_dungeons[d].stellen = 1;
+			eintraege[e].start = code_n; schreib(OP_ZEILE); schreib(zeile); schreib(OP_BEFEHL); schreib(suche_befehl("dungeon_verlassen")); schreib(0); schreib(OP_ZURUECK);
+		}
+	}
 	blockende(); if (eingang) { dungeons = groesser(dungeons, dungeon_n, sizeof(*dungeons)); dungeons[dungeon_n++] = k; }
 }
 static void variable_neu(char *name, int groesse, int anzahl, int sichern, int mit_namen)	/* sichern: 0 nein, 1 Merker, 2 Inhalt einer Truhe. mit_namen 0 = das Skript sieht sie nicht */
