@@ -170,7 +170,7 @@ truhe_schlüssel = *truhe_schluessel > - | Schlüssel an der laufenden Truhe ver
 !falle_stein = chest_petrified > - | Versteinerung
 
 ## Kampf
-kampf = do_fight z > z | beginnt den Kampf mit dieser Nummer und liefert, wie er ausging: kampfausgang.gewonnen, kampfausgang.verloren oder kampfausgang.geflohen. Immer damit vergleichen: wenn kampf(2) = kampfausgang.gewonnen (nummer)
+kampf = do_fight z > z | beginnt den Kampf mit dieser Nummer und liefert, wie er ausging: kampfausgang.gewonnen, kampfausgang.verloren, kampfausgang.geflohen oder kampfausgang.abgebrochen. Immer damit vergleichen: wenn kampf(2) = kampfausgang.gewonnen (nummer)
 gegner_zahl = FIG_count_active_enemies > z | kämpfende Gegner
 !helden_im_kampf = AFIG_count_heroes z > z | (art)
 !waffe_fernkampf = FIG_weapon_gfx_id_ranged h > z | Bildnummer der Fernwaffe, -1 = keine (held)
@@ -560,6 +560,7 @@ musikstücke.abspann = 307
 kampfausgang.gewonnen = 0
 kampfausgang.verloren = 1
 kampfausgang.geflohen = 2
+kampfausgang.abgebrochen = 4
 rastplätze.einfach = 0
 rastplätze.jagd = 1
 rastplätze.kräuter = 2

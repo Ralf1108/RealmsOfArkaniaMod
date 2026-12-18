@@ -112,7 +112,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
-| `kampf(nummer)` | Zahl | beginnt den Kampf mit dieser Nummer und liefert, wie er ausging: kampfausgang.gewonnen, kampfausgang.verloren oder kampfausgang.geflohen. Immer damit vergleichen: wenn kampf(2) = kampfausgang.gewonnen |
+| `kampf(nummer)` | Zahl | beginnt den Kampf mit dieser Nummer und liefert, wie er ausging: kampfausgang.gewonnen, kampfausgang.verloren, kampfausgang.geflohen oder kampfausgang.abgebrochen. Immer damit vergleichen: wenn kampf(2) = kampfausgang.gewonnen |
 | `gegner_zahl()` | Zahl | kämpfende Gegner |
 
 ## Dungeon

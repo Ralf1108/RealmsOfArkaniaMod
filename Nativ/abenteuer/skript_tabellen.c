@@ -1756,6 +1756,7 @@ const struct skript_name skript_namen[] = {
 	{ "kampfaktionen.use_item", FIG_ACTION_USE_ITEM, 1 },
 	{ "kampfaktionen.use_other_item", FIG_ACTION_USE_OTHER_ITEM, 1 },
 	{ "kampfaktionen.wait", FIG_ACTION_WAIT, 1 },
+	{ "kampfausgang.abgebrochen", 4 /* kampfausgang.abgebrochen */, 0 },
 	{ "kampfausgang.geflohen", 2 /* kampfausgang.geflohen */, 0 },
 	{ "kampfausgang.gewonnen", 0 /* kampfausgang.gewonnen */, 0 },
 	{ "kampfausgang.verloren", 1 /* kampfausgang.verloren */, 0 },

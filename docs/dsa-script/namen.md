@@ -80,7 +80,7 @@ Was hinter einem Namen steckt (Probe eines Talents, Wirkung eines Zaubers, Werte
 
 ## kampfausgang
 
-`kampfausgang.gewonnen` 0, `kampfausgang.verloren` 1, `kampfausgang.geflohen` 2
+`kampfausgang.gewonnen` 0, `kampfausgang.verloren` 1, `kampfausgang.geflohen` 2, `kampfausgang.abgebrochen` 4
 
 ## rastplätze
 

@@ -2089,7 +2089,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "beginnt den Kampf mit dieser Nummer und liefert, wie er ausging: kampfausgang.gewonnen, kampfausgang.verloren oder kampfausgang.geflohen. Immer damit vergleichen: wenn kampf(2) = kampfausgang.gewonnen",
+"text": "beginnt den Kampf mit dieser Nummer und liefert, wie er ausging: kampfausgang.gewonnen, kampfausgang.verloren, kampfausgang.geflohen oder kampfausgang.abgebrochen. Immer damit vergleichen: wenn kampf(2) = kampfausgang.gewonnen",
 "gruppe": "Kampf"
 },
 {
@@ -12399,6 +12399,11 @@ false
 "geflohen",
 2,
 false
+],
+[
+"abgebrochen",
+4,
+false
 ]
 ],
 "rastplätze": [
@@ -14360,6 +14365,10 @@ false
 "geflohen": {
 "text": "Ergebnis von `kampf()`: die Gruppe ist geflohen. Die Gegner stehen beim nächsten Mal wieder da.",
 "nutzen": "`wenn kampf(2) = kampfausgang.geflohen`"
+},
+"abgebrochen": {
+"text": "Ergebnis von `kampf()`: der Kampf endete, weil der Spieler das Spiel verlassen oder einen Spielstand geladen hat. Danach läuft das Skript nicht sinnvoll weiter, darum selten gebraucht.",
+"nutzen": "`wenn kampf(2) = kampfausgang.abgebrochen`"
 }
 },
 "kampfplaetze": {

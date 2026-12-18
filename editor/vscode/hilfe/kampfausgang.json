@@ -1,5 +1,6 @@
 {
   "gewonnen": { "text": "Ergebnis von `kampf()`: alle Gegner sind besiegt oder geflohen.", "nutzen": "`wenn kampf(2) = kampfausgang.gewonnen`" },
   "verloren": { "text": "Ergebnis von `kampf()`: die Gruppe hat verloren. Sind alle Helden tot, endet das Spiel schon vorher.", "nutzen": "`wenn kampf(2) = kampfausgang.verloren`" },
-  "geflohen": { "text": "Ergebnis von `kampf()`: die Gruppe ist geflohen. Die Gegner stehen beim nächsten Mal wieder da.", "nutzen": "`wenn kampf(2) = kampfausgang.geflohen`" }
+  "geflohen": { "text": "Ergebnis von `kampf()`: die Gruppe ist geflohen. Die Gegner stehen beim nächsten Mal wieder da.", "nutzen": "`wenn kampf(2) = kampfausgang.geflohen`" },
+  "abgebrochen": { "text": "Ergebnis von `kampf()`: der Kampf endete, weil der Spieler das Spiel verlassen oder einen Spielstand geladen hat. Danach läuft das Skript nicht sinnvoll weiter, darum selten gebraucht.", "nutzen": "`wenn kampf(2) = kampfausgang.abgebrochen`" }
 }
