@@ -13,8 +13,8 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent.parent / "src"
 ABENTEUER = {f"{i:03d}" for i in (*range(68, 74), *range(77, 92), *range(109, 119))}
 
-KONSTANTEN = re.compile(r"\b((?:TOWN_ID|DUNGEON_ID|FIGHT_ID|INFORMER_ID|LROUTE_ID|SEA_ROUTE_ID)_(?!NONE\b|_END\b)\w+"
-                        r"|NPC_(?:NARIELL|HARIKA|CURIAN|ARDORA|GARSVIK|ERWO)|MONSTER_ID_(?!NONE\b|_END\b)\w+)")
+KONSTANTEN = re.compile(r"\b((?:TOWN_ID|DUNGEON_ID|FIGHT_ID|INFORMER_ID|LROUTE_ID|SEA_ROUTE_ID)_(?!NONE\b|_)\w+"
+                        r"|NPC_(?:NARIELL|HARIKA|CURIAN|ARDORA|GARSVIK|ERWO)|MONSTER_ID_(?!NONE\b|_)\w+)")
 MERKER = re.compile(r"\b(gs_(?:dng\d\d|tevent\d|teventu|daspota|quest_|unicorn|swafnild|olvir|tiomar|treasure_maps|find_hyggelik"
                     r"|got_main_quest|orcdocument|debtbook|deathtrap|drug_timer|academy)\w*)")
 

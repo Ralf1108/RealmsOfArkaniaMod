@@ -136,6 +136,7 @@ Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteue
 | `text(nummer)` | Text | Text aus der geladenen Ortsdatei |
 | `text2(nummer)` | Text | Text aus der zweiten geladenen Datei |
 | `spieltext(nummer)` | Text | Text aus TEXT.LTX |
+| `landweg()` | Zahl | Landweg, auf dem die Gruppe gerade reist, landwege.*, 0 = keiner |
 | `meldung_held(vorlage)` |  | Textfenster, setzt den ersten handlungsfähigen Helden für %s ein |
 | `ortszeile(text)` |  | Text in die Zeile unter dem Bild |
 | `frage_n(frage, anzahl, antworten ...)` | Zahl | wie frage, zeigt nur die ersten antworten |

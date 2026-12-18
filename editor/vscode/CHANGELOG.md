@@ -1,5 +1,9 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht veröffentlicht
+
+- Neu für `nutzt intern`: `landweg()` liefert den Landweg, auf dem die Gruppe reist (`landwege.*`, 0 = keiner). Die Schicksalsklinge entscheidet damit selbst, dass Ereignis 71 auf Oberorken–Felsteyn der Kräuterplatz ist. Das Basissystem kennt keinen Ort, Kampf, Weg oder Monster des Abenteuers mehr.
+
 ## 0.7.0 (18.12.2026)
 
 Die Sprache ist durchgesehen und an sieben Stellen einfacher und einheitlicher. Eigene Abenteuer aus 0.6.5 müssen umgestellt werden, siehe die Punkte mit **Bruch**. Die Prüfung nennt bei jeder alten Form die neue.

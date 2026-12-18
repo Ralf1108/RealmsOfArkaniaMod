@@ -38,6 +38,7 @@
 #define TXT0(i) (w[i] ? skript_text(w[i]) : NULL)
 
 /* ---------- Text und Fragen ---------- */
+B(landweg) { (void)n; (void)w; return gs_travel_route_ptr ? (int32_t)(gs_travel_route_ptr - g_land_routes) + 1 : 0; }
 B(text) { return skript_text_neu(get_tx(w[0])); }
 B(text2) { return skript_text_neu(get_tx2(w[0])); }
 B(spieltext) { return skript_text_neu(get_ttx(w[0])); }

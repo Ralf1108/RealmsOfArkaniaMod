@@ -14,6 +14,7 @@
 !text = *text z > t | Text aus der geladenen Ortsdatei (nummer)
 !text2 = *text2 z > t | Text aus der zweiten geladenen Datei (nummer)
 !spieltext = *spieltext z > t | Text aus TEXT.LTX (nummer)
+!landweg = *landweg > z | Landweg, auf dem die Gruppe gerade reist, landwege.*, 0 = keiner
 entfällt = *entfaellt t > - | nur in umstellung: diesen Namen aus der alten Version braucht das Abenteuer nicht mehr, die Prüfung meldet seinen Verlust nicht (name)
 alter_wert = *alter_wert t?z > z | nur in umstellung: Wert eines Merkers im alten Spielstand, auch wenn es ihn nicht mehr gibt, sonst 0 (name, platz)
 format = *format t* > t | setzt Werte der Reihe nach in %s und %d ein (vorlage, werte ...)

@@ -43,17 +43,8 @@
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
 #include "welt.h"
-#if FIX_0464
-/* Fix 464: Auf der Karte des Originals steht Ereignis 71 (Monolith am Thossel) auch auf Oberorken <-> Felsteyn. Dort ist es
- * der Kraeuterplatz am Hjaldorval, das Abenteuer bekommt ihn als eigenes Ereignis 146 */
-static signed int fix_0464_ereignis(const signed int nr)
-{
-	return nr == 71 && !welt_da() && gs_travel_route_ptr == &g_land_routes[LROUTE_ID_OBERORKE_FELSTEYN - 1] ? 146 : nr;
-}
-#define REISEEREIGNIS(nr) g_abenteuer.reiseereignis(fix_0464_ereignis(nr))
-#else
+/* Fix 464 (Kraeuterplatz statt Monolith auf Oberorken <-> Felsteyn) entscheidet das Abenteuer: es kennt den Weg */
 #define REISEEREIGNIS(nr) g_abenteuer.reiseereignis(nr)
-#endif
 #endif
 
 signed char g_traveling = 0; // ds:0xa842

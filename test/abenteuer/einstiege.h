@@ -87,7 +87,7 @@ static int einstieg(int art, int a, int b, int vorbereiten)
 		if (vorbereiten) { im_dungeon(a, b); if (!truhe_auf(a, DNG_POS(gs_dungeon_level, gs_x, gs_y))) return 0; if (wuerfel(2)) g_dng_map[b & 255] |= 2; else g_dng_map[b & 255] &= ~2; }
 		else loot_special_chest(0);
 		break;
-	case E_REISE: if (vorbereiten) { in_ort(1); gs_town_id = 0; gs_show_travel_map = 1; } else g_abenteuer.reiseereignis(a); break;
+	case E_REISE: if (vorbereiten) { in_ort(1); gs_town_id = 0; gs_show_travel_map = 1; if (b > 0) gs_travel_route_ptr = &g_land_routes[b - 1]; } else g_abenteuer.reiseereignis(a); break;	/* b: Landweg, 0 = keiner */
 	case E_GEBAEUDE: if (vorbereiten) { in_ort(a); gs_town_loc_type = LOCTYPE_SPECIAL; gs_town_typeindex = b; } else do_special_buildings(); break;
 	case E_AUSKUNFT: if (vorbereiten) { in_ort(1); gs_town_loc_type = LOCTYPE_INFORMER; gs_town_typeindex = a; } else do_informer(); break;
 	case E_GESPRAECH: if (vorbereiten) in_ort(1); else do_talk(a, b); break;

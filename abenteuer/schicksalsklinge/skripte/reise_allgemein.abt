@@ -338,6 +338,8 @@ bei reiseereignis 92
 
 # Läuft um jedes Reiseereignis herum
 bei reiseereignis (nummer)
+  wenn nummer = 71 und landweg() = landwege.oberorke_felsteyn     # Fix 464: dort fließt der Hjaldorval, es ist der Kräuterplatz
+    nummer = 146
   TRV_load_textfile nummer
   breite_davor = textbreite
   bild_x_davor = bild_x

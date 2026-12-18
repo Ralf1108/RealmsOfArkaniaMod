@@ -51,7 +51,7 @@ Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md
 
 **Vermutung:** Auf Oberorken–Felsteyn sollte der Kräuterplatz stehen. Dafür spricht: Im Quelltext liegt die Funktion genau zwischen Ereignis 71 und 72, und 72 folgt auf demselben Weg bei Meile 12. Belegt ist das nicht.
 
-**Behebung:** `tevent_071` prüft den Weg und ruft auf Oberorken–Felsteyn den Kräuterplatz. Die Tabelle bleibt, denn der Port lädt sie aus der EXE. Bei uns zusätzlich: Auf der Karte des Originals gibt `seg094.c` dem Abenteuer dafür die eigene Nummer 146 (`fix_0464_ereignis`). Im Skript ist das `bei reiseereignis 146` in `reise_067_077.abt`, Texte aus `FEATURE4.LTX` (`TRV_load_textfile`). Die C-Schicksalsklinge macht aus 146 wieder 71 auf diesem Weg.
+**Behebung:** `tevent_071` prüft den Weg und ruft auf Oberorken–Felsteyn den Kräuterplatz. Die Tabelle bleibt, denn der Port lädt sie aus der EXE. Im Skript prüft der allgemeine Block `bei reiseereignis` in `reise_allgemein.abt` mit `landweg()` den Weg und macht aus 71 die eigene Nummer 146 (`bei reiseereignis 146` in `reise_067_077.abt`, Texte aus `FEATURE4.LTX`). Das Basissystem kennt den Sonderfall nicht.
 
 **Gefunden** hat es der Hinweis „die Funktion … wird nie aufgerufen“ von `abenteuer/pruefen.mjs`.
 

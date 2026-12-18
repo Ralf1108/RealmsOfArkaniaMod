@@ -44,6 +44,18 @@
 "gruppe": "Text und Fragen"
 },
 {
+"name": "landweg",
+"ab": "0.9",
+"bis": "",
+"intern": true,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "Landweg, auf dem die Gruppe gerade reist, landwege.*, 0 = keiner",
+"gruppe": "Text und Fragen"
+},
+{
 "name": "entfällt",
 "ab": "0.9",
 "bis": "",

@@ -779,7 +779,7 @@ static void sk_gespraech_schritt(int gespraech, int person, int zustand)
 static void sk_reiseereignis(int nummer)
 {
 #if FIX_0464
-	if (nummer == 146) { gs_travel_route_ptr = &g_land_routes[LROUTE_ID_OBERORKE_FELSTEYN - 1]; nummer = 71; }	/* Kraeuterplatz: kommt nur auf diesem Weg */
+	if (nummer == 146) { gs_travel_route_ptr = &g_land_routes[LROUTE_ID_OBERORKE_FELSTEYN - 1]; nummer = 71; }	/* Kraeuterplatz als eigene Nummer, wie im Skript. Auf dem Weg selbst prueft tevent_071 (seg112.c) */
 #endif
 	TRV_event(nummer);
 }
