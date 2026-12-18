@@ -100,6 +100,7 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 ## Weiterlesen
 
+- **Wie das Projekt entstand:** [die Geschichte in zwölf Bildern](docs/story.md)
 - **Kurz und für Einsteiger:** [das Wiki](https://github.com/Ralf1108/Schicksalsschmiede/wiki), Schritt für Schritt mit Bildern
 - **Fragen, Ideen, eigene Abenteuer vorstellen:** [Diskussionen](https://github.com/Ralf1108/Schicksalsschmiede/discussions). **Fehler melden:** [Issues](https://github.com/Ralf1108/Schicksalsschmiede/issues)
 - **Abenteuer schreiben:** [Anleitung zu DSA Script](docs/dsa-script/README.md)
