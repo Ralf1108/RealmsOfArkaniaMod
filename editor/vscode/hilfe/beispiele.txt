@@ -267,7 +267,7 @@ beute kiste_inhalt
 beute_text kiste_inhalt, "In der Kiste liegen:", "Die Kiste ist leer."
 
 == befehl kampf
-wenn kampf(1) = 0
+wenn kampf(1) = kampfausgang.gewonnen
   ausgabe "Der Weg ist frei."
 
 == befehl springe

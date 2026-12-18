@@ -8,6 +8,7 @@
 - **Umlaute überall:** Feste Namen stehen in Vorschlägen, Hilfe und Doku mit Umlauten (`gegenstände.knüppel`, `talente.sinnesschärfe`, `monster.räuber_stufe_2`). Die Prüfung schreibt in ihren Meldungen Namen so, wie man sie schreibt, auch eigene (`rätsel_gelöst`). `ae`, `oe`, `ue` gelten weiter als dasselbe, umzustellen ist nichts. Vorlage und Beispiele sind umgestellt.
 - **Bruch: in `tests.json` heißt `"pruefe"` jetzt `"prüfe"`.** Das Werkzeug sagt es beim Durchspielen.
 - **Bruch: Gegner und Beute in den Karten heißen wie im Skript,** mit der Gruppe davor: `"gegner": ["monster.oger"]`, `"beute": ["gegenstände.heiltrank"]`. Die Prüfung nennt bei der alten Form den neuen Namen.
+- **Bruch: `kampf()` liefert einen Namen,** `kampfausgang.gewonnen`, `.verloren` oder `.geflohen`. `wenn kampf(2)` ohne Vergleich und der Vergleich mit einer nackten Zahl sind Fehler: `wenn kampf(2) = kampfausgang.gewonnen`.
 - **Bruch: `bleibt_draußen` statt `zurück 1` im Block `gebäude`.** Bei Gebäuden der Art `sonder` steht am Ende nichts mehr, die Gruppe bleibt dort von selbst draußen, und `"nummer"` braucht es nicht mehr.
 - Ausgang eines Dungeons mit einem Eintrag: `"t": {"name": "treppe", "art": "ausgang"}` unter `felder`. `tore` und die Zeile `ausgang` im Skript braucht es dafür nicht mehr, sie gehen weiter.
 - `kampfplatz` ist freiwillig und geht mit Namen: `"kampfplatz": "kampfplätze.dungeon_gewölbe"`, mit Vorschlägen und Hilfe. Ohne Angabe nimmt das Spiel im Dungeon einen Raum, sonst Gelände.

@@ -2089,7 +2089,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "0 = gewonnen, 1 = verloren, 2 = geflohen",
+"text": "beginnt den Kampf mit dieser Nummer und liefert, wie er ausging: kampfausgang.gewonnen, kampfausgang.verloren oder kampfausgang.geflohen. Immer damit vergleichen: wenn kampf(2) = kampfausgang.gewonnen",
 "gruppe": "Kampf"
 },
 {
@@ -12384,6 +12384,23 @@ false
 false
 ]
 ],
+"kampfausgang": [
+[
+"gewonnen",
+0,
+false
+],
+[
+"verloren",
+1,
+false
+],
+[
+"geflohen",
+2,
+false
+]
+],
 "rastplätze": [
 [
 "einfach",
@@ -14331,6 +14348,20 @@ false
 "code": "seg062.c"
 }
 },
+"kampfausgang": {
+"gewonnen": {
+"text": "Ergebnis von `kampf()`: alle Gegner sind besiegt oder geflohen.",
+"nutzen": "`wenn kampf(2) = kampfausgang.gewonnen`"
+},
+"verloren": {
+"text": "Ergebnis von `kampf()`: die Gruppe hat verloren. Sind alle Helden tot, endet das Spiel schon vorher.",
+"nutzen": "`wenn kampf(2) = kampfausgang.verloren`"
+},
+"geflohen": {
+"text": "Ergebnis von `kampf()`: die Gruppe ist geflohen. Die Gegner stehen beim nächsten Mal wieder da.",
+"nutzen": "`wenn kampf(2) = kampfausgang.geflohen`"
+}
+},
 "kampfplaetze": {
 "dungeon_frei": {
 "text": "Kampfplatz 1: Dungeon, leeres Feld ohne Hindernisse, 372 freie Felder. Das Spiel kennt hier keine Aufstellung: der Kampf braucht `helden` mit 7 Plätzen."
@@ -15784,7 +15815,7 @@ false
 "vorraete_suchen": "vorräte_suchen 0",
 "beute": "beute kiste_inhalt",
 "beute_text": "beute_text kiste_inhalt, \"In der Kiste liegen:\", \"Die Kiste ist leer.\"",
-"kampf": "wenn kampf(1) = 0\n  ausgabe \"Der Weg ist frei.\"",
+"kampf": "wenn kampf(1) = kampfausgang.gewonnen\n  ausgabe \"Der Weg ist frei.\"",
 "springe": "springe feld(1, 5, 3), nord",
 "versetze": "versetze 5, 3, nord",
 "versetze_stadt": "versetze_stadt dorf, 9, 5, nord",

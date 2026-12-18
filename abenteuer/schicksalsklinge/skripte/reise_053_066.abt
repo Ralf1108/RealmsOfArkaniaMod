@@ -309,7 +309,7 @@ bei reiseereignis 66
           wenn antwort = 1
             ausgabe text2(89)
             zurück
-        wenn nicht kampf(kämpfe.f066)
+        wenn kampf(kämpfe.f066) = kampfausgang.gewonnen
           gs_tevent066_track_flag = 1
           ap_jeder 50
 

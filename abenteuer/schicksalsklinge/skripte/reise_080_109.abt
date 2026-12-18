@@ -44,11 +44,11 @@ bei reiseereignis 84
     gesicht gesichter.ork
     antwort = dialog_pflicht(mit_gesicht, 0, text2(97), text2(98), text2(99))
     wenn antwort = 1
-      wenn nicht kampf(kämpfe.f084)
+      wenn kampf(kämpfe.f084) = kampfausgang.gewonnen
         gs_tevent084_flag = 1
     sonst wenn talentprobe(erster_held(), talente.kriegskunst, 5) <= 0
       kampf_vorrang = 1
-      wenn nicht kampf(kämpfe.f084)
+      wenn kampf(kämpfe.f084) = kampfausgang.gewonnen
         gs_tevent084_flag = 1
 
 bei reiseereignis 85
@@ -143,11 +143,11 @@ bei reiseereignis 99
   wenn nicht gs_tevent099_flag
     antwort = frage_pflicht(text2(38), text2(39), text2(40))
     wenn antwort = 1
-      wenn nicht kampf(kämpfe.f099)
+      wenn kampf(kämpfe.f099) = kampfausgang.gewonnen
         gs_tevent099_flag = 1
     sonst wenn talentprobe(erster_held(), talente.kriegskunst, 4) <= 0
       kampf_vorrang = 1
-      wenn nicht kampf(kämpfe.f099)
+      wenn kampf(kämpfe.f099) = kampfausgang.gewonnen
         gs_tevent099_flag = 1
 
 bei reiseereignis 101
@@ -156,11 +156,11 @@ bei reiseereignis 101
     antwort = frage_pflicht(zeile, text2(42), text2(43))
     kampf_höchstens = handicap
     wenn antwort = 1
-      wenn nicht kampf(kämpfe.f101)
+      wenn kampf(kämpfe.f101) = kampfausgang.gewonnen
         gs_tevent101_flag = 1
     sonst wenn talentprobe(erster_held(), talente.kriegskunst, handicap) <= 0
       kampf_vorrang = 1
-      wenn nicht kampf(kämpfe.f101)
+      wenn kampf(kämpfe.f101) = kampfausgang.gewonnen
         gs_tevent101_flag = 1
 
 bei reiseereignis 102

@@ -93,7 +93,7 @@ dungeon 1
         gs_deathtrap_steps = 30
         gs_deathtrap = 1
         flucht_nach feld(1, 13, 10, west)
-        wenn nicht kampf(kämpfe.ship10_1)
+        wenn kampf(kämpfe.ship10_1) = kampfausgang.gewonnen
           ap_jeder 50
         gs_quest_deadship_done = 1
 

@@ -582,6 +582,10 @@ static const char *zeigname(const char *wofuer, int hoechstens, const char *waru
 }
 
 static void ausdruck(void);
+/* kampf() liefert einen Ausgang, kein ja oder nein: gewonnen ist 0. Als Bedingung allein oder gegen eine nackte Zahl waere das eine Falle */
+static int kampf_ende;	/* code_n gleich nach dem Aufruf von kampf() */
+#define KAMPF_HINWEIS "kampf() liefert kampfausgang.gewonnen, kampfausgang.verloren oder kampfausgang.geflohen. Schreib den Vergleich aus, zum Beispiel wenn kampf(2) = kampfausgang.gewonnen"
+static void kein_nackter_kampf(void) { if (kampf_ende && kampf_ende == code_n) fehler(KAMPF_HINWEIS); }
 static int konstante(int ab, int32_t *w)	/* steht seit ab nur eine feste Zahl oder ein fester Text da? */
 {
 	if (code_n - ab == 2 && code[ab] == OP_ZAHL) { *w = code[ab + 1]; return 1; }
@@ -692,6 +696,7 @@ static void aufruf(const char *name, int klammer)
 		}
 	}
 	schreib(b >= 0 ? OP_BEFEHL : OP_FUNKTION); schreib(b >= 0 ? b : funktionen[f].eintrag); schreib(n);
+	if (b >= 0 && !strcmp(skript_befehle[b].name, "kampf")) kampf_ende = code_n;
 }
 
 /* Vor dem Setzen eines Merkers: darf das Abenteuer ihn aendern? Gleich nach suche_alias() */
@@ -753,11 +758,15 @@ static void vergleich(void)
 {
 	static const char *const z[] = { "=", "!=", "<", ">", "<=", ">=" }; int i;
 	strich();
-	for (i = 0; i < 6; i++) if (ist(z[i])) { lies(); strich(); schreib(OP_GLEICH + i); return; }
+	for (i = 0; i < 6; i++) if (ist(z[i])) {
+		const int kampf = kampf_ende && kampf_ende == code_n, ab = code_n; int zahl;
+		lies(); zahl = tok == T_ZAHL; strich(); if (kampf && zahl && code_n == ab + 2) fehler(KAMPF_HINWEIS);
+		schreib(OP_GLEICH + i); return;
+	}
 }
-static void verneinung(void) { if (nimm("nicht")) { verneinung(); schreib(OP_NICHT); } else vergleich(); }
-static void und_kette(void) { verneinung(); while (nimm("und")) { const int s = sprung(OP_UND, 0); verneinung(); schreib(OP_WAHR); code[s] = code_n; } }
-static void ausdruck(void) { und_kette(); while (nimm("oder")) { const int s = sprung(OP_ODER, 0); und_kette(); schreib(OP_WAHR); code[s] = code_n; } }
+static void verneinung(void) { if (nimm("nicht")) { verneinung(); kein_nackter_kampf(); schreib(OP_NICHT); } else vergleich(); }
+static void und_kette(void) { verneinung(); while (ist("und")) { int s; kein_nackter_kampf(); lies(); s = sprung(OP_UND, 0); verneinung(); kein_nackter_kampf(); schreib(OP_WAHR); code[s] = code_n; } }
+static void ausdruck(void) { und_kette(); while (ist("oder")) { int s; kein_nackter_kampf(); lies(); s = sprung(OP_ODER, 0); und_kette(); kein_nackter_kampf(); schreib(OP_WAHR); code[s] = code_n; } }
 
 static void block(void);
 static int block_sonst;	/* Ergebnis eines Blocks ohne zurueck */
@@ -774,10 +783,10 @@ static void anweisung(void)
 	schreib(OP_ZEILE); schreib(zeile);
 	if (nimm("wenn")) {
 		int ende = 0, s;
-		ausdruck(); s = sprung(OP_SPRUNG_FALSCH, 0); block();
+		ausdruck(); kein_nackter_kampf(); s = sprung(OP_SPRUNG_FALSCH, 0); block();
 		while (nimm("sonst")) {
 			ende = sprung(OP_SPRUNG, ende); code[s] = code_n; s = 0;
-			if (nimm("wenn")) { schreib(OP_ZEILE); schreib(zeile); ausdruck(); s = sprung(OP_SPRUNG_FALSCH, 0); block(); } else { block(); break; }
+			if (nimm("wenn")) { schreib(OP_ZEILE); schreib(zeile); ausdruck(); kein_nackter_kampf(); s = sprung(OP_SPRUNG_FALSCH, 0); block(); } else { block(); break; }
 		}
 		if (s) code[s] = code_n;
 		loese(ende, code_n); return;
@@ -794,7 +803,7 @@ static void anweisung(void)
 			strcpy(name, tok_text); lies(); brauche("von"); ausdruck(); v = neu_lokal(name); schreib(OP_SETZE_LOKAL); schreib(v);
 			brauche("bis"); ausdruck(); grenze = neu_lokal(" "); schreib(OP_SETZE_LOKAL); schreib(grenze);
 			anfang = code_n; schreib(OP_LOKAL); schreib(v); schreib(OP_LOKAL); schreib(grenze); schreib(OP_KLEINERGLEICH);
-		} else { anfang = code_n; ausdruck(); }
+		} else { anfang = code_n; ausdruck(); kein_nackter_kampf(); }
 		if (fuer) lokale[v].gelesen = 1;
 		s = sprung(OP_SPRUNG_FALSCH, 0); schleife_ende = schleife_anfang = 0;
 		if (jeden) { schreib(OP_LOKAL); schreib(v); schreib(OP_BEFEHL); schreib(suche_befehl("lebt_in_gruppe")); schreib(1); schleife_anfang = sprung(OP_SPRUNG_FALSCH, 0); }
@@ -807,7 +816,7 @@ static void anweisung(void)
 		const int ende_alt = schleife_ende, anfang_alt = schleife_anfang, anfang = code_n;
 		schleife_ende = schleife_anfang = 0; block(); loese(schleife_anfang, code_n);
 		if (!ist("bis")) fehler("nach wiederhole und dem Block fehlt bis");
-		schreib(OP_ZEILE); schreib(zeile); lies(); ausdruck(); sprung(OP_SPRUNG_FALSCH, anfang); loese(schleife_ende, code_n);
+		schreib(OP_ZEILE); schreib(zeile); lies(); ausdruck(); kein_nackter_kampf(); sprung(OP_SPRUNG_FALSCH, anfang); loese(schleife_ende, code_n);
 		schleife_ende = ende_alt; schleife_anfang = anfang_alt; zeilenende(); return;
 	}
 	if (nimm("abbruch")) { if (schleife_ende < 0) fehler("abbruch geht nur in einer Schleife"); schleife_ende = sprung(OP_SPRUNG, schleife_ende); zeilenende(); return; }
@@ -1632,7 +1641,7 @@ static int lade_alle(int n, char **namen, char **inhalte)
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
 	streu_suche("", 0, 1); meldung[0] = 0; d0 = datei_erste = datei_n; funktion_alt = f0; alias_alt = a0; ruf_n = 0; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
 	if (setjmp(fehlersprung)) { fassung = fassung0; intern_frei = intern0; datei_n = d0; code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
-	version = 1; version_da = 0; kuerzel_gesetzt = 0; kuerzel[0] = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = gegenstand_n = begleiter_n = monster_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
+	kampf_ende = 0; version = 1; version_da = 0; kuerzel_gesetzt = 0; kuerzel[0] = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = gegenstand_n = begleiter_n = monster_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
 	kopfzeilen(n, namen, inhalte);
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); weltnamen(); }
 	datei_n = d0;

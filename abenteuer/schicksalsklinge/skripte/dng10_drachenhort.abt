@@ -83,7 +83,7 @@ dungeon 10
       wenn janein(text(22))
         flucht_nach feld(0, 10, 13, nord)
         feld_davor = 0
-        wenn nicht kampf(kämpfe.f129_17)
+        wenn kampf(kämpfe.f129_17) = kampfausgang.gewonnen
           gs_dng10_heshtot = 1
       sonst
         ausgabe text(23)

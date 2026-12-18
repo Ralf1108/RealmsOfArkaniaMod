@@ -231,7 +231,7 @@ funktion pirates_attack()
   ausgabe text2(47)
   kampf_höchstens = zufall_von(3, 8)
   kampf_ohne_beute = 1
-  wenn kampf(kämpfe.s001) < 2
+  wenn kampf(kämpfe.s001) != kampfausgang.geflohen
     bild_y = 0
     bild_x = 0
     statusfenster erster_held()

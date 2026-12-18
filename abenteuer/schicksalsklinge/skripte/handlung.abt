@@ -290,9 +290,9 @@ funktion daspota_gespraech(gespraech, person, zustand)
   wenn gespraech = 3 und person = 0
     wenn zustand >= 1 und zustand <= 3 und nicht gs_daspota_fightflags[1]
       kampf_ohne_beute = 1
-      wenn nicht kampf(kämpfe.dasp1a) und janein(text(22))
+      wenn kampf(kämpfe.dasp1a) = kampfausgang.gewonnen und janein(text(22))
         kampf_ohne_beute = 0
-        wenn nicht kampf(kämpfe.dasp1b)
+        wenn kampf(kämpfe.dasp1b) = kampfausgang.gewonnen
           gs_daspota_fightflags[1] = 1
       kampf_ohne_beute = 0
     zurück
@@ -303,7 +303,7 @@ funktion daspota_gespraech(gespraech, person, zustand)
       weiter
     für k von 0 bis 2
       wenn daspota_kaempfe_zustand[(i) * 3 + k] = zustand und nicht gs_daspota_fightflags[daspota_kaempfe_haus[i]]
-        wenn nicht kampf(daspota_kaempfe_kampf[i])
+        wenn kampf(daspota_kaempfe_kampf[i]) = kampfausgang.gewonnen
           gs_daspota_fightflags[daspota_kaempfe_haus[i]] = 1
         zurück
     i = i + 1

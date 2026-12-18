@@ -78,6 +78,10 @@ Was hinter einem Namen steckt (Probe eines Talents, Wirkung eines Zaubers, Werte
 
 `musikstücke.stadt` 142, `musikstücke.heldenbogen` 143, `musikstücke.tempel` 144, `musikstücke.handel` 145, `musikstücke.schmied` 146, `musikstücke.herberge` 147, `musikstücke.heiler` 148, `musikstücke.lager` 149, `musikstücke.sieg` 150, `musikstücke.dungeon` 212, `musikstücke.kampf` 213, `musikstücke.abspann` 307
 
+## kampfausgang
+
+`kampfausgang.gewonnen` 0, `kampfausgang.verloren` 1, `kampfausgang.geflohen` 2
+
 ## rastplätze
 
 `rastplätze.einfach` 0, `rastplätze.jagd` 1, `rastplätze.kräuter` 2

@@ -143,7 +143,7 @@ dungeon 2
           hier = feld(0, 13, 11)
     sonst wenn (hier = feld(0, 12, 11) oder hier = feld(0, 14, 11) oder hier = feld(0, 13, 10) oder hier = feld(0, 13, 12)) und hier != feld_davor
       flucht_nach feld(0, 12, 11, nord)
-      wenn nicht kampf(kämpfe.f046_31)
+      wenn kampf(kämpfe.f046_31) = kampfausgang.gewonnen
         ap_jeder 30
     sonst wenn hier = feld(1, 1, 1) und hier != feld_davor
       truhe_hier 0

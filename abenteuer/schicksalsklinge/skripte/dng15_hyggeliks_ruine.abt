@@ -224,12 +224,12 @@ dungeon 15
         fluchtfeld[ost] = feld(3, 9, 2, west)
         fluchtfeld[nord] = feld(3, 9, 2, west)
         fluchtfeld[süd] = feld(3, 13, 5, süd)
-        wenn nicht kampf(kämpfe.dfin26)
+        wenn kampf(kämpfe.dfin26) = kampfausgang.gewonnen
           gs_dng15_undead_fight = 1
     sonst wenn hier = feld(3, 13, 3) und hier != feld_davor
       wenn zufall(100) < 10
         flucht_nach feld(3, 13, 5, süd)
-        wenn nicht kampf(kämpfe.dfin26)
+        wenn kampf(kämpfe.dfin26) = kampfausgang.gewonnen
           gs_dng15_undead_fight = 1
     sonst wenn (hier = feld(2, 8, 9) oder hier = feld(2, 9, 9)) und hier != feld_davor
       fluchtfeld[nord] = feld(2, 9, 7, nord)
@@ -243,14 +243,14 @@ dungeon 15
         fluchtfeld[ost] = feld(3, 14, 5, ost)
         fluchtfeld[süd] = feld(3, 10, 10, süd)
         fluchtfeld[west] = feld(3, 9, 3, nord)
-        wenn nicht kampf(wahl(nicht gs_dng15_undead_fight, 137, 136))
+        wenn kampf(wahl(nicht gs_dng15_undead_fight, 137, 136)) = kampfausgang.gewonnen
           gs_dng15_undead_fight = 2
     sonst wenn (hier = feld(3, 10, 10) oder hier = feld(3, 13, 10) oder hier = feld(3, 12, 14)) und hier != feld_davor
       wenn gs_dng15_took_cursed_money
         gespräch 19, 1
       sonst wenn nicht gs_got_grimring
         flucht_nach feld(3, 10, 10, nord)
-        wenn nicht kampf(kämpfe.dfin28)
+        wenn kampf(kämpfe.dfin28) = kampfausgang.gewonnen
           hauptbild
           position_neu
           gespräch 19, 0

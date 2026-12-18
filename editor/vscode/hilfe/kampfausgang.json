@@ -1,0 +1,5 @@
+{
+  "gewonnen": { "text": "Ergebnis von `kampf()`: alle Gegner sind besiegt oder geflohen.", "nutzen": "`wenn kampf(2) = kampfausgang.gewonnen`" },
+  "verloren": { "text": "Ergebnis von `kampf()`: die Gruppe hat verloren. Sind alle Helden tot, endet das Spiel schon vorher.", "nutzen": "`wenn kampf(2) = kampfausgang.verloren`" },
+  "geflohen": { "text": "Ergebnis von `kampf()`: die Gruppe ist geflohen. Die Gegner stehen beim nächsten Mal wieder da.", "nutzen": "`wenn kampf(2) = kampfausgang.geflohen`" }
+}

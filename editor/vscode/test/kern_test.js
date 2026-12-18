@@ -243,6 +243,7 @@ pruef('JSON: Blickrichtungen, ohne die schon im Dokument', labels(K.jsonVorschla
 const gb = gj.findIndex(s => s.includes('"beute"'));
 pruef('JSON: Gegenstände in beute', labels(K.jsonVorschlaege(gj, gb, gj[gb].lastIndexOf('"') , gz, L)).includes('gegenstände.goldschmuck'));
 { const kz = vorlage.json['orte/keller.json'], zn = kz.findIndex(x => x.includes('"art": "ausgang"')); pruef('JSON: Hilfe zur art ausgang', /führt aus dem Dungeon/.test(K.kartenHilfe(kz, zn, kz[zn].indexOf('"ausgang"') + 2) || '')); }
+pruef('Hilfe: kampfausgang und kampfplätze', /alle Gegner sind besiegt/.test(K.hilfe('kampfausgang.gewonnen', '  wenn kampf(2) = kampfausgang.gewonnen', vorlage, L) || '') && /Kampfplatz 101/.test(K.hilfe('kampfplätze.dungeon_gewölbe', '  x = kampfplätze.dungeon_gewölbe', vorlage, L) || ''), K.hilfe('kampfausgang.gewonnen', '  wenn kampf(2) = kampfausgang.gewonnen', vorlage, L));
 pruef('JSON: Kampfplätze mit Namen und Hilfe', (r => r && r.liste.some(x => x.label === 'kampfplätze.dungeon_gewölbe' && /Kampfplatz 101/.test(x.doku || '')))(K.jsonVorschlaege(['  "kampfplatz": "'], 0, 17, vorlage, L)));
 pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'], 0, 21, vorlage, L)).includes('haustür_da'));
 {   // die Listen gleich wie in daten.c
