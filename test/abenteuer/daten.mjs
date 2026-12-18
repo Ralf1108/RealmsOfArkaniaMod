@@ -26,11 +26,12 @@ const FAELLE = [
   ['dungeon', GRAB, '{"notiz": "sieht aus wie eine Treppe, das Skript entscheidet", "feld": "tor", "bild": "nord"}', '', 'eine Treppe braucht genau einen Eintrag in treppen oder tore'],
   ['dungeon', GRAB, '#v..####C###.Bk#', '#v..D'.padEnd(14, 'D') + 'kD', 'höchstens 44 Türen', 'viele'],
   // Kampf
-  ['dungeon', GRAB, '"steppenhund", "x": 9', '"steppenhunt", "x": 9', 'monster "steppenhunt" gibt es nicht, alle Namen stehen in namen.md'], ['dungeon', GRAB, '["heiltrank"]', '["heiltrunk"]', 'gegenstand "heiltrunk" gibt es nicht'],
+  ['dungeon', GRAB, '"monster.steppenhund", "x": 9', '"monster.steppenhunt", "x": 9', 'monster "monster.steppenhunt" gibt es nicht, alle Namen stehen in namen.md'], ['dungeon', GRAB, '["gegenstände.heiltrank"]', '["gegenstände.heiltrunk"]', 'gegenstand "gegenstände.heiltrunk" gibt es nicht'],
+  ['dungeon', GRAB, '"monster.steppenhund", "x": 9', '"steppenhund", "x": 9', 'monster: "steppenhund" heißt wie im Skript "monster.steppenhund"'], ['dungeon', GRAB, '["gegenstände.heiltrank"]', '["heiltrank"]', 'gegenstand: "heiltrank" heißt wie im Skript "gegenstände.heiltrank"'],
   ['dungeon', GRAB, '"x": 10, "y": 14', '"x": 9, "y": 12', 'auf 9,12 steht schon ein Gegner'], ['dungeon', GRAB, '"x": 11, "y": 3', '"x": 24, "y": 3', 'x: 0 bis 23'], ['dungeon', GRAB, '"nummer": 24', '"nummer": 23', 'Kampf 23 gibt es schon in probe.json'],
   ['dungeon', GRAB, '        {"x": 11, "y": 3, "blick": "nord"},\n', '', 'helden: genau 7 Plätze, hier sind es 6'],
   ['dungeon', GRAB, '"art": "treppe_hinauf"', '"art": "säule"', 'auf Feld 0,7,15 steht in der Karte keine Treppe (v oder ^)'], ['dungeon', GRAB, '"art": "treppe_hinauf"', '"art": "leiter"', 'felder: art ist eins dieser Wörter: gang, tür, säule, truhe, geheimwand, treppe_hinab, treppe_hinauf, nicht "leiter"'],
-  ['kaempfe', '{"kämpfe": [{"nummer": 5, "kampfplatz": 6, "gegner": [{"art": "oger", "x": 5, "y": 5, "blick": "süd"}], "helden": [' + [1, 2, 3, 4, 5, 6, 7].map(x => `{"x": ${x}, "y": 1, "blick": "nord"}`) + ']}]}', '', '', ''],
+  ['kaempfe', '{"kämpfe": [{"nummer": 5, "kampfplatz": 6, "gegner": [{"art": "monster.oger", "x": 5, "y": 5, "blick": "süd"}], "helden": [' + [1, 2, 3, 4, 5, 6, 7].map(x => `{"x": ${x}, "y": 1, "blick": "nord"}`) + ']}]}', '', '', ''],
 ];
 export async function datentest(M, grab, vorlage) {
   const rufe = (art, json) => { const a = M.stringToNewUTF8(art), b = M.stringToNewUTF8(json), r = M.UTF8ToString(M._daten(a, b)); return r; };

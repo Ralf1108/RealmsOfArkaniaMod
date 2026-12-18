@@ -42,14 +42,14 @@
       "feld": "spinnen",
       "ap": 10,
       "kampfplatz": 203,
-      "gegner": ["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]
+      "gegner": ["monster.höhlenspinne_stufe_1", "monster.höhlenspinne_stufe_1"]
     },
     {
       "nummer": 2,
       "feld": "mutter", "flucht": "vor_der_mutter",
       "ap": 15,
       "kampfplatz": 203,
-      "gegner": ["spinnenmutter"]
+      "gegner": ["monster.spinnenmutter"]
     }
   ]
 }

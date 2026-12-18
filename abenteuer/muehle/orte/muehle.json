@@ -50,12 +50,12 @@
       "feld": [0, 4, 5], "flucht": [0, 4, 7], "fluchtblick": "süd",
       "ap": 15,
       "kampfplatz": 203,
-      "gegner": ["räuber_stufe_3", "räuber_stufe_3"]
+      "gegner": ["monster.räuber_stufe_3", "monster.räuber_stufe_3"]
     },
     {
       "nummer": 2,
       "kampfplatz": 203,
-      "gegner": ["räuber_stufe_8"]
+      "gegner": ["monster.räuber_stufe_8"]
     }
   ]
 }

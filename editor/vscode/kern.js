@@ -882,11 +882,14 @@ function jsonVorschlaege(zeilen, nr, spalte, info, L) {   // zeilen der Datei, n
   if (schluessel === 'art' && k && zeilen.some(z => /"ebenen"\s*:/.test(z)) && zeilen.slice(0, nr + 1).reverse().find(z => /"(felder|tore|treppen|tueren|türen|kaempfe|kämpfe)"\s*:/.test(z))?.includes('felder'))   // "art" unter "felder" im Dungeon: was dort liegt
     return { teil: m[1], liste: Object.entries(FELDWOERTER).map(([w, c]) => ({ label: w, art: 'name', detail: KARTENZEICHEN.dungeon[c].split(/[.,:]/)[0], doku: `${KARTENZEICHEN.dungeon[c]}.\n\nDas Feld wird im Spiel dazu, im Plan steht weiter sein Buchstabe. Ohne Namen schreibt man im Plan \`${c}\`` })) };
   if (schluessel === 'gott') return werte(JSONWERTE.goetter, 'Gott');
-  if (schluessel === 'beute' || schluessel === 'gegenstand') return werte([...gruppe('gegenstände'), ...info.eigene.filter(e => e.art === 'gegenstand').map(e => e.name)], 'Gegenstand');
+  // Gegner und Beute heißen wie im Skript, mit der Gruppe davor
+  const monster = () => werte([...gruppe('monster'), ...info.eigene.filter(e => e.art === 'monster').map(e => e.name)].map(n => 'monster.' + n), 'Monster');
+  if (schluessel === 'beute' || schluessel === 'gegenstand') return werte([...gruppe('gegenstände'), ...info.eigene.filter(e => e.art === 'gegenstand').map(e => e.name)].map(n => 'gegenstände.' + n), 'Gegenstand');
+  if (schluessel === 'gegner' && liste && !k) return monster();
   if (schluessel === 'art') {   // im Stadtplan unter "gebäude", im Kampf unter "gegner"
     for (let i = nr; i >= 0; i--) {
       if (/"geb(ä|ae)ude"\s*:/.test(zeilen[i])) return werte(JSONWERTE.gebaeudeart, 'Gebäudeart');
-      if (/"gegner"\s*:/.test(zeilen[i])) return werte([...gruppe('monster'), ...info.eigene.filter(e => e.art === 'monster').map(e => e.name)], 'Monster');
+      if (/"gegner"\s*:/.test(zeilen[i])) return monster();
     }
   }
   return null;

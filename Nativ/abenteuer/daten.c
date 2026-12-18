@@ -183,7 +183,12 @@ static int benannt(const struct wert *k, const char *vorsatz, const char *wort)	
 {
 	char z[100]; int32_t w;
 
-	art(k, TEXT); snprintf(z, sizeof(z), "%s.%s", vorsatz, k->text); skript_ohne_umlaute(z);
+	art(k, TEXT); snprintf(z, sizeof(z), "%s", k->text); skript_ohne_umlaute(z);
+	if (strncmp(z, vorsatz, strlen(vorsatz)) || z[strlen(vorsatz)] != '.') {	/* wie im Skript: mit der Gruppe davor */
+		char mit[100]; int32_t v; snprintf(mit, sizeof(mit), "%s.%s", vorsatz, z);
+		if (skript_fester_name(mit, &v) || skript_eigener_name(mit, &v)) fehler(k->zeile, "%s: \"%.60s\" heißt wie im Skript \"%s\"", wort, k->text, mit);
+		fehler(k->zeile, "%s \"%.60s\" gibt es nicht. Hier steht ein Name mit %s. davor, alle Namen stehen in namen.md", wort, k->text, vorsatz);
+	}
 	if (!skript_fester_name(z, &w) && !skript_eigener_name(z, &w)) fehler(k->zeile, "%s \"%.60s\" gibt es nicht, alle Namen stehen in namen.md", wort, k->text);
 	if (!w) fehler(k->zeile, "%s: hier fehlt ein Name", wort);
 	return (int)w;

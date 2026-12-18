@@ -236,11 +236,12 @@ pruef('JSON: Wort unter dem Cursor', (K.jsonWort('dorf.json', dz[dk], dz[dk].ind
 pruef('JSON: Eintrag in namen.json', (K.jsonWort('namen.json', ' "birkenau": "Birkenau",', 4) || {}).wort === 'namen.birkenau');
 pruef('JSON: kein Wort im Text', !K.jsonWort('dorf.json', '  "felder": {"p": "platz"}', 20));
 pruef('JSON: Gebäudearten, ohne die schon im Plan', labels(K.jsonVorschlaege(dz, dk, dz[dk].indexOf('krämer'), vorlage, L)).includes('schmied') && !labels(K.jsonVorschlaege(dz, dk, dz[dk].indexOf('krämer'), vorlage, L)).includes('herberge'));
-const gz = K.abenteuer(path.join(REPO, 'abenteuer/sonnenkoenig')), gj = gz.json['orte/grab.json'], gn = gj.findIndex(s => s.includes('"steppenhund"'));
-pruef('JSON: Monster bei art im Kampf', labels(K.jsonVorschlaege(gj, gn, gj[gn].indexOf('steppenhund'), gz, L)).includes('oger'));
+const gz = K.abenteuer(path.join(REPO, 'abenteuer/sonnenkoenig')), gj = gz.json['orte/grab.json'], gn = gj.findIndex(s => s.includes('"monster.steppenhund"'));
+pruef('JSON: Monster bei art im Kampf', labels(K.jsonVorschlaege(gj, gn, gj[gn].indexOf('monster.steppenhund'), gz, L)).includes('monster.oger'));
+{ const kz = vorlage.json['orte/keller.json'], zn = kz.findIndex(s => /"gegner": \["monster\.spinnenmutter"/.test(s)); pruef('JSON: Monster in der Liste gegner, auch eigene', ['monster.oger', 'monster.spinnenmutter'].every(n => labels(K.jsonVorschlaege(kz.map((s, i) => i === zn ? s.replace(/\[.*$/, '["') : s), zn, kz[zn].indexOf('[') + 2, vorlage, L)).includes(n)), labels(K.jsonVorschlaege(kz.map((s, i) => i === zn ? s.replace(/\[.*$/, '["') : s), zn, kz[zn].indexOf('[') + 2, vorlage, L)).slice(0, 5)); }
 pruef('JSON: Blickrichtungen, ohne die schon im Dokument', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)).join() === 'ost,süd,west', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)));
 const gb = gj.findIndex(s => s.includes('"beute"'));
-pruef('JSON: Gegenstände in beute', labels(K.jsonVorschlaege(gj, gb, gj[gb].lastIndexOf('"') , gz, L)).includes('goldschmuck'));
+pruef('JSON: Gegenstände in beute', labels(K.jsonVorschlaege(gj, gb, gj[gb].lastIndexOf('"') , gz, L)).includes('gegenstände.goldschmuck'));
 pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'], 0, 21, vorlage, L)).includes('haustür_da'));
 {   // die Listen gleich wie in daten.c
   const c = fs.readFileSync(path.join(REPO, 'Nativ/abenteuer/daten.c'), 'latin1'), liste = n => JSON.parse('[' + new RegExp(`const ${n}\\[\\] = \\{ (.*?), NULL \\}`).exec(c)[1] + ']');

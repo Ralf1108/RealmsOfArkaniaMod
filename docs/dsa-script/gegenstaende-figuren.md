@@ -92,7 +92,7 @@ monster gubbruz "Ogerfürst"            # Name im Skript, Name im Spiel (höchst
   beute gegenstände.amulett_einfach, gegenstände.heiltrank   # liegt nach jedem gewonnenen Kampf mit ihm bereit
 ```
 
-Im Kampf steht es wie die Monster des Spiels, ohne `monster.`: in der Liste `kämpfe` eines Dungeons oder in `kaempfe.json`, zum Beispiel `"gegner": ["gubbruz", "oger"]`. Eigene Gegenstände gehen dort auch als `beute`.
+Im Kampf steht es wie die Monster des Spiels, mit `monster.` davor wie im Skript: in der Liste `kämpfe` eines Dungeons oder in `kaempfe.json`, zum Beispiel `"gegner": ["monster.gubbruz", "monster.oger"]`. Eigene Gegenstände gehen dort auch als `beute`.
 
 - **genus:** Das Spiel bildet seine Sätze selbst und braucht dafür den Artikel des Namens: „**der** Ogerfürst greift an“, „Ihr findet **ein** Amulett“. Ohne die Zeile gilt der des Vorbilds, bei einem Oger als Vorbild für „Spinnenkönigin“ käme „der Spinnenkönigin“. Ebenso bei Gegenständen.
 - **beute:** Gewinnt die Gruppe einen Kampf, in dem das Monster mitkämpft, kommt seine Beute zu der des Kampfs (`beute` in der Karte), zusammen höchstens 30 Gegenstände. Kämpfen zwei davon mit, liegt sie zweimal da. Höchstens 10 Gegenstände je Monster.

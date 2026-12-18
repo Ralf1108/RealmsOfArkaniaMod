@@ -68,10 +68,10 @@
       "ap": 15,
       "kampfplatz": 209,
       "gegner": [
-        {"art": "steppenhund", "x": 9, "y": 12, "blick": "süd"},
-        {"art": "steppenhund", "x": 10, "y": 14, "blick": "süd"},
-        {"art": "steppenhund", "x": 7, "y": 14, "blick": "süd"},
-        {"art": "steppenhund", "x": 11, "y": 16, "blick": "süd"}
+        {"art": "monster.steppenhund", "x": 9, "y": 12, "blick": "süd"},
+        {"art": "monster.steppenhund", "x": 10, "y": 14, "blick": "süd"},
+        {"art": "monster.steppenhund", "x": 7, "y": 14, "blick": "süd"},
+        {"art": "monster.steppenhund", "x": 11, "y": 16, "blick": "süd"}
       ],
       "helden": [
         {"x": 11, "y": 3, "blick": "nord"},
@@ -90,9 +90,9 @@
       "ap": 20,
       "kampfplatz": 203,
       "gegner": [
-        {"art": "skelett_stufe_1", "x": 9, "y": 15, "blick": "süd"},
-        {"art": "skelett_stufe_1", "x": 1, "y": 13, "blick": "ost"},
-        {"art": "skelett_stufe_1", "x": 14, "y": 15, "blick": "süd"}
+        {"art": "monster.skelett_stufe_1", "x": 9, "y": 15, "blick": "süd"},
+        {"art": "monster.skelett_stufe_1", "x": 1, "y": 13, "blick": "ost"},
+        {"art": "monster.skelett_stufe_1", "x": 14, "y": 15, "blick": "süd"}
       ],
       "helden": [
         {"x": 7, "y": 6, "blick": "nord"},
@@ -103,7 +103,7 @@
         {"x": 7, "y": 2, "blick": "nord"},
         {"x": 8, "y": 2, "blick": "ost"}
       ],
-      "beute": ["heiltrank"],
+      "beute": ["gegenstände.heiltrank"],
       "geld": {"silber": 8}
     },
     {
@@ -113,9 +113,9 @@
       "ap": 40,
       "kampfplatz": 143,
       "gegner": [
-        {"art": "mumie_stufe_1", "x": 3, "y": 4, "blick": "nord"},
-        {"art": "skelett_stufe_1", "x": 13, "y": 4, "blick": "nord"},
-        {"art": "skelett_stufe_1", "x": 13, "y": 14, "blick": "süd", "runde": 1}
+        {"art": "monster.mumie_stufe_1", "x": 3, "y": 4, "blick": "nord"},
+        {"art": "monster.skelett_stufe_1", "x": 13, "y": 4, "blick": "nord"},
+        {"art": "monster.skelett_stufe_1", "x": 13, "y": 14, "blick": "süd", "runde": 1}
       ],
       "helden": [
         {"x": 3, "y": 8, "blick": "west"},
@@ -126,7 +126,7 @@
         {"x": 13, "y": 10, "blick": "nord"},
         {"x": 14, "y": 8, "blick": "ost"}
       ],
-      "beute": ["goldschmuck"],
+      "beute": ["gegenstände.goldschmuck"],
       "geld": {"dukaten": 5}
     }
   ]
