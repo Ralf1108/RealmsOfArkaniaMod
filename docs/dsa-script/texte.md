@@ -49,7 +49,8 @@ Im Skript und in den JSON-Dateien heißen sie `namen.` und der Name:
 ```
 ort dorf namen.birkenau, 200, 150
   gebäude namen.haus_der_witwe
-    sprecher gesichter.alte_frau, namen.witwe_alruna, texte.witwe_bitte
+    gesicht gesichter.alte_frau
+    dialog mit_gesicht, namen.witwe_alruna, texte.witwe_bitte
 ```
 
 ```json
