@@ -2,22 +2,22 @@
   "sonst": {"UMKEHREN ODER": "WEITERREISEN"},
   "tests": {
     "Ablauf": [
-      {"pruefe": {"ort": 1, "x": 24, "y": 11}},
+      {"prüfe": {"ort": 1, "x": 24, "y": 11}},
       {"stadt": [9, 10]},
       {"stadt": [24, 11]},
-      {"hinein": [24, 12], "antworte": {"WOHIN": "FLOMERSHEIM", "EIN KARREN": "DURCHSUCHEN"}, "erwarte": "FINDET IHR EIN SEIL", "pruefe": {"wagen_geplündert": 1, "ort": 2, "x": 6, "y": 3}},
-      {"stadt": [8, 4], "erwarte": "SCHÖPFT EIN MÄDCHEN", "pruefe": {"brunnen": 1}},
+      {"hinein": [24, 12], "antworte": {"WOHIN": "FLOMERSHEIM", "EIN KARREN": "DURCHSUCHEN"}, "erwarte": "FINDET IHR EIN SEIL", "prüfe": {"wagen_geplündert": 1, "ort": 2, "x": 6, "y": 3}},
+      {"stadt": [8, 4], "erwarte": "SCHÖPFT EIN MÄDCHEN", "prüfe": {"brunnen": 1}},
       {"stadt": [7, 4]},
       {"stadt": [5, 4]},
       {"hinein": [4, 4], "erwarte": "ZUM MÜDEN WANDERER"},
       {"stadt": [7, 4]},
       {"hinein": [7, 5], "erwarte": "ALRIK WAGENKNECHT"},
       {"stadt": [8, 11]},
-      {"hinein": [8, 12], "antworte": {"WOHIN WILLST DU DEINE GRUPPE VON FLOMERSHEIM": "GALGENBERG", "WOHIN WILLST DU DEINE GRUPPE VON GALGENBERG": "THORWAL", "UMKEHREN ODER": ["UMKEHREN", "WEITERREISEN"]}, "erwarte": "LEERER GALGEN", "pruefe": {"ort": 1, "x": 30, "y": 8}},
-      {"hinein": [31, 8], "antworte": {"VON THORWAL": "GALGENBERG", "VON GALGENBERG": "FLOMERSHEIM"}, "erwarte": "LEERER GALGEN", "pruefe": {"ort": 2, "x": 8, "y": 11}},
-      {"hinein": [8, 12], "antworte": {"VON FLOMERSHEIM": "ZURÜCK"}, "pruefe": {"ort": 2}},
+      {"hinein": [8, 12], "antworte": {"WOHIN WILLST DU DEINE GRUPPE VON FLOMERSHEIM": "GALGENBERG", "WOHIN WILLST DU DEINE GRUPPE VON GALGENBERG": "THORWAL", "UMKEHREN ODER": ["UMKEHREN", "WEITERREISEN"]}, "erwarte": "LEERER GALGEN", "prüfe": {"ort": 1, "x": 30, "y": 8}},
+      {"hinein": [31, 8], "antworte": {"VON THORWAL": "GALGENBERG", "VON GALGENBERG": "FLOMERSHEIM"}, "erwarte": "LEERER GALGEN", "prüfe": {"ort": 2, "x": 8, "y": 11}},
+      {"hinein": [8, 12], "antworte": {"VON FLOMERSHEIM": "ZURÜCK"}, "prüfe": {"ort": 2}},
       {"stadt": [6, 3]},
-      {"hinein": [6, 2], "antworte": {"WOHIN": "THORWAL"}, "pruefe": {"ort": 1, "x": 25, "y": 12}}
+      {"hinein": [6, 2], "antworte": {"WOHIN": "THORWAL"}, "prüfe": {"ort": 1, "x": 25, "y": 12}}
     ]
   }
 }

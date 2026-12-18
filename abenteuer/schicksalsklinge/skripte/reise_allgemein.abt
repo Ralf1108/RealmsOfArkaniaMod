@@ -130,7 +130,7 @@ funktion TRV_ford_test(handicap, time)
       wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, handicap) <= 0
         zeit minuten(time)
         zeile = format(text(37), name(held))
-        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+        krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
         verlieren held, 1, spieltext(506)
       sonst
         zeit minuten(10)
@@ -187,7 +187,7 @@ bei reiseereignis 3
   TRV_ferry text(69), 5
 
 bei reiseereignis 4
-  wenn talentprobe(erster_held(), talente.faehrtensuchen, 2) > 0 und nicht gs_tevent004_flag oder gs_tevent004_flag
+  wenn talentprobe(erster_held(), talente.fährtensuchen, 2) > 0 und nicht gs_tevent004_flag oder gs_tevent004_flag
     gs_tevent004_flag = 1
     wenn nicht TRV_follow_trail_question()
       TRV_hunt_generic 29, 6, -2, 4, 10, 8, 7, 5, 7, 80, 0
@@ -299,7 +299,7 @@ funktion TRV_barrier(text_start)
             held = wähle_held_pflicht(text2(text_start + 5))
             ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ))
             dialog_kurz gesichter.ritter, ansage
-            krankheit held, krankheiten.dumpfschaedel, 30
+            krankheit held, krankheiten.dumpfschädel, 30
             verlieren held, 30, spieltext(506)
           fertig = 1
       sonst

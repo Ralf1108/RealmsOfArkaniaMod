@@ -172,7 +172,7 @@ bei reiseereignis 60
 
 bei reiseereignis 61
   antwort = 0
-  wenn talentprobe(erster_held(), talente.sinnesschaerfe, 6) > 0 und talentprobe(erster_held(), talente.faehrtensuchen, 3) > 0 und nicht gs_tevent061_flag
+  wenn talentprobe(erster_held(), talente.sinnesschärfe, 6) > 0 und talentprobe(erster_held(), talente.fährtensuchen, 3) > 0 und nicht gs_tevent061_flag
     gs_tevent061_flag = 1
     wenn nicht TRV_follow_trail_question()
       ausgabe text2(34)
@@ -180,12 +180,12 @@ bei reiseereignis 61
       gesicht gesichter.höhle
       antwort = dialog_pflicht(mit_gesicht, 0, text2(36), text2(37), text2(38))
       wenn antwort = 1
-        gs_travel_detour = dungeons.wolfshoehle
+        gs_travel_detour = dungeons.wolfshöhle
   sonst wenn gs_tevent061_flag != 0
     gesicht gesichter.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(39), text2(40), text2(41))
     wenn antwort = 1
-      gs_travel_detour = dungeons.wolfshoehle
+      gs_travel_detour = dungeons.wolfshöhle
 
 bei reiseereignis 62
   zurück
@@ -293,7 +293,7 @@ bei reiseereignis 66
   wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent066_flag oder gs_tevent066_flag
     TRV_found_replenish_place 0
     gs_tevent066_flag = 1
-    wenn talentprobe(erster_held(), talente.faehrtensuchen, 4) > 0 und nicht gs_tevent066_track_flag
+    wenn talentprobe(erster_held(), talente.fährtensuchen, 4) > 0 und nicht gs_tevent066_track_flag
       antwort = frage_pflicht(text2(81), text2(82), text2(83))
       wenn antwort = 1
         ausgabe text2(84)

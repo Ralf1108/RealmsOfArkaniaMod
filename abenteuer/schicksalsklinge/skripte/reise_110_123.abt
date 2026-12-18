@@ -21,7 +21,7 @@ bei reiseereignis 110
     ausgabe text2(83)
 
 bei reiseereignis 111
-  wenn talentprobe(erster_held(), talente.faehrtensuchen, 1) > 0 und nicht gs_tevent111_flag oder gs_tevent111_flag = 1
+  wenn talentprobe(erster_held(), talente.fährtensuchen, 1) > 0 und nicht gs_tevent111_flag oder gs_tevent111_flag = 1
     gs_tevent111_flag = 1
     ereignisbild = 1
     bild bilder.nashorn
@@ -104,7 +104,7 @@ bei reiseereignis 112
     gs_tevent112_flag = 1
     wenn talentprobe(erster_held(), talente.pflanzenkunde, 2) > 0 und nicht gs_tevent112_herb_flag oder gs_tevent112_herb_flag
       gs_tevent112_herb_flag = 1
-      kräuter_besonders = gegenstände.thonnysbluete
+      kräuter_besonders = gegenstände.thonnysblüte
       TRV_found_camp_place 2
       kräuter_besonders = -1
     sonst
@@ -158,8 +158,8 @@ bei reiseereignis 114
         gesicht gesichter.frau_mit_kapuze
         dialog mit_gesicht, text(52), text2(25)
         dialog mit_gesicht, text(52), text2(26)
-        gib gegenstände.rezept_fuer_starken_heiltrank
-        wenn (i := besitzer(gegenstände.rezept_fuer_starken_heiltrank)) != -1
+        gib gegenstände.rezept_für_starken_heiltrank
+        wenn (i := besitzer(gegenstände.rezept_für_starken_heiltrank)) != -1
           held = i
         sonst
           held = erster_held()

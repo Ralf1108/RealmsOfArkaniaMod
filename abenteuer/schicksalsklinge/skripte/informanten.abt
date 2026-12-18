@@ -455,7 +455,7 @@ funktion INF_swafnild_unicorn(person, zustand)
     sonst wenn zustand = 4
       gesprächsschritt = wahl(gs_swafnild_nomap, 38, 39)
     sonst wenn zustand = 7
-      wenn ort >= orte.thorwal und ort <= orte.efferdun oder ort >= orte.daspota und ort <= orte.vaermhag
+      wenn ort >= orte.thorwal und ort <= orte.efferdun oder ort >= orte.daspota und ort <= orte.värmhag
         gs_swafnild_tp1 = orte.prem
         gs_swafnild_tp2 = orte.skjal
         gs_swafnild_tp3 = orte.ottarje

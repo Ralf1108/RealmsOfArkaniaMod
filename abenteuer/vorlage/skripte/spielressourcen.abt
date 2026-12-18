@@ -7,19 +7,19 @@
 nenne monster_oger = monster.oger
 nenne monster_magier = monster.magier_stufe_3
 nenne monster_thorwaler = monster.thorwaler_stufe_6
-nenne monster_spinnendaemon = monster.spinnendaemon
+nenne monster_spinnendämon = monster.spinnendämon
 nenne monster_harpyie = monster.harpyie
 
 # Zauber: zauberprobe(held, zauber.odem_arcanum, 0), zauberkosten(zauber.odem_arcanum, 0)
-nenne zauber_mimikry = zauber.chamaelioni_mimikry
+nenne zauber_mimikry = zauber.chamälioni_mimikry
 nenne zauber_see_und_fluss = zauber.in_see_und_fluss
 nenne zauber_brenne = zauber.brenne_toter_stoff
 nenne zauber_fesseln = zauber.band_und_fessel
-nenne zauber_sturm = zauber.sturmgebruell_besaenftge_dich
+nenne zauber_sturm = zauber.sturmgebrüll_besänftge_dich
 
-# Talente: talentprobe(held, talente.klettern, 2), gruppenprobe(talente.sinnesschaerfe, 0)
+# Talente: talentprobe(held, talente.klettern, 2), gruppenprobe(talente.sinnesschärfe, 0)
 nenne talent_klettern = talente.klettern
-nenne talent_sinnesschaerfe = talente.sinnesschaerfe
+nenne talent_sinnesschärfe = talente.sinnesschärfe
 nenne talent_schwerter = talente.schwerter
 nenne talent_bekehren = talente.bekehren
 nenne talent_hiebwaffen = talente.hiebwaffen
@@ -41,23 +41,23 @@ nenne gegenstand_stiefel = gegenstände.stiefel
 # Gesichter für Dialoge: gesicht gesichter.reiter, dialog_kurz gesichter.berg, "…"
 nenne gesicht_pelzkappe = gesichter.mann_mit_pelzkappe
 nenne gesicht_reiter = gesichter.reiter
-nenne gesicht_jaeger = gesichter.jäger
+nenne gesicht_jäger = gesichter.jäger
 nenne gesicht_thorwalerin = gesichter.lachende_thorwalerin
 nenne gesicht_berg = gesichter.berg
 
 # Ortsbilder: bild bilder.schenke_voll, danach bild_ende
 nenne bild_schenke = bilder.schenke_voll
-nenne bild_baer = bilder.bär
+nenne bild_bär = bilder.bär
 nenne bild_schlange = bilder.schlange
 nenne bild_krake = bilder.krake
 nenne bild_heerlager = bilder.heerlager_abendrot
 
 # Krankheiten: krankheit held, krankheiten.wundfieber, 20
-nenne krankheit_dumpfschaedel = krankheiten.dumpfschaedel
+nenne krankheit_dumpfschädel = krankheiten.dumpfschädel
 nenne krankheit_wundfieber = krankheiten.wundfieber
 nenne krankheit_schlachtenfieber = krankheiten.schlachtenfieber
 nenne krankheit_blaue_keuche = krankheiten.blaue_keuche
-nenne krankheit_frost = krankheiten.frostschaeden
+nenne krankheit_frost = krankheiten.frostschäden
 
 # Götter: göttergunst[götter.boron], im Tempel "gott" in orte/*.json
 nenne gott_boron = götter.boron

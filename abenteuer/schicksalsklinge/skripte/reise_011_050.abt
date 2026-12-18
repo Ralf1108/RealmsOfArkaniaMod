@@ -1,7 +1,7 @@
 # Reiseereignisse 11 bis 50. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
 
 bei reiseereignis 11
-  wenn talentprobe((held := erster_held()), talente.sinnesschaerfe, 8) > 0 und nicht gs_tevent011_flag oder gs_tevent011_flag
+  wenn talentprobe((held := erster_held()), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent011_flag oder gs_tevent011_flag
     gs_tevent011_flag = 1
     zeile = format(text2(24), name(held), name(held))
     antwort = frage_pflicht(zeile, text2(25), text2(26))
@@ -22,7 +22,7 @@ funktion TRV_swim2(handicap, percent)
         ausgabe format(text2(31), name(held))
       sonst
         ausgabe format(text2(32), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
-        krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+        krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
         wenn percent
           verlieren held, percent, spieltext(506)
         schaden held, zufall(5)
@@ -60,7 +60,7 @@ funktion tevent_014_chest()
   beute_text gs_tevent014_chest, text2(47), text2(48)
 
 bei reiseereignis 15
-  TRV_found_inn orte.vaermhag, 67
+  TRV_found_inn orte.värmhag, 67
 
 bei reiseereignis 17
   wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent017_flag oder gs_tevent017_flag
@@ -68,7 +68,7 @@ bei reiseereignis 17
     gs_tevent017_flag = 1
 
 bei reiseereignis 20
-  wenn talentprobe((held := erster_held()), talente.sinnesschaerfe, 7) > 0 und nicht gs_tevent020_flag oder gs_tevent020_flag
+  wenn talentprobe((held := erster_held()), talente.sinnesschärfe, 7) > 0 und nicht gs_tevent020_flag oder gs_tevent020_flag
     gs_tevent020_flag = 1
     zeile = format(text2(49), name(held))
     antwort = frage_pflicht(zeile, text2(50), text2(51))
@@ -90,7 +90,7 @@ bei reiseereignis 22
   wenn talentprobe(erster_held(), talente.wildnisleben, 0) > 0 und nicht gs_tevent022_flag oder gs_tevent022_flag
     gs_tevent022_flag = 1
     wenn TRV_found_camp_place(0)
-      wenn talentprobe(erster_held(), talente.faehrtensuchen, 5) > 0 und nicht gs_tevent022_track_flag oder gs_tevent022_track_flag
+      wenn talentprobe(erster_held(), talente.fährtensuchen, 5) > 0 und nicht gs_tevent022_track_flag oder gs_tevent022_track_flag
         antwort = frage_pflicht(text2(59), text2(60), text2(61))
         wenn antwort = 1
           TRV_hunt_generic 25, 62, -2, 2, 8, 3, 7, 2, 4, 30, 6
@@ -119,12 +119,12 @@ bei reiseereignis 28
 
 bei reiseereignis 29
   gesicht gesichter.schädelpfahl
-  wenn (gs_journey_destination_town_id = orte.phexcaer) = (gs_journey_direction = richtungen.forward)
+  wenn (gs_journey_destination_town_id = orte.phexcär) = (gs_journey_direction = richtungen.forward)
     dialog_kurz gesichter.ritter, text2(74)
   dialog_kurz gesichter.ritter, text2(75)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
-      krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+      krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
   wenn talentprobe(erster_held(), talente.orientierung, 3) > 0
     zeit stunden(3)
     dialog_kurz gesichter.ritter, text2(76)
@@ -165,7 +165,7 @@ bei reiseereignis 32
     gs_tevent032_flag = 1
     wenn talentprobe(erster_held(), talente.pflanzenkunde, 5) > 0 und nicht gs_tevent032_herb_flag oder gs_tevent032_herb_flag
       gs_tevent032_herb_flag = 1
-      kräuter_besonders = gegenstände.eitriger_kroetenschemel
+      kräuter_besonders = gegenstände.eitriger_krötenschemel
       TRV_found_camp_place 2
       kräuter_besonders = -1
     sonst
@@ -217,7 +217,7 @@ bei reiseereignis 40
 
 bei reiseereignis 41
   TRV_barrier 12
-  wenn talentprobe(erster_held(), talente.faehrtensuchen, 0) > 0 und nicht gs_tevent041_flag
+  wenn talentprobe(erster_held(), talente.fährtensuchen, 0) > 0 und nicht gs_tevent041_flag
     antwort = frage_pflicht(text2(20), text2(21), text2(22))
     wenn antwort = 1
       TRV_hunt_generic 21, 23, -2, 2, 8, 3, 7, 2, 4, 15, 8
@@ -268,7 +268,7 @@ bei reiseereignis 46
     TRV_load_textfile -1
     held = wahl(gs_camp_incident != -1, gs_camp_incident, erster_held())
     gs_camp_incident = -1
-    wenn talentprobe(held, talente.sinnesschaerfe, 0) > 0
+    wenn talentprobe(held, talente.sinnesschärfe, 0) > 0
       zeile = format(text2(45), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
       antwort = frage_pflicht(zeile, text2(46), text2(47))
       wenn antwort = 1
@@ -289,7 +289,7 @@ bei reiseereignis 48
   wenn talentprobe(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent048_flag oder gs_tevent048_flag
     gs_tevent048_flag = 1
     wenn TRV_found_camp_place(0)
-      wenn talentprobe(erster_held(), talente.faehrtensuchen, 3) > 0 und nicht gs_tevent048_track_flag oder gs_tevent048_track_flag
+      wenn talentprobe(erster_held(), talente.fährtensuchen, 3) > 0 und nicht gs_tevent048_track_flag oder gs_tevent048_track_flag
         antwort = frage_pflicht(text2(52), text2(53), text2(54))
         wenn antwort = 1
           TRV_hunt_generic 21, 55, -2, 2, 8, 3, 5, 2, 4, 25, 12

@@ -64,7 +64,7 @@ gegenstand pfeife namen.pfeife
 
 bei gegenstand_benutzt gegenstände.pfeife
   wenn begleiter_da(begleiter.pokallos)
-    begleiter_geht texte.zurueck_in_die_schaenke
+    begleiter_geht texte.zurück_in_die_schänke
   sonst
     wenn begleiter_kommt(begleiter.pokallos)
       ausgabe format(texte.ist_dabei, name(6))
@@ -85,10 +85,10 @@ bei gegenstand_benutzt gegenstände.heimkehr
 
 bei gegenstand_benutzt gegenstände.feuerauge
   benutzt = benutzt + 1
-  ausgabe texte.feuerauge_glueht
+  ausgabe texte.feuerauge_glüht
 
 # Texte aus texte_de.json, übersetzt in texte_en.json. Das Wörterbuch schaltet um
-gegenstand wörterbuch namen.woerterbuch
+gegenstand wörterbuch namen.wörterbuch
   wie gegenstände.kristall
   benutzbar
 
@@ -97,7 +97,7 @@ bei gegenstand_benutzt gegenstände.wörterbuch
     sprache "en"
   sonst
     sprache "de"
-  ausgabe format(texte.sprache_gewaehlt, sprache_jetzt())
+  ausgabe format(texte.sprache_gewählt, sprache_jetzt())
 
 ort dorf namen.hausen, 226, 172
   plan "dorf"

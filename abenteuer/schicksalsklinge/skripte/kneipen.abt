@@ -40,10 +40,10 @@ funktion gerüchte_tabellen()
   g_town_gossip_off[orte.bodon] = 4
   g_town_gossip_max[orte.oberorken] = 14
   g_town_gossip_off[orte.oberorken] = 20
-  g_town_gossip_max[orte.phexcaer] = 16
-  g_town_gossip_off[orte.phexcaer] = 26
-  g_town_gossip_max[orte.groenvelden] = 2
-  g_town_gossip_off[orte.groenvelden] = 5
+  g_town_gossip_max[orte.phexcär] = 16
+  g_town_gossip_off[orte.phexcär] = 26
+  g_town_gossip_max[orte.grönvelden] = 2
+  g_town_gossip_off[orte.grönvelden] = 5
   g_town_gossip_max[orte.felsteyn] = 14
   g_town_gossip_off[orte.felsteyn] = 8
   g_town_gossip_max[orte.orkanger] = 9
@@ -88,8 +88,8 @@ funktion gerüchte_tabellen()
   g_town_gossip_off[orte.ljasdahl] = 12
   g_town_gossip_max[orte.varnheim] = 15
   g_town_gossip_off[orte.varnheim] = 12
-  g_town_gossip_max[orte.vaermhag] = 11
-  g_town_gossip_off[orte.vaermhag] = 9
+  g_town_gossip_max[orte.värmhag] = 11
+  g_town_gossip_off[orte.värmhag] = 9
   g_town_gossip_max[orte.tyldon] = 6
   g_town_gossip_off[orte.tyldon] = 8
   g_town_gossip_max[orte.vidsand] = 10
@@ -98,10 +98,10 @@ funktion gerüchte_tabellen()
   g_town_gossip_off[orte.brendhil] = 5
   g_town_gossip_max[orte.manrin] = 9
   g_town_gossip_off[orte.manrin] = 14
-  g_town_gossip_max[orte.faehrstation_tjoila] = 11
-  g_town_gossip_off[orte.faehrstation_tjoila] = 4
-  g_town_gossip_max[orte.faehre_angbodirtal] = 10
-  g_town_gossip_off[orte.faehre_angbodirtal] = 3
+  g_town_gossip_max[orte.fährstation_tjoila] = 11
+  g_town_gossip_off[orte.fährstation_tjoila] = 4
+  g_town_gossip_max[orte.fähre_angbodirtal] = 10
+  g_town_gossip_off[orte.fähre_angbodirtal] = 3
 
 # get gossip in taverns
 bei kneipe_gerücht
@@ -231,7 +231,7 @@ bei kneipe_gerücht
       gs_tevent072_flag = 1
     sonst wenn wurf = 3
       gs_tevent083_flag = 1
-  sonst wenn fall = orte.phexcaer - 1
+  sonst wenn fall = orte.phexcär - 1
     wenn wurf = 1
       gs_tevent034_flag = 1
     sonst wenn wurf = 2
@@ -343,7 +343,7 @@ bei kneipe_gerücht
       auskunft_bekannt personen.eliane
     sonst wenn wurf = 10
       auskunft_bekannt personen.asgrimm
-  sonst wenn fall = orte.vaermhag - 1
+  sonst wenn fall = orte.värmhag - 1
     wenn wurf = 7
       auskunft_bekannt personen.eliane
     sonst wenn wurf = 8
@@ -404,7 +404,7 @@ bei kneipe_auftrag
     wenn ortsnummer = 61 und zufall(100) <= 50 oder ortsnummer = 62 und zufall(100) <= 20
       relevant_info = 14
       gs_current_informer = 14
-  sonst wenn ort = orte.phexcaer und gs_alrik_derondan
+  sonst wenn ort = orte.phexcär und gs_alrik_derondan
     PHX_alrik_derondan
   zurück wahl(relevant_info, 1, 0)
 

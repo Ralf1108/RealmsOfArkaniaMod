@@ -69,11 +69,11 @@ dungeon 11
         x = x_davor
         y = y_davor
     sonst wenn hier = feld(0, 8, 12) und (hier != feld_davor oder blick != blick_davor) und blick = nord und gs_dng11_secretdoor1_flag != 2
-      wenn gs_dng11_secretdoor1_flag oder talentprobe(held, talente.sinnesschaerfe, 8) > 0
+      wenn gs_dng11_secretdoor1_flag oder talentprobe(held, talente.sinnesschärfe, 8) > 0
         gs_dng11_secretdoor1_flag = 1
         zeile = format(text(26), name(held))
         test_result = 0
-        zeile2 = format(wahl((gs_dng11_lever_flag = 2 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schloesser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fälle.dativ))
+        zeile2 = format(wahl((gs_dng11_lever_flag = 2 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schlösser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fälle.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn test_result > 0
           kartenfeld_setze 8, 11, kartenarten.gang
@@ -81,11 +81,11 @@ dungeon 11
           position_neu
         blick_davor = blick
     sonst wenn hier = feld(0, 4, 7) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng11_secretdoor2_flag != 2
-      wenn gs_dng11_secretdoor2_flag != 0 oder talentprobe(held, talente.sinnesschaerfe, 4) > 0
+      wenn gs_dng11_secretdoor2_flag != 0 oder talentprobe(held, talente.sinnesschärfe, 4) > 0
         gs_dng11_secretdoor2_flag = 1
         zeile = format(text(26), name(held))
         test_result = 0
-        zeile2 = format(wahl((gs_dng11_lever_flag = 1 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schloesser, 3)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fälle.dativ))
+        zeile2 = format(wahl((gs_dng11_lever_flag = 1 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schlösser, 3)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fälle.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn test_result > 0
           kartenfeld_setze 5, 7, kartenarten.gang
@@ -93,11 +93,11 @@ dungeon 11
           position_neu
         blick_davor = blick
     sonst wenn hier = feld(0, 9, 8) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng11_secretdoor3_flag != 2
-      wenn gs_dng11_secretdoor3_flag != 0 oder talentprobe(held, talente.sinnesschaerfe, 6) > 0
+      wenn gs_dng11_secretdoor3_flag != 0 oder talentprobe(held, talente.sinnesschärfe, 6) > 0
         gs_dng11_secretdoor3_flag = 1
         zeile = format(text(26), name(held))
         test_result = 0
-        zeile2 = format(wahl((gs_dng11_lever_flag = 5 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schloesser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fälle.dativ))
+        zeile2 = format(wahl((gs_dng11_lever_flag = 5 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schlösser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht[held], fälle.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn test_result > 0
           kartenfeld_setze 10, 8, kartenarten.gang

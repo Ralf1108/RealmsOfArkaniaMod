@@ -18,7 +18,7 @@
      "WIE VIELE STUNDEN": "2",
      "VORRÄTE": "HJALDIS"
     },
-    "pruefe": {
+    "prüfe": {
      "umgekehrt": 1,
      "dauer": 23,
      "ort": 1
@@ -37,7 +37,7 @@
      "VON WALDRAND": "HAUSEN"
     },
     "erwarte": "TAG 3",
-    "pruefe": {
+    "prüfe": {
      "ort": 1
     }
    }
@@ -46,20 +46,20 @@
    {
     "benutze": "gegenstände.feuerauge",
     "erwarte": "FEUERAUGE GLÜHT",
-    "pruefe": {
+    "prüfe": {
      "benutzt": 1
     }
    },
    {
     "benutze": "gegenstände.feuerauge",
-    "pruefe": {
+    "prüfe": {
      "benutzt": 2
     }
    },
    {
     "benutze": "gegenstände.scherbe",
     "erwarte": "EINE SCHERBE",
-    "pruefe": {
+    "prüfe": {
      "benutzt": 2
     }
    }
@@ -67,7 +67,7 @@
   "Rastplatz": [
    {
     "benutze": "gegenstände.zelt",
-    "pruefe": {
+    "prüfe": {
      "lager_stunde": 8
     }
    }
@@ -76,7 +76,7 @@
    {
     "benutze": "gegenstände.pfeife",
     "erwarte": "POKALLOS IST DABEI",
-    "pruefe": {
+    "prüfe": {
      "dabei": 1,
      "begleiter_le": 25,
      "begleiter_mu": 14,
@@ -89,14 +89,14 @@
    {
     "benutze": "gegenstände.pfeife",
     "erwarte": "SCHÄNKE",
-    "pruefe": {
+    "prüfe": {
      "dabei": 0
     }
    },
    {
     "benutze": "gegenstände.pfeife",
     "erwarte": "POKALLOS IST DABEI",
-    "pruefe": {
+    "prüfe": {
      "dabei": 1,
      "begleiter_le": 25
     }
@@ -114,7 +114,7 @@
      4,
      4
     ],
-    "pruefe": {
+    "prüfe": {
      "dungeon_nr": 1,
      "*dungeonbilder": 2
     }
@@ -126,7 +126,7 @@
      10
     ],
     "ebene": 1,
-    "pruefe": {
+    "prüfe": {
      "x": 3,
      "y": 4,
      "blick": 1,
@@ -140,7 +140,7 @@
      4
     ],
     "ebene": 0,
-    "pruefe": {
+    "prüfe": {
      "x": 7,
      "y": 12,
      "blick": 2,
@@ -155,7 +155,7 @@
      12,
      4
     ],
-    "pruefe": {
+    "prüfe": {
      "dungeon_nr": 1,
      "ebene": 1,
      "x": 6,
@@ -171,7 +171,7 @@
      4
     ],
     "ebene": 0,
-    "pruefe": {
+    "prüfe": {
      "gesprungen": 154,
      "*dungeonbilder": 2
     }

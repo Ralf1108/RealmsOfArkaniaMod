@@ -29,7 +29,7 @@
     "z": "zeichen",
     "r": "tafel",
     "h": {"name": "schatz", "art": "truhe"},
-    "5,2": "spinnen", "5,4": "vor_den_spinnen",
+    "5,2": "spinnen",
     "11,4": "mutter", "11,5": "vor_der_mutter", "11,1": "geheimwand"
   },
   "tore": [{"feld": "treppe", "bild": "nord"}],
@@ -39,14 +39,14 @@
   "kämpfe": [
     {
       "nummer": 1,
-      "feld": "spinnen", "flucht": "vor_den_spinnen", "fluchtblick": "süd",
+      "feld": "spinnen",
       "ap": 10,
       "kampfplatz": 203,
       "gegner": ["höhlenspinne_stufe_1", "höhlenspinne_stufe_1"]
     },
     {
       "nummer": 2,
-      "feld": "mutter", "flucht": "vor_der_mutter", "fluchtblick": "west",
+      "feld": "mutter", "flucht": "vor_der_mutter",
       "ap": 15,
       "kampfplatz": 203,
       "gegner": ["spinnenmutter"]

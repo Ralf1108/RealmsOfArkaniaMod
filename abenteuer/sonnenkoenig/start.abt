@@ -44,12 +44,12 @@ funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
   zurück getroffen
 
 funktion pfeilfalle()
-  antwort = frage_pflicht(texte.feine_loecher_ziehen_sich, texte.geduckt_hindurchkriechen, texte.so_schnell_wie_moeglich)
+  antwort = frage_pflicht(texte.feine_löcher_ziehen_sich, texte.geduckt_hindurchkriechen, texte.so_schnell_wie_möglich)
   getroffen = 0
   wenn antwort = 2
     getroffen = alle_weichen_aus(3, texte.wird_von_einem_bronzepfeil, 1, 6)
   wenn nicht getroffen
-    ausgabe texte.ueber_euren_koepfen_zischen
+    ausgabe texte.über_euren_köpfen_zischen
   wenn antwort = 1
     ap_jeder 3
 
@@ -63,7 +63,7 @@ funktion harun_treffen()
   harun = 1
   wiederhole
     gesicht gesichter.alter_gelehrter
-    antwort = dialog(mit_gesicht, namen.harun, texte.ein_alter_mann_liegt, texte.ihm_wasser_geben, texte.was_ist_das_fuer, texte.weitergehen)
+    antwort = dialog(mit_gesicht, namen.harun, texte.ein_alter_mann_liegt, texte.ihm_wasser_geben, texte.was_ist_das_für, texte.weitergehen)
     wenn antwort = 2
       harun_sagt texte.das_grab_von_sahir
   bis antwort != 2
@@ -81,7 +81,7 @@ funktion obelisk()
   wenn obelisk_gelöst
     ausgabe texte.der_obelisk_schweigt_seine
     zurück
-  antwort = frage(texte.als_ihr_vor_den, texte.der_koenig, texte.der_schatten, texte.der_sand, texte.schweigen)
+  antwort = frage(texte.als_ihr_vor_den, texte.der_könig, texte.der_schatten, texte.der_sand, texte.schweigen)
   wenn antwort = 2
     obelisk_gelöst = 1
     kartenfeld_setze 3, 3, kartenarten.gang, 1      # die Wand gibt den Gang frei
@@ -93,7 +93,7 @@ funktion obelisk()
 
 funktion ende()
   ausgabe texte.die_sonnenscheibe_gleitet_in
-  harun_sagt texte.harun_stuetzt_sich_auf
+  harun_sagt texte.harun_stützt_sich_auf
   ap_jeder 50
   abenteuer_ende texte.ihr_habt_das_abenteuer
 
@@ -109,7 +109,7 @@ dungeon grab "grab"
     wenn sonnenscheibe
       ende
     sonst
-      ausgabe texte.die_steinplatte_ruehrt_sich
+      ausgabe texte.die_steinplatte_rührt_sich
 
   stelle gerippe
     ausgabe texte.an_der_wand_lehnt
@@ -134,11 +134,11 @@ dungeon grab "grab"
 
   stelle malerei
     wenn nicht sonnenscheibe
-      ausgabe texte.die_luft_wird_kuehl
+      ausgabe texte.die_luft_wird_kühl
 
   stelle käfer einmal
     ausgabe texte.unter_euren_schritten_bricht
-    wenn nicht alle_weichen_aus(0, texte.wird_von_den_kaefern, 2, 1)
+    wenn nicht alle_weichen_aus(0, texte.wird_von_den_käfern, 2, 1)
       ausgabe texte.ihr_springt_zur_seite
 
   kampftext (nummer)
@@ -161,9 +161,9 @@ dungeon grab "grab"
     öffnen
       held = erster_held()
       wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 2) > 0
-        ausgabe format(texte.beim_oeffnen_klickt_es, name(held))
+        ausgabe format(texte.beim_öffnen_klickt_es, name(held))
       sonst
-        ausgabe format(texte.beim_oeffnen_klickt_es_2, name(held))
+        ausgabe format(texte.beim_öffnen_klickt_es_2, name(held))
         schaden held, 1W6 + 1
       truhe_beute
       extra_beute = 1

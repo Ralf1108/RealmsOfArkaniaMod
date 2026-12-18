@@ -155,6 +155,7 @@ static int kampf_ausgang, proben;	/* Loesungsweg: 0 gewonnen, 1 verloren, 2 gefl
 signed int __real_test_talent(const struct struct_hero *, const signed int, signed char); signed int __real_test_attrib(const struct struct_hero *, const signed int, const signed int);
 signed int __wrap_test_talent(const struct struct_hero *h, const signed int t, signed char e) { const int r = __real_test_talent(h, t, e); return spielt && proben ? proben : r; }
 signed int __wrap_test_attrib(const struct struct_hero *h, const signed int t, const signed int e) { const int r = __real_test_attrib(h, t, e); return spielt && proben ? proben : r; }
+static int flucht_zuletzt;	/* wohin die Flucht aus dem letzten Kampf gefuehrt haette, fuer Tests: *flucht */
 signed int __real_do_fight(const signed int);
 signed int __wrap_do_fight(const signed int id)
 {
@@ -164,6 +165,7 @@ signed int __wrap_do_fight(const signed int id)
 	if (spielt) { char t[30]; sprintf(t, "KAMPF %d", id); js_antwort(t, NULL); r = kampf_ausgang; }
 	logge("do_fight(%d)=%d lose=%d init=%d max=%d esc=%d,%d,%d,%d", id, r, g_fig_discard, g_fig_initiative, g_max_enemies,
 		g_fig_escape_position[0], g_fig_escape_position[1], g_fig_escape_position[2], g_fig_escape_position[3]);
+	flucht_zuletzt = g_fig_escape_position[0];
 	for (i = 0; i < 4; i++) g_fig_escape_position[i] = 0;
 	g_fig_initiative = 0; g_max_enemies = 0;
 	return r;
@@ -414,7 +416,7 @@ EMSCRIPTEN_KEEPALIVE void spiel_tun(int was, int wert)	/* 0 = Bedienung in der D
 	}
 	laeuft = spielt = 0;
 }
-EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return !strcmp(name, "*dungeonbilder") ? gs_dungeon_gfx_style : skript_lies(name); }	/* *dungeonbilder nur fuer Tests: 0 Holz, 1 Marmor, 2 Stein */
+EMSCRIPTEN_KEEPALIVE int spiel_wert(const char *name) { return !strcmp(name, "*dungeonbilder") ? gs_dungeon_gfx_style : !strcmp(name, "*flucht") ? flucht_zuletzt : skript_lies(name); }	/* *dungeonbilder nur fuer Tests: 0 Holz, 1 Marmor, 2 Stein */
 EMSCRIPTEN_KEEPALIVE uint8_t *spiel_karte(void) { return g_dng_map; }
 EMSCRIPTEN_KEEPALIVE const char *neuladen_meldung(void) { return neu_geladen ? "" : abenteuer_neuladen_meldung(); }	/* nach spiel_tun(8): "" = gelungen */
 EMSCRIPTEN_KEEPALIVE int spiel_breite(void) { return g_map_size_x; }

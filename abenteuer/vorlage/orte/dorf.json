@@ -21,12 +21,12 @@
   "gebäude": {
     "W": {"art": "sonder", "nummer": 1, "name": "namen.haus_der_witwe"},
     "H": {"art": "herberge", "name": "namen.zur_alten_birke"},
-    "K": {"art": "krämer", "name": "namen.kraemerladen"},
+    "K": {"art": "krämer", "name": "namen.krämerladen"},
     "T": {"art": "kneipe", "name": "namen.zum_trockenen_krug"}
   },
-  "haustür": ["texte.haustuer_da", "texte.haustuer_niemand"],
+  "haustür": ["texte.haustür_da", "texte.haustür_niemand"],
   "gerüchte": [
-    "texte.geruecht_1",
-    "texte.geruecht_2"
+    "texte.gerücht_1",
+    "texte.gerücht_2"
   ]
 }

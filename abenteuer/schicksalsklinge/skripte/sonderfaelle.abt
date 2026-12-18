@@ -137,7 +137,7 @@ bei nsc_kampfzug (held, platz)
     held.aktion[held] = kampfaktionen.flee
 
 bei stadt_merkmale (stadt)
-  wenn stadt = orte.thorwal oder stadt = orte.prem oder stadt = orte.phexcaer
+  wenn stadt = orte.thorwal oder stadt = orte.prem oder stadt = orte.phexcär
     zurück merkmale.wache + merkmale.breit
   sonst wenn stadt = orte.oberorken
     zurück merkmale.wache
@@ -182,7 +182,7 @@ bei nsc_abschied (nsc)
       begleiter_weg gesichter.kriegerin, 31, dateien.npcs + 0, spieltext(753), text(9)
   sonst wenn nsc = begleiter.harika
     wenn gs_npc_months >= 2
-      wenn gs_npc_months >= 99 oder ort = orte.thorwal oder ort = orte.phexcaer oder ort = orte.prem oder ort = orte.oberorken
+      wenn gs_npc_months >= 99 oder ort = orte.thorwal oder ort = orte.phexcär oder ort = orte.prem oder ort = orte.oberorken
         begleiter_weg gesichter.piratin, 31, dateien.npcs + 1, spieltext(754), text(19)
         für held_i von 0 bis 5
           wenn held.typ[held_i] und held.gruppe[held_i] = gruppe und nicht held.tot[held_i]
@@ -348,10 +348,10 @@ bei tür (feld_x, feld_y)
   wenn dungeon_nr = dungeons.hyggeliks_ruine und stelle = feld(1, 9, 3) und gs_dng15_door_nailed
     ausgabe text(18)
     zurück türen.erledigt
-  wenn dungeon_nr = dungeons.piratenhoehle und stelle = feld(0, 12, 7)
+  wenn dungeon_nr = dungeons.piratenhöhle und stelle = feld(0, 12, 7)
     wenn gs_dng11_lever_flag != 4
       zurück türen.gesperrt
-    wenn besitzer(gegenstände.eisenschluessel_1) != -1
+    wenn besitzer(gegenstände.eisenschlüssel_1) != -1
       karte_gruppe[feld_y * 16 + feld_x] = oder_bits(karte_gruppe[feld_y * 16 + feld_x], 2)
   wenn dungeon_nr = dungeons.daspotaschatz und stelle = feld(0, 11, 1) und und_bits(gs_dng06_pitdoor_flag, 1)
     zurück türen.gesperrt
@@ -377,7 +377,7 @@ bei hebel
     DNG15_riddle
 
 bei gegenstand_abgelegt (ding)
-  wenn (ding = gegenstände.dreizack oder ding = gegenstände.netz) und dungeon_nr = dungeons.piratenhoehle und x = 9 und y = 9
+  wenn (ding = gegenstände.dreizack oder ding = gegenstände.netz) und dungeon_nr = dungeons.piratenhöhle und x = 9 und y = 9
     gs_dng11_swafnir_sacrifice = 1
   wenn gefällt_ingerimm(ding) und dungeon_nr = dungeons.zwergenfeste und x = 2 und y = 14 und ebene = 1
     gs_dng12_ingerimm_sacrifice = 1
@@ -413,7 +413,7 @@ bei gegenstand_benutzt (ding)
     beutel_oeffnen
 
 bei weg_gesperrt (landweg)
-  zurück nicht jahreszeit() und (landweg = landwege.ottarje_orvil oder landweg = landwege.felsteyn_orkanger oder landweg = landwege.rybon_thoss oder landweg = landwege.skjal_orvil oder landweg = landwege.skelelle_phexcaer)
+  zurück nicht jahreszeit() und (landweg = landwege.ottarje_orvil oder landweg = landwege.felsteyn_orkanger oder landweg = landwege.rybon_thoss oder landweg = landwege.skjal_orvil oder landweg = landwege.skelelle_phexcär)
 
 bei weg_vorstrecke (landweg, loeschen)
   wenn landweg != landwege.crosslink
@@ -560,7 +560,7 @@ funktion wartet(nsc, stadt, haus, kneipe)
 funktion sk_nsc_treffen(kneipe)
   wenn wartet(begleiter.nariell, orte.clanegh, 48, kneipe)
     npc_nariell
-  sonst wenn wartet(begleiter.harika, orte.phexcaer, 40, kneipe)
+  sonst wenn wartet(begleiter.harika, orte.phexcär, 40, kneipe)
     npc_harika
   sonst wenn wartet(begleiter.curian, orte.overthorn, 60, kneipe)
     npc_curian

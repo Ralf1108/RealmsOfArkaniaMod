@@ -15,7 +15,7 @@ dungeon 10
     sonst wenn hier = feld(0, 5, 2) und hier != feld_davor
       truhe_hier 0
     sonst wenn hier = feld(0, 8, 1) und hier != feld_davor
-      wenn gs_dng10_lever_found oder talentprobe(held, talente.sinnesschaerfe, 7) > 0
+      wenn gs_dng10_lever_found oder talentprobe(held, talente.sinnesschärfe, 7) > 0
         gs_dng10_lever_found = oder_bits(gs_dng10_lever_found, 1)
         wenn janein(wahl(nicht und_bits(gs_dng10_lever_found, 2), text(6), text(41)))
           gs_dng10_lever_found = oder_bits(gs_dng10_lever_found, 2)
@@ -33,7 +33,7 @@ dungeon 10
       ausgabe zeile
       schaden held, antwort
     sonst wenn hier = feld(0, 3, 10) und (hier != feld_davor oder blick != blick_davor) und blick = west
-      wenn gs_dng10_hole_state oder talentprobe(held, talente.sinnesschaerfe, 5) > 0
+      wenn gs_dng10_hole_state oder talentprobe(held, talente.sinnesschärfe, 5) > 0
         wenn nicht gs_dng10_hole_state
           gs_dng10_hole_state = 1
         wenn gs_dng10_hole_state = 2 oder janein(text(6))
@@ -53,9 +53,9 @@ dungeon 10
         feld_davor = hier
     sonst wenn hier = feld(0, 1, 8) und hier != feld_davor
       wenn nicht und_bits(gs_dng10_floorplate_found, 2)
-        wenn und_bits(gs_dng10_floorplate_found, 1) oder talentprobe(held, talente.sinnesschaerfe, 5) > 0
+        wenn und_bits(gs_dng10_floorplate_found, 1) oder talentprobe(held, talente.sinnesschärfe, 5) > 0
           gs_dng10_floorplate_found = oder_bits(gs_dng10_floorplate_found, 1)
-          wenn janein(text(13)) und talentprobe(held, talente.schloesser, 7) > 0
+          wenn janein(text(13)) und talentprobe(held, talente.schlösser, 7) > 0
             gs_dng10_floorplate_found = oder_bits(gs_dng10_floorplate_found, 2)
         wenn nicht und_bits(gs_dng10_floorplate_found, 2)
           wenn gs_dng10_floorplate_loads
@@ -151,9 +151,9 @@ dungeon 10
         gesicht gesichter.drache
         y = 12
         x = 12
-        wenn (antwort := besitzer(gegenstände.platinschluessel)) != -1
+        wenn (antwort := besitzer(gegenstände.platinschlüssel)) != -1
           held = antwort
-          probe = platz_von(held, gegenstände.platinschluessel)
+          probe = platz_von(held, gegenstände.platinschlüssel)
           nimm held, probe, 1
           dialog mit_gesicht, text(28), text(36)
           dialog mit_gesicht, text(28), text(37)

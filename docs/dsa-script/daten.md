@@ -46,7 +46,7 @@ Unter `felder` bekommt ein Feld der Karte einen Namen. Links steht entweder ein 
 - Ein Buchstabe ist genau ein Feld. Nicht möglich sind in Dungeons `v`, in Städten `a` bis `d`, denn sie haben schon eine Bedeutung. Mit der Lage braucht das Feld keinen Buchstaben im Plan, etwa für Kampffelder.
 - Dort liegt ein Gang oder eine Straße. Soll im Dungeon etwas anderes dort sein, steht es bei `art` als Wort: `gang`, `tür`, `säule`, `truhe`, `geheimwand`, `treppe_hinab` oder `treppe_hinauf`, im Beispiel eine Truhe. Im Plan selbst bleibt jedes Feld ein Zeichen, damit er ein Bild der Karte bleibt.
 - Namen: kleine Buchstaben, Ziffern und `_`.
-- Im Skript heißt das Feld dann `stelle harun`, siehe [sprache.md](sprache.md#felder-mit-namen). In der JSON-Datei steht der Name überall, wo sonst `[ebene, x, y]` steht: `{"feld": "spinnen", "flucht": "vor_den_spinnen", ...}`.
+- Im Skript heißt das Feld dann `stelle harun`, siehe [sprache.md](sprache.md#felder-mit-namen). In der JSON-Datei steht der Name überall, wo sonst `[ebene, x, y]` steht: `{"feld": "mutter", "flucht": "vor_der_mutter", ...}`.
 - Bewirkt ein Feld nichts (keine `art`, kein `stelle` oder `truhe` im Skript, kein `"feld"` in der Karte nennt es), meldet die Prüfung einen Hinweis.
 - Bis zur Erweiterung 0.6.4 hieß der Block `marken` und die Art `feld`. Die Prüfung sagt, was umzustellen ist.
 - Im Editor: Nach `stelle ` und `truhe ` schlägt er die Felder der Karte vor. F12 springt von `stelle harun` zum Namen und vom Namen zu seinem Block, vom Buchstaben unter `felder` ins Feld im Plan und markiert es, vom Zeichen im Plan zurück zu seinem Namen, Umschalt+F12 zeigt alle Stellen, die Maus zeigt Buchstabe und Feld.
@@ -268,7 +268,8 @@ Nur im Dungeon, alle vier zusammen. Fehlt `feld`, beginnt den Kampf nur das Skri
 | Schlüssel | Bedeutung |
 |---|---|
 | `feld` | **Pflicht.** beim Betreten beginnt der Kampf |
-| `flucht`, `fluchtblick` | **Pflicht.** dort steht die Gruppe nach einer Flucht |
+| `flucht` | dort steht die Gruppe nach einer Flucht. Ohne Angabe: das Feld, von dem sie kam |
+| `fluchtblick` | wohin sie dann schaut. Ohne Angabe: weg vom Kampf. Nötig nur, wenn `flucht` kein Nachbarfeld des Kampfs ist |
 | `ap` | **Pflicht.** Abenteuerpunkte für den Sieg |
 
 ### Aufstellung

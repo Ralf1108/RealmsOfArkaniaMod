@@ -7,7 +7,7 @@ bei reiseereignis 80
     haupt_held = -1
     TRV_found_replenish_place 0
     held = haupt_held
-    wenn held != -1 und nicht gs_tevent080_tatzelwurm und talentprobe(held, talente.faehrtensuchen, 5) > 0 oder gs_tevent080_tatzelwurm = 1
+    wenn held != -1 und nicht gs_tevent080_tatzelwurm und talentprobe(held, talente.fährtensuchen, 5) > 0 oder gs_tevent080_tatzelwurm = 1
       gs_tevent080_tatzelwurm = 1
       wenn held = -1
         held = erster_held()
@@ -113,7 +113,7 @@ bei reiseereignis 98
     sonst wenn antwort = 2
       ausgabe text2(33)
       held = erster_held()
-      krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+      krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
       verlieren held, 1, spieltext(506)
       ortsart = ortsarten.wildnislager
       ort_besuchen
@@ -294,7 +294,7 @@ bei reiseereignis 107
   bild_ende
 
 bei reiseereignis 108
-  wenn talentprobe(erster_held(), talente.sinnesschaerfe, 3) > 0 und nicht gs_tevent108_flag
+  wenn talentprobe(erster_held(), talente.sinnesschärfe, 3) > 0 und nicht gs_tevent108_flag
     gs_tevent108_flag = 1
     dialog_kurz gesichter.höhle, text2(72)
     antwort = dialog_pflicht(mit_gesicht, 0, text2(73), text2(74), text2(75))

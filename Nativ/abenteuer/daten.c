@@ -37,7 +37,7 @@ static jmp_buf sprung;
 static void fehler(int zeile, const char *muster, ...)
 {
 	va_list a; const int n = snprintf(meldung, sizeof(meldung), "%s, Zeile %d: ", datei, zeile);
-	va_start(a, muster); vsnprintf(meldung + n, sizeof(meldung) - (size_t)n, muster, a); va_end(a);
+	va_start(a, muster); vsnprintf(meldung + n, sizeof(meldung) - (size_t)n, muster, a); va_end(a); skript_mit_umlauten(meldung + n, sizeof(meldung) - (size_t)n);
 	longjmp(sprung, 1);
 }
 /* Hinweise: was die Sprache erlaubt, das Spiel von heute aber noch nicht kann. Es nimmt dann einen Ersatz, die Pruefung nennt ihn */
@@ -45,7 +45,7 @@ static struct { char datei[64], text[240]; int zeile; } dhinweise[64]; static in
 static void hinweis(int zeile, const char *muster, ...)
 {
 	char z[240]; va_list a; int i;
-	va_start(a, muster); vsnprintf(z, sizeof(z), muster, a); va_end(a);
+	va_start(a, muster); vsnprintf(z, sizeof(z), muster, a); va_end(a); skript_mit_umlauten(z, sizeof(z));
 	for (i = 0; i < dhinweis_n; i++) if (dhinweise[i].zeile == zeile && !strcmp(dhinweise[i].datei, datei) && !strcmp(dhinweise[i].text, z)) return;
 	if (dhinweis_n == 64) return;
 	snprintf(dhinweise[dhinweis_n].datei, sizeof(dhinweise[0].datei), "%s", datei); snprintf(dhinweise[dhinweis_n].text, sizeof(dhinweise[0].text), "%s", z); dhinweise[dhinweis_n++].zeile = zeile;
@@ -153,6 +153,7 @@ static void schluessel(const struct wert *o, const char *liste)
 		if (strcmp(s, " notiz ") && !strstr(l, s)) fehler(k->zeile, "\"%s\" gibt es hier nicht. Möglich: %s", k->name, liste);
 	}
 }
+static int gibt(const struct wert *o, const char *n) { const struct wert *k; for (k = o->kind; k; k = k->weiter) if (!strcmp(k->name, n)) return 1; return 0; }
 static struct wert *feld(const struct wert *o, const char *n, int a)	/* NULL = fehlt */
 {
 	struct wert *k; for (k = o->kind; k; k = k->weiter) if (!strcmp(k->name, n)) { art(k, a); return k; }
@@ -447,8 +448,17 @@ static void dungeon(const struct wert *d, const char *name)
 			if (!l) { schluessel(k, KAMPF_SCHLUESSEL); continue; }	/* ohne Feld: nur aus dem Skript */
 			kaempfe[kampf_n - 1].feld = 1; f = feld3(k, "feld"); if (zeichen(f) != '.') fehler(k->zeile, "feld: hier ist kein Gang");
 			wort(&kl, stelle(f, 0)); wort(&kl, kaempfe[kampf_n - 1].nummer);
-			f = feld3(k, "flucht"); if (zeichen(f) != '.') fehler(k->zeile, "flucht: hier ist kein Gang");
-			for (n = 0; n < 4; n++) wort(&kl, stelle(f, blick(k, "fluchtblick")));
+			if (!gibt(k, "flucht")) {	/* ohne Angabe: zurueck auf das Feld, von dem die Gruppe kam (DNG_fight) */
+				if (gibt(k, "fluchtblick")) fehler(k->zeile, "fluchtblick ohne flucht: entweder beide oder keins, dann flieht die Gruppe auf das Feld, von dem sie kam");
+				for (n = 0; n < 4; n++) wort(&kl, 0xffff);
+			} else {
+				const struct ort3 von = f; int b = -1;
+				f = feld3(k, "flucht"); if (zeichen(f) != '.') fehler(k->zeile, "flucht: hier ist kein Gang");
+				if (f.e == von.e) b = f.x == von.x && f.y == von.y - 1 ? 0 : f.y == von.y && f.x == von.x + 1 ? 1 : f.x == von.x && f.y == von.y + 1 ? 2 : f.y == von.y && f.x == von.x - 1 ? 3 : -1;
+				if (gibt(k, "fluchtblick")) b = blick(k, "fluchtblick");	/* ohne Angabe: weg vom Kampf, wenn flucht ein Nachbarfeld ist */
+				else if (b < 0) fehler(k->zeile, "fluchtblick fehlt: flucht ist kein Nachbarfeld des Kampfs, wohin die Gruppe dann schaut, sagt fluchtblick");
+				for (n = 0; n < 4; n++) wort(&kl, stelle(f, b));
+			}
 			wort(&kl, zahl(k, "ap", 0, 30000, 0));
 		}
 		if (kl.n > KAEMPFE_MAX * 14) fehler(feld(d, "kaempfe", LISTE)->zeile, "höchstens %d Kämpfe in einem Dungeon", KAEMPFE_MAX);

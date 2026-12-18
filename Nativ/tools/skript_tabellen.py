@@ -11,6 +11,15 @@ def ascii_(s): return s.translate(str.maketrans({'ä': 'ae', 'ö': 'oe', 'ü': '
 ARTEN = {'gegenstand': 'g', 'talent': 't', 'eigenschaft': 'e', 'zauber': 'z', 'krankheit': 'k', 'blick': 'b', 'kartenart': 'K', 'klang': 's', 'gesicht': 'h', 'bild': 'a', 'fall': 'f', 'musikstück': 'u', 'rastplatz': 'r'}   # Name der Angabe -> Art, siehe skript_angabearten
 VORSATZ = {'gegenstand': 'gegenstände', 'talent': 'talente', 'eigenschaft': 'eigenschaften', 'krankheit': 'krankheiten', 'kartenart': 'kartenarten', 'klang': 'klänge', 'gesicht': 'gesichter', 'bild': 'bilder', 'fall': 'fälle', 'musikstück': 'musikstücke', 'rastplatz': 'rastplätze'}   # Angabe -> Vorsatz ihrer Namen, Gruppen stehen in der Mehrzahl
 def fassung(s): h, n = s.split('.'); return int(h) * 100 + int(n)
+# Feste Namen zeigen wir mit Umlauten, auch wenn der C-Code ae, oe, ue schreibt (ITEM_KNUEPPEL -> knüppel). Das Spiel vergleicht ohne Umlaute, beide Schreibweisen gelten.
+# ue bleibt nach a, e, q (feuer, mauer, blaue), dazu die Ausnahmen.
+KEIN_UMLAUT = ('aeolitus', 'statuette')
+def umlaute(n):
+    def teil(t):
+        if any(k in t for k in KEIN_UMLAUT): return t
+        t = t.replace('ae', 'ä').replace('oe', 'ö'); t = re.sub(r'(?<![aeq])ue', 'ü', t)
+        return {'grosse': 'große'}.get(t, t)
+    return re.sub(r'[a-zäöüß]+', lambda m: teil(m[0]), n)
 
 class Eintrag:
     """Zeile aus befehle.txt: [!|-]name [@ab[-bis]] = rest | text.  ! = intern, - = nur lesen"""
@@ -79,6 +88,7 @@ def feste_namen(V, D):
     A |= {c: (n, w, False) for c, n, w in (('NORTH', 'nord', 0), ('EAST', 'ost', 1), ('SOUTH', 'süd', 2), ('WEST', 'west', 3), ('1', 'mit_gesicht', 1), ('0', 'ohne_gesicht', 0))}
     A |= {c: (n, int(re.search(rf'#define {c}\s+(\d+)', t)[1]), True) for c, n in (('KAMPF_ZWEIKAMPF', 'merkmale.zweikampf'), ('KAMPF_LAGER_WILDNIS', 'merkmale.lager_wildnis'), ('KAMPF_LAGER_DUNGEON', 'merkmale.lager_dungeon'), ('STADT_WACHE', 'merkmale.wache'), ('STADT_BREIT', 'merkmale.breit'))}
     A |= {f'{w} /* {n} */': (n, w, False) for n, w in NUMMERN.items()}
+    A = {c: (umlaute(n), w, i) for c, (n, w, i) in A.items()}
     gesehen = {}
     for c, (n, _, _) in A.items():
         if gesehen.setdefault(ascii_(n), c) != c: raise SystemExit(f'{n} steht für {gesehen[ascii_(n)]} und {c}')
@@ -193,7 +203,8 @@ def main():
     for v, (g, s, dim) in GS.items(): L.append(f'\t{{ "{v}", (void *){v if dim else "&" + v}, sizeof({v}) / {g}, {g}, {s}, 1, NULL, NULL, 1, 9, 0 }},')
     Z += ['', '/* am Ende intern, ab, bis: siehe skript.h */', 'const struct skript_merker skript_merker_liste[] = {', *L, '\t{ NULL }', '};', '', 'const struct skript_name skript_namen[] = {']
     Z += [f'\t{{ "{n}", {c}, {i} }},' for n, c, i in sorted(((ascii_(n), c, int(i)) for c, (n, _, i) in A.items()), key=lambda z: z[0].encode())]
-    Z += ['};', 'const int skript_namen_anzahl = sizeof(skript_namen) / sizeof(skript_namen[0]);', '', 'const struct skript_truhenteil skript_truhenteile[] = {', *[f'\t{{ "{ascii_(e.name)}", (void (*)(void)){e.rest} }},' for e in T], '\t{ NULL }', '};', '']
+    U = sorted({n for _, (n, _, _) in A.items() if ascii_(n) != n} | {n.split('.')[0] for _, (n, _, _) in A.items() if '.' in n and ascii_(n.split('.')[0]) != n.split('.')[0]})
+    Z += ['};', 'const int skript_namen_anzahl = sizeof(skript_namen) / sizeof(skript_namen[0]);', '', '/* fuer Meldungen: feste Namen und ihre Gruppen, wie man sie schreibt (skript_mit_umlauten) */', 'const char *const skript_umlautnamen[][2] = {', *[f'\t{{ "{ascii_(n)}", "{n}" }},' for n in U], '\t{ NULL, NULL }', '};', '', 'const struct skript_truhenteil skript_truhenteile[] = {', *[f'\t{{ "{ascii_(e.name)}", (void (*)(void)){e.rest} }},' for e in T], '\t{ NULL }', '};', '']
     W = {}
     for n, w, _ in A.values(): W.setdefault(n.partition('.')[0], []).append(w)
     W['blick'] = [0, 3]

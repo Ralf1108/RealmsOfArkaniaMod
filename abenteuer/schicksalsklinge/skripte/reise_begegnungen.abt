@@ -380,7 +380,7 @@ funktion TLK_way_to_ruin(zustand)
     gesprächsschritt = wahl(talentprobe(ruinen_held, talente.schwimmen, 5) > 0, 11, 12)
   sonst wenn zustand = 12
     schaden ruinen_held, zufall(4) + 1
-    krankheit ruinen_held, krankheiten.dumpfschaedel, 25 - (held.eigenschaft[ruinen_held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[ruinen_held, eigenschaften.körperkraft])
+    krankheit ruinen_held, krankheiten.dumpfschädel, 25 - (held.eigenschaft[ruinen_held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[ruinen_held, eigenschaften.körperkraft])
     verlieren ruinen_held, 10, spieltext(506)
   sonst wenn zustand = 13 oder zustand = 25 oder zustand = 34 oder zustand = 59 oder zustand = 62
     zeit minuten(30)

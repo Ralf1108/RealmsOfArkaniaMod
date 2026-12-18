@@ -117,7 +117,7 @@ wenn zauberprobe(held, zauber.balsam_salabunde, 0) > 0
   heilung held, 10
 
 == befehl gruppenprobe
-held = gruppenprobe(talente.sinnesschaerfe, 0)
+held = gruppenprobe(talente.sinnesschärfe, 0)
 wenn held >= 0
   ausgabe format("%s hört Schritte.", name(held))
 

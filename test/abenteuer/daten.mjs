@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 const ABENTEUER = new URL('../../abenteuer/', import.meta.url), roh = p => fs.readFileSync(new URL(p, ABENTEUER), 'utf8');
 // "namen.x" und "texte.x" durch den Text ersetzen: die Proben hier laufen ohne Skript, also ohne namen.json und texte_de.json
-const lies = p => { const o = p.split('/')[0], d = { namen: JSON.parse(roh(o + '/allgemein/namen.json')), texte: JSON.parse(roh(o + '/allgemein/texte_de.json')) }; return roh(p).replace(/"(namen|texte)\.(\w+)"/g, (_, a, k) => JSON.stringify(d[a][k])); };
+const lies = p => { const o = p.split('/')[0], d = { namen: JSON.parse(roh(o + '/allgemein/namen.json')), texte: JSON.parse(roh(o + '/allgemein/texte_de.json')) }; return roh(p).replace(/"(namen|texte)\.([\wäöüß]+)"/g, (_, a, k) => JSON.stringify(d[a][k])); };
 const GRAB = lies('sonnenkoenig/orte/grab.json'), STADT = lies('suedweg/orte/flomersheim.json');
 
 // [Art, Ausgangsdatei, suchen, ersetzen, erwartete Meldung oder '' = in Ordnung]
@@ -16,7 +16,7 @@ const FAELLE = [
   ['stadt', STADT, '"nummer": 1,', '"nummer": 1.5,', 'Zeile 21: hier geht nur eine ganze Zahl'], ['stadt', STADT, 'müden Wanderer"', 'müden Wanderer', 'Zeile 23: hier fehlt , oder }'],
   ['stadt', '{"plan": ["', '', '', 'Text endet nicht'], ['stadt', '{"plan": [', '', '', 'die Datei endet zu früh'], ['stadt', '[]', '', '', 'die Datei muss mit { beginnen'], ['stadt', STADT, 'müden', 'm\\u00fcden', ''],
   // Stadt
-  ['stadt', STADT, ',,,,,,W,', ',,,,,,,W,', 'Zeile 5: eine Zeile des Plans hat 16 Zeichen, hier sind es 17'], ['stadt', STADT, '"art": "krämer"', '"art": "bäcker"', '"bäcker" gibt es nicht. Möglich: kneipe, heiler, kraemer'],
+  ['stadt', STADT, ',,,,,,W,', ',,,,,,,W,', 'Zeile 5: eine Zeile des Plans hat 16 Zeichen, hier sind es 17'], ['stadt', STADT, '"art": "krämer"', '"art": "bäcker"', '"bäcker" gibt es nicht. Möglich: kneipe, heiler, krämer'],
   ['stadt', STADT, '"tür": "nord"', '"tür": "west"', 'K auf Feld 7,5: vor der Tür ist keine Straße'], ['stadt', STADT, '"haus": 3', '"hausnummer": 3', '"hausnummer" gibt es hier nicht'],
   ['stadt', STADT, ',,,,a.,K.S,', ',,,,a.,KXS,', 'Feld 8,5: das Zeichen X gibt es nicht'], ['stadt', STADT, '"gott": "peraine", ', '', 'hier fehlt "gott"'],
   ['stadt', STADT, '"name": "Rehkeule"', '"name": "Keule €"', 'ein Zeichen in diesem Text kennt das Spiel nicht'], ['stadt', STADT, 'W,,,,,,,,,"', ',,,,,,,,,,"', 'das Gebäude W steht nicht im Plan'],

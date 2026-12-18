@@ -5,6 +5,9 @@
 - Dungeon mit einer Ebene: Auch im Skript reicht x,y: `stelle 8,7`, `eingang 8,9, nord`, `ausgang 8,10`, `truhe 1,1`. Bei mehreren Ebenen sagt die Prüfung, dass die Ebene fehlt.
 - Felder mit Namen gehen jetzt überall: `kartenfeld_setze geheimwand, kartenarten.gang`, `kartenfeld(schatz)`, `versetze_stadt dorf, dorf.brunnen, nord`, im Block des eigenen Dungeons oder Orts ohne den Namen davor (`springe schatz, nord`). Auch in `loesung.json` und `tests.json`: `"geh": "spinnen"`, `"stadt": "brunnen"`, `"hinein"`, `"truhe": "kiste"`.
 - Truhe: `geld dukaten(2)` und `geld silber(25)` statt Heller abzuzählen.
+- **Umlaute überall:** Feste Namen stehen in Vorschlägen, Hilfe und Doku mit Umlauten (`gegenstände.knüppel`, `talente.sinnesschärfe`, `monster.räuber_stufe_2`). Die Prüfung schreibt in ihren Meldungen Namen so, wie man sie schreibt, auch eigene (`rätsel_gelöst`). `ae`, `oe`, `ue` gelten weiter als dasselbe, umzustellen ist nichts. Vorlage und Beispiele sind umgestellt.
+- **Bruch: in `tests.json` heißt `"pruefe"` jetzt `"prüfe"`.** Das Werkzeug sagt es beim Durchspielen.
+- Kampf im Dungeon: `flucht` und `fluchtblick` sind freiwillig. Ohne `flucht` flieht die Gruppe auf das Feld, von dem sie kam. `fluchtblick` braucht nur, wer ein Feld nennt, das kein Nachbarfeld des Kampfs ist.
 
 ## 0.6.5 (17.12.2026)
 

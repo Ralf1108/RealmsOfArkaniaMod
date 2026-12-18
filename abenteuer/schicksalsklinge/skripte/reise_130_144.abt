@@ -24,16 +24,16 @@ bei reiseereignis 130
     ortsart = ortsarten.kein
 
 bei reiseereignis 131
-  wenn talentprobe(erster_held(), talente.sinnesschaerfe, 8) > 0 und nicht gs_tevent131_flag
+  wenn talentprobe(erster_held(), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent131_flag
     gs_tevent131_flag = 1
     ausgabe text2(28)
     antwort = frage_pflicht(text2(29), text2(30), text2(31))
     wenn antwort = 1
-      gs_travel_detour = dungeons.piratenhoehle
+      gs_travel_detour = dungeons.piratenhöhle
   sonst wenn gs_tevent131_flag
     antwort = frage_pflicht(text2(32), text2(33), text2(34))
     wenn antwort = 1
-      gs_travel_detour = dungeons.piratenhoehle
+      gs_travel_detour = dungeons.piratenhöhle
 
 bei reiseereignis 132
   wenn talentprobe(erster_held(), talente.wildnisleben, 1) > 0 und nicht gs_tevent132_flag oder gs_tevent132_flag
@@ -185,7 +185,7 @@ bei reiseereignis 140
       TRV_found_camp_place 0
 
 bei reiseereignis 141
-  wenn talentprobe(erster_held(), talente.faehrtensuchen, 0) > 0 und nicht gs_tevent141_flag oder gs_tevent141_flag
+  wenn talentprobe(erster_held(), talente.fährtensuchen, 0) > 0 und nicht gs_tevent141_flag oder gs_tevent141_flag
     gs_tevent141_flag = 1
     wenn nicht TRV_follow_trail_question()
       TRV_hunt_generic 21, 73, -1, 5, 10, 15, 5, 5, 10, 50, 0

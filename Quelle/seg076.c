@@ -1022,6 +1022,25 @@ void DNG_fight(void)
 			g_fig_escape_position[EAST] = fight_ptr->flee_east;
 			g_fig_escape_position[SOUTH] = fight_ptr->flee_south;
 			g_fig_escape_position[WEST] = fight_ptr->flee_west;
+#if !defined(__BORLANDC__)
+			/* Abenteuer ohne Angabe "flucht" (alle vier -1): zurueck auf das Feld, von dem die Gruppe kam, sonst auf ein
+			 * Nachbarfeld mit Gang. gs_x_bak ist hier noch das Feld vor dem Schritt (DNG_step setzt es erst danach) */
+			if (fight_ptr->flee_north == -1) {
+				static const signed char dx[4] = { 0, 1, 0, -1 }, dy[4] = { -1, 0, 1, 0 };
+				signed int r, ziel = -1, art;
+				for (r = 0; r < 4; r++) {
+					const signed int x = gs_x + dx[r], y = gs_y + dy[r];
+					if (x < 0 || x > 15 || y < 0 || y > 15) continue;
+					art = g_dng_map[y * 16 + x] >> 4;
+					if (art != 0 && art != 2) continue;	/* Gang oder offene Tuer */
+					if (x == gs_x_bak && y == gs_y_bak) { ziel = r; break; }
+					if (ziel < 0) ziel = r;
+				}
+				r = ziel < 0 ? DNG_POS_DIR(gs_dungeon_level, gs_x, gs_y, (gs_viewdir + 2) & 3)
+					: DNG_POS_DIR(gs_dungeon_level, gs_x + dx[ziel], gs_y + dy[ziel], ziel);
+				g_fig_escape_position[NORTH] = g_fig_escape_position[EAST] = g_fig_escape_position[SOUTH] = g_fig_escape_position[WEST] = r;
+			}
+#endif
 
 			/* execute the fight */
 			if (!do_fight(fight_ptr->fight_id))

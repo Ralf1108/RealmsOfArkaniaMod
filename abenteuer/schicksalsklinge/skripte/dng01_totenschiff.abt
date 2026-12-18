@@ -19,7 +19,7 @@ dungeon 1
     sonst wenn hier = feld(4, 7, 6)
       grube 6
     sonst wenn hier = feld(1, 13, 5) und hier != feld_davor und nicht gs_dng01_sabre_taken
-      wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugungen.unbestimmt, beugungen.einzahl), beugungen.nominativ), gegenstände.saebel, beugungen.gegenstand), beugung_fürwort(oder_bits(beugungen.einzahl, beugungen.akkusativ), gegenstände.saebel, beugungen.gegenstand))) und gib(gegenstände.saebel)
+      wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugungen.unbestimmt, beugungen.einzahl), beugungen.nominativ), gegenstände.säbel, beugungen.gegenstand), beugung_fürwort(oder_bits(beugungen.einzahl, beugungen.akkusativ), gegenstände.säbel, beugungen.gegenstand))) und gib(gegenstände.säbel)
         gs_dng01_sabre_taken = 1
     sonst wenn hier = feld(3, 2, 9) und hier != feld_davor und nicht gs_dng01_crossbow_taken
       wenn janein(format(spieltext(528), beugung(oder_bits(oder_bits(beugungen.unbestimmt, beugungen.einzahl), beugungen.nominativ), gegenstände.armbrust, beugungen.gegenstand), beugung_fürwort(oder_bits(beugungen.einzahl, beugungen.akkusativ), gegenstände.armbrust, beugungen.gegenstand))) und gib(gegenstände.armbrust)
@@ -141,7 +141,7 @@ dungeon 1
       ausgabe text(3)
     beute
       wenn nicht gs_dng01_key_taken
-        gib gegenstände.goldschluessel
+        gib gegenstände.goldschlüssel
         meldung_held text(14)
         gs_dng01_key_taken = 1
       sonst

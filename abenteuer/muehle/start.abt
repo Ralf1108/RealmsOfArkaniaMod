@@ -11,11 +11,11 @@ merker auftrag
 merker preis = 10
 merker halstuch
 merker weinhinweis
-merker wirt_erzaehlt
+merker wirt_erzählt
 merker jelka_frei
 merker ankunft_tag                   # für die Frist von sieben Tagen
 
-inhalt muehlenkiste = gegenstände.weinflasche, gegenstände.schnapsflasche
+inhalt mühlenkiste = gegenstände.weinflasche, gegenstände.schnapsflasche
 
 gegenstand pistole namen.pistole
   wie gegenstände.armbrust
@@ -25,7 +25,7 @@ gegenstand pistole namen.pistole
 
 bei neues_spiel
   ankunft_tag = heute()
-  ausgabe texte.es_daemmert_als_ihr
+  ausgabe texte.es_dämmert_als_ihr
 
 funktion sprecher(porträt, name_text, satz)
   gesicht porträt
@@ -44,11 +44,11 @@ funktion hauptmann_szene()
     wenn janein(texte.euch_an_dem_schlafenden)
       h = erster_held()
       wenn talentprobe(h, talente.schleichen, 0) > 0
-        jelka_befreien(texte.lautlos_loest_ihr_jelkas)
+        jelka_befreien(texte.lautlos_löst_ihr_jelkas)
         zurück 0
       ausgabe texte.eine_diele_knarrt_der
   sonst
-    ausgabe texte.der_raeuberhauptmann_sitzt_wach
+    ausgabe texte.der_räuberhauptmann_sitzt_wach
     hat_wein = anzahl_gruppe(gegenstände.weinflasche) + anzahl_gruppe(gegenstände.schnapsflasche)
     wenn weinhinweis und hat_wein > 0
       wenn janein(texte.die_alte_sagte_er)
@@ -57,12 +57,12 @@ funktion hauptmann_szene()
         jelka_befreien(texte.der_hauptmann_trinkt_gierig)
         zurück 0
   wenn kampf(2) = 0
-    jelka_befreien(texte.der_hauptmann_faellt_ihr)
+    jelka_befreien(texte.der_hauptmann_fällt_ihr)
 
 funktion alte_frau()
   wenn weinhinweis
     zurück
-  sprecher gesichter.alte_frau, namen.alte_frau, texte.ihr_geht_zur_muehle
+  sprecher gesichter.alte_frau, namen.alte_frau, texte.ihr_geht_zur_mühle
   a = frage_pflicht(texte.der_alten_etwas_geben, texte.proviant_geben, texte.t_5_silber_zahlen, texte.nein)
   wenn a = 1
     weinhinweis = nimm_gruppe(gegenstände.proviantpaket)
@@ -81,51 +81,51 @@ ort dorf namen.schwarzbach, 226, 172
     gib gegenstände.pistole
 
   gebäude namen.zum_schwarzen_bach
-    wenn nicht wirt_erzaehlt
-      wirt_erzaehlt = 1
+    wenn nicht wirt_erzählt
+      wirt_erzählt = 1
       sprecher gesichter.dicker_mann, namen.wirt, texte.die_jelka_die_tochter
     sonst
       sprecher gesichter.dicker_mann, namen.wirt, texte.noch_immer_keine_spur
 
-  gebäude namen.haus_des_muellers
+  gebäude namen.haus_des_müllers
     wenn auftrag und jelka_frei
       wenn halstuch
-        sprecher gesichter.mann_vollbart, namen.mueller, texte.das_halstuch_meiner_jelka
-      sprecher gesichter.mann_vollbart, namen.mueller, texte.jelka_den_goettern_sei
+        sprecher gesichter.mann_vollbart, namen.müller, texte.das_halstuch_meiner_jelka
+      sprecher gesichter.mann_vollbart, namen.müller, texte.jelka_den_göttern_sei
       gib_geld dukaten(preis)
-      ausgabe format(texte.der_mueller_zaehlt_euch, preis)
+      ausgabe format(texte.der_müller_zählt_euch, preis)
       ap_jeder 30
       abenteuer_ende texte.schwarzbach_feiert_bis_in
       zurück 1
     wenn auftrag
-      sprecher gesichter.mann_vollbart, namen.mueller, texte.bringt_mir_meine_tochter
+      sprecher gesichter.mann_vollbart, namen.müller, texte.bringt_mir_meine_tochter
       zurück 1
     gesicht gesichter.mann_vollbart
-    a = dialog_pflicht(mit_gesicht, namen.mueller, texte.findet_meine_jelka_und, texte.annehmen, texte.feilschen, texte.ablehnen)
+    a = dialog_pflicht(mit_gesicht, namen.müller, texte.findet_meine_jelka_und, texte.annehmen, texte.feilschen, texte.ablehnen)
     wenn a = 3
       zurück 1
     wenn a = 2
       h = wähle_held_pflicht(texte.wer_feilscht)
       wenn talentprobe(h, talente.feilschen, 0) > 0
         preis = 15
-        ausgabe texte.der_mueller_seufzt_na
+        ausgabe texte.der_müller_seufzt_na
       sonst
-        ausgabe texte.der_mueller_bleibt_hart
+        ausgabe texte.der_müller_bleibt_hart
     auftrag = 1
     zurück 1
 
 kreuzung wald namen.wegkreuzung_am_wald, 238, 185
   ankunft
     alte_frau()
-    wenn janein(texte.die_alte_muehle_betreten)
-      dungeon_betreten muehle
+    wenn janein(texte.die_alte_mühle_betreten)
+      dungeon_betreten mühle
 
 weg strasse
   von dorf nach wald
   länge 12
   stelle 6 einmal
-    wenn janein(texte.ein_umgestuerzter_karren_versperrt)
-      h = gruppenprobe(talente.sinnesschaerfe, 0)
+    wenn janein(texte.ein_umgestürzter_karren_versperrt)
+      h = gruppenprobe(talente.sinnesschärfe, 0)
       wenn h >= 0
         halstuch = 1
         ausgabe format(texte.entdeckt_im_gras_ein, name(h))
@@ -137,25 +137,25 @@ bei weg_gesperrt strasse
     ausgabe texte.ohne_grund_wollt_ihr
     zurück 1
 
-dungeon muehle "muehle"
+dungeon mühle "muehle"
   eingang 0,4,14, nord
   ausgang 0,4,15
 
   stelle 0,4,9 einmal
     h = erster_held()
     wenn eigenschaftsprobe(h, eigenschaften.gewandtheit, 0) > 0
-      ausgabe texte.ihr_springt_ueber_eine
+      ausgabe texte.ihr_springt_über_eine
     sonst
-      ausgabe format(texte.stuerzt_durch_eine_falltuer, name(h))
+      ausgabe format(texte.stürzt_durch_eine_falltür, name(h))
       schaden h, 1W6
 
   kampftext (kampf)
-    ausgabe texte.raeuber_stuermen_aus_dem
+    ausgabe texte.räuber_stürmen_aus_dem
 
   truhe 0,6,2
     ap 5
     geld 500
-    inhalt muehlenkiste
+    inhalt mühlenkiste
 
   stelle 1,5,2
     wenn nicht jelka_frei
@@ -163,4 +163,4 @@ dungeon muehle "muehle"
 
 bei zeit_tag
   wenn nicht jelka_frei und heute() - ankunft_tag > 7
-    abenteuer_ende texte.zu_spaet_raeuber_haben
+    abenteuer_ende texte.zu_spät_räuber_haben

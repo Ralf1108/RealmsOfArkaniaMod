@@ -1,10 +1,10 @@
 // Spielt ein eigenes Abenteuer durch: node abenteuer/spielen.mjs <Ordner>
 //   loesung.json: der kürzeste Weg zum Sieg, nur Handlungen. Am Ende muss abenteuer_ende gelaufen sein.
-//   tests.json: benannte Tests, dazu erwarte und pruefe. Beides beschrieben in docs/dsa-script/testen.md, Abschnitt Durchspielen
+//   tests.json: benannte Tests, dazu erwarte und prüfe. Beides beschrieben in docs/dsa-script/testen.md, Abschnitt Durchspielen
 // Laufen, Türen, Treppen, Truhen, Speichern und Laden macht das Spiel selbst. Nur Bedienung kommt von hier.
 import fs from 'node:fs'; import path from 'node:path';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const HANDLUNG = ['übernimm', 'geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'pruefe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2, ausspielen: -1 };
+const HANDLUNG = ['übernimm', 'geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'prüfe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2, ausspielen: -1 };
 
 const skriptDateien = o => ['start.abt', ...(fs.existsSync(`${o}/skripte`) ? fs.readdirSync(`${o}/skripte`).filter(f => f.endsWith('.abt')).sort().map(f => 'skripte/' + f) : [])].filter(f => fs.existsSync(`${o}/${f}`));   // start.abt oben, alle weiteren in skripte/
 /* Zeilen mit Anweisungen, die kein Weg erreicht hat. Angaben wie eingang oder plan zählen nicht */
@@ -28,6 +28,7 @@ function lies(ordner, datei, falsch) {
     const wo = `${datei}, ${test ? `Test ${w}, ` : ''}Schritt ${i + 1}`;
     for (const k of Object.keys(s))
       if (k === 'ab') { if (!test) falsch.push(`${wo}: ab gibt es nur in tests.json`); else if (i) falsch.push(`${wo}: ab steht nur im ersten Schritt eines Tests`); else if (!(s.ab in (L.tests ?? {}))) falsch.push(`${wo}: ab: den Test ${JSON.stringify(s.ab)} gibt es nicht`); }
+      else if (k === 'pruefe') falsch.push(`${wo}: pruefe heißt jetzt prüfe`);
       else if (k === 'speichern_laden') falsch.push(`${wo}: speichern_laden entfällt, das geschieht nach jedem Schritt von selbst`);
       else if (!test && PRUEFUNG.includes(k)) falsch.push(`${wo}: ${k} gehört in tests.json. In loesung.json stehen nur Handlungen, das Ende prüft das Werkzeug selbst`);
       else if (!erlaubt.includes(k)) falsch.push(`${wo}: ${k} gibt es nicht. Möglich: ${erlaubt.join(', ')}`);
@@ -174,7 +175,7 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
       if (s.truhe) { const [, x, y] = wo(), [tx, ty] = lage(s.truhe, 'truhe', true).slice(-2); drehe(RICHTUNG.findIndex(([a, b]) => x + a === tx && y + b === ty)); M._spiel_tun(0, 0); M._spiel_tun(0, SYMBOL7); }
       const neu = log.slice(ab).join('\n');
       if (s.erwarte && !s.erwarte.split('|').some(t => neu.includes(t))) throw new Error(`Text fehlt: ${s.erwarte}\n  gelesen: ${neu}`);
-      for (const [m, w] of Object.entries(s.pruefe ?? {})) if (wert(m) !== w) throw new Error(`${m} ist ${wert(m)} statt ${w}`);
+      for (const [m, w] of Object.entries(s['prüfe'] ?? {})) if (wert(m) !== w) throw new Error(`${m} ist ${wert(m)} statt ${w}`);
       if (!M._spiel_ende()) speichern_laden();
     } catch (e) { fehler++; console.log(`${ende ? 'Lösung' : `Test ${name}`}, Schritt ${i + 1} ${t}\n  ${e instanceof WebAssembly.RuntimeError || !e.message ? e.abbruch ? 'Das Spiel kommt nicht weiter, vermutlich eine Endlosschleife' : e.stack ?? e : e.message}\n  Ort ${wo()} Blick ${wert('blick')}`); break; }
   }

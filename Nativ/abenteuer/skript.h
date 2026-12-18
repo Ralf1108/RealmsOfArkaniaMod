@@ -142,6 +142,8 @@ struct skript_angabeart { char art; const char *vorsatz; int von, bis; };	/* Num
 extern const struct skript_angabeart skript_angabearten[];		/* Ende: art == 0 */
 
 struct skript_name { const char *name; int32_t wert; signed char intern; };
+extern const char *const skript_umlautnamen[][2];			/* ohne Umlaute, mit Umlauten. Ende: NULL */
+void skript_mit_umlauten(char *z, size_t platz);			/* Meldung: feste Namen und Gruppen so, wie man sie schreibt (gegenstände.knüppel) */
 extern const struct skript_name skript_namen[];				/* sortiert */
 extern const int skript_namen_anzahl;
 

@@ -24,6 +24,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 
 - Blöcke entstehen durch Einrücken mit Leerzeichen, wie in Python. `#` beginnt einen Kommentar.
 - Werte sind ganze Zahlen oder Texte. Ein Held ist eine Zahl: sein Platz 0 bis 6, -1 = keiner. Wahr ist alles außer 0.
+- Namen schreibt man mit Umlauten: `gegenstände.knüppel`, `rätsel_gelöst`. Das Spiel liest `ae`, `oe`, `ue`, `ss` als dasselbe, `gegenstaende.knueppel` meint also denselben Namen. Diese Anleitung, der Editor und die Meldungen der Prüfung schreiben Umlaute.
 - Texte stehen in `"..."`, `\n` trennt Zeilen. Wörtliche Rede steht in `„...“`. Die Schrift kennt nur Großbuchstaben, das Spiel wandelt beim Laden um. Höchstens 420 Zeichen. Möglich sind Zeichen, die das Spiel kennt, also auch Umlaute.
 - Werte kommen nur mit `format` in einen Text: `ausgabe format("%s hat %d Dukaten.", name(held), 5)`. `%s` nimmt einen Text, `%d` eine Zahl.
 - In Namen sind `ä` und `ae`, `ö` und `oe`, `ü` und `ue`, `ß` und `ss` gleich: `würfle` = `wuerfle`.
@@ -136,7 +137,7 @@ Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befe
 | 15 Dukaten geben | `gib_geld dukaten(15)`. 1 Dukat = 10 Silber = 100 Heller, ohne `dukaten()` oder `silber()` zählt das Spiel in Hellern |
 | 5 Silber verlangen | `wenn bezahle(silber(5))` … `sonst` zu wenig Geld |
 | Gegenstand abgeben | `wenn nimm_gruppe(gegenstände.weinflasche)` … `sonst` niemand hat einen |
-| Irgendein Held schafft es | `held = gruppenprobe(talente.sinnesschaerfe, 0)`, dann `wenn held >= 0` |
+| Irgendein Held schafft es | `held = gruppenprobe(talente.sinnesschärfe, 0)`, dann `wenn held >= 0` |
 | Jeder Held muss es schaffen | `für jeden held` und darin `wenn talentprobe(held, talente.klettern, 2) <= 0` |
 | Der Beste versucht es | `talentprobe(bester_held(talente.feilschen), talente.feilschen, 0)` |
 | Nachts | `wenn stunde() >= 20 oder stunde() < 6` |

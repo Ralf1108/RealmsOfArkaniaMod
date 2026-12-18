@@ -94,7 +94,7 @@ Beide sind freiwillig, das Spiel liest sie nicht, und in die Browser-Fassung kom
   "tests": {
     "Auftrag ablehnen": [
       {"stadt": [6, 4]},
-      {"hinein": [6, 3], "antworte": {"EHERING": "EIN ANDERMAL"}, "pruefe": {"auftrag": 0, "dungeon_nr": 0}}
+      {"hinein": [6, 3], "antworte": {"EHERING": "EIN ANDERMAL"}, "prüfe": {"auftrag": 0, "dungeon_nr": 0}}
     ],
     "zu spät": [
       {"warte": 200, "erwarte": "ZU SPÄT"}
@@ -121,7 +121,7 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"übernimm": "../anderes"` | erst ein anderes Abenteuer bis `abenteuer_ende` spielen, nach seiner `loesung.json`, dann hier mit HELDEN ÜBERNEHMEN beginnen. Mit einem Test von dort: `["../anderes", "Name des Tests"]`. Steht als erster Schritt |
 | `"antworte": {"Teil der Frage": "Teil der Antwort"}` | gilt für diesen Schritt, alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
 | `"erwarte": "TEXT"` | nur in `tests.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
-| `"pruefe": {"merker": 1}` | nur in `tests.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
+| `"prüfe": {"merker": 1}` | nur in `tests.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
 
 Versetzt eine `stelle` die Gruppe auf derselben Ebene, endet `geh` dort. Auf dem Zielfeld gilt das immer, auch für das Zurückschieben auf das Feld davor („Die Tür ist verschlossen“). Unterwegs gilt es, wenn die Gruppe woanders steht als vorher. Ein Weg, den nur das Skript kennt, etwa eine Rutsche, ist also ein `geh` auf das Feld, das sie auslöst.
 
@@ -135,10 +135,10 @@ Versetzt eine `stelle` die Gruppe auf derselben Ebene, endet `geh` dort. Auf dem
       {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}}
     ],
     "Fackel mitnehmen": [
-      {"ab": "Im Keller", "geh": [0, 8, 8], "antworte": {"ALTE FACKEL": "JA"}, "pruefe": {"fackel_genommen": 1}}
+      {"ab": "Im Keller", "geh": [0, 8, 8], "antworte": {"ALTE FACKEL": "JA"}, "prüfe": {"fackel_genommen": 1}}
     ],
     "Fackel liegen lassen": [
-      {"ab": "Im Keller", "geh": [0, 8, 8], "antworte": {"ALTE FACKEL": "NEIN"}, "pruefe": {"fackel_genommen": 0}}
+      {"ab": "Im Keller", "geh": [0, 8, 8], "antworte": {"ALTE FACKEL": "NEIN"}, "prüfe": {"fackel_genommen": 0}}
     ]
   }
 }

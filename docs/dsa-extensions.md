@@ -102,13 +102,13 @@ Die Handlung des Originals steckt in C: 15 Dungeonprogramme (`seg077`–`seg091`
 
 ```
 dungeon grab
-  bei betreten (0, 13, 2) wenn nicht raetsel_geloest
+  bei betreten (0, 13, 2) wenn nicht rätsel_gelöst
     frage "Wer bin ich?"
       "Der König", "Der Sand":
         text "Glühender Sand rieselt herab!"
         schaden gruppe 1W4
       "Der Schatten":
-        setze raetsel_geloest
+        setze rätsel_gelöst
         feld (0, 3, 3) = gang
         text "Im Westen knirscht Stein auf Stein."
         ap gruppe 10

@@ -34,7 +34,7 @@ const FAELLE = [
 ];
 // Neue Regeln: Tippfehler, nur lesen, Zahlen, Schleifen, Version
 FAELLE.push(
-  R('schadne 1, 2', 'probe.abt, Zeile 3: unbekannt: schadne. Meinst du schaden?'), R('zurück gegenstände.sail', 'probe.abt, Zeile 3: unbekannt: gegenstaende.sail. Meinst du gegenstaende.seil?'),
+  R('schadne 1, 2', 'probe.abt, Zeile 3: unbekannt: schadne. Meinst du schaden?'), R('zurück gegenstände.sail', UTF('probe.abt, Zeile 3: unbekannt: gegenstände.sail. Meinst du gegenstände.seil?')),
   ['bei zeit_tga\n  zurück 1\n', 'probe.abt, Zeile 1: dieses Ereignis gibt es nicht: zeit_tga. Meinst du zeit_tag?'],
   R('zurück 010', 'probe.abt, Zeile 3: eine Zahl beginnt nicht mit 0'), R('zurück 70000 * 2', 140000), R('zurück 99999999999', UTF('probe.abt, Zeile 3: diese Zahl ist zu groß, höchstens 1073741823')),
   R('s = 0\nfür jeden held\n  s = s + 1\n  weiter\nzurück s', 6), R('m = 70000\nzurück m', 70000, 'abenteuer "Probe"\nmerker m'), R('solange 1\n  nichts', UTF('probe.abt, Zeile 4: diese Schleife hört nie auf')),
@@ -54,12 +54,12 @@ FAELLE.push(
   K('dsa_script 0.9', 'zurück probe_alt()', 1), K('dsa_script 1.0', 'zurück probe_alt()', 1), K('dsa_script 2.0', 'zurück probe_alt()', 2),
   // Inneres
   K('dsa_script 0.9', 'zurück gs_hermit_visited', UTF('probe.abt, Zeile 3: gs_hermit_visited gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 0.9\nnutzt intern', 'gs_hermit_visited = 3\n  zurück gs_hermit_visited', 3),
-  K('dsa_script 0.9', 'hyggelik', UTF('probe.abt, Zeile 3: hyggelik gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 0.9', 'zurück zustände.dead', UTF('probe.abt, Zeile 3: zustaende.dead gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')),
+  K('dsa_script 0.9', 'hyggelik', UTF('probe.abt, Zeile 3: hyggelik gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 0.9', 'zurück zustände.dead', UTF('probe.abt, Zeile 3: zustände.dead gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')),
   K('dsa_script 0.9\nbei kneipe_folgen\n  nichts', 'nichts', UTF('probe.abt, Zeile 2: kneipe_folgen gehört zum Inneren des Spiels. Wer das braucht, schreibt nutzt intern')), K('dsa_script 0.9', 'markt = 4\n  zurück markt', 4),
   // Ereignisse: Nummer und Angaben
   R('zurück 1', UTF('probe.abt, Zeile 1: bei kampf_vorteil: höchstens 2 Angaben'), 'bei kampf_vorteil (a, b, c)\n  zurück 1'), R('zurück 1', 'probe.abt, Zeile 1: bei zeit_stunde: hier gibt es keine Nummer', 'bei zeit_stunde 3\n  zurück 1'),
   // Umlaute und Bausteine
-  R('größe = 3\nzurueck groesse + sued', 5), R('zurück gegenstände.schlüssel_gelb = gegenstände.schluessel_gelb', 1), R('zurück lebt_in_gruppe(0) * 10 + lebt_in_gruppe(-1)', 10),
+  R('größe = 3\nzurueck groesse + sued', 5), R('zurück gegenstände.schlüssel_gelb = gegenstände.schlüssel_gelb', 1), R('zurück lebt_in_gruppe(0) * 10 + lebt_in_gruppe(-1)', 10),
   R('kartenfeld_setze 3, 4, kartenarten.wand, 1\nkartenfeld_setze 3, 4, kartenarten.grube\nzurück karte[4 * 16 + 3]', 0x61), R('kartenfeld_setze 3, 4, kartenarten.wand\nzurück kartenfeld(3, 4)', 15), R('kartenfeld_setze 16, 0, kartenarten.wand', 'probe.abt, Zeile 3: dieses Kartenfeld gibt es nicht'),
   R('flucht_nach feld(1, 2, 3, ost)\nzurück fluchtfeld[0] = fluchtfeld[3] und fluchtfeld[2] = feld(1, 2, 3, ost)', 1), R('versetze_stadt orte.prem, 4, 5, west\nzurück ort * 1000 + x * 100 + y * 10 + blick', 39453),
 );

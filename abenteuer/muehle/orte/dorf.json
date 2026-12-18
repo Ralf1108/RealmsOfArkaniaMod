@@ -19,10 +19,10 @@
   ],
   "felder": {"p": "platz"},
   "gebäude": {
-    "M": {"art": "sonder", "nummer": 1, "name": "namen.haus_des_muellers"},
+    "M": {"art": "sonder", "nummer": 1, "name": "namen.haus_des_müllers"},
     "T": {"art": "kneipe", "name": "namen.zum_schwarzen_bach"},
     "W": {"art": "wegweiser", "nummer": 1}
   },
-  "haustür": ["texte.haustuer_da", "texte.haustuer_niemand"],
-  "gerüchte": ["texte.geruecht_1", "texte.geruecht_2"]
+  "haustür": ["texte.haustür_da", "texte.haustür_niemand"],
+  "gerüchte": ["texte.gerücht_1", "texte.gerücht_2"]
 }

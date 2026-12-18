@@ -141,10 +141,10 @@ dungeon 9
       bild_aus
       gebiet_bereit = gebiete.kein
     sonst wenn hier = feld(1, 4, 2) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng09_secretdoor1 != 2
-      wenn gs_dng09_secretdoor1 oder talentprobe((held := erster_held()), talente.sinnesschaerfe, 6) > 0
+      wenn gs_dng09_secretdoor1 oder talentprobe((held := erster_held()), talente.sinnesschärfe, 6) > 0
         gs_dng09_secretdoor1 = 1
         zeile = format(text(51), name(held))
-        zeile2 = format(wahl((l3 := talentprobe(held, talente.schloesser, 4)) > 0, text(52), text(54)), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.akkusativ))
+        zeile2 = format(wahl((l3 := talentprobe(held, talente.schlösser, 4)) > 0, text(52), text(54)), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.akkusativ))
         ausgabe verbinde(zeile, zeile2)
         wenn l3 > 0
           kartenfeld_setze 3, 2, kartenarten.gang
@@ -154,10 +154,10 @@ dungeon 9
           schaden held, 2W6
         blick_davor = blick
     sonst wenn hier = feld(1, 5, 11) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng09_secretdoor2 != 2
-      wenn gs_dng09_secretdoor2 oder talentprobe((held := erster_held()), talente.sinnesschaerfe, 8) > 0
+      wenn gs_dng09_secretdoor2 oder talentprobe((held := erster_held()), talente.sinnesschärfe, 8) > 0
         gs_dng09_secretdoor2 = 1
         zeile = format(text(51), name(held))
-        zeile2 = format(wahl((l3 := talentprobe(held, talente.schloesser, 6)) > 0, text(52), text(53)), fürwort(held.geschlecht[held], fälle.dativ))
+        zeile2 = format(wahl((l3 := talentprobe(held, talente.schlösser, 6)) > 0, text(52), text(53)), fürwort(held.geschlecht[held], fälle.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn l3 > 0
           kartenfeld_setze 6, 11, kartenarten.gang

@@ -93,7 +93,7 @@ ort dorf namen.birkenau, 200, 150
   plan "dorf"
 
   stelle brunnen einmal
-    ausgabe texte.brunnen_geruecht
+    ausgabe texte.brunnen_gerücht
 
   gebäude namen.haus_der_witwe
     wenn ring_gefunden
@@ -104,13 +104,13 @@ ort dorf namen.birkenau, 200, 150
       abenteuer_ende texte.ende
     wenn nicht auftrag
       gesicht gesichter.alte_frau
-      antwort = dialog_pflicht(mit_gesicht, namen.witwe_alruna, texte.witwe_bitte, texte.natuerlich, texte.ein_andermal)
+      antwort = dialog_pflicht(mit_gesicht, namen.witwe_alruna, texte.witwe_bitte, texte.natürlich, texte.ein_andermal)
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
       auftrag = 1
       wenn begleiter_kommt(begleiter.knecht)
         ausgabe texte.knecht_kommt
-    wenn janein(texte.kellertuer)
+    wenn janein(texte.kellertür)
       dungeon_betreten keller
     zurück 1
 
@@ -122,7 +122,7 @@ bei dungeon_betreten keller           # Ereignis: jedes Mal, wenn die Gruppe den
   antwort = frage(texte.wie_weiter, texte.lauschen, texte.laut_rufen)
   wenn antwort = 1
     held = erster_held()
-    wenn talentprobe(held, talente.sinnesschaerfe, 0) > 0
+    wenn talentprobe(held, talente.sinnesschärfe, 0) > 0
       ausgabe format(texte.lauschen_gelungen, name(held))
     sonst
       ausgabe texte.lauschen_nichts
@@ -146,7 +146,7 @@ dungeon keller "keller"
 
   stelle spuren einmal
     held = erster_held()
-    wenn talentprobe(held, talente.faehrtensuchen, 0) > 0
+    wenn talentprobe(held, talente.fährtensuchen, 0) > 0
       ausgabe format(texte.spuren_gefunden, name(held))
       ap_jeder 2
     sonst
@@ -175,7 +175,7 @@ dungeon keller "keller"
     wenn zeichen_gelesen
       ausgabe texte.zeichen_erloschen
       zurück
-    antwort = frage(texte.zeichen_an_der_wand, texte.odem_wirken, texte.zeichen_beruehren, texte.weitergehen)
+    antwort = frage(texte.zeichen_an_der_wand, texte.odem_wirken, texte.zeichen_berühren, texte.weitergehen)
     wenn antwort = 1
       held = wähle_held(texte.wer_zaubert)
       wenn held = -1
@@ -225,26 +225,26 @@ dungeon keller "keller"
 {
  "notiz": "Alle Texte des Abenteuers, im Skript texte.name. Übersetzungen: texte_en.json und so weiter, was dort fehlt, bleibt deutsch.",
  "ankunft": "Euer Weg führt in ein kleines Dorf. In einem Haus am Platz brennt noch Licht.",
- "brunnen_geruecht": "Am Brunnen hört ihr zwei Mägde flüstern: „Bei der Witwe Alruna rumort es nachts im Keller.“",
+ "brunnen_gerücht": "Am Brunnen hört ihr zwei Mägde flüstern: „Bei der Witwe Alruna rumort es nachts im Keller.“",
  "witwe_dank": "„Mein Ring! Dass ich den noch einmal sehe.“",
  "ende": "Die Witwe bewirtet euch, bis der Morgen graut.\n\nIhr habt das Abenteuer bestanden!",
  "witwe_bitte": "„In meinem Keller sind Spinnen, groß wie Hunde. Und irgendwo da unten liegt mein Ehering. Helft ihr mir?“",
- "natuerlich": "„Natürlich.“",
+ "natürlich": "„Natürlich.“",
  "ein_andermal": "„Ein andermal.“",
- "kellertuer": "Die Kellertür steht offen. Hinabsteigen?",
+ "kellertür": "Die Kellertür steht offen. Hinabsteigen?",
  "spuren_gefunden": "%s kniet nieder. Klebrige Fäden, ganz frisch. Sie führen nach Westen.",
  "spuren_nichts": "Es knirscht unter euren Füßen, mehr könnt ihr nicht erkennen.",
  "spinnen_greifen_an": "Aus der Dunkelheit glitzern viele Augen. Die Spinnen greifen an!",
  "ring_in_der_truhe": "Zwischen Lumpen und alten Netzen glänzt ein schmaler Goldring.",
  "truhe_leer": "Hier ist nichts mehr zu holen.",
- "haustuer_da": "Wir kaufen nichts!",
- "haustuer_niemand": "Niemand öffnet.",
- "geruecht_1": "Die Witwe Alruna hat ihren Ehering verloren.",
- "geruecht_2": "Spinnen im Keller? Da hilft nur Feuer, sag ich.",
+ "haustür_da": "Wir kaufen nichts!",
+ "haustür_niemand": "Niemand öffnet.",
+ "gerücht_1": "Die Witwe Alruna hat ihren Ehering verloren.",
+ "gerücht_2": "Spinnen im Keller? Da hilft nur Feuer, sag ich.",
  "spinnenmutter": "Vor euch richtet sich eine Spinne auf, größer als alle anderen. Die Mutter der Brut!",
  "zeichen_an_der_wand": "In die Wand sind fremde Zeichen geritzt. Sie schimmern bläulich.",
  "odem_wirken": "Odem Arcanum wirken",
- "zeichen_beruehren": "Die Zeichen berühren",
+ "zeichen_berühren": "Die Zeichen berühren",
  "weitergehen": "Weitergehen",
  "wer_zaubert": "Wer zaubert?",
  "kann_nicht_zaubern": "%s versteht nichts von Magie.",
@@ -283,7 +283,7 @@ Namen, die das Spiel zeigt (Ort, Gebäude, Personen), stehen in `allgemein/namen
  "birkenau": "Birkenau",
  "haus_der_witwe": "Haus der Witwe",
  "zur_alten_birke": "Zur alten Birke",
- "kraemerladen": "Krämerladen",
+ "krämerladen": "Krämerladen",
  "zum_trockenen_krug": "Zum trockenen Krug",
  "der_keller_der_witwe": "Der Keller der Witwe",
  "jorgen": "Jorgen",

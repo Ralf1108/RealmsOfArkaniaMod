@@ -100,7 +100,7 @@ bei sondergebäude
       THO_academy
     sonst wenn haus = 11 oder haus = 14 oder haus = 17 oder haus = 21
       THO_tav_inn_combi
-  sonst wenn ort = orte.phexcaer
+  sonst wenn ort = orte.phexcär
     lade_text2 wahl(haus <= 3, dateien.phex2_ltx, dateien.phex1_ltx)
     textbreite = 9
     wenn haus = 1

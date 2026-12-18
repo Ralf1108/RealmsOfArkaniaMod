@@ -2,7 +2,7 @@
 # Gespielt von: pruefe.mjs --loesung --abenteuer test/abenteuer/uebergabe
 dsa_script 0.9
 abenteuer "Übergabe"
-kürzel uebergabe
+kürzel übergabe
 lade "gross"
 
 beginn dorf, platz, nord
@@ -20,10 +20,10 @@ bei gegenstand_benutzt gegenstände.bausteine.feuerauge
   ausgabe "Hier leuchtet das Feuerauge blau."
 
 # eigener Gegenstand in einer Truhe: zwei Bytes je Gegenstand
-gegenstand muenze "Alte Münze"
+gegenstand münze "Alte Münze"
   wie gegenstände.kristall
 
-inhalt kiste = gegenstände.muenze, gegenstände.seil
+inhalt kiste = gegenstände.münze, gegenstände.seil
 
 ort dorf "Weiden", 226, 172
   plan "dorf"

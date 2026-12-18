@@ -35,7 +35,7 @@ static void melde(int fehler, struct skript_quelle q, const char *muster, va_lis
 	char z[500]; int n = 0, i;
 
 	if (q.datei) n = snprintf(z, sizeof(z), q.zeile ? "%s, Zeile %d: " : "%s: ", q.datei, q.zeile);
-	vsnprintf(z + n, sizeof(z) - (size_t)n, muster, a);
+	vsnprintf(z + n, sizeof(z) - (size_t)n, muster, a); skript_mit_umlauten(z + n, sizeof(z) - (size_t)n);
 	if (fehler) { if (!fehler_n++) snprintf(erster, sizeof(erster), "%s", z); fprintf(stderr, "Skript: %s\n", z); return; }
 	for (i = 0; i < hinweis_n; i++) if (!strcmp(hinweise[i].text, z)) return;
 	hinweise = realloc(hinweise, (size_t)(hinweis_n + 1) * sizeof(*hinweise)); if (!hinweise) abort();

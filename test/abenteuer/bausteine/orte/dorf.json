@@ -19,6 +19,6 @@
   ],
   "felder": {"p": "platz"},
   "gebäude": {"W": {"art": "wegweiser", "nummer": 1}},
-  "haustür": ["texte.haustuer_da", "texte.haustuer_niemand"],
+  "haustür": ["texte.haustür_da", "texte.haustür_niemand"],
   "gerüchte": ["texte.nichts_neues"]
 }

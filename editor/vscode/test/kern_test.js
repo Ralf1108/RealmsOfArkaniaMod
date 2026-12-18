@@ -207,7 +207,7 @@ pruef('kein Einrücken nach bilder stein', !E.test('  bilder stein')); pruef('ke
 pruef('Einrücken nach gebäude namen.x', E.test('  gebäude namen.haus_der_witwe'));
 const vw = K.verweise('namen.haus_der_witwe', vorlage).map(v => v.datei + ':' + v.zeile).sort();
 pruef('Verweise auf namen.haus_der_witwe: Skript, Stadtplan, Eintrag', vw.length === 3 && vw.some(v => v.startsWith('start.abt:')) && vw.some(v => v.startsWith('orte/dorf.json:')) && vw.some(v => v.startsWith('allgemein/namen.json:')), vw);
-const vt = K.verweise('texte.brunnen_geruecht', vorlage); pruef('Verweise auf texte.brunnen_geruecht', vt.some(v => v.datei === 'start.abt') && vt.some(v => v.datei === 'allgemein/texte_de.json'), vt);
+const vt = K.verweise('texte.brunnen_gerücht', vorlage); pruef('Verweise auf texte.brunnen_gerücht', vt.some(v => v.datei === 'start.abt') && vt.some(v => v.datei === 'allgemein/texte_de.json'), vt);
 pruef('Verweis mit Umlaut im Namen', K.verweise('texte.brunnen_gerücht', vorlage).length === vt.length);
 pruef('Übersetzung zählt als Verweis', K.verweise('texte.feuerauge_glueht', bs).some(v => v.datei === 'allgemein/texte_en.json'));
 // ressourcen.json: Namen für Dateien, im Skript ressourcen.name
@@ -224,7 +224,7 @@ pruef('Umbenennen namen.: Skript, Stadtplan, Eintrag', um.length === 3 && um.eve
 const zs = vorlage.zeilen['start.abt'], a0 = um.find(a => a.datei === 'start.abt'); pruef('Umbenennen trifft nur den Namen', zs[a0.zeile - 1].substr(a0.spalte, a0.laenge) === 'haus_der_witwe', zs[a0.zeile - 1]);
 const aj = um.find(a => a.datei === 'orte/dorf.json'); pruef('Umbenennen in JSON trifft nur den Namen', vorlage.json['orte/dorf.json'][aj.zeile - 1].substr(aj.spalte, aj.laenge) === 'haus_der_witwe');
 pruef('Umbenennen mit Übersetzung', (K.umbenennen('texte.feuerauge_glueht', 'glut', bs).aenderungen || []).some(a => a.datei === 'allgemein/texte_en.json'));
-pruef('Umbenennen: Name schon da', /gibt es schon/.test(K.umbenennen('texte.ankunft', 'brunnen_geruecht', vorlage).fehler));
+pruef('Umbenennen: Name schon da', /gibt es schon/.test(K.umbenennen('texte.ankunft', 'brunnen_gerücht', vorlage).fehler));
 pruef('Umbenennen: falsche Zeichen', /Kleinbuchstaben/.test(K.umbenennen('texte.ankunft', 'An Kunft', vorlage).fehler));
 pruef('Umbenennen: Vorsatz darf mit', (K.umbenennen('texte.ankunft', 'texte.ankommen', vorlage).aenderungen || [])[0]?.text === 'ankommen');
 pruef('Umbenennen: kein texte.', /geht bei texte/.test(K.umbenennen('gegenstände.seil', 'x', vorlage).fehler));
@@ -232,7 +232,7 @@ pruef('Vorschlag namen.', labels(K.vorschlaege('  ort dorf namen.', vorlage, L))
 pruef('Hilfe zu namen.birkenau', /Birkenau/.test(K.hilfe('namen.birkenau', '', vorlage, L) || ''));
 pruef('Gehe zu namen.birkenau', (K.definition('namen.birkenau', '', vorlage) || {}).datei?.endsWith('namen.json'));
 const dz = vorlage.json['orte/dorf.json'], dk = dz.findIndex(s => s.includes('"K"'));
-pruef('JSON: Wort unter dem Cursor', (K.jsonWort('dorf.json', dz[dk], dz[dk].indexOf('namen.') + 2) || {}).wort === 'namen.kraemerladen');
+pruef('JSON: Wort unter dem Cursor', (K.jsonWort('dorf.json', dz[dk], dz[dk].indexOf('namen.') + 2) || {}).wort === 'namen.krämerladen');
 pruef('JSON: Eintrag in namen.json', (K.jsonWort('namen.json', ' "birkenau": "Birkenau",', 4) || {}).wort === 'namen.birkenau');
 pruef('JSON: kein Wort im Text', !K.jsonWort('dorf.json', '  "felder": {"p": "platz"}', 20));
 pruef('JSON: Gebäudearten, ohne die schon im Plan', labels(K.jsonVorschlaege(dz, dk, dz[dk].indexOf('krämer'), vorlage, L)).includes('schmied') && !labels(K.jsonVorschlaege(dz, dk, dz[dk].indexOf('krämer'), vorlage, L)).includes('herberge'));
@@ -241,7 +241,7 @@ pruef('JSON: Monster bei art im Kampf', labels(K.jsonVorschlaege(gj, gn, gj[gn].
 pruef('JSON: Blickrichtungen, ohne die schon im Dokument', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)).join() === 'ost,süd,west', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)));
 const gb = gj.findIndex(s => s.includes('"beute"'));
 pruef('JSON: Gegenstände in beute', labels(K.jsonVorschlaege(gj, gb, gj[gb].lastIndexOf('"') , gz, L)).includes('goldschmuck'));
-pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'], 0, 21, vorlage, L)).includes('haustuer_da'));
+pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'], 0, 21, vorlage, L)).includes('haustür_da'));
 {   // die Listen gleich wie in daten.c
   const c = fs.readFileSync(path.join(REPO, 'Nativ/abenteuer/daten.c'), 'latin1'), liste = n => JSON.parse('[' + new RegExp(`const ${n}\\[\\] = \\{ (.*?), NULL \\}`).exec(c)[1] + ']');
   for (const n of Object.keys(K.JSONWERTE)) pruef('JSONWERTE.' + n + ' wie in daten.c', K.JSONWERTE[n].map(K.ascii).join() === liste(n).join(), [K.JSONWERTE[n].map(K.ascii), liste(n)]);
@@ -277,7 +277,7 @@ pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'
   { const lz = Z.findIndex(z => /"5,2": "spinnen"/.test(z)), kz = Z.findIndex(z => /"feld": "spinnen"/.test(z)), kj = K.jsonMarke('orte/keller.json', Z, kz, Z[kz].indexOf('spinnen') + 2, vorlage);
     const kd = kj && K.definition(kj.wort, '', vorlage, { json: kj.karte, zeile: kz });
     pruef('Feld mit Lage: "feld": "spinnen" im Kampf springt zu "5,2"', kd && kd.zeile === lz + 1, { kd, lz });
-    pruef('Feld mit Lage: "flucht" ist ein Verweis', K.verweise('spinnen', vorlage, { json: 'orte/keller.json', zeile: lz }).length >= 2 && K.verweise('vor_den_spinnen', vorlage, { json: 'orte/keller.json', zeile: lz }).some(v => v.zeile === kz + 1));
+    pruef('Feld mit Lage: "flucht" ist ein Verweis', K.verweise('spinnen', vorlage, { json: 'orte/keller.json', zeile: lz }).length >= 2 && K.verweise('vor_der_mutter', vorlage, { json: 'orte/keller.json', zeile: lz + 1 }).some(v => v.zeile === Z.findIndex(z => /"flucht": "vor_der_mutter"/.test(z)) + 1));
     pruef('Feld mit Lage: Hilfe nennt Ebene und Feld', /Feld `spinnen`[^]*Ebene 0, x 5, y 2/.test(K.hilfe('spinnen', '', vorlage, L, { json: 'orte/keller.json', zeile: lz }) || ''), K.hilfe('spinnen', '', vorlage, L, { json: 'orte/keller.json', zeile: lz }));
     pruef('Feld mit Lage: kein Sprung in den Plan', !K.markeImPlan(Z, lz, Z[lz].indexOf('"5,2"') + 2));
     pruef('Feld mit Lage: Vorschlag nach stelle', labels(K.vorschlaege('  stelle ', vorlage, L, true, null, wo)).includes('spinnen')); }

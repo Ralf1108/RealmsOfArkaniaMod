@@ -155,7 +155,7 @@ static void fehler(const char *muster, ...)
 {
 	va_list a; int n = snprintf(meldung, sizeof(meldung), "%s, Zeile %d: ", dateien[datei_n - 1], zeile);
 	fehler_datei = datei_n - 1 - datei_erste; fehler_zeile = zeile;
-	va_start(a, muster); vsnprintf(meldung + n, sizeof(meldung) - (size_t)n, muster, a); va_end(a);
+	va_start(a, muster); vsnprintf(meldung + n, sizeof(meldung) - (size_t)n, muster, a); va_end(a); skript_mit_umlauten(meldung + n, sizeof(meldung) - (size_t)n);
 	longjmp(fehlersprung, 1);
 }
 
@@ -176,13 +176,64 @@ static int suche437(const char **p)	/* -1 = unbekannt */
 static int zeichen437(const char **p) { const char *const v = *p; const int c = suche437(p); if (c < 0) fehler("Dieses Zeichen kennt das Spiel nicht: %.4s", v); return c; }
 
 /* In Namen sind ä und ae, ö und oe, ü und ue, ß und ss gleich. Beides ist zwei Bytes lang. */
-static void ohne_umlaute(char *s)
+/* Wie der Autor einen Namen schreibt (rätsel_gelöst), damit Meldungen ihn so zeigen. Je Wort zwischen Punkten */
+static struct { char *ohne, *mit; } *schreibweisen; static int schreibweise_n;
+static void ohne_umlaute_roh(char *s)
 {
 	static const char *const t[] = { "äae", "öoe", "üue", "ßss" }; int i;
 	for (; *s; s++) for (i = 0; i < 4; i++) if (!strncmp(s, t[i], 2)) { memcpy(s, t[i] + 2, 2); s++; break; }
 }
+static void ohne_umlaute(char *s)
+{
+	const char *p = s, *e; int i;
+	for (; *p; p = *e ? e + 1 : e) {
+		char mit[80], ohne[80]; int um = 0; size_t l;
+		for (e = p; *e && *e != '.'; e++) if ((unsigned char)*e >= 0x80) um = 1;
+		l = (size_t)(e - p); if (!um || l >= sizeof(mit)) continue;
+		memcpy(mit, p, l); mit[l] = 0; memcpy(ohne, mit, l + 1); ohne_umlaute_roh(ohne);
+		for (i = 0; i < schreibweise_n && strcmp(schreibweisen[i].ohne, ohne); i++) { }
+		if (i < schreibweise_n) continue;
+		schreibweisen = realloc(schreibweisen, (size_t)(schreibweise_n + 1) * sizeof(*schreibweisen)); if (!schreibweisen) abort();
+		schreibweisen[schreibweise_n].ohne = strcpy(malloc(strlen(ohne) + 1), ohne); schreibweisen[schreibweise_n++].mit = strcpy(malloc(l + 1), mit);
+	}
+	ohne_umlaute_roh(s);
+}
 
 void skript_ohne_umlaute(char *s) { ohne_umlaute(s); }
+/* Das Spiel vergleicht Namen ohne Umlaute, Meldungen zeigen sie so, wie man sie schreibt: gegenstaende.knueppel wird gegenstände.knüppel,
+ * raetsel_geloest wird rätsel_gelöst, wenn es im Abenteuer so steht. Bei einem unbekannten Namen wenigstens die Gruppe: gegenstände.sail */
+static const char *mit_umlaut(const char *s, size_t l, int eigene)
+{
+	int i; for (i = 0; skript_umlautnamen[i][0]; i++) if (strlen(skript_umlautnamen[i][0]) == l && !strncmp(skript_umlautnamen[i][0], s, l)) return skript_umlautnamen[i][1];
+	if (eigene) {	/* Woerter der Karten und Bloecke, die im Code ohne Umlaute stehen */
+		static const char *const w[][2] = { { "kraemer", "krämer" }, { "waffenhaendler", "waffenhändler" }, { "kraeuterhaendler", "kräuterhändler" }, { "saeule", "säule" }, { "sued", "süd" }, { "tuer", "tür" }, { "tueren", "türen" },
+			{ "kaempfe", "kämpfe" }, { "gebaeude", "gebäude" }, { "geruechte", "gerüchte" }, { "haustuer", "haustür" }, { "maennlich", "männlich" }, { "saechlich", "sächlich" }, { "zurueck", "zurück" }, { "kuerzel", "kürzel" }, { "uebernimm", "übernimm" },
+			{ "tuer_zu", "tür_zu" }, { "tuer_offen", "tür_offen" }, { NULL, NULL } };
+		for (i = 0; w[i][0]; i++) if (strlen(w[i][0]) == l && !strncmp(w[i][0], s, l)) return w[i][1];
+	}
+	if (eigene) for (i = 0; i < schreibweise_n; i++) if (strlen(schreibweisen[i].ohne) == l && !strncmp(schreibweisen[i].ohne, s, l)) return schreibweisen[i].mit;
+	return NULL;
+}
+void skript_mit_umlauten(char *z, size_t platz)
+{
+	char neu[1400]; size_t n = 0; const char *s = z;
+	while (*s && n + 200 < sizeof(neu)) {
+		size_t l = 0, g; const char *u;
+		while ((s[l] >= 'a' && s[l] <= 'z') || (s[l] >= '0' && s[l] <= '9') || s[l] == '_' || (s[l] == '.' && l)) l++;
+		if (!l || l > 150 || (unsigned char)s[l] >= 0x80 || (s > z && ((unsigned char)s[-1] >= 0x80 || (s[-1] >= 'A' && s[-1] <= 'Z') || s[-1] == '/')) || (l > 4 && !strncmp(s + l - 4, ".abt", 4)) || (l > 5 && !strncmp(s + l - 5, ".json", 5)) || (l > 4 && !strncmp(s + l - 4, ".png", 4))) {	/* kein Name: Teil eines Worts oder eine Datei */
+			if (!l) l = 1; if (l > 150) l = 150; memcpy(neu + n, s, l); n += l; s += l; continue;
+		}
+		while (l && s[l - 1] == '.') l--;	/* Punkt am Satzende */
+		if ((u = mit_umlaut(s, l, 0))) { n += (size_t)snprintf(neu + n, 200, "%s", u); s += l; continue; }
+		while (l) {	/* Wort für Wort: Gruppe, eigener Name */
+			for (g = 0; g < l && s[g] != '.'; g++) { }
+			if ((u = mit_umlaut(s, g, 1))) n += (size_t)snprintf(neu + n, 200, "%s", u); else { memcpy(neu + n, s, g); n += g; }
+			s += g; l -= g; if (l) { neu[n++] = '.'; s++; l--; }
+		}
+		if (*s != '.') continue;
+	}
+	neu[n] = 0; if (!*s) snprintf(z, platz, "%s", neu);
+}
 int skript_fester_name(const char *name, int32_t *wert)
 {
 	int i; for (i = 0; i < skript_namen_anzahl; i++) if (!strcmp(skript_namen[i].name, name)) { *wert = skript_namen[i].wert; return 1; }
@@ -555,7 +606,7 @@ static void einzahl(const char *wofuer, int32_t *w)	/* feste Zahl ausserhalb von
 		lies(); brauche("("); if (tok != T_ZAHL) fehler("%s: in der Klammer steht eine feste Zahl, zum Beispiel dukaten(2)", wofuer);
 		*w = tok_zahl * mal; lies(); if (!ist(")")) fehler("hier fehlt \")\""); if (minus) *w = -*w; lies(); return;
 	}
-	if (tok == T_ZAHL) *w = tok_zahl; else if (tok != T_NAME || !suche_name(tok_text, w)) fehler("%s: feste Zahl erwartet, zum Beispiel 5 oder ein fester Name", wofuer);
+	if (tok == T_ZAHL) *w = tok_zahl; else if (tok != T_NAME || !suche_name(tok_text, w)) fehler("%s: feste Zahl erwartet", wofuer);
 	if (minus) *w = -*w;
 	lies();
 }

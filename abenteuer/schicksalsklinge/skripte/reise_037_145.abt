@@ -130,7 +130,7 @@ bei reiseereignis 79
     gs_tevent079_flag = 1
 
 bei reiseereignis 51
-  wenn talentprobe(erster_held(), talente.faehrtensuchen, 4) > 0 und nicht gs_tevent051_flag
+  wenn talentprobe(erster_held(), talente.fährtensuchen, 4) > 0 und nicht gs_tevent051_flag
     gs_tevent051_flag = 1
     wenn nicht TRV_follow_trail_question()
       ausgabe text2(65)
@@ -138,12 +138,12 @@ bei reiseereignis 51
       gesicht gesichter.höhle
       antwort = dialog_pflicht(mit_gesicht, 0, text2(67), text2(68), text2(69))
       wenn antwort = 1
-        gs_travel_detour = dungeons.spinnenhoehle
+        gs_travel_detour = dungeons.spinnenhöhle
   sonst wenn gs_tevent051_flag != 0
     gesicht gesichter.höhle
     antwort = dialog_pflicht(mit_gesicht, 0, text2(70), text2(71), text2(72))
     wenn antwort = 1
-      gs_travel_detour = dungeons.spinnenhoehle
+      gs_travel_detour = dungeons.spinnenhöhle
 
 bei reiseereignis 52
   fertig = 0

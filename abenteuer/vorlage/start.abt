@@ -47,7 +47,7 @@ ort dorf namen.birkenau, 200, 150
   plan "dorf"
 
   stelle brunnen einmal
-    ausgabe texte.brunnen_geruecht
+    ausgabe texte.brunnen_gerücht
 
   gebäude namen.haus_der_witwe
     wenn ring_gefunden
@@ -58,13 +58,13 @@ ort dorf namen.birkenau, 200, 150
       abenteuer_ende texte.ende
     wenn nicht auftrag
       gesicht gesichter.alte_frau
-      antwort = dialog_pflicht(mit_gesicht, namen.witwe_alruna, texte.witwe_bitte, texte.natuerlich, texte.ein_andermal)
+      antwort = dialog_pflicht(mit_gesicht, namen.witwe_alruna, texte.witwe_bitte, texte.natürlich, texte.ein_andermal)
       wenn antwort = 2
         zurück 1                      # die Gruppe bleibt draußen
       auftrag = 1
       wenn begleiter_kommt(begleiter.knecht)
         ausgabe texte.knecht_kommt
-    wenn janein(texte.kellertuer)
+    wenn janein(texte.kellertür)
       dungeon_betreten keller
     zurück 1
 
@@ -76,7 +76,7 @@ bei dungeon_betreten keller           # Ereignis: jedes Mal, wenn die Gruppe den
   antwort = frage(texte.wie_weiter, texte.lauschen, texte.laut_rufen)
   wenn antwort = 1
     held = erster_held()
-    wenn talentprobe(held, talente.sinnesschaerfe, 0) > 0
+    wenn talentprobe(held, talente.sinnesschärfe, 0) > 0
       ausgabe format(texte.lauschen_gelungen, name(held))
     sonst
       ausgabe texte.lauschen_nichts
@@ -100,7 +100,7 @@ dungeon keller "keller"
 
   stelle spuren einmal
     held = erster_held()
-    wenn talentprobe(held, talente.faehrtensuchen, 0) > 0
+    wenn talentprobe(held, talente.fährtensuchen, 0) > 0
       ausgabe format(texte.spuren_gefunden, name(held))
       ap_jeder 2
     sonst
@@ -129,7 +129,7 @@ dungeon keller "keller"
     wenn zeichen_gelesen
       ausgabe texte.zeichen_erloschen
       zurück
-    antwort = frage(texte.zeichen_an_der_wand, texte.odem_wirken, texte.zeichen_beruehren, texte.weitergehen)
+    antwort = frage(texte.zeichen_an_der_wand, texte.odem_wirken, texte.zeichen_berühren, texte.weitergehen)
     wenn antwort = 1
       held = wähle_held(texte.wer_zaubert)
       wenn held = -1

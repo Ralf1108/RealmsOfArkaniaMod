@@ -37,7 +37,7 @@ bei reiseereignis 16
               dialog_kurz gesichter.ritter, ansage
               ap held, 5
               verlieren held, 10, spieltext(506)
-              krankheit held, krankheiten.dumpfschaedel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+              krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
     gs_tevent016_flag = 1
 
 bei reiseereignis 90
@@ -162,7 +162,7 @@ bei reiseereignis 126
   wenn antwort = 1
     antwort = frage_pflicht(text2(3), text2(4), text2(5))
     wenn antwort = 1
-      gs_travel_detour = dungeons.kultstaette_des_namenlosen
+      gs_travel_detour = dungeons.kultstätte_des_namenlosen
 
 bei reiseereignis 127
   gesicht gesichter.mann_vollbart
@@ -181,7 +181,7 @@ bei reiseereignis 128
       TRV_found_replenish_place 0
 
 bei reiseereignis 129
-  wenn talentprobe(erster_held(), talente.sinnesschaerfe, 4) > 0 und nicht gs_tevent129_flag
+  wenn talentprobe(erster_held(), talente.sinnesschärfe, 4) > 0 und nicht gs_tevent129_flag
     gs_tevent129_flag = 1
     ausgabe text2(12)
     gesicht gesichter.höhle
