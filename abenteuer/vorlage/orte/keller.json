@@ -30,7 +30,7 @@
     "r": "tafel",
     "h": {"name": "schatz", "art": "truhe"},
     "5,2": "spinnen", "5,4": "vor_den_spinnen",
-    "11,4": "mutter", "11,5": "vor_der_mutter"
+    "11,4": "mutter", "11,5": "vor_der_mutter", "11,1": "geheimwand"
   },
   "tore": [{"feld": "treppe", "bild": "nord"}],
   "türen": [

@@ -177,8 +177,8 @@ gegner_zahl = FIG_count_active_enemies > z | kämpfende Gegner
 
 ## Dungeon
 versetze = *versetze zzz > - | stellt die Gruppe auf ein anderes Feld derselben Ebene (x, y, blick)
-springe = *springe zz > - | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder eine Marke (feld, blick)
-versetze_stadt = *versetze_stadt zzzz > - | stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen (ort, x, y, blick)
+springe = *springe zz > - | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder ein Name aus felder der Karte (feld, blick)
+versetze_stadt = *versetze_stadt zzz?z > - | stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen. Statt x, y auch ein Feld mit Namen: versetze_stadt dorf, dorf.brunnen, nord (ort, x, y, blick)
 flucht_nach = *flucht_nach z > - | wohin eine Flucht aus dem nächsten Kampf führt, in jede Richtung (feld)
 !position_neu = DNG_update_pos > - | nach eigener Änderung von x, y, blick
 ebene_tiefer = DNG_inc_level > - | eine Ebene hinab
@@ -192,8 +192,8 @@ grube = DNG_pitfall_add_pit z > - | Fallgrube, bleibt auf der Karte (schaden)
 !grubensturz_seil = DNG01_pitfall > - | Fallgrube, in die die Gruppe bei Dunkelheit mit dem Seil hinabsteigt
 !wasserfass = DNG_waterbarrel m > - | Wasserfass (merker)
 !nahfelder = update_visual_squares > - | berechnet die sichtbaren Felder neu
-kartenfeld = *kartenfeld zz > z | Art eines Felds auf der Karte der Ebene, kartenarten.* (x, y)
-kartenfeld_setze = *kartenfeld_setze zzz?z > - | ändert ein Feld der Karte. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher (x, y, kartenart, zusatz)
+kartenfeld = *kartenfeld z?z > z | Art eines Felds auf der Karte der Ebene, kartenarten.*. Statt x, y auch ein Feld mit Namen: kartenfeld(schatz) (x, y)
+kartenfeld_setze = *kartenfeld_setze zz?zz > - | ändert ein Feld der Karte der Ebene, auf der die Gruppe steht. Statt x, y auch ein Feld mit Namen: kartenfeld_setze geheimwand, kartenarten.gang. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher (x, y, kartenart, zusatz)
 !kartenart = div16 z > z | Art eines Kartenfelds, kartenarten.* (wert aus karte[])
 !karte_merken = set_automap_tile zz > - | trägt ein Feld in die Karte ein (x, y)
 !gruppe_ort_merken = GRP_save_pos z > - | (gruppe)

@@ -247,6 +247,13 @@ pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'
   for (const n of Object.keys(K.JSONWERTE)) pruef('JSONWERTE.' + n + ' wie in daten.c', K.JSONWERTE[n].map(K.ascii).join() === liste(n).join(), [K.JSONWERTE[n].map(K.ascii), liste(n)]);
 }
 
+// Felder mit Namen auch nach eingang, kartenfeld_setze und kartenfeld(
+{ const S = vorlage.zeilen['start.abt'], kz = S.findIndex(z => /kartenfeld_setze geheimwand/.test(z)), ez = S.findIndex(z => /^\s+eingang eingang, nord/.test(z)), Z = vorlage.json['orte/keller.json'];
+  const d = K.definition('geheimwand', S[kz], vorlage, { datei: 'start.abt', zeile: kz }); pruef('Feld: F12 von kartenfeld_setze geheimwand in die Karte', d && d.datei.endsWith(path.join('orte', 'keller.json')) && /"geheimwand"/.test(Z[d.zeile - 1]), d);
+  const e = K.definition('eingang', S[ez], vorlage, { datei: 'start.abt', zeile: ez }); pruef('Feld: F12 von eingang eingang in die Karte', e && e.datei.endsWith(path.join('orte', 'keller.json')) && /"eingang"/.test(Z[e.zeile - 1]), e);
+  let r = K.vorschlaege(S[kz].replace(/geheimwand.*$/, ''), vorlage, L, false, null, { datei: 'start.abt', zeile: kz }); pruef('Feld: Vorschläge nach kartenfeld_setze', r && r.liste.some(x => x.label === 'geheimwand') && r.liste.some(x => x.label === 'schatz'), r && r.liste.map(x => x.label));
+  r = K.vorschlaege('      wenn kartenfeld(', vorlage, L, false, null, { datei: 'start.abt', zeile: kz }); pruef('Feld: Vorschläge nach kartenfeld(', r && r.liste.some(x => x.label === 'tafel'), r && r.liste.map(x => x.label));
+  r = K.vorschlaege('  eingang ', vorlage, L, false, null, { datei: 'start.abt', zeile: ez }); pruef('Feld: Vorschläge nach eingang', r && r.liste.some(x => x.label === 'eingang'), r && r.liste.map(x => x.label)); }
 // Marken einer Karte: "stelle fackel" im Skript und "f": "fackel" in orte/keller.json zeigen aufeinander
 { const S = vorlage.zeilen['start.abt'], st = S.findIndex(z => /^\s+stelle fackel/.test(z)), wo = { datei: 'start.abt', zeile: st }, Z = vorlage.json['orte/keller.json'];
   const mz = Z.findIndex(z => /"f"\s*:\s*"fackel"/.test(z)) + 1;

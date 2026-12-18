@@ -322,10 +322,16 @@ static void aufrufe(void)
 			if (f & 1 && (!skript_ort(w[0]) || !skript_ort(w[0])->kreuzung)) fehler(a->q, "auf_karte: das ist keine eigene Kreuzung");
 		} else if (!strcmp(b, "versetze_stadt")) {
 			if (f & 1 && skript_ort(1) && (!skript_ort(w[0]) || skript_ort(w[0])->kreuzung)) fehler(a->q, "versetze_stadt: das ist kein eigener Ort");
-			else if ((f & 7) == 7 && skript_ort(1) && staedte[w[0]].da && !strasse(w[0], w[1], w[2])) fehler(a->q, "versetze_stadt: auf Feld %d,%d von %s ist keine Straße", (int)w[1], (int)w[2], skript_ort(w[0])->name);
-			if (f & 8 && !liegt(w[3], 0, 3)) fehler(a->q, "versetze_stadt: der Blick ist nord, ost, süd oder west");
+			else if (a->n == 3) {	/* ort, Feld mit Namen, blick */
+				if ((f & 3) == 3 && skript_ort(1) && staedte[w[0]].da && !strasse(w[0], w[1] >> 8 & 255, w[1] & 255)) fehler(a->q, "versetze_stadt: auf Feld %d,%d von %s ist keine Straße", (int)(w[1] >> 8 & 255), (int)(w[1] & 255), skript_ort(w[0])->name);
+				if (f & 4 && !liegt(w[2], 0, 3)) fehler(a->q, "versetze_stadt: der Blick ist nord, ost, süd oder west");
+			} else {
+				if ((f & 7) == 7 && skript_ort(1) && staedte[w[0]].da && !strasse(w[0], w[1], w[2])) fehler(a->q, "versetze_stadt: auf Feld %d,%d von %s ist keine Straße", (int)w[1], (int)w[2], skript_ort(w[0])->name);
+				if (f & 8 && !liegt(w[3], 0, 3)) fehler(a->q, "versetze_stadt: der Blick ist nord, ost, süd oder west");
+			}
 		} else if (!strcmp(b, "versetze") || !strcmp(b, "kartenfeld") || !strcmp(b, "kartenfeld_setze")) {
-			if ((f & 1 && !liegt(w[0], 0, b[0] == 'v' ? 31 : 15)) || (f & 2 && !liegt(w[1], 0, 15))) fehler(a->q, "%s: dieses Feld gibt es nicht", b);
+			if (b[0] == 'k' && a->n < (b[10] ? 3 : 2)) { if (f & 1 && !liegt(w[0], 0, 0xffff)) fehler(a->q, "%s: dieses Feld gibt es nicht", b); }	/* ein Feld mit Namen statt x, y */
+			else if ((f & 1 && !liegt(w[0], 0, b[0] == 'v' ? 31 : 15)) || (f & 2 && !liegt(w[1], 0, 15))) fehler(a->q, "%s: dieses Feld gibt es nicht", b);
 			if (b[0] == 'v' && f & 4 && !liegt(w[2], 0, 3)) fehler(a->q, "versetze: der Blick ist nord, ost, süd oder west");
 		}
 	}

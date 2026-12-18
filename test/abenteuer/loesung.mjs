@@ -98,6 +98,15 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
   const wert = n => { const p = M.stringToNewUTF8(n); return M._spiel_wert(p); };
   const wo = () => [wert('ebene'), wert('x'), wert('y')], feld = (x, y) => M.HEAPU8[M._spiel_karte() + y * 16 + x] >> 4;
   const drehe = r => { for (let i = 0; i < 4 && wert('blick') !== r; i++) M._spiel_tun(0, (r - wert('blick') + 4) % 4 === 3 ? LINKS : RECHTS); };
+  /* Lage eines Schritts: Zahlen oder ein Feld mit Namen aus felder der Karte, "schatz" oder "keller.schatz". Im Dungeon mit Ebene: auch [x, y], dann die Ebene, auf der die Gruppe steht */
+  const KARTEN = [...new Set(skriptDateien(ordner).flatMap(f => [...fs.readFileSync(`${ordner}/${f}`, 'utf8').matchAll(/^(?:dungeon|ort)\s+([^\s",]+)/gm)].map(m => m[1])))];
+  const lage = (v, wofuer, dungeon) => {
+    if (typeof v !== 'string') return dungeon && v.length === 2 ? [wo()[0], ...v] : v;
+    const N = v.includes('.') ? [v] : KARTEN.map(k => `${k}.${v}`), T = N.map(n => [n, wert(n)]).filter(([, w]) => w !== -9999);
+    if (!T.length) throw new Error(`${wofuer}: das Feld ${v} gibt es in keiner Karte unter "felder"`);
+    if (T.length > 1) throw new Error(`${wofuer}: das Feld ${v} gibt es mehrmals, schreib ${T.map(([n]) => n).join(' oder ')}`);
+    const w = T[0][1]; return dungeon ? [w >> 12 & 15, w >> 8 & 15, w & 15] : [w >> 8 & 255, w & 255];
+  };
   function weg(zx, zy) {   // Breitensuche; Treppen nur als Ziel
     const [, x, y] = wo(), von = new Map([[y * 16 + x, null]]), rand = [[x, y]];
     while (rand.length) { const [a, b] = rand.shift(); if (a === zx && b === zy) break;
@@ -157,12 +166,12 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
       if (s.proben) M._spiel_tun(6, PROBEN[s.proben]);
       if (s.kampf) M._spiel_tun(5, KAMPF[s.kampf]);
       if (s.warte) { for (let h = 0; h < s.warte; h++) M._spiel_tun(4, 1); draussen(); }
-      if (s.geh) { geh(s.geh, s.ebene); if (!wert('dungeon_nr')) draussen(); }
-      if (s.stadt) stadt(...s.stadt);
-      if (s.hinein) hinein(...s.hinein);
+      if (s.geh) { geh(lage(s.geh, 'geh', true), s.ebene); if (!wert('dungeon_nr')) draussen(); }
+      if (s.stadt) stadt(...lage(s.stadt, 'stadt', false));
+      if (s.hinein) hinein(...lage(s.hinein, 'hinein', false));
       if (s.ebene !== undefined && wo()[0] !== s.ebene) throw new Error('Treppe führt nicht nach Ebene ' + s.ebene);
       if (s.benutze) { const g = wert(s.benutze); if (g === -9999) throw new Error(`benutze: ${s.benutze} gibt es nicht`); M._spiel_tun(7, g); }
-      if (s.truhe) { const [, x, y] = wo(); drehe(RICHTUNG.findIndex(([a, b]) => x + a === s.truhe[0] && y + b === s.truhe[1])); M._spiel_tun(0, 0); M._spiel_tun(0, SYMBOL7); }
+      if (s.truhe) { const [, x, y] = wo(), [tx, ty] = lage(s.truhe, 'truhe', true).slice(-2); drehe(RICHTUNG.findIndex(([a, b]) => x + a === tx && y + b === ty)); M._spiel_tun(0, 0); M._spiel_tun(0, SYMBOL7); }
       const neu = log.slice(ab).join('\n');
       if (s.erwarte && !s.erwarte.split('|').some(t => neu.includes(t))) throw new Error(`Text fehlt: ${s.erwarte}\n  gelesen: ${neu}`);
       for (const [m, w] of Object.entries(s.pruefe ?? {})) if (wert(m) !== w) throw new Error(`${m} ist ${wert(m)} statt ${w}`);

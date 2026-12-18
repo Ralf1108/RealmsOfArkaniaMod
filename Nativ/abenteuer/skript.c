@@ -98,6 +98,7 @@ const char *skript_dungeondatei(int d) { return d >= 1 && d <= eigener_dungeon_n
 const char *skript_dungeonname(int d) { return d >= 1 && d <= eigener_dungeon_n ? eigene_dungeons[d].name : NULL; }
 int skript_dungeon_stellen(int d) { return d >= 1 && d < 16 && eigene_dungeons[d].stellen; }
 const struct skript_weg *skript_weg(int nr) { return nr < weg_n ? &wege[nr] : NULL; }
+static const char *karte_hier = "";	/* Name des Dungeons oder Orts, in dessen Block der Uebersetzer gerade steht */
 static struct skript_aufruf *rufe; static int ruf_n; static struct skript_quelle beginn_q;
 static int funktion_alt, alias_alt, eintrag_alt, truhe_alt, weg_alt;	/* was davor liegt, gehoert zum ergaenzten Abenteuer und darf ersetzt werden */
 const struct skript_dungeon *skript_dungeon(int d) { int i; for (i = dungeon_n - 1; i >= 0; i--) if (dungeons[i].dungeon == d) return &dungeons[i]; return NULL; }
@@ -548,8 +549,13 @@ static void platz(int m)	/* [i] oder [i, j], ohne Klammern Platz 0 */
 }
 static void einzahl(const char *wofuer, int32_t *w)	/* feste Zahl ausserhalb von Anweisungen */
 {
-	int minus = nimm("-");
-	if (tok == T_ZAHL) *w = tok_zahl; else if (tok != T_NAME || !suche_name(tok_text, w)) fehler("%s: feste Zahl erwartet", wofuer);
+	int minus = nimm("-"), mal = 0;
+	if (tok == T_NAME && !strcmp(tok_text, "dukaten")) mal = 100; else if (tok == T_NAME && !strcmp(tok_text, "silber")) mal = 10;
+	if (mal) {	/* Geld wie in Anweisungen: geld dukaten(2) in der Truhe, preis silber(5) beim Gegenstand */
+		lies(); brauche("("); if (tok != T_ZAHL) fehler("%s: in der Klammer steht eine feste Zahl, zum Beispiel dukaten(2)", wofuer);
+		*w = tok_zahl * mal; lies(); if (!ist(")")) fehler("hier fehlt \")\""); if (minus) *w = -*w; lies(); return;
+	}
+	if (tok == T_ZAHL) *w = tok_zahl; else if (tok != T_NAME || !suche_name(tok_text, w)) fehler("%s: feste Zahl erwartet, zum Beispiel 5 oder ein fester Name", wofuer);
 	if (minus) *w = -*w;
 	lies();
 }
@@ -628,7 +634,7 @@ static void aufruf(const char *name, int klammer)
 	if (f >= 0 && n != funktionen[f].parameter) fehler("%s braucht %d Angaben, nicht %d", name, funktionen[f].parameter, n);
 	if (f >= 0) funktionen[f].benutzt = 1;
 	else {
-		gelesen.befehl = skript_befehle[b].name; if (!strcmp(name, "format") && gelesen.fest & 1) vorlage_pruefen(&gelesen, n);
+		gelesen.befehl = skript_befehle[b].name; gelesen.n = n; if (!strcmp(name, "format") && gelesen.fest & 1) vorlage_pruefen(&gelesen, n);
 		rufe = groesser(rufe, ruf_n, sizeof(*rufe)); rufe[ruf_n++] = gelesen;
 		if (!strcmp(name, "feld") && n >= 3 && n <= 4 && (gelesen.fest & ((1 << n) - 1)) == (1 << n) - 1) {	/* feste Felder gleich ausrechnen, dann kennt die Pruefung sie, etwa bei springe */
 			const int32_t *v = gelesen.wert; code_n = ab; schreib(OP_ZAHL); schreib((v[0] << 12) + (v[1] << 8) + v[2] + (n > 3 ? v[3] << 4 : 0)); return;
@@ -683,6 +689,9 @@ static void grundwert(void)
 		textnamen[i].benutzt = 1; schreib(OP_ZAHL); schreib(textnamen[i].text); return;
 	}
 	if (suche_name(name, &w)) { schreib(OP_ZAHL); schreib(w); return; }
+	if (*karte_hier) {	/* im Block eines Dungeons oder Orts: ein Feld seiner Karte auch ohne den Namen davor, springe schatz statt springe keller.schatz */
+		char n[140]; snprintf(n, sizeof(n), "%s.%s", karte_hier, name); if (suche_name(n, &w)) { schreib(OP_ZAHL); schreib(w); return; }
+	}
 	if (suche_befehl(name) >= 0 || suche_funktion(name) >= 0) fehler("%s braucht Klammern: %s(...)", name, name);
 	unbekannt(name);
 }
@@ -848,13 +857,34 @@ static void einmal(int e, const char *ort, int32_t feld)	/* Zeile "stelle ... ei
 	char n[100]; if (!nimm("einmal")) return;
 	nur_eigenstaendig("einmal"); snprintf(n, sizeof(n), "*%s.%x", ort, (unsigned)feld); variable_neu(kopie(n, (int)strlen(n)), 1, 1, 1, 0); eintraege[e].einmal = eigen_n;
 }
-static int32_t feld_lesen(const char *ort)
+/* Zahl der Ebenen je Dungeon, aus der Karte (daten_marken), damit x,y statt ebene,x,y nur bei einer Ebene gilt */
+static struct { char ort[64]; int n; } ebenen_von[16]; static int ebenen_von_n;
+void skript_ebenen(const char *ort, int n)
 {
-	int32_t e, x, y; if (marke(ort, &e)) return e;
-	einzahl("Feld", &e); brauche(","); einzahl("Feld", &x); brauche(","); einzahl("Feld", &y);
+	int i; for (i = 0; i < ebenen_von_n && strcmp(ebenen_von[i].ort, ort); i++) { }
+	if (i == ebenen_von_n) { if (i >= 16) return; ebenen_von_n++; snprintf(ebenen_von[i].ort, sizeof(ebenen_von[i].ort), "%s", ort); }
+	ebenen_von[i].n = n;
+}
+static void eine_ebene(const char *ort)
+{
+	int i; for (i = 0; i < ebenen_von_n; i++) if (!strcmp(ebenen_von[i].ort, ort) && ebenen_von[i].n > 1)
+		fehler("%s hat %d Ebenen: hier steht ebene,x,y, zum Beispiel 0,5,2", ort, ebenen_von[i].n);
+}
+/* Feld im Dungeon: Name aus felder, ebene,x,y oder bei nur einer Ebene x,y. blick: dahinter folgt ", blick" (eingang),
+ * dann entscheidet das zweite Komma: a,b,c,blick oder a,b,blick */
+static int32_t feld_lesen2(const char *ort, int32_t *blick)
+{
+	int32_t e, x, y; if (marke(ort, &e)) { if (blick) { brauche(","); einzahl("blick", blick); } return e; }
+	einzahl("Feld", &e); brauche(","); einzahl("Feld", &x);
+	if (!nimm(",")) { if (blick) fehler("eingang: hier fehlt die Blickrichtung, zum Beispiel eingang 8,9, nord"); eine_ebene(ort); y = x; x = e; e = 0; }
+	else {
+		einzahl("Feld", &y);
+		if (blick) { if (nimm(",")) einzahl("blick", blick); else { eine_ebene(ort); *blick = y; y = x; x = e; e = 0; } }
+	}
 	if (e < 0 || e > 15 || x < 0 || x > 15 || y < 0 || y > 15) fehler("Feld gibt es nicht");
 	return e << 12 | x << 8 | y;
 }
+static int32_t feld_lesen(const char *ort) { return feld_lesen2(ort, NULL); }
 static void blockanfang(void) { zeilenende(); if (tok != T_EIN) fehler("hier fehlt ein eingerückter Block"); lies(); }
 static void blockende(void) { if (tok == T_AUS) lies(); }
 static void (*truhenteil(void))(void)
@@ -932,7 +962,7 @@ static void dungeon_block(void)
 {
 	int32_t d, w; struct skript_dungeon k = { 0 }; int eingang = 0; einzahl("dungeon", &d);
 	if (tok == T_TEXT) lies(); else if (eigener_dungeon_n || (titel && !intern_frei)) fehler("dungeon: hier fehlt die Datei, zum Beispiel dungeon grab \"grab\"");
-	blockanfang(); k.dungeon = d; k.bilder = 2;
+	blockanfang(); k.dungeon = d; k.bilder = 2; karte_hier = eigenname(d, 1);
 	while (tok != T_AUS && tok != T_ENDE) {
 		if (nimm("schritt")) eintrag_block(eintrag_neu(EV_dungeon_schritt, d, 0));
 		else if (nimm("kampftext")) { const int e = eintrag_neu(EV_kampf_einleitung, d, 0); eintraege[e].parameter = namensliste(); eintrag_block(e); }
@@ -945,7 +975,7 @@ static void dungeon_block(void)
 			eintraege[e].start = code_n; schreib(OP_ZEILE); schreib(zeile); schreib(OP_BEFEHL); schreib(suche_befehl("dungeon_verlassen")); schreib(0); schreib(OP_ZURUECK); zeilenende();
 		}
 		else if (nimm("eingang")) {
-			const int f = feld_lesen(eigenname(d, 1)); brauche(","); einzahl("blick", &w); if (w < 0 || w > 3) fehler("eingang: Blick ist nord, ost, süd oder west");
+			const int f = feld_lesen2(eigenname(d, 1), &w); if (w < 0 || w > 3) fehler("eingang: Blick ist nord, ost, süd oder west");
 			eingang = 1; k.q = hier(); k.eingang[0] = f >> 8 & 15; k.eingang[1] = f & 15; k.eingang[2] = w; k.eingang[3] = f >> 12; zeilenende();
 		} else if (nimm("bilder")) {
 			static const char *const art[] = { "holz", "marmor", "stein" }; int i;
@@ -1224,7 +1254,7 @@ static int stadtfeld(int32_t ort)	/* Marke oder x, y. Ergebnis x << 8 | y */
 static void ort_block(int kreuzung)
 {
 	int32_t nr; struct skript_ort *o;
-	einzahl("ort", &nr); o = &orte[nr];
+	einzahl("ort", &nr); o = &orte[nr]; if (!kreuzung) karte_hier = eigenname(nr, 0);
 	nur_eigenstaendig(kreuzung ? "kreuzung" : "ort");
 	while (tok != T_ZEILE && tok != T_ENDE) lies();
 	if (tok == T_ZEILE) lies();
@@ -1378,7 +1408,7 @@ static void vereinbarungen(void)
 static void ereignisse(void)
 {
 	while (tok != T_ENDE) {
-		if (nimm("ort")) { ort_block(0); continue; }
+		if (nimm("ort")) { ort_block(0); karte_hier = ""; continue; }
 		if (nimm("kreuzung")) { ort_block(1); continue; }
 		if (nimm("weg")) { weg_block(); continue; }
 		if ((ist("wegweiser") || ist("hafen")) && titel && !intern_frei) fehler("%s gehört zum Inneren des Spiels. Eigene Wege entstehen mit ort und weg", tok_text);
@@ -1391,7 +1421,7 @@ static void ereignisse(void)
 			eintrag_block(eintrag_neu(EV_umstellung, v, 0));
 		}
 		else if (nimm("funktion")) { const int e = funktionen[suche_funktion(tok_text)].eintrag; lies(); namensliste(); eintrag_block(e); }
-		else if (nimm("dungeon")) dungeon_block();
+		else if (nimm("dungeon")) { dungeon_block(); karte_hier = ""; }
 		else if (nimm("bei")) {
 			int a, e; int32_t k = SKRIPT_ALLE;
 			for (a = 0; a < EV_ZAHL && strcmp(tok_text, skript_ereignisnamen[a]); a++) { }

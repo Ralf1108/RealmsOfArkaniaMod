@@ -51,6 +51,7 @@ int32_t *skript_herkunft(void);						/* 5 Werte im Spielstand: woher die Gruppe 
 struct skript_quelle { const char *datei; int zeile; };			/* Stelle im Skript, fuer Meldungen */
 struct skript_dungeon { int dungeon; signed char eingang[4], bilder, abblenden; char *wand; struct skript_quelle q; };	/* wand: Unterordner mit eigenen Wandbildern als PNG, sonst NULL */	/* x, y, blick, ebene */
 const int32_t *skript_beginn(void);					/* 13 Werte der Zeile beginn oder NULL */
+void skript_ebenen(const char *ort, int n);	/* daten.c: so viele Ebenen hat die Karte dieses Dungeons */
 void skript_marke(const char *ort, const char *name, int32_t feld, const char *datei, int zeile, int wirkt);	/* daten.c: Marke in einer Karte, heisst im Skript ort.name */
 struct skript_weg { signed char hafen, ort, platz; uint8_t *wege; };	/* wege NULL = Liste der Spieldatei */
 const struct skript_weg *skript_weg(int nr);				/* NULL = Ende */
@@ -115,7 +116,7 @@ int skript_fester_name(const char *name, int32_t *wert);		/* zum Beispiel "monst
 int skript_schrift(const char *utf8, char *ziel, int platz);		/* Text im Zeichensatz des Spiels: Laenge, -1 = unbekanntes Zeichen, -2 = zu lang */
 
 /* ---------- fuer pruefung.c: das zuletzt geladene Abenteuer ---------- */
-struct skript_aufruf { const char *befehl; int fest; int32_t wert[4]; struct skript_quelle q; };	/* fest = Bit je Angabe, die im Skript als feste Zahl steht */
+struct skript_aufruf { const char *befehl; int fest, n; int32_t wert[4]; struct skript_quelle q; };	/* fest = Bit je Angabe, die im Skript als feste Zahl steht */
 const struct skript_aufruf *skript_aufruf(int nr);			/* alle Aufrufe von Befehlen, NULL = Ende */
 int skript_eintrag(int nr, int *ereignis, int *schluessel, struct skript_quelle *q);	/* alle Ereignisse, 0 = Ende */
 struct skript_quelle skript_beginn_quelle(void);

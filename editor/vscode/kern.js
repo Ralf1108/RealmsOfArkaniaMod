@@ -107,13 +107,13 @@ function blockVon(zeilen, nr) {
   return null;
 }
 function vorschlaege(vor, info, L, leer = false, block = null, wo = null) {   // wo = {datei, zeile ab 0}: für die Marken nach stelle und truhe
-  const st = new RegExp(`^\\s+(stelle|truhe)\\s+(${WORT})?$`).exec(vor), Z = wo && info.zeilen[wo.datei];
+  const st = new RegExp(`^\\s+(?:(stelle|truhe|eingang|ausgang)\\s+|.*(?<![${BUCHSTABE}.])(springe|flucht_nach|kartenfeld_setze)\\s+|.*(?<![${BUCHSTABE}.])(kartenfeld)\\()(${WORT})?$`).exec(vor), Z = wo && info.zeilen[wo.datei];
   if (st && Z) {   // Marken der Karte des Orts oder Dungeons
     const k = oben(Z, wo.zeile), o = k >= 0 && orteMitKarte(info).find(x => x.e.datei === wo.datei && x.e.zeile === k + 1);
     if (o) {
-      const L2 = [], da = new Set(markenIn(info, o.karte).size ? Z.map(s => (/^\s+(stelle|truhe)\s+([^\s#,]+)/.exec(s) || [])[2]).filter(Boolean).map(ascii) : []);
+      const L2 = [], da = new Set(/^(stelle|truhe)$/.test(st[1] || '') && markenIn(info, o.karte).size ? Z.map(s => (/^\s+(stelle|truhe)\s+([^\s#,]+)/.exec(s) || [])[2]).filter(Boolean).map(ascii) : []);
       for (const m of markenIn(info, o.karte).values()) { L2.push({ label: m.name, art: 'name', detail: (m.buchstabe ? `Feld ${m.buchstabe}` : 'Feld') + (m.pos ? `, ${m.pos.join(', ')}` : '') + (da.has(ascii(m.name)) ? ', hat schon einen Block' : ''), doku: markeHilfe(info, { ort: o.e.name, karte: o.karte, marke: m }) }); }
-      if (L2.length) return { teil: st[2] || '', liste: L2 };
+      if (L2.length) return { teil: st[4] || '', liste: L2 };
     }
   }
   const R = [], gp = new RegExp(`(${WORT})\\.(${WORT})?$`).exec(vor);
@@ -734,6 +734,8 @@ function markenIn(info, karte) {   // -> Map ascii(name) -> {name, buchstabe (nu
   return R;
 }
 function orteMitKarte(info) { return info.eigene.filter(e => e.art === 'ort' || e.art === 'dungeon').map(e => ({ e, karte: karteVon(info, e) })).filter(x => x.karte && info.json[x.karte]); }
+// Wo im Block eines Orts oder Dungeons ein Feld ohne den Namen der Karte davor steht: stelle x, truhe x, eingang x, ausgang x, springe x, flucht_nach x, kartenfeld_setze x, kartenfeld(x)
+const feldStellen = wort => new RegExp(`(?:^\\s+(?:stelle|truhe|eingang|ausgang)\\s+|(?<![${BUCHSTABE}.])(?:springe|flucht_nach|kartenfeld_setze)\\s+|(?<![${BUCHSTABE}.])kartenfeld\\()(${wort})(?![${BUCHSTABE}.0-9])`, 'g');
 // Welche Marke meint das Wort? wo = {datei, zeile ab 0} im Skript, oder {json: 'orte/x.json'}. -> {ort, karte, marke} oder null
 function markeVon(wort, info, wo) {
   if (!wo) return null;
@@ -741,7 +743,7 @@ function markeVon(wort, info, wo) {
   const p = String(wort).split('.');
   if (p.length === 2) { const o = O.find(x => ascii(x.e.name) === ascii(p[0])); if (o) return finde(o, p[1]); }
   if (wo.json) { const o = O.find(x => x.karte === wo.json) || { e: { name: wo.json.replace(/^orte\/|\.json$/g, '') }, karte: wo.json }; return p.length === 1 ? finde(o, wort) : null; }
-  const Z = info.zeilen[wo.datei]; if (!Z || p.length !== 1 || !new RegExp(`^\\s+(stelle|truhe)\\s+${wort}(\\s|$)`).test(Z[wo.zeile] || '')) return null;
+  const Z = info.zeilen[wo.datei]; if (!Z || p.length !== 1 || !feldStellen(wort).test((Z[wo.zeile] || '').replace(/"[^"]*"|#.*$/g, x => ' '.repeat(x.length)))) return null;
   const k = oben(Z, wo.zeile), o = k >= 0 && O.find(x => x.e.datei === wo.datei && x.e.zeile === k + 1);
   return o ? finde(o, wort) : null;
 }
@@ -755,8 +757,8 @@ function markeVerweise(info, m) {   // die Marke selbst, "feld": "name" in ihrer
     let im = false;
     Z.forEach((s, i) => {
       if (!leer(s) && !einzug(s)) im = !!o && o.datei === d && o.zeile === i + 1;
-      const b = /^(\s+)(stelle|truhe)\s+([^\s#,]+)/.exec(s); if (im && b && ascii(b[3]) === n) R.push({ datei: d, zeile: i + 1, spalte: b[0].length - b[3].length, laenge: b[3].length, vorsatz: 0, block: true });
       const ohne = s.replace(/"[^"]*"|#.*$/g, x => ' '.repeat(x.length));
+      if (im) for (const b of ohne.matchAll(feldStellen(WORT))) if (ascii(b[1]) === n) R.push({ datei: d, zeile: i + 1, spalte: b.index + b[0].length - b[1].length, laenge: b[1].length, vorsatz: 0, block: /^\s+(stelle|truhe)\s/.test(b[0]) });
       for (const x of ohne.matchAll(q)) if (ascii(x[3]) === n) R.push({ datei: d, zeile: i + 1, spalte: x.index + x[1].length, laenge: x[0].length - x[1].length, vorsatz: x[2].length + 1 });
     });
   }

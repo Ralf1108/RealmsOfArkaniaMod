@@ -114,7 +114,7 @@ dungeon keller "keller"
 
   truhe kiste
     ap 5
-    geld 100
+    geld dukaten(1)
     beute
       wenn nicht ring_gefunden
         ring_gefunden = 1
@@ -161,7 +161,7 @@ dungeon keller "keller"
     zahl = eingabe(texte.wie_viele_beine, 2)
     wenn zahl = 30                    # 3 mal 8 und 6
       rätsel_gelöst = 1
-      kartenfeld_setze 11, 1, kartenarten.gang
+      kartenfeld_setze geheimwand, kartenarten.gang
       ausgabe texte.tafel_richtig
       ap_jeder 10
     sonst wenn zahl != -1             # -1 = abgebrochen
@@ -169,5 +169,5 @@ dungeon keller "keller"
 
   truhe schatz
     inhalt schatz
-    geld 250
+    geld silber(25)                   # ohne dukaten() oder silber() zählt das Spiel in Hellern
     ap 5

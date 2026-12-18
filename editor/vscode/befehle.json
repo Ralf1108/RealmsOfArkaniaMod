@@ -2160,7 +2160,7 @@
 "pflicht": 2,
 "mehr": false,
 "ergebnis": "",
-"text": "stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder eine Marke",
+"text": "stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder ein Name aus felder der Karte",
 "gruppe": "Dungeon"
 },
 {
@@ -2174,10 +2174,10 @@
 "y",
 "blick"
 ],
-"pflicht": 4,
+"pflicht": 3,
 "mehr": false,
 "ergebnis": "",
-"text": "stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen",
+"text": "stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen. Statt x, y auch ein Feld mit Namen: versetze_stadt dorf, dorf.brunnen, nord",
 "gruppe": "Dungeon"
 },
 {
@@ -2362,10 +2362,10 @@
 "x",
 "y"
 ],
-"pflicht": 2,
+"pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "Art eines Felds auf der Karte der Ebene, kartenarten.*",
+"text": "Art eines Felds auf der Karte der Ebene, kartenarten.*. Statt x, y auch ein Feld mit Namen: kartenfeld(schatz)",
 "gruppe": "Dungeon"
 },
 {
@@ -2379,10 +2379,10 @@
 "kartenart",
 "zusatz"
 ],
-"pflicht": 3,
+"pflicht": 2,
 "mehr": false,
 "ergebnis": "",
-"text": "ändert ein Feld der Karte. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher",
+"text": "ändert ein Feld der Karte der Ebene, auf der die Gruppe steht. Statt x, y auch ein Feld mit Namen: kartenfeld_setze geheimwand, kartenarten.gang. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher",
 "gruppe": "Dungeon"
 },
 {

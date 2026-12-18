@@ -32,6 +32,8 @@ Neu darin: `beute` bei Monstern, `kann_zaubern(held)`, `gehört_zur_gruppe(held,
 Mit der Erweiterung 0.6.5 (17.12.2026), umzustellen: **weitere Skripte in `skripte/`.** Oben liegt nur noch `start.abt`, alle anderen `.abt`-Dateien kommen nach `skripte/`. `lade "name"` bleibt, wie es ist. **`andere/test.json` heißt `andere/tests.json`**, darin stehen ja mehrere Tests.
 Ebenso: **`zahl` nur noch für Zahlen**, für Namen des Spiels `nenne`: `nenne mein_oger = monster.oger`. **`marken` in den Karten heißt `felder`**, die Art darin `art` statt `feld`: `"k": {"name": "kiste", "art": "truhe"}`. Links darf jetzt auch die Lage stehen, `"5,2": "spinnen"` (bei mehreren Ebenen `"0,5,2"`), ohne Buchstaben im Plan.
 
+Neu am 18.12.2026, nichts umzustellen: Im Skript reicht bei einem Dungeon mit nur einer Ebene `x,y` (`stelle 8,7`, `eingang 8,9, nord`). Felder mit Namen gehen auch bei `kartenfeld`, `kartenfeld_setze`, `versetze_stadt` und in `loesung.json` und `tests.json` (`"geh": "spinnen"`). In der Truhe geht `geld dukaten(2)` und `geld silber(25)`.
+
 Was es heute gibt, steht in [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und [sprache.md](sprache.md).
 
 ## Ab 1.0: was dann zugesagt ist

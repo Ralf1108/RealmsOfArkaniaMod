@@ -112,7 +112,8 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"kampf": "gewonnen"` | ab hier das Ergebnis jedes Kampfs (Anfang). Sonst `"verloren"` oder `"geflohen"`. `"ausspielen"` kämpft wirklich, als Computerkampf ohne Magie, mit den Würfeln des Spiels |
 | `"warte": 12` | so viele Stunden vergehen |
 | `"benutze": "gegenstände.feuerauge"` | der erste Held, der ihn trägt, benutzt den Gegenstand |
-| `"geh": [ebene, x, y]` | im Dungeon dorthin laufen, den Weg sucht das Werkzeug. Türen öffnet die Gruppe selbst |
+| `"geh": [ebene, x, y]` | im Dungeon dorthin laufen, den Weg sucht das Werkzeug. Türen öffnet die Gruppe selbst. `[x, y]` meint die Ebene, auf der die Gruppe steht |
+| `"geh": "spinnen"` | ebenso zu einem Feld mit Namen aus `felder` der Karte. Das geht auch bei `stadt`, `hinein` und `truhe`. Gibt es den Namen in zwei Karten: `"keller.spinnen"` |
 | `"geh": …, "ebene": 1` | auf eine Treppe laufen, die auf Ebene 1 führt, oder auf ein Feld, dessen `stelle` mit `springe` dorthin bringt |
 | `"stadt": [x, y]` | in der Stadt dorthin laufen, nur über Straßen |
 | `"hinein": [x, y]` | das Haus oder den Wegweiser auf dem Nachbarfeld betreten. Ein Wegweiser führt auf die Reise, sie läuft bis zur Ankunft |

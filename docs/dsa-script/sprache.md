@@ -13,7 +13,7 @@ bei neues_spiel
 
 dungeon grab "grab"                   # Karte in orte/grab.json
   eingang 0,7,14, nord
-  stelle 0,5,11                       # Ebene, x, y: jedes Mal, wenn die Gruppe das Feld betritt
+  stelle 0,5,11                       # Ebene, x, y: jedes Mal, wenn die Gruppe das Feld betritt. Hat der Dungeon nur eine Ebene, reicht x, y: stelle 5,11
     wenn nicht helm_weg und janein("Im Staub liegt ein Helm. Mitnehmen?")
       helm_weg = gib(gegenstände.silberhelm)
   stelle 0,7,9 einmal                 # nur beim ersten Mal, das Spiel merkt es sich
@@ -67,7 +67,7 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 
 | Zeile im Block `dungeon` | Bedeutung |
 |---|---|
-| `eingang ebene,x,y, blick` | **Pflicht.** Hier steht die Gruppe nach `dungeon_betreten` |
+| `eingang ebene,x,y, blick` | **Pflicht.** Hier steht die Gruppe nach `dungeon_betreten`. Wie überall in dieser Tabelle: bei nur einer Ebene reicht `x,y` (`eingang 8,9, nord`), und statt der Zahlen geht ein [Feld mit Namen](#felder-mit-namen) |
 | `stelle ebene,x,y` | Block: beim Betreten des Felds, jedes Mal |
 | `stelle ebene,x,y einmal` | Block: nur beim ersten Mal |
 | `ausgang ebene,x,y` | wer das Feld betritt, verlässt den Dungeon und steht wieder dort, wo er ihn betrat |
@@ -97,7 +97,11 @@ Statt Feldnummern abzuzählen, gibt man dem Feld in der Karte unter `felder` ein
 |---|---|
 | `stelle harun`, `eingang tor, nord`, `truhe kiste` | im Block des eigenen Dungeons oder Orts |
 | `beginn dorf, platz, nord` | Feld des genannten Orts |
+| `springe schatz, nord`, `kartenfeld_setze geheimwand, kartenarten.gang`, `kartenfeld(schatz)` | in Anweisungen im Block des eigenen Dungeons oder Orts, ohne den Namen davor |
+| `versetze_stadt dorf, dorf.brunnen, nord` | Feld eines Orts statt x, y |
 | `grab.harun` | überall, als Zahl: so viel wie `feld(0,3,7)`. In einem Ort so viel wie `x * 256 + y` |
+
+`kartenfeld` und `kartenfeld_setze` gelten für die Ebene, auf der die Gruppe steht. Liegt das genannte Feld auf einer anderen, bricht das Ereignis mit einer Meldung ab.
 
 ## Ereignisse
 
@@ -161,7 +165,7 @@ dungeon keller "keller"
     geld 500
 ```
 
-Alle Angaben sind freiwillig: `schloss` (Erschwernis -100 bis 100 oder `schlüssel.*`), `ap`, `geld` in Hellern, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
+Alle Angaben sind freiwillig: `schloss` (Erschwernis -100 bis 100 oder `schlüssel.*`), `ap`, `geld` in Hellern oder lesbarer `geld dukaten(2)` und `geld silber(25)`, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
 
 ### ohne_weg: kein Weg ist Absicht
 

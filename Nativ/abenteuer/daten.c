@@ -594,7 +594,8 @@ const char *daten_marken(const char *ordner, const char *name, const char *ort)
 		char p[4400]; FILE *f; int oben; snprintf(p, sizeof(p), "%s/%s.json", ordner, name); oben = (f = fopen(p, "rb")) != NULL; if (f) fclose(f);
 		snprintf(meldung, sizeof(meldung), "%s fehlt, die Karte von %s%s", datei, ort, oben ? ". Sie liegt im Ordner des Abenteuers, Karten gehören nach orte/" : ""); return meldung;
 	}
-	w = lies_json(t); if (!feld(w, "marken", OBJEKT) && !feld(w, "felder", OBJEKT)) { weg(w); free(t); return NULL; }	/* marken: meldet marken_einlesen() */
+	w = lies_json(t); if ((l = feld(w, "ebenen", LISTE))) skript_ebenen(ort, l->anzahl);
+	if (!feld(w, "marken", OBJEKT) && !feld(w, "felder", OBJEKT)) { weg(w); free(t); return NULL; }	/* marken: meldet marken_einlesen() */
 	if ((l = feld(w, "plan", LISTE))) { plan16(l, plan); marken_einlesen(w, plan, 1, 1, "."); }
 	else { l = muss(w, "ebenen", LISTE); if (l->anzahl > 15) fehler(l->zeile, "ebenen"); for (k = l->kind; k; k = k->weiter) plan16(k, karte[n++]); marken_einlesen(w, &karte[0][0], n, 0, ".DBCGv^"); }
 	for (i = 0; i < marken_n; i++) skript_marke(ort, marken[i].name, marken[i].feld, datei, marken[i].zeile, marken[i].wirkt || genannt(w, marken[i].name));

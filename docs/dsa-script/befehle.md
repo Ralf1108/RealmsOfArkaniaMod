@@ -120,8 +120,8 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
 | `versetze(x, y, blick)` |  | stellt die Gruppe auf ein anderes Feld derselben Ebene |
-| `springe(feld, blick)` |  | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder ein Name aus `felder` der Karte |
-| `versetze_stadt(ort, x, y, blick)` |  | stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen |
+| `springe(feld, blick)` |  | stellt die Gruppe auf ein Feld des Dungeons, auch auf einer anderen Ebene. Feld aus feld() oder ein Name aus felder der Karte |
+| `versetze_stadt(ort, x, y [, blick])` |  | stellt die Gruppe auf ein Feld einer Stadt, im Dungeon erst dungeon_verlassen. Statt x, y auch ein Feld mit Namen: versetze_stadt dorf, dorf.brunnen, nord |
 | `flucht_nach(feld)` |  | wohin eine Flucht aus dem nächsten Kampf führt, in jede Richtung |
 | `ebene_tiefer()` |  | eine Ebene hinab |
 | `ebene_höher()` |  | eine Ebene hinauf |
@@ -129,8 +129,8 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `auf_karte(kreuzung)` |  | stellt die Gruppe auf die Landkarte an eine eigene Kreuzung, im Dungeon erst dungeon_verlassen |
 | `dungeon_betreten(dungeon)` |  | die Gruppe betritt einen Dungeon an seinem Eingang |
 | `grube(schaden)` |  | Fallgrube, bleibt auf der Karte |
-| `kartenfeld(x, y)` | Zahl | Art eines Felds auf der Karte der Ebene, kartenarten.* |
-| `kartenfeld_setze(x, y, kartenart [, zusatz])` |  | ändert ein Feld der Karte. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher |
+| `kartenfeld(x [, y])` | Zahl | Art eines Felds auf der Karte der Ebene, kartenarten.*. Statt x, y auch ein Feld mit Namen: kartenfeld(schatz) |
+| `kartenfeld_setze(x, y [, kartenart, zusatz])` |  | ändert ein Feld der Karte der Ebene, auf der die Gruppe steht. Statt x, y auch ein Feld mit Namen: kartenfeld_setze geheimwand, kartenarten.gang. zusatz = die Merkmale der Kartendatei, 0 bis 15, ohne Angabe wie bisher |
 
 ## Zeit und Reise
 

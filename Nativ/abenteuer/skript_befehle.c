@@ -358,7 +358,8 @@ B(auf_karte)
 	if (!skript_ort(w[0])) { skript_abbruch("auf_karte: das ist kein eigener Ort"); return 0; }
 	gs_town_typeindex = w[0]; gs_current_signpost_typeindex = 1; gs_town_id = gs_town_loc_type = 0; gs_show_travel_map = 1; return 0;
 }
-B(versetze_stadt) { gs_town_id = w[0]; gs_x = w[1]; gs_y = w[2]; gs_viewdir = w[3]; gs_town_loc_type = LOCTYPE_NONE; g_fading_state = 3; return 0; }
+B(versetze_stadt) { if (n < 4) { const int32_t z[4] = { w[0], w[1] >> 8 & 255, w[1] & 255, w[2] }; return bf_versetze_stadt(4, z); }	/* ort, feld mit Namen, blick */
+	gs_town_id = w[0]; gs_x = w[1]; gs_y = w[2]; gs_viewdir = w[3]; gs_town_loc_type = LOCTYPE_NONE; g_fading_state = 3; return 0; }
 static void in_die_stadt(int ort, int x, int y, int blick) { const int32_t z[4] = { ort, x, y, blick & 3 }; bf_versetze_stadt(4, z); gs_x_bak = gs_x; gs_y_bak = gs_y; }	/* dort gilt keine Stelle noch einmal */
 B(dungeon_verlassen)
 {
@@ -374,8 +375,20 @@ B(dungeon_verlassen)
 B(abenteuer_ende) { if (n && w[0]) bf_ausgabe(1, w); abenteuer_uebergeben(); g_game_state = GAME_STATE_OUTRO; skript_ende(); return 0; }
 B(flucht_nach) { int i; for (i = 0; i < 4; i++) g_fig_escape_position[i] = w[0]; return 0; }
 static uint8_t *kartenplatz(int32_t x, int32_t y) { if (x < 0 || x > 15 || y < 0 || y > 15) { skript_abbruch("dieses Kartenfeld gibt es nicht"); return NULL; } return &g_dng_map[y * 16 + x]; }
-B(kartenfeld) { const uint8_t *p = kartenplatz(w[0], w[1]); return p ? *p >> 4 : 0; }
-B(kartenfeld_setze) { uint8_t *p = kartenplatz(w[0], w[1]); if (p) *p = (uint8_t)(w[2] << 4 | (n > 3 ? w[3] & 15 : *p & 15)); return 0; }
+/* statt x, y auch ein Feld (Name aus felder oder feld()): es muss auf der Ebene liegen, auf der die Gruppe steht, denn nur deren Karte ist geladen */
+static uint8_t *kartenplatz_feld(int32_t f)
+{
+	if (f < 0 || f > 0xffff) { skript_abbruch("dieses Kartenfeld gibt es nicht"); return NULL; }
+	if ((f >> 12 & 15) != gs_dungeon_level) { skript_abbruch("kartenfeld: das Feld liegt auf einer anderen Ebene als die Gruppe"); return NULL; }
+	return kartenplatz(f >> 8 & 15, f & 15);
+}
+B(kartenfeld) { const uint8_t *p = n < 2 ? kartenplatz_feld(w[0]) : kartenplatz(w[0], w[1]); return p ? *p >> 4 : 0; }
+B(kartenfeld_setze)
+{
+	if (n < 3) { uint8_t *p = kartenplatz_feld(w[0]); if (p) *p = (uint8_t)(w[1] << 4 | (*p & 15)); return 0; }
+	{ uint8_t *p = kartenplatz(w[0], w[1]); if (p) *p = (uint8_t)(w[2] << 4 | (n > 3 ? w[3] & 15 : *p & 15)); }
+	return 0;
+}
 
 /* ---------- Protokoll fuer das Log (skript.h) ---------- */
 int skript_protokoll_an(void) { static int an = -1; if (an < 0) an = getenv("DSA_PROTOKOLL") && *getenv("DSA_PROTOKOLL") && !getenv("DSA_PRUEFEN"); return an; }
