@@ -1,0 +1,12 @@
+{
+  "dungeon_frei": { "text": "Kampfplatz 1: Dungeon, leeres Feld ohne Hindernisse, 372 freie Felder. Das Spiel kennt hier keine Aufstellung: der Kampf braucht `helden` mit 7 Plätzen." },
+  "stadt_frei": { "text": "Kampfplatz 2: Stadt, leeres Feld ohne Hindernisse, 372 freie Felder. Das Spiel kennt hier keine Aufstellung: der Kampf braucht `helden` mit 7 Plätzen." },
+  "land_frei": { "text": "Kampfplatz 3: freies Gelände ohne Hindernisse, 372 freie Felder. Das Spiel kennt hier keine Aufstellung: der Kampf braucht `helden` mit 7 Plätzen." },
+  "schiff_frei": { "text": "Kampfplatz 4: Schiff, leeres Deck ohne Hindernisse, 372 freie Felder. Das Spiel kennt hier keine Aufstellung: der Kampf braucht `helden` mit 7 Plätzen." },
+  "dungeon_raum": { "text": "Kampfplatz 203: Dungeon, ein Raum mit Wänden und einer Trennwand, 299 freie Felder. Das nimmt das Spiel, wenn ein Kampf im Dungeon keinen Kampfplatz nennt." },
+  "dungeon_gewölbe": { "text": "Kampfplatz 101: Dungeon, mehrere Räume mit Durchgängen, 324 freie Felder." },
+  "dungeon_kammern": { "text": "Kampfplatz 127: Dungeon, mehrere kleine Kammern mit Durchgängen, 308 freie Felder." },
+  "land": { "text": "Kampfplatz 209: Gelände mit verstreuten Hindernissen, 377 freie Felder. Das nimmt das Spiel, wenn ein Kampf in `kaempfe.json` keinen Kampfplatz nennt." },
+  "stadt": { "text": "Kampfplatz 220: Stadt, zwischen Hauswänden, 304 freie Felder." },
+  "schiff": { "text": "Kampfplatz 33: Schiff, Deck mit Kajüte, 309 freie Felder." }
+}

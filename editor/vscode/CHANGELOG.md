@@ -8,6 +8,7 @@
 - **Umlaute überall:** Feste Namen stehen in Vorschlägen, Hilfe und Doku mit Umlauten (`gegenstände.knüppel`, `talente.sinnesschärfe`, `monster.räuber_stufe_2`). Die Prüfung schreibt in ihren Meldungen Namen so, wie man sie schreibt, auch eigene (`rätsel_gelöst`). `ae`, `oe`, `ue` gelten weiter als dasselbe, umzustellen ist nichts. Vorlage und Beispiele sind umgestellt.
 - **Bruch: in `tests.json` heißt `"pruefe"` jetzt `"prüfe"`.** Das Werkzeug sagt es beim Durchspielen.
 - **Bruch: Gegner und Beute in den Karten heißen wie im Skript,** mit der Gruppe davor: `"gegner": ["monster.oger"]`, `"beute": ["gegenstände.heiltrank"]`. Die Prüfung nennt bei der alten Form den neuen Namen.
+- `kampfplatz` ist freiwillig und geht mit Namen: `"kampfplatz": "kampfplätze.dungeon_gewölbe"`, mit Vorschlägen und Hilfe. Ohne Angabe nimmt das Spiel im Dungeon einen Raum, sonst Gelände.
 - Kampf im Dungeon: `flucht` und `fluchtblick` sind freiwillig. Ohne `flucht` flieht die Gruppe auf das Feld, von dem sie kam. `fluchtblick` braucht nur, wer ein Feld nennt, das kein Nachbarfeld des Kampfs ist.
 
 ## 0.6.5 (17.12.2026)

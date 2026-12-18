@@ -886,6 +886,7 @@ function jsonVorschlaege(zeilen, nr, spalte, info, L) {   // zeilen der Datei, n
   const monster = () => werte([...gruppe('monster'), ...info.eigene.filter(e => e.art === 'monster').map(e => e.name)].map(n => 'monster.' + n), 'Monster');
   if (schluessel === 'beute' || schluessel === 'gegenstand') return werte([...gruppe('gegenstände'), ...info.eigene.filter(e => e.art === 'gegenstand').map(e => e.name)].map(n => 'gegenstände.' + n), 'Gegenstand');
   if (schluessel === 'gegner' && liste && !k) return monster();
+  if (schluessel === 'kampfplatz') return { teil: m[1], liste: (L.namen['kampfplätze'] || []).map(x => ({ label: 'kampfplätze.' + x[0], art: 'name', detail: `Kampfplatz ${x[1]}`, doku: inhaltHilfe('kampfplätze', x[0], x[1], L, {}) || undefined })) };
   if (schluessel === 'art') {   // im Stadtplan unter "gebäude", im Kampf unter "gegner"
     for (let i = nr; i >= 0; i--) {
       if (/"geb(ä|ae)ude"\s*:/.test(zeilen[i])) return werte(JSONWERTE.gebaeudeart, 'Gebäudeart');

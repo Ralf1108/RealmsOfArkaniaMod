@@ -253,13 +253,24 @@ static void brettfeld(const struct wert *k, int8_t *x, int8_t *y, int8_t *b)
 	if (k->art == TEXT || (!hat(k, "x") && !hat(k, "y") && !hat(k, "blick"))) { *x = *y = -1; *b = 0; return; }	/* den Platz sucht pruefung.c aus */
 	*x = (int8_t)zahl(k, "x", 0, 23, -1); *y = (int8_t)zahl(k, "y", 0, 23, -1); *b = (int8_t)auswahl(muss(k, "blick", TEXT), kampfblick);
 }
-static void ein_kampf(const struct wert *q)
+/* "kampfplatz": Nummer 1 bis 251 oder ein Name, "kampfplätze.dungeon_raum". Ohne Angabe ein passender: im Dungeon ein Raum, sonst Gelaende. Beide kennen eine Aufstellung aus dem Original */
+static int kampfplatz(const struct wert *q, int dungeon)
+{
+	const struct wert *k; char z[100]; int32_t w;
+	for (k = q->kind; k && strcmp(k->name, "kampfplatz"); k = k->weiter) { }
+	if (!k) return dungeon ? 203 : 209;
+	if (k->art == ZAHL) { if (k->zahl < 1 || k->zahl > 251) fehler(k->zeile, "kampfplatz: 1 bis 251 oder ein Name wie kampfplätze.dungeon_raum"); return k->zahl; }
+	art(k, TEXT); snprintf(z, sizeof(z), "%s", k->text); skript_ohne_umlaute(z);
+	if (strncmp(z, "kampfplaetze.", 13) || !skript_fester_name(z, &w)) fehler(k->zeile, "kampfplatz \"%.60s\" gibt es nicht. Möglich: eine Nummer von 1 bis 251 oder ein Name mit kampfplätze. davor, alle stehen in namen.md", k->text);
+	return (int)w;
+}
+static void ein_kampf(const struct wert *q, int dungeon)
 {
 	struct fight f; const struct wert *l, *k; const int nummer = zahl(q, "nummer", 1, 257, 0); int i, j;
 
 	memset(&f, 0, sizeof(f)); snprintf(f.name, sizeof(f.name), "KAMPF%d", nummer);
 	for (i = 0; i < kampf_n; i++) if (kaempfe[i].nummer == nummer) fehler(q->zeile, "Kampf %d gibt es schon in %s, Zeile %d", nummer, kaempfe[i].datei, kaempfe[i].zeile);
-	f.scenario_id = (int16_t)zahl(q, "kampfplatz", 1, 251, 0);
+	f.scenario_id = (int16_t)kampfplatz(q, dungeon);
 	l = muss(q, "gegner", LISTE); if (!l->anzahl || l->anzahl > 20) fehler(l->zeile, "gegner: 1 bis 20");
 	for (i = 0, k = l->kind; k; k = k->weiter, i++) {
 		if (k->art != TEXT) schluessel(k, "art x y blick runde");
@@ -292,7 +303,7 @@ static void ein_kampf(const struct wert *q)
 static void nur_kaempfe(const struct wert *d)
 {
 	const struct wert *k;
-	schluessel(d, "kaempfe"); for (k = muss(d, "kaempfe", LISTE)->kind; k; k = k->weiter) { schluessel(k, KAMPF_SCHLUESSEL); ein_kampf(k); }
+	schluessel(d, "kaempfe"); for (k = muss(d, "kaempfe", LISTE)->kind; k; k = k->weiter) { schluessel(k, KAMPF_SCHLUESSEL); ein_kampf(k, 0); }
 }
 
 /* ==================== Dungeon ==================== */
@@ -448,7 +459,7 @@ static void dungeon(const struct wert *d, const char *name)
 	if (tl.n > TUEREN_MAX * 5) fehler(l->zeile, "höchstens %d Türen in einem Dungeon", TUEREN_MAX);
 	if ((l = feld(d, "kaempfe", LISTE))) {
 		for (k = l->kind; k; k = k->weiter) {
-			schluessel(k, KAMPF_SCHLUESSEL " feld flucht fluchtblick ap"); ein_kampf(k);
+			schluessel(k, KAMPF_SCHLUESSEL " feld flucht fluchtblick ap"); ein_kampf(k, 1);
 			for (l = k->kind; l && strcmp(l->name, "feld"); l = l->weiter) { }
 			if (!l) { schluessel(k, KAMPF_SCHLUESSEL); continue; }	/* ohne Feld: nur aus dem Skript */
 			kaempfe[kampf_n - 1].feld = 1; f = feld3(k, "feld"); if (zeichen(f) != '.') fehler(k->zeile, "feld: hier ist kein Gang");

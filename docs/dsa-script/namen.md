@@ -81,3 +81,7 @@ Was hinter einem Namen steckt (Probe eines Talents, Wirkung eines Zaubers, Werte
 ## rastplätze
 
 `rastplätze.einfach` 0, `rastplätze.jagd` 1, `rastplätze.kräuter` 2
+
+## kampfplätze
+
+`kampfplätze.dungeon_frei` 1, `kampfplätze.stadt_frei` 2, `kampfplätze.land_frei` 3, `kampfplätze.schiff_frei` 4, `kampfplätze.schiff` 33, `kampfplätze.dungeon_gewölbe` 101, `kampfplätze.dungeon_kammern` 127, `kampfplätze.dungeon_raum` 203, `kampfplätze.land` 209, `kampfplätze.stadt` 220

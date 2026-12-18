@@ -233,7 +233,7 @@ Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skrip
     {
       "notiz": "zwei Skelette auf einer Wiese",
       "nummer": 24,
-      "kampfplatz": 209,
+      "kampfplatz": "kampfplätze.land",
       "gegner": [
         {"art": "monster.skelett_stufe_1", "x": 9, "y": 12, "blick": "süd"},
         {"art": "monster.skelett_stufe_1", "x": 7, "y": 14, "blick": "süd", "runde": 2}
@@ -257,7 +257,7 @@ Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skrip
 | Schlüssel | Bedeutung |
 |---|---|
 | `nummer` | **Pflicht.** 1 bis 257, im Abenteuer nur einmal. Das Skript nennt sie bei `kampf` und `kampftext` |
-| `kampfplatz` | **Pflicht.** 1 bis 251, Gelände des Spiels, siehe [Aufstellung](#aufstellung) |
+| `kampfplatz` | Gelände des Spiels: ein Name wie `kampfplätze.dungeon_gewölbe` ([namen.md](namen.md#kampfplätze)) oder eine Nummer von 1 bis 251, siehe [Aufstellung](#aufstellung). Fehlt es, gilt im Dungeon `kampfplätze.dungeon_raum` (203), sonst `kampfplätze.land` (209) |
 | `gegner` | **Pflicht.** 1 bis 20. Der Name wie im Skript, `monster.oger`, aus [namen.md](namen.md) oder ein eigenes Monster, oder ein Objekt: `art`, dazu freiwillig der Platz `x`, `y`, `blick` und `runde` (kommt erst in dieser Runde) |
 | `helden` | freiwillig: genau 7 Plätze, sechs Helden und ein Begleiter |
 | `beute` | bis zu 30 Namen wie im Skript, `gegenstände.heiltrank` |
@@ -277,7 +277,7 @@ Nur im Dungeon, alle vier zusammen. Fehlt `feld`, beginnt den Kampf nur das Skri
 Am einfachsten ohne Plätze:
 
 ```
-{"nummer": 24, "kampfplatz": 203, "gegner": ["monster.skelett_stufe_1", "monster.skelett_stufe_1", "monster.zombie"]}
+{"nummer": 24, "gegner": ["monster.skelett_stufe_1", "monster.skelett_stufe_1", "monster.zombie"]}
 ```
 
 Dann stehen Helden und Gegner wie in einem Kampf des Originals auf demselben Kampfplatz. Sind es mehr Gegner als dort, kommen sie auf freie Felder daneben. Das geht bei 196 der 251 Kampfplätze, zum Beispiel:

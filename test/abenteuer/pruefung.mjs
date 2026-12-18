@@ -235,7 +235,7 @@ const FAELLE = [
   ['Stadtbilder fremde Datei', { ...S(stadt, '"plan"', '"bilder": "satz", "plan"'), neu: { 'satz/HAUS.NVF': '' } }, H + 'satz/HAUS.NVF: gehört zu keinem Bild einer Stadt'],
   // Kämpfe
   ['Gegner im Hindernis', G(grab, '"x": 9, "y": 12', '"x": 3, "y": 16'), 'Kampf 23: Gegner 1 steht auf 3,16 in einem Hindernis'], ['zwei Felder', G(grab, '"x": 9, "y": 12, "blick": "süd"', '"x": 4, "y": 16, "blick": "ost"'), 'Kampf 23: Gegner 1 ist zwei Felder lang, sein hinteres Feld 3,16 ist nicht frei'],
-  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"kampfplatz": 203', '"kampfplatz": 3'), F + 'keller.json, Zeile 40: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
+  ['Vorlage, Kampf ohne Plätze', V('start.abt'), GUT], ['Kampfplatz ohne Vorbild', V('keller.json', '"ap": 10,', '"ap": 10, "kampfplatz": "kampfplätze.land_frei",'), F + 'keller.json, Zeile 40: Kampf 1: helden fehlt, und für den Kampfplatz 3 kennt das Spiel keine passende Aufstellung'],
   ['Tür einschlagen über 127', V('keller.json', '"einschlagen": 15', '"einschlagen": 200'), H + 'keller.json, Zeile 37: Tür: einschlagen 200, das Spiel rechnet höchstens mit 127 und nimmt 127. So viel Körperkraft haben zwei Helden nie, einschlagen geht also nicht'],
   ['Tür schloss über 127', V('keller.json', '"schloss": 2', '"schloss": 128'), H + 'keller.json, Zeile 37: Tür: schloss 128, das Spiel rechnet höchstens mit 127 und nimmt 127. Die Probe gelingt dann fast nie'],
   ['zwanzig Wölfe', V('keller.json', '["monster.höhlenspinne_stufe_1", "monster.höhlenspinne_stufe_1"]', JSON.stringify(Array(20).fill('monster.grimwolf_stufe_1'))), GUT],
@@ -275,6 +275,8 @@ const FAELLE = [
   ['Kampf: fluchtblick ohne flucht', V('keller.json', '"feld": "spinnen",', '"feld": "spinnen", "fluchtblick": "süd",'), 'fluchtblick ohne flucht: entweder beide oder keins'],
   ['Kampf: flucht weiter weg ohne Blick', V('keller.json', '"flucht": "vor_der_mutter",', '"flucht": [8, 8],'), 'fluchtblick fehlt: flucht ist kein Nachbarfeld des Kampfs'],
   ['Kampf: flucht weiter weg mit Blick', V('keller.json', '"flucht": "vor_der_mutter",', '"flucht": [8, 8], "fluchtblick": "nord",'), 'das Feld vor_der_mutter bewirkt nichts'],
+  ['Kampfplatz unbekannt', V('keller.json', '"kampfplätze.dungeon_gewölbe"', '"kampfplätze.keller"'), 'kampfplatz "kampfplätze.keller" gibt es nicht. Möglich: eine Nummer von 1 bis 251 oder ein Name mit kampfplätze. davor'],
+  ['Kampfplatz als Nummer', V('keller.json', '"kampfplätze.dungeon_gewölbe"', '127'), GUT], ['Kampfplatz 0', V('keller.json', '"kampfplätze.dungeon_gewölbe"', '0'), 'kampfplatz: 1 bis 251 oder ein Name wie kampfplätze.dungeon_raum'],
   ['Gegner ohne Gruppe', V('keller.json', '"gegner": ["monster.spinnenmutter"]', '"gegner": ["spinnenmutter"]'), 'monster: "spinnenmutter" heißt wie im Skript "monster.spinnenmutter"'],
   ['Feld ohne Wirkung', V('keller.json', '"11,4": "mutter",', '"11,4": "mutter", "1,1": "frei",'), H + 'keller.json, Zeile 33: das Feld frei bewirkt nichts: kein stelle oder truhe im Skript und kein "feld" in der Karte nennt es'],
   ['zahl nie benutzt', V(start, 'version 1\n', 'version 1\nzahl preis = 20\n'), H + 'start.abt, Zeile 7: zahl preis wird nie benutzt'],

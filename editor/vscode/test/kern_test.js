@@ -242,6 +242,7 @@ pruef('JSON: Monster bei art im Kampf', labels(K.jsonVorschlaege(gj, gn, gj[gn].
 pruef('JSON: Blickrichtungen, ohne die schon im Dokument', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)).join() === 'ost,süd,west', labels(K.jsonVorschlaege(['{"blick": "nord"}', '{"blick": "'], 1, 11, gz, L)));
 const gb = gj.findIndex(s => s.includes('"beute"'));
 pruef('JSON: Gegenstände in beute', labels(K.jsonVorschlaege(gj, gb, gj[gb].lastIndexOf('"') , gz, L)).includes('gegenstände.goldschmuck'));
+pruef('JSON: Kampfplätze mit Namen und Hilfe', (r => r && r.liste.some(x => x.label === 'kampfplätze.dungeon_gewölbe' && /Kampfplatz 101/.test(x.doku || '')))(K.jsonVorschlaege(['  "kampfplatz": "'], 0, 17, vorlage, L)));
 pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'], 0, 21, vorlage, L)).includes('haustür_da'));
 {   // die Listen gleich wie in daten.c
   const c = fs.readFileSync(path.join(REPO, 'Nativ/abenteuer/daten.c'), 'latin1'), liste = n => JSON.parse('[' + new RegExp(`const ${n}\\[\\] = \\{ (.*?), NULL \\}`).exec(c)[1] + ']');
