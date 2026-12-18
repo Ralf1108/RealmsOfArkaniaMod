@@ -466,7 +466,7 @@ weg waldweg
 == stichwort dungeon
 dungeon grab "grab"
   eingang 0,7,14, nord
-  bilder stein
+  wände stein
   ausgang 0,7,15
   stelle 0,7,9 einmal
     ausgabe "Es riecht nach Harz."

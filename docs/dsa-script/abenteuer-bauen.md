@@ -14,7 +14,7 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 | `allgemein/texte_de.json`, `allgemein/texte_en.json` … | freiwillig: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
 | `allgemein/namen.json` | freiwillig: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
 | `allgemein/kaempfe.json` | freiwillig: Kämpfe außerhalb von Dungeons, siehe [daten.md](daten.md#kämpfe) |
-| `bilder/wand/` mit `wand_00.png` … | freiwillig: eigene Wandbilder eines Dungeons, `bilder marmor ressourcen.wand`, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
+| `bilder/wand/` mit `wand_00.png` … | freiwillig: eigene Wandbilder eines Dungeons, `wände marmor ressourcen.wand`, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
 | `allgemein/ressourcen.json`, `bilder/` | freiwillig: Namen für eigene Bilder in `bilder/` (Pfade darin vom Ordner des Abenteuers aus, also `"bilder/x.png"`), im Skript `ressourcen.name` bei Ortsbild, Porträt, Gegenstand (`icon`), Landkarte (`karte`) und Wänden, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts) |
 | andere Unterordner | freiwillig: je einer ist ein Bildersatz für Städte, siehe [bilder.md](bilder.md#bildersatz-einer-stadt). Ausnahme `quelle/`: Rohmaterial, kommt nicht ins Spiel |
 | `meta/versionen.json` | schreibt das Werkzeug: was die Spielstände jeder herausgegebenen Version enthalten, siehe [Neue Version](spielstaende.md). Nicht von Hand ändern |
@@ -130,7 +130,7 @@ bei dungeon_betreten keller           # Ereignis: jedes Mal, wenn die Gruppe den
 
 dungeon keller "keller"
   eingang eingang, nord
-  bilder stein
+  wände stein
 
   stelle fackel                       # etwas finden: aufnehmen oder liegen lassen
     wenn fackel_genommen

@@ -45,7 +45,7 @@ funktion DNG15_riddle()
 
 dungeon 14
   eingang 0,1,14, west
-  bilder marmor
+  wände marmor
   abblenden
 
   schritt

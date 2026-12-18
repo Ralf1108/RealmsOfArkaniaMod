@@ -207,7 +207,7 @@ static const char *mit_umlaut(const char *s, size_t l, int eigene)
 	int i; for (i = 0; skript_umlautnamen[i][0]; i++) if (strlen(skript_umlautnamen[i][0]) == l && !strncmp(skript_umlautnamen[i][0], s, l)) return skript_umlautnamen[i][1];
 	if (eigene) {	/* Woerter der Karten und Bloecke, die im Code ohne Umlaute stehen */
 		static const char *const w[][2] = { { "kraemer", "krämer" }, { "waffenhaendler", "waffenhändler" }, { "kraeuterhaendler", "kräuterhändler" }, { "saeule", "säule" }, { "sued", "süd" }, { "tuer", "tür" }, { "tueren", "türen" },
-			{ "kaempfe", "kämpfe" }, { "gebaeude", "gebäude" }, { "geruechte", "gerüchte" }, { "haustuer", "haustür" }, { "maennlich", "männlich" }, { "saechlich", "sächlich" }, { "zurueck", "zurück" }, { "bleibt_draussen", "bleibt_draußen" }, { "kuerzel", "kürzel" }, { "uebernimm", "übernimm" },
+			{ "kaempfe", "kämpfe" }, { "gebaeude", "gebäude" }, { "geruechte", "gerüchte" }, { "haustuer", "haustür" }, { "maennlich", "männlich" }, { "saechlich", "sächlich" }, { "zurueck", "zurück" }, { "bleibt_draussen", "bleibt_draußen" }, { "waende", "wände" }, { "haeuser", "häuser" }, { "kuerzel", "kürzel" }, { "uebernimm", "übernimm" },
 			{ "tuer_zu", "tür_zu" }, { "tuer_offen", "tür_offen" }, { NULL, NULL } };
 		for (i = 0; w[i][0]; i++) if (strlen(w[i][0]) == l && !strncmp(w[i][0], s, l)) return w[i][1];
 	}
@@ -1018,7 +1018,7 @@ static int ressource_wert(const char *n, int32_t *w)
 	r = rdatei_nimm(n);
 	if (r->ordner) fehler("%s ist ein Ordner, hier gehört eine PNG-Datei hin", n);
 	if (!art) art = png_art(r->pfad);
-	if (art != 'a' && art != 'h') fehler("%s: ein Name aus ressourcen.json steht bei bild, gesicht, icon, karte und bilder im Dungeon. Anderswo nur ein Ortsbild (208 x 135) oder Porträt (32 x 32)", n);
+	if (art != 'a' && art != 'h') fehler("%s: ein Name aus ressourcen.json steht bei bild, gesicht, icon, karte und wände im Dungeon. Anderswo nur ein Ortsbild (208 x 135) oder Porträt (32 x 32)", n);
 	snprintf(intern, sizeof(intern), "%s#%c", n, art);	/* mit #: kein Name, den das Skript schreiben kann */
 	for (i = 0; i < ressource_n; i++) { if (!strcmp(ressourcen[i].name, intern)) { *w = ressourcen[i].wert; name_gelesen = ressourcen[i].name; return 1; } if (ressourcen[i].art == art) zahl++; }
 	for (a = skript_angabearten; a->art && a->art != art; a++) { }
@@ -1046,22 +1046,23 @@ static void dungeon_block(void)
 		else if (nimm("eingang")) {
 			const int f = feld_lesen2(eigenname(d, 1), &w); if (w < 0 || w > 3) fehler("eingang: Blick ist nord, ost, süd oder west");
 			eingang = 1; k.q = hier(); k.eingang[0] = f >> 8 & 15; k.eingang[1] = f & 15; k.eingang[2] = w; k.eingang[3] = f >> 12; zeilenende();
-		} else if (nimm("bilder")) {
+		} else if (ist("bilder")) fehler("bilder heißt im Dungeon jetzt wände: wände stein");
+		else if (nimm("waende")) {
 			static const char *const art[] = { "holz", "marmor", "stein" }; int i;
 			if (tok == T_ZEILE) {	/* Block: welcher Satz gerade gilt, zurueck "holz", "marmor" oder "stein"; ohne zurueck die Zeile bilder oder stein */
-				if (skript_hat_genau(EV_dungeon_bilder, d)) fehler("bilder steht für diesen Dungeon schon als Block da");
+				if (skript_hat_genau(EV_dungeon_bilder, d)) fehler("wände steht für diesen Dungeon schon als Block da");
 				eintrag_block(eintrag_neu(EV_dungeon_bilder, d, 0)); continue;
 			}
 			for (i = 0; i < 3 && !ist(art[i]); i++) { }
-			if (i == 3) fehler("bilder: holz, marmor oder stein"); k.bilder = i; lies();
+			if (i == 3) fehler("wände: holz, marmor oder stein"); k.bilder = i; lies();
 			if (tok == T_NAME) {	/* eigene Wandbilder: ressourcen.name nennt einen Ordner mit wand_00.png ..., gezeichnet wie dieser Satz */
-				const struct rdatei *const r = ressource_lesen("bilder", 1);
-				if (strlen(r->datei) > 40) fehler("bilder: der Ordner %s hat einen zu langen Namen, höchstens 40 Zeichen", r->datei);
+				const struct rdatei *const r = ressource_lesen("wände", 1);
+				if (strlen(r->datei) > 40) fehler("wände: der Ordner %s hat einen zu langen Namen, höchstens 40 Zeichen", r->datei);
 				k.wand = kopie(r->datei, (int)strlen(r->datei));
 			}
 			zeilenende();
 		} else if (nimm("abblenden")) { k.abblenden = 1; zeilenende(); }
-		else fehler("in einem Dungeon gibt es nur eingang, ausgang, bilder, abblenden, schritt, stelle, truhe und kampftext, nicht %s", tok_text);
+		else fehler("in einem Dungeon gibt es nur eingang, ausgang, wände, abblenden, schritt, stelle, truhe und kampftext, nicht %s", tok_text);
 	}
 	{	/* Felder der Karte mit art ausgang: wie die Zeile ausgang, wenn das Skript auf dem Feld nichts eigenes hat */
 		const char *const n = eigenname(d, 1); const size_t l = strlen(n); int i, j;
@@ -1348,11 +1349,12 @@ static void ort_block(int kreuzung)
 				int i; const char *t; struct skript_gebaeude *g; t = zeigname("gebäude", 0, "");
 				for (i = 0; i < gebaeude_n; i++) if (gebaeude[i].ort == nr && !strcmp(gebaeude[i].name, t)) fehler("dieses Gebäude steht schon in Zeile %d", gebaeude[i].q.zeile);
 				if (gebaeude_n == 255) fehler("höchstens 255 Gebäude"); g = &gebaeude[gebaeude_n++]; g->ort = nr; g->name = t; g->q = hier(); lies(); eintrag_block(eintrag_neu(EV_gebaeude, gebaeude_n - 1, 0));
-			} else if (!kreuzung && nimm("bilder")) {	/* welcher Bildersatz gerade gilt: zurueck "ordner", "" = die des Spiels, ohne zurueck der aus dem Stadtplan */
-				if (skript_hat_genau(EV_ort_bilder, nr)) fehler("bilder steht für diesen Ort schon da"); eintrag_block(eintrag_neu(EV_ort_bilder, nr, 0));
+			} else if (!kreuzung && ist("bilder")) fehler("bilder heißt im Ort jetzt häuser");
+			else if (!kreuzung && nimm("haeuser")) {	/* welcher Bildersatz gerade gilt: zurueck "ordner", "" = die des Spiels, ohne zurueck der aus dem Stadtplan */
+				if (skript_hat_genau(EV_ort_bilder, nr)) fehler("häuser steht für diesen Ort schon da"); eintrag_block(eintrag_neu(EV_ort_bilder, nr, 0));
 			} else if (kreuzung && nimm("ankunft")) eintrag_block(eintrag_neu(EV_kreuzung_ankunft, nr, 0));
 			else if (nimm("ohne_weg")) { o->ohne_weg = 1; zeilenende(); }
-			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft und ohne_weg, nicht %s" : "in einem Ort gibt es nur plan, stelle, gebäude, bilder und ohne_weg, nicht %s", tok_text);
+			else fehler(kreuzung ? "in einer Kreuzung gibt es nur ankunft und ohne_weg, nicht %s" : "in einem Ort gibt es nur plan, stelle, gebäude, häuser und ohne_weg, nicht %s", tok_text);
 		}
 		blockende();
 	}

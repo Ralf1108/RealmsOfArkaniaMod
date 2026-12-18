@@ -2,7 +2,7 @@
 
 dungeon 2
   eingang 0,1,1, süd
-  bilder marmor
+  wände marmor
 
   schritt
     hier = feld(ebene, x, y)

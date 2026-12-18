@@ -93,7 +93,7 @@ funktion DNG15_wounds_and_ladders(meldung, wounds, ladder)
 
 dungeon 15
   eingang 0,1,11, ost
-  bilder marmor
+  wände marmor
 
   schritt
     breite_davor = textbreite

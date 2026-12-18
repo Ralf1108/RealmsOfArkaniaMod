@@ -413,7 +413,7 @@ static void stadtbilder(const char *ordner)
 	for (i = 1; (o = skript_ort(i)); i++) if (!o->kreuzung && (u = daten_stadtbilder(o->datei))) {
 		static char z[80]; snprintf(z, sizeof(z), "%s.json", o->datei); q.datei = z; q.zeile = 0;
 		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, u);
-		if (!(s = opendir(pfad))) fehler(q, "bilder: den Ordner %s gibt es nicht", u); else closedir(s);
+		if (!(s = opendir(pfad))) fehler(q, "häuser: den Ordner %s gibt es nicht", u); else closedir(s);
 	}
 	if (!(d = opendir(ordner))) return;
 	while ((e = readdir(d))) {
@@ -459,7 +459,7 @@ static void dateien(const char *ordner)
 			snprintf(z, sizeof(z), "%.*s", (int)(p - n) > 50 ? 50 : (int)(p - n), n);
 			hinweis(q, "hier liest das Spiel keine JSON-Dateien, sie gehört nach %s/", daten_ordner(z));
 		} else if (gleich(p, ".nvf")) {
-			hinweis(q, "Dateien des Spiels liest es nicht aus dem Abenteuer, nur PNG. Wandbilder: bilder im Dungeon, Bilder einer Stadt: python abenteuer/stadtbilder.py");
+			hinweis(q, "Dateien des Spiels liest es nicht aus dem Abenteuer, nur PNG. Wandbilder: wände im Dungeon, Bilder einer Stadt: python abenteuer/stadtbilder.py");
 		} else if (gleich(p, ".png")) {
 			const char *pfad; int32_t nr; int k;
 			if ((pfad = ressourcen_karte_pfad()) && !strcmp(strrchr(pfad, '/') + 1, n)) da = 1;

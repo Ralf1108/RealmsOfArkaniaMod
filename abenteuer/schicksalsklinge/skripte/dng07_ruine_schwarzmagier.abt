@@ -30,7 +30,7 @@ funktion DNG09_statues(prozent, bonus)
 
 dungeon 7
   eingang 0,1,13, nord
-  bilder marmor
+  wände marmor
 
   schritt
     breite_davor = textbreite

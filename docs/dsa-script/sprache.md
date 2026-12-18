@@ -56,7 +56,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 | `begleiter pokallos "Pokallos"` | Block: eigener Begleiter, siehe [Eigene Begleiter](gegenstaende-figuren.md#eigene-begleiter) |
 | `monster gubbruz "Ogerfürst"` | Block: eigenes Monster, siehe [Eigene Monster](gegenstaende-figuren.md#eigene-monster) |
 | `funktion name(a, b)` | Block: eigener Befehl, Ergebnis mit `zurück` |
-| `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md). Im `ort` dazu `bilder`: welcher Bildersatz gerade gilt, siehe [bilder.md](bilder.md#bildersatz-einer-stadt) |
+| `ort`, `kreuzung`, `weg` | Blöcke der eigenen Welt, siehe [welt.md](welt.md). Im `ort` dazu `häuser`: welcher Bildersatz gerade gilt, siehe [bilder.md](bilder.md#bildersatz-einer-stadt) |
 | `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
 | `bei ereignis [nummer] [(angaben)]` | Block: jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
@@ -75,8 +75,8 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 | `truhe ebene,x,y` | Block, siehe [Truhen](#truhen) |
 | `kampftext (kampf)` | Block: vor jedem Kampf in diesem Dungeon, `kampf` ist seine Nummer |
 | `schritt` | Block: nach jedem Schritt, auf jedem Feld. Meist reicht `stelle` |
-| `bilder holz`, `marmor`, `stein` | Aussehen der Wände. Mit Ordner eigener PNG: `bilder marmor ressourcen.wand`, siehe [Wandbilder](bilder-technik.md#wandbilder-der-dungeons) |
-| `bilder` als Block | welcher der drei Sätze gerade gilt, `zurück "marmor"`. Ohne `zurück` gilt die Zeile `bilder`, sonst Stein. Das Spiel fragt bei jedem Schritt, ein Wechsel wirkt sofort |
+| `wände holz`, `marmor`, `stein` | Aussehen der Wände. Mit Ordner eigener PNG: `wände marmor ressourcen.wand`, siehe [Wandbilder](bilder-technik.md#wandbilder-der-dungeons) |
+| `wände` als Block | welcher der drei Sätze gerade gilt, `zurück "marmor"`. Ohne `zurück` gilt die Zeile `wände`, sonst Stein. Das Spiel fragt bei jedem Schritt, ein Wechsel wirkt sofort |
 | `abblenden` | Bild beim Betreten langsam aufblenden |
 
 Treppen und Gruben verbinden benachbarte Ebenen. `springe feld(ebene, x, y), blick` stellt die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt. Mit dem Block `bilder` sieht dann jede Ebene anders aus:
@@ -84,8 +84,8 @@ Treppen und Gruben verbinden benachbarte Ebenen. `springe feld(ebene, x, y), bli
 ```
 dungeon schloss "schloss"
   eingang zelle, nord
-  bilder stein
-  bilder
+  wände stein
+  wände
     wenn ebene = 1
       zurück "marmor"
 ```

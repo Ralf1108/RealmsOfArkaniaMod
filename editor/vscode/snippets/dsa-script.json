@@ -51,7 +51,7 @@
   "body": [
    "dungeon ${1:name} \"${2:${1:name}}\"",
    "  eingang ${3:eingang}, nord",
-   "  bilder ${4|stein,holz,marmor|}",
+   "  wände ${4|stein,holz,marmor|}",
    "",
    "  stelle ${5:feld} einmal",
    "    $0"

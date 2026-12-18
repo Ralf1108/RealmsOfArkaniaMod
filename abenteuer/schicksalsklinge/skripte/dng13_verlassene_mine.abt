@@ -55,7 +55,7 @@ funktion DNG13_collapsing_ceiling_hard()
 
 dungeon 13
   eingang 0,7,14, nord
-  bilder marmor
+  wände marmor
 
   schritt
     breite_davor = textbreite

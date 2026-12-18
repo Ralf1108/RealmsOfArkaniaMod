@@ -16,7 +16,7 @@ funktion DNG12_clear_corridor(merker_wert)
 
 dungeon 12
   eingang 0,13,14, nord
-  bilder marmor
+  wände marmor
 
   schritt
     breite_davor = textbreite

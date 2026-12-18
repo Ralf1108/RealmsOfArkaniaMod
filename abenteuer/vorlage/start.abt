@@ -84,7 +84,7 @@ bei dungeon_betreten keller           # Ereignis: jedes Mal, wenn die Gruppe den
 
 dungeon keller "keller"
   eingang eingang, nord
-  bilder stein
+  wände stein
 
   stelle fackel                       # etwas finden: aufnehmen oder liegen lassen
     wenn fackel_genommen

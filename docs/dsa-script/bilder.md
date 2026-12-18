@@ -37,7 +37,7 @@ gegenstand feuerauge namen.feuerauge
   icon ressourcen.feuerauge             # Bild im Gepäck
 
 dungeon grab "grab"
-  bilder marmor ressourcen.wand         # Ordner mit Wandbildern
+  wände marmor ressourcen.wand          # Ordner mit Wandbildern
 
 bei zeit_tag
   bild ressourcen.borontempel           # Ortsbild
@@ -68,16 +68,16 @@ Was jede Stelle verlangt:
 
 ## Bildersatz einer Stadt
 
-Mit `"bilder": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Darin liegen PNG mit Farbtabelle, benannt wie die Bilder des Spiels mit Nummer: `HOUSE1_00.png` bis `HOUSE1_19.png`, `TDIVERSE_00.png` und so weiter. Daraus baut das Spiel beim Laden die Dateien, die es braucht. Eine Datei des Spiels gilt nur, wenn alle ihre Bilder da sind, sonst und für alles, was fehlt, nimmt es die des Spiels. Andere Städte behalten ihre Bilder. Jeder Unterordner des Abenteuers gilt als Bildersatz und wird geprüft, außer `quelle/` und Ordnern, in denen Dateien aus `ressourcen.json` liegen (etwa `bilder/`).
+Mit `"häuser": "alanfa_bilder"` im Stadtplan nimmt das Spiel die Bilder dieser Stadt zuerst aus dem Unterordner `alanfa_bilder/`. Darin liegen PNG mit Farbtabelle, benannt wie die Bilder des Spiels mit Nummer: `HOUSE1_00.png` bis `HOUSE1_19.png`, `TDIVERSE_00.png` und so weiter. Daraus baut das Spiel beim Laden die Dateien, die es braucht. Eine Datei des Spiels gilt nur, wenn alle ihre Bilder da sind, sonst und für alles, was fehlt, nimmt es die des Spiels. Andere Städte behalten ihre Bilder. Jeder Unterordner des Abenteuers gilt als Bildersatz und wird geprüft, außer `quelle/` und Ordnern, in denen Dateien aus `ressourcen.json` liegen (etwa `bilder/`).
 
-**Wechsel während des Spiels:** Der Block `bilder` beim Ort im Skript sagt, welcher Satz gerade gilt:
+**Wechsel während des Spiels:** Der Block `häuser` beim Ort im Skript sagt, welcher Satz gerade gilt:
 
 ```
 merker brand
 
 ort alanfa "Al'Anfa", 250, 190
   plan "alanfa"
-  bilder
+  häuser
     wenn brand
       zurück "alanfa_brand"
   stelle 3,12

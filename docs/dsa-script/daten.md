@@ -94,7 +94,7 @@ Unter `felder` bekommt ein Feld der Karte einen Namen. Links steht entweder ein 
 | `felder` | Namen für Felder, siehe [Felder mit Namen](#felder-mit-namen) |
 | `haustür` | genau zwei Antworten an gewöhnlichen Wohnhäusern: jemand ist da, niemand ist da |
 | `gerüchte` | 1 bis 10 Sätze, die man in der Kneipe hört |
-| `bilder` | Unterordner mit einem eigenen Bildersatz für diese Stadt, siehe [Bildersatz einer Stadt](bilder.md#bildersatz-einer-stadt) |
+| `häuser` | Unterordner mit einem eigenen Bildersatz für diese Stadt, siehe [Bildersatz einer Stadt](bilder.md#bildersatz-einer-stadt) |
 
 Der Name der Stadt steht im Skript bei `ort`, nicht hier.
 

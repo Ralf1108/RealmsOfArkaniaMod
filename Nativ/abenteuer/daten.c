@@ -539,7 +539,8 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 	static const char *const boden = ".,~", *const haus = "abcd"; static const uint8_t bodenwert[] = { 0x00, 0xb0, 0xa0 };
 	int anzahl[16] = { 0 }, texte = 1, x, y, i, n, weiser = 0; const struct wert *k, *l, *pl; struct puffer dat = { 0 }, orte = { 0 }, ltx = { 0 };
 
-	schluessel(d, "plan marken felder gebaeude haustuer geruechte bilder"); pl = muss(d, "plan", LISTE); plan16(pl, plan); marken_einlesen(d, plan, 1, 1, "."); memset(haeuser, 0, sizeof(haeuser)); fest(&ltx, titel);
+	if (feld(d, "bilder", TEXT)) fehler(feld(d, "bilder", TEXT)->zeile, "bilder heißt im Stadtplan jetzt häuser: \"häuser\": \"%.40s\"", feld(d, "bilder", TEXT)->text);
+	schluessel(d, "plan marken felder gebaeude haustuer geruechte haeuser"); pl = muss(d, "plan", LISTE); plan16(pl, plan); marken_einlesen(d, plan, 1, 1, "."); memset(haeuser, 0, sizeof(haeuser)); fest(&ltx, titel);
 	if ((l = feld(d, "gebaeude", OBJEKT))) for (k = l->kind; k; k = k->weiter) {
 		if (!strcmp(k->name, "notiz")) continue;
 		if (strlen(k->name) != 1 || k->name[0] < 'A' || k->name[0] > 'Z') fehler(k->zeile, "gebaeude: ein Großbuchstabe von A bis Z, nicht \"%s\"", k->name);
@@ -584,9 +585,9 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 		if (!l) { fest(&ltx, "HEUTE GIBT ES NICHTS NEUES."); continue; }
 		k = k && k->weiter ? k->weiter : l->kind; schrift(&ltx, k);
 	}
-	if ((k = feld(d, "bilder", TEXT))) {
-		for (i = 0; k->text[i]; i++) if (!islower((unsigned char)k->text[i]) && !isdigit((unsigned char)k->text[i]) && k->text[i] != '_') fehler(k->zeile, "bilder: der Name eines Unterordners, nur Kleinbuchstaben, Ziffern und _");
-		if (!i || i >= 64) fehler(k->zeile, "bilder: der Name eines Unterordners");
+	if ((k = feld(d, "haeuser", TEXT))) {
+		for (i = 0; k->text[i]; i++) if (!islower((unsigned char)k->text[i]) && !isdigit((unsigned char)k->text[i]) && k->text[i] != '_') fehler(k->zeile, "häuser: der Name eines Unterordners, nur Kleinbuchstaben, Ziffern und _");
+		if (!i || i >= 64) fehler(k->zeile, "häuser: der Name eines Unterordners");
 		if (daten_stadtbilder(name)) goto fertig_bilder;
 		stadtbilder = realloc(stadtbilder, (size_t)(stadtbild_n + 1) * sizeof(*stadtbilder)); if (!stadtbilder) abort();
 		snprintf(stadtbilder[stadtbild_n].datei, 64, "%s", name); snprintf(stadtbilder[stadtbild_n++].ordner, 64, "%s", k->text);

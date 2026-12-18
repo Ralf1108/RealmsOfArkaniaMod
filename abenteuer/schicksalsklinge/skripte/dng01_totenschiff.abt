@@ -2,7 +2,7 @@
 
 dungeon 1
   eingang 2,9,11, nord
-  bilder holz
+  wände holz
 
   schritt
     hier = feld(ebene, x, y)

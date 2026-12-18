@@ -111,7 +111,7 @@ ort dorf namen.hausen, 226, 172
 dungeon turm "turm"
   eingang 0,7,13, nord
   ausgang 0,7,14
-  bilder
+  wände
     wenn ebene = 1
       zurück "holz"
   stelle 0,7,10
