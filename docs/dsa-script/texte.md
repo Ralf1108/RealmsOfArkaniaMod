@@ -54,7 +54,7 @@ ort dorf namen.birkenau, 200, 150
 ```
 
 ```json
-"W": {"art": "sonder", "nummer": 1, "name": "namen.haus_der_witwe"}
+"W": {"art": "sonder", "name": "namen.haus_der_witwe"}
 ```
 
 - Erlaubt bei `ort`, `kreuzung`, `gegenstand`, `begleiter`, `monster`, `gebäude` und überall, wo das Skript einen Text braucht. Im Stadtplan bei `name` der Gebäude, im Dungeon bei `name`.

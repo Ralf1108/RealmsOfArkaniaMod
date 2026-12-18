@@ -207,7 +207,7 @@ static const char *mit_umlaut(const char *s, size_t l, int eigene)
 	int i; for (i = 0; skript_umlautnamen[i][0]; i++) if (strlen(skript_umlautnamen[i][0]) == l && !strncmp(skript_umlautnamen[i][0], s, l)) return skript_umlautnamen[i][1];
 	if (eigene) {	/* Woerter der Karten und Bloecke, die im Code ohne Umlaute stehen */
 		static const char *const w[][2] = { { "kraemer", "krämer" }, { "waffenhaendler", "waffenhändler" }, { "kraeuterhaendler", "kräuterhändler" }, { "saeule", "säule" }, { "sued", "süd" }, { "tuer", "tür" }, { "tueren", "türen" },
-			{ "kaempfe", "kämpfe" }, { "gebaeude", "gebäude" }, { "geruechte", "gerüchte" }, { "haustuer", "haustür" }, { "maennlich", "männlich" }, { "saechlich", "sächlich" }, { "zurueck", "zurück" }, { "kuerzel", "kürzel" }, { "uebernimm", "übernimm" },
+			{ "kaempfe", "kämpfe" }, { "gebaeude", "gebäude" }, { "geruechte", "gerüchte" }, { "haustuer", "haustür" }, { "maennlich", "männlich" }, { "saechlich", "sächlich" }, { "zurueck", "zurück" }, { "bleibt_draussen", "bleibt_draußen" }, { "kuerzel", "kürzel" }, { "uebernimm", "übernimm" },
 			{ "tuer_zu", "tür_zu" }, { "tuer_offen", "tür_offen" }, { NULL, NULL } };
 		for (i = 0; w[i][0]; i++) if (strlen(w[i][0]) == l && !strncmp(w[i][0], s, l)) return w[i][1];
 	}
@@ -384,7 +384,7 @@ static int abstand(const char *a, const char *b, int grenze)	/* Zahl der Aenderu
 }
 static const char *aehnlich(const char *n, int nur_merker)
 {
-	static const char *const worte[] = { "wenn", "sonst", "solange", "fuer", "wiederhole", "bis", "abbruch", "weiter", "zurueck", "nichts", "wahl", "wahr", "falsch", NULL };
+	static const char *const worte[] = { "wenn", "sonst", "solange", "fuer", "wiederhole", "bis", "abbruch", "weiter", "zurueck", "bleibt_draussen", "nichts", "wahl", "wahr", "falsch", NULL };
 	const int l = (int)strlen(n), grenze = l < 4 ? 0 : l < 6 ? 1 : 2; const char *b = NULL; int gut = grenze + 1, i, k;
 #define NAHE(x) do { const char *const s = (x); if (strcmp(s, n) && (k = abstand(n, s, grenze)) < gut) { gut = k; b = s; } } while (0)
 	for (i = 0; i < alias_n; i++) NAHE(aliase[i].name);
@@ -812,7 +812,16 @@ static void anweisung(void)
 	}
 	if (nimm("abbruch")) { if (schleife_ende < 0) fehler("abbruch geht nur in einer Schleife"); schleife_ende = sprung(OP_SPRUNG, schleife_ende); zeilenende(); return; }
 	if (nimm("weiter")) { if (schleife_ende < 0) fehler("weiter geht nur in einer Schleife"); schleife_anfang = sprung(OP_SPRUNG, schleife_anfang); zeilenende(); return; }
-	if (nimm("zurueck")) { if (tok == T_ZEILE || tok == T_ENDE) { schreib(OP_ZAHL); schreib(block_sonst); } else ausdruck(); schreib(OP_ZURUECK); zeilenende(); return; }
+	if (nimm("bleibt_draussen")) {	/* im Gebaeude: die Gruppe geht nicht hinein */
+		if (block_art != EV_gebaeude) fehler("bleibt_draußen gibt es nur in einem Block gebäude");
+		schreib(OP_ZAHL); schreib(1); schreib(OP_ZURUECK); zeilenende(); return;
+	}
+	if (nimm("zurueck")) {
+		if (tok == T_ZEILE || tok == T_ENDE) { schreib(OP_ZAHL); schreib(block_sonst); }
+		else if (block_art == EV_gebaeude) fehler("im Gebäude steht zurück ohne Wert: die Gruppe geht hinein. Soll sie vor dem Haus bleiben, heißt die Zeile bleibt_draußen");
+		else ausdruck();
+		schreib(OP_ZURUECK); zeilenende(); return;
+	}
 	if (nimm("nichts")) { zeilenende(); return; }
 	if (ist("sonst")) fehler("sonst ohne wenn");
 	strcpy(name, tok_text); lies();
@@ -837,7 +846,7 @@ static void block(void)
 	zeilenende(); if (tok != T_EIN) fehler("hier fehlt ein eingerückter Block"); lies();
 	while (tok != T_AUS && tok != T_ENDE) {
 		if (vorbei == 1) { pruefung_hinweis(hier(), "diese Zeile wird nie erreicht"); vorbei = 2; }
-		if (!vorbei && (ist("zurueck") || ist("abbruch") || ist("weiter"))) vorbei = 1;
+		if (!vorbei && (ist("zurueck") || ist("abbruch") || ist("weiter") || ist("bleibt_draussen"))) vorbei = 1;
 		anweisung();
 	}
 	if (tok == T_AUS) lies();

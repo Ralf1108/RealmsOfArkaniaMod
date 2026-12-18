@@ -96,14 +96,14 @@ ort dorf namen.schwarzbach, 226, 172
       ausgabe format(texte.der_müller_zählt_euch, preis)
       ap_jeder 30
       abenteuer_ende texte.schwarzbach_feiert_bis_in
-      zurück 1
+      bleibt_draußen
     wenn auftrag
       sprecher gesichter.mann_vollbart, namen.müller, texte.bringt_mir_meine_tochter
-      zurück 1
+      bleibt_draußen
     gesicht gesichter.mann_vollbart
     a = dialog_pflicht(mit_gesicht, namen.müller, texte.findet_meine_jelka_und, texte.annehmen, texte.feilschen, texte.ablehnen)
     wenn a = 3
-      zurück 1
+      bleibt_draußen
     wenn a = 2
       h = wähle_held_pflicht(texte.wer_feilscht)
       wenn talentprobe(h, talente.feilschen, 0) > 0
@@ -112,7 +112,6 @@ ort dorf namen.schwarzbach, 226, 172
       sonst
         ausgabe texte.der_müller_bleibt_hart
     auftrag = 1
-    zurück 1
 
 kreuzung wald namen.wegkreuzung_am_wald, 238, 185
   ankunft

@@ -106,13 +106,12 @@ ort dorf namen.birkenau, 200, 150
       gesicht gesichter.alte_frau
       antwort = dialog_pflicht(mit_gesicht, namen.witwe_alruna, texte.witwe_bitte, texte.natürlich, texte.ein_andermal)
       wenn antwort = 2
-        zurück 1                      # die Gruppe bleibt draußen
+        bleibt_draußen                # sie gehen wieder, ein andermal
       auftrag = 1
       wenn begleiter_kommt(begleiter.knecht)
         ausgabe texte.knecht_kommt
     wenn janein(texte.kellertür)
       dungeon_betreten keller
-    zurück 1
 
 bei dungeon_betreten keller           # Ereignis: jedes Mal, wenn die Gruppe den Keller betritt
   wenn im_keller_gewesen

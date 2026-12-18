@@ -28,7 +28,6 @@ ort dorf "Dorf", 100, 100
   plan "dorf"
   gebäude "Der alte Keller"
     dungeon_betreten keller
-    zurück 1
   stelle 6,5 einmal
     besuche = besuche + liste[3]
     ausgabe format("%d %d", kupfer, tor_offen)

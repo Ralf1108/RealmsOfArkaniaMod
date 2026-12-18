@@ -280,7 +280,7 @@ const Editor = (() => {
     monaco.languages.setMonarchTokensProvider('dsa', {
       kopf: ['ort', 'kreuzung', 'weg', 'dungeon', 'funktion', 'gegenstand', 'kennt', 'begleiter', 'monster', 'merker', 'variable', 'zahl', 'nenne', 'inhalt'],
       block: ['bei', 'stelle', 'truhe', 'gebäude', 'gebaeude', 'ankunft', 'schritt', 'kampftext', 'ausgang', 'eingang', 'bilder', 'abblenden', 'plan', 'beginn', 'lade', 'dsa_script', 'abenteuer', 'kürzel', 'kuerzel', 'version', 'umstellung', 'nutzt', 'ergänzt', 'ergaenzt', 'beute', 'schloss', 'öffnen', 'oeffnen', 'falle', 'wie', 'gewicht', 'preis', 'genus', 'benutzbar', 'icon', 'gesicht', 'geschlecht', 'stufe', 'le', 'ae', 'mu', 'kl', 'ch', 'ff', 'ge', 'in', 'kk', 'mr', 'at', 'pa', 'rs', 'bp', 'tp', 'ap', 'nach', 'länge', 'laenge', 'über', 'ueber', 'gelände', 'gelaende', 'tempo', 'begegnungen', 'überfälle', 'ueberfaelle', 'proviant', 'ohne_weg'],
-      steuer: ['wenn', 'sonst', 'für', 'fuer', 'jeden', 'solange', 'wiederhole', 'abbruch', 'weiter', 'zurück', 'zurueck', 'nichts', 'einmal', 'von', 'bis'],
+      steuer: ['wenn', 'sonst', 'für', 'fuer', 'jeden', 'solange', 'wiederhole', 'abbruch', 'weiter', 'zurück', 'zurueck', 'bleibt_draußen', 'bleibt_draussen', 'nichts', 'einmal', 'von', 'bis'],
       logik: ['und', 'oder', 'nicht'],
       konst: ['wahr', 'falsch', 'nord', 'ost', 'süd', 'sued', 'west', 'mit_gesicht', 'ohne_gesicht'],
       befehle: [...new Set(befehle.befehle.map(b => b.name))],

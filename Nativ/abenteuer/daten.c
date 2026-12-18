@@ -555,7 +555,7 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 		}
 		if (haeuser[i].nr < 0) {	/* mehrere Felder mit demselben Buchstaben sind dasselbe Gebaeude */
 			if (a == A_TEMPEL) haeuser[i].nr = tempel[auswahl(muss(k, "gott", TEXT), goetter)];
-			else if (a == A_SONDER) haeuser[i].nr = zahl(k, "nummer", 1, 255, 0);
+			else if (a == A_SONDER) haeuser[i].nr = zahl(k, "nummer", 1, 255, ++anzahl[a]);	/* das Skript nennt das Gebaeude beim Namen, die Nummer zaehlt das Spiel selbst */
 			else {
 				for (n = 0; bau[a].vorrat[n]; n++) { }
 				if (anzahl[a] == n) fehler(k->zeile, "höchstens %d von der Art %s in einer Stadt", n, gebaeudeart[a]);

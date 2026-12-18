@@ -117,7 +117,7 @@ static int a_gebaeude(int ort, int art, int nummer)
 
 	for (i = 0; (g = skript_gebaeude(i)) && !(name && g->ort == ort && !strcmp(g->name, name)); i++) { }
 	if (!g) return 0;
-	skript_ereignis(EV_gebaeude, i, 0, NULL); erledigt = skript_ergebnis() != 0;
+	skript_ereignis(EV_gebaeude, i, 0, NULL); erledigt = skript_ergebnis() != 0 || art == LOCTYPE_SPECIAL;	/* ein Sondergebaeude hat kein Inneres: die Gruppe bleibt immer davor */
 	if (gs_dungeon_id || gs_town_id != ort || gs_show_travel_map || g_game_state != GAME_STATE_MAIN || gs_x != x || gs_y != y) return 1;
 	if (erledigt) leave_location();
 	return erledigt;

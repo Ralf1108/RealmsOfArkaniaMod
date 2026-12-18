@@ -34,7 +34,7 @@ Ebenso: **`zahl` nur noch für Zahlen**, für Namen des Spiels `nenne`: `nenne m
 
 Neu am 18.12.2026, nichts umzustellen: Im Skript reicht bei einem Dungeon mit nur einer Ebene `x,y` (`stelle 8,7`, `eingang 8,9, nord`). Felder mit Namen gehen auch bei `kartenfeld`, `kartenfeld_setze`, `versetze_stadt` und in `loesung.json` und `tests.json` (`"geh": "spinnen"`). In der Truhe geht `geld dukaten(2)` und `geld silber(25)`. Ein Kampf im Dungeon braucht `flucht` und `fluchtblick` nicht mehr: ohne Angabe flieht die Gruppe auf das Feld, von dem sie kam. Feste Namen stehen überall mit Umlauten (`gegenstände.knüppel`, `talente.sinnesschärfe`), auch in den Meldungen der Prüfung, die alte Schreibweise gilt weiter.
 
-Am 18.12.2026 umzustellen: in `tests.json` heißt `"pruefe"` jetzt `"prüfe"`. Gegner und Beute in Karten und `kaempfe.json` heißen wie im Skript: `"monster.oger"`, `"gegenstände.heiltrank"`.
+Am 18.12.2026 umzustellen: in `tests.json` heißt `"pruefe"` jetzt `"prüfe"`. Im Block `gebäude` heißt `zurück 1` jetzt `bleibt_draußen`. Gegner und Beute in Karten und `kaempfe.json` heißen wie im Skript: `"monster.oger"`, `"gegenstände.heiltrank"`.
 
 Was es heute gibt, steht in [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und [sprache.md](sprache.md).
 

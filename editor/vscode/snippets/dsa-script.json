@@ -34,10 +34,9 @@
   "prefix": "gebäude",
   "body": [
    "gebäude \"${1:Name im Stadtplan}\"",
-   "  $0",
-   "  zurück ${2:0}"
+   "  $0"
   ],
-  "description": "läuft, bevor sich das Haus öffnet, zurück 1 = draußen bleiben"
+  "description": "läuft, bevor sich das Haus öffnet. bleibt_draußen = die Gruppe geht nicht hinein"
  },
  "Stelle": {
   "prefix": "stelle",

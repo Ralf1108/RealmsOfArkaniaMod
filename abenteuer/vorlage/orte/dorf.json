@@ -19,7 +19,7 @@
   ],
   "felder": {"p": "platz", "1": "brunnen"},
   "gebäude": {
-    "W": {"art": "sonder", "nummer": 1, "name": "namen.haus_der_witwe"},
+    "W": {"art": "sonder", "name": "namen.haus_der_witwe"},
     "H": {"art": "herberge", "name": "namen.zur_alten_birke"},
     "K": {"art": "krämer", "name": "namen.krämerladen"},
     "T": {"art": "kneipe", "name": "namen.zum_trockenen_krug"}

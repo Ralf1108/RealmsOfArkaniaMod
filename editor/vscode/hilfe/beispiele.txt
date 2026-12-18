@@ -411,9 +411,16 @@ bei neues_spiel
   witwe "„Helft mir!“"
 
 == stichwort zurück
+funktion preis(stück)
+  wenn stück > 10
+    zurück stück * 4
+  zurück stück * 5
+
+== stichwort bleibt_draußen
 gebäude "Haus der Witwe"
-  ausgabe "Niemand öffnet."
-  zurück 1
+  wenn nicht janein("Anklopfen?")
+    bleibt_draußen
+  ausgabe "„Wer ist da?“"
 
 == stichwort bei
 bei zeit_tag
@@ -442,7 +449,6 @@ stelle 10,5 einmal
 gebäude "Haus der Witwe"
   wenn janein("Anklopfen?")
     ausgabe "„Wer ist da?“"
-  zurück 1
 
 == stichwort kreuzung
 kreuzung alter_baum "Alter Baum", 230, 180

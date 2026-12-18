@@ -122,6 +122,7 @@ Dasselbe Ereignis darf mehrere Blöcke haben, zum Beispiel `bei zeit_tag` in zwe
 | `abbruch`, `weiter` | Schleife verlassen, nächster Durchlauf |
 | `name = wert` | setzt einen Merker oder legt einen Wert an, der bis zum Ende des Blocks `stelle`, `funktion` usw. gilt, auch nach der Schleife oder dem `wenn`, in dem er entstand |
 | `zurück wert` | beendet die Funktion oder den ganzen Block, auch mitten in einer Schleife. Ohne Wert ist das Ergebnis 0 |
+| `bleibt_draußen` | nur im Block `gebäude`: beendet ihn, und die Gruppe geht nicht hinein, siehe [welt.md](welt.md) |
 | `nichts` | tut nichts, für leere Blöcke |
 
 Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`. `(name := wert)` setzt mitten in einer Bedingung. `wahl(bedingung, dann, sonst)` wählt einen Wert, nur der passende Teil wird berechnet.

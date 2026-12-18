@@ -119,7 +119,7 @@ Ziffern und Kleinbuchstaben (außer `a` bis `d`) sind [Felder mit Namen](#felder
 | `haus` | Aussehen ab 1, ohne Angabe 1. Tempel haben ihr eigenes. Das Spiel von heute kennt 4 Hausformen: Für eine höhere Zahl zeigt es Form 1, die Prüfung gibt einen Hinweis |
 | `tür` | Richtung der Tür. Ohne Angabe nimmt das Spiel die erste Straße in der Reihenfolge süd, ost, west, nord |
 | `gott` | nur `tempel`, **Pflicht** |
-| `nummer` | `wegweiser`: die Zahl hinter dem Ort bei `von ... nach`, sonst wird durchgezählt. `sonder`: 1 bis 255, **Pflicht** |
+| `nummer` | `wegweiser`: die Zahl hinter dem Ort bei `von ... nach`, sonst wird durchgezählt. Bei `sonder` nicht nötig, das Spiel zählt selbst |
 
 | `art` | Baustein | Je Stadt höchstens |
 |---|---|---|

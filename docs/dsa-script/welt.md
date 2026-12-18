@@ -64,7 +64,7 @@ bei weg_gesperrt salzpfad
 - **Rastplatz:** `rastplatz rastplätze.einfach`, `.jagd` oder `.kräuter` schlägt sofort das Lager auf, mit Wache, Kräutersuche und Vorräten wie im Menü. Bei `jagd` ist Vorräte auffüllen um 3 leichter, bei `kräuter` die Kräutersuche. Ob die Gruppe rasten will, fragt das Skript vorher selbst.
 - `stelle` gilt bei jedem Betreten, mit `einmal` nur beim ersten Mal. Das geht im Ort, am Weg und im Dungeon.
 - Felder im Ort lassen sich in der Karte benennen: `stelle brunnen`, siehe [Felder mit Namen](sprache.md#felder-mit-namen).
-- `gebäude` läuft, bevor sich das Haus öffnet. Danach geht es wie üblich weiter. Mit `zurück 1` bleibt die Gruppe stattdessen draußen. Für ein Gebäude der Art `sonder` ist das die einzige Handlung.
+- `gebäude` läuft, bevor sich das Haus öffnet. Danach geht es wie üblich weiter. Mit der Zeile `bleibt_draußen` endet der Block, und die Gruppe geht nicht hinein. Ein Gebäude der Art `sonder` hat kein Inneres: dort ist der Block die einzige Handlung, und die Gruppe steht danach immer wieder vor dem Haus.
 - In einen Dungeon kommt die Gruppe mit `dungeon_betreten` aus einem `gebäude`, einer `stelle` oder einer `ankunft`. `ausgang` und `dungeon_verlassen` bringen sie zurück: vor das Haus, an die Kreuzung oder, wenn es unterwegs war, ans Ziel der Reise. An der Kreuzung läuft `ankunft` dann noch einmal. Was dort nur einmal geschehen soll, braucht einen Merker.
 - `auf_karte galgenberg` stellt die Gruppe an eine Kreuzung.
 - `bilder` im Ort sagt, welcher Bildersatz gerade gilt, zum Beispiel nach einem Brand. Siehe [Bildersatz einer Stadt](bilder.md#bildersatz-einer-stadt).

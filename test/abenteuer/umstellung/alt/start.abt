@@ -13,7 +13,6 @@ ort dorf "Dorf", 100, 100
   plan "dorf"
   gebäude "Der alte Keller"
     dungeon_betreten keller
-    zurück 1
   stelle 6,5 einmal
     schlüssel = schlüssel + 70000
     liste[1] = 22
