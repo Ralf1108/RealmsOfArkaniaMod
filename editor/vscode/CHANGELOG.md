@@ -1,6 +1,8 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht veröffentlicht
+## 0.7.0 (18.12.2026)
+
+Die Sprache ist durchgesehen und an sieben Stellen einfacher und einheitlicher. Eigene Abenteuer aus 0.6.5 müssen umgestellt werden, siehe die Punkte mit **Bruch**. Die Prüfung nennt bei jeder alten Form die neue.
 
 - Dungeon mit einer Ebene: Auch im Skript reicht x,y: `stelle 8,7`, `eingang 8,9, nord`, `ausgang 8,10`, `truhe 1,1`. Bei mehreren Ebenen sagt die Prüfung, dass die Ebene fehlt.
 - Felder mit Namen gehen jetzt überall: `kartenfeld_setze geheimwand, kartenarten.gang`, `kartenfeld(schatz)`, `versetze_stadt dorf, dorf.brunnen, nord`, im Block des eigenen Dungeons oder Orts ohne den Namen davor (`springe schatz, nord`). Auch in `loesung.json` und `tests.json`: `"geh": "spinnen"`, `"stadt": "brunnen"`, `"hinein"`, `"truhe": "kiste"`.
