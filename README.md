@@ -100,6 +100,7 @@ Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 
 ## Weiterlesen
 
+- **Kurz und für Einsteiger:** [das Wiki](https://github.com/Ralf1108/Schicksalsschmiede/wiki), Schritt für Schritt mit Bildern
 - **Abenteuer schreiben:** [Anleitung zu DSA Script](docs/dsa-script/README.md)
 - **Einrichten:** [Installieren](docs/installieren.md), auch zum Selbstbauen und für die Browser-Fassung
 - **Die Erweiterung für VS Code:** [was sie kann](editor/vscode/README.md)

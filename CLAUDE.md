@@ -13,6 +13,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 | Analyse: Module, Extension Points, Stufenplan | [docs/modularisierung.md](docs/modularisierung.md) |
 | Startseite für Anfänger: Schnellstart bleibt ganz oben, kurz halten, Einzelheiten in die Unterseiten | [README.md](README.md), [docs/installieren.md](docs/installieren.md), [docs/dsa-script/erste-schritte.md](docs/dsa-script/erste-schritte.md) |
 | Übersicht für Entwickler | [docs/README.md](docs/README.md) |
+| **Wiki auf GitHub** (seit 18.12.2026): kurze Anleitung für Spieler, 16 Seiten mit Bildern. Eigenes Git-Repo `Schicksalsschmiede.wiki.git`, lokal geklont nach `D:\Projects\wiki_schmiede`. Fasst `docs/dsa-script/` zusammen und verlinkt dorthin: nach Änderungen an Sprache, Ordnern oder Editor mit anpassen. Beispiele vor dem Hochladen mit `node abenteuer/pruefen.mjs` prüfen (in eine Kopie der Vorlage setzen), Bilder ohne Fenster mit Playwright gegen die Browser-Fassung | https://github.com/Ralf1108/Schicksalsschmiede/wiki |
 | README des Hauptprojekts, unverändert | [README_HAUPTPROJEKT.md](README_HAUPTPROJEKT.md) |
 | Bauen, Testen, Pfade | [docs/bauen-und-testen.md](docs/bauen-und-testen.md) |
 | Idee, Prototyp, Paketformat, Skriptsprache | [docs/dsa-extensions.md](docs/dsa-extensions.md) |
