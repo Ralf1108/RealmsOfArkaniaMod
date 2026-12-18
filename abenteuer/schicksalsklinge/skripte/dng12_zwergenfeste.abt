@@ -134,9 +134,9 @@ dungeon 12
       wenn janein(text(24))
         wenn gs_dng12_obstacle_active
           wenn (g_dng12_obstacle_tries := g_dng12_obstacle_tries + 1) < 3
-            zeile = format(text(25), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.akkusativ))
+            zeile = format(text(25), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.akkusativ))
           sonst
-            zeile = format(text(31), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ))
+            zeile = format(text(31), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.akkusativ), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.nominativ))
           gs_dng12_obstacle_hp = gs_dng12_obstacle_hp - (4W6 + 2)
           wenn gs_dng12_obstacle_hp < 0
             gs_dng12_obstacle_active = 0

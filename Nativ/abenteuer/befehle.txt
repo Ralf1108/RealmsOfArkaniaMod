@@ -347,10 +347,10 @@ held.mr = get_hero(i)->mr 7 | Magieresistenz
 held.hunger = get_hero(i)->hunger 7 | 0 bis 100
 held.durst = get_hero(i)->thirst 7 | 0 bis 100
 !held.nsc = get_hero(i)->npc_id 7 | Nummer des Begleiters
-held.eigenschaft = get_hero(i)->attrib[j].current 7 14 | jetziger Wert, Platz: held, eigenschaften.*
+held.eigenschaft = get_hero(i)->attrib[j].current 7 14 | jetziger Wert, in der Klammer: eigenschaften.*
 !held.eigenschaft_zuschlag = get_hero(i)->attrib[j].mod 7 14 |
 !held.eigenschaft_grund = get_hero(i)->attrib[j].normal 7 14 |
-held.talent = get_hero(i)->talents[j] 7 52 | Talentwert, Platz: held, talente.*
+held.talent = get_hero(i)->talents[j] 7 52 | Talentwert, in der Klammer: talente.*
 -held.tot = get_hero(i)->flags.dead 7 | 1 = tot
 !held.versteinert = get_hero(i)->flags.petrified 7 |
 !held.verwandelt = get_hero(i)->flags.transformed 7 |
@@ -367,7 +367,7 @@ held.talent = get_hero(i)->talents[j] 7 52 | Talentwert, Platz: held, talente.*
 !held.stab = get_hero(i)->staff_level 7 |
 !held.belohnung = get_hero(i)->start_gear__monolith_reward 7 |
 !held.aktion = get_hero(i)->action_id 7 |
-held.gepäck = get_hero(i)->inventory[j].item_id 7 23 | Gegenstand, 0 = leer. Platz: held, plätze.*
+held.gepäck = get_hero(i)->inventory[j].item_id 7 23 | Gegenstand, 0 = leer. in der Klammer: plätze.*
 held.gepäck_anzahl = get_hero(i)->inventory[j].quantity 7 23 | Stückzahl
 held.gepäck_zerbrochen = get_hero(i)->inventory[j].flags.broken 7 23 | 1 = zerbrochen
 held.gepäck_leer = get_hero(i)->inventory[j].flags.empty 7 23 | 1 = leer, zum Beispiel ein Wasserschlauch

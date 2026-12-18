@@ -162,7 +162,7 @@ funktion INF_ragna_beorn_algrid(person, zustand)
     wenn nicht zustand
       gesprächsschritt = wahl(gs_informer_flags[personen.beorn] = 2, 1, 2)
     sonst wenn zustand = 2
-      gesprächsschritt = wahl(held.nsc[6] = begleiter.erwo und in_gruppe(6), 3, 15)
+      gesprächsschritt = wahl(begleiter_platz.nsc = begleiter.erwo und in_gruppe(6), 3, 15)
     sonst wenn zustand = 6
       titel = name(6)
       gesprächstitel_setze titel
@@ -350,8 +350,8 @@ funktion INF_olvir_asgrimm(person, zustand)
     sonst wenn zustand = 7
       für held von 0 bis 6
         wenn lebt_in_gruppe(held)
-          held.durst[held] = 0
-          held.hunger[held] = 0
+          held.durst = 0
+          held.hunger = 0
     sonst wenn zustand = 16
       wenn nicht gs_informer_flags[personen.hjore]
         gs_informer_flags[personen.hjore] = 1
@@ -437,7 +437,7 @@ funktion INF_treborn_unicorn(person, zustand)
     sonst wenn zustand = 16
       verschwinden einhorn_held, gs_unicorn_hero_pos, -1
     sonst wenn zustand = 17
-      schaden einhorn_held, held.le[einhorn_held] - 1
+      schaden einhorn_held, einhorn_held.le - 1
       ortsart = ortsarten.wildnislager
       ort_besuchen
     sonst wenn zustand = 18

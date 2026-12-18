@@ -7,11 +7,11 @@ funktion DNG09_statues(prozent, bonus)
     i = frage(text(4), text(5), text(6), text(7))
     wenn i = 1
       wenn zufall(100) <= prozent
-        wenn zufall(100) < 50 und nicht held.götter_zürnen[held] und nicht gs_nameless_destroyed
+        wenn zufall(100) < 50 und nicht held.götter_zürnen und nicht gs_nameless_destroyed
           wurf = zufall(7) - 1
-          held.eigenschaft_grund[held, wurf] = held.eigenschaft_grund[held, wurf] + 1
-          held.eigenschaft[held, wurf] = held.eigenschaft[held, wurf] + 1
-          held.götter_zürnen[held] = 1
+          held.eigenschaft_grund[wurf] = held.eigenschaft_grund[wurf] + 1
+          held.eigenschaft[wurf] = held.eigenschaft[wurf] + 1
+          held.götter_zürnen = 1
           ausgabe format(text(8), name(held))
         sonst
           schaden held, zufall(6)
@@ -25,7 +25,7 @@ funktion DNG09_statues(prozent, bonus)
         gunstlog i, plog_alt, 8
       für held von 0 bis 6
         wenn lebt_in_gruppe(held)
-          held.götter_zürnen[held] = 0
+          held.götter_zürnen = 0
       gs_nameless_destroyed = 1
 
 dungeon 7
@@ -46,7 +46,7 @@ dungeon 7
               talentwurf = talentprobe(held, talente.schlösser, 7)
               wenn talentwurf = -99
                 meldung_held spieltext(533)
-                held.gepäck_zerbrochen[held, dietrich] = 1
+                held.gepäck_zerbrochen[dietrich] = 1
                 flucht_nach hier
                 kampf kämpfe.f100_03
               sonst wenn talentwurf <= 0
@@ -98,8 +98,8 @@ dungeon 7
           gs_dng07_mu_elixir_flag = 2
         für held von 0 bis 6
           wenn lebt_in_gruppe(held)
-            held.eigenschaft[held, eigenschaften.mut] = held.eigenschaft[held, eigenschaften.mut] + 3
-            held.ermutigt[held] = 1
+            held.eigenschaft[eigenschaften.mut] = held.eigenschaft[eigenschaften.mut] + 3
+            held.ermutigt = 1
       sonst wenn janein(text(5))
         gib gegenstände.mu_elixier
         gs_dng07_mu_elixir_flag = 2
@@ -131,9 +131,9 @@ dungeon 7
     sonst wenn hier = feld(0, 1, 14) und hier != feld_davor
       wenn janein(text(15))
         für held von 0 bis 6
-          wenn held.typ[held] != typen.kein und held.ermutigt[held]
-            held.eigenschaft[held, eigenschaften.mut] = held.eigenschaft[held, eigenschaften.mut] - 3
-            held.ermutigt[held] = 0
+          wenn held.typ != typen.kein und held.ermutigt
+            held.eigenschaft[eigenschaften.mut] = held.eigenschaft[eigenschaften.mut] - 3
+            held.ermutigt = 0
         dungeon_verlassen
         ort = gs_travel_destination_town_id
         x = gs_travel_destination_x

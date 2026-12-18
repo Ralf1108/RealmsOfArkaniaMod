@@ -49,7 +49,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 | `variable tür = 0`, `variable liste[4] = 1, 2` | wird **nicht** gespeichert: Nach dem Laden eines Spielstands oder einem Neustart beginnt sie wieder mit ihrem Anfangswert. Für Tabellen und Zwischenstände einer Sitzung. Darf auch Text sein |
 | `zahl preis = 20` | feste Zahl. Für Dinge des Spiels gibt es `nenne` |
 | `nenne mein_oger = monster.oger` | eigener Name für ein Ding des Spiels: Monster, Zauber, Talent, Gegenstand, Bild … Steht überall, wo der Name des Spiels stehen kann, mit derselben Hilfe und Prüfung |
-| `merker leben = held.le` | kürzerer Name für einen Merker des Spiels |
+| `merker tageszeit = uhr` | kürzerer oder eigener Name für einen Merker des Spiels |
 | `inhalt kiste = gegenstände.seil, gegenstände.heiltrank` | Inhalt einer Truhe, auch mit eigenen Gegenständen |
 | `gegenstand feuerauge "Feuerauge"` | Block: eigener Gegenstand, siehe [Eigene Gegenstände](gegenstaende-figuren.md#eigene-gegenstände) |
 | `kennt al_anfa.feuerauge "Feuerauge"` | Block: Gegenstand eines anderen Abenteuers, siehe [Gegenstände über Abenteuer hinweg](gegenstaende-figuren.md#gegenstände-über-abenteuer-hinweg) |
@@ -115,7 +115,8 @@ Dasselbe Ereignis darf mehrere Blöcke haben, zum Beispiel `bei zeit_tag` in zwe
 | Anweisung | Bedeutung |
 |---|---|
 | `wenn` … `sonst wenn` … `sonst` | Bedingung |
-| `für jeden held` | Schleife über alle lebenden Helden der Gruppe. Der Name ist frei wählbar |
+| `für jeden wer` | Schleife über alle lebenden Helden der Gruppe. Der Name ist frei wählbar |
+| `wer.le`, `wer.ae`, `wer.typ`, `wer.talent[talente.klettern]` | Wert eines Helden: mit Punkt an dem Namen, der den Helden hält. Alle Werte: [befehle.md](befehle.md#werte-eines-helden) |
 | `für i von 0 bis 6` | Schleife, beide Grenzen gehören dazu |
 | `solange bedingung` | prüft vor jedem Durchlauf |
 | `wiederhole` … `bis bedingung` | prüft nach jedem Durchlauf |

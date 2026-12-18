@@ -38,7 +38,7 @@ funktion DNG15_collapsing_ceiling(ptr)
     ausgabe text(43)
     für i von (cnt := 0) bis 6
       wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) <= 0
-        ausgabe format(text(44), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+        ausgabe format(text(44), name(held), fürwort(held.geschlecht, fälle.nominativ))
         schaden held, zufall(6)
       held = held + 1
     x = x_davor
@@ -67,7 +67,7 @@ funktion DNG15_clear_way(ptr)
     ausgabe text(46)
     für held von 0 bis 6
       wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) <= 0
-        ausgabe format(text(44), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+        ausgabe format(text(44), name(held), fürwort(held.geschlecht, fälle.nominativ))
         schaden held, zufall(6)
     x = x_davor
     y = y_davor

@@ -130,7 +130,7 @@ funktion TRV_ford_test(handicap, time)
       wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, handicap) <= 0
         zeit minuten(time)
         zeile = format(text(37), name(held))
-        krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+        krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
         verlieren held, 1, spieltext(506)
       sonst
         zeit minuten(10)
@@ -281,7 +281,7 @@ funktion TRV_barrier(text_start)
         sonst
           held = 0
           für i von (tools_num := 0) bis 6
-            wenn held.typ[held] und held.gruppe[held] = gruppe und nicht held.tot[held] und talentprobe(held, talente.wildnisleben, 0) > 0
+            wenn held.typ und held.gruppe = gruppe und nicht held.tot und talentprobe(held, talente.wildnisleben, 0) > 0
               tools_num = tools_num + 1
             held = held + 1
           ap_jeder 10
@@ -297,7 +297,7 @@ funktion TRV_barrier(text_start)
             dialog_kurz gesichter.ritter, text2(text_start + 6)
           sonst
             held = wähle_held_pflicht(text2(text_start + 5))
-            ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ))
+            ansage = format(text2(text_start + 7), name(held), fürwort(held.geschlecht, fälle.dativ), fürwort(held.geschlecht, fälle.akkusativ))
             dialog_kurz gesichter.ritter, ansage
             krankheit held, krankheiten.dumpfschädel, 30
             verlieren held, 30, spieltext(506)

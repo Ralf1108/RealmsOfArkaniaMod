@@ -4149,7 +4149,7 @@
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": "jetziger Wert, Platz: held, eigenschaften.*",
+"text": "jetziger Wert, in der Klammer: eigenschaften.*",
 "lesen": false,
 "anzahl": [
 7,
@@ -4185,7 +4185,7 @@
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": "Talentwert, Platz: held, talente.*",
+"text": "Talentwert, in der Klammer: talente.*",
 "lesen": false,
 "anzahl": [
 7,
@@ -4389,7 +4389,7 @@
 "ab": "0.9",
 "bis": "",
 "intern": false,
-"text": "Gegenstand, 0 = leer. Platz: held, plätze.*",
+"text": "Gegenstand, 0 = leer. in der Klammer: plätze.*",
 "lesen": false,
 "anzahl": [
 7,
@@ -15764,7 +15764,7 @@ false
 "dialog": "gesicht gesichter.alte_frau\nantwort = dialog(mit_gesicht, \"Alte Frau\", \"„Helft ihr mir?“\", \"Gern!\", \"Nein.\")\nwenn antwort = 1\n  auftrag = 1",
 "dialog_pflicht": "gesicht gesichter.alte_frau\nantwort = dialog_pflicht(mit_gesicht, \"Alte Frau\", \"„Helft ihr mir?“\", \"Gern!\", \"Nein.\")\nwenn antwort = 1\n  auftrag = 1",
 "dialog_kurz": "dialog_kurz gesichter.ritter, \"„Halt! Wer da?“\"",
-"fuerwort": "ausgabe format(\"%s stolpert, weil %s nicht aufpasst.\", name(held), fürwort(held.geschlecht[held], fälle.nominativ))",
+"fuerwort": "ausgabe format(\"%s stolpert, weil %s nicht aufpasst.\", name(held), fürwort(held.geschlecht, fälle.nominativ))",
 "sprache": "wenn janein(\"Play in English?\")\n  sprache \"en\"",
 "bild": "bild bilder.tempel\nausgabe \"Ihr betretet die stille Halle.\"\nbild_ende",
 "bild_ende": "bild bilder.tempel\nausgabe \"Ihr betretet die stille Halle.\"\nbild_ende",

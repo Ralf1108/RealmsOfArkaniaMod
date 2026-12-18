@@ -31,9 +31,9 @@ funktion tiefer_spalt()
     spalt_bekannt = 1
     weiter_gehen = janein(text(17))
   wenn weiter_gehen
-    er = fürwort(held.geschlecht[held], fälle.nominativ)
+    er = fürwort(held.geschlecht, fälle.nominativ)
     wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
-      ausgabe format(text(18), name(held), fürwort(held.geschlecht[held], fälle.dativ), er)
+      ausgabe format(text(18), name(held), fürwort(held.geschlecht, fälle.dativ), er)
     sonst
       ausgabe format(text(19), name(held), er, name(held))
       verschwinden held, held, -1

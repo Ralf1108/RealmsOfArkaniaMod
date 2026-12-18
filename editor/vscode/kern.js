@@ -123,7 +123,10 @@ function vorschlaege(vor, info, L, leer = false, block = null, wo = null) {   //
   }
   if (gp) {   // gegenstände.| : die Namen der Gruppe
     const g = L.gruppen.get(ascii(gp[1]));
-    if (!g) return { teil: gp[2] || '', liste: [] };
+    if (!g) {   // wer.| : die Werte eines Helden, wer ist der Name, der ihn hält
+      for (const m of L.merker) if (/^held\./.test(m.name) && m.anzahl[0] === 7 && gilt(m, info)) R.push({ label: m.name.slice(5), art: 'merker', detail: `Wert eines Helden${m.anzahl[1] > 1 ? ', mit [...]' : ''}${m.lesen ? ', nur lesen' : ''}`, doku: m.text });
+      return { teil: gp[2] || '', liste: R };
+    }
     for (const [n, w, intern] of L.namen[g]) if (!intern || info.intern) R.push({ label: n, art: 'name', detail: `${g}.${n} = ${w}`, doku: inhaltHilfe(g, n, w, L, {}) || undefined, voll: `${g}.${n}` });   // ohne Bilder; die volle Hilfe mit Werten und Bildern holen die Editoren erst für den markierten Vorschlag (voll)
     for (const e of info.eigene) if (GRUPPE_EIGEN[e.art] === ascii(g)) R.push({ label: e.name, art: 'eigen', detail: e.zeile_text, doku: e.kommentar, voll: e.name });
     return { teil: gp[2] || '', liste: R };
@@ -214,6 +217,8 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
   const o = wo && originalHilfe(wort, zeile, info, L, wo); if (o) return o;
   if (p.length > 1) {
     const g = L.gruppen.get(ascii(p[0]));
+    const hw = !g && finde(L.merkerNach, 'held.' + p[p.length - 1], info);   // wer.le: Wert des Helden, den wer hält
+    if (hw && hw.anzahl[0] === 7) { const t = p.slice(0, -1).join('.'); return `**Wert eines Helden: \`${t}.${hw.name.slice(5)}${hw.anzahl[1] > 1 ? '[...]' : ''}\`**${hw.lesen ? ', nur lesen' : ''}\n\n${hw.text}\n\n\`${t}\` hält den Helden, zum Beispiel aus \`für jeden ${t}\` oder \`${t} = wähle_held(...)\`.${hinweise(hw, info)}`; }
     if (g) {
       const n = L.namen[g].find(x => ascii(x[0]) === ascii(p.slice(1).join('.')));
       if (n) { const x = inhaltHilfe(g, n[0], n[1], L, info); return `**${g}.${n[0]}** = ${n[1]}${n[2] ? '\n\ninnerer Name, braucht `nutzt intern`' : ''}` + (x ? '\n\n' + x : ''); }
@@ -225,7 +230,7 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
   }
   if (new RegExp(`^\\s*bei\\s+${wort}\\b`).test(zeile)) { const e = finde(L.ereignis, wort, info); if (e) return ereignisHilfe(e) + beispiel('ereignis', e.name, L); }
   const b = finde(L.befehl, wort, info); if (b) return befehlHilfe(b, info, L);
-  const m = finde(L.merkerNach, wort, info); if (m) return `**Merker \`${m.name}${m.anzahl[1] > 1 ? '[i, j]' : m.anzahl[0] > 1 ? '[i]' : ''}\`**${m.lesen ? ', nur lesen' : ''}\n\n${m.text}${hinweise(m, info)}`;
+  const m = finde(L.merkerNach, wort, info); if (m) return `**Merker \`${/^held\./.test(m.name) && m.anzahl[0] === 7 ? 'wer.' + m.name.slice(5) + (m.anzahl[1] > 1 ? '[j]' : '') : m.name + (m.anzahl[1] > 1 ? '[i, j]' : m.anzahl[0] > 1 ? '[i]' : '')}\`**${m.lesen ? ', nur lesen' : ''}\n\n${m.text}${hinweise(m, info)}`;
   const t = finde(L.teil, wort, info); if (t && /^\s*(öffnen|oeffnen|falle)\b/.test(zeile)) return `**${t.name}** (fertiges Teil einer Truhe)\n\n${t.text}`;
   const e = eigen(info, wort);
   if (e && e.art === 'nenne') { const v = /=\s*([^\s#]+)/.exec(e.zeile_text || ''), h = v && hilfe(v[1], '', info, L); return `**${e.name}** = \`${v ? v[1] : '?'}\`, eigener Name aus ${e.datei}, Zeile ${e.zeile}` + (h ? '\n\n' + h : ''); }

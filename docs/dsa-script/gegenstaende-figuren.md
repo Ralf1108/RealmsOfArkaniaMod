@@ -72,7 +72,7 @@ bei zeit_tag
 - **Im Kampf** handelt ein Begleiter selbst, wie im Original. Seinen Namen kann der Spieler nicht ändern.
 - **Er bleibt**, bis das Skript ihn gehen lässt, auch über Monate. Geht er und kommt später wieder, ist er so, wie er ging: mit Wunden, Ausrüstung und Stufe.
 - **Stufe** setzt die Abenteuerpunkte passend, sonst stiege er gleich auf.
-- Den Platz 7 liest das Skript mit `held.le[6]`, `held.stufe[6]` und den anderen Merkern der Helden, den Namen mit `name(6)`.
+- Den Platz 7 liest das Skript mit einem eigenen Namen: `zahl begleiter_platz = 6`, dann `begleiter_platz.le`, `begleiter_platz.stufe` und die anderen Werte der Helden. Den Namen liefert `name(6)`.
 
 ## Eigene Monster
 

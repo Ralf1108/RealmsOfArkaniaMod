@@ -63,7 +63,7 @@ wenn antwort = 1
 dialog_kurz gesichter.ritter, "„Halt! Wer da?“"
 
 == befehl fürwort
-ausgabe format("%s stolpert, weil %s nicht aufpasst.", name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+ausgabe format("%s stolpert, weil %s nicht aufpasst.", name(held), fürwort(held.geschlecht, fälle.nominativ))
 
 == befehl sprache
 wenn janein("Play in English?")

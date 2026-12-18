@@ -225,10 +225,10 @@ funktion academy_analues()
   gs_in_academy = 0
 
 funktion fix_academy_uncurse(held)
-  wenn held.verwandelt[held]
-    held.verwandelt[held] = 0
+  wenn held.verwandelt
+    held.verwandelt = 0
     für i von 0 bis 6
-      held.eigenschaft[held, i] = held.eigenschaft[held, i] + 1
+      held.eigenschaft[i] = held.eigenschaft[i] + 1
 
 # the academy (Schule der Hellsicht): remove a curse, analyse an artifact, no potions
 funktion THO_academy()
@@ -236,7 +236,7 @@ funktion THO_academy()
   verfluchter = -1
   für i von 0 bis 6
     held = i
-    wenn gehört_zur_gruppe(held, gruppe) und (held.abtrünnig[held] oder held.verwandelt[held])
+    wenn gehört_zur_gruppe(held, gruppe) und (held.abtrünnig oder held.verwandelt)
       verfluchter = i
       abbruch
   antwort = frage_pflicht(text2(49), text2(50), text2(51), text2(52))
@@ -264,7 +264,7 @@ funktion THO_academy()
               zeile = format(text2(63), name(verfluchter))
               eingabe zeile, 0
               gs_academy_daily_curse = 1
-              held.abtrünnig[verfluchter] = 0
+              verfluchter.abtrünnig = 0
               fix_academy_uncurse verfluchter
             sonst
               eingabe text2(70), 0
@@ -275,7 +275,7 @@ funktion THO_academy()
           zeile = format(text2(63), name(verfluchter))
           eingabe zeile, 0
           gs_academy_daily_curse = 1
-          held.abtrünnig[verfluchter] = 0
+          verfluchter.abtrünnig = 0
           fix_academy_uncurse verfluchter
         sonst
           eingabe spieltext(401), 0
@@ -321,9 +321,9 @@ funktion academy_get_equal_item(preis)
     für held von 0 bis 5
       wenn lebt_in_gruppe(held)
         für fach von 0 bis 22
-          wenn held.gepäck[held, fach] != gegenstände.kein und nicht held.gepäck_zerbrochen[held, fach]
-            wenn ware.preis[held.gepäck[held, fach]] * ware.einheit[held.gepäck[held, fach]] >= preis
-              ergebnis = held.gepäck[held, fach]
+          wenn held.gepäck[fach] != gegenstände.kein und nicht held.gepäck_zerbrochen[fach]
+            wenn ware.preis[held.gepäck[fach]] * ware.einheit[held.gepäck[fach]] >= preis
+              ergebnis = held.gepäck[fach]
               abbruch
       wenn ergebnis != -1
         abbruch
@@ -481,7 +481,7 @@ funktion bezahlstück(ding)
   für held von 0 bis 5
     wenn lebt_in_gruppe(held)
       für fach von 0 bis 22
-        wenn held.gepäck[held, fach] = ding und nicht held.gepäck_zerbrochen[held, fach]
+        wenn held.gepäck[fach] = ding und nicht held.gepäck_zerbrochen[fach]
           zurück held * 100 + fach
   held = besitzer(ding)
   zurück held * 100 + platz_von(held, ding)

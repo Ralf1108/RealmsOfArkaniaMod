@@ -287,4 +287,8 @@ pruef('JSON: texte. im Wert', labels(K.jsonVorschlaege(['  "haustür": ["texte.'
     pruef('Feld mit Lage: Vorschlag nach stelle', labels(K.vorschlaege('  stelle ', vorlage, L, true, null, wo)).includes('spinnen')); }
   pruef('Marke: stelle mit Koordinaten bleibt ohne Marke', !K.definition('0', '  stelle 0,5,11', vorlage, { datei: 'start.abt', zeile: st })); }
 
+t = K.vorschlaege('      wenn held.a', vorlage, L); pruef('wer.: Werte eines Helden', t.teil === 'a' && labels(t).includes('ae') && labels(t).includes('talent') && !labels(t).includes('held.ae'), labels(t).slice(0, 8));
+ht = K.hilfe('held.ae', '      wenn held.ae < 3', vorlage, L); pruef('Hilfe zu wer.ae', /Wert eines Helden: `held\.ae`/.test(ht) && /Astralpunkte/.test(ht), ht);
+ht = K.hilfe('wer.talent', '  wenn wer.talent[talente.klettern] > 3', vorlage, L); pruef('Hilfe zu wer.talent nennt die Klammer', /`wer\.talent\[\.\.\.\]`/.test(ht), ht);
+
 console.log(`Kern: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;

@@ -4,6 +4,7 @@ abenteuer "Bausteine"
 
 beginn dorf, platz, nord
 
+zahl begleiter_platz = 6
 merker umgekehrt
 merker beginn_tag
 merker beginn_stunde
@@ -70,9 +71,9 @@ bei gegenstand_benutzt gegenstände.pfeife
       ausgabe format(texte.ist_dabei, name(6))
   dabei = begleiter_da(begleiter.pokallos)
   wenn dabei
-    begleiter_le = held.le_max[6]
-    begleiter_mu = held.eigenschaft[6, eigenschaften.mut]
-    begleiter_stufe = held.stufe[6]
+    begleiter_le = begleiter_platz.le_max
+    begleiter_mu = begleiter_platz.eigenschaft[eigenschaften.mut]
+    begleiter_stufe = begleiter_platz.stufe
     ausgabe format(texte.begleiter_werte, begleiter_le, begleiter_mu, begleiter_stufe)
 
 # beendet das Abenteuer: die Gruppe geht mit ihren Gegenständen in die Übergabe, Probe in test/abenteuer/uebergabe

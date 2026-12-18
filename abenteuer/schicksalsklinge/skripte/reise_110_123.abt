@@ -148,7 +148,7 @@ bei reiseereignis 114
         für held von 0 bis 6
           wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 4) <= 0
             zeit minuten(30)
-            ausgabe format(text2(23), name(held), fürwort(held.geschlecht[held], fälle.akkusativ))
+            ausgabe format(text2(23), name(held), fürwort(held.geschlecht, fälle.akkusativ))
             schaden held, zufall(8)
             verlieren held, 50, spieltext(506)
             verlieren held, 50, spieltext(506)

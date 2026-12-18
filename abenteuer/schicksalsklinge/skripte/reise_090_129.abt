@@ -26,25 +26,25 @@ bei reiseereignis 16
             held = zufallsheld()
             wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
               zeit minuten(15)
-              ansage = format(text2(35), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+              ansage = format(text2(35), name(held), fürwort(held.geschlecht, fälle.nominativ))
               dialog_kurz gesichter.ritter, ansage
               dialog_kurz gesichter.ritter, text2(36)
             sonst
-              ansage = format(text2(34), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ))
+              ansage = format(text2(34), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.akkusativ), fürwort(held.geschlecht, fälle.dativ), fürwort(held.geschlecht, fälle.akkusativ))
               dialog_kurz gesichter.ritter, ansage
               zeit stunden(1)
-              ansage = format(text2(37), name(held), fürwort(held.geschlecht[held], fälle.genitiv))
+              ansage = format(text2(37), name(held), fürwort(held.geschlecht, fälle.genitiv))
               dialog_kurz gesichter.ritter, ansage
               ap held, 5
               verlieren held, 10, spieltext(506)
-              krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+              krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
     gs_tevent016_flag = 1
 
 bei reiseereignis 90
   ausgabe text2(0)
   ausgabe text2(1)
   für held von 0 bis 6
-    wenn held.typ[held] und held.gruppe[held] = gruppe und nicht held.tot[held] und talentprobe(held, talente.gefahrensinn, 0) <= 0
+    wenn held.typ und held.gruppe = gruppe und nicht held.tot und talentprobe(held, talente.gefahrensinn, 0) <= 0
       schaden held, zufall(10)
       verlieren held, 10, spieltext(506)
       verlieren held, 10, spieltext(506)
@@ -261,7 +261,7 @@ bei reiseereignis 100
           held = erster_held()
           eigenschaft_ändern held, eigenschaften.gewandtheit, -2, tage(1)
           zeit minuten(15)
-          ausgabe format(text2(69), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ))
+          ausgabe format(text2(69), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe text2(70)
       neu_zeichnen = 1
     sonst wenn wert = 3

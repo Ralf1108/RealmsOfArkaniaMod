@@ -72,7 +72,7 @@ bei reiseereignis 71
   wenn talentprobe((held := erster_held()), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent071_flag
     gs_tevent071_flag = 1
     wenn talentprobe(held, talente.fährtensuchen, 4) > 0
-      zeile = format(text2(13), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.dativ))
+      zeile = format(text2(13), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.dativ))
       antwort = frage_pflicht(zeile, text2(14), text2(15))
       wenn antwort = 2
         antwort = frage_pflicht(text2(16), text2(17), text2(18), text2(19))
@@ -113,7 +113,7 @@ funktion TRV_swimm(handicap, percent)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
       wenn talentprobe(held, talente.schwimmen, handicap) <= 0
-        krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+        krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
         verlieren held, percent, spieltext(506)
         schaden held, zufall(5)
         zeile = format(text2(21), name(held))
@@ -130,7 +130,7 @@ funktion tevent_unused_herb_swim()
   held = erster_held()
   wenn talentprobe(held, talente.sinnesschärfe, 8) > 0 und nicht gs_tevent_unused_herb_flag oder gs_tevent_unused_herb_flag
     gs_tevent_unused_herb_flag = 1
-    zeile = format(text2(29), name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.dativ))
+    zeile = format(text2(29), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.dativ))
     antwort = frage_pflicht(zeile, text2(30), text2(31))
     wenn antwort = 2
       antwort = frage_pflicht(text2(32), text2(33), text2(34), text2(35))

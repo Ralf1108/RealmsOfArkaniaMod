@@ -22,9 +22,9 @@ funktion fix_erster_lebend_mit(ding)
   held_i = 0
   für i von 0 bis 6
     held_i = i
-    wenn lebt_in_gruppe(held_i) und nicht held.versteinert[held_i]
+    wenn lebt_in_gruppe(held_i) und nicht held_i.versteinert
       für j von 0 bis 22
-        wenn held.gepäck[held_i, j] = ding
+        wenn held_i.gepäck[j] = ding
           zurück i
   zurück -1
 
@@ -62,7 +62,7 @@ bei reiseereignis 57
     für held von 0 bis 6
       wenn lebt_in_gruppe(held) und (tevent_057_plog_w[8] := talentprobe(held, talente.klettern, 3)) <= 0
         wenn fix_erster_lebend_mit(gegenstände.seil) = -1 und fix_erster_lebend_mit(gegenstände.strickleiter) = -1
-          ausgabe format(text2(8), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+          ausgabe format(text2(8), name(held), fürwort(held.geschlecht, fälle.nominativ))
           tevent_057_plog_w[5] = zufall(9)
           schaden held, tevent_057_plog_w[5] + 3
           fix_plog_erdrutsch 0, held, 1, 9, tevent_057_plog_w[5], 3, tevent_057_plog_w[8]
@@ -144,7 +144,7 @@ bei reiseereignis 60
           wenn lebt_in_gruppe(held)
             nr_items = nr_items + stapel_held(held, gegenstände.seil)
             nr_items = nr_items + stapel_held(held, gegenstände.strickleiter)
-            wenn held.stab[held] >= 3
+            wenn held.stab >= 3
               has_magic_rope = 1
           held = held + 1
         wenn nr_items >= 3

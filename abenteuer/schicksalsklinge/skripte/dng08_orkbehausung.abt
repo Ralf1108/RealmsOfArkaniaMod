@@ -90,8 +90,8 @@ dungeon 8
           held = i
           wenn lebt_in_gruppe(held)
             gs_dng08_timer1 = 24
-            held.durst[held] = 0
-            held.hunger[held] = 0
+            held.durst = 0
+            held.hunger = 0
             heilung held, 2
             eigenschaft_ändern i, eigenschaften.charisma, -1, tage(1)
     sonst wenn hier = feld(0, 8, 9) und hier != feld_davor und nicht gs_dng08_timer2
@@ -102,8 +102,8 @@ dungeon 8
           held = i
           wenn lebt_in_gruppe(held)
             gs_dng08_timer2 = 24
-            held.durst[held] = 0
-            held.hunger[held] = 0
+            held.durst = 0
+            held.hunger = 0
             heilung held, 2
             eigenschaft_ändern i, eigenschaften.charisma, -1, tage(1)
     sonst wenn hier = feld(0, 1, 1) und hier != feld_davor und nicht gs_dng08_ballista_done
@@ -143,7 +143,7 @@ dungeon 8
           solange gruppen_größe[wert] != 0
             nichts
             wert = wert + 1
-          held.gruppe[held] = wert
+          held.gruppe = wert
           gruppen_größe[wert] = gruppen_größe[wert] + 1
           gruppen_größe[gruppe] = gruppen_größe[gruppe] - 1
           gruppe_ort_merken wert
@@ -160,13 +160,13 @@ dungeon 8
       ausgabe text(20)
       für held von 0 bis 6
         wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 2) <= 0
-          ausgabe format(text(21), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+          ausgabe format(text(21), name(held), fürwort(held.geschlecht, fälle.nominativ))
           schaden held, 1W6 + 4
     sonst wenn hier = feld(0, 5, 8) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng08_secret_door_status != geheimtüren.open
       wenn gs_dng08_secret_door_status oder talentprobe((held := erster_held()), talente.sinnesschärfe, 1) > 0
         gs_dng08_secret_door_status = geheimtüren.discovered
         zeile = format(text(29), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht[held], fälle.nominativ))
+        zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe verbinde(zeile, zeile2)
         wenn wert > 0
           karte[8 * 16 + 4] = 0
@@ -202,7 +202,7 @@ dungeon 8
     öffnen dietrich
     falle
       held = erster_held()
-      ausgabe format(text(11), name(held), fürwort(held.geschlecht[held], fälle.genitiv))
+      ausgabe format(text(11), name(held), fürwort(held.geschlecht, fälle.genitiv))
       schaden held, 3W6
     beute
       beute_menge gs_dng08_chest1_content, text(34)

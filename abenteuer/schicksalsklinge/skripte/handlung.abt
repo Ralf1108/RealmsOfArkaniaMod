@@ -163,19 +163,19 @@ bei gespräch_text (gespräch2, person2, nummer, vorlage)
   wenn gesprächsdatei = 11
     wenn gesprächsperson = 2
       wenn nummer = 12 oder nummer = 16 oder nummer = 17 oder nummer = 18 oder nummer = 20 oder nummer = 21 oder nummer = 22 oder nummer = 25 oder nummer = 26 oder nummer = 27 oder nummer = 28
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.nominativ), fürwort(held.geschlecht[einhorn_held], fälle.genitiv))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(einhorn_held.geschlecht, fälle.nominativ), fürwort(einhorn_held.geschlecht, fälle.genitiv))
       sonst wenn nummer = 19
         ergebnis = format(vorlage, name(einhorn_held), name(einhorn_held))
       sonst wenn nummer = 23
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.nominativ), fürwort(held.geschlecht[einhorn_held], fälle.akkusativ))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(einhorn_held.geschlecht, fälle.nominativ), fürwort(einhorn_held.geschlecht, fälle.akkusativ))
       sonst wenn nummer = 29
-        ergebnis = format(vorlage, name(einhorn_held), artikel(held.geschlecht[einhorn_held], fälle.nominativ), fürwort(held.geschlecht[einhorn_held], fälle.genitiv), fürwort(held.geschlecht[einhorn_held], fälle.akkusativ))
+        ergebnis = format(vorlage, name(einhorn_held), artikel(einhorn_held.geschlecht, fälle.nominativ), fürwort(einhorn_held.geschlecht, fälle.genitiv), fürwort(einhorn_held.geschlecht, fälle.akkusativ))
       sonst wenn nummer = 30
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.genitiv), fürwort(held.geschlecht[einhorn_held], fälle.akkusativ))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(einhorn_held.geschlecht, fälle.genitiv), fürwort(einhorn_held.geschlecht, fälle.akkusativ))
       sonst wenn nummer = 31
-        ergebnis = format(vorlage, fürwort(held.geschlecht[einhorn_held], fälle.dativ))
+        ergebnis = format(vorlage, fürwort(einhorn_held.geschlecht, fälle.dativ))
       sonst wenn nummer = 32
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.nominativ), name(einhorn_held))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(einhorn_held.geschlecht, fälle.nominativ), name(einhorn_held))
       sonst
         ergebnis = vorlage
     sonst
@@ -189,7 +189,7 @@ bei gespräch_text (gespräch2, person2, nummer, vorlage)
       ergebnis = format(vorlage, spieltext(661))
     sonst wenn nummer = 29
       held = gs_tiomar_drinkmate
-      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht, fälle.nominativ))
     sonst
       ergebnis = vorlage
   sonst wenn gesprächsdatei = 7 und gesprächsperson = 2
@@ -232,11 +232,11 @@ bei gespräch_text (gespräch2, person2, nummer, vorlage)
         ergebnis = vorlage
     sonst wenn gesprächsperson = 1
       wenn nicht nummer oder nummer = 3 oder nummer = 4
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.nominativ))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(einhorn_held.geschlecht, fälle.nominativ))
       sonst wenn nummer = 5
-        ergebnis = format(vorlage, fürwort(held.geschlecht[einhorn_held], fälle.nominativ), name(einhorn_held))
+        ergebnis = format(vorlage, fürwort(einhorn_held.geschlecht, fälle.nominativ), name(einhorn_held))
       sonst wenn nummer = 6
-        ergebnis = format(vorlage, name(einhorn_held), fürwort(held.geschlecht[einhorn_held], fälle.genitiv), name(einhorn_held))
+        ergebnis = format(vorlage, name(einhorn_held), fürwort(einhorn_held.geschlecht, fälle.genitiv), name(einhorn_held))
       sonst wenn nummer = 8
         ergebnis = format(vorlage, name(einhorn_held), name(einhorn_held))
       sonst
@@ -253,17 +253,17 @@ bei gespräch_text (gespräch2, person2, nummer, vorlage)
     wenn nicht nummer oder nummer = 2 oder nummer = 25 oder nummer = 31 oder nummer = 32 oder nummer = 60 oder nummer = 78 oder nummer = 87
       ergebnis = format(vorlage, name(held))
     sonst wenn nummer = 13 oder nummer = 19 oder nummer = 88 oder nummer = 24
-      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ))
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.nominativ))
     sonst wenn nummer = 14 oder nummer = 15 oder nummer = 76
-      ergebnis = format(vorlage, name(ruinen_held), fürwort(held.geschlecht[ruinen_held], fälle.nominativ))
+      ergebnis = format(vorlage, name(ruinen_held), fürwort(ruinen_held.geschlecht, fälle.nominativ))
     sonst wenn nummer = 26 oder nummer = 65
-      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.genitiv))
+      ergebnis = format(vorlage, name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.akkusativ), fürwort(held.geschlecht, fälle.genitiv))
     sonst
       ergebnis = vorlage
   sonst wenn gesprächsdatei = 0
     wenn nummer = 40 oder nummer = 41 oder nummer = 43
       gesprächs_held = zufallsheld()
-      ergebnis = format(vorlage, name(gesprächs_held), fürwort(held.geschlecht[gesprächs_held], fälle.nominativ), fürwort(held.geschlecht[gesprächs_held], fälle.akkusativ))
+      ergebnis = format(vorlage, name(gesprächs_held), fürwort(gesprächs_held.geschlecht, fälle.nominativ), fürwort(gesprächs_held.geschlecht, fälle.akkusativ))
     sonst
       ergebnis = vorlage
   sonst
@@ -275,9 +275,9 @@ funktion TLK_eremit(zustand)
     gesprächsschritt = wahl(gs_hermit_visited, 1, 2)
   sonst wenn zustand = 6
     für held von 0 bis 6
-      held.durst[held] = 0
-      held.hunger[held] = 0
-      heilung held, held.le_max[held]
+      held.durst = 0
+      held.hunger = 0
+      heilung held, held.le_max
   sonst wenn zustand = 10
     gs_tevent134_flag = 1
     gs_tevent137_flag = 1

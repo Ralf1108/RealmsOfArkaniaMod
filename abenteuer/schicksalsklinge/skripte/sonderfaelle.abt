@@ -5,12 +5,12 @@ bei zeit_tick
     gs_dng07_poison_timer = gs_dng07_poison_timer - 1
     wenn gs_dng07_poison_timer % minuten(15) = 0
       für held von 0 bis 6
-        hier = held.gruppe[held] = gruppe und dungeon_nr = dungeons.ruine_des_schwarzmagiers
-        wenn held.typ[held] = typen.kein
+        hier = held.gruppe = gruppe und dungeon_nr = dungeons.ruine_des_schwarzmagiers
+        wenn held.typ = typen.kein
           weiter
-        wenn nicht hier und gs_groups_dungeon_id[held.gruppe[held]] != dungeons.ruine_des_schwarzmagiers
+        wenn nicht hier und gs_groups_dungeon_id[held.gruppe] != dungeons.ruine_des_schwarzmagiers
           weiter
-        ebene2 = wahl(hier, ebene, gs_groups_dng_level[held.gruppe[held]])
+        ebene2 = wahl(hier, ebene, gs_groups_dng_level[held.gruppe])
         wenn ebene2 = 1 oder ebene2 = 2
           schaden held, 1W6 + wahl(ebene2 = 1, -1, 1)
   wenn gs_dng12_watertrap_timer
@@ -103,38 +103,38 @@ bei kampf_gegner_tot (gegner)
         gegner.furcht[i] = 1
 
 bei kampf_vorteil (held, gegner)
-  zurück gs_tevent071_orcstatue und held.typ[held] = typen.zwerg und gegner.bild[gegner] = figuren.ork
+  zurück gs_tevent071_orcstatue und held.typ = typen.zwerg und gegner.bild[gegner] = figuren.ork
 
 bei kampf_waffenbonus (held)
-  zurück wahl(held.gepäck[held, plätze.rechte_hand] = gegenstände.das_schwert_grimring und kampf_nummer = kämpfe.f144, 5, 0)
+  zurück wahl(held.gepäck[plätze.rechte_hand] = gegenstände.das_schwert_grimring und kampf_nummer = kämpfe.f144, 5, 0)
 
 bei gegner_harmlos (monster)
   zurück monster = monster.heshthot_schwach
 
 funktion bogen_nehmen(held)
-  wenn kampfrunde != 0 oder held.gepäck[held, plätze.rechte_hand] = gegenstände.langbogen oder platz_von(held, gegenstände.pfeil) = -1 oder platz_von(held, gegenstände.langbogen) = -1
+  wenn kampfrunde != 0 oder held.gepäck[plätze.rechte_hand] = gegenstände.langbogen oder platz_von(held, gegenstände.pfeil) = -1 oder platz_von(held, gegenstände.langbogen) = -1
     zurück
   tauschen plätze.rechte_hand, platz_von(held, gegenstände.langbogen), held
-  wenn held.gepäck[held, plätze.linke_hand] != gegenstände.pfeil
+  wenn held.gepäck[plätze.linke_hand] != gegenstände.pfeil
     tauschen plätze.linke_hand, platz_von(held, gegenstände.pfeil), held
   zurück 1
 
 bei nsc_kampfzug (held, platz)
   flieht = 0
-  wenn held.nsc[held] = begleiter.nariell
+  wenn held.nsc = begleiter.nariell
     bogen_nehmen held
-  sonst wenn held.nsc[held] = begleiter.harika
-    flieht = held.le[held] <= 12 und nicht bogen_nehmen(held) und waffe_fernkampf(held) = waffenbilder.kein
-  sonst wenn held.nsc[held] = begleiter.curian
-    flieht = held.le[held] < 10 und held.ae[held] < 10
-  sonst wenn held.nsc[held] = begleiter.ardora
-    flieht = held.le[held] < 8
-  sonst wenn held.nsc[held] = begleiter.garsvik
+  sonst wenn held.nsc = begleiter.harika
+    flieht = held.le <= 12 und nicht bogen_nehmen(held) und waffe_fernkampf(held) = waffenbilder.kein
+  sonst wenn held.nsc = begleiter.curian
+    flieht = held.le < 10 und held.ae < 10
+  sonst wenn held.nsc = begleiter.ardora
+    flieht = held.le < 8
+  sonst wenn held.nsc = begleiter.garsvik
     flieht = nicht helden_im_kampf(platz)
-  sonst wenn held.nsc[held] = begleiter.erwo
-    flieht = held.le[held] < 15
+  sonst wenn held.nsc = begleiter.erwo
+    flieht = held.le < 15
   wenn flieht
-    held.aktion[held] = kampfaktionen.flee
+    held.aktion = kampfaktionen.flee
 
 bei stadt_merkmale (stadt)
   wenn stadt = orte.thorwal oder stadt = orte.prem oder stadt = orte.phexcär
@@ -172,7 +172,7 @@ bei schmied_zu (schmied2)
   zurück
 
 bei feilschen_bonus
-  zurück wahl(held.nsc[6] = begleiter.harika und held.gruppe[6] = gruppe und handlungsfähig(6), 2, 0)
+  zurück wahl(begleiter_platz.nsc = begleiter.harika und begleiter_platz.gruppe = gruppe und handlungsfähig(6), 2, 0)
 
 variable sk_nsc_abschied_w[5]
 
@@ -185,23 +185,23 @@ bei nsc_abschied (nsc)
       wenn gs_npc_months >= 99 oder ort = orte.thorwal oder ort = orte.phexcär oder ort = orte.prem oder ort = orte.oberorken
         begleiter_weg gesichter.piratin, 31, dateien.npcs + 1, spieltext(754), text(19)
         für held_i von 0 bis 5
-          wenn held.typ[held_i] und held.gruppe[held_i] = gruppe und nicht held.tot[held_i]
-            ta_rise_bak = held.steigerungen[held_i]
+          wenn held_i.typ und held_i.gruppe = gruppe und nicht held_i.tot
+            ta_rise_bak = held_i.steigerungen
             attempt = 0
-            solange attempt < 3 und held.talent[held_i, talente.schleichen] < 18
-              held.steigerungen[held_i] = held.steigerungen[held_i] - 1
-              wurf = wahl(held.talent[held_i, talente.schleichen] >= 11, zufall_von(3, 18), zufall_von(2, 12))
+            solange attempt < 3 und held_i.talent[talente.schleichen] < 18
+              held_i.steigerungen = held_i.steigerungen - 1
+              wurf = wahl(held_i.talent[talente.schleichen] >= 11, zufall_von(3, 18), zufall_von(2, 12))
               sk_nsc_abschied_w[0] = 1
               sk_nsc_abschied_w[1] = talente.schleichen
-              sk_nsc_abschied_w[2] = held.talent[held_i, talente.schleichen]
+              sk_nsc_abschied_w[2] = held_i.talent[talente.schleichen]
               sk_nsc_abschied_w[3] = wurf
-              sk_nsc_abschied_w[4] = held.talent[held_i, talente.schleichen] < wurf
+              sk_nsc_abschied_w[4] = held_i.talent[talente.schleichen] < wurf
               probenlog 8, held_i, sk_nsc_abschied_w[0], sk_nsc_abschied_w[1], sk_nsc_abschied_w[2], sk_nsc_abschied_w[3], sk_nsc_abschied_w[4]
-              wenn held.talent[held_i, talente.schleichen] < wurf
-                held.talent[held_i, talente.schleichen] = held.talent[held_i, talente.schleichen] + 1
+              wenn held_i.talent[talente.schleichen] < wurf
+                held_i.talent[talente.schleichen] = held_i.talent[talente.schleichen] + 1
                 abbruch
               attempt = attempt + 1
-            held.steigerungen[held_i] = ta_rise_bak
+            held_i.steigerungen = ta_rise_bak
   sonst wenn nsc = begleiter.curian
     wenn gs_npc_months >= 6
       begleiter_weg gesichter.frau_stirnband, 64, dateien.npcs + 2, spieltext(755), text(29)

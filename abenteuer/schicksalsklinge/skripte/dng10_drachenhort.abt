@@ -27,8 +27,8 @@ dungeon 10
       held = zufallsheld()
       antwort = 3W6 + 4
       zeile = format(text(9), name(held))
-      wenn held.le[held] > antwort
-        zeile2 = format(text(10), fürwort(held.geschlecht[held], fälle.nominativ))
+      wenn held.le > antwort
+        zeile2 = format(text(10), fürwort(held.geschlecht, fälle.nominativ))
         zeile = verbinde(zeile, zeile2)
       ausgabe zeile
       schaden held, antwort
@@ -129,7 +129,7 @@ dungeon 10
         sonst
           held = 0
           für antwort von (probe := 0) bis 6
-            wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, held.rs[held] + 3) <= 0
+            wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, held.rs + 3) <= 0
               probe = probe + 1
             held = held + 1
           wenn probe = 0 und nicht gs_dng10_hoard_plundered

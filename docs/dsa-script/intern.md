@@ -355,24 +355,24 @@ Dazu kommen alle 552 gespeicherten Merker des Spiels unter ihrem Namen `gs_...` 
 | `ortsliste.art[i]` |  |
 | `ortsliste.nummer[i]` |  |
 | `ortsliste.text[i]` |  |
-| `held.gruppe[i]` |  |
-| `held.nsc[i]` | Nummer des Begleiters |
-| `held.eigenschaft_zuschlag[i, j]` |  |
-| `held.eigenschaft_grund[i, j]` |  |
-| `held.versteinert[i]` |  |
-| `held.verwandelt[i]` |  |
-| `held.abtrünnig[i]` |  |
-| `held.ermutigt[i]` |  |
-| `held.götter_zürnen[i]` |  |
-| `held.sah_phantom[i]` |  |
-| `held.waffenart[i]` |  |
-| `held.at_bonus[i, j]` |  |
-| `held.pa_bonus[i, j]` |  |
-| `held.steigerungen[i]` |  |
-| `held.stab[i]` |  |
-| `held.belohnung[i]` |  |
-| `held.aktion[i]` |  |
-| `held.gepäck_rs_verlust[i, j]` |  |
+| `wer.gruppe` |  |
+| `wer.nsc` | Nummer des Begleiters |
+| `wer.eigenschaft_zuschlag[j]` |  |
+| `wer.eigenschaft_grund[j]` |  |
+| `wer.versteinert` |  |
+| `wer.verwandelt` |  |
+| `wer.abtrünnig` |  |
+| `wer.ermutigt` |  |
+| `wer.götter_zürnen` |  |
+| `wer.sah_phantom` |  |
+| `wer.waffenart` |  |
+| `wer.at_bonus[j]` |  |
+| `wer.pa_bonus[j]` |  |
+| `wer.steigerungen` |  |
+| `wer.stab` |  |
+| `wer.belohnung` |  |
+| `wer.aktion` |  |
+| `wer.gepäck_rs_verlust[j]` |  |
 | `gegner.bild[i]` |  |
 | `ware.preis[i]` |  |
 | `ware.einheit[i]` |  |

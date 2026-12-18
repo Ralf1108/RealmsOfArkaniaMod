@@ -23,9 +23,9 @@ bei neues_spiel
 funktion wasser_geben()
   für jeden held
     für platz von 0 bis 22
-      wenn held.gepäck[held, platz] = gegenstände.wasserschlauch und nicht held.gepäck_leer[held, platz]
-        held.gepäck_halbleer[held, platz] = 0
-        held.gepäck_leer[held, platz] = 1
+      wenn held.gepäck[platz] = gegenstände.wasserschlauch und nicht held.gepäck_leer[platz]
+        held.gepäck_halbleer[platz] = 0
+        held.gepäck_leer[platz] = 1
         zurück 1
   zurück 0
 

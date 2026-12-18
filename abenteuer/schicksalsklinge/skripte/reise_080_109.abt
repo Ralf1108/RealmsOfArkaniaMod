@@ -113,7 +113,7 @@ bei reiseereignis 98
     sonst wenn antwort = 2
       ausgabe text2(33)
       held = erster_held()
-      krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+      krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
       verlieren held, 1, spieltext(506)
       ortsart = ortsarten.wildnislager
       ort_besuchen

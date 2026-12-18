@@ -3,6 +3,8 @@
 dsa_script 0.9
 nutzt intern        # Merker der Handlung (gs_...) und Sonderbefehle des Originals
 
+zahl begleiter_platz = 6            # der siebte Platz der Gruppe gehört dem Begleiter
+
 # Anfang, Wegweiser, Häfen
 lade "welt"
 

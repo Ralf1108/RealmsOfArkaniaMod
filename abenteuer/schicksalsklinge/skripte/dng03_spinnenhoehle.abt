@@ -28,21 +28,21 @@ dungeon 3
         y = 8
         ebene_tiefer
         für held von 0 bis 6
-          wenn held.gruppe[held] != gruppe oder held.tot[held]
+          wenn held.gruppe != gruppe oder held.tot
             nichts
-          sonst wenn kann_zaubern(held) und held.ae[held] != 0
+          sonst wenn kann_zaubern(held) und held.ae != 0
             astral_verlust held, zufall(6)
-          sonst wenn held.typ[held] != typen.kein
+          sonst wenn held.typ != typen.kein
             schaden held, zufall(6)
     sonst wenn hier = feld(0, 11, 6) und hier != feld_davor
       ausgabe text(4)
       versetze 1, 8, west
       für held von 0 bis 6
-        wenn held.gruppe[held] != gruppe oder held.tot[held]
+        wenn held.gruppe != gruppe oder held.tot
           nichts
-        sonst wenn kann_zaubern(held) und held.ae[held] != 0
+        sonst wenn kann_zaubern(held) und held.ae != 0
           astral_verlust held, zufall(6)
-        sonst wenn held.typ[held] != typen.kein
+        sonst wenn held.typ != typen.kein
           schaden held, zufall(6)
     sonst wenn (hier = feld(0, 6, 10) oder hier = feld(0, 7, 9)) und (hier != feld_davor oder blick != blick_davor)
       wenn hier = feld(0, 6, 10) und blick = ost oder hier = feld(0, 7, 9) und blick = süd
@@ -53,7 +53,7 @@ dungeon 3
       ausgabe text(5)
       für held von 0 bis 6
         wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 2) <= 0
-          ausgabe format(text(6), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+          ausgabe format(text(6), name(held), fürwort(held.geschlecht, fälle.nominativ))
           schaden held, 1W6 + 3
     sonst wenn hier = feld(0, 5, 14) und blick != blick_davor und blick = süd
       eingabe text(7), 15
@@ -61,11 +61,11 @@ dungeon 3
         ausgabe text(4)
         versetze 3, 4, süd
         für held von 0 bis 6
-          wenn held.gruppe[held] != gruppe oder held.tot[held]
+          wenn held.gruppe != gruppe oder held.tot
             nichts
-          sonst wenn kann_zaubern(held) und held.ae[held] != 0
+          sonst wenn kann_zaubern(held) und held.ae != 0
             astral_verlust held, zufall(6)
-          sonst wenn held.typ[held] != typen.kein
+          sonst wenn held.typ != typen.kein
             schaden held, zufall(6)
       sonst
         blick = west
@@ -85,23 +85,23 @@ dungeon 3
         j = j + 1
       held = erster_held()
       wenn j != 0 oder eigenschaftsprobe(held, eigenschaften.gewandtheit, 2) <= 0
-        ausgabe format(text(13), name(held), fürwort(held.geschlecht[held], fälle.dativ))
+        ausgabe format(text(13), name(held), fürwort(held.geschlecht, fälle.dativ))
         schaden held, 2W6
         zeit minuten(20)
-        wenn held.gepäck[held, plätze.körper] != gegenstände.kein
-          armor_rs = rüstung.rs[ware.werte[held.gepäck[held, plätze.körper]]] - held.gepäck_rs_verlust[held, plätze.körper]
+        wenn held.gepäck[plätze.körper] != gegenstände.kein
+          armor_rs = rüstung.rs[ware.werte[held.gepäck[plätze.körper]]] - held.gepäck_rs_verlust[plätze.körper]
           armor_malus = wahl(armor_rs > 3, 3, wahl(armor_rs > 0, armor_rs, 0))
-          held.gepäck_rs_verlust[held, plätze.körper] = held.gepäck_rs_verlust[held, plätze.körper] + armor_malus
-          held.rs[held] = held.rs[held] - armor_malus
+          held.gepäck_rs_verlust[plätze.körper] = held.gepäck_rs_verlust[plätze.körper] + armor_malus
+          held.rs = held.rs - armor_malus
       wenn (held := zweiter_held()) und (j = 2 oder lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 2) <= 0)
-        ausgabe format(text(13), name(held), fürwort(held.geschlecht[held], fälle.dativ))
+        ausgabe format(text(13), name(held), fürwort(held.geschlecht, fälle.dativ))
         schaden held, 2W6
         zeit minuten(20)
-        wenn held.gepäck[held, plätze.körper] != gegenstände.kein
-          armor_rs = rüstung.rs[ware.werte[held.gepäck[held, plätze.körper]]] - held.gepäck_rs_verlust[held, plätze.körper]
+        wenn held.gepäck[plätze.körper] != gegenstände.kein
+          armor_rs = rüstung.rs[ware.werte[held.gepäck[plätze.körper]]] - held.gepäck_rs_verlust[plätze.körper]
           armor_malus = wahl(armor_rs > 3, 3, wahl(armor_rs > 0, armor_rs, 0))
-          held.gepäck_rs_verlust[held, plätze.körper] = held.gepäck_rs_verlust[held, plätze.körper] + armor_malus
-          held.rs[held] = held.rs[held] - armor_malus
+          held.gepäck_rs_verlust[plätze.körper] = held.gepäck_rs_verlust[plätze.körper] + armor_malus
+          held.rs = held.rs - armor_malus
     sonst wenn (hier = feld(1, 2, 10) oder hier = feld(1, 3, 13)) und hier != feld_davor
       fluchtfeld[west] = feld(1, 2, 8, nord)
       fluchtfeld[nord] = feld(1, 2, 8, nord)
@@ -153,11 +153,11 @@ dungeon 3
       ebene_höher
       blick = nord
       für held von 0 bis 6
-        wenn held.gruppe[held] != gruppe oder held.tot[held]
+        wenn held.gruppe != gruppe oder held.tot
           nichts
-        sonst wenn kann_zaubern(held) und held.ae[held]
+        sonst wenn kann_zaubern(held) und held.ae
           astral_verlust held, zufall(6)
-        sonst wenn held.typ[held] != typen.kein
+        sonst wenn held.typ != typen.kein
           schaden held, zufall(6)
     sonst wenn hier = feld(1, 2, 1) und hier != feld_davor und janein(text(23)) oder hier = feld(0, 0, 8)
       dungeon_verlassen
@@ -271,7 +271,7 @@ dungeon 3
       crystals = 0
       held = erster_held()
       für i von plätze.rucksack_1 bis 22
-        wenn held.gepäck[held, i] = gegenstände.kristall
+        wenn held.gepäck[i] = gegenstände.kristall
           crystals = crystals + 1
       wenn crystals = 4
         beute gs_dng03_chest12_content

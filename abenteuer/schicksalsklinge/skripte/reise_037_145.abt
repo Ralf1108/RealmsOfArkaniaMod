@@ -33,7 +33,7 @@ bei reiseereignis 37
         wenn antwort = 1
           gs_tevent037_flag = 1
           held = (antwort := zufallsheld())
-          ausgabe format(text2(45), name(held), fürwort(held.geschlecht[held], fälle.akkusativ))
+          ausgabe format(text2(45), name(held), fürwort(held.geschlecht, fälle.akkusativ))
           ap held, 20
           ap_jeder 20
           ausgabe text2(46)
@@ -43,7 +43,7 @@ bei reiseereignis 37
             wenn nicht gleich(eingabe_text(), "RAD")
               eingabe text2(49), 10
               wenn nicht gleich(eingabe_text(), "RAD")
-                ausgabe format(text2(50), name(held), artikel(held.geschlecht[held], fälle.nominativ), name(held), fürwort(held.geschlecht[held], fälle.akkusativ))
+                ausgabe format(text2(50), name(held), artikel(held.geschlecht, fälle.nominativ), name(held), fürwort(held.geschlecht, fälle.akkusativ))
                 verschwinden held, antwort, -1
                 fertig = 1
               sonst
@@ -190,7 +190,7 @@ bei reiseereignis 124
       wenn lebt_in_gruppe(held) und (talent_ret := talentprobe(held, talente.klettern, -2)) <= 0
         zähler = zähler + 1
         wenn talent_ret = -99 und have_climb_tools = 0
-          ausgabe format(text2(56), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+          ausgabe format(text2(56), name(held), fürwort(held.geschlecht, fälle.nominativ))
           verschwinden held, i, -1
         sonst
           ausgabe format(text2(55), name(held))

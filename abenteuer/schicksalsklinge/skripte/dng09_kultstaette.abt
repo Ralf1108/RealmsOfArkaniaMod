@@ -104,7 +104,7 @@ dungeon 9
             l3 = 0
             solange gruppen_größe[l3]
               l3 = l3 + 1
-            held.gruppe[held] = l3
+            held.gruppe = l3
             gruppen_größe[l3] = gruppen_größe[l3] + 1
             gruppen_größe[gruppe] = gruppen_größe[gruppe] - 1
             gruppe_ort_merken l3
@@ -144,7 +144,7 @@ dungeon 9
       wenn gs_dng09_secretdoor1 oder talentprobe((held := erster_held()), talente.sinnesschärfe, 6) > 0
         gs_dng09_secretdoor1 = 1
         zeile = format(text(51), name(held))
-        zeile2 = format(wahl((l3 := talentprobe(held, talente.schlösser, 4)) > 0, text(52), text(54)), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ), fürwort(held.geschlecht[held], fälle.akkusativ))
+        zeile2 = format(wahl((l3 := talentprobe(held, talente.schlösser, 4)) > 0, text(52), text(54)), fürwort(held.geschlecht, fälle.dativ), fürwort(held.geschlecht, fälle.akkusativ), fürwort(held.geschlecht, fälle.akkusativ))
         ausgabe verbinde(zeile, zeile2)
         wenn l3 > 0
           kartenfeld_setze 3, 2, kartenarten.gang
@@ -157,7 +157,7 @@ dungeon 9
       wenn gs_dng09_secretdoor2 oder talentprobe((held := erster_held()), talente.sinnesschärfe, 8) > 0
         gs_dng09_secretdoor2 = 1
         zeile = format(text(51), name(held))
-        zeile2 = format(wahl((l3 := talentprobe(held, talente.schlösser, 6)) > 0, text(52), text(53)), fürwort(held.geschlecht[held], fälle.dativ))
+        zeile2 = format(wahl((l3 := talentprobe(held, talente.schlösser, 6)) > 0, text(52), text(53)), fürwort(held.geschlecht, fälle.dativ))
         ausgabe verbinde(zeile, zeile2)
         wenn l3 > 0
           kartenfeld_setze 6, 11, kartenarten.gang
@@ -215,7 +215,7 @@ dungeon 9
             held = wähle_held_pflicht(spieltext(317))
             wenn zauberprobe(held, zauber.destructibo_arcanitas, 0) > 0
               astral_verlust held, 20
-              held.ae_max[held] = held.ae_max[held] - 3
+              held.ae_max = held.ae_max - 3
               ausgabe text(27)
               ap_jeder 50
               gs_dng09_crystal_flag = 1
@@ -226,7 +226,7 @@ dungeon 9
             held = wähle_held_pflicht(spieltext(317))
             wenn zauberprobe(held, zauber.ignifaxius_flammenstrahl, 0) > 0
               astral_verlust held, 35
-              held.ae_max[held] = held.ae_max[held] - 3
+              held.ae_max = held.ae_max - 3
               ausgabe text(27)
               ap_jeder 50
               gs_dng09_crystal_flag = 1

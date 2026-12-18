@@ -1,5 +1,5 @@
 {
- "hinweis": "Welche Talente, Zauber und Eigenschaften im Spiel wirken: in Proben und anderen Befehlen, in Werten der Helden (held.talent[held, talente.klettern]) und in Bedingungen. Nicht gezählt wird, was einen Namen nur ablegt: nenne (gezählt wird, wo der eigene Name wirkt) und Zuweisungen wie x = talente.klettern. Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.",
+ "hinweis": "Welche Talente, Zauber und Eigenschaften im Spiel wirken: in Proben und anderen Befehlen, in Werten der Helden (wer.talent[talente.klettern]) und in Bedingungen. Nicht gezählt wird, was einen Namen nur ablegt: nenne (gezählt wird, wo der eigene Name wirkt) und Zuweisungen wie x = talente.klettern. Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.",
  "talente": {
   "faehrtensuchen": {
    "anzahl": 1,
@@ -7,7 +7,7 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:103"
+    "start.abt:101"
    ]
   },
   "sinnesschaerfe": {
@@ -16,7 +16,7 @@
     "talentprobe": 1
    },
    "stellen": [
-    "start.abt:79"
+    "start.abt:78"
    ]
   }
  },
@@ -28,10 +28,10 @@
     "zauberprobe": 1
    },
    "stellen": [
-    "start.abt:140",
-    "start.abt:143",
-    "start.abt:144",
-    "start.abt:150"
+    "start.abt:138",
+    "start.abt:141",
+    "start.abt:142",
+    "start.abt:148"
    ]
   }
  },

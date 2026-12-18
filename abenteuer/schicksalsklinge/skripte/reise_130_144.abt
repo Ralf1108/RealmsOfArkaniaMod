@@ -57,7 +57,7 @@ bei reiseereignis 133
         zeit stunden(1)
         wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 4) <= 0
           zeit stunden(1)
-          ausgabe format(text2(39), name(held), fürwort(held.geschlecht[held], fälle.dativ), fürwort(held.geschlecht[held], fälle.akkusativ))
+          ausgabe format(text2(39), name(held), fürwort(held.geschlecht, fälle.dativ), fürwort(held.geschlecht, fälle.akkusativ))
           schaden held, zufall(8)
           verlieren held, 50, spieltext(506)
           verlieren held, 50, spieltext(506)
@@ -94,9 +94,9 @@ bei reiseereignis 135
               ausgabe text2(49)
               wenn talentprobe(held, talente.klettern, 1) > 0
                 ausgabe text2(50)
-                ausgabe format(text2(54), name(held), fürwort(held.geschlecht[held], fälle.dativ))
+                ausgabe format(text2(54), name(held), fürwort(held.geschlecht, fälle.dativ))
                 gesicht gesichter.perle
-                ansage = format(text2(55), fürwort(held.geschlecht[held], fälle.nominativ), fürwort(held.geschlecht[held], fälle.nominativ))
+                ansage = format(text2(55), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.nominativ))
                 dialog_kurz gesichter.ritter, ansage
                 für wert2 von (anzahl := 0) bis 8
                   wenn gs_treasure_maps[wert2] != 0
@@ -106,18 +106,18 @@ bei reiseereignis 135
                 sonst
                   ansage = format(text2(56), name(held), text(zufall_von(54, 67)))
                 dialog_kurz gesichter.ritter, ansage
-                wenn nicht und_bits(held.belohnung[held], 2)
-                  held.belohnung[held] = oder_bits(held.belohnung[held], 2)
-                  held.eigenschaft_grund[held, eigenschaften.intuition] = held.eigenschaft_grund[held, eigenschaften.intuition] + 1
-                  held.eigenschaft[held, eigenschaften.intuition] = held.eigenschaft[held, eigenschaften.intuition] + 1
-                ansage = format(text2(58), name(held), fürwort(held.geschlecht[held], fälle.akkusativ))
+                wenn nicht und_bits(held.belohnung, 2)
+                  held.belohnung = oder_bits(held.belohnung, 2)
+                  held.eigenschaft_grund[eigenschaften.intuition] = held.eigenschaft_grund[eigenschaften.intuition] + 1
+                  held.eigenschaft[eigenschaften.intuition] = held.eigenschaft[eigenschaften.intuition] + 1
+                ansage = format(text2(58), name(held), fürwort(held.geschlecht, fälle.akkusativ))
                 dialog_kurz gesichter.ritter, ansage
                 wert = 0
                 fertig = 1
       wenn wert
         ausgabe format(text2(51), name(held))
         wert2 = zufall_von(g_tevent135_climb_damage_lo[wert - 1], g_tevent135_climb_damage_hi[wert - 1])
-        wert = held.le[held]
+        wert = held.le
         wert = wert - wert2
         schaden held, wert2
         wenn wert <= 0
@@ -140,10 +140,10 @@ bei reiseereignis 137
         wenn lebt_in_gruppe(held)
           gib_held held, gegenstände.proviantpaket, 5
           wenn (fach := platz_von(held, gegenstände.wasserschlauch)) != -1
-            held.gepäck_leer[held, fach] = 0
-            held.gepäck_halbleer[held, fach] = 0
-          held.durst[held] = 0
-          held.hunger[held] = 0
+            held.gepäck_leer[fach] = 0
+            held.gepäck_halbleer[fach] = 0
+          held.durst = 0
+          held.hunger = 0
           heilung held, 2
 
 bei reiseereignis 138

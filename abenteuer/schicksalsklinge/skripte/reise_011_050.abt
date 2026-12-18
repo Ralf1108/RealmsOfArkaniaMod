@@ -21,8 +21,8 @@ funktion TRV_swim2(handicap, percent)
       wenn talentprobe(held, talente.schwimmen, handicap) > 0
         ausgabe format(text2(31), name(held))
       sonst
-        ausgabe format(text2(32), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
-        krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+        ausgabe format(text2(32), name(held), fürwort(held.geschlecht, fälle.nominativ))
+        krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
         wenn percent
           verlieren held, percent, spieltext(506)
         schaden held, zufall(5)
@@ -124,7 +124,7 @@ bei reiseereignis 29
   dialog_kurz gesichter.ritter, text2(75)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
-      krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[held, eigenschaften.körperkraft] + held.eigenschaft_zuschlag[held, eigenschaften.körperkraft])
+      krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
   wenn talentprobe(erster_held(), talente.orientierung, 3) > 0
     zeit stunden(3)
     dialog_kurz gesichter.ritter, text2(76)
@@ -134,7 +134,7 @@ bei reiseereignis 29
         schaden held, 2
         i = platz_von(held, gegenstände.proviantpaket)
         wenn i != -1
-          nimm held, i, held.gepäck_anzahl[held, i]
+          nimm held, i, held.gepäck_anzahl[i]
         i = stapel_held(held, gegenstände.wasserschlauch)
         wenn i
           nimm held, platz_von(held, gegenstände.wasserschlauch), i - 1
@@ -238,7 +238,7 @@ bei reiseereignis 44
     gs_daspota_treasure_hint = 1
     gesicht gesichter.lachende_thorwalerin
     held = erster_held()
-    ansage = format(text2(33), name(held), fürwort(held.geschlecht[held], fälle.dativ))
+    ansage = format(text2(33), name(held), fürwort(held.geschlecht, fälle.dativ))
     antwort = dialog_pflicht(mit_gesicht, 0, ansage, text2(34), text2(35))
     wenn antwort = 2
       plog_alt = göttergunst[götter.boron]
@@ -269,7 +269,7 @@ bei reiseereignis 46
     held = wahl(gs_camp_incident != -1, gs_camp_incident, erster_held())
     gs_camp_incident = -1
     wenn talentprobe(held, talente.sinnesschärfe, 0) > 0
-      zeile = format(text2(45), name(held), fürwort(held.geschlecht[held], fälle.nominativ))
+      zeile = format(text2(45), name(held), fürwort(held.geschlecht, fälle.nominativ))
       antwort = frage_pflicht(zeile, text2(46), text2(47))
       wenn antwort = 1
         gs_travel_detour = dungeons.verfallene_herberge

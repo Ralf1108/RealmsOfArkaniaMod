@@ -188,32 +188,39 @@ Lesen und setzen wie eine Variable. Bei „nur lesen“ meldet das Spiel ein Set
 | `kampfrunde` | nur lesen. Runde ab 0 |
 | `extra_beute` | 1 = Geld und Punkte der Truhe gibt es auch |
 | `nutzer` | nur lesen. Held, der den Gegenstand benutzt |
-| `held.typ[i]` | nur lesen. typen.*, 0 = Platz ist leer |
-| `held.geschlecht[i]` | nur lesen. 0 = männlich, 1 = weiblich |
-| `held.stufe[i]` | nur lesen. Stufe |
-| `held.le[i]` | nur lesen. Lebenspunkte |
-| `held.le_max[i]` | höchste Lebenspunkte |
-| `held.ae[i]` | Astralpunkte |
-| `held.ae_max[i]` | höchste Astralpunkte |
-| `held.mr[i]` | Magieresistenz |
-| `held.hunger[i]` | 0 bis 100 |
-| `held.durst[i]` | 0 bis 100 |
-| `held.eigenschaft[i, j]` | jetziger Wert, Platz: held, eigenschaften.* |
-| `held.talent[i, j]` | Talentwert, Platz: held, talente.* |
-| `held.tot[i]` | nur lesen. 1 = tot |
-| `held.rs[i]` | nur lesen. Rüstungsschutz |
-| `held.be[i]` | nur lesen. Behinderung |
-| `held.gepäck[i, j]` | Gegenstand, 0 = leer. Platz: held, plätze.* |
-| `held.gepäck_anzahl[i, j]` | Stückzahl |
-| `held.gepäck_zerbrochen[i, j]` | 1 = zerbrochen |
-| `held.gepäck_leer[i, j]` | 1 = leer, zum Beispiel ein Wasserschlauch |
-| `held.gepäck_halbleer[i, j]` | 1 = halb leer |
 | `gegner.art[i]` | nur lesen. monster.* |
 | `gegner.mr[i]` | Magieresistenz |
 | `gegner.bp[i]` | Bewegungspunkte |
 | `gegner.furcht[i]` | 1 = flieht |
 | `gegner.gefesselt[i]` | 1 = gefesselt |
 | `gegner.tot[i]` | nur lesen. 1 = tot |
+
+## Werte eines Helden
+
+Hängen mit einem Punkt an dem Namen, der den Helden hält: `wer.le`, `wer.talent[talente.klettern]`. `wer` steht hier für einen beliebigen Namen, etwa aus `für jeden wer`, `wer = wähle_held(...)` oder dem Ereignis `bei gegenstand_benutzt (wer)`. Der Begleiter steht auf Platz 6: `zahl begleiter_platz = 6`, dann `begleiter_platz.le`.
+
+| Wert | Bedeutung |
+|---|---|
+| `wer.typ` | nur lesen. typen.*, 0 = Platz ist leer |
+| `wer.geschlecht` | nur lesen. 0 = männlich, 1 = weiblich |
+| `wer.stufe` | nur lesen. Stufe |
+| `wer.le` | nur lesen. Lebenspunkte |
+| `wer.le_max` | höchste Lebenspunkte |
+| `wer.ae` | Astralpunkte |
+| `wer.ae_max` | höchste Astralpunkte |
+| `wer.mr` | Magieresistenz |
+| `wer.hunger` | 0 bis 100 |
+| `wer.durst` | 0 bis 100 |
+| `wer.eigenschaft[j]` | jetziger Wert, in der Klammer: eigenschaften.* |
+| `wer.talent[j]` | Talentwert, in der Klammer: talente.* |
+| `wer.tot` | nur lesen. 1 = tot |
+| `wer.rs` | nur lesen. Rüstungsschutz |
+| `wer.be` | nur lesen. Behinderung |
+| `wer.gepäck[j]` | Gegenstand, 0 = leer. in der Klammer: plätze.* |
+| `wer.gepäck_anzahl[j]` | Stückzahl |
+| `wer.gepäck_zerbrochen[j]` | 1 = zerbrochen |
+| `wer.gepäck_leer[j]` | 1 = leer, zum Beispiel ein Wasserschlauch |
+| `wer.gepäck_halbleer[j]` | 1 = halb leer |
 
 ## Fertige Truhenteile
 

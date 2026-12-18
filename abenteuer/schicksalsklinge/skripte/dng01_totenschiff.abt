@@ -44,8 +44,8 @@ dungeon 1
       wenn dialog(mit_gesicht, spieltext(756), text(8), spieltext(2), spieltext(3)) = 1
         textbreite = 3
         dialog mit_gesicht, spieltext(756), text(9)
-        wenn held.typ[6] != typen.kein
-          begleiter_weg held.nsc[6] + 19, 31, held.nsc[6] + dateien.nsc_ltx, 0, 0
+        wenn begleiter_platz.typ != typen.kein
+          begleiter_weg begleiter_platz.nsc + 19, 31, begleiter_platz.nsc + dateien.nsc_ltx, 0, 0
         begleiter_dazu dateien.nsc_ltx + 4
       sonst
         textbreite = 3

@@ -181,7 +181,7 @@ dungeon keller "keller"
       wenn nicht kann_zaubern(held)     # Hexen, Druiden, Magier und Elfen zaubern
         ausgabe format(texte.kann_nicht_zaubern, name(held))
         zurück
-      wenn held.ae[held] < zauberkosten(zauber.odem_arcanum, 0)
+      wenn held.ae < zauberkosten(zauber.odem_arcanum, 0)
         ausgabe format(texte.zu_wenig_astral, name(held))
         zurück
       wenn zauberprobe(held, zauber.odem_arcanum, 0) > 0

@@ -592,8 +592,49 @@ static int konstante(int ab, int32_t *w)	/* steht seit ab nur eine feste Zahl od
 	if (code_n - ab == 3 && code[ab] == OP_ZAHL && code[ab + 2] == OP_MINUS) { *w = -code[ab + 1]; return 1; }
 	return 0;
 }
+/* Werte eines Helden haengen an dem Namen, der den Helden haelt: wer.le, wer.talent[talente.klettern]. Dahinter steht der Merker
+   held.le mit dem Helden als erstem Platz. wer ist eine Variable, ein Merker oder ein Name aus zahl. Hiess bis 0.9 held.le[wer] */
+static char traeger[80];	/* der Name vor dem Punkt, gesetzt von suche_wert() fuer das folgende platz() */
+static int heldenwert(int m) { const struct skript_merker *const k = skript_merker(m); return !strncmp(k->name, "held.", 5) && k->anzahl / k->zweite == 7; }
+static int ist_traeger(const char *t)
+{
+	int32_t w; const int treffer = alias_treffer; int da = suche_lokal(t) >= 0;
+	if (!da) { int i; for (i = 0; i < alias_n && !da; i++) if (!strcmp(aliase[i].name, t)) da = skript_merker(aliase[i].merker)->anzahl == 1; }
+	if (!da) { const int m = streu_suche(t, 0, 0); da = m >= 0 && skript_merker(m)->anzahl == 1; }
+	if (!da) { int i; for (i = 0; i < konstante_n && !da; i++) da = !strcmp(konstanten[i].name, t) && konstanten[i].art != 'f'; (void)w; }
+	alias_treffer = treffer; return da;
+}
+static int suche_wert(char *name)	/* wie suche_alias(); aus wer.le wird held.le, und wer steht in traeger */
+{
+	char *const p = strrchr(name, '.'); int m;
+	traeger[0] = 0;
+	if (p && p > name && p - name < (int)sizeof(traeger) && strlen(p) < 60 && (!strncmp(name, "held.", 5) || streu_suche(name, 0, 1) < 0)) {	/* gegner.mr bleibt gegner.mr, auch wenn eine Variable gegner heisst */
+		char t[80], n[80]; memcpy(t, name, (size_t)(p - name)); t[p - name] = 0; snprintf(n, sizeof(n), "held%s", p);
+		if (ist_traeger(t) && (m = streu_suche(n, 0, 0)) >= 0 && heldenwert(m)) { m = suche_alias(n); if (m >= 0) { strcpy(traeger, t); strcpy(name, n); return m; } }
+	}
+	return suche_alias(name);
+}
 static void platz(int m)	/* [i] oder [i, j], ohne Klammern Platz 0 */
 {
+	if (heldenwert(m)) {
+		const struct skript_merker *const k = skript_merker(m); char t[80]; int i; int32_t w; const int treffer = alias_treffer;
+		strcpy(t, traeger); traeger[0] = 0;
+		if (!t[0]) fehler("%s: davor steht der Name, der den Helden hält, zum Beispiel wer.%s%s. Aus %s[wer%s] wird wer.%s%s", k->name, k->name + 5, k->zweite > 1 ? "[...]" : "", k->name, k->zweite > 1 ? ", ..." : "", k->name + 5, k->zweite > 1 ? "[...]" : "");
+		if ((i = suche_lokal(t)) >= 0) { lokale[i].gelesen = 1; schreib(OP_LOKAL); schreib(i); }
+		else if ((i = suche_alias(t)) >= 0) { alias_zugriff(1, 0); schreib(OP_ZAHL); schreib(0); schreib(OP_MERKER); schreib(i); }
+		else if (suche_name(t, &w)) { if (w < 0 || w > 6) fehler("%s ist %d: Helden stehen auf Platz 0 bis 6", t, (int)w); schreib(OP_ZAHL); schreib(w); }
+		else fehler("%s gibt es nicht", t);
+		alias_treffer = treffer;
+		if (k->zweite > 1) {
+			const int ab = code_n;
+			if (!nimm("[")) fehler("%s.%s: hier fehlt in eckigen Klammern, welcher Wert gemeint ist, zum Beispiel %s.%s[...]", t, k->name + 5, t, k->name + 5);
+			schreib(OP_ZAHL); schreib(k->zweite); schreib(OP_MAL); im_platz++; (void)ab;
+			{ const int ab2 = code_n; ausdruck(); if (konstante(ab2, &w) && (w < 0 || w >= k->zweite)) fehler("%s.%s hat keinen Platz %d", t, k->name + 5, (int)w); }
+			if (ist(",")) fehler("%s.%s: der Held steht schon davor, in der Klammer steht nur noch ein Wert. Aus held.%s[wer, ...] wird wer.%s[...]", t, k->name + 5, k->name + 5, k->name + 5);
+			schreib(OP_PLUS); im_platz--; brauche("]");
+		} else if (ist("[")) fehler("%s.%s: der Held steht schon davor, die Klammer entfällt. Aus held.%s[wer] wird wer.%s", t, k->name + 5, k->name + 5, k->name + 5);
+		return;
+	}
 	if (!nimm("[")) { schreib(OP_ZAHL); schreib(0); return; }
 	{
 		const struct skript_merker *const k = skript_merker(m); const int ab = code_n; int32_t w;
@@ -657,7 +698,7 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 		if (muster && !*muster) fehler("%s: zu viele Angaben", name);
 		if (muster && ((!strncmp(name, "frage", 5) && n > 20) || ((!strcmp(name, "dialog") || !strcmp(name, "dialog_pflicht")) && n > 22))) fehler("%s: höchstens 20 Antworten", name);
 		if (muster && *muster == 'm') {
-			const int m = tok == T_NAME ? suche_alias(tok_text) : -1;
+			const int m = tok == T_NAME ? suche_wert(tok_text) : -1;
 			if (m < 0) fehler("%s: hier muss ein Merker stehen", name);
 			alias_zugriff(1, 1); lies(); platz(m); schreib(OP_PLATZ); schreib(m);
 		} else {
@@ -735,7 +776,7 @@ static void grundwert(void)
 		schreib(OP_DOPPELT); schreib(OP_SETZE_LOKAL); schreib(i); return;
 	}
 	if ((i = suche_lokal(name)) >= 0) { lokale[i].gelesen = 1; schreib(OP_LOKAL); schreib(i); return; }
-	if ((i = suche_alias(name)) >= 0) {
+	if ((i = suche_wert(name)) >= 0) {
 		const int treffer = alias_treffer; alias_zugriff(1, 0);
 		platz(i); if (nimm(":=")) { const int ab = nutzung_n; alias_treffer = treffer; setzen_pruefen(i, name); ausdruck(); nur_abgelegt(ab, im_befehl); schreib(OP_SETZE_LIES); } else schreib(OP_MERKER); schreib(i); return;
 	}
@@ -835,8 +876,9 @@ static void anweisung(void)
 	if (ist("sonst")) fehler("sonst ohne wenn");
 	strcpy(name, tok_text); lies();
 	if (ist("=") || ist("[")) {
-		if ((i = suche_alias(name)) >= 0 && suche_lokal(name) < 0) {
-			int ab; setzen_pruefen(i, name); platz(i); brauche("="); ab = nutzung_n; ausdruck(); nur_abgelegt(ab, im_befehl); schreib(OP_SETZE_MERKER); schreib(i);
+		char roh[sizeof(name)]; strcpy(roh, name);
+		if (suche_lokal(name) < 0 && (i = suche_wert(name)) >= 0) {
+			int ab; setzen_pruefen(i, roh); platz(i); brauche("="); ab = nutzung_n; ausdruck(); nur_abgelegt(ab, im_befehl); schreib(OP_SETZE_MERKER); schreib(i);
 		} else {
 			int32_t w; brauche("=");
 			int ab;

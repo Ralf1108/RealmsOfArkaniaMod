@@ -41,7 +41,7 @@ export const GRUNDSPIEL = {
 
 // zeilen: "talente.klettern dateien.abt 12 talentprobe". Ergebnis: Daten für nutzung.json, Übersicht als Text, Hinweis, wenn nutzung.json veraltet ist
 export function nutzungDaten(zeilen) {
-  const daten = { hinweis: 'Welche Talente, Zauber und Eigenschaften im Spiel wirken: in Proben und anderen Befehlen, in Werten der Helden (held.talent[held, talente.klettern]) und in Bedingungen. Nicht gezählt wird, was einen Namen nur ablegt: nenne (gezählt wird, wo der eigene Name wirkt) und Zuweisungen wie x = talente.klettern. Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.', talente: {}, zauber: {}, eigenschaften: {} };
+  const daten = { hinweis: 'Welche Talente, Zauber und Eigenschaften im Spiel wirken: in Proben und anderen Befehlen, in Werten der Helden (wer.talent[talente.klettern]) und in Bedingungen. Nicht gezählt wird, was einen Namen nur ablegt: nenne (gezählt wird, wo der eigene Name wirkt) und Zuweisungen wie x = talente.klettern. Nicht von Hand ändern. Wird beim Speichern im Editor (VS Code und Browser) und von node abenteuer/pruefen.mjs --nutzung immer neu geschrieben.', talente: {}, zauber: {}, eigenschaften: {} };
   for (const z of zeilen) {
     const m = z.match(/^(talente|zauber|eigenschaften)\.(\S+) (.+) (\d+) (\S+)$/); if (!m) continue;
     const e = daten[m[1]][m[2]] ??= { anzahl: 0, befehle: {}, stellen: [] };
